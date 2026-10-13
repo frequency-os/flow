@@ -393,7 +393,6 @@
     }
     catch{ boards={}; }
     try{ rescheduleAllReminders(); checkDueReminders(); }catch(_){}
-    try{ plRescheduleReminders(); plCheckDueReminders(); }catch(_){}
     try{ const rawc=__RAW[RDR_CFG_KEY]; const c=rawc?JSON.parse(rawc):null; if(c&&typeof c==='object') Object.assign(rdrCfg,c); }
     catch{}
     // надгробки видалених папок — злити ДО конфігу: reset (відновлення з бекапу) мусить
@@ -451,6 +450,11 @@
         if(goalsData.wishTheme!=='classic'&&goalsData.wishTheme!=='ai') goalsData.wishTheme='classic';
       }
     }catch(_){}
+    /* Нагадування планера — лише ПІСЛЯ того, як прочитаний goals_data ліг у памʼять (NEW-1,
+       13.10.2026). Досі вони стояли вище, біля дошки: прапорець ставився в СТАРІЙ памʼяті, і
+       saveGoals() відправляв її в хмару поверх щойно прочитаної — правки з іншого пристрою
+       зникали. Тут ми ще всередині storeAuto, тож SYNC-2 діє як і раніше. */
+    try{ plRescheduleReminders(); plCheckDueReminders(); }catch(_){}
     // vision
     try{
       const rawv=__RAW[VZKEY];

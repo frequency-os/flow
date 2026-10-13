@@ -44,7 +44,13 @@
     if(delay<=0||delay>24*3600e3) return; // далеке — спрацює при наступному відкритті
     reminderTimers[b.id]=setTimeout(()=>{ fireReminder(b); },delay);
   }
+  /* Нагадування, які вже показано в цій сесії (NEW-1, 13.10.2026). Таймер (fireReminder,
+     plFireReminder) прапорця remindFired не ставить, а інший пристрій може прислати блок без
+     прапорця — і кожен load() показував те саме нагадування знову. Тепер повторно не показуємо;
+     прапорець на свіжих даних ставимо й зберігаємо, як і раніше. Живе до перезапуску. */
+  const remindShown=new Set();
   function fireReminder(b){
+    try{ remindShown.add('b_'+b.id); }catch(_){}
     const msg='⏰ '+(b.title||'Нагадування');
     try{
       if('Notification'in window && Notification.permission==='granted'){
@@ -83,8 +89,12 @@
     }catch(_){}
     if(due.length){
       saveBoard();
-      const names=due.slice(0,4).map(b=>'• '+(b.title||'завдання')).join('\n');
-      const extra=due.length>4?`\n…і ще ${due.length-4}`:'';
+      // уже показане в цій сесії (таймером чи попереднім load()) — лише прапорець, без вікна
+      const fresh=due.filter(b=>!remindShown.has('b_'+b.id));
+      fresh.forEach(b=>remindShown.add('b_'+b.id));
+      if(!fresh.length) return;
+      const names=fresh.slice(0,4).map(b=>'• '+(b.title||'завдання')).join('\n');
+      const extra=fresh.length>4?`\n…і ще ${fresh.length-4}`:'';
       setTimeout(()=>{ try{ flowAlert('⏰ Нагадування, що настали:\n'+names+extra); }catch(_){} },400);
     }
   }
@@ -101,6 +111,7 @@
     reminderTimers[key]=setTimeout(()=>{ plFireReminder(b); },delay);
   }
   function plFireReminder(b){
+    try{ remindShown.add('pl_'+b.id); }catch(_){}
     const msg='⏰ '+(b.t||'Блок часу')+(b.h!=null?' · '+plHM(b.h):'');
     try{
       if('Notification'in window && Notification.permission==='granted'){
@@ -129,8 +140,11 @@
       });
       if(due.length){
         saveGoals();
-        const names=due.slice(0,4).map(b=>'• '+(b.t||'блок')).join('\n');
-        const extra=due.length>4?`\n…і ще ${due.length-4}`:'';
+        const fresh=due.filter(b=>!remindShown.has('pl_'+b.id));
+        fresh.forEach(b=>remindShown.add('pl_'+b.id));
+        if(!fresh.length) return;
+        const names=fresh.slice(0,4).map(b=>'• '+(b.t||'блок')).join('\n');
+        const extra=fresh.length>4?`\n…і ще ${fresh.length-4}`:'';
         setTimeout(()=>{ try{ flowAlert('⏰ Нагадування планера:\n'+names+extra); }catch(_){} },500);
       }
     }catch(_){}

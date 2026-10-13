@@ -17,7 +17,11 @@
 //      головному процесі, як UserDefaults поза WebView). Звичайний старт після чистки
 //      localStorage піднімає дані з Preferences (страховка жива), а після скидання —
 //      порожньо і в localStorage, і в Preferences.
+//   R1…) «синк з хмарою»: підставна хмара (фальшивий supabase-js, стан — у головному
+//      процесі, журнал кожного upsert). Перевіряє, що застосунок САМ, без дії людини,
+//      не затирає новіше в хмарі старим зі своєї памʼяті (латки нічної зміни 13.10.2026).
 // Запуск з кореня: npm run test:migrations  (спершу npm run build)
+// Лише частина сценаріїв: MIG_ONLY=R1,R2 npm run test:migrations
 // Код виходу: 0 — усе гаразд, 1 — є порушення, 2 — тайм-аут.
 const fs = require('fs');
 const os = require('os');
@@ -353,23 +357,171 @@ async function scenarioSilent(name, S, seedData, revive) {
   win.destroy();
 }
 
+// ── ПІДСТАВНА ХМАРА (сценарії R) ──
+// Замість мережі — фальшивий window.supabase, який preload кладе ДО скриптів сторінки:
+// loadSupabaseLib (02-storage.js) бере готовий window.supabase і бібліотеку не вантажить.
+// Уміє рівно те, що кличе 02-storage.js: from('user_data').select/eq/not/like/in/order/range/
+// maybeSingle/upsert/delete і auth.getSession/onAuthStateChange/signOut/setSession.
+// Стан хмари живе тут, у головному процесі (переживає перезапуск сторінки), а кожен upsert
+// лягає в журнал writes — так видно, ЩО саме застосунок сам відправив у хмару.
+const CLOUDS = {};     // назва → { rows:{key:{value,updated_at}}, writes:[], sessionDelay, offline }
+const CLOUD_OF = {};   // id webContents → назва хмари
+const CLOUD_USER = { id: '00000000-0000-4000-8000-0000000000c1', email: 'sync@example.test' };
+const likeRe = p => new RegExp('^' + String(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*') + '$');
+function cloudQuery(c, st) {
+  if (c.offline) return { data: null, error: { message: 'хмара мовчить (тест)' } };
+  const match = key => st.filters.every(([op, col, v]) => {
+    if (col !== 'key') return true;            // user_id — акаунт у тесті один
+    if (op === 'eq') return key === v;
+    if (op === 'in') return v.includes(key);
+    if (op === 'like') return likeRe(v).test(key);
+    if (op === 'notlike') return !likeRe(v).test(key);
+    return true;
+  });
+  if (st.op === 'upsert') {
+    st.rows.forEach(r => { c.rows[r.key] = { value: r.value, updated_at: r.updated_at };
+      c.writes.push({ key: r.key, value: r.value, at: r.updated_at }); });
+    return { data: null, error: null };
+  }
+  if (st.op === 'delete') { Object.keys(c.rows).filter(match).forEach(k => { delete c.rows[k]; }); return { data: null, error: null }; }
+  const cols = String(st.cols || '').split(',').map(s => s.trim()).filter(Boolean);
+  const out = Object.keys(c.rows).filter(match).sort().map(k => {
+    const r = { key: k, value: c.rows[k].value, updated_at: c.rows[k].updated_at }, o = {};
+    cols.forEach(x => { o[x] = r[x]; }); return o;
+  });
+  if (st.single) return { data: out[0] || null, error: null };
+  if (st.range) return { data: out.slice(st.range[0], st.range[1] + 1), error: null };
+  return { data: out, error: null };
+}
+ipcMain.on('fc', (e, op, arg) => {
+  const c = CLOUDS[CLOUD_OF[e.sender.id]];
+  if (!c) { e.returnValue = op === 'cfg' ? null : { data: null, error: { message: 'нема хмари' } }; return; }
+  if (op === 'cfg') { e.returnValue = { sessionDelay: c.sessionDelay || 30, user: CLOUD_USER }; return; }
+  e.returnValue = cloudQuery(c, arg);
+});
+const cloudPreload = path.join(os.tmpdir(), 'flow-mig-cloud-' + process.pid + '.js');
+fs.writeFileSync(cloudPreload, `const { ipcRenderer } = require('electron');
+const call = (op, a) => ipcRenderer.sendSync('fc', op, a);
+const cfg = call('cfg');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function qb(){
+  const st = { op:'select', cols:'', filters:[], single:false, range:null, rows:null };
+  const b = {
+    select(c){ if(st.op==='select') st.cols=c; return b; },
+    eq(c,v){ st.filters.push(['eq',c,v]); return b; },
+    not(c,o,v){ st.filters.push(['not'+o,c,v]); return b; },
+    like(c,v){ st.filters.push(['like',c,v]); return b; },
+    in(c,v){ st.filters.push(['in',c,[].concat(v)]); return b; },
+    order(){ return b; },
+    range(a,z){ st.range=[a,z]; return b; },
+    maybeSingle(){ st.single=true; return b; },
+    upsert(rows){ st.op='upsert'; st.rows=JSON.parse(JSON.stringify([].concat(rows))); return b; },
+    delete(){ st.op='delete'; return b; },
+    then(ok, no){ return wait(20).then(()=>call('q', st)).then(ok, no); }
+  };
+  return b;
+}
+if(cfg){
+  const session = () => ({ access_token:'test.access.token', user: cfg.user });
+  window.supabase = { createClient: () => ({
+    from: () => qb(),
+    auth: {
+      getSession: () => wait(cfg.sessionDelay).then(() => ({ data:{ session: session() } })),
+      onAuthStateChange: () => ({ data:{ subscription:{ unsubscribe(){} } } }),
+      signOut: async () => ({ error:null }),
+      setSession: async () => ({ data:{ session: session() }, error:null })
+    } }) };
+}`);
+async function makeCloudWin(name, cloud) {
+  const part = 'mig-' + name + '-' + process.pid;
+  const ses = session.fromPartition(part);
+  ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (_d, cb) => cb({ cancel: true }));
+  // contextIsolation:false — підставний window.supabase з preload має бути видно сторінці
+  const win = new BrowserWindow({ show: false, width: 375, height: 812,
+    webPreferences: { partition: part, contextIsolation: false, sandbox: false, preload: cloudPreload } });
+  CLOUDS[name] = Object.assign({ rows: {}, writes: [], sessionDelay: 30, offline: false }, cloud || {});
+  CLOUD_OF[win.webContents.id] = name;
+  win.webContents.on('console-message', (e) => {
+    if (e.level === 'error' && !/Failed to load resource|net::ERR_|fetch|NetworkError|supabase|ServiceWorker|sw\.js/i.test(e.message))
+      errors.push(name + ': ' + e.message.slice(0, 200));
+  });
+  return win;
+}
+// локальна копія {_v,d} → рядок хмари (як sbToCloud у 02-storage.js); службові flowapp___* не їдуть
+function cloudRowsFrom(seedObj, ts) {
+  const rows = {};
+  Object.keys(seedObj).forEach(k => {
+    if (k.indexOf('flowapp_') !== 0 || k.indexOf('flowapp___') === 0) return;
+    let d; try { d = JSON.parse(seedObj[k]).d; } catch (_) { return; }
+    let v; try { v = JSON.parse(d); if (typeof v === 'string') v = d; } catch (_) { v = d; }
+    rows[k.slice(8)] = { value: v, updated_at: new Date(ts).toISOString() };
+  });
+  return rows;
+}
+const cloudVal = (name, key) => { const r = CLOUDS[name].rows[key]; return r ? JSON.stringify(r.value) : ''; };
+const ymdLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+/* R1 · NEW-1: нагадування планера в load() не пишуть стару памʼять поверх свіжої хмари
+   і не показуються вдруге. Блок планера «Дзвінок» настав, а телефон (інший пристрій)
+   щоразу присилає goals_data, де в блоку нема прапорця remindFired. Досі load() перевіряв
+   нагадування ДО того, як прочитаний goals_data лягав у памʼять: ставив прапорець у старій
+   памʼяті й saveGoals() відправляв її в хмару — справа з телефона зникала, нагадування
+   вискакувало ще раз. */
+async function scenarioR1() {
+  const S = 'R1 (нагадування планера проти новішої хмари)';
+  const today = ymdLocal(new Date());
+  const goals = { goals: [], mission: '', planner: { scope: 'week', tasks: [{ id: 't_old', t: 'стара справа' }], blocks: [],
+    blocksByDay: { [today]: [{ id: 'blk1', t: 'Дзвінок', h: 10, remindAt: new Date(Date.now() - 2 * 3600e3).toISOString() }] } } };
+  const local = Object.assign({}, POSTMIG, { flowapp_goals_data: W(goals) });
+  const win = await makeCloudWin('r1', { rows: cloudRowsFrom(local, T0) });
+  await seed(win, local);
+  await start(win);
+  // показані нагадування рахуємо самі (і шторок не відкриваємо)
+  await js(win, 'window.__alerts=[]; window.flowAlert=function(m){ window.__alerts.push(String(m)); }; 1');
+  const C = CLOUDS.r1;
+  // телефон двічі присилає новіший goals_data: блок без прапорця + своя нова справа
+  for (const tid of ['t_phone1', 't_phone2']) {
+    const g = JSON.parse(JSON.stringify(C.rows.goals_data.value));
+    (g.planner.blocksByDay[today] || []).forEach(b => { delete b.remindFired; });
+    g.planner.tasks.push({ id: tid, t: 'з телефона' });
+    C.rows.goals_data = { value: g, updated_at: new Date(Date.now() + 1000).toISOString() };
+    C.writes = [];
+    await sleep(1100);   // мітка «з телефона» вже в минулому — як у справжній хмарі
+    await js(win, '(async()=>{ await window.sbPullAndLoad(); return 1; })()');
+    await sleep(1500);   // черга відправки — 500 мс
+    const stale = C.writes.filter(w => w.key === 'goals_data' && JSON.stringify(w.value).indexOf(tid) < 0);
+    if (stale.length) bad(S, 'після зміни з телефона (' + tid + ') у хмару сам пішов goals_data без неї — справу з телефона затерто');
+    if (cloudVal('r1', 'goals_data').indexOf(tid) < 0) bad(S, 'у хмарі зникла справа ' + tid);
+  }
+  const mem = await js(win, 'JSON.stringify(goalsData.planner.tasks.map(t=>t.id))');
+  if (mem.indexOf('t_phone2') < 0) bad(S, 'у памʼяті нема справи з телефона: ' + mem);
+  const again = await js(win, 'window.__alerts.filter(m=>m.indexOf("Дзвінок")>=0).length');
+  if (again) bad(S, 'нагадування «Дзвінок» показано ще раз (' + again + ') після оновлення з хмари');
+  console.log(S + ': повторних показів ' + again + ' · справи в памʼяті ' + mem);
+  win.destroy();
+}
+
+const ONLY = String(process.env.MIG_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
 app.whenReady().then(async () => {
-  const timer = setTimeout(() => { console.log('❌ тайм-аут 120 с'); app.exit(2); }, 120000);
+  const timer = setTimeout(() => { console.log('❌ тайм-аут 180 с'); app.exit(2); }, 180000);
   // сценарії незалежні (кожен у своєму розділі памʼяті) — ганяємо паралельно, щоб вкластись у час
   const guard = (S, p) => p.catch(e => bad(S, 'виняток: ' + (e && e.stack || e)));
-  await Promise.all([
-    guard('A', scenarioA()),
-    guard('P', scenarioP()),
-    guard('N', scenarioN()),
-    guard('D', scenarioSilent('d', 'D (проєкти, хмара мовчить)', Object.assign({ [SB_TOKEN_KEY]: fakeSession() }, POSTMIG))),
-    guard('B', scenarioSilent('b', 'B (новий пристрій, хмара мовчить)', { [SB_TOKEN_KEY]: fakeSession() })),
+  const all = {
+    A: () => scenarioA(),
+    P: () => scenarioP(),
+    N: () => scenarioN(),
+    D: () => scenarioSilent('d', 'D (проєкти, хмара мовчить)', Object.assign({ [SB_TOKEN_KEY]: fakeSession() }, POSTMIG)),
+    B: () => scenarioSilent('b', 'B (новий пристрій, хмара мовчить)', { [SB_TOKEN_KEY]: fakeSession() }),
     // «старий» пристрій уже пройшов перехід теми 01.09 — вона поза реєстром (див. 05-spaces.js)
-    guard('C', scenarioSilent('c', 'C (дані є, хмара мовчить)',
-      Object.assign({ [SB_TOKEN_KEY]: fakeSession(), flowtheme: 'desk-dark', theme_flat_default_v1: '1' }, LEGACY), true)),
-  ]);
+    C: () => scenarioSilent('c', 'C (дані є, хмара мовчить)',
+      Object.assign({ [SB_TOKEN_KEY]: fakeSession(), flowtheme: 'desk-dark', theme_flat_default_v1: '1' }, LEGACY), true),
+    R1: () => scenarioR1(),
+  };
+  await Promise.all(Object.keys(all).filter(k => !ONLY.length || ONLY.includes(k)).map(k => guard(k, all[k]())));
   clearTimeout(timer);
   try { fs.unlinkSync(blank); } catch (_) {}
   try { fs.unlinkSync(nativePreload); } catch (_) {}
+  try { fs.unlinkSync(cloudPreload); } catch (_) {}
   errors.slice(0, 15).forEach(m => console.log('   ⚠ консоль: ' + m));
   problems.forEach(p => console.log('   ✗ ' + p));
   console.log(problems.length ? '\n❌ Міграції: проблем ' + problems.length : '\n✅ Міграції: чисто');
