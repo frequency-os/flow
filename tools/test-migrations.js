@@ -501,6 +501,40 @@ async function scenarioR1() {
   win.destroy();
 }
 
+/* R2 · NEW-2: автозапис до перевірки сесії не робить стару локальну копію «новішою» за хмару.
+   Учорашнє нагадування задачі настало, поки застосунок був закритий. На старті перший load()
+   іде раніше, ніж supabase-js підтвердив сесію (тут — затримка 2 с), і checkDueReminders
+   ставить прапорець і зберігає дошку. Досі цей автозапис отримував мітку «зараз»: після входу
+   стара дошка вважалась новішою за хмару, ранкова нотатка з ноута не показувалась, а перша ж
+   ручна правка відправляла стару дошку в хмару. */
+async function scenarioR2() {
+  const S = 'R2 (автозапис до сесії проти новішої хмари)';
+  const task = { id: 'tk1', type: 'task', title: 'Податки', text: '', due: '', done: false, prio: 'none',
+    remindAt: new Date(Date.now() - 12 * 3600e3).toISOString() };
+  const local = Object.assign({}, POSTMIG, { flowapp_board: W({ f_fin: [task] }) });
+  const rows = cloudRowsFrom(local, T0);
+  // ноут уранці дописав нотатку — у хмарі дошка новіша за локальну
+  rows.board = { value: { f_fin: [task, { id: 'n_laptop', type: 'note', text: 'з ноута', title: '' }] },
+    updated_at: new Date(Date.now() - 3600e3).toISOString() };
+  const win = await makeCloudWin('r2', { rows, sessionDelay: 2000 });
+  await seed(win, local);
+  await start(win);
+  const st = await js(win, '({user:!!(window.sbUser&&window.sbUser()), ok:window.__sbCloudOk})');
+  if (!st.user || st.ok !== true) bad(S, 'сценарій не відтворено: сесія=' + st.user + ', хмара=' + st.ok);
+  const mem = await js(win, 'JSON.stringify(boards.f_fin||[])');
+  if (mem.indexOf('n_laptop') < 0) bad(S, 'після входу на екрані стара дошка — нотатки з ноута нема');
+  // автоправка не губиться: прапорець ставиться вже на свіжих даних і доходить у хмару
+  // (інакше нагадування вискакувало б на кожному старті)
+  if (!/"id":"tk1"[^}]*"remindFired":true/.test(cloudVal('r2', 'board'))) bad(S, 'прапорець нагадування tk1 не дійшов у хмару');
+  // людина щось править — уся дошка йде в хмару
+  CLOUDS.r2.writes = [];
+  await js(win, 'saveBoard(); 1');
+  await sleep(1500);
+  if (cloudVal('r2', 'board').indexOf('n_laptop') < 0) bad(S, 'перша ручна правка затерла в хмарі нотатку з ноута');
+  console.log(S + ': нотатка з ноута в памʼяті=' + (mem.indexOf('n_laptop') >= 0) + ' · у хмарі після правки=' + (cloudVal('r2', 'board').indexOf('n_laptop') >= 0));
+  win.destroy();
+}
+
 const ONLY = String(process.env.MIG_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
 app.whenReady().then(async () => {
   const timer = setTimeout(() => { console.log('❌ тайм-аут 180 с'); app.exit(2); }, 180000);
@@ -516,6 +550,7 @@ app.whenReady().then(async () => {
     C: () => scenarioSilent('c', 'C (дані є, хмара мовчить)',
       Object.assign({ [SB_TOKEN_KEY]: fakeSession(), flowtheme: 'desk-dark', theme_flat_default_v1: '1' }, LEGACY), true),
     R1: () => scenarioR1(),
+    R2: () => scenarioR2(),
   };
   await Promise.all(Object.keys(all).filter(k => !ONLY.length || ONLY.includes(k)).map(k => guard(k, all[k]())));
   clearTimeout(timer);

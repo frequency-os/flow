@@ -731,6 +731,13 @@
       const cur = window.storage.localMeta(key);
       let v = Date.now(), m = '';
       if(auto && !sbUserCache && (!cur.has || (cur.w && cur.v === 0))) v = 0;
+      /* NEW-2 (13.10.2026): автозапис ДО перевірки сесії (__sbReady ще false: supabase-js
+         довантажується, а перший load() уже йде) — мітку копії не міняємо. Це та сама копія
+         з автоправкою (прапорець нагадування), а не свіжа дія людини; зі свіжою міткою вона
+         після входу «перемагала» новішу хмару, і перша ж ручна правка затирала хмару старим.
+         Так само робить restampLocal. Програла хмарі — автоправка повториться в наступному
+         load() уже на свіжих даних. На native __sbReady=true з самого старту — без змін. */
+      else if(auto && window.__sbReady !== true && cur.has && cur.w) v = cur.v;
       if(Object.prototype.hasOwnProperty.call(keyRead, key)){
         /* На native сесія не відновлюється при старті (вхід — через frequency://auth
            у самій сесії), тож «без входу» там — звичайна робота з власними даними,
