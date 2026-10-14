@@ -17,6 +17,7 @@
     "test:migrations": "./tools/test-migrations.sh",
     "test:rls": "node tools/test-rls.mjs",
     "test:month": "./tools/test-month.sh",
+    "test:sync": "./tools/test-sync.sh",
     "build:mac": "python3 tools/build.py && electron-builder --mac",
     "deploy": "./tools/deploy.sh",
     "bugs": "./tools/bugs.sh",
