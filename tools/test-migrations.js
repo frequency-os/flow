@@ -535,6 +535,43 @@ async function scenarioR2() {
   win.destroy();
 }
 
+/* R3 · SYNC-A4: свіже з хмари лягає в локальну копію з міткою хмари.
+   Ноут бачив новішу дошку з хмари лише в памʼяті, а в localStorage лежала стара. Наступний
+   старт без мережі (або перша секунда до сесії) оживляв стару дошку, і перша ж правка
+   ставила їй свіжу мітку — після появи мережі вона затирала хмару. Тепер після читання
+   копія = хмарне з міткою хмари; а там, де локальна копія новіша, — не чіпаємо. */
+async function scenarioR3() {
+  const S = 'R3 (свіже з хмари в локальну копію)';
+  const at = ts => v => JSON.stringify({ _v: ts, d: JSON.stringify(v) });
+  const LOCAL_NEW = Date.now() - 600e3;   // goals_data тут правили 10 хв тому — новіше за хмару
+  const local = Object.assign({}, POSTMIG, {
+    flowapp_board: W({ f_fin: [{ id: 'n_old', type: 'note', text: 'стара', title: '' }] }),
+    flowapp_goals_data: at(LOCAL_NEW)({ goals: [], mission: 'локальна місія', planner: { tasks: [], blocks: [] } }) });
+  const rows = cloudRowsFrom(local, T0);
+  const CLOUD_TS = Date.now() - 3600e3;
+  rows.board = { value: { f_fin: [{ id: 'n_old', type: 'note', text: 'стара', title: '' },
+    { id: 'n_cloud', type: 'note', text: 'з телефона', title: '' }] }, updated_at: new Date(CLOUD_TS).toISOString() };
+  rows.goals_data = { value: { goals: [], mission: 'стара хмарна', planner: { tasks: [], blocks: [] } },
+    updated_at: new Date(T0 - 86400000).toISOString() };
+  const win = await makeCloudWin('r3', { rows });
+  await seed(win, local);
+  await start(win);
+  const s1 = await snap(win);
+  let b; try { b = JSON.parse(s1.flowapp_board); } catch (_) { b = {}; }
+  const okBoard = b._v === CLOUD_TS && String(b.d).indexOf('n_cloud') >= 0;
+  if (!okBoard) bad(S, 'після читання хмари локальна копія дошки стара (мітка ' + b._v + ', хмара ' + CLOUD_TS + ')');
+  let g; try { g = JSON.parse(s1.flowapp_goals_data); } catch (_) { g = {}; }
+  if (g._v !== LOCAL_NEW || String(g.d).indexOf('локальна місія') < 0) bad(S, 'новішу локальну копію goals_data перебито старим хмарним');
+  if (CLOUDS.r3.writes.some(w => w.key === 'board')) bad(S, 'дошка сама поїхала назад у хмару (' + CLOUDS.r3.writes.filter(w => w.key === 'board').length + ')');
+  // наступний старт без мережі — на екрані те, що людина вже бачила, а не тижнева копія
+  CLOUDS.r3.offline = true;
+  await start(win);
+  const mem = await js(win, 'JSON.stringify((boards.f_fin||[]).map(x=>x.id))');
+  if (mem.indexOf('n_cloud') < 0) bad(S, 'старт без мережі оживив стару дошку: ' + mem);
+  console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem);
+  win.destroy();
+}
+
 const ONLY = String(process.env.MIG_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
 app.whenReady().then(async () => {
   const timer = setTimeout(() => { console.log('❌ тайм-аут 180 с'); app.exit(2); }, 180000);
@@ -551,6 +588,7 @@ app.whenReady().then(async () => {
       Object.assign({ [SB_TOKEN_KEY]: fakeSession(), flowtheme: 'desk-dark', theme_flat_default_v1: '1' }, LEGACY), true),
     R1: () => scenarioR1(),
     R2: () => scenarioR2(),
+    R3: () => scenarioR3(),
   };
   await Promise.all(Object.keys(all).filter(k => !ONLY.length || ONLY.includes(k)).map(k => guard(k, all[k]())));
   clearTimeout(timer);

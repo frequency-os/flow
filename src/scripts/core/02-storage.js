@@ -638,13 +638,20 @@
        сам злив прочитане з памʼяттю і злите вийшло рівно хмарним (надгробки
        папок): інакше локальна копія лишалась би старою до першої правки. */
     window.sbCacheLocal = function(key, value){
-      if(!sb || !sbUserCache || !sbBatchCache || window.__flowWriteLock) return false;
-      const ts = sbBatchTs[key]; if(!ts) return false;
+      if(!sbBatchCache) return false;
+      return sbCacheFresh(key, value, sbBatchTs[key]);
+    };
+    /* Те саме для значення, яке щойно віддав sbGet (SYNC-A4): ts — мітка хмари цього ключа.
+       Пошкоджене (схоже на JSON, але не розбирається) не кладемо — хай лишається добра копія. */
+    function sbCacheFresh(key, value, ts){
+      if(!sb || !sbUserCache || window.__flowWriteLock) return false;
+      if(!ts || value==null) return false;
       if(key in sbWriteQueue || key in sbInFlight) return false;   // своя правка ще летить — вона новіша
       if(window.storage.localMeta(key).m) return false;            // незвірену копію зводить sbReconcile
       if(sbLocalVersion(key) > ts) return false;                   // локальна свіжіша — не чіпаємо
+      if(typeof value==='string' && /^[\[{]/.test(value)){ try{ JSON.parse(value); }catch(_){ return false; } }
       try{ origSet(key, value, false, { v: ts }); return true; }catch(_){ return false; }
-    };
+    }
     /* ── ЧИ МОЖНА ВІРИТИ ПОРОЖНЬОМУ ЧИТАННЮ? ──
        Головне питання перед будь-яким автоматичним записом: «у сховищі справді
        нічого нема» чи «сховище не відповіло»? Досі обидва випадки виглядали
@@ -1023,6 +1030,13 @@
         if(sbBatchCache && Object.prototype.hasOwnProperty.call(sbBatchCache,key)){
           const cloudTs = sbBatchTs[key]||0;
           if(localTs > cloudTs) return origGet(key);          // локальна свіжіша
+          /* SYNC-A4 (14.10.2026): хмарне новіше — кладемо його і в локальну копію, з міткою
+             хмари. Досі воно жило лише в памʼяті: старт без мережі (чи перша секунда до
+             сесії) оживляв стару копію, а перша ж правка робила її «новішою» за хмару.
+             Запобіжники — у sbCacheFresh: не під час скидання, не поверх кошика й польоту,
+             не поверх незвіреної 'u'/'g', не поверх новішої, не пошкоджене. Мітка = хмарна,
+             тож назад у хмару копія не їде. */
+          if(localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
           return { key, value: sbBatchCache[key], shared:false };
         }
         // 3) немає в кеші — точковий запит, теж зі звіркою свіжості
@@ -1031,7 +1045,10 @@
           if(!error && data){
             const cloudTs = Date.parse(data.updated_at)||0;
             if(localTs > cloudTs) return origGet(key);         // локальна свіжіша
-            return { key, value: sbFromCloud(data.value), shared:false };
+            const cv = sbFromCloud(data.value);
+            // кеш хмари ще не прийшов (перший load() якраз застав появу сесії) — так само в копію
+            if(localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}
+            return { key, value: cv, shared:false };
           }
         }catch(_){}
         // хмара порожня/недоступна — фолбек на локальну копію, щоб дані не «зникали»
