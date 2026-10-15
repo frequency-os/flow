@@ -654,7 +654,23 @@
       if(window.storage.localMeta(key).m) return false;            // незвірену копію зводить sbReconcile
       if(sbLocalVersion(key) > ts) return false;                   // локальна свіжіша — не чіпаємо
       if(typeof value==='string' && /^[\[{]/.test(value)){ try{ JSON.parse(value); }catch(_){ return false; } }
+      /* Рецензія 15.10.2026: порожнє з хмари ('{}', '[]') поверх НЕпорожньої локальної копії.
+         Не відсікаємо — це буває законно («Почати фінанси з нуля» на іншому пристрої), але
+         місцеву копію спершу кладемо в резерв (як звірка 'u'), щоб її можна було повернути. */
+      if(sbIsEmptyVal(value)){
+        let local = null; try{ local = window.storage.getLocal(key); }catch(_){}
+        if(local != null && !sbIsEmptyVal(local)) sbKeepHeld(key, local, 'порожнє з хмари лягло поверх місцевого');
+      }
       try{ origSet(key, value, false, { v: ts }); return true; }catch(_){ return false; }
+    }
+    // порожня заглушка: '', 'null', '[]', '{}' (з пробілами чи без)
+    function sbIsEmptyVal(v){
+      if(v == null) return true;
+      if(typeof v !== 'string') return false;
+      const t = v.trim();
+      if(t === '' || t === 'null') return true;
+      if(!/^[\[{]/.test(t)) return false;
+      try{ const p = JSON.parse(t); return Array.isArray(p) ? p.length === 0 : (!!p && typeof p==='object' && Object.keys(p).length === 0); }catch(_){ return false; }
     }
     /* ── ЧИ МОЖНА ВІРИТИ ПОРОЖНЬОМУ ЧИТАННЮ? ──
        Головне питання перед будь-яким автоматичним записом: «у сховищі справді
@@ -807,7 +823,7 @@
        Назва без «backup»/«bak»: такі ключі purgeDisposable() стирає першими.
        Не більше трьох (найстаріші прибираємо) і не більше ~1 МБ на один; їде в експорт. */
     const HK_PREFIX = 'flowapp___held_keep_';
-    function sbKeepHeld(key, value){
+    function sbKeepHeld(key, value, why){
       try{
         const str = JSON.stringify({ at: new Date().toISOString(), key, value });
         if(str.length > 1000000) throw new Error('завеликий');
@@ -815,8 +831,8 @@
         const all = [];
         for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(HK_PREFIX)===0) all.push(k); }
         all.sort(); while(all.length > 3) localStorage.removeItem(all.shift());
-        try{ console.warn('[Flow storage] спірне при звірці з хмарою відкладено в резерв:', key); }catch(_){}
-      }catch(_){ try{ console.warn('[Flow storage] спірне при звірці не влізло в резерв:', key); }catch(_){} }
+        try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці з хмарою') + ' — місцеве відкладено в резерв:', key); }catch(_){}
+      }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} }
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
        1) sbReconcile (кличе storage.get): прочитати хмарне і віддати злите.
@@ -1502,15 +1518,20 @@
     try{ localStorage.setItem(key, raw); }catch(_){}
     try{ const p=window.storage.set(key, raw, false); if(p&&p.catch)p.catch(()=>{}); }catch(_){}
   }
-  function prefCatchupOne(key, applyFn){
+  /* again — повторний прохід після входу (prefCatchupAll), а не перший, на розборі скриптів:
+     applyFn отримує це другим аргументом (обкладинки на першому проході зливають, а не заміняють) */
+  function prefCatchupOne(key, applyFn, again){
+    if(window.__flowWriteLock) return Promise.resolve();   // скидання: сирий localStorage не чіпаємо
     try{
       const p = window.storage.get(key);
       if(p && p.then) return p.then(r=>{
+        if(window.__flowWriteLock) return;
         if(r && r.value!=null && r.value !== localStorage.getItem(key)){
           try{ localStorage.setItem(key, r.value); }catch(_){}
           /* застосування — автоматичне (людина нічого не робила): якщо перемальовка раптом
              щось запише, хай іде як автозапис під запобіжниками SYNC-2 */
-          try{ if(window.storeAuto) window.storeAuto(()=>applyFn(r.value)); else applyFn(r.value); }catch(_){}
+          const ctx = { again: !!again };
+          try{ if(window.storeAuto) window.storeAuto(()=>applyFn(r.value, ctx)); else applyFn(r.value, ctx); }catch(_){}
         }
       }).catch(()=>{});
     }catch(_){}
@@ -1524,7 +1545,8 @@
      з живою хмарою (старт із сесією, OAuth, пул, «↻»). Застосування — лише памʼять,
      сирий localStorage і перемальовка, без запису в хмару. Не відправлену ще правку цього
      пристрою не перебиває: sbGet спершу віддає кошик, а новішу локальну копію — її.
-     {once:true} — лише перший прохід (великі дублікати B3: fin_ops, goals_data). */
+     {once:true} — лише перший прохід: великі дублікати B3 (fin_ops, goals_data) і те, що людина
+     вважає своїм для пристрою (місце котика, вкладка Огляду, розкладка вікна — рецензія 15.10). */
   const prefCatchReg = new Map();   // ключ → applyFn (повторна реєстрація заміняє)
   function prefCatchup(key, applyFn, opt){
     if(!(opt && opt.once)) prefCatchReg.set(key, applyFn);
@@ -1536,7 +1558,7 @@
     const has = window.sbCloudHas;
     // ключа в хмарі нема — нема чого наздоганяти (і зайвого точкового запиту теж)
     const jobs = [];
-    prefCatchReg.forEach((fn, k)=>{ if(!has || has(k)) jobs.push(prefCatchupOne(k, fn)); });
+    prefCatchReg.forEach((fn, k)=>{ if(!has || has(k)) jobs.push(prefCatchupOne(k, fn, true)); });
     await Promise.all(jobs);
     window.__prefCaught = true;   // налаштування цієї сесії вже звірено з хмарою (NEW-5)
     return true;

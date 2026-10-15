@@ -504,7 +504,8 @@
     try{ updateSummaryBg(); }catch(_){}
     } finally { endAuto(); }
     /* Легкі налаштування (prefCatchup) — ще раз, уже з хмари (SYNC-A3, 14.10.2026): на розборі
-       скриптів сесії ще не було. Поза storeAuto: лише памʼять і перемальовка, без запису. */
+       скриптів сесії ще не було. Після finally/endAuto, але кожне застосування prefCatchupAll сам
+       загортає в storeAuto: лише памʼять і перемальовка; випадковий запис — як автозапис. */
     try{ if(window.prefCatchupAll) await window.prefCatchupAll(); }catch(_){}
   }
   try{ applyHomeWidgets(); }catch(_){}

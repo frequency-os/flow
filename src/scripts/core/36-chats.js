@@ -98,7 +98,8 @@
   const htabOk=v=>HTABS.includes(v)||!!utById(v);
   let homeTab='folders';
   try{ const v=localStorage.getItem(HTAB_KEY); if(htabOk(v)) homeTab=v; }catch(_){}
-  prefCatchup(HTAB_KEY, v=>{ homeTab = htabOk(v) ? v : 'folders'; });
+  // {once:true}: вкладка Огляду — своя для пристрою, після входу з хмари не перечитується
+  prefCatchup(HTAB_KEY, v=>{ homeTab = htabOk(v) ? v : 'folders'; }, {once:true});
   /* на холодному старті сесії ще нема — prefCatchup бачить лише локальне; доганяємо хмару, коли сесія зʼявилась
      і після звірок (як 62-block-store.js), інакше новий пристрій не побачив би вкладок з іншого */
   let utCatchAt=0;

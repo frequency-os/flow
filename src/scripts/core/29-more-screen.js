@@ -642,7 +642,9 @@
     const na=document.getElementById('navAI'); if(na) na.onclick=()=>{ if(window.aiChatSheet) window.aiChatSheet(); };
     const nm=document.getElementById('navMore'); if(nm) nm.onclick=goMore;
     try{ flowCapRender(); visInterval(flowCapRender,60000,{now:true}); }catch(_){}
-    try{ prefCatchup('pet_pos',()=>flowCapRender()); prefCatchup('pet_sleep',()=>flowCapRender()); }catch(_){}
+    /* {once:true}: місце й сон котика — свої для кожного пристрою (екрани різні); після входу
+       з хмари не перечитуємо, інакше котик стрибав би між пристроями й міг лягти на кнопку */
+    try{ prefCatchup('pet_pos',()=>flowCapRender(),{once:true}); prefCatchup('pet_sleep',()=>flowCapRender(),{once:true}); }catch(_){}
     document.querySelectorAll('.dsb-i[data-dnav="more"]').forEach(b=>b.onclick=goMore);
     renderMore();
     renderAccount();

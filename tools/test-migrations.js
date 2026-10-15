@@ -553,6 +553,8 @@ async function scenarioR3() {
     { id: 'n_cloud', type: 'note', text: 'з телефона', title: '' }] }, updated_at: new Date(CLOUD_TS).toISOString() };
   rows.goals_data = { value: { goals: [], mission: 'стара хмарна', planner: { tasks: [], blocks: [] } },
     updated_at: new Date(T0 - 86400000).toISOString() };
+  // «Почати фінанси з нуля» на телефоні: у хмарі fin_ops — порожній список, новіший за місцевий
+  rows.fin_ops = { value: [], updated_at: new Date(CLOUD_TS).toISOString() };
   const win = await makeCloudWin('r3', { rows });
   await seed(win, local);
   await start(win);
@@ -563,12 +565,19 @@ async function scenarioR3() {
   let g; try { g = JSON.parse(s1.flowapp_goals_data); } catch (_) { g = {}; }
   if (g._v !== LOCAL_NEW || String(g.d).indexOf('локальна місія') < 0) bad(S, 'новішу локальну копію goals_data перебито старим хмарним');
   if (CLOUDS.r3.writes.some(w => w.key === 'board')) bad(S, 'дошка сама поїхала назад у хмару (' + CLOUDS.r3.writes.filter(w => w.key === 'board').length + ')');
+  /* Рецензія (2): порожнє з хмари законно лягає поверх (скидання фінансів), але непорожня
+     місцева копія не зникає безслідно — лежить у резерві (sbKeepHeld), звідки її можна повернути */
+  let fo; try { fo = JSON.parse(s1.flowapp_fin_ops); } catch (_) { fo = {}; }
+  if (fo._v !== CLOUD_TS || fo.d !== '[]') bad(S, 'порожній fin_ops з хмари не ліг у локальну копію (скидання фінансів не дійшло): ' + String(s1.flowapp_fin_ops).slice(0, 80));
+  const held = Object.keys(s1).filter(k => k.indexOf('flowapp___held_keep_') === 0 && /_fin_ops$/.test(k));
+  const heldOk = held.some(k => String(s1[k]).indexOf('o1') >= 0);
+  if (!heldOk) bad(S, 'непорожню місцеву fin_ops замінено порожньою з хмари без резерву (sbKeepHeld): ' + (held.join(',') || 'резерву нема'));
   // наступний старт без мережі — на екрані те, що людина вже бачила, а не тижнева копія
   CLOUDS.r3.offline = true;
   await start(win);
   const mem = await js(win, 'JSON.stringify((boards.f_fin||[]).map(x=>x.id))');
   if (mem.indexOf('n_cloud') < 0) bad(S, 'старт без мережі оживив стару дошку: ' + mem);
-  console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem);
+  console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem + ' · fin_ops у резерві=' + heldOk);
   win.destroy();
 }
 
@@ -582,7 +591,9 @@ async function scenarioR4() {
   const pw = (ts, raw) => JSON.stringify({ _v: ts, d: raw });   // як лягає prefSet: сирий рядок у d
   const LOC = { main_cur: 'UAH', spaces_map_v2: JSON.stringify({ f_fin: [{ id: 'main', name: 'Головний' }] }),
     folderopts: JSON.stringify({ size: 'm', sort: 'manual', covers: 1 }), hero_look: JSON.stringify({ mia: { outfit: 'logo' } }),
-    flowPgCovers: JSON.stringify({ f_fin: { g: 1 } }) };
+    flowPgCovers: JSON.stringify({ f_fin: { g: 1 } }),
+    // Рецензія (1): тема їде між пристроями, а вкладка Огляду й місце котика — свої для пристрою
+    flowtheme: 'dark', hometab: 'chats', pet_pos: JSON.stringify({ x: 10, y: 20 }) };
   const local = Object.assign({}, POSTMIG);
   Object.keys(LOC).forEach(k => { local[k] = LOC[k]; local['flowapp_' + k] = pw(T0, LOC[k]); });
   const rows = cloudRowsFrom(POSTMIG, T0);
@@ -590,7 +601,8 @@ async function scenarioR4() {
   const CLOUD = { main_cur: 'EUR',
     spaces_map_v2: { f_fin: [{ id: 'main', name: 'Головний' }, { id: 'ph', name: 'Тема з телефона' }] },
     folderopts: { size: 'l', sort: 'name', covers: 1 }, hero_look: { mia: { outfit: 'hoodie' } },
-    flowPgCovers: { f_fin: { g: 2 }, chat_x: { g: 3 } } };
+    flowPgCovers: { f_fin: { g: 2 }, chat_x: { g: 3 } },
+    flowtheme: 'studio-light', hometab: 'spheres', pet_pos: { x: 200, y: 300 } };
   Object.keys(CLOUD).forEach(k => { rows[k] = { value: CLOUD[k], updated_at: at }; });
   const win = await makeCloudWin('r4', { rows });
   await seed(win, local);
@@ -598,8 +610,12 @@ async function scenarioR4() {
   const C = CLOUDS.r4;
   const got = await js(win, `JSON.stringify({ cur: mainCur(), raw: localStorage.getItem('main_cur'),
     sp: (spacesMap.f_fin||[]).map(s=>s.id), fo: folderOpts.size, hero: localStorage.getItem('hero_look'),
-    cov: window.__pgCovers && window.__pgCovers.get('f_fin'), caught: !!(window.prefsCaught && window.prefsCaught()) })`);
+    cov: window.__pgCovers && window.__pgCovers.get('f_fin'), caught: !!(window.prefsCaught && window.prefsCaught()),
+    theme: localStorage.getItem('flowtheme'), htab: localStorage.getItem('hometab'), pet: localStorage.getItem('pet_pos') })`);
   const g = JSON.parse(got);
+  if (g.theme !== 'studio-light') bad(S, 'тема лишилась місцевою: ' + g.theme + ' (у хмарі studio-light)');
+  if (g.htab !== 'chats') bad(S, 'вкладку Огляду цього пристрою перебито хмарною: ' + g.htab);
+  if (String(g.pet).indexOf('"x":10') < 0) bad(S, 'місце котика цього пристрою перебито хмарним: ' + g.pet);
   if (g.cur !== 'EUR') bad(S, 'головна валюта лишилась місцевою: ' + g.cur + ' (у хмарі EUR)');
   if (g.sp.indexOf('ph') < 0) bad(S, 'тема з телефона не видна: ' + g.sp.join(','));
   if (g.fo !== 'l') bad(S, 'вигляд папок лишився місцевим: ' + g.fo);
@@ -623,7 +639,29 @@ async function scenarioR4() {
   await sleep(300);
   const fo2 = await js(win, 'folderOpts.size');
   if (fo2 !== 's') bad(S, 'після пулу вигляд папок не оновився: ' + fo2);
+  const pet2 = await js(win, "localStorage.getItem('pet_pos')+' '+localStorage.getItem('hometab')");
+  if (pet2.indexOf('"x":10') < 0 || pet2.indexOf('chats') < 0) bad(S, 'після пулу котик/вкладка Огляду прийшли з хмари: ' + pet2);
   console.log(S + ': ' + got + ' · після пулу folderopts=' + fo2 + ' · сам відправив: ' + (self.join(',') || '—'));
+  win.destroy();
+}
+
+/* R5 · Рецензія (3): обкладинки на старті без сесії — злиття, як до латки S7.
+   Без сесії prefCatchup бачить лише збережену копію (flowapp_flowPgCovers). Досі (до 14.10)
+   її зливали з сирою копією flowPgCovers — сира перемагала; латка S7 почала брати збережене
+   цілим, і обкладинки, що жили лише в сирій копії, зникали з екрана. Після входу хмарне,
+   як і раніше, береться цілим (R4). */
+async function scenarioR5() {
+  const S = 'R5 (обкладинки на старті без сесії)';
+  const win = await makeWin('r5', true);
+  await seed(win, Object.assign({}, POSTMIG, {
+    flowPgCovers: JSON.stringify({ f_raw: { g: 1 }, f_both: { g: 5 } }),
+    flowapp_flowPgCovers: JSON.stringify({ _v: T0, d: JSON.stringify({ f_st: { g: 2 }, f_both: { g: 9 } }) }) }));
+  await start(win);
+  const got = JSON.parse(await js(win, `JSON.stringify(['f_raw','f_st','f_both'].map(k=>{ const c=window.__pgCovers&&window.__pgCovers.get(k); return c?c.g:null; }))`));
+  if (got[0] !== 1) bad(S, 'обкладинка лише з сирої копії зникла: f_raw=' + got[0]);
+  if (got[1] !== 2) bad(S, 'обкладинка зі збереженої копії не прийшла: f_st=' + got[1]);
+  if (got[2] !== 5) bad(S, 'спірну обкладинку взято не з сирої копії: f_both=' + got[2] + ' (мало бути 5)');
+  console.log(S + ': f_raw/f_st/f_both = ' + got.join('/'));
   win.destroy();
 }
 
@@ -645,6 +683,7 @@ app.whenReady().then(async () => {
     R2: () => scenarioR2(),
     R3: () => scenarioR3(),
     R4: () => scenarioR4(),
+    R5: () => scenarioR5(),
   };
   await Promise.all(Object.keys(all).filter(k => !ONLY.length || ONLY.includes(k)).map(k => guard(k, all[k]())));
   clearTimeout(timer);

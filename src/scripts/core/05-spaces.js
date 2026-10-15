@@ -390,8 +390,9 @@
   let sidebarCollapsed=false, spaceFull=false;
   try{ sidebarCollapsed = localStorage.getItem('sidebarcol')==='1'; }catch(_){}
   try{ spaceFull = localStorage.getItem('spacefull')==='1'; }catch(_){}
-  prefCatchup('sidebarcol', v=>{ sidebarCollapsed = v==='1'; try{applyChrome();}catch(_){} });
-  prefCatchup('spacefull', v=>{ spaceFull = v==='1'; try{applyChrome();}catch(_){} });
+  // {once:true}: розкладка вікна — своя для пристрою, після входу з хмари не перечитується
+  prefCatchup('sidebarcol', v=>{ sidebarCollapsed = v==='1'; try{applyChrome();}catch(_){} }, {once:true});
+  prefCatchup('spacefull', v=>{ spaceFull = v==='1'; try{applyChrome();}catch(_){} }, {once:true});
   function applyChrome(){
     document.body.classList.toggle('sidebar-collapsed', sidebarCollapsed);
     document.body.classList.toggle('space-full', spaceFull);
@@ -410,7 +411,7 @@
   // ── Варіант 3: панель віджетів на Огляді (десктоп) ──
   let homeWidgets=false;
   try{ homeWidgets = localStorage.getItem('homewidgets')==='1'; }catch(_){}
-  prefCatchup('homewidgets', v=>{ homeWidgets = v==='1'; });
+  prefCatchup('homewidgets', v=>{ homeWidgets = v==='1'; }, {once:true});   // своє для пристрою (див. sidebarcol)
   function applyHomeWidgets(){
     document.body.classList.toggle('home-widgets', homeWidgets);
     // якщо ми зараз на Огляді — гарантуємо клас in-home для показу панелі
