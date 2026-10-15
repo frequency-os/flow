@@ -552,7 +552,11 @@ async function scenarioR3() {
     flowapp_envelopes: W([{ id: 'e_loc', name: 'Мрія', ops: [] }]),
     flowapp_wishes_board: W([{ id: 'w_loc', cap: 'мрія' }]),
     // F1: місцева копія >1 МБ — у резерв не влізе
-    flowapp_debts: W([{ id: 'd_big', name: 'Петро', amount: 100, date: '2026-08-01', note: 'x'.repeat(1100000) }]) },
+    flowapp_debts: W([{ id: 'd_big', name: 'Петро', amount: 100, date: '2026-08-01', note: 'x'.repeat(1100000) }]),
+    /* F4 (рецензія 9da3b34): новий iPhone гостем — заводські папки лягли з міткою 0 (SYNC-1).
+       Копія Є (has), але мітка 0: після входу її треба освіжити хмарним, а не пропускати. */
+    flowapp_folders_cfg: JSON.stringify({ _v: 0, d: JSON.stringify({ work: { c: '#6a7dff', emoji: '💼', name: 'Робота' } }) }),
+    flowapp_folders_order: JSON.stringify({ _v: 0, d: JSON.stringify(['work']) }) },
     Object.fromEntries(HELD_U.map(k => [k, JSON.stringify({ at: '2026-10-15T00:00:00Z', key: 'board', value: '{"u":1}' })])));
   const rows = cloudRowsFrom(local, T0);
   // F4: ключ, якого на цьому пристрої нема, — хмарна копія не має сама лягати в localStorage
@@ -562,6 +566,10 @@ async function scenarioR3() {
     { id: 'n_cloud', type: 'note', text: 'з телефона', title: '' }] }, updated_at: new Date(CLOUD_TS).toISOString() };
   rows.goals_data = { value: { goals: [], mission: 'стара хмарна', planner: { tasks: [], blocks: [] } },
     updated_at: new Date(T0 - 86400000).toISOString() };
+  // F4: справжні папки акаунта — у хмарі
+  rows.folders_cfg = { value: { f_fin: { custom: true, name: 'Фінанси', emoji: '💰', c: '#22c55e' },
+    f_cloud: { custom: true, name: 'З хмари', emoji: '☁️', c: '#5b8def' } }, updated_at: new Date(CLOUD_TS).toISOString() };
+  rows.folders_order = { value: ['f_fin', 'f_cloud'], updated_at: new Date(CLOUD_TS).toISOString() };
   // «Почати фінанси з нуля» на телефоні: у хмарі fin_ops — порожній список, новіший за місцевий
   rows.fin_ops = { value: [], updated_at: new Date(CLOUD_TS).toISOString() };
   ['envelopes', 'wishes_board', 'debts'].forEach(k => { rows[k] = { value: [], updated_at: new Date(CLOUD_TS).toISOString() }; });
@@ -586,7 +594,8 @@ async function scenarioR3() {
   const lostU = HELD_U.filter(k => !(k in s1));
   if (lostU.length) bad(S, 'порожнє з хмари витіснило з резерву спірні правки звірки \'u\': ' + lostU.length + ' з 3');
   const wipeHeld = Object.keys(s1).filter(k => k.indexOf('flowapp___held_wipe_') === 0);
-  if (wipeHeld.length < 1 || wipeHeld.length > 3) bad(S, 'резерв «порожнє з хмари» (flowapp___held_wipe_*) має 1–3 записи, а є ' + wipeHeld.length);
+  // ліміт 6: одне скидання фінансів обнуляє 4 списки — жоден не має витіснятись тим самим скиданням
+  if (wipeHeld.length < 1 || wipeHeld.length > 6) bad(S, 'резерв «порожнє з хмари» (flowapp___held_wipe_*) має 1–6 записів, а є ' + wipeHeld.length);
   /* F1: місцева копія не влізла в резерв (>1 МБ) — її не перезаписуємо */
   let db; try { db = JSON.parse(s1.flowapp_debts); } catch (_) { db = {}; }
   const bigKept = db._v === T0 && String(db.d).indexOf('d_big') >= 0;
@@ -598,9 +607,26 @@ async function scenarioR3() {
   await start(win);
   const mem = await js(win, 'JSON.stringify((boards.f_fin||[]).map(x=>x.id))');
   if (mem.indexOf('n_cloud') < 0) bad(S, 'старт без мережі оживив стару дошку: ' + mem);
+  /* F4: копію з міткою 0 після входу освіжено хмарним — офлайн-старт бачить хмарні папки,
+     а ручна правка без мережі потім не затирає хмарний folders_cfg заводським */
+  let fc; try { fc = JSON.parse(s1.flowapp_folders_cfg); } catch (_) { fc = {}; }
+  const fcFresh = fc._v === CLOUD_TS && String(fc.d).indexOf('f_cloud') >= 0;
+  if (!fcFresh) bad(S, 'заводська копія folders_cfg (мітка 0) після входу не освіжена хмарним: мітка ' + fc._v);
+  const fMem = await js(win, 'JSON.stringify(Object.keys(folders))');
+  if (fMem.indexOf('f_cloud') < 0) bad(S, 'старт без мережі показав заводські папки замість хмарних: ' + fMem);
+  await js(win, `(()=>{ folders.f_new={ key:'f_new', c:'#5b8def', emoji:'📁', name:'Нова', custom:true, widgets:[] };
+    order.push('f_new'); saveFolders(); return 1; })()`);
+  await sleep(800);
+  CLOUDS.r3.offline = false;
+  await js(win, 'window.dispatchEvent(new Event("online")); 1');
+  // черга повторює відправку з паузою — чекаємо, доки кошик спорожніє (до 20 с)
+  for (let i = 0; i < 40; i++) { if (!(await js(win, "localStorage.getItem('flowapp___sb_outbox')||''")).includes('folders_cfg')) break; await sleep(500); }
+  const fCloud = cloudVal('r3', 'folders_cfg');
+  if (fCloud.indexOf('f_cloud') < 0) bad(S, 'ручна правка після офлайн-старту затерла хмарні папки: ' + fCloud.slice(0, 120));
   console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem + ' · fin_ops у резерві=' + heldOk +
     ' · резерв \'u\' цілий=' + (HELD_U.length - lostU.length) + '/3 · резерв порожнього=' + wipeHeld.length + ' · debts >1 МБ ціла=' + bigKept +
-    ' · values_state не закешовано=' + !('flowapp_values_state' in s1));
+    ' · values_state не закешовано=' + !('flowapp_values_state' in s1) + ' · folders_cfg з міткою 0 освіжено=' + fcFresh +
+    ' · офлайн-папки ' + fMem + ' · хмарні папки після правки цілі=' + (fCloud.indexOf('f_cloud') >= 0) + (fCloud.indexOf('f_new') >= 0 ? ' (+f_new)' : ''));
   win.destroy();
 }
 

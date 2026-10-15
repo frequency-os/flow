@@ -828,7 +828,10 @@
        Окремо (F1, 16.10) — місцеве, на яке лягло порожнє з хмари: flowapp___held_wipe_<час>_<ключ>.
        У кожного префікса свій ліміт, тож скидання на іншому пристрої не витісняє правок людини.
        Назва без «backup»/«bak»: такі ключі purgeDisposable() стирає першими.
-       Не більше трьох на префікс (найстаріші прибираємо) і не більше ~1 МБ на один.
+       Ліміт на префікс (найстаріші прибираємо): спірного 'u' — три; порожнього з хмари — шість,
+       бо одне «Почати фінанси з нуля» на іншому пристрої саме по собі обнуляє чотири списки
+       (finResetAll), і з лімітом 3 перший з них витіснявся б тим самим скиданням.
+       Не більше ~1 МБ на один запис.
        Повертає true, лише якщо копія справді лягла в резерв. */
     const HK_PREFIX = 'flowapp___held_keep_';
     const HW_PREFIX = 'flowapp___held_wipe_';
@@ -840,7 +843,8 @@
         localStorage.setItem(P + Date.now() + '_' + key, str);
         const all = [];
         for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(P)===0) all.push(k); }
-        all.sort(); while(all.length > 3) localStorage.removeItem(all.shift());
+        const max = P === HW_PREFIX ? 6 : 3;
+        all.sort(); while(all.length > max) localStorage.removeItem(all.shift());
         try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці з хмарою') + ' — місцеве відкладено в резерв:', key); }catch(_){}
         return true;
       }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} return false; }
@@ -1067,10 +1071,14 @@
              Запобіжники — у sbCacheFresh: не під час скидання, не поверх кошика й польоту,
              не поверх незвіреної 'u'/'g', не поверх новішої, не пошкоджене. Мітка = хмарна,
              тож назад у хмару копія не їде. */
-          /* F4 (16.10): лише НАЯВНУ локальну копію (localTs > 0). Ключ, якого тут нема, не
-             кешуємо — інакше новий пристрій тягнув би весь обсяг хмари в localStorage
-             (квота, purgeDisposable без дії людини). */
-          if(localTs > 0 && localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
+          /* F4 (16.10): лише НАЯВНУ локальну копію. Ключ, якого тут нема, не кешуємо —
+             інакше новий пристрій тягнув би весь обсяг хмари в localStorage (квота,
+             purgeDisposable без дії людини). Саме «чи є копія» (localMeta.has), а не
+             localTs > 0: заводська копія гостя має мітку 0 (SYNC-1), і якщо її не освіжити,
+             офлайн-старт показує заводське, а перша ручна правка зі свіжою міткою
+             затирає ним хмару (рецензія 9da3b34, тест R3). */
+          const hasLocal = window.storage.localMeta(key).has;
+          if(hasLocal && localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
           return { key, value: sbBatchCache[key], shared:false };
         }
         // 3) немає в кеші — точковий запит, теж зі звіркою свіжості
@@ -1081,7 +1089,7 @@
             if(localTs > cloudTs) return origGet(key);         // локальна свіжіша
             const cv = sbFromCloud(data.value);
             // кеш хмари ще не прийшов (перший load() якраз застав появу сесії) — так само в копію
-            if(localTs > 0 && localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}   // F4 — як вище
+            if(window.storage.localMeta(key).has && localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}   // F4 — як вище
             return { key, value: cv, shared:false };
           }
         }catch(_){}
