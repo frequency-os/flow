@@ -572,6 +572,61 @@ async function scenarioR3() {
   win.destroy();
 }
 
+/* R4 · SYNC-A3 + NEW-5 + S7: легкі налаштування (prefSet/prefCatchup) після входу читаються з хмари.
+   Досі prefCatchup питав сховище один раз — на розборі скриптів, коли сесії ще нема, — і бачив
+   лише локальну копію. На телефоні вибрали € і додали тему в папці, на ноуті змінили вигляд
+   героя й обкладинку — інший пристрій цього не бачив, а перша ж його правка (перейменувати
+   тему, поставити обкладинку іншій папці) відправляла в хмару ВЕСЬ свій старий ключ. */
+async function scenarioR4() {
+  const S = 'R4 (налаштування з хмари після входу)';
+  const pw = (ts, raw) => JSON.stringify({ _v: ts, d: raw });   // як лягає prefSet: сирий рядок у d
+  const LOC = { main_cur: 'UAH', spaces_map_v2: JSON.stringify({ f_fin: [{ id: 'main', name: 'Головний' }] }),
+    folderopts: JSON.stringify({ size: 'm', sort: 'manual', covers: 1 }), hero_look: JSON.stringify({ mia: { outfit: 'logo' } }),
+    flowPgCovers: JSON.stringify({ f_fin: { g: 1 } }) };
+  const local = Object.assign({}, POSTMIG);
+  Object.keys(LOC).forEach(k => { local[k] = LOC[k]; local['flowapp_' + k] = pw(T0, LOC[k]); });
+  const rows = cloudRowsFrom(POSTMIG, T0);
+  const at = new Date(Date.now() - 3600e3).toISOString();
+  const CLOUD = { main_cur: 'EUR',
+    spaces_map_v2: { f_fin: [{ id: 'main', name: 'Головний' }, { id: 'ph', name: 'Тема з телефона' }] },
+    folderopts: { size: 'l', sort: 'name', covers: 1 }, hero_look: { mia: { outfit: 'hoodie' } },
+    flowPgCovers: { f_fin: { g: 2 }, chat_x: { g: 3 } } };
+  Object.keys(CLOUD).forEach(k => { rows[k] = { value: CLOUD[k], updated_at: at }; });
+  const win = await makeCloudWin('r4', { rows });
+  await seed(win, local);
+  await start(win);
+  const C = CLOUDS.r4;
+  const got = await js(win, `JSON.stringify({ cur: mainCur(), raw: localStorage.getItem('main_cur'),
+    sp: (spacesMap.f_fin||[]).map(s=>s.id), fo: folderOpts.size, hero: localStorage.getItem('hero_look'),
+    cov: window.__pgCovers && window.__pgCovers.get('f_fin'), caught: !!(window.prefsCaught && window.prefsCaught()) })`);
+  const g = JSON.parse(got);
+  if (g.cur !== 'EUR') bad(S, 'головна валюта лишилась місцевою: ' + g.cur + ' (у хмарі EUR)');
+  if (g.sp.indexOf('ph') < 0) bad(S, 'тема з телефона не видна: ' + g.sp.join(','));
+  if (g.fo !== 'l') bad(S, 'вигляд папок лишився місцевим: ' + g.fo);
+  if (String(g.hero).indexOf('hoodie') < 0) bad(S, 'вигляд героя лишився місцевим: ' + g.hero);
+  if (!g.cov || g.cov.g !== 2) bad(S, 'обкладинка папки лишилась місцевою: ' + JSON.stringify(g.cov));
+  // зарплата Роботи чекає на звірку налаштувань — після load() з хмарою ворота мусять відчинитись
+  if (!g.caught) bad(S, 'налаштування не позначено звіреними (prefsCaught) — зарплата Роботи не запишеться');
+  // старт сам нічого з цього не відправляє — інакше стара копія лягла б поверх хмари
+  const self = C.writes.filter(w => w.key in CLOUD).map(w => w.key);
+  if (self.length) bad(S, 'старт сам відправив у хмару: ' + self.join(', '));
+  // людина правит інше — у хмару йде ключ уже на основі хмарного
+  await js(win, `(()=>{ activeSpaceMap.f_fin='main'; saveSpacesMeta(); window.__pgCovers.set('f_new',{g:0}); return 1; })()`);
+  await sleep(1500);
+  if (cloudVal('r4', 'spaces_map_v2').indexOf('"ph"') < 0) bad(S, 'правка на цьому пристрої затерла в хмарі тему з телефона');
+  if (cloudVal('r4', 'flowPgCovers').indexOf('chat_x') < 0 || cloudVal('r4', 'flowPgCovers').indexOf('"g":2') < 0)
+    bad(S, 'нова обкладинка затерла в хмарі обкладинки з іншого пристрою: ' + cloudVal('r4', 'flowPgCovers'));
+  // інший пристрій змінив вигляд папок уже після старту — пул («↻», фокус) підхоплює й налаштування
+  C.rows.folderopts = { value: { size: 's', sort: 'manual', covers: 1 }, updated_at: new Date(Date.now() + 1000).toISOString() };
+  await sleep(1100);
+  await js(win, '(async()=>{ await window.sbPullAndLoad(); return 1; })()');
+  await sleep(300);
+  const fo2 = await js(win, 'folderOpts.size');
+  if (fo2 !== 's') bad(S, 'після пулу вигляд папок не оновився: ' + fo2);
+  console.log(S + ': ' + got + ' · після пулу folderopts=' + fo2 + ' · сам відправив: ' + (self.join(',') || '—'));
+  win.destroy();
+}
+
 const ONLY = String(process.env.MIG_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
 app.whenReady().then(async () => {
   const timer = setTimeout(() => { console.log('❌ тайм-аут 180 с'); app.exit(2); }, 180000);
@@ -589,6 +644,7 @@ app.whenReady().then(async () => {
     R1: () => scenarioR1(),
     R2: () => scenarioR2(),
     R3: () => scenarioR3(),
+    R4: () => scenarioR4(),
   };
   await Promise.all(Object.keys(all).filter(k => !ONLY.length || ONLY.includes(k)).map(k => guard(k, all[k]())));
   clearTimeout(timer);

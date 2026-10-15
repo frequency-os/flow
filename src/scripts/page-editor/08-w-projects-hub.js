@@ -532,11 +532,16 @@
   var COVKEY='flowPgCovers';
   var covers={};
   try{ covers=JSON.parse(localStorage.getItem(COVKEY)||'{}')||{}; }catch(_){ covers={}; }
+  /* S7 (14.10.2026): обкладинки з хмари — через prefCatchup, тобто ще раз після входу (кінець
+     load()). Досі читали один раз до сесії і зливали Object.assign(хмара, місцеве) — місцеве
+     перемагало, і перша ж нова обкладинка відкочувала в хмарі змінені на іншому пристрої.
+     sbGet уже вирішив за мітками, що новіше (і кошик не віддасть хмарі), тож беремо цілим.
+     Жест ще не зберігся (covSaveT) — не чіпаємо: місцева правка новіша, за мить піде сама. */
   try{
-    var _cp=window.storage&&window.storage.get&&window.storage.get(COVKEY);
-    if(_cp&&_cp.then)_cp.then(function(r){
-      if(r&&r.value){ try{ var v=JSON.parse(r.value)||{}; covers=Object.assign({},v,covers); renderCover(); }catch(_){} }
-    }).catch(function(){});
+    if(window.prefCatchup) window.prefCatchup(COVKEY, function(raw){
+      if(covSaveT) return;
+      try{ var v=JSON.parse(raw); if(v&&typeof v==='object'&&!Array.isArray(v)){ covers=v; renderCover(); } }catch(_){}
+    });
   }catch(_){}
   /* ── В1 (10.10.2026): картинка обкладинки — у сховищі фото (PhotoDB + хмара фото), а в ключі
      flowPgCovers лише посилання «idb:pc_…». Раніше кожна обкладинка лежала тут як data-URL

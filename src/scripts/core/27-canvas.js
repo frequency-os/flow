@@ -503,6 +503,9 @@
     try{ renderDashboard(); }catch(e){ console.error('dashboard',e); }
     try{ updateSummaryBg(); }catch(_){}
     } finally { endAuto(); }
+    /* Легкі налаштування (prefCatchup) — ще раз, уже з хмари (SYNC-A3, 14.10.2026): на розборі
+       скриптів сесії ще не було. Поза storeAuto: лише памʼять і перемальовка, без запису. */
+    try{ if(window.prefCatchupAll) await window.prefCatchupAll(); }catch(_){}
   }
   try{ applyHomeWidgets(); }catch(_){}
   try{ applyTheme(); }catch(_){}

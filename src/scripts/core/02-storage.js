@@ -464,6 +464,8 @@
           sbTabOwner = u.id;
         }
       }
+      // інший акаунт (чи вихід) — налаштування ще не звірені з його хмарою (prefsCaught, NEW-5)
+      if((u&&u.id) !== (sbUserCache&&sbUserCache.id)) window.__prefCaught = false;
       sbUserCache = u;
       window.__flowForeign = sbForeign ? { owner: sbForeign.email, as: sbForeign.as } : null;
       if(sbForeign && !was){
@@ -623,6 +625,8 @@
        правили з іншого, локальна копія стара, і бекап лише з localStorage
        зберіг би НЕ те, що людина бачить на екрані. Віддаємо у форматі
        localStorage ({_v,d}), щоб бекап просто поклав їх поверх локальних. */
+    // чи є ключ у кеші хмари (prefCatchupAll не смикає мережу заради ключів, яких там нема)
+    window.sbCloudHas = function(key){ return !!(sbBatchCache && Object.prototype.hasOwnProperty.call(sbBatchCache, key)); };
     window.sbCloudFresher = function(){
       if(!sb || !sbUserCache || !sbBatchCache) return null;
       const out = {};
@@ -1498,17 +1502,53 @@
     try{ localStorage.setItem(key, raw); }catch(_){}
     try{ const p=window.storage.set(key, raw, false); if(p&&p.catch)p.catch(()=>{}); }catch(_){}
   }
-  function prefCatchup(key, applyFn){
+  function prefCatchupOne(key, applyFn){
     try{
       const p = window.storage.get(key);
-      if(p && p.then) p.then(r=>{
+      if(p && p.then) return p.then(r=>{
         if(r && r.value!=null && r.value !== localStorage.getItem(key)){
           try{ localStorage.setItem(key, r.value); }catch(_){}
-          try{ applyFn(r.value); }catch(_){}
+          /* застосування — автоматичне (людина нічого не робила): якщо перемальовка раптом
+             щось запише, хай іде як автозапис під запобіжниками SYNC-2 */
+          try{ if(window.storeAuto) window.storeAuto(()=>applyFn(r.value)); else applyFn(r.value); }catch(_){}
         }
       }).catch(()=>{});
     }catch(_){}
+    return Promise.resolve();
   }
+  /* SYNC-A3 / NEW-5 (14.10.2026): prefCatchup кличуть на розборі скриптів — сесії ще нема,
+     і sbGet бачив лише локальну копію. Повтору після входу не було, тож налаштування з
+     іншого пристрою (головна валюта, карта тем, вигляд папок і героя, обкладинки…) сюди
+     не доходили, а перша ж правка відправляла в хмару весь старий ключ. Тепер кожен ключ
+     запамʼятовується, і prefCatchupAll() проходить їх ще раз — у кінці кожного load()
+     з живою хмарою (старт із сесією, OAuth, пул, «↻»). Застосування — лише памʼять,
+     сирий localStorage і перемальовка, без запису в хмару. Не відправлену ще правку цього
+     пристрою не перебиває: sbGet спершу віддає кошик, а новішу локальну копію — її.
+     {once:true} — лише перший прохід (великі дублікати B3: fin_ops, goals_data). */
+  const prefCatchReg = new Map();   // ключ → applyFn (повторна реєстрація заміняє)
+  function prefCatchup(key, applyFn, opt){
+    if(!(opt && opt.once)) prefCatchReg.set(key, applyFn);
+    return prefCatchupOne(key, applyFn);
+  }
+  window.prefCatchup = prefCatchup;
+  window.prefCatchupAll = async function(){
+    if(!(window.sbUser && window.sbUser()) || window.__sbCloudOk !== true) return false;
+    const has = window.sbCloudHas;
+    // ключа в хмарі нема — нема чого наздоганяти (і зайвого точкового запиту теж)
+    const jobs = [];
+    prefCatchReg.forEach((fn, k)=>{ if(!has || has(k)) jobs.push(prefCatchupOne(k, fn)); });
+    await Promise.all(jobs);
+    window.__prefCaught = true;   // налаштування цієї сесії вже звірено з хмарою (NEW-5)
+    return true;
+  };
+  /* Налаштування вже можна брати за правду акаунта? Гість/без сесії — так (локальне і є
+     правда); із сесією — лише після prefCatchupAll. Для автозаписів, що залежать від
+     налаштувань (зарплата Роботи пише операцію в головній валюті). */
+  window.prefsCaught = function(){
+    if(window.sbDataTrusted && !window.sbDataTrusted()) return false;
+    if(!(window.sbUser && window.sbUser())) return true;
+    return window.__prefCaught === true;
+  };
 
   /* ── Режим Lite/Pro: один організм, два шари. Lite = фільтр поверх тих самих даних ── */
   const UIMODE_KEY='ui_mode';
