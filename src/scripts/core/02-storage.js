@@ -656,10 +656,15 @@
       if(typeof value==='string' && /^[\[{]/.test(value)){ try{ JSON.parse(value); }catch(_){ return false; } }
       /* Рецензія 15.10.2026: порожнє з хмари ('{}', '[]') поверх НЕпорожньої локальної копії.
          Не відсікаємо — це буває законно («Почати фінанси з нуля» на іншому пристрої), але
-         місцеву копію спершу кладемо в резерв (як звірка 'u'), щоб її можна було повернути. */
+         місцеву копію спершу кладемо в резерв, щоб її можна було повернути.
+         Рецензія злиттів 16.10 (F1): резерв окремий (HW_PREFIX) — скидання на іншому пристрої
+         кладе кілька порожніх ключів разом і не має витісняти спірні правки звірки 'u'.
+         Не влізло в резерв (копія >1 МБ, нема місця) — локальну НЕ перезаписуємо: лишається
+         як до SYNC-A4, а на екрані й так хмарне (sbGet віддає його модулю). */
       if(sbIsEmptyVal(value)){
         let local = null; try{ local = window.storage.getLocal(key); }catch(_){}
-        if(local != null && !sbIsEmptyVal(local)) sbKeepHeld(key, local, 'порожнє з хмари лягло поверх місцевого');
+        if(local != null && !sbIsEmptyVal(local)
+           && !sbKeepHeld(key, local, 'порожнє з хмари лягло поверх місцевого', HW_PREFIX)) return false;
       }
       try{ origSet(key, value, false, { v: ts }); return true; }catch(_){ return false; }
     }
@@ -820,19 +825,25 @@
       return { value: JSON.stringify(mg(c, l, 0)), dropped };
     }
     /* Резерв спірного зі звірки 'u': flowapp___held_keep_<час>_<ключ> = { at, key, value }.
+       Окремо (F1, 16.10) — місцеве, на яке лягло порожнє з хмари: flowapp___held_wipe_<час>_<ключ>.
+       У кожного префікса свій ліміт, тож скидання на іншому пристрої не витісняє правок людини.
        Назва без «backup»/«bak»: такі ключі purgeDisposable() стирає першими.
-       Не більше трьох (найстаріші прибираємо) і не більше ~1 МБ на один; їде в експорт. */
+       Не більше трьох на префікс (найстаріші прибираємо) і не більше ~1 МБ на один.
+       Повертає true, лише якщо копія справді лягла в резерв. */
     const HK_PREFIX = 'flowapp___held_keep_';
-    function sbKeepHeld(key, value, why){
+    const HW_PREFIX = 'flowapp___held_wipe_';
+    function sbKeepHeld(key, value, why, prefix){
+      const P = prefix || HK_PREFIX;
       try{
         const str = JSON.stringify({ at: new Date().toISOString(), key, value });
         if(str.length > 1000000) throw new Error('завеликий');
-        localStorage.setItem(HK_PREFIX + Date.now() + '_' + key, str);
+        localStorage.setItem(P + Date.now() + '_' + key, str);
         const all = [];
-        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(HK_PREFIX)===0) all.push(k); }
+        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(P)===0) all.push(k); }
         all.sort(); while(all.length > 3) localStorage.removeItem(all.shift());
         try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці з хмарою') + ' — місцеве відкладено в резерв:', key); }catch(_){}
-      }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} }
+        return true;
+      }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} return false; }
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
        1) sbReconcile (кличе storage.get): прочитати хмарне і віддати злите.
@@ -1056,7 +1067,10 @@
              Запобіжники — у sbCacheFresh: не під час скидання, не поверх кошика й польоту,
              не поверх незвіреної 'u'/'g', не поверх новішої, не пошкоджене. Мітка = хмарна,
              тож назад у хмару копія не їде. */
-          if(localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
+          /* F4 (16.10): лише НАЯВНУ локальну копію (localTs > 0). Ключ, якого тут нема, не
+             кешуємо — інакше новий пристрій тягнув би весь обсяг хмари в localStorage
+             (квота, purgeDisposable без дії людини). */
+          if(localTs > 0 && localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
           return { key, value: sbBatchCache[key], shared:false };
         }
         // 3) немає в кеші — точковий запит, теж зі звіркою свіжості
@@ -1067,7 +1081,7 @@
             if(localTs > cloudTs) return origGet(key);         // локальна свіжіша
             const cv = sbFromCloud(data.value);
             // кеш хмари ще не прийшов (перший load() якраз застав появу сесії) — так само в копію
-            if(localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}
+            if(localTs > 0 && localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}   // F4 — як вище
             return { key, value: cv, shared:false };
           }
         }catch(_){}

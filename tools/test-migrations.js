@@ -544,10 +544,19 @@ async function scenarioR3() {
   const S = 'R3 (свіже з хмари в локальну копію)';
   const at = ts => v => JSON.stringify({ _v: ts, d: JSON.stringify(v) });
   const LOCAL_NEW = Date.now() - 600e3;   // goals_data тут правили 10 хв тому — новіше за хмару
+  // F1 (рецензія злиттів 16.10): у резерві звірки 'u' вже лежать три спірні правки людини
+  const HELD_U = [1, 2, 3].map(i => 'flowapp___held_keep_' + (T0 + i) + '_board');
   const local = Object.assign({}, POSTMIG, {
     flowapp_board: W({ f_fin: [{ id: 'n_old', type: 'note', text: 'стара', title: '' }] }),
-    flowapp_goals_data: at(LOCAL_NEW)({ goals: [], mission: 'локальна місія', planner: { tasks: [], blocks: [] } }) });
+    flowapp_goals_data: at(LOCAL_NEW)({ goals: [], mission: 'локальна місія', planner: { tasks: [], blocks: [] } }),
+    flowapp_envelopes: W([{ id: 'e_loc', name: 'Мрія', ops: [] }]),
+    flowapp_wishes_board: W([{ id: 'w_loc', cap: 'мрія' }]),
+    // F1: місцева копія >1 МБ — у резерв не влізе
+    flowapp_debts: W([{ id: 'd_big', name: 'Петро', amount: 100, date: '2026-08-01', note: 'x'.repeat(1100000) }]) },
+    Object.fromEntries(HELD_U.map(k => [k, JSON.stringify({ at: '2026-10-15T00:00:00Z', key: 'board', value: '{"u":1}' })])));
   const rows = cloudRowsFrom(local, T0);
+  // F4: ключ, якого на цьому пристрої нема, — хмарна копія не має сама лягати в localStorage
+  rows.values_state = { value: { f4_only_cloud: 1 }, updated_at: new Date(Date.now() - 3600e3).toISOString() };
   const CLOUD_TS = Date.now() - 3600e3;
   rows.board = { value: { f_fin: [{ id: 'n_old', type: 'note', text: 'стара', title: '' },
     { id: 'n_cloud', type: 'note', text: 'з телефона', title: '' }] }, updated_at: new Date(CLOUD_TS).toISOString() };
@@ -555,6 +564,7 @@ async function scenarioR3() {
     updated_at: new Date(T0 - 86400000).toISOString() };
   // «Почати фінанси з нуля» на телефоні: у хмарі fin_ops — порожній список, новіший за місцевий
   rows.fin_ops = { value: [], updated_at: new Date(CLOUD_TS).toISOString() };
+  ['envelopes', 'wishes_board', 'debts'].forEach(k => { rows[k] = { value: [], updated_at: new Date(CLOUD_TS).toISOString() }; });
   const win = await makeCloudWin('r3', { rows });
   await seed(win, local);
   await start(win);
@@ -569,15 +579,28 @@ async function scenarioR3() {
      місцева копія не зникає безслідно — лежить у резерві (sbKeepHeld), звідки її можна повернути */
   let fo; try { fo = JSON.parse(s1.flowapp_fin_ops); } catch (_) { fo = {}; }
   if (fo._v !== CLOUD_TS || fo.d !== '[]') bad(S, 'порожній fin_ops з хмари не ліг у локальну копію (скидання фінансів не дійшло): ' + String(s1.flowapp_fin_ops).slice(0, 80));
-  const held = Object.keys(s1).filter(k => k.indexOf('flowapp___held_keep_') === 0 && /_fin_ops$/.test(k));
+  const held = Object.keys(s1).filter(k => k.indexOf('flowapp___held_') === 0 && /_fin_ops$/.test(k));
   const heldOk = held.some(k => String(s1[k]).indexOf('o1') >= 0);
   if (!heldOk) bad(S, 'непорожню місцеву fin_ops замінено порожньою з хмари без резерву (sbKeepHeld): ' + (held.join(',') || 'резерву нема'));
+  /* F1: порожнє з хмари має свій резерв і не витісняє спірних правок звірки 'u' */
+  const lostU = HELD_U.filter(k => !(k in s1));
+  if (lostU.length) bad(S, 'порожнє з хмари витіснило з резерву спірні правки звірки \'u\': ' + lostU.length + ' з 3');
+  const wipeHeld = Object.keys(s1).filter(k => k.indexOf('flowapp___held_wipe_') === 0);
+  if (wipeHeld.length < 1 || wipeHeld.length > 3) bad(S, 'резерв «порожнє з хмари» (flowapp___held_wipe_*) має 1–3 записи, а є ' + wipeHeld.length);
+  /* F1: місцева копія не влізла в резерв (>1 МБ) — її не перезаписуємо */
+  let db; try { db = JSON.parse(s1.flowapp_debts); } catch (_) { db = {}; }
+  const bigKept = db._v === T0 && String(db.d).indexOf('d_big') >= 0;
+  if (!bigKept) bad(S, 'місцеву debts (>1 МБ, у резерв не влізла) перезаписано порожньою з хмари: мітка ' + db._v);
+  /* F4: ключ, якого локально не було, сам у localStorage не лягає */
+  if ('flowapp_values_state' in s1) bad(S, 'новий пристрій поклав у localStorage ключ, якого тут не було (values_state): ' + String(s1.flowapp_values_state).slice(0, 80));
   // наступний старт без мережі — на екрані те, що людина вже бачила, а не тижнева копія
   CLOUDS.r3.offline = true;
   await start(win);
   const mem = await js(win, 'JSON.stringify((boards.f_fin||[]).map(x=>x.id))');
   if (mem.indexOf('n_cloud') < 0) bad(S, 'старт без мережі оживив стару дошку: ' + mem);
-  console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem + ' · fin_ops у резерві=' + heldOk);
+  console.log(S + ': копія дошки з міткою хмари=' + okBoard + ' · новіша локальна goals_data ціла=' + (g._v === LOCAL_NEW) + ' · офлайн-старт бачить ' + mem + ' · fin_ops у резерві=' + heldOk +
+    ' · резерв \'u\' цілий=' + (HELD_U.length - lostU.length) + '/3 · резерв порожнього=' + wipeHeld.length + ' · debts >1 МБ ціла=' + bigKept +
+    ' · values_state не закешовано=' + !('flowapp_values_state' in s1));
   win.destroy();
 }
 
@@ -663,6 +686,22 @@ async function scenarioR5() {
   if (got[2] !== 5) bad(S, 'спірну обкладинку взято не з сирої копії: f_both=' + got[2] + ' (мало бути 5)');
   console.log(S + ': f_raw/f_st/f_both = ' + got.join('/'));
   win.destroy();
+  /* F2 (рецензія злиттів 16.10): ПІСЛЯ входу — теж злиття, по id сторінки. Ноут поставив
+     обкладинку f_lap, телефон за 2 хв — f_ph (і змінив спільну f_both). Хмарне для того самого
+     id перемагає, а сторінки, що є лише тут, не губляться. */
+  const S2 = 'R5 (обкладинки після входу — злиттям)';
+  const LOCV = JSON.stringify({ f_lap: { g: 1 }, f_both: { g: 5 } });
+  const w2 = await makeCloudWin('r5b', { rows: Object.assign(cloudRowsFrom(POSTMIG, T0), {
+    flowPgCovers: { value: { f_ph: { g: 3 }, f_both: { g: 7 } }, updated_at: new Date(Date.now() - 60e3).toISOString() } }) });
+  await seed(w2, Object.assign({}, POSTMIG, { flowPgCovers: LOCV,
+    flowapp_flowPgCovers: JSON.stringify({ _v: Date.now() - 180e3, d: LOCV }) }));
+  await start(w2);
+  const got2 = JSON.parse(await js(w2, `JSON.stringify(['f_lap','f_ph','f_both'].map(k=>{ const c=window.__pgCovers&&window.__pgCovers.get(k); return c?c.g:null; }))`));
+  if (got2[0] !== 1) bad(S2, 'після входу зникла обкладинка, що є лише на цьому пристрої: f_lap=' + got2[0]);
+  if (got2[1] !== 3) bad(S2, 'обкладинка з іншого пристрою не прийшла: f_ph=' + got2[1]);
+  if (got2[2] !== 7) bad(S2, 'для тієї самої сторінки перемогло не хмарне: f_both=' + got2[2] + ' (мало бути 7)');
+  console.log(S2 + ': f_lap/f_ph/f_both = ' + got2.join('/'));
+  w2.destroy();
 }
 
 const ONLY = String(process.env.MIG_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);

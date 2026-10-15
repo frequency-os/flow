@@ -535,18 +535,21 @@
   /* S7 (14.10.2026): обкладинки з хмари — через prefCatchup, тобто ще раз після входу (кінець
      load()). Досі читали один раз до сесії і зливали Object.assign(хмара, місцеве) — місцеве
      перемагало, і перша ж нова обкладинка відкочувала в хмарі змінені на іншому пристрої.
-     sbGet уже вирішив за мітками, що новіше (і кошик не віддасть хмарі), тож беремо цілим.
+     sbGet уже вирішив за мітками, що новіше (і кошик не віддасть хмарі).
      Жест ще не зберігся (covSaveT) — не чіпаємо: місцева правка новіша, за мить піде сама.
      Рецензія 15.10: перший прохід (на розборі скриптів, без сесії — лише збережена копія) —
      злиття, як було до S7: сира копія flowPgCovers перемагає, а злите лягає назад у сиру, щоб
-     обкладинки, які жили лише там, не зникли після перезапуску. Цілим — лише після входу. */
+     обкладинки, які жили лише там, не зникли після перезапуску.
+     Рецензія злиттів 16.10 (F2): після входу — теж злиття, але по id сторінки: для того самого id
+     перемагає хмарне (новіше за мітками), а сторінки, що є лише тут, лишаються. Цілим ключем
+     обкладинка X з ноута губилась, щойно телефон за 2 хв ставив Y іншій сторінці. */
   try{
     if(window.prefCatchup) window.prefCatchup(COVKEY, function(raw, ctx){
       if(covSaveT) return;
       try{
         var v=JSON.parse(raw); if(!(v&&typeof v==='object'&&!Array.isArray(v))) return;
-        if(ctx&&ctx.again){ covers=v; }
-        else { covers=Object.assign({},v,covers); try{ localStorage.setItem(COVKEY, JSON.stringify(covers)); }catch(_){} }
+        covers=(ctx&&ctx.again) ? Object.assign({},covers,v) : Object.assign({},v,covers);
+        if(!window.__flowWriteLock){ try{ localStorage.setItem(COVKEY, JSON.stringify(covers)); }catch(_){} }
         renderCover();
       }catch(_){}
     });
