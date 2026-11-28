@@ -530,12 +530,26 @@
     s=s||16;
     return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(AI_ICO[n]||AI_ICO.plus)+'</svg>';
   }
-  /* ── markdown-lite: **жирне**, списки, переноси ── */
+  /* ── markdown-lite (етап 4 оболонки, 28.11.2026): текст як у застосунках Apple ──
+     Спершу esc() — усе, що прийшло від моделі, стає звичайним текстом; лише потім
+     наші власні теги. Прибрано сирі розділювачі «---» і рамки коду ```, які
+     модель ставила для «картки» — на телефоні вони виглядали як сміття.
+     **жирне**, # заголовок, списки «- • 1.», `код`, порожній рядок = абзац. */
   function aiMD(t){
     t=esc(String(t||''));
-    t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
-    t=t.split('\n').map(l=>{ const m2=l.match(/^\s*[-•]\s+(.*)$/); return m2?'<span class="ai-li">'+m2[1]+'</span>':l; }).join('\n');
-    return t.replace(/\n{2,}/g,'\n').replace(/\n/g,'<br>');
+    const out=[];
+    t.split('\n').forEach(l=>{
+      if(/^\s*(-{3,}|\*{3,}|_{3,}|—{2,})\s*$/.test(l)) return;        // розділювачі — геть
+      if(/^\s*```/.test(l)) return;                                   // рамки коду — геть, вміст лишається
+      let m;
+      if((m=l.match(/^\s*#{1,4}\s+(.*)$/))){ out.push('<b class="ai-h">'+m[1]+'</b>'); return; }
+      if((m=l.match(/^\s*[-•*]\s+(.*)$/))){ out.push('<span class="ai-li">'+m[1]+'</span>'); return; }
+      if((m=l.match(/^\s*(\d{1,2})[.)]\s+(.*)$/))){ out.push('<span class="ai-li ai-ol" data-n="'+m[1]+'.">'+m[2]+'</span>'); return; }
+      out.push(l);
+    });
+    t=out.join('\n').replace(/^\n+|\n+$/g,'');
+    t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code class="ai-code">$1</code>');
+    return t.replace(/\n{2,}/g,'<span class="ai-gap"></span>').replace(/\n/g,'<br>');
   }
   function aiBusyHTML(){
     const m=aiChatMsgs[aiChatMsgs.length-1];

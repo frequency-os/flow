@@ -83,3 +83,20 @@
   .td-flow-bar .td-island{animation:none;}
   .td-fold{align-self:center;min-height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--field);
     color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+
+  /* ── Етап 4: відповіді Флоу — текст без бульбашки, як в Apple (28.11.2026) ── */
+  .aiscr .ai-msg.a,
+  html.t-light .aiscr .ai-msg.a,
+  html[data-theme="light"] .aiscr .ai-msg.a{background:transparent !important;border:0 !important;box-shadow:none !important;
+    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-left:2px;padding-right:2px;max-width:100%;
+    color:var(--text);font-size:var(--ts-callout);line-height:1.5;}
+  .aiscr .ai-msg.a .ai-h{display:block;font-size:var(--ts-headline);margin:2px 0 2px;}
+  .aiscr .ai-msg.a .ai-gap{display:block;height:10px;}
+  .aiscr .ai-msg.a .ai-li{padding-left:18px;margin:2px 0;}
+  .aiscr .ai-msg.a .ai-li::before{color:var(--accent);}
+  .aiscr .ai-msg.a .ai-ol::before{content:attr(data-n);font-weight:600;left:0;}
+  .aiscr .ai-msg.a .ai-code{font:var(--ts-subhead)/1.4 ui-monospace,Menlo,monospace;padding:1px 5px;border-radius:6px;background:var(--card-2);}
+  .aiscr .ai-msg.a{font-weight:400;}
+  .aiscr .ai-msg.a b{font-weight:650;}
+  /* заголовок і пункт списку вже блоки — перенос після них зайвий */
+  .aiscr .ai-msg.a .ai-li + br,.aiscr .ai-msg.a .ai-h + br{display:none;}
