@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 109 |
-| Рядків JS | 42568 |
-| Файлів CSS | 55 |
-| Рядків CSS | 13203 |
-| Сутностей верхнього рівня | 3342 |
+| Файлів JS | 110 |
+| Рядків JS | 42711 |
+| Файлів CSS | 56 |
+| Рядків CSS | 13246 |
+| Сутностей верхнього рівня | 3348 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -40,7 +40,7 @@
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
 | `src/scripts/core/05-spaces.js` | 694 | 60 |
-| `src/scripts/core/06-wishes.js` | 1728 | 129 |
+| `src/scripts/core/06-wishes.js` | 1733 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 655 | 84 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
@@ -49,7 +49,7 @@
 | `src/scripts/core/12-ai-agent.js` | 2191 | 105 |
 | `src/scripts/core/13-pets.js` | 232 | 16 |
 | `src/scripts/core/14-react.js` | 338 | 43 |
-| `src/scripts/core/15-flow-spot.js` | 1815 | 93 |
+| `src/scripts/core/15-flow-spot.js` | 1825 | 93 |
 | `src/scripts/core/16-dashboard.js` | 1641 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -105,8 +105,9 @@
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
-| `src/scripts/core/71-lenses.js` | 143 | 18 |
+| `src/scripts/core/71-lenses.js` | 168 | 20 |
 | `src/scripts/core/72-rit-finish.js` | 106 | 9 |
+| `src/scripts/core/73-rit-media.js` | 103 | 4 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
@@ -191,8 +192,9 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 511 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 102 | 0 |
+| `src/styles/core/45-lenses.css` | 105 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
+| `src/styles/core/47-rit-media.css` | 40 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (84)
 
@@ -757,74 +759,74 @@
 | `saveRitSteps` | функція | `src/scripts/core/06-wishes.js:719` |
 | `__ritLoad` | значення | `src/scripts/core/06-wishes.js:720` |
 | `ritualRerender` | функція | `src/scripts/core/06-wishes.js:722` |
-| `ritualSheet` | функція | `src/scripts/core/06-wishes.js:731` |
-| `ritForWorld` | функція | `src/scripts/core/06-wishes.js:749` |
-| `ritForWorldM` | функція | `src/scripts/core/06-wishes.js:750` |
-| `ritDayForWorld` | функція | `src/scripts/core/06-wishes.js:759` |
-| `ritDayForWorldM` | функція | `src/scripts/core/06-wishes.js:760` |
-| `goRitual` | функція | `src/scripts/core/06-wishes.js:777` |
-| `ritCtx` | значення | `src/scripts/core/06-wishes.js:802` |
-| `ritWithCtx` | функція | `src/scripts/core/06-wishes.js:803` |
-| `ritDaysObj` | функція | `src/scripts/core/06-wishes.js:806` |
-| `ritDay` | функція | `src/scripts/core/06-wishes.js:811` |
-| `ritDs` | функція | `src/scripts/core/06-wishes.js:812` |
-| `ritStreak` | функція | `src/scripts/core/06-wishes.js:813` |
-| `ytId` | функція | `src/scripts/core/06-wishes.js:828` |
-| `fmtDur` | функція | `src/scripts/core/06-wishes.js:829` |
-| `ritRec` | значення | `src/scripts/core/06-wishes.js:832` |
-| `ritStopAll` | функція | `src/scripts/core/06-wishes.js:833` |
-| `ritRecord` | функція | `src/scripts/core/06-wishes.js:835` |
-| `ritPlay` | функція | `src/scripts/core/06-wishes.js:872` |
-| `ritMixPlay` | функція | `src/scripts/core/06-wishes.js:873` |
-| `ritFieldMic` | функція | `src/scripts/core/06-wishes.js:882` |
-| `ritMixMenu` | функція | `src/scripts/core/06-wishes.js:892` |
-| `ritAddLink` | функція | `src/scripts/core/06-wishes.js:900` |
-| `ritLinkMenu` | функція | `src/scripts/core/06-wishes.js:910` |
-| `RIT_CAT` | обʼєкт | `src/scripts/core/06-wishes.js:923` |
-| `RIT_TPL` | масив | `src/scripts/core/06-wishes.js:951` |
-| `ritEn` | функція | `src/scripts/core/06-wishes.js:966` |
-| `ritLoc` | функція | `src/scripts/core/06-wishes.js:967` |
-| `RIT_TY` | обʼєкт | `src/scripts/core/06-wishes.js:969` |
-| `ritCleanStep` | функція | `src/scripts/core/06-wishes.js:971` |
-| `RIT_MORNING_ONLY` | масив | `src/scripts/core/06-wishes.js:982` |
-| `ritSteps` | функція | `src/scripts/core/06-wishes.js:983` |
-| `RIT_OWN_IC` | обʼєкт | `src/scripts/core/06-wishes.js:989` |
-| `ritCat` | функція | `src/scripts/core/06-wishes.js:990` |
-| `ritMeta` | функція | `src/scripts/core/06-wishes.js:991` |
-| `ritAudioKey` | функція | `src/scripts/core/06-wishes.js:994` |
-| `ritStepDone` | функція | `src/scripts/core/06-wishes.js:995` |
-| `ritTouch` | функція | `src/scripts/core/06-wishes.js:1002` |
-| `ritSaveToday` | функція | `src/scripts/core/06-wishes.js:1003` |
-| `ritTplName` | функція | `src/scripts/core/06-wishes.js:1008` |
-| `ritStepHTML` | функція | `src/scripts/core/06-wishes.js:1015` |
-| `ritMixHTML` | функція | `src/scripts/core/06-wishes.js:1040` |
-| `ritLinksHTML` | функція | `src/scripts/core/06-wishes.js:1051` |
-| `ritualInnerHTML` | функція | `src/scripts/core/06-wishes.js:1064` |
-| `ritualBind` | функція | `src/scripts/core/06-wishes.js:1090` |
-| `ritEditor` | функція | `src/scripts/core/06-wishes.js:1153` |
-| `RPH_ICON` | значення | `src/scripts/core/06-wishes.js:1236` |
-| `ritPhotoCardHTML` | функція | `src/scripts/core/06-wishes.js:1237` |
-| `ritPhotoTap` | функція | `src/scripts/core/06-wishes.js:1251` |
-| `ritSavePhoto` | функція | `src/scripts/core/06-wishes.js:1267` |
-| `ritPhotoMenu` | функція | `src/scripts/core/06-wishes.js:1280` |
-| `rmomTimer` | значення | `src/scripts/core/06-wishes.js:1289` |
-| `ritEnterMoment` | функція | `src/scripts/core/06-wishes.js:1294` |
-| `ritMixRecTap` | функція | `src/scripts/core/06-wishes.js:1357` |
-| `ritMixLongOrRec` | функція | `src/scripts/core/06-wishes.js:1358` |
-| `CLG_KEY` | значення | `src/scripts/core/06-wishes.js:1366` |
-| `collage` | масив | `src/scripts/core/06-wishes.js:1367` |
-| `loadCollage` | функція | `src/scripts/core/06-wishes.js:1369` |
-| `saveCollage` | функція | `src/scripts/core/06-wishes.js:1371` |
-| `goCollage` | функція | `src/scripts/core/06-wishes.js:1374` |
-| `clgPickPhotos` | функція | `src/scripts/core/06-wishes.js:1377` |
-| `clgImportWishes` | функція | `src/scripts/core/06-wishes.js:1392` |
-| `clgMenu` | функція | `src/scripts/core/06-wishes.js:1403` |
-| `renderCollage` | функція | `src/scripts/core/06-wishes.js:1416` |
-| `clgWrap` | функція | `src/scripts/core/06-wishes.js:1473` |
-| `clgWallpaper` | функція | `src/scripts/core/06-wishes.js:1479` |
-| `wishDateInfo` | функція | `src/scripts/core/06-wishes.js:1553` |
-| `renderWishDeck` | функція | `src/scripts/core/06-wishes.js:1572` |
-| `renderWishes` | функція | `src/scripts/core/06-wishes.js:1658` |
+| `ritualSheet` | функція | `src/scripts/core/06-wishes.js:732` |
+| `ritForWorld` | функція | `src/scripts/core/06-wishes.js:750` |
+| `ritForWorldM` | функція | `src/scripts/core/06-wishes.js:751` |
+| `ritDayForWorld` | функція | `src/scripts/core/06-wishes.js:760` |
+| `ritDayForWorldM` | функція | `src/scripts/core/06-wishes.js:761` |
+| `goRitual` | функція | `src/scripts/core/06-wishes.js:778` |
+| `ritCtx` | значення | `src/scripts/core/06-wishes.js:803` |
+| `ritWithCtx` | функція | `src/scripts/core/06-wishes.js:804` |
+| `ritDaysObj` | функція | `src/scripts/core/06-wishes.js:807` |
+| `ritDay` | функція | `src/scripts/core/06-wishes.js:812` |
+| `ritDs` | функція | `src/scripts/core/06-wishes.js:813` |
+| `ritStreak` | функція | `src/scripts/core/06-wishes.js:814` |
+| `ytId` | функція | `src/scripts/core/06-wishes.js:829` |
+| `fmtDur` | функція | `src/scripts/core/06-wishes.js:830` |
+| `ritRec` | значення | `src/scripts/core/06-wishes.js:833` |
+| `ritStopAll` | функція | `src/scripts/core/06-wishes.js:834` |
+| `ritRecord` | функція | `src/scripts/core/06-wishes.js:836` |
+| `ritPlay` | функція | `src/scripts/core/06-wishes.js:875` |
+| `ritMixPlay` | функція | `src/scripts/core/06-wishes.js:876` |
+| `ritFieldMic` | функція | `src/scripts/core/06-wishes.js:885` |
+| `ritMixMenu` | функція | `src/scripts/core/06-wishes.js:895` |
+| `ritAddLink` | функція | `src/scripts/core/06-wishes.js:904` |
+| `ritLinkMenu` | функція | `src/scripts/core/06-wishes.js:914` |
+| `RIT_CAT` | обʼєкт | `src/scripts/core/06-wishes.js:927` |
+| `RIT_TPL` | масив | `src/scripts/core/06-wishes.js:955` |
+| `ritEn` | функція | `src/scripts/core/06-wishes.js:970` |
+| `ritLoc` | функція | `src/scripts/core/06-wishes.js:971` |
+| `RIT_TY` | обʼєкт | `src/scripts/core/06-wishes.js:973` |
+| `ritCleanStep` | функція | `src/scripts/core/06-wishes.js:975` |
+| `RIT_MORNING_ONLY` | масив | `src/scripts/core/06-wishes.js:986` |
+| `ritSteps` | функція | `src/scripts/core/06-wishes.js:987` |
+| `RIT_OWN_IC` | обʼєкт | `src/scripts/core/06-wishes.js:993` |
+| `ritCat` | функція | `src/scripts/core/06-wishes.js:994` |
+| `ritMeta` | функція | `src/scripts/core/06-wishes.js:995` |
+| `ritAudioKey` | функція | `src/scripts/core/06-wishes.js:998` |
+| `ritStepDone` | функція | `src/scripts/core/06-wishes.js:999` |
+| `ritTouch` | функція | `src/scripts/core/06-wishes.js:1006` |
+| `ritSaveToday` | функція | `src/scripts/core/06-wishes.js:1007` |
+| `ritTplName` | функція | `src/scripts/core/06-wishes.js:1012` |
+| `ritStepHTML` | функція | `src/scripts/core/06-wishes.js:1019` |
+| `ritMixHTML` | функція | `src/scripts/core/06-wishes.js:1044` |
+| `ritLinksHTML` | функція | `src/scripts/core/06-wishes.js:1055` |
+| `ritualInnerHTML` | функція | `src/scripts/core/06-wishes.js:1068` |
+| `ritualBind` | функція | `src/scripts/core/06-wishes.js:1094` |
+| `ritEditor` | функція | `src/scripts/core/06-wishes.js:1158` |
+| `RPH_ICON` | значення | `src/scripts/core/06-wishes.js:1241` |
+| `ritPhotoCardHTML` | функція | `src/scripts/core/06-wishes.js:1242` |
+| `ritPhotoTap` | функція | `src/scripts/core/06-wishes.js:1256` |
+| `ritSavePhoto` | функція | `src/scripts/core/06-wishes.js:1272` |
+| `ritPhotoMenu` | функція | `src/scripts/core/06-wishes.js:1285` |
+| `rmomTimer` | значення | `src/scripts/core/06-wishes.js:1294` |
+| `ritEnterMoment` | функція | `src/scripts/core/06-wishes.js:1299` |
+| `ritMixRecTap` | функція | `src/scripts/core/06-wishes.js:1362` |
+| `ritMixLongOrRec` | функція | `src/scripts/core/06-wishes.js:1363` |
+| `CLG_KEY` | значення | `src/scripts/core/06-wishes.js:1371` |
+| `collage` | масив | `src/scripts/core/06-wishes.js:1372` |
+| `loadCollage` | функція | `src/scripts/core/06-wishes.js:1374` |
+| `saveCollage` | функція | `src/scripts/core/06-wishes.js:1376` |
+| `goCollage` | функція | `src/scripts/core/06-wishes.js:1379` |
+| `clgPickPhotos` | функція | `src/scripts/core/06-wishes.js:1382` |
+| `clgImportWishes` | функція | `src/scripts/core/06-wishes.js:1397` |
+| `clgMenu` | функція | `src/scripts/core/06-wishes.js:1408` |
+| `renderCollage` | функція | `src/scripts/core/06-wishes.js:1421` |
+| `clgWrap` | функція | `src/scripts/core/06-wishes.js:1478` |
+| `clgWallpaper` | функція | `src/scripts/core/06-wishes.js:1484` |
+| `wishDateInfo` | функція | `src/scripts/core/06-wishes.js:1558` |
+| `renderWishDeck` | функція | `src/scripts/core/06-wishes.js:1577` |
+| `renderWishes` | функція | `src/scripts/core/06-wishes.js:1663` |
 
 ### `src/scripts/core/07-values.js` — 4 сутностей
 
@@ -1292,39 +1294,39 @@
 | `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:898` |
 | `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:899` |
 | `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:912` |
-| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1035` |
-| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1036` |
-| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1037` |
-| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1075` |
-| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1098` |
-| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1102` |
-| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1104` |
-| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1124` |
-| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1141` |
-| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1150` |
-| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1156` |
-| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1181` |
-| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1195` |
-| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1200` |
-| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1201` |
-| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1210` |
-| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1216` |
-| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1271` |
-| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1333` |
-| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1347` |
-| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1361` |
-| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1362` |
-| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1385` |
-| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1412` |
-| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1417` |
-| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1425` |
-| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1442` |
-| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1455` |
-| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1512` |
-| `plToast` | функція | `src/scripts/core/15-flow-spot.js:1529` |
-| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1537` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1761` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1764` |
+| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1045` |
+| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1046` |
+| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1047` |
+| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1085` |
+| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1108` |
+| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1112` |
+| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1114` |
+| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1134` |
+| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1151` |
+| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1160` |
+| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1166` |
+| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1191` |
+| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1205` |
+| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1210` |
+| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1211` |
+| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1220` |
+| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1226` |
+| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1281` |
+| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1343` |
+| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1357` |
+| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1371` |
+| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1372` |
+| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1395` |
+| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1422` |
+| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1427` |
+| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1435` |
+| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1452` |
+| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1465` |
+| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1522` |
+| `plToast` | функція | `src/scripts/core/15-flow-spot.js:1539` |
+| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1547` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1771` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1774` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -3442,7 +3444,7 @@
 | `wishObsLibrary` | функція | `src/scripts/core/70-wish-path.js:154` |
 | `window.wishObsLibrary` | значення | `src/scripts/core/70-wish-path.js:199` |
 
-### `src/scripts/core/71-lenses.js` — 18 сутностей
+### `src/scripts/core/71-lenses.js` — 20 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3463,7 +3465,9 @@
 | `tdPlan` | функція | `src/scripts/core/71-lenses.js:84` |
 | `tdRender` | функція | `src/scripts/core/71-lenses.js:96` |
 | `window.tdRender` | значення | `src/scripts/core/71-lenses.js:134` |
-| `tdSoon` | функція | `src/scripts/core/71-lenses.js:137` |
+| `tdIntent` | функція | `src/scripts/core/71-lenses.js:140` |
+| `window.tdIntent` | значення | `src/scripts/core/71-lenses.js:159` |
+| `tdSoon` | функція | `src/scripts/core/71-lenses.js:162` |
 
 ### `src/scripts/core/72-rit-finish.js` — 9 сутностей
 
@@ -3478,6 +3482,15 @@
 | `rfTimer` | значення | `src/scripts/core/72-rit-finish.js:50` |
 | `ritFinishScreen` | функція | `src/scripts/core/72-rit-finish.js:51` |
 | `window.ritFinishScreen` | значення | `src/scripts/core/72-rit-finish.js:106` |
+
+### `src/scripts/core/73-rit-media.js` — 4 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `RMS_T` | обʼєкт | `src/scripts/core/73-rit-media.js:9` |
+| `rmsT` | функція | `src/scripts/core/73-rit-media.js:27` |
+| `ritMediaSheet` | функція | `src/scripts/core/73-rit-media.js:29` |
+| `window.ritMediaSheet` | значення | `src/scripts/core/73-rit-media.js:103` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 

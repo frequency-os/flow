@@ -923,6 +923,16 @@
     aiActionReceipt=null;
     const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
     aiSlashHide();
+    /* коротка команда («покажи мій день», «світла тема») — правилом, без ШІ (71-lenses.js) */
+    if(!aiAttach.length && typeof window.tdIntent==='function'){
+      const hit=window.tdIntent(q);
+      if(hit){
+        aiChatMsgs.push({role:'user',content:q}, {role:'assistant',content:hit.reply});
+        aiChatSave(); aiRenderBody();
+        try{ window.platform.haptic('light'); }catch(_){}
+        return;
+      }
+    }
     let sk=aiSkillFor(q);
     if(!sk&&q[0]==='/'){ // мій промт через слеш
       const w=q.slice(1).split(/\s/)[0].toLowerCase();

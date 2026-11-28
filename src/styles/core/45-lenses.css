@@ -100,3 +100,6 @@
   .aiscr .ai-msg.a b{font-weight:650;}
   /* заголовок і пункт списку вже блоки — перенос після них зайвий */
   .aiscr .ai-msg.a .ai-li + br,.aiscr .ai-msg.a .ai-h + br{display:none;}
+  /* смужка у Флоу — «скло» iOS: власний фон Флоу просвічує, повідомлення під нею розмиваються */
+  .aiscr .td-flow-bar{background:transparent;box-shadow:none;
+    -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);}

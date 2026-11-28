@@ -132,6 +132,31 @@
       });
     }
     window.tdRender=tdRender;
+
+    /* ── Фрази → лінзи й тема (етап 4, 28.11.2026) ──
+       Правила ПЕРЕД ШІ: коротка команда («покажи мій день», «світла тема») виконується
+       одразу й безкоштовно. Довше за 40 символів — це вже питання, його читає Флоу.
+       Тема змінюється через Core.prefs — тим самим шляхом, що й кнопка в «Ще». */
+    function tdIntent(raw){
+      const q=String(raw||'').trim().toLowerCase().replace(/[!?.…]+$/,'');
+      if(!q||q.length>40||q[0]==='/') return null;
+      let lens=null;
+      if(/^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^мій день$/.test(q)) lens='day';
+      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(результати|підсумки|баланс)$|^мій баланс$/.test(q)) lens='res';
+      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
+      if(lens){
+        tdManual=lens; tdOpen=true; tdSoon();
+        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.'};
+      }
+      const th=q.match(/^((зроби|увімкни|постав)\s+)?(світл|темн)\S*\s+тем\S*$/);
+      if(th && window.Core && window.Core.prefs){
+        const want=th[3]==='світл'?'light':'dark';
+        const r=window.Core.prefs.set('theme', want);
+        return {reply: r&&r.ok ? (want==='light'?'Готово — світла тема.':'Готово — темна тема.') : 'Не вдалося змінити тему.'};
+      }
+      return null;
+    }
+    window.tdIntent=tdIntent;
     /* Коли перемальовувати: старт, синк зі сховищем, дія через Core.run, повернення
        на вкладку і раз на хвилину (острівець рахує хвилини). */
     function tdSoon(){ clearTimeout(tdSoon.t); tdSoon.t=setTimeout(()=>{ try{ tdRender(); }catch(e){ console.error('tdRender',e); } },60); }
