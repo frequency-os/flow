@@ -160,3 +160,27 @@
   /* план «якщо — то» на слайді колоди — поверх фото, тому білий текст на темній підкладці */
   .wdk-plan{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.42);color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;}
   .wdk-plan span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  /* ── шторка кроку шляху мрії (70-wish-path.js) ── */
+  .wps .asheet-in{max-height:90vh;overflow-y:auto;overscroll-behavior:contain;}
+  .wps-step{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--wpc);text-align:center;margin-bottom:4px;}
+  .wps-q{margin-bottom:4px;}
+  .wps-d{margin-bottom:14px;}
+  .wps-lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 6px;}
+  .wps-ta{box-sizing:border-box;width:100%;font:inherit;font-size:16px;line-height:1.45;color:var(--text);background:var(--field);
+    border:1px solid var(--line);border-radius:14px;padding:12px;resize:none;margin-bottom:14px;}
+  .wps-ta:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .wps-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 8px;}
+  .wps-h span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--muted);}
+  .wps-lib{font:inherit;font-size:13px;font-weight:700;color:var(--accent);background:none;border:0;min-height:40px;padding:0 4px;cursor:pointer;}
+  .wps-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .wps-chip{font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:6px 13px;border-radius:20px;cursor:pointer;text-align:left;
+    border:1px solid var(--line);background:transparent;color:var(--text);}
+  .wps-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);}
+  .wps-prev{border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));
+    background:color-mix(in srgb,var(--accent) 8%,var(--card));display:flex;flex-direction:column;gap:8px;}
+  .wps-prev > b{font-size:14.5px;}
+  .wps-prev p{margin:0;font-size:13.5px;line-height:1.5;}
+  .wps-take{align-self:flex-start;font:inherit;font-size:13px;font-weight:800;min-height:40px;padding:0 14px;border-radius:12px;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;}
+  .wps-chip:focus-visible,.wps-take:focus-visible,.wps-lib:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

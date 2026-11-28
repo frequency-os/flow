@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 106 |
-| Рядків JS | 41994 |
+| Файлів JS | 107 |
+| Рядків JS | 42142 |
 | Файлів CSS | 53 |
-| Рядків CSS | 12935 |
-| Сутностей верхнього рівня | 3288 |
+| Рядків CSS | 12959 |
+| Сутностей верхнього рівня | 3300 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -104,6 +104,7 @@
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
+| `src/scripts/core/70-wish-path.js` | 148 | 12 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1189 | 60 |
@@ -153,7 +154,7 @@
 | `src/styles/core/02-page-editor.css` | 1427 | 9 |
 | `src/styles/core/03-folders-projects.css` | 711 | 0 |
 | `src/styles/core/04-menus.css` | 89 | 0 |
-| `src/styles/core/05-values-wishes.css` | 162 | 0 |
+| `src/styles/core/05-values-wishes.css` | 186 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 596 | 0 |
 | `src/styles/core/08-work.css` | 263 | 0 |
@@ -3404,6 +3405,23 @@
 | `vsTimer` | значення | `src/scripts/core/69-vis-session.js:41` |
 | `visSession` | функція | `src/scripts/core/69-vis-session.js:42` |
 | `window.visSession` | значення | `src/scripts/core/69-vis-session.js:117` |
+
+### `src/scripts/core/70-wish-path.js` — 12 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `WP_WHY` | масив | `src/scripts/core/70-wish-path.js:9` |
+| `WP_RES` | масив | `src/scripts/core/70-wish-path.js:18` |
+| `WP_OBS` | масив | `src/scripts/core/70-wish-path.js:25` |
+| `WP_PLAN_GEN` | масив | `src/scripts/core/70-wish-path.js:60` |
+| `WP_Q` | обʼєкт | `src/scripts/core/70-wish-path.js:64` |
+| `wpEn` | функція | `src/scripts/core/70-wish-path.js:74` |
+| `wpL` | функція | `src/scripts/core/70-wish-path.js:75` |
+| `wpObsByKey` | функція | `src/scripts/core/70-wish-path.js:76` |
+| `wishObsName` | функція | `src/scripts/core/70-wish-path.js:77` |
+| `wishPathTpl` | функція | `src/scripts/core/70-wish-path.js:81` |
+| `wishPathSheet` | функція | `src/scripts/core/70-wish-path.js:95` |
+| `window.wishPathSheet` | значення | `src/scripts/core/70-wish-path.js:148` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 
