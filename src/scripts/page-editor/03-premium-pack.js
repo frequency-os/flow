@@ -1137,9 +1137,11 @@
         var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
         if(h===kbLast) return; kbLast=h;
-        box.style.bottom = h ? (h+8)+'px' : '';
-        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60)+'px' : '';
-        document.body.style.setProperty('--pgc-kb', h+'px');
+        // + острівці Safari над клавіатурою (iOS 26 їх не рахує — window.kbAcc, 03-platform.js)
+        var acc=h?window.kbAcc(h):0;
+        box.style.bottom = h ? (h+acc+8)+'px' : '';
+        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
+        document.body.style.setProperty('--pgc-kb', (h+acc)+'px');
       };
       var kb=function(){ if(kbQ) return; kbQ=true; requestAnimationFrame(kbApply); };
       vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); }

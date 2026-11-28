@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 107 |
-| Рядків JS | 42193 |
+| Рядків JS | 42212 |
 | Файлів CSS | 53 |
 | Рядків CSS | 12978 |
-| Сутностей верхнього рівня | 3302 |
+| Сутностей верхнього рівня | 3306 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -37,7 +37,7 @@
 | `src/scripts/46-mx.js` | 220 | 0 |
 | `src/scripts/core/01-base.js` | 453 | 39 |
 | `src/scripts/core/02-storage.js` | 2173 | 177 |
-| `src/scripts/core/03-platform.js` | 61 | 14 |
+| `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
 | `src/scripts/core/05-spaces.js` | 709 | 58 |
 | `src/scripts/core/06-wishes.js` | 1719 | 129 |
@@ -61,7 +61,7 @@
 | `src/scripts/core/24-reminders.js` | 181 | 16 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
-| `src/scripts/core/27-canvas.js` | 662 | 35 |
+| `src/scripts/core/27-canvas.js` | 663 | 35 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
 | `src/scripts/core/29-more-screen.js` | 611 | 29 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
@@ -107,11 +107,11 @@
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1189 | 60 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
 | `src/scripts/page-editor/04-table.js` | 228 | 26 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 782 | 47 |
-| `src/scripts/page-editor/08b-rich-text.js` | 585 | 99 |
+| `src/scripts/page-editor/08b-rich-text.js` | 587 | 99 |
 | `src/scripts/page-editor/09-open-page.js` | 33 | 1 |
 | `src/scripts/page-editor/10-mic.js` | 201 | 13 |
 | `src/vendor/jszip.min.js` _(мініфікований вендор)_ | 13 | — |
@@ -532,7 +532,7 @@
 | `window.photoPut` | функція | `src/scripts/core/02-storage.js:2154` |
 | `window.photoDel` | функція | `src/scripts/core/02-storage.js:2163` |
 
-### `src/scripts/core/03-platform.js` — 14 сутностей
+### `src/scripts/core/03-platform.js` — 18 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -549,7 +549,11 @@
 | `expand` | функція | `src/scripts/core/03-platform.js:41` |
 | `popup` | функція | `src/scripts/core/03-platform.js:44` |
 | `window.platform` | обʼєкт | `src/scripts/core/03-platform.js:48` |
-| `window.micDenyMsg` | функція | `src/scripts/core/03-platform.js:54` |
+| `ua` | значення | `src/scripts/core/03-platform.js:58` |
+| `ios` | значення | `src/scripts/core/03-platform.js:60` |
+| `window.KB_ACC_PX` | значення | `src/scripts/core/03-platform.js:61` |
+| `window.kbAcc` | функція | `src/scripts/core/03-platform.js:62` |
+| `window.micDenyMsg` | функція | `src/scripts/core/03-platform.js:68` |
 
 ### `src/scripts/core/04-folders-nav.js` — 63 сутностей
 
@@ -1757,10 +1761,10 @@
 | `inFixed` | функція | `src/scripts/core/27-canvas.js:558` |
 | `caretRect` | функція | `src/scripts/core/27-canvas.js:565` |
 | `ensureVisible` | функція | `src/scripts/core/27-canvas.js:574` |
-| `typeT` | значення | `src/scripts/core/27-canvas.js:603` |
-| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:628` |
-| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:635` |
-| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:653` |
+| `typeT` | значення | `src/scripts/core/27-canvas.js:604` |
+| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:629` |
+| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:636` |
+| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:654` |
 
 ### `src/scripts/core/28-vision.js` — 3 сутностей
 
@@ -3575,9 +3579,9 @@
 | `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:926` |
 | `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:933` |
 | `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:948` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1168` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1169` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1174` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1170` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1171` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1176` |
 
 ### `src/scripts/page-editor/04-table.js` — 26 сутностей
 
@@ -3690,94 +3694,94 @@
 | `rbPlace` | функція | `src/scripts/page-editor/08b-rich-text.js:36` |
 | `rbSync` | функція | `src/scripts/page-editor/08b-rich-text.js:58` |
 | `rbSave` | функція | `src/scripts/page-editor/08b-rich-text.js:76` |
-| `rbDo` | функція | `src/scripts/page-editor/08b-rich-text.js:83` |
-| `rbMark` | функція | `src/scripts/page-editor/08b-rich-text.js:102` |
-| `rbUrl` | функція | `src/scripts/page-editor/08b-rich-text.js:113` |
-| `range` | значення | `src/scripts/page-editor/08b-rich-text.js:133` |
-| `br` | значення | `src/scripts/page-editor/08b-rich-text.js:155` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:162` |
-| `s` | значення | `src/scripts/page-editor/08b-rich-text.js:164` |
-| `keepMarks` | значення | `src/scripts/page-editor/08b-rich-text.js:166` |
-| `src` | значення | `src/scripts/page-editor/08b-rich-text.js:167` |
-| `id` | значення | `src/scripts/page-editor/08b-rich-text.js:170` |
-| `isList` | значення | `src/scripts/page-editor/08b-rich-text.js:171` |
-| `ov` | значення | `src/scripts/page-editor/08b-rich-text.js:174` |
-| `out` | значення | `src/scripts/page-editor/08b-rich-text.js:181` |
-| `close` | функція | `src/scripts/page-editor/08b-rich-text.js:182` |
-| `key` | функція | `src/scripts/page-editor/08b-rich-text.js:184` |
-| `mo` | обʼєкт | `src/scripts/page-editor/08b-rich-text.js:187` |
-| `SYS` | значення | `src/scripts/page-editor/08b-rich-text.js:189` |
-| `txt` | значення | `src/scripts/page-editor/08b-rich-text.js:197` |
-| `o` | значення | `src/scripts/page-editor/08b-rich-text.js:201` |
-| `clean` | функція | `src/scripts/page-editor/08b-rich-text.js:203` |
-| `items` | значення | `src/scripts/page-editor/08b-rich-text.js:204` |
-| `text` | значення | `src/scripts/page-editor/08b-rich-text.js:205` |
-| `A` | значення | `src/scripts/page-editor/08b-rich-text.js:209` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:220` |
-| `arr` | значення | `src/scripts/page-editor/08b-rich-text.js:221` |
-| `isList` | значення | `src/scripts/page-editor/08b-rich-text.js:222` |
-| `after` | значення | `src/scripts/page-editor/08b-rich-text.js:238` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:263` |
-| `br` | значення | `src/scripts/page-editor/08b-rich-text.js:267` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:284` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:285` |
-| `h` | значення | `src/scripts/page-editor/08b-rich-text.js:286` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:292` |
-| `k` | значення | `src/scripts/page-editor/08b-rich-text.js:293` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:304` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:305` |
-| `raw` | значення | `src/scripts/page-editor/08b-rich-text.js:306` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:319` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:320` |
-| `cd` | значення | `src/scripts/page-editor/08b-rich-text.js:321` |
-| `html` | значення | `src/scripts/page-editor/08b-rich-text.js:323` |
-| `marks` | значення | `src/scripts/page-editor/08b-rich-text.js:326` |
-| `ch` | значення | `src/scripts/page-editor/08b-rich-text.js:336` |
-| `a` | значення | `src/scripts/page-editor/08b-rich-text.js:338` |
-| `ce` | значення | `src/scripts/page-editor/08b-rich-text.js:339` |
-| `u` | значення | `src/scripts/page-editor/08b-rich-text.js:340` |
-| `q` | значення | `src/scripts/page-editor/08b-rich-text.js:352` |
-| `q` | значення | `src/scripts/page-editor/08b-rich-text.js:359` |
-| `cats` | значення | `src/scripts/page-editor/08b-rich-text.js:360` |
-| `nn` | значення | `src/scripts/page-editor/08b-rich-text.js:361` |
-| `hid` | значення | `src/scripts/page-editor/08b-rich-text.js:362` |
-| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:370` |
-| `plus` | значення | `src/scripts/page-editor/08b-rich-text.js:371` |
-| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:396` |
-| `nb` | обʼєкт | `src/scripts/page-editor/08b-rich-text.js:403` |
-| `s` | значення | `src/scripts/page-editor/08b-rich-text.js:418` |
-| `pgc` | значення | `src/scripts/page-editor/08b-rich-text.js:419` |
-| `phone` | значення | `src/scripts/page-editor/08b-rich-text.js:422` |
-| `box` | значення | `src/scripts/page-editor/08b-rich-text.js:424` |
-| `more` | значення | `src/scripts/page-editor/08b-rich-text.js:429` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:446` |
-| `lim` | значення | `src/scripts/page-editor/08b-rich-text.js:447` |
-| `d` | значення | `src/scripts/page-editor/08b-rich-text.js:448` |
-| `cb` | значення | `src/scripts/page-editor/08b-rich-text.js:455` |
-| `more` | значення | `src/scripts/page-editor/08b-rich-text.js:456` |
-| `head` | значення | `src/scripts/page-editor/08b-rich-text.js:469` |
-| `sty` | значення | `src/scripts/page-editor/08b-rich-text.js:476` |
-| `sel` | значення | `src/scripts/page-editor/08b-rich-text.js:477` |
-| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:490` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:491` |
-| `a` | значення | `src/scripts/page-editor/08b-rich-text.js:495` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:518` |
-| `r` | значення | `src/scripts/page-editor/08b-rich-text.js:519` |
-| `w0` | значення | `src/scripts/page-editor/08b-rich-text.js:520` |
-| `n` | значення | `src/scripts/page-editor/08b-rich-text.js:521` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:531` |
-| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:533` |
-| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:540` |
-| `r` | значення | `src/scripts/page-editor/08b-rich-text.js:541` |
-| `IN` | значення | `src/scripts/page-editor/08b-rich-text.js:545` |
-| `pv` | значення | `src/scripts/page-editor/08b-rich-text.js:548` |
-| `nx` | значення | `src/scripts/page-editor/08b-rich-text.js:549` |
-| `t` | значення | `src/scripts/page-editor/08b-rich-text.js:550` |
-| `vv` | значення | `src/scripts/page-editor/08b-rich-text.js:566` |
-| `cap` | значення | `src/scripts/page-editor/08b-rich-text.js:567` |
-| `moved` | функція | `src/scripts/page-editor/08b-rich-text.js:570` |
-| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:581` |
-| `k` | значення | `src/scripts/page-editor/08b-rich-text.js:582` |
+| `rbDo` | функція | `src/scripts/page-editor/08b-rich-text.js:85` |
+| `rbMark` | функція | `src/scripts/page-editor/08b-rich-text.js:104` |
+| `rbUrl` | функція | `src/scripts/page-editor/08b-rich-text.js:115` |
+| `range` | значення | `src/scripts/page-editor/08b-rich-text.js:135` |
+| `br` | значення | `src/scripts/page-editor/08b-rich-text.js:157` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:164` |
+| `s` | значення | `src/scripts/page-editor/08b-rich-text.js:166` |
+| `keepMarks` | значення | `src/scripts/page-editor/08b-rich-text.js:168` |
+| `src` | значення | `src/scripts/page-editor/08b-rich-text.js:169` |
+| `id` | значення | `src/scripts/page-editor/08b-rich-text.js:172` |
+| `isList` | значення | `src/scripts/page-editor/08b-rich-text.js:173` |
+| `ov` | значення | `src/scripts/page-editor/08b-rich-text.js:176` |
+| `out` | значення | `src/scripts/page-editor/08b-rich-text.js:183` |
+| `close` | функція | `src/scripts/page-editor/08b-rich-text.js:184` |
+| `key` | функція | `src/scripts/page-editor/08b-rich-text.js:186` |
+| `mo` | обʼєкт | `src/scripts/page-editor/08b-rich-text.js:189` |
+| `SYS` | значення | `src/scripts/page-editor/08b-rich-text.js:191` |
+| `txt` | значення | `src/scripts/page-editor/08b-rich-text.js:199` |
+| `o` | значення | `src/scripts/page-editor/08b-rich-text.js:203` |
+| `clean` | функція | `src/scripts/page-editor/08b-rich-text.js:205` |
+| `items` | значення | `src/scripts/page-editor/08b-rich-text.js:206` |
+| `text` | значення | `src/scripts/page-editor/08b-rich-text.js:207` |
+| `A` | значення | `src/scripts/page-editor/08b-rich-text.js:211` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:222` |
+| `arr` | значення | `src/scripts/page-editor/08b-rich-text.js:223` |
+| `isList` | значення | `src/scripts/page-editor/08b-rich-text.js:224` |
+| `after` | значення | `src/scripts/page-editor/08b-rich-text.js:240` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:265` |
+| `br` | значення | `src/scripts/page-editor/08b-rich-text.js:269` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:286` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:287` |
+| `h` | значення | `src/scripts/page-editor/08b-rich-text.js:288` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:294` |
+| `k` | значення | `src/scripts/page-editor/08b-rich-text.js:295` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:306` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:307` |
+| `raw` | значення | `src/scripts/page-editor/08b-rich-text.js:308` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:321` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:322` |
+| `cd` | значення | `src/scripts/page-editor/08b-rich-text.js:323` |
+| `html` | значення | `src/scripts/page-editor/08b-rich-text.js:325` |
+| `marks` | значення | `src/scripts/page-editor/08b-rich-text.js:328` |
+| `ch` | значення | `src/scripts/page-editor/08b-rich-text.js:338` |
+| `a` | значення | `src/scripts/page-editor/08b-rich-text.js:340` |
+| `ce` | значення | `src/scripts/page-editor/08b-rich-text.js:341` |
+| `u` | значення | `src/scripts/page-editor/08b-rich-text.js:342` |
+| `q` | значення | `src/scripts/page-editor/08b-rich-text.js:354` |
+| `q` | значення | `src/scripts/page-editor/08b-rich-text.js:361` |
+| `cats` | значення | `src/scripts/page-editor/08b-rich-text.js:362` |
+| `nn` | значення | `src/scripts/page-editor/08b-rich-text.js:363` |
+| `hid` | значення | `src/scripts/page-editor/08b-rich-text.js:364` |
+| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:372` |
+| `plus` | значення | `src/scripts/page-editor/08b-rich-text.js:373` |
+| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:398` |
+| `nb` | обʼєкт | `src/scripts/page-editor/08b-rich-text.js:405` |
+| `s` | значення | `src/scripts/page-editor/08b-rich-text.js:420` |
+| `pgc` | значення | `src/scripts/page-editor/08b-rich-text.js:421` |
+| `phone` | значення | `src/scripts/page-editor/08b-rich-text.js:424` |
+| `box` | значення | `src/scripts/page-editor/08b-rich-text.js:426` |
+| `more` | значення | `src/scripts/page-editor/08b-rich-text.js:431` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:448` |
+| `lim` | значення | `src/scripts/page-editor/08b-rich-text.js:449` |
+| `d` | значення | `src/scripts/page-editor/08b-rich-text.js:450` |
+| `cb` | значення | `src/scripts/page-editor/08b-rich-text.js:457` |
+| `more` | значення | `src/scripts/page-editor/08b-rich-text.js:458` |
+| `head` | значення | `src/scripts/page-editor/08b-rich-text.js:471` |
+| `sty` | значення | `src/scripts/page-editor/08b-rich-text.js:478` |
+| `sel` | значення | `src/scripts/page-editor/08b-rich-text.js:479` |
+| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:492` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:493` |
+| `a` | значення | `src/scripts/page-editor/08b-rich-text.js:497` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:520` |
+| `r` | значення | `src/scripts/page-editor/08b-rich-text.js:521` |
+| `w0` | значення | `src/scripts/page-editor/08b-rich-text.js:522` |
+| `n` | значення | `src/scripts/page-editor/08b-rich-text.js:523` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:533` |
+| `lc` | значення | `src/scripts/page-editor/08b-rich-text.js:535` |
+| `el` | значення | `src/scripts/page-editor/08b-rich-text.js:542` |
+| `r` | значення | `src/scripts/page-editor/08b-rich-text.js:543` |
+| `IN` | значення | `src/scripts/page-editor/08b-rich-text.js:547` |
+| `pv` | значення | `src/scripts/page-editor/08b-rich-text.js:550` |
+| `nx` | значення | `src/scripts/page-editor/08b-rich-text.js:551` |
+| `t` | значення | `src/scripts/page-editor/08b-rich-text.js:552` |
+| `vv` | значення | `src/scripts/page-editor/08b-rich-text.js:568` |
+| `cap` | значення | `src/scripts/page-editor/08b-rich-text.js:569` |
+| `moved` | функція | `src/scripts/page-editor/08b-rich-text.js:572` |
+| `b` | значення | `src/scripts/page-editor/08b-rich-text.js:583` |
+| `k` | значення | `src/scripts/page-editor/08b-rich-text.js:584` |
 
 ### `src/scripts/page-editor/09-open-page.js` — 1 сутностей
 

@@ -602,7 +602,7 @@
     // клавіатура: composer тримається над нею (iOS не зсуває fixed-елементи сам)
     const vv=window.visualViewport;
     if(vv){ const sync=()=>{ if(!document.getElementById('scr-channel').classList.contains('active')){ comp.style.bottom=''; return; }
-        const kb=Math.max(0, window.innerHeight - vv.height - vv.offsetTop); comp.style.bottom = kb>120 ? kb+'px' : ''; };
+        const kb=Math.max(0, window.innerHeight - vv.height - vv.offsetTop); comp.style.bottom = kb>120 ? (kb+window.kbAcc(kb))+'px' : ''; };   // + острівці Safari (03-platform.js)
       vv.addEventListener('resize',sync); vv.addEventListener('scroll',sync); }
   }
   function chAutoGrow(){ const inp=document.getElementById('chInput'); if(!inp) return; inp.style.height='auto'; inp.style.height=Math.min(140,inp.scrollHeight)+'px'; }

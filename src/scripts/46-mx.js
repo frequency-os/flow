@@ -28,7 +28,7 @@ try{
     var vv=window.visualViewport;
     var updKb=function(){ try{
       var kb=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      document.documentElement.style.setProperty('--fdkb', (kb>80?kb:0)+'px');
+      document.documentElement.style.setProperty('--fdkb', (kb>80?kb+(window.kbAcc?window.kbAcc(kb):0):0)+'px');   // + острівці Safari
     }catch(_){} };
     vv.addEventListener('resize',updKb); vv.addEventListener('scroll',updKb); updKb();
   }

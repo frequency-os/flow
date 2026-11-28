@@ -47,7 +47,7 @@
     pgMenuTheme(rbBar); rbSync();
     if(phone){
       var vv=window.visualViewport, bottom=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
-      rbBar.style.left=''; rbBar.style.top=''; rbBar.style.bottom=(bottom+8)+'px';
+      rbBar.style.left=''; rbBar.style.top=''; rbBar.style.bottom=(bottom+window.kbAcc(bottom)+8)+'px';   // + острівці Safari (03-platform.js)
     } else {
       var r=s.getRangeAt(0).getBoundingClientRect(), w=rbBar.offsetWidth||300;
       rbBar.style.bottom=''; rbBar.style.top=Math.max(8,r.top-rbBar.offsetHeight-10)+'px';
@@ -75,7 +75,9 @@
   // записати поле в блок (позначки) — так само, як це робить набір тексту
   function rbSave(el){ el=el||rbEl; if(!el) return; if(rbIsPgc(el)){ pgcApi.save(el); return; } var lc=locate(el.dataset.edit); if(!lc) return; setTxt(lc.block,txFromDom(el)); save(); }
   document.addEventListener('selectionchange',function(){ if(!rbBusy) setTimeout(rbPlace,0); });
-  if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(rbEl) rbPlace(); }); window.visualViewport.addEventListener('scroll',function(){ if(rbEl) rbPlace(); }); }
+  // раз на кадр, а не на кожну з десятків подій, поки їде клавіатура (28.11.2026: панель «лагала»)
+  if(window.visualViewport){ var rbQ=false, rbVv=function(){ if(!rbEl||rbQ) return; rbQ=true; requestAnimationFrame(function(){ rbQ=false; if(rbEl&&!rbBusy) rbPlace(); }); };
+    window.visualViewport.addEventListener('resize',rbVv); window.visualViewport.addEventListener('scroll',rbVv); }
   // кнопки панелі не забирають фокус у тексту — інакше на iPhone ховається клавіатура
   rbBar.addEventListener('pointerdown',function(e){ e.preventDefault(); });
   rbBar.addEventListener('mousedown',function(e){ e.preventDefault(); });

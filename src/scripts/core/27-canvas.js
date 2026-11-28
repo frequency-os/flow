@@ -576,7 +576,8 @@
       // без requestAnimationFrame: кличуть лише з таймерів (фокус, клавіатура встоялась, друк), чекати кадру нема чого
       {
         const top0 = vv ? vv.offsetTop : 0, h0 = vv ? vv.height : window.innerHeight;
-        let bottom = top0 + h0;
+        // острівці Safari над клавіатурою (iOS 26) visualViewport не рахує — віднімаємо їх самі (03-platform.js)
+        let bottom = top0 + h0 - window.kbAcc(kbHeight());
         document.querySelectorAll(BARS).forEach(b=>{
           if(b.hidden || b.contains(el)) return;
           const cs=getComputedStyle(b); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return;

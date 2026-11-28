@@ -48,6 +48,20 @@
     window.platform = { kind, haptic, user, setBgColor, openLink, diag, lockSwipe, expand, popup, hasCloud:false };
   })();
 
+  /* Скляні «острівці» Safari над клавіатурою (28.11.2026, знімок з iPhone).
+     В iOS 26 смужка над клавіатурою (🔑 💳 📍 зліва, ⌨ справа) висить ПОВЕРХ сторінки,
+     а visualViewport її не рахує: наше поле ставало впритул до клавіатури — і острівці
+     лягали на панель «S A 🔗 ☑». Прибрати їх зі сторінки не можна (лише нативний застосунок),
+     тож усі, хто тримає щось над клавіатурою, додають цей запас.
+     kb — висота клавіатури в px; повертає, скільки ще px лишити над нею. */
+  (function(){
+    const ua = navigator.userAgent || '';
+    // iPad у режимі «як комп'ютер» назветься MacIntel, але має дотик; Android — ніколи не iOS
+    const ios = !/Android/.test(ua) && (/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1));
+    window.KB_ACC_PX = 52;   // висота острівця (~44pt) + повітря; підкручувати тут
+    window.kbAcc = function(kb){ return (ios && kb >= 40) ? window.KB_ACC_PX : 0; };
+  })();
+
   /* Текст відмови мікрофона залежить від платформи: на iOS дозвіл живе в
      Налаштуваннях системи, а не в браузері. Неправильна підказка тут — це
      App Review 2.1 (рецензент бачить інструкцію для чужого застосунку). */
