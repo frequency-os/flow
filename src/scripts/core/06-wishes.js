@@ -641,6 +641,7 @@
       items.push({ic:'image', label:w.thumb?'Змінити обкладинку':'Додати обкладинку', sub:'Фото з галереї', onClick:()=>setWishCover(id)});
     }
     items.push({ic:'edit', label:'Підпис', sub:w.cap||'без підпису', onClick:()=>askWishCap(id)});
+    if(typeof wishJarMenuItem==='function') items.push(wishJarMenuItem(w));
     items.push({ic:'calendar', label:'Дата', sub:w.targetDate||'без дати', onClick:()=>inputModal({title:'Дата образу', value:w.targetDate||'', placeholder:'Напр. січ 2027, 09.2026 або 2029', onOk:v=>{ w.targetDate=(v||'').trim(); saveWishes(); renderWishes(); }})});
     if(w.goalId && (goalsData.goals||[]).some(g=>g.id===w.goalId)){
       items.push({ic:'target', label:'Відкрити ціль', sub:'Це бажання вже ціль', primary:true, onClick:()=>{ goalsData.tab='goals'; saveGoals(); show('scr-goals'); try{renderGoals();}catch(_){} }});
@@ -1574,7 +1575,7 @@
       return {days};
     }catch(_){ return null; }
   }
-  function renderWishDeck(body, head){
+  function renderWishDeck(body, head, price){
     const goals=(goalsData.goals||[]);
     let seed=0; try{ const s=ymdLocal(); for(let i=0;i<s.length;i++) seed=(seed*31+s.charCodeAt(i))>>>0; }catch(_){}
     const focusId=wishes.length?wishes[seed%wishes.length].id:null;
@@ -1604,6 +1605,7 @@
             ${gl?`<span class="wdk-chip goal">${esc(gl.name||'ціль')}</span>`:''}
           </div>
           ${cnt}
+          ${(typeof wishJarHTML==='function')?wishJarHTML(w):''}
           ${w.woop&&w.woop.plan?`<div class="wdk-plan"><span>${esc(w.woop.plan)}</span></div>`:''}
         </div>
       </div>`;
@@ -1611,21 +1613,24 @@
     const clgTh=(collage.filter(c=>c.kind==='photo').slice(0,3).map(c=>c.img));
     const clgThumbs=(clgTh.length?clgTh:wishes.filter(w=>w.img||w.thumb).slice(0,3).map(w=>w.img||w.thumb))
       .map(u=>`<i style="background-image:url('${safeImg(u)}')"></i>`).join('');
-    body.innerHTML=head+`
-      <div class="clg-banner" id="clgOpen">
+    // Карта 2.0 (74-wish-map2.js): фото дня → мій ранок → візуалізація → голос і відео; колаж і «Ціна мрії» — нижче
+    const clgBanner=`<div class="clg-banner" id="clgOpen">
         <span class="stack">${clgThumbs||'<i></i>'}</span>
         <span class="t"><b>Колаж</b><small>дошка мрій · текст · наліпки · шпалери</small></span>
         <span class="ar">›</span>
-      </div>
+      </div>`;
+    body.innerHTML=head+`
       <div class="wdk" id="wdkDeck">
         <div class="wdk-add" id="wdkAdd">${WICONS.photo}<span>Фото</span></div>${slides}
       </div>
       <div class="wdk-dots" id="wdkDots">${ordered.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+      ${(typeof wm2BlocksHTML==='function')?wm2BlocksHTML():''}
       ${(typeof visSession==='function')?`<button type="button" class="vs-open" id="vsOpen">
         <span class="vs-open-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
         <span class="vs-open-tx"><b>${ritEn()?'Visualization · 3 min':'Сеанс візуалізації · 3 хв'}</b>
           <small>${ritEn()?'outcome · process · obstacle · plan':'результат · процес · перешкода · план'}</small></span>
         <span class="vs-open-ar" aria-hidden="true">›</span></button>`:''}
+      ${clgBanner}${price||''}
       ${(typeof moodsBlockHTML==='function')?moodsBlockHTML():`<div class="rit-sec" style="margin-top:18px"><span>🔥 Ранковий ритуал</span></div>
       <div id="ritInline" class="rit-wrap">${ritualInnerHTML()}</div>`}
       <div class="wish-note">${wishes.length} ${wishes.length===1?'образ':'образів'} · свайпай · ⋯ — дії · тап по чипу — дата</div>`;
@@ -1657,6 +1662,7 @@
       ritWithCtx('m',()=>{ const d=ritDay(ritDs(0)); d.vis=1; if(feel) d.visFeel=feel; ritSaveToday(); });
       ritualRerender(); try{ window.platform.haptic('medium'); }catch(_){} }});
     bindWishPrice(body);
+    try{ if(typeof wm2Bind==='function') wm2Bind(body); }catch(e){ console.error('wm2',e); }
     try{ if(typeof moodsBlockBind==='function') moodsBlockBind(body); else ritualBind(); }catch(e){ console.error('ritual inline',e); }
   }
 
@@ -1687,7 +1693,7 @@
       bindWishPrice(body);
       return;
     }
-    if(wtheme==='deck'){ try{ renderWishDeck(body, head); return; }catch(e){ console.error('wishDeck',e); } }
+    if(wtheme==='deck'){ try{ renderWishDeck(body, head.replace(wishPriceHTML(),''), wishPriceHTML()); return; }catch(e){ console.error('wishDeck',e); } }
     const cells=wishes.map(w=>{
       const cls=w.size==='tall'?'tall':(w.size==='wide'?'wide':'');
       const isVid=w.type==='video';

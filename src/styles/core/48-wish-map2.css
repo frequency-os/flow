@@ -1,0 +1,35 @@
+  /* ════════ Карта бажань 2.0 (Z5, 28.11.2026) — 74-wish-map2.js ════════
+     Блоки під колодою: «Мій ранок», «Візуалізація по фото», плитки «Мій голос / Відео»; Банка мрії на фото.
+     Кольори з токенів теми (екран Карти буває і світлим, і темним), акценти — бурштин ранку й фіолет візуалізації. */
+  .wm2-m{margin:16px 0 10px;padding:12px 14px;border-radius:18px;display:flex;flex-direction:column;gap:9px;
+    background:color-mix(in srgb,#e8a33c 12%,var(--card,var(--field)));border:1px solid color-mix(in srgb,#e8a33c 40%,transparent);}
+  .wm2-mh{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .wm2-mh b{font-size:15px;font-weight:800;color:var(--text);}
+  .wm2-st{font-size:12px;font-weight:800;color:#c27d14;white-space:nowrap;}
+  .wm2-wk{display:flex;gap:4px;}
+  .wm2-wk i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 14%,transparent);}
+  .wm2-wk i.part{background:color-mix(in srgb,#e8a33c 55%,transparent);}
+  .wm2-wk i.done{background:#e8a33c;}
+  .wm2-mb{display:flex;gap:8px;}
+  .wm2-go,.wm2-sec{font:inherit;min-height:44px;border-radius:12px;font-size:14px;cursor:pointer;}
+  .wm2-go{flex:1;border:0;background:#e8a33c;color:#1b1206;font-weight:800;}
+  .wm2-sec{padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;}
+  .wm2-vis{width:100%;font:inherit;text-align:left;margin:0 0 10px;padding:11px 13px;border-radius:18px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    background:color-mix(in srgb,#8b6cf0 12%,var(--card,var(--field)));border:1px solid color-mix(in srgb,#8b6cf0 40%,transparent);color:var(--text);}
+  .wm2-vr{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #9d83f5;display:grid;place-items:center;font-size:12px;font-weight:800;}
+  .wm2-vt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .wm2-vt b{font-size:14.5px;font-weight:800;}
+  .wm2-vt small,.wm2-tile small{font-size:12px;color:var(--muted);}
+  .wm2-ar{font-size:18px;color:var(--muted);}
+  .wm2-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+  .wm2-tile{font:inherit;text-align:left;min-height:60px;padding:11px 12px;border-radius:16px;display:flex;flex-direction:column;gap:3px;cursor:pointer;
+    background:var(--card,var(--field));border:1px solid var(--line);color:var(--text);}
+  .wm2-tile b{font-size:14px;font-weight:800;}
+  .wm2-go:focus-visible,.wm2-sec:focus-visible,.wm2-vis:focus-visible,.wm2-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* Банка мрії на фото колоди */
+  .wm2-jar{display:flex;align-items:center;gap:8px;margin-top:8px;color:#fff;}
+  .wm2-jar small{font-size:11.5px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.5);}
+  .wm2-jar small.n{font-weight:800;}
+  .wm2-jbar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;}
+  .wm2-jbar i{display:block;height:100%;background:#e8a33c;border-radius:3px;}
+  @media (min-width:1024px){ .wm2-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));} }
