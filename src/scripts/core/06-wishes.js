@@ -726,7 +726,8 @@
     if(sh) ritWithCtx('m',()=>{ sh.innerHTML=ritualInnerHTML(); ritualBind(sh); });
     if(typeof moodFocusRerender==='function') moodFocusRerender();
     const s=document.getElementById('scr-wishes');
-    if(s&&s.classList.contains('active')) renderWishes(); }catch(_){} }
+    if(s&&s.classList.contains('active')) renderWishes();
+    if(typeof window.__rmsRedraw==='function') window.__rmsRedraw(); }catch(_){} }   // шторка «Медіа ранку» (73-rit-media.js)
   // ранок шторкою поверх будь-якого екрана (вхід із гри); записує, як і завжди, сам Frequency
   function ritualSheet(opts){ try{
     opts=opts||{};
@@ -857,6 +858,8 @@
         fr.readAsDataURL(blob);
       };
       ritRec.start(); ritRecT=setInterval(()=>{ ritRecSec++;
+        // голос лягає в ritual_board цілим base64 — більше хвилини швидко з'їсть памʼять і синк
+        if(ritRecSec>=60 && ritRec){ try{ ritRec.stop(); plToast('🎙 Хвилина — запис збережено'); }catch(_){} }
         document.querySelectorAll('.rit-rectm').forEach(t=>{ t.textContent='● '+fmtDur(ritRecSec); }); },1000);
       ritualRerender(); // покаже стан запису
       try{ plToast('🎙 Говори — тап ще раз, щоб зупинити'); }catch(_){}
@@ -890,6 +893,7 @@
     ]});
   }
   function ritMixMenu(){
+    if(typeof ritMediaSheet==='function'){ ritMediaSheet('voice'); return; }
     if(!RIT.mix.length){ ritRecord('mix'); return; }
     const items=RIT.mix.map(m=>({ic:WICONS.play, label:m.label, sub:fmtDur(m.dur||0),
       onClick:()=>ritPlay(m.a)}));
@@ -1058,7 +1062,7 @@
           <button class="vmn" data-rlmenu="${esc(l.id)}">⋯</button></div>
         <div class="vin"><b>${esc(l.title)}</b><small><span class="src">▶</span>${esc(dom)}</small></div>
       </div>`; }).join('');
-    return `<div class="rit-sec"><span>Візія · відео</span><span class="add" data-raddlk="1">＋ посилання</span></div>
+    return `<div class="rit-sec"><span>Візія · відео</span><span><button type="button" class="add" data-rmedia="video">Полиця</button> <span class="add" data-raddlk="1">＋ посилання</span></span></div>
       <div class="vrail">${links||'<div class="vhint">Додай відео, які повертають тебе в стан «я вже там»</div>'}</div>`;
   }
   function ritualInnerHTML(){
@@ -1104,6 +1108,7 @@
     const pl=$q('[data-rmixpl]'); if(pl) pl.onclick=e=>ritMixPlay(e.currentTarget);
     const rc=$q('[data-rmixrec]'); if(rc) rc.onclick=()=>ritRec?ritRecord('mix'):ritMixRecTap();
     const al=$q('[data-raddlk]'); if(al) al.onclick=ritAddLink;
+    $a('[data-rmedia]').forEach(el=>el.onclick=()=>{ if(typeof ritMediaSheet==='function') ritMediaSheet(el.dataset.rmedia); });
     const rs=$q('[data-rset]'); if(rs) rs.onclick=ritEditor;
     $a('[data-rjr]').forEach(el=>el.onclick=()=>{
       const id=el.dataset.rjr, m=ritMeta(ritSteps().find(s=>s.id===id)||{id});
