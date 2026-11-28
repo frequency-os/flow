@@ -348,48 +348,79 @@
 
   /* ═══ ＋ у картці: пошук блоків прямо в полі (21.11.2026, макет «Картка B3: ＋ і панель», варіант B) ═══
      Те саме меню, що «/»: розділи PGS_CATS, недавні, фільтр Магазину (pgsGotOk) і синоніми (pgsMatch). Поле «Написати…» на час пошуку
-     стає рядком «Знайти блок…»; вибраний блок стає під рядком, де людина писала. */
-  var bmOpen=false, bmCat='', bmPanel=null, bmQ=null;
-  function bmItems(){
-    var q=(bmQ&&bmQ.value||'').toLowerCase().trim();
-    if(q) return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,q); });
-    if(bmCat==='recent') return pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); });
-    return CATALOG.filter(function(i){ return i.cat===bmCat&&pgsGotOk(i); });
-  }
+     стає рядком «Знайти блок…»; вибраний блок стає під рядком, де людина писала.
+     28.11.2026 (полотно «Панель блоків», варіант Б): усі розділи ОДНИМ списком — вкладка не відрізає решту, а прокручує до свого
+     розділу, а коли гортаєш сам, підсвічується розділ, у якому ти зараз. Висота панелі стала (bmFit), а не «скільки блоків у вкладці»:
+     раніше список не прокручувався (рядок сітки без minmax), нижні блоки лягали під поле «Знайти блок…» і тап «не додавав» блок. */
+  var bmOpen=false, bmPanel=null, bmQ=null;
+  function bmFound(q){ return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,q); }); }
+  function bmRow(i,on){
+    return '<button type="button" role="menuitem" class="pgbm-it'+(on?' on':'')+'" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(pgsCatOf(i).c)+'"><span class="sic">'+pgsIc(i.ic)+'</span>'
+      +'<span class="pgbm-t"><b>'+esc(i.t)+'</b><small>'+esc(i.d)+'</small></span></button>'; }
+  function bmMore(n){ return n?'<button type="button" class="pgbm-it pgbm-more" data-bmshop>＋ Ще '+n+' '+(typeof pluralUk==='function'?pluralUk(n,'блок','блоки','блоків'):'блоків')+' в Магазині ›</button>':''; }
   function bmDraw(){
     if(!bmPanel) return;
-    var q=(bmQ&&bmQ.value||'').trim(), L=bmItems(), rec=pgRecentGet().length;
-    var cats=(rec?[{id:'recent',t:'Недавні'}]:[]).concat(PGS_CATS);
+    var q=(bmQ&&bmQ.value||'').toLowerCase().trim();
+    bmPanel.classList.toggle('q',!!q);
+    if(q){   // пошук: лише знайдене, без розділів
+      var L=bmFound(q);
+      bmPanel.innerHTML='<div class="pgbm-list" role="menu">'+(L.length?L.map(function(i,ix){ return bmRow(i,!ix); }).join(''):'<div class="pgbm-none">Нічого не знайшлося</div>')+bmMore(pgsHiddenN(q))+'</div>';
+      return;
+    }
+    var rec=pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); }).slice(0,4);
+    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i); })}; }).filter(function(x){ return x.L.length; });
     var nn=0; try{ nn=typeof window.bsNewCount==='function'?window.bsNewCount():0; }catch(_){}
-    var hid=q?pgsHiddenN(q):(bmCat==='recent'?0:CATALOG.filter(function(i){ return !pgsGotOk(i)&&i.cat===bmCat; }).length);
-    bmPanel.innerHTML=(q?'':'<div class="pgbm-cats" role="tablist">'+cats.map(function(c){ return '<button type="button" role="tab" data-bmc="'+esc(c.id)+'" class="'+(c.id===bmCat?'on':'')+'" aria-selected="'+(c.id===bmCat)+'">'+esc(c.t)+'</button>'; }).join('')
-        +'<button type="button" class="pgbm-shop" data-bmshop>🛍 Магазин'+(nn?' <b>'+nn+'</b>':'')+'</button></div>')
-      +'<div class="pgbm-list" role="menu">'+(L.length?L.map(function(i,ix){ return '<button type="button" role="menuitem" class="pgbm-it'+(q&&!ix?' on':'')+'" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(i.c||'#7c8cff')+'"><span class="sic">'+pgsIc(i.ic)+'</span><span class="pgbm-t"><b>'+esc(i.t)+'</b><small>'+esc(i.d)+'</small></span></button>'; }).join('')
-        :'<div class="pgbm-none">Нічого не знайшлося</div>')
-      +(hid?'<button type="button" class="pgbm-it pgbm-more" data-bmshop>＋ Ще '+hid+' '+(typeof pluralUk==='function'?pluralUk(hid,'блок','блоки','блоків'):'блоків')+' в Магазині ›</button>':'')+'</div>';
+    var hid=CATALOG.filter(function(i){ return !pgsGotOk(i); }).length;
+    bmPanel.innerHTML=(rec.length?'<div class="pgbm-rec" aria-label="Недавні">'+rec.map(function(i){
+          return '<button type="button" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(pgsCatOf(i).c)+'"><span class="sic">'+pgsIc(i.ic)+'</span><small>'+esc(i.t)+'</small></button>'; }).join('')+'</div>':'')
+      +'<div class="pgbm-cats" role="tablist">'+secs.map(function(x,ix){
+          return '<button type="button" role="tab" data-bmc="'+esc(x.c.id)+'" class="'+(ix?'':'on')+'" aria-selected="'+(!ix)+'" style="--sc:'+esc(x.c.c)+'"><i></i>'+esc(x.c.t)+'</button>'; }).join('')
+        +'<button type="button" class="pgbm-shop" data-bmshop>🛍 Магазин'+(nn?' <b>'+nn+'</b>':'')+'</button></div>'
+      +'<div class="pgbm-list" role="menu">'+secs.map(function(x){
+          return '<section class="pgbm-sec" data-bms="'+esc(x.c.id)+'"><h4 class="pgbm-h" style="--sc:'+esc(x.c.c)+'">'+esc(x.c.t)+'</h4>'+x.L.map(function(i){ return bmRow(i,false); }).join('')+'</section>'; }).join('')
+        +bmMore(hid)+'</div>';
+    var list=bmPanel.querySelector('.pgbm-list'); if(list) list.addEventListener('scroll',bmSpy,{passive:true});
   }
+  // гортаєш сам — підсвічується розділ, який зараз угорі списку (і його вкладка виїжджає на видноту)
+  var bmSpyQ=false, bmSpyOff=0;   // після тапу по вкладці — не перебивати її вибір (короткий розділ біля дна не стає «угорі»)
+  function bmSpy(){ if(bmSpyQ||Date.now()<bmSpyOff) return; bmSpyQ=true; requestAnimationFrame(function(){ bmSpyQ=false; if(!bmPanel) return;
+    var list=bmPanel.querySelector('.pgbm-list'), cur=null; if(!list) return;
+    bmPanel.querySelectorAll('.pgbm-sec').forEach(function(s){ if(s.offsetTop<=list.scrollTop+24) cur=s.dataset.bms; });
+    if(list.scrollTop+list.clientHeight>=list.scrollHeight-4){ var all=bmPanel.querySelectorAll('.pgbm-sec'); if(all.length) cur=all[all.length-1].dataset.bms; }   // дно: останній розділ, навіть якщо короткий
+    bmMark(cur); }); }
+  function bmMark(id){ if(!bmPanel||!id) return; var cats=bmPanel.querySelector('.pgbm-cats');
+    bmPanel.querySelectorAll('[data-bmc]').forEach(function(c){ var on=c.dataset.bmc===id; c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on));
+      if(on&&cats){ var l=c.offsetLeft-cats.offsetLeft, r=l+c.offsetWidth; if(l<cats.scrollLeft) cats.scrollLeft=l-8; else if(r>cats.scrollLeft+cats.clientWidth) cats.scrollLeft=r-cats.clientWidth+8; } }); }
+  // висота — стала: скільки вміщує видима частина над клавіатурою (і острівцями Safari), не більше 440
+  function bmFit(){ if(!bmPanel) return;
+    var vv=window.visualViewport, vh=vv?vv.height:window.innerHeight, kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+    var h=Math.round(Math.max(200,Math.min(440,vh-window.kbAcc(kb)-150)));
+    bmPanel.style.height=h+'px'; bmPanel.classList.toggle('tight',h<330); }   // мало місця (клавіатура) — «Недавні» ховаємо, список більший
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(bmOpen) bmFit(); }); }
   function pgcBlocks(force){
     var b=pgcApi&&pgcApi.box; if(!b||!bridge()) return;
     var plus=document.getElementById('pgcPlus'), field=b.querySelector('.pgc-field');
     if(bmOpen&&!force){ bmClose(); return; }
     if(bmOpen) return;
-    bmOpen=true; bmCat=pgRecentGet().length?'recent':'base';
+    bmOpen=true;
     pnClose(false);
     bmPanel=document.createElement('div'); bmPanel.className='pgbm'; b.insertBefore(bmPanel,b.firstChild);
     bmQ=document.createElement('input'); bmQ.type='search'; bmQ.className='pgbm-q'; bmQ.placeholder='Знайти блок: таблиця, звичка, фото…';
     bmQ.setAttribute('aria-label','Знайти блок'); bmQ.setAttribute('enterkeyhint','go'); bmQ.autocomplete='off';
     if(field) field.insertBefore(bmQ,field.firstChild);
     b.classList.add('pgc-search'); if(plus) plus.setAttribute('aria-expanded','true');
-    rbHide(); bmDraw();
+    rbHide(); bmDraw(); bmFit();
     setTimeout(function(){ try{ bmQ&&bmQ.focus(); }catch(_){} },30);
     bmQ.addEventListener('input',bmDraw);
     bmQ.addEventListener('keydown',function(e){
       if(e.key==='Escape'){ e.preventDefault(); bmClose(); }
-      else if(e.key==='Enter'){ e.preventDefault(); var f=bmItems()[0]; if(f) bmPick(f.k); }
+      else if(e.key==='Enter'){ e.preventDefault(); var q=bmQ.value.toLowerCase().trim(), f=q?bmFound(q)[0]:null; if(f) bmPick(f.k); }
     });
     bmPanel.addEventListener('pointerdown',function(e){ if(e.target.closest('button')) e.preventDefault(); });
     bmPanel.addEventListener('click',function(e){
-      var c=e.target.closest('[data-bmc]'); if(c){ bmCat=c.dataset.bmc; bmDraw(); return; }
+      var c=e.target.closest('[data-bmc]');
+      if(c){ var list=bmPanel.querySelector('.pgbm-list'), sec=bmPanel.querySelector('.pgbm-sec[data-bms="'+c.dataset.bmc+'"]');
+        bmSpyOff=Date.now()+400; if(list&&sec) list.scrollTop=sec.offsetTop; bmMark(c.dataset.bmc); return; }
       if(e.target.closest('[data-bmshop]')){ bmClose(); pgsShopOpen(); return; }
       var it=e.target.closest('[data-bmk]'); if(it) bmPick(it.dataset.bmk);
     });

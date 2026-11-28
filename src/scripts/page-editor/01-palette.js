@@ -3,16 +3,20 @@
 (function(){
   /* «Студія»: категорії + преміальні лінійні іконки (feather-стиль) */
   var PGS_CATS=[
-    {id:'base',   t:'Базові',    ic:'text'},
-    {id:'struct', t:'Структура', ic:'toggle'},
-    {id:'folders',t:'Папки',     ic:'folder'},   /* 16.10.2026: «Папка» і «Підпапки» — окремим розділом */
-    {id:'media',  t:'Медіа',     ic:'photo'},
-    {id:'data',   t:'Звʼязки',   ic:'link'},   /* 10.10.2026: «Дані» + «Гроші» → одні «Звʼязки» — вікна в Планер, Журнал і Гаманець */
-    {id:'ai',     t:'AI',        ic:'text'},
+    /* 28.11.2026 (макет «Панель блоків», варіант Б): розділи за тим, ЗВІДКИ блок бере дані.
+       «Звʼязки» (17 блоків купою) → «Планер» і «Гроші»; «Папки» — у «Будову». c — колір розділу:
+       значки фарбуються ним, а не кожен своїм (світлі #f3f5f8 у заголовків губились на паперовій темі). */
+    {id:'base',   t:'Текст',  ic:'text',     c:'#7c8cff'},
+    {id:'struct', t:'Будова', ic:'win',      c:'#2bb5aa'},
+    {id:'media',  t:'Медіа',  ic:'photo',    c:'#ff6b9d'},
+    {id:'plan',   t:'Планер', ic:'calendar', c:'#e8a317'},
+    {id:'money',  t:'Гроші',  ic:'wallet',   c:'#2fb36d'},
+    {id:'ai',     t:'Флоу',   ic:'spark',    c:'#a48cff'},
   ];
+  function pgsCatOf(i){ for(var j=0;j<PGS_CATS.length;j++) if(PGS_CATS[j].id===i.cat) return PGS_CATS[j]; return PGS_CATS[0]; }
   var CATALOG=[
-    {cat:'ai', k:'ai',   t:'Флоу AI',     d:'AI-дія з цією сторінкою', c:'#9b8cff', ic:'text'},
-    {cat:'ai', k:'weekreview', t:'Огляд тижня', d:'AI-підсумок цієї сторінки, перегенерується', c:'#9b8cff', ic:'journal'},
+    {cat:'ai', k:'ai',   t:'Флоу AI',     d:'AI-дія з цією сторінкою', c:'#9b8cff', ic:'spark'},
+    {cat:'ai', k:'weekreview', t:'Огляд тижня', d:'AI-підсумок цієї сторінки, перегенерується', c:'#9b8cff', ic:'review'},
     {cat:'base', k:'note', t:'Текст',       d:'Звичайний абзац',      c:'#5b8def', ic:'text'},
     {cat:'base', k:'h1',   t:'Заголовок 1', d:'Великий',              c:'#f3f5f8', ic:'h1'},
     {cat:'base', k:'h2',   t:'Заголовок 2', d:'Середній',             c:'#c7cad3', ic:'h2'},
@@ -21,37 +25,37 @@
     {cat:'base', k:'bullet',t:'Маркер',     d:'Список з крапками',    c:'#5b8def', ic:'bullet'},
     {cat:'base', k:'num',  t:'Нумерований', d:'Список 1. 2. 3.',      c:'#9b8cff', ic:'num'},
     {cat:'media', k:'photo',t:'Фото',        d:'Картинка з пристрою',  c:'#ff6b9d', ic:'photo'},
-    {cat:'media', k:'attach',t:'Вкладення',  d:'Посилання, відео, аудіо чи файл — визначає саме', c:'#4ecdc4', ic:'link'},
+    {cat:'media', k:'attach',t:'Вкладення',  d:'Посилання, відео, аудіо чи файл — визначає саме', c:'#4ecdc4', ic:'clip'},
     {cat:'struct',k:'page', t:'Сторінка',  d:'Вкладений аркуш',      c:'#7c8cff', ic:'pagefile'},
     {cat:'struct',k:'toggle',t:'Тогл',      d:'Згортається',          c:'#5b8def', ic:'toggle'},
     {cat:'struct',k:'card', t:'Картка',    d:'Скло / колір / фото / рамка + вкладені блоки', c:'#7c8cff', ic:'win'},
-    {cat:'folders',k:'subs', t:'Підпапки', d:'Стрічка папок цієї папки, як сторіс — «＋» створює нову', c:'#f0b429', ic:'folder'},
-    {cat:'folders',k:'fold', t:'Папка',     d:'Одна папка застосунку в документі — відкрити або створити нову', c:'#f0b429', ic:'folder'},
-    {cat:'struct',k:'tbl',  t:'Таблиця',   d:'Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком', c:'#4ecdc4', ic:'db'},
-    {cat:'struct',k:'board', t:'Дошка',   d:'Сітка 12 колонок для віджетів, ресайз за кут', c:'#e8843c', ic:'db'},
+    {cat:'struct',k:'subs', t:'Підпапки', d:'Стрічка папок цієї папки, як сторіс — «＋» створює нову', c:'#f0b429', ic:'subs'},
+    {cat:'struct',k:'fold', t:'Папка',     d:'Одна папка застосунку в документі — відкрити або створити нову', c:'#f0b429', ic:'folder'},
+    {cat:'struct',k:'tbl',  t:'Таблиця',   d:'Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком', c:'#4ecdc4', ic:'table'},
+    {cat:'struct',k:'board', t:'Дошка',   d:'Сітка 12 колонок для віджетів, ресайз за кут', c:'#e8843c', ic:'board'},
     {cat:'struct',k:'divider',t:'Роздільник',d:'Лінія між секціями',  c:'#8b93a3', ic:'divider'},
     {cat:'base',k:'code',   t:'Код',        d:'Моноширинний + копіювати', c:'#4ecdc4', ic:'code'},
     /* ═══ Дані (core/48-widgets.js, 10.10.2026) — вікна в місію, трекер і Планер; лягають у дошку віджетів S/M/L.
        «План на день / місяць» (wplanday/wplanmonth) з меню прибрано — їх заміняє «Час папки»; старі блоки малюються як були. ═══ */
-    {cat:'data',k:'dtime',    t:'Час папки',    d:'Блоки Планера цієї папки: день, тиждень, місяць', c:'#5b8def', ic:'calendar'},
-    {cat:'data',k:'dtasks',   t:'Справи папки', d:'Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа', c:'#34c77b', ic:'task'},
-    {cat:'data',k:'dcal',     t:'Календар папки', d:'Місяць: блоки й події папки, тап — день у Планері', c:'#ff9a4d', ic:'calendar'},
-    {cat:'data',k:'dmission', t:'Місія папки', d:'Прогрес місії, наступний крок, дедлайн',        c:'#34c77b', ic:'target'},
-    {cat:'data',k:'dhabit',   t:'Трекер цілі', d:'Позначка щодня: ланцюг, шлях, сезон, росток, кільце',  c:'#e8843c', ic:'habits'},
-    {cat:'data',k:'dcount',   t:'Відлік до мети', d:'Скільки днів до фінішу місії',               c:'#9b8cff', ic:'calendar'},
-    {cat:'data',k:'countdown',t:'Відлік часу',    d:'До дати чи від дати: роки … секунди',          c:'#5ec8ff', ic:'countdown'},   /* 17.11.2026: старий блок «Відлік» — тепер віджет (48-widgets.js tmHTML) */
-    {cat:'data',k:'dsave',    t:'Скарбничка місії', d:'Скільки зібрано на місію з цілі, ＋ ₴',      c:'#34c77b', ic:'envelope'},
-    {cat:'data',k:'dcounter', t:'Лічильник місії', d:'Будь-яке число з метою: слова, кг, сторінки', c:'#f0b429', ic:'num'},
-    {cat:'data',k:'dphoto',   t:'Фото-прогрес',   d:'Було → стало: перше і останнє фото місії',  c:'#ff7a9c', ic:'photo'},
+    {cat:'plan',k:'dtime',    t:'Час папки',    d:'Блоки Планера цієї папки: день, тиждень, місяць', c:'#5b8def', ic:'clock'},
+    {cat:'plan',k:'dtasks',   t:'Справи папки', d:'Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа', c:'#34c77b', ic:'checks'},
+    {cat:'plan',k:'dcal',     t:'Календар папки', d:'Місяць: блоки й події папки, тап — день у Планері', c:'#ff9a4d', ic:'calendar'},
+    {cat:'plan',k:'dmission', t:'Місія папки', d:'Прогрес місії, наступний крок, дедлайн',        c:'#34c77b', ic:'target'},
+    {cat:'plan',k:'dhabit',   t:'Трекер цілі', d:'Позначка щодня: ланцюг, шлях, сезон, росток, кільце',  c:'#e8843c', ic:'flame'},
+    {cat:'plan',k:'dcount',   t:'Відлік до мети', d:'Скільки днів до фінішу місії',               c:'#9b8cff', ic:'flag'},
+    {cat:'plan',k:'countdown',t:'Відлік часу',    d:'До дати чи від дати: роки … секунди',          c:'#5ec8ff', ic:'countdown'},   /* 17.11.2026: старий блок «Відлік» — тепер віджет (48-widgets.js tmHTML) */
+    {cat:'money',k:'dsave',    t:'Скарбничка місії', d:'Скільки зібрано на місію з цілі, ＋ ₴',      c:'#34c77b', ic:'coin'},
+    {cat:'plan',k:'dcounter', t:'Лічильник місії', d:'Будь-яке число з метою: слова, кг, сторінки', c:'#f0b429', ic:'bars'},
+    {cat:'plan',k:'dphoto',   t:'Фото-прогрес',   d:'Було → стало: перше і останнє фото місії',  c:'#ff7a9c', ic:'twin'},
     /* гроші цієї папки — вікна в Гаманець (48-widgets.js) */
-    {cat:'data',  k:'wgin',     t:'Доходи',        d:'Дохід цієї папки: тип (основний/додатковий/пасивний), ціль', c:'#34c77b', ic:'envelope'},
-    {cat:'data',  k:'wgout',    t:'Витрати',       d:'Витрати цієї папки з лімітом на місяць',  c:'#ff7a59', ic:'envelope'},
-    {cat:'data',  k:'wgwallet', t:'Гаманець',      d:'Баланс, прогноз місяця, кільця, − / ＋',   c:'#7f8cff', ic:'envelope'},
-    {cat:'data',  k:'wgmission',t:'Гроші місії',   d:'Дохід, бюджет і приз місії цієї папки',   c:'#34c77b', ic:'envelope'},
-    {cat:'data',  k:'wgenv',    t:'Конверти й платежі', d:'Сума в конвертах і найближчі рядки Плану', c:'#f0b429', ic:'envelope'},
-    {cat:'data',  k:'wgwork',   t:'Робота',        d:'Години й зароблене за місяць, ＋ години сьогодні', c:'#5b8def', ic:'calendar'},   /* 22.11.2026: плитка з Гаманця — у Магазин блоків */
-    {cat:'data',  k:'wgworkpanel', t:'Робота: календар годин', d:'Години → зарплата → конверти: календар місяця і розподіл', c:'#5b8def', ic:'calendar'},
-    {cat:'data',  k:'wgdebt',   t:'Борги й правила', d:'Хто кому винен, серія, дисципліна',     c:'#ff4d6d', ic:'envelope'},
+    {cat:'money',  k:'wgin',     t:'Доходи',        d:'Дохід цієї папки: тип (основний/додатковий/пасивний), ціль', c:'#34c77b', ic:'inc'},
+    {cat:'money',  k:'wgout',    t:'Витрати',       d:'Витрати цієї папки з лімітом на місяць',  c:'#ff7a59', ic:'out'},
+    {cat:'money',  k:'wgwallet', t:'Гаманець',      d:'Баланс, прогноз місяця, кільця, − / ＋',   c:'#7f8cff', ic:'wallet'},
+    {cat:'money',  k:'wgmission',t:'Гроші місії',   d:'Дохід, бюджет і приз місії цієї папки',   c:'#34c77b', ic:'fin'},
+    {cat:'money',  k:'wgenv',    t:'Конверти й платежі', d:'Сума в конвертах і найближчі рядки Плану', c:'#f0b429', ic:'envelope'},
+    {cat:'money',  k:'wgwork',   t:'Робота',        d:'Години й зароблене за місяць, ＋ години сьогодні', c:'#5b8def', ic:'work'},   /* 22.11.2026: плитка з Гаманця — у Магазин блоків */
+    {cat:'money',  k:'wgworkpanel', t:'Робота: календар годин', d:'Години → зарплата → конверти: календар місяця і розподіл', c:'#5b8def', ic:'workcal'},
+    {cat:'money',  k:'wgdebt',   t:'Борги й правила', d:'Хто кому винен, серія, дисципліна',     c:'#ff4d6d', ic:'contacts'},
     /* ═══ PREMIUM PACK V1 ═══ */
     {cat:'struct',k:'tabs',   t:'Таби',      d:'Кілька вкладок в одному блоці', c:'#9b8cff', ic:'tabs'},
   ];
@@ -91,6 +95,25 @@
   /* видалені з палітри Акордеон/Секція/Промт/Папку(group), і зведені в Картку/Вкладення типи —
      їхній рендер і applySlash-кейси навмисно лишені нижче незмінними: старі сторінки читаються як і раніше (SPECblocksv2 §3.1) */
   var PGS_ICONS={
+    /* 28.11.2026: свій значок кожному блоку (раніше 7 грошових — один конверт, 5 — один календар) */
+    spark:'<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 16v4M17 18h4" stroke-linecap="round"/>',
+    review:'<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke-linecap="round"/>',
+    clip:'<path d="M15.5 7.5l-7 7a2.5 2.5 0 0 0 3.5 3.5l7.5-7.5a4.5 4.5 0 0 0-6.4-6.4L5.6 11.6a6.5 6.5 0 0 0 9.2 9.2L19 16.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    subs:'<path d="M3 9a1.5 1.5 0 0 1 1.5-1.5H8l2 2h9.5A1.5 1.5 0 0 1 21 11v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" stroke-linejoin="round"/><path d="M6 4.5h4.5l1.5 1.5h6" stroke-linecap="round" stroke-linejoin="round"/>',
+    table:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9 9.5v10" stroke-linecap="round"/>',
+    board:'<rect x="3.5" y="3.5" width="7" height="8" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.8"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round" stroke-linejoin="round"/>',
+    checks:'<path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M12.5 8h7.5M12.5 16h7.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    flame:'<path d="M12 3c2.5 3.5 6 5.8 6 10.5a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.8-6 .7 1.8 1.7 2.8 3 3.1C11.6 8.4 11.4 5.6 12 3z" stroke-linecap="round" stroke-linejoin="round"/>',
+    flag:'<path d="M5 21V4M5 4.5h11l-2 4 2 4H5" stroke-linecap="round" stroke-linejoin="round"/>',
+    coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.4-.9-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.3 0-2.4-.6-2.8-1.5M12 6v1.7M12 16.3V18" stroke-linecap="round"/>',
+    bars:'<path d="M5 20v-6M10 20V9M15 20v-9M20 20V5" stroke-linecap="round"/>',
+    twin:'<rect x="2.5" y="5.5" width="8" height="13" rx="2"/><rect x="13.5" y="5.5" width="8" height="13" rx="2"/><path d="M10.5 12h3" stroke-linecap="round"/>',
+    inc:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" stroke-linecap="round" stroke-linejoin="round"/>',
+    out:'<path d="M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14" stroke-linecap="round" stroke-linejoin="round"/>',
+    wallet:'<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9.5a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2 2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
+    work:'<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 13h18" stroke-linecap="round"/>',
+    workcal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke-linecap="round"/><path d="M12 12.5v3l2 1.2" stroke-linecap="round" stroke-linejoin="round"/>',
     target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
     win:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18" stroke-linecap="round"/><path d="M6.5 13h8M6.5 16h5" stroke-linecap="round" opacity=".65"/>',
     text:'<path d="M4 7V5h16v2M12 5v14M9 19h6" stroke-linecap="round"/>',

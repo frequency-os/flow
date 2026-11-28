@@ -860,7 +860,7 @@
         var rhead=document.createElement('div'); rhead.className='pg-ssec'; rhead.textContent='Нещодавні';
         slist.appendChild(rhead);
         recentItems.forEach(function(i){
-          var rel=document.createElement('div');rel.className='pg-sitem pgs-recent';rel.style.setProperty('--sc',i.c);
+          var rel=document.createElement('div');rel.className='pg-sitem pgs-recent';rel.style.setProperty('--sc',pgsCatOf(i).c);
           rel.dataset.k=i.k;
           rel.innerHTML='<span class="sic">'+pgsIc(i.ic)+'</span><div class="sb"><div class="st">'+i.t+'</div><div class="sd">'+i.d+'</div></div>';
           slist.appendChild(rel);
@@ -870,7 +870,7 @@
       }
     }
     pgsShown.forEach(function(i,idx){
-      var el=document.createElement('div');el.className='pg-sitem'+(idx===0?' on':'');el.style.setProperty('--sc',i.c);
+      var el=document.createElement('div');el.className='pg-sitem'+(idx===0?' on':'');el.style.setProperty('--sc',pgsCatOf(i).c);
       el.dataset.k=i.k;
       el.innerHTML='<span class="sic">'+pgsIc(i.ic)+'</span><div class="sb"><div class="st">'+i.t+'</div><div class="sd">'+i.d+'</div></div>';
       el.onmouseenter=function(){
