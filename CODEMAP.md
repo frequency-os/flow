@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 107 |
-| Рядків JS | 42288 |
+| Рядків JS | 42291 |
 | Файлів CSS | 53 |
 | Рядків CSS | 13072 |
 | Сутностей верхнього рівня | 3315 |
@@ -124,7 +124,7 @@
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 61 | 5 |
-| `tools/test-migrations.js` | 374 | 34 |
+| `tools/test-migrations.js` | 377 | 34 |
 | `tools/test-month.js` | 198 | 7 |
 | `tools/test-rls.mjs` | 132 | 16 |
 | `worker/flow-ai-worker.js` | 581 | 20 |
@@ -3898,13 +3898,13 @@
 | `isStore` | функція | `tools/test-migrations.js:147` |
 | `dataOf` | функція | `tools/test-migrations.js:148` |
 | `scenarioA` | функція | `tools/test-migrations.js:150` |
-| `scenarioP` | функція | `tools/test-migrations.js:216` |
-| `NP` | обʼєкт | `tools/test-migrations.js:257` |
-| `nativePreload` | значення | `tools/test-migrations.js:266` |
-| `call` | функція | `tools/test-migrations.js:268` |
-| `MARK` | значення | `tools/test-migrations.js:272` |
-| `scenarioN` | функція | `tools/test-migrations.js:274` |
-| `scenarioSilent` | функція | `tools/test-migrations.js:318` |
+| `scenarioP` | функція | `tools/test-migrations.js:219` |
+| `NP` | обʼєкт | `tools/test-migrations.js:260` |
+| `nativePreload` | значення | `tools/test-migrations.js:269` |
+| `call` | функція | `tools/test-migrations.js:271` |
+| `MARK` | значення | `tools/test-migrations.js:275` |
+| `scenarioN` | функція | `tools/test-migrations.js:277` |
+| `scenarioSilent` | функція | `tools/test-migrations.js:321` |
 
 ### `tools/test-month.js` — 7 сутностей
 
