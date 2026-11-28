@@ -4,7 +4,7 @@
     background:color-mix(in srgb,var(--mc) 22%,var(--card,#151a24));border:1px solid color-mix(in srgb,var(--mc) 45%,transparent);}
   .md-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
   .md-hero-tx{min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .md-hero-tx small{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--mc) 55%,var(--text));}
+  .md-hero-tx small{font-size:12px;font-weight:700;color:color-mix(in srgb,var(--mc) 55%,var(--text));}
   .md-hero-tx b{font-size:20px;font-weight:800;color:var(--text);line-height:1.2;overflow-wrap:anywhere;}
   .md-ring{width:48px;height:48px;flex:none;}
   .md-ring circle{fill:none;stroke-width:4;stroke:color-mix(in srgb,var(--mc) 25%,transparent);}
@@ -18,14 +18,14 @@
   .md-go:focus-visible,.md-more:focus-visible,.md-row:focus-visible,.md-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   .md-day-h{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 6px;font-size:13px;font-weight:800;color:var(--text);}
-  .md-add{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--accent);padding:8px 4px;}
+  .md-add{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);padding:8px 4px;}
   .md-day{border-radius:16px;background:var(--field);border:1px solid var(--line);overflow:hidden;}
   .md-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 14px;}
   .md-row+.md-row{border-top:1px solid var(--line);}
   .md-row.on{background:color-mix(in srgb,var(--mc) 10%,transparent);}
   .md-dot{width:10px;height:10px;border-radius:50%;background:var(--mc);flex:none;}
-  .md-rn{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .md-row small{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);}
+  .md-rn{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .md-row small{flex:none;font-size:12px;font-weight:700;color:var(--muted);}
 
 
   /* покроковий режим — поверх усього, але під шторками (1300) і «Моментом» (1400) */
@@ -71,12 +71,12 @@
     font:inherit;font-size:16px;padding:12px 14px;}
   .md-chips{display:flex;flex-wrap:wrap;gap:7px;}
   .md-chip{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;min-width:38px;padding:8px 12px;border-radius:12px;text-align:center;
-    background:var(--field);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--text);}
+    background:var(--field);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--text);}
   .md-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);}
   .md-chip.dot{width:38px;padding:0;border-radius:50%;background:var(--cc);border:2px solid transparent;}
   .md-chip.dot.on{border-color:#fff;box-shadow:0 0 0 2px var(--cc);}
   .md-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .md-check{display:flex;align-items:center;gap:10px;margin:16px 2px 4px;font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer;}
+  .md-check{display:flex;align-items:center;gap:10px;margin:16px 2px 4px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;}
   .md-check input{width:20px;height:20px;accent-color:var(--accent);}
   .md-sheet .red-ok{margin-top:18px;}
 

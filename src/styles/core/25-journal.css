@@ -47,7 +47,7 @@
   .jn-m-b{display:flex;flex-direction:column;gap:5px;min-width:0;}
   .jn-m-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;}
   .jn-m-h b{font-size:15px;font-weight:800;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .jn-m-h u{text-decoration:none;font-size:11.5px;font-weight:800;color:var(--c);white-space:nowrap;}
+  .jn-m-h u{text-decoration:none;font-size:12px;font-weight:800;color:var(--c);white-space:nowrap;}
   .jn-m-s{font-size:12px;color:var(--muted);line-height:1.35;}
   .jn-empty{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;font-size:13px;color:var(--muted);line-height:1.45;}
   .jn-empty b{font-size:16px;color:var(--text);}
@@ -84,10 +84,10 @@
   .jn-colors button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid transparent;}
   .jn-colors button.on{border-color:var(--text);}
   .jn-seg{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;}
-  .jn-seg button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:13.5px;font-weight:700;color:var(--muted);border-radius:9px;padding:10px 0;}
+  .jn-seg button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--muted);border-radius:9px;padding:10px 0;}
   .jn-seg button.on{background:var(--accent);color:#fff;}
   .jn-chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .jn-chip{all:unset;cursor:pointer;min-width:40px;min-height:44px;box-sizing:border-box;text-align:center;font-size:13.5px;font-weight:700;color:var(--text);
+  .jn-chip{all:unset;cursor:pointer;min-width:40px;min-height:44px;box-sizing:border-box;text-align:center;font-size:14px;font-weight:700;color:var(--text);
     background:var(--field);border:1px solid var(--line);border-radius:11px;padding:11px 8px;}
   #jnDows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
   #jnDows .jn-chip{min-width:0;padding:11px 0;}
@@ -106,7 +106,7 @@
   .jn-btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--line);}
   .jn-btn.danger{flex:0 0 auto;background:transparent;color:var(--danger,#ff5a5f);border:1px solid color-mix(in srgb,var(--danger,#ff5a5f) 45%,transparent);}
   @media (max-width:380px){ .jn-r{padding:8px 7px;} .jn-lv{grid-template-columns:32px 1fr 138px 30px;} }
-  .jn-note{font-size:12.5px;color:var(--muted);background:var(--field);border-radius:10px;padding:8px 10px;line-height:1.4;}
+  .jn-note{font-size:13px;color:var(--muted);background:var(--field);border-radius:10px;padding:8px 10px;line-height:1.4;}
 
   /* старт гри, налаштування, журнал днів, розбори (етап 4) */
   .jn-start{display:flex;flex-direction:column;gap:6px;border-radius:18px;padding:14px 15px;font-size:13px;color:var(--muted);line-height:1.45;
@@ -125,7 +125,7 @@
   .jn-steps i.on{background:var(--accent);}
   .jn-k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted);}
   .jn-q{font-size:22px;font-weight:800;color:var(--text);line-height:1.2;}
-  .jn-p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5;}
+  .jn-p{margin:0;font-size:14px;color:var(--muted);line-height:1.5;}
   .jn-ed textarea{box-sizing:border-box;width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--text);background:var(--field);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:140px;}
   .jn-ed select{box-sizing:border-box;width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px;}
@@ -144,18 +144,18 @@
   .jc-d.jl3{background:var(--hab,#34c77b);color:#fff;} .jc-d.jlx{opacity:.55;}
   .jc-d.td{outline:2px solid var(--owed,#f0b429);} .jc-d.sel{box-shadow:0 0 0 3px var(--accent);}
   .jd-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;}
-  .jd-h b{font-size:17px;color:var(--text);} .jd-h small{font-size:12.5px;color:var(--muted);}
+  .jd-h b{font-size:17px;color:var(--text);} .jd-h small{font-size:13px;color:var(--muted);}
   .jd-list{display:flex;flex-direction:column;gap:5px;}
-  .jd-b{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:13.5px;border-left:4px solid var(--c);
+  .jd-b{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:14px;border-left:4px solid var(--c);
     background:var(--card);border-radius:10px;padding:8px 10px;}
   .jd-b span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;} .jd-b b{color:var(--text);font-weight:600;}
   .jd-b u{text-decoration:none;font-weight:800;color:var(--muted);} .jd-b.ok u{color:var(--hab,#34c77b);}
-  .jd-chip{font-size:12.5px;font-weight:700;padding:6px 9px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--field));color:var(--text);}
+  .jd-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--field));color:var(--text);}
   .jd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
   .jd-grid div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;}
-  .jd-grid small{display:block;font-size:10.5px;color:var(--muted);} .jd-grid b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
+  .jd-grid small{display:block;font-size:11px;color:var(--muted);} .jd-grid b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
   .jd-grid b.in{color:var(--fin,#34c77b);}
-  .jd-dia{font-size:13.5px;line-height:1.5;color:var(--text);background:var(--field);border-radius:12px;padding:10px 12px;white-space:pre-wrap;}
+  .jd-dia{font-size:14px;line-height:1.5;color:var(--text);background:var(--field);border-radius:12px;padding:10px 12px;white-space:pre-wrap;}
 
   /* ── «Сторіс» (09.10.2026): кружечки місій, велика картка справи, свято, перегляд місії ── */
   .jn-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
@@ -177,7 +177,7 @@
     background:conic-gradient(var(--c) calc(var(--p,0)*1%),color-mix(in srgb,var(--c) 22%,var(--field)) 0);}
   .jn-st-i{width:100%;height:100%;border-radius:50%;box-sizing:border-box;border:3px solid var(--bg,#0b0f17);display:grid;place-items:center;
     font-size:28px;background:color-mix(in srgb,var(--c) 25%,var(--card)) center/cover no-repeat;}
-  .jn-st small{font-size:11.5px;font-weight:700;color:var(--text);max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .jn-st small{font-size:12px;font-weight:700;color:var(--text);max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .jn-st.off{opacity:.5;}
   .jn-st.add .jn-st-r{background:var(--line);}
   .jn-st.add .jn-st-i{font-size:26px;color:var(--muted);background:var(--card);}
@@ -207,7 +207,7 @@
   .jn-tk-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;
     background:color-mix(in srgb,var(--c) 20%,var(--field));color:var(--c);font-weight:800;}
   .jn-tk-b{display:flex;flex-direction:column;gap:1px;min-width:0;}
-  .jn-tk-b b{font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .jn-tk-b b{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .jn-tk-b small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .jn-tk.done{opacity:.6;} .jn-tk.done b{text-decoration:line-through;}
   .jn-tk.done .jn-tk-ic{background:var(--c);color:#fff;}
@@ -256,7 +256,7 @@
   .jn-sv-pct b{font-size:54px;line-height:1;font-weight:900;}
   .jn-sv-pct span{font-size:16px;font-weight:700;color:rgba(255,255,255,.85);}
   .jn-sv-b .jn-bar{height:8px;background:rgba(255,255,255,.2);}
-  .jn-sv-lv{display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:rgba(255,255,255,.8);}
+  .jn-sv-lv{display:flex;flex-direction:column;gap:6px;font-size:15px;color:rgba(255,255,255,.8);}
   .jn-sv-lv .ok{color:#fff;font-weight:700;}
   .jn-sv-row{display:flex;flex-direction:column;gap:5px;font-size:14px;color:rgba(255,255,255,.85);}
   .jn-sv-ed{all:unset;cursor:pointer;text-align:center;background:#fff;color:#0b0f17;font-weight:800;font-size:16px;border-radius:999px;padding:15px;margin-top:4px;}
@@ -282,11 +282,11 @@
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.35);}
   .jn-float[hidden]{display:none;}   /* display:flex вище перебиває стандартне [hidden] */
   .jn-float button{all:unset;cursor:pointer;box-sizing:border-box;min-height:40px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;
-    font-size:13.5px;font-weight:800;color:var(--muted);}
+    font-size:14px;font-weight:800;color:var(--muted);}
   .jn-float button.on{background:var(--text);color:var(--bg,#0b0f17);}
   .jn-float button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   @media (min-width:900px){ .jn-float{left:50%;transform:translateX(-50%);} }
-  .jn-more{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;min-height:44px;padding:12px;font-size:13.5px;font-weight:800;
+  .jn-more{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;min-height:44px;padding:12px;font-size:14px;font-weight:800;
     color:var(--accent);border:1px dashed var(--line);border-radius:14px;}
   .jn-none{font-size:13px;color:var(--muted);padding:6px 2px;}
   .jn-dayh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}

@@ -10,14 +10,14 @@
   background:rgba(255,255,255,.05);color:inherit;font-size:17px;font-weight:800;flex:none;cursor:pointer;font-family:inherit;}
 .fdx-t{flex:1;min-width:0;}
 .fdx-t b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.fdx-t small{display:block;font-size:10.5px;color:var(--muted,#8f8aa8);font-weight:800;
+.fdx-t small{display:block;font-size:11px;color:var(--muted,#8f8aa8);font-weight:800;
   text-transform:uppercase;letter-spacing:.05em;margin-top:1px;}
 .fdx-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:4px 16px calc(60px + env(safe-area-inset-bottom) + var(--fdkb,0px));}
 .fdx-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 13px;}
 .fdx-tabs::-webkit-scrollbar{display:none;}
 .fdx-tabs button{flex:none;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
-  color:var(--muted,#8f8aa8);border-radius:99px;padding:8px 13px;font-size:11.5px;font-weight:800;
+  color:var(--muted,#8f8aa8);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800;
   white-space:nowrap;cursor:pointer;font-family:inherit;transition:.2s;}
 .fdx-tabs button.on{background:var(--tc,#8b7cff);border-color:transparent;color:#0c0a14;}
 .fdx-add{display:flex;gap:8px;margin:4px 0 14px;}
@@ -38,7 +38,7 @@
 .fdx-tx{flex:1;min-width:0;font-size:14px;font-weight:800;overflow-wrap:break-word;cursor:pointer;
   -webkit-user-select:none;user-select:none;}
 .fdx-it.done .fdx-tx{color:var(--muted,#8f8aa8);text-decoration:line-through;}
-.fdx-tx .fol{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:9.5px;font-weight:700;
+.fdx-tx .fol{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:10px;font-weight:700;
   color:var(--muted,#8f8aa8);background:rgba(255,255,255,.06);border-radius:12px;padding:3px 7px;}
 .fdx-act{display:flex;gap:5px;flex:none;}
 .fdx-act button{width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.06);
@@ -49,14 +49,14 @@
   font-size:12px;font-weight:700;color:var(--muted,#8f8aa8);}
 .fdx-more{margin:-3px 0 10px 38px;display:flex;flex-wrap:wrap;gap:5px;}
 .fdx-more button{padding:7px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.05);color:var(--muted,#8f8aa8);font-size:10.5px;font-weight:700;
+  background:rgba(255,255,255,.05);color:var(--muted,#8f8aa8);font-size:11px;font-weight:700;
   cursor:pointer;font-family:inherit;}
 .fdx-more button.del{color:#ff6b7a;border-color:rgba(255,107,122,.3);}
 .fdx-foot{display:flex;gap:8px;margin-top:6px;}
 .fdx-foot button{flex:1;padding:11px;border-radius:13px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);color:var(--muted,#8f8aa8);font-size:11.5px;font-weight:700;
+  background:rgba(255,255,255,.04);color:var(--muted,#8f8aa8);font-size:12px;font-weight:700;
   cursor:pointer;font-family:inherit;}
-.fdx-hint{font-size:10.5px;line-height:1.55;font-weight:600;color:var(--muted,#8f8aa8);margin-top:12px;}
+.fdx-hint{font-size:11px;line-height:1.55;font-weight:600;color:var(--muted,#8f8aa8);margin-top:12px;}
 .fdx-hint b{color:#c4a8ff;}
 /* ── клавіатура не ховає поля вводу, iOS не зумить при фокусі ── */
 .fd-cab-b{padding-bottom:calc(50px + env(safe-area-inset-bottom) + var(--fdkb,0px))!important;}
@@ -126,7 +126,7 @@ html.home-glass #scr-home .summary.has-wish .wishbg-ov{
 #scr-home .summary .big{color:#fff;font-size:44px;margin:4px 0 0;
   text-shadow:0 2px 18px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.45);}
 #scr-home .summary .big small{font-size:17px;color:rgba(255,255,255,.72);}
-#scr-home .summary .hint{color:rgba(255,255,255,.78);font-size:12.5px;line-height:1.4;margin-top:6px;}
+#scr-home .summary .hint{color:rgba(255,255,255,.78);font-size:13px;line-height:1.4;margin-top:6px;}
 #scr-home .summary .wishlink{display:none;}
 /* ── Смужка прогресу: 3px білого замість 7px помаранчево-фіолетового.
    На картці і так живе фото або кольоровий градієнт; градієнт у смужці
@@ -195,7 +195,7 @@ html.fd26t[data-theme="light"] #scr-home .summary{background:linear-gradient(162
 #scr-home .top .logo{width:38px;height:38px;}
 #scr-home .top .logo.lg-glass svg{width:20px;height:20px;}
 #scr-home .top .brand h1{font-size:20px;line-height:1.05;}
-#scr-home .top .brand span{font-size:9.5px;letter-spacing:.12em;margin-top:1px;}
+#scr-home .top .brand span{font-size:10px;letter-spacing:.12em;margin-top:1px;}
 #scr-home .top .icon-btn{width:34px;height:34px;border-radius:11px;}
 
 #scr-home .top .logo.lg-glass{

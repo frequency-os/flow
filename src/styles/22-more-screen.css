@@ -73,7 +73,7 @@
 #scr-more .mr-tx b,
 #scr-more .acc-rtitle{display:block;font-size:14px;font-weight:700;color:var(--text);}
 #scr-more .mr-tx small,
-#scr-more .acc-rsub{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px;
+#scr-more .acc-rsub{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:1px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #scr-more .acc-mem-row .acc-rsub{white-space:normal;}
 #scr-more .mr-chev{display:grid;place-items:center;color:var(--muted);flex:none;opacity:.7;}
@@ -123,7 +123,7 @@
   #scr-more.active{display:grid;grid-template-columns:210px minmax(0,640px);column-gap:36px;align-content:start;align-items:start;}
   #scr-more>.more-head{grid-column:1 / -1;}
   .more-index{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-row:2 / span 30;position:sticky;top:16px;align-self:start;}
-  .more-index .mi{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;
+  .more-index .mi{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;font-weight:700;
     color:var(--muted);padding:9px 12px;border-radius:10px;cursor:pointer;}
   .more-index .mi:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);}
   .more-index .mi.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text);}

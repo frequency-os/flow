@@ -46,7 +46,7 @@
   /* ── стрічка ── */
   .ch-feed{display:flex;flex-direction:column;gap:10px;padding:6px 12px 0;}
   .ch-day{align-self:center;padding:4px 10px;border-radius:12px;background:var(--hair);
-    font-size:11.5px;font-weight:700;color:var(--muted);margin-top:4px;}
+    font-size:12px;font-weight:700;color:var(--muted);margin-top:4px;}
   .ch-msg{position:relative;align-self:flex-start;max-width:88%;display:flex;flex-direction:column;gap:6px;
     padding:10px 12px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);
     cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -54,7 +54,7 @@
   .ch-msg.photo{max-width:100%;width:290px;padding:6px 6px 8px;}
   .ch-tag{font-size:11px;font-weight:700;color:var(--sc,var(--accent));}
   .ch-time{align-self:flex-end;font-size:11px;color:var(--muted);}
-  .ch-text{font-size:15.5px;line-height:1.45;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+  .ch-text{font-size:16px;line-height:1.45;color:var(--text);white-space:pre-wrap;word-break:break-word;}
   .ch-head{font-size:18px;font-weight:800;letter-spacing:-.02em;}
   .ch-quote{font-style:italic;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;}
   .ch-mut{color:var(--muted);font-style:normal;}
@@ -74,12 +74,12 @@
   .ch-lc-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:17px;
     background:color-mix(in srgb,var(--sc,var(--fc)) 14%,transparent);}
   .ch-link-card>div{min-width:0;}
-  .ch-link-card b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ch-link-card small{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ch-link-card b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ch-link-card small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .ch-link-card>svg{width:18px;height:18px;color:var(--muted);margin-left:auto;flex:none;}
   .ch-empty{align-self:center;text-align:center;margin-top:60px;max-width:260px;display:flex;flex-direction:column;gap:6px;}
   .ch-empty b{font-size:17px;color:var(--text);}
-  .ch-empty span{font-size:13.5px;color:var(--muted);line-height:1.45;}
+  .ch-empty span{font-size:14px;color:var(--muted);line-height:1.45;}
   .ch-media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
   .ch-mi{aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer;}
   .ch-mi img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -115,7 +115,7 @@
   .ch-aiwrap{display:flex;max-width:456px;margin:0 auto;width:100%;padding-left:52px;}
   .ch-aichip{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;
     border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);
-    color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .ch-aichip svg{width:14px;height:14px;}
   .ch-aichip:disabled{opacity:.6;}
   .ch-ai-out{min-height:84px;max-height:50vh;overflow:auto;padding:6px 10px 10px;font-size:15px;line-height:1.5;color:var(--text);
@@ -182,7 +182,7 @@
   .ch-stat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 10px;border-radius:14px;
     background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid var(--line);color:var(--text);}
   .ch-stat b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
-  .ch-stat small{font-size:11.5px;font-weight:700;color:var(--muted);}
+  .ch-stat small{font-size:12px;font-weight:700;color:var(--muted);}
   .ch-stat.on{border-color:var(--fc,var(--accent));background:color-mix(in srgb,var(--fc,var(--accent)) 18%,transparent);}
   .ch-stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 

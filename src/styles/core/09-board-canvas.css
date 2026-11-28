@@ -37,7 +37,7 @@
   .tile.menu-open .menubtn{color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,transparent);border-color:transparent;}
   .tctl button{background:var(--field);border:1px solid var(--line);color:var(--muted);border-radius:7px;
     width:24px;height:24px;font-size:11px;cursor:pointer;display:grid;place-items:center;padding:0;transition:all .14s;}
-  .tctl button.szbtn{width:auto;height:26px;padding:0 9px;font-size:11.5px;font-weight:600;}
+  .tctl button.szbtn{width:auto;height:26px;padding:0 9px;font-size:12px;font-weight:600;}
   .tctl button:hover{color:var(--text);border-color:var(--tc);}
   .tctl button.szbtn.on{background:var(--tc);color:#fff;border-color:var(--tc);}
   .tctl .sep{width:1px;height:15px;background:var(--line);margin:0 1px;}
@@ -60,7 +60,7 @@
   body.cardskin-glass .tile:hover .th .draghandle{opacity:.5;}
   body.cardskin-glass .tile .th .ti{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);position:relative;z-index:1;}
   body.cardskin-glass .tile .th .ti svg{width:16px;height:16px;}
-  body.cardskin-glass .tile .th .tt{font-size:14.5px;font-weight:700;order:5;}
+  body.cardskin-glass .tile .th .tt{font-size:15px;font-weight:700;order:5;}
   body.cardskin-glass .tile .th .tt::placeholder{opacity:.35;font-weight:600;}
   body.cardskin-glass .tile .th .collapsebtn,
   body.cardskin-glass .tile .th .menubtn{opacity:0;transition:opacity .15s;}
@@ -130,10 +130,10 @@
   .linkcard .lc-fav img{width:24px;height:24px;border-radius:5px;display:block;}
   .linkcard .lc-fav .lc-let{font-size:18px;font-weight:800;color:var(--tc);}
   .linkcard .lc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
-  .linkcard .lc-title{font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
+  .linkcard .lc-title{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
   .linkcard .lc-host{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
   .linkcard .lc-arrow{flex-shrink:0;color:var(--muted);font-size:17px;}
-  .link-edit-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:12.5px;font-weight:600;
+  .link-edit-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:13px;font-weight:600;
     color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 2px;}
   .link-edit-toggle:hover{color:var(--text);}
   .tlinkblock.editing .link-view{display:none;}
@@ -148,7 +148,7 @@
     color:var(--muted);font-size:13px;font-style:italic;outline:none;}
   /* checklist clear */
   .chk-clear{display:block;width:100%;margin-top:8px;background:none;border:1px dashed var(--line);border-radius:9px;
-    padding:7px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s;}
+    padding:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s;}
   .chk-clear:hover{border-color:var(--tc);color:var(--text);}
   /* bulleted list */
   .tlist .li{display:flex;align-items:flex-start;gap:9px;padding:6px 0;}
@@ -181,7 +181,7 @@
   .cardtitle{border:none;background:transparent;outline:none;width:100%;min-width:0;padding:1px 4px;margin:-1px -4px;border-radius:6px;
     font-family:inherit;color:var(--text);transition:background .14s;}
   .cardtitle:focus{background:color-mix(in srgb,var(--tc) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 40%,transparent);}
-  .tile.grp-card .grpc-sub{font-size:12.5px;color:var(--muted);font-weight:600;}
+  .tile.grp-card .grpc-sub{font-size:13px;color:var(--muted);font-weight:600;}
   .tile.grp-card .grpc-arrow{font-size:26px;color:var(--tc);opacity:.7;font-weight:300;line-height:1;flex-shrink:0;}
   .tile.grp-card .grpc-menu{position:absolute;top:13px;right:13px;}
   .tile.grp-card:active{transform:scale(.99);}

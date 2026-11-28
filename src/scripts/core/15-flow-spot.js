@@ -1583,7 +1583,7 @@
             ${(Array.isArray(b.subtasks)&&b.subtasks.length)?b.subtasks.map((s,i)=>`
               <div style="display:flex;align-items:center;gap:8px;background:var(--field);border-radius:10px;padding:8px 10px">
                 <div class="pl-blk-sub-cb${s.done?' on':''}" data-pbsubdone="${i}" style="cursor:pointer">${s.done?'✓':''}</div>
-                <span style="flex:1;font-size:12.5px">${esc(s.text||s.t||'')}</span>
+                <span style="flex:1;font-size:13px">${esc(s.text||s.t||'')}</span>
                 <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px" data-pbsubdel="${i}">✕</button>
               </div>`).join(''):'<div style="font-size:12px;color:var(--muted);padding:4px 0">Підпунктів немає</div>'}
           </div>

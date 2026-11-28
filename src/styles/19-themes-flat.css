@@ -348,7 +348,7 @@ html.t-flat #scr-home .summary.has-wish .wishlink{display:block;order:0;
 html.t-flat #scr-home .summary .wishlink::before{content:"Карта бажань";
   /* 28.11.2026 етап 0 нової оболонки: замість рукописного Caveat — системний шрифт Apple,
      як заголовок картки в iOS (одна родина шрифтів на весь застосунок). */
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Manrope',system-ui,sans-serif;
+  font-family:var(--font-ui);
   font-size:24px;font-weight:700;letter-spacing:-.01em;
   text-transform:none;line-height:1.1;}
 /* 28.11.2026 етап 0: на телефоні в шапці Огляду лишаємо Фокус і Пошук. Тема і Налаштування
@@ -370,9 +370,9 @@ html.t-flat #scr-home .summary>.big{order:2;font-weight:400;font-size:52px;lette
   line-height:1;margin:0;}
 html.t-flat #scr-home .summary>.big small{font-size:19px;font-weight:400;}
 /* підпис ПІД числом (у вихідній розмітці він стоїть над ним) */
-html.t-flat #scr-home .summary>.label{order:3;font-size:10.5px;letter-spacing:.06em;
+html.t-flat #scr-home .summary>.label{order:3;font-size:11px;letter-spacing:.06em;
   text-transform:uppercase;margin-top:7px;}
-html.t-flat #scr-home .summary>.hint{order:4;font-size:11.5px;margin-top:4px;}
+html.t-flat #scr-home .summary>.hint{order:4;font-size:12px;margin-top:4px;}
 html.t-flat #scr-home .summary>.bar{order:5;max-width:300px;margin:11px 0 0;}
 /* крапки — унизу праворуч, щоб не ділили кадр навпіл */
 html.t-flat #scr-home .summary>.wishdots{order:6;justify-content:flex-end;

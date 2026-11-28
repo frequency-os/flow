@@ -2,7 +2,7 @@
   .dy-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px;}
   .dy-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:7px 0 6px;
     border-radius:14px;background:var(--card);border:1px solid var(--line);}
-  .dy-d small{font-size:10.5px;color:var(--muted);font-weight:700;}
+  .dy-d small{font-size:11px;color:var(--muted);font-weight:700;}
   .dy-d b{font-size:16px;font-weight:800;color:var(--text);}
   .dy-d.today b{color:var(--accent);}
   .dy-d.on{background:var(--accent);border-color:var(--accent);}
@@ -90,7 +90,7 @@
   .dw-heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px;}
   .dw-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;
     background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0;}
-  .dw-d small{font-size:10.5px;color:var(--muted);font-weight:700;}
+  .dw-d small{font-size:11px;color:var(--muted);font-weight:700;}
   .dw-d b{font-size:15px;font-weight:800;color:var(--text);}
   .dw-col{width:16px;height:46px;border-radius:5px;background:var(--field);display:flex;align-items:flex-end;overflow:hidden;}
   .dw-col i{display:block;width:100%;background:var(--accent);border-radius:5px;}
@@ -138,9 +138,9 @@
     display:flex;align-items:stretch;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-left:4px solid var(--c);}
   .dg-b.plain{background:var(--card);border-color:var(--line);border-left-color:var(--muted);}
   .dg-bb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:5px 8px;}
-  .dg-bb b{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dg-bb small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dg-b.short .dg-bb{justify-content:center;padding:0 8px;} .dg-b.short .dg-bb b{font-size:12.5px;}
+  .dg-bb b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dg-bb small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dg-b.short .dg-bb{justify-content:center;padding:0 8px;} .dg-b.short .dg-bb b{font-size:13px;}
   .dg-ck{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;}
   .dg-ck::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--c);}
   .dg-b.plain .dg-ck::before{border-color:var(--muted);}
@@ -157,11 +157,11 @@
   .dwg-hd,.dwg-body{display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:0 3px;}
   .dwg-hd{margin-bottom:4px;}
   .dwg-d{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);}
-  .dwg-d small{font-size:10.5px;color:var(--muted);line-height:1.1;} .dwg-d b{font-size:15px;font-weight:800;color:var(--text);line-height:1.15;}
+  .dwg-d small{font-size:11px;color:var(--muted);line-height:1.1;} .dwg-d b{font-size:15px;font-weight:800;color:var(--text);line-height:1.15;}
   .dwg-d.today{background:var(--accent);border-color:var(--accent);} .dwg-d.today small,.dwg-d.today b{color:#fff;}
   .dwg-body{position:relative;
     background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 40px);background-position:0 0;}
-  .dwg-l{position:absolute;left:0;width:24px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:right;transform:translateY(1px);font-variant-numeric:tabular-nums;}
+  .dwg-l{position:absolute;left:0;width:24px;font-size:11px;font-weight:700;color:var(--muted);text-align:right;transform:translateY(1px);font-variant-numeric:tabular-nums;}
   .dwg-c{position:relative;cursor:pointer;min-width:0;}
   .dwg-c.today{background:color-mix(in srgb,var(--accent) 7%,transparent);}
   /* у вузькій колонці тижня накладені справи не діляться навпіл (літери ставали стовпчиком), а зсуваються, як у Календарі iPhone */

@@ -20,7 +20,7 @@
     --pn-on:rgba(255,255,255,.96); --pn-ok:#28b14c; --pn-acc:#6d5cf0; --pn-qa:14%;
   }
   body.in-plan .phone{background:transparent;}
-  #scr-plan{color:var(--pn-tx);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Manrope',system-ui,sans-serif;}
+  #scr-plan{color:var(--pn-tx);font-family:var(--font-ui);}
   #pnBody{max-width:720px;margin:0 auto;}
   /* :where — нульова вага, щоб класи нижче могли міняти колір і розмір кнопок */
   :where(#scr-plan) button{font:inherit;color:inherit;}
@@ -51,7 +51,7 @@
   .pn-strip button.on b{color:inherit;}
   html:not(.t-light) .pn-strip button.on{color:#0b0b14;}
   .pn-chips{display:flex;gap:6px;margin:0 2px 6px;}
-  .pn-chips button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--pn-sep);background:transparent;font-size:13.5px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
+  .pn-chips button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--pn-sep);background:transparent;font-size:14px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
   .pn-chips button.on{background:var(--pn-tx);border-color:var(--pn-tx);color:var(--pn-on);}
   html:not(.t-light) .pn-chips button.on{color:#0b0b14;}
 
@@ -75,7 +75,7 @@
   .pn-big .pn-t{font-size:16px;font-weight:650;letter-spacing:-.01em;}
   .done .pn-t{text-decoration:line-through;color:var(--pn-tx3);}
   .pn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--pn-tx2);font-variant-numeric:tabular-nums;}
-  .pn-from{font-size:11.5px;font-weight:650;color:#ff9f0a;}
+  .pn-from{font-size:12px;font-weight:650;color:#ff9f0a;}
   .pn-fchip{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:0;font-size:12px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
   .pn-fchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc);}
   .pn-star{flex:none;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--pn-tx3);}
@@ -90,7 +90,7 @@
   /* Години */
   .pn-tray{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;}
   .pn-tray::-webkit-scrollbar{display:none;}
-  .pn-tray button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:13px;font-size:13.5px;font-weight:650;cursor:pointer;}
+  .pn-tray button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:13px;font-size:14px;font-weight:650;cursor:pointer;}
   .pn-tray button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc);}
   .pn-tl{position:relative;}
   .pn-hr{display:flex;width:100%;height:48px;border:0;background:transparent;padding:0;cursor:pointer;align-items:flex-start;gap:8px;}
@@ -101,7 +101,7 @@
   .pn-blk .pn-chk{width:40px;height:40px;}
   .pn-blk .pn-tx{padding:7px 8px 7px 0;gap:1px;}
   .pn-blk .pn-t{font-size:14px;font-weight:650;}
-  .pn-blk small{font-size:11.5px;color:var(--pn-tx2);font-variant-numeric:tabular-nums;}
+  .pn-blk small{font-size:12px;color:var(--pn-tx2);font-variant-numeric:tabular-nums;}
   .pn-now{position:absolute;left:28px;right:0;border-top:2px solid #ff453a;pointer-events:none;}
   .pn-now::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ff453a;}
 
@@ -149,7 +149,7 @@
   /* телефон: ліворуч від котика-напарника (#flowCap, 66px праворуч), над нижньою панеллю */
   .pn-flow{position:fixed;z-index:150;left:max(14px, calc(50% - 226px));width:calc(min(100% - 28px, 452px) - 76px);box-sizing:border-box;
     bottom:calc(var(--nav-top) + 14px);
-    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Manrope',system-ui,sans-serif;
+    font-family:var(--font-ui);
     display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px 0 12px;border-radius:26px;cursor:pointer;color:var(--pn-tx2);font-size:15px;text-align:left;}
   .pn-flow em{flex:1;min-width:0;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pn-sp{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7b6cff,#ff7ab0);}
@@ -186,10 +186,10 @@
   .wd-tk.done .wd-tk-t span{text-decoration:line-through;color:var(--pg-mut,var(--muted));}
   .wd-tk-s{all:unset;cursor:pointer;flex:none;width:40px;height:44px;display:grid;place-items:center;font-size:18px;color:var(--pg-mut,var(--muted));margin-right:-8px;}
   .wd-tk-s.on{color:#ffb800;}
-  .wd-tk-more{all:unset;cursor:pointer;min-height:30px;font-size:12.5px;font-weight:700;color:var(--pg-mut,var(--muted));}
+  .wd-tk-more{all:unset;cursor:pointer;min-height:30px;font-size:13px;font-weight:700;color:var(--pg-mut,var(--muted));}
   .wd-tk-c:focus-visible,.wd-tk-t:focus-visible,.wd-tk-s:focus-visible,.wd-tk-big:focus-visible,.wd-tk-more:focus-visible{outline:2px solid var(--fc);outline-offset:2px;border-radius:8px;}
   /* прев'ю в Магазині блоків */
-  .bsw-tks{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:11.5px;font-weight:650;}
+  .bsw-tks{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:12px;font-weight:650;}
   .bsw-tks span{display:flex;align-items:center;gap:6px;}
   .bsw-tks i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;opacity:.5;box-sizing:border-box;}
   .bsw-tks .on{text-decoration:line-through;opacity:.6;}

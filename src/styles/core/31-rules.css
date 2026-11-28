@@ -14,7 +14,7 @@
   .rl-card{padding:14px;border-radius:20px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 20%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));}
   .rl-disc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin:10px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);}
   .rl-disc>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;}
-  .rl-disc b{font-size:15px;font-weight:800;color:var(--text);} .rl-disc small{font-size:12.5px;color:var(--muted);} .rl-disc>i{font-style:normal;color:var(--muted);font-size:20px;}
+  .rl-disc b{font-size:15px;font-weight:800;color:var(--text);} .rl-disc small{font-size:13px;color:var(--muted);} .rl-disc>i{font-style:normal;color:var(--muted);font-size:20px;}
   .rl-ring{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#34c77b calc(var(--p)*1%),var(--field,rgba(127,127,127,.18)) 0);}
   .rl-ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card);}
   .rl-ring em{position:relative;z-index:1;font-style:normal;font-size:12px;font-weight:800;color:var(--text);}
@@ -25,7 +25,7 @@
   .rl-bk.off{opacity:.55;}
   .rl-bk-t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--text);} .rl-bk-t span{font-size:20px;}
   .rl-bk-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:9px 0 8px;}
-  .rl-bk-f span{font-size:12.5px;font-weight:700;color:var(--text);padding:5px 9px;border-radius:999px;background:var(--field,rgba(127,127,127,.12));}
+  .rl-bk-f span{font-size:13px;font-weight:700;color:var(--text);padding:5px 9px;border-radius:999px;background:var(--field,rgba(127,127,127,.12));}
   .rl-bk-f span:last-child{background:color-mix(in srgb,var(--accent) 22%,transparent);}
   .rl-bk-f i{font-style:normal;color:var(--muted);font-weight:800;}
   .rl-bk-s{display:flex;align-items:center;gap:8px;} .rl-bk-s small{flex:1;font-size:12px;color:var(--muted);}
@@ -49,7 +49,7 @@
   .rl-pr.rec{cursor:default;opacity:.85;}
   .rl-pr-d{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);background:var(--field,rgba(127,127,127,.12));}
   .rl-pr-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
-  .rl-pr-n b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .rl-pr-n small{font-size:11.5px;color:var(--muted);}
+  .rl-pr-n b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .rl-pr-n small{font-size:12px;color:var(--muted);}
   .rl-pr>b{flex:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;} .rl-pr>b.in{color:var(--hab,#34c77b);} .rl-pr>b.out{color:var(--text);}
   .rl-pr.ok .rl-pr-d{background:color-mix(in srgb,#34c77b 25%,transparent);color:#34c77b;} .rl-pr.ok .rl-pr-n small{color:#34c77b;}
   /* фінансові звички і «Школа грошей» (49-finlit.js) */
@@ -62,10 +62,10 @@
   .fl-rev-bar{position:relative;height:8px;border-radius:9px;background:var(--field,rgba(127,127,127,.18));overflow:visible;}
   .fl-rev-bar i{display:block;height:100%;border-radius:inherit;background:#34c77b;}
   .fl-rev-bar u{position:absolute;top:-3px;width:2px;height:14px;background:var(--text);opacity:.5;}
-  .fl-rev p{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--text);}
+  .fl-rev p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--text);}
   .fl-cush{padding:13px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;display:flex;flex-direction:column;gap:7px;}
   .fl-cush-h{display:flex;align-items:center;gap:8px;} .fl-cush-h span{font-size:20px;} .fl-cush-h b{flex:1;font-size:15px;font-weight:800;color:var(--text);} .fl-cush-h small{font-size:12px;color:var(--muted);}
-  .fl-cush-n{display:flex;flex-direction:column;gap:1px;} .fl-cush-n b{font-size:22px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;} .fl-cush-n small,.fl-cush-e{font-size:12.5px;color:var(--muted);}
+  .fl-cush-n{display:flex;flex-direction:column;gap:1px;} .fl-cush-n b{font-size:22px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;} .fl-cush-n small,.fl-cush-e{font-size:13px;color:var(--muted);}
   .fl-school{display:flex;flex-direction:column;gap:6px;}
   .fl-l{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 14px;}
   .fl-l summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;}
@@ -73,4 +73,4 @@
   .fl-l summary span{font-size:20px;} .fl-l summary b{flex:1;font-size:15px;font-weight:800;color:var(--text);} .fl-l summary i{font-style:normal;color:var(--muted);transition:transform .2s;}
   .fl-l[open] summary i{transform:rotate(90deg);}
   .fl-l p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--text);}
-  .fl-l .mo-set{margin-bottom:12px;} .fl-on{display:block;font-size:12.5px;color:#34c77b;font-weight:700;margin-bottom:12px;}
+  .fl-l .mo-set{margin-bottom:12px;} .fl-on{display:block;font-size:13px;color:#34c77b;font-weight:700;margin-bottom:12px;}

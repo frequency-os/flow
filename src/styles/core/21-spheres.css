@@ -16,7 +16,7 @@
 .sph-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
 .sph-top{display:flex;align-items:center;gap:8px;}
 .sph-top b{flex:1;min-width:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.sph-body small{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sph-body small{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sph-lv{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;color:var(--sc);background:color-mix(in srgb,var(--sc) 18%,transparent);}
 .sph-bar{display:block;height:6px;border-radius:9px;background:var(--hair);overflow:hidden;}
 .sph-bar i{display:block;height:100%;border-radius:9px;background:var(--sc);}
@@ -34,15 +34,15 @@
 .sph-tp.on{border-color:var(--accent);}
 .sph-tp .sph-ic{width:44px;height:44px;margin-bottom:4px;}
 .sph-tp b{font-size:14px;font-weight:800;}
-.sph-tp small{font-size:11.5px;line-height:1.35;color:var(--muted);font-weight:600;}
+.sph-tp small{font-size:12px;line-height:1.35;color:var(--muted);font-weight:600;}
 .sph-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;}
-.sph-chips i{font-style:normal;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:99px;background:var(--hair);color:var(--muted);}
+.sph-chips i{font-style:normal;font-size:11px;font-weight:800;padding:3px 7px;border-radius:99px;background:var(--hair);color:var(--muted);}
 
 /* шапка сфери над документом папки */
 .sph-head{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:12px;border-radius:20px;border:1px solid var(--line);
   background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 18%,var(--card)),var(--card));}
 .sph-hb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.sph-hb>small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sc);}
+.sph-hb>small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sc);}
 .sph-hb>b{font-size:16px;font-weight:800;color:var(--text);}
 .sph-hn{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px;}
 .sph-hn i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);}
@@ -60,7 +60,7 @@
 .today-h{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 12px 0 16px;border:0;background:transparent;
   color:var(--text);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .today-t{font-size:15px;font-weight:800;}
-.today-d{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.today-d{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .today-chev{flex:none;width:32px;height:32px;padding:7px;border-radius:10px;background:var(--bg-2);color:var(--muted);transition:transform .22s ease;}
 .today-box.open .today-chev{transform:rotate(180deg);}
 .today-mini{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px;}
@@ -75,7 +75,7 @@
 /* ── вигляд папок: окремим рядком під вкладками ── */
 .fv-row{margin:10px 0 2px;}
 .fvseg.fvseg-wide{display:flex;width:100%;}
-.fvseg.fvseg-wide button{flex:1;width:auto;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:12.5px;font-weight:800;}
+.fvseg.fvseg-wide button{flex:1;width:auto;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13px;font-weight:800;}
 /* Д1 (10.10.2026): «⋯» на рядку сфери — та сама шторка налаштувань, що й у папки */
 .sph-item{position:relative;}
 .sph-item .sph-row{padding-right:52px;}

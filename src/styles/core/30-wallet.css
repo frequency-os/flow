@@ -19,9 +19,9 @@
   .wl-r>b{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--field) 0);}
   .wl-r>b::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--bg,#0b0f17);}
   .wl-r>b em{position:relative;z-index:1;font-style:normal;font-size:14px;font-weight:800;color:var(--text);}
-  .wl-r span{font-size:12.5px;font-weight:800;color:var(--text);}
+  .wl-r span{font-size:13px;font-weight:800;color:var(--text);}
   .wl-r small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .wl-link{all:unset;cursor:pointer;display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);padding:8px;margin-bottom:6px;}
+  .wl-link{all:unset;cursor:pointer;display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);padding:8px;margin-bottom:6px;}
   .wl-fact{display:flex;gap:16px;font-size:14px;color:var(--muted);margin:2px 2px 8px;}
   .wl-fact b{color:var(--text);font-variant-numeric:tabular-nums;}
   .wl-sec{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
@@ -32,7 +32,7 @@
   .wl-op-em{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--c) 22%,var(--field));}
   .wl-op-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
   .wl-op-b b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wl-op-b small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wl-op-b small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .wl-tag{font-style:normal;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--c) 26%,transparent);border-radius:999px;padding:1px 7px;}
   .wl-op>b{flex:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;}
   .wl-op>b.in,.wl-m-h .in{color:var(--hab,#34c77b);} .wl-op>b.out{color:var(--text);} .wl-m-h .out{color:#e8930c;}
@@ -43,7 +43,7 @@
   .wl-env>span:first-of-type{font-size:18px;}
   .wl-env>span:nth-of-type(2){flex:1;min-width:0;display:flex;flex-direction:column;}
   .wl-env>span:nth-of-type(2) b{font-size:14px;color:var(--text);}
-  .wl-env small{font-size:11.5px;color:var(--muted);}
+  .wl-env small{font-size:12px;color:var(--muted);}
   .wl-env>b{position:relative;font-size:14px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
   .wl-m{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:100%;margin-bottom:8px;padding:12px 13px;border-radius:16px;
     background:linear-gradient(150deg,color-mix(in srgb,var(--c,#8c93a8) 16%,var(--card)),var(--card) 72%);border:1px solid color-mix(in srgb,var(--c,#8c93a8) 30%,var(--line));}
@@ -58,7 +58,7 @@
   .wl-bar{display:block;height:7px;border-radius:4px;background:var(--field);overflow:hidden;}
   .wl-bar i{display:block;height:100%;background:var(--c);border-radius:4px;} .wl-bar i.over{background:#ff4d6d;}
   .wl-chips{display:flex;gap:6px;flex-wrap:wrap;}
-  .wl-chips button{all:unset;cursor:pointer;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--text);
+  .wl-chips button{all:unset;cursor:pointer;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;font-weight:800;color:var(--text);
     background:var(--field);border:1px solid var(--line);}
   .wl-chips button.on{background:color-mix(in srgb,var(--c,var(--accent)) 35%,var(--field));border-color:var(--c,var(--accent));}
   .wl-op:focus-visible,.wl-m:focus-visible,.wl-env:focus-visible,.wl-chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -81,20 +81,20 @@
   .wl-curs::-webkit-scrollbar{display:none;}
   .wl-cb{all:unset;cursor:pointer;box-sizing:border-box;flex:none;min-width:104px;min-height:52px;padding:7px 12px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:1px;}
   .wl-cb small{font-size:11px;font-weight:800;color:var(--muted);} .wl-cb b{font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
-  .wl-cb.add{border-style:dashed;} .wl-cb.add small{color:var(--accent);} .wl-cb.add b{font-size:12.5px;font-weight:700;color:var(--muted);}
-  .wl-cbig{display:flex;flex-direction:column;gap:3px;margin:4px 0 8px;} .wl-cbig b{font-size:32px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;} .wl-cbig small{font-size:12.5px;color:var(--muted);}
+  .wl-cb.add{border-style:dashed;} .wl-cb.add small{color:var(--accent);} .wl-cb.add b{font-size:13px;font-weight:700;color:var(--muted);}
+  .wl-cbig{display:flex;flex-direction:column;gap:3px;margin:4px 0 8px;} .wl-cbig b{font-size:32px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;} .wl-cbig small{font-size:13px;color:var(--muted);}
   /* плитки Місія · Конверти · Борги у Гаманці (48-widgets.js) */
   .wl-wg{margin:0 0 6px;}
   /* конверти витрат: стартовий набір і вибір конверта у витраті (10.10.2026) */
   .wl-starter{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:18px;
     background:linear-gradient(135deg,color-mix(in srgb,#34c77b 18%,var(--card)),var(--card));border:1px dashed color-mix(in srgb,#34c77b 50%,var(--line));margin-bottom:6px;}
   .wl-starter>span:first-child{font-size:24px;} .wl-starter>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;}
-  .wl-starter b{font-size:15px;font-weight:800;color:var(--text);} .wl-starter small{font-size:12.5px;color:var(--muted);line-height:1.35;} .wl-starter i{font-style:normal;color:var(--muted);font-size:20px;}
-  .wl-tpl-g{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;}
+  .wl-starter b{font-size:15px;font-weight:800;color:var(--text);} .wl-starter small{font-size:13px;color:var(--muted);line-height:1.35;} .wl-starter i{font-style:normal;color:var(--muted);font-size:20px;}
+  .wl-tpl-g{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;}
   .wl-tpl{display:flex;flex-direction:column;gap:6px;}
   .wl-tpl-r{display:flex;align-items:center;gap:8px;}
   .wl-tpl-t{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line);}
-  .wl-tpl-t span{font-size:20px;} .wl-tpl-t b{flex:1;font-size:14.5px;font-weight:700;color:var(--text);} .wl-tpl-t small{font-size:11.5px;color:var(--muted);}
+  .wl-tpl-t span{font-size:20px;} .wl-tpl-t b{flex:1;font-size:15px;font-weight:700;color:var(--text);} .wl-tpl-t small{font-size:12px;color:var(--muted);}
   .wl-tpl-t.on{border-color:#34c77b;background:color-mix(in srgb,#34c77b 14%,var(--card));}
   .wl-tpl-t.on::after{content:"✓";font-weight:800;color:#34c77b;}
   .wl-tpl-r.ex .wl-tpl-t{opacity:.5;cursor:default;}
@@ -104,11 +104,11 @@
   .wl-envpick button{all:unset;cursor:pointer;box-sizing:border-box;flex:none;width:76px;min-height:76px;padding:7px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     background:color-mix(in srgb,var(--c) 14%,var(--card));border:2px solid transparent;text-align:center;}
   .wl-envpick button span{font-size:22px;} .wl-envpick button small{font-size:11px;font-weight:700;color:var(--text);max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wl-envpick button i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .wl-envpick button i{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
   .wl-envpick button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--card));}
   /* Apple Pay через Команди (50-quickadd.js) */
   .qa-steps{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.45;color:var(--text);}
-  .qa-steps code{font-size:12.5px;background:var(--field,rgba(127,127,127,.15));padding:1px 5px;border-radius:6px;}
+  .qa-steps code{font-size:13px;background:var(--field,rgba(127,127,127,.15));padding:1px 5px;border-radius:6px;}
   .qa-url{font:600 12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;padding:10px 12px;border-radius:12px;background:var(--card);border:1px dashed var(--line);color:var(--text);margin-bottom:10px;}
   .wl-fromlink{padding:9px 12px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.4;color:var(--text);background:color-mix(in srgb,#f0b429 22%,var(--card));border:1px solid color-mix(in srgb,#f0b429 50%,var(--line));margin-bottom:8px;}
   /* .jn-f має display:flex — без цього [hidden] (місія / конверт для іншої валюти) не ховався */
@@ -118,7 +118,7 @@
   .wl-start>b{font-size:17px;font-weight:800;color:var(--text);} .wl-start>small{font-size:13px;color:var(--muted);margin-bottom:4px;}
   .wl-start button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);}
   .wl-start button>span:first-child{font-size:22px;} .wl-start button>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:1px;}
-  .wl-start button b{font-size:14.5px;font-weight:800;color:var(--text);} .wl-start button small{font-size:12px;color:var(--muted);} .wl-start button i{font-style:normal;color:var(--muted);font-size:18px;}
+  .wl-start button b{font-size:15px;font-weight:800;color:var(--text);} .wl-start button small{font-size:12px;color:var(--muted);} .wl-start button i{font-style:normal;color:var(--muted);font-size:18px;}
   .wl-start-ok{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:14px;font-size:14px;font-weight:700;color:#34c77b;background:color-mix(in srgb,#34c77b 12%,transparent);}
   /* майстер «Новий старт» і плашка «Сьогодні» (52-fresh-start.js) */
   .fs-list{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px;}
@@ -137,25 +137,25 @@
   .fs-opts button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);}
   .fs-opts button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));}
   .fs-opts button>span:first-child{font-size:22px;} .fs-opts button>span:last-child{display:flex;flex-direction:column;gap:1px;}
-  .fs-opts b{font-size:14.5px;font-weight:800;color:var(--text);} .fs-opts small{font-size:12px;color:var(--muted);}
+  .fs-opts b{font-size:15px;font-weight:800;color:var(--text);} .fs-opts small{font-size:12px;color:var(--muted);}
   .fs-fix[hidden]{display:none;}
   .fs-today{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);}
   .fs-today-h{display:flex;justify-content:space-between;align-items:center;} .fs-today-h b{font-size:16px;font-weight:800;color:var(--text);}
   .fs-today-h button{all:unset;cursor:pointer;width:44px;height:44px;margin:-10px -10px -10px 0;display:grid;place-items:center;color:var(--muted);}
   .fs-today>small{font-size:13px;color:var(--muted);}
-  .fs-week{display:flex;flex-direction:column;gap:4px;} .fs-week small{font-size:11.5px;color:var(--muted);}
+  .fs-week{display:flex;flex-direction:column;gap:4px;} .fs-week small{font-size:12px;color:var(--muted);}
   .fs-week>span{display:block;height:7px;border-radius:7px;background:var(--line);overflow:hidden;}
   .fs-week>span::before{content:"";display:block;height:100%;width:calc(var(--p)*1%);background:#34c77b;border-radius:inherit;}
   .fs-today-a{display:flex;gap:8px;} .fs-today-a button{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-height:44px;display:grid;place-items:center;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--text);}
   .fs-today-a button.pri{background:var(--accent);border-color:transparent;color:#fff;}
   /* борги на картці балансу */
-  .wl-card .wl-debt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.16);color:inherit;font-size:12.5px;font-weight:600;}
-  .wl-card .wl-debt span:last-child{font-size:13.5px;} .wl-card .wl-debt b{font-weight:800;font-variant-numeric:tabular-nums;}
+  .wl-card .wl-debt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.16);color:inherit;font-size:13px;font-weight:600;}
+  .wl-card .wl-debt span:last-child{font-size:14px;} .wl-card .wl-debt b{font-weight:800;font-variant-numeric:tabular-nums;}
   /* «⏱ Робота» — години й зарплата; Робота — інструмент Гаманця (14.10.2026) */
   .wl-work{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;margin-bottom:10px;border-radius:14px;
     background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--line);color:var(--text);}
   .wl-work span{font-size:18px;}
   .wl-work b{font-size:15px;font-weight:800;}
-  .wl-work small{flex:1;min-width:0;font-size:12.5px;color:var(--muted);}
+  .wl-work small{flex:1;min-width:0;font-size:13px;color:var(--muted);}
   .wl-work i{font-style:normal;font-size:20px;color:var(--muted);}
   .wl-work:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

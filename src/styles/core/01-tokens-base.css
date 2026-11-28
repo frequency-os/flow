@@ -20,8 +20,17 @@
     --nav-line:rgba(255,255,255,.14);
     --nav-ink:var(--muted);
     --nav-ink-on:#ffffff;
-    /* ── PREMIUM PACK · TYPE SCALE ── */
-    --fs-hero:28px; --fs-h1:22px; --fs-h2:17px; --fs-body:15px; --fs-sub:13px; --fs-cap:11px;
+    /* ── ОДНА ШКАЛА ТЕКСТУ (оболонка, етап 1, 28.11.2026) ──
+       Шрифт — системний Apple (SF Pro) з запасними для Android/Windows.
+       Розміри — 11 стилів iOS (Large Title … Caption 2). Нові правила пишуть
+       var(--ts-…), а не голі px: тоді зміна шкали — це зміна одного рядка. */
+    --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,'Manrope',sans-serif;
+    --ts-large:34px; --ts-title1:28px; --ts-title2:22px; --ts-title3:20px;
+    --ts-headline:17px; --ts-body:17px; --ts-callout:16px; --ts-subhead:15px;
+    --ts-footnote:13px; --ts-caption1:12px; --ts-caption2:11px;
+    /* старі імена (досі ніде не вживались) — тепер ведуть на ту саму шкалу */
+    --fs-hero:var(--ts-title1); --fs-h1:var(--ts-title2); --fs-h2:var(--ts-headline);
+    --fs-body:var(--ts-subhead); --fs-sub:var(--ts-footnote); --fs-cap:var(--ts-caption2);
     --lh-tight:1.15; --lh-body:1.45;
     /* ── SPACING / RADIUS ── */
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
@@ -151,6 +160,65 @@
     --folder-line:#262b32;
     --sel:rgba(124,147,255,.14);
   }
+  /* ════════════════════════════════════════════════════════════════
+     FREQUENCY · ОДНА ТЕМА В СТИЛІ APPLE (оболонка, етап 1, 28.11.2026)
+     Системні кольори iOS: групований фон, білі/графітові картки, індиго-акцент.
+     Старі набори нижче/вище більше не вибираються (05-spaces.js THEME_LEGACY),
+     їхні палітри лишились лише як запас — приберемо окремим кроком.
+     ════════════════════════════════════════════════════════════════ */
+  html[data-theme="fq-light"]{
+    --bg:#f2f2f7; --bg-2:#ffffff; --card:#ffffff; --card-2:#f2f2f7; --field:#e9e9ee;
+    --text:#1c1c1e; --muted:#6e6e73; --line:#e5e5ea;
+    --fin:#c25100; --hab:#248a3d; --val:#0a66d9; --skl:#8944ab;
+    --accent:#5856d6; --owe:#d70015; --owed:#248a3d;
+    --hair:rgba(60,60,67,.06);
+    --hair-2:rgba(60,60,67,.14);
+    --scrim:rgba(0,0,0,.3);
+    --glass:rgba(255,255,255,.86);
+    --sheet:#ffffff;
+    --shadow:rgba(0,0,0,.12);
+    --glow:transparent;
+    --emoji-plate:#ffffff;
+    --on-cover:#ffffff;
+    --nav-bg:rgba(249,249,249,.94);
+    --nav-line:#d1d1d6;
+    --nav-ink:#6e6e73;
+    --nav-ink-on:#5856d6;
+    --bt-note:#0a66d9; --bt-check:#248a3d; --bt-task:#c25100;
+    --bt-fin:#a05a00; --bt-media:#c9184a; --bt-ai:#8944ab;
+    --ico:#6e6e73;
+    --ico-on:#5856d6;
+    --folder-fill:#ffffff;
+    --folder-line:#e5e5ea;
+    --sel:rgba(88,86,214,.10);
+  }
+  html[data-theme="fq-dark"]{
+    --bg:#000000; --bg-2:#0b0b0d; --card:#1c1c1e; --card-2:#2c2c2e; --field:#1c1c1e;
+    --text:#f5f5f7; --muted:#98989f; --line:#2c2c2e;
+    --fin:#ff9f0a; --hab:#30d158; --val:#0a84ff; --skl:#bf5af2;
+    --accent:#7d7aff; --owe:#ff453a; --owed:#30d158;
+    --hair:rgba(255,255,255,.05);
+    --hair-2:rgba(255,255,255,.12);
+    --scrim:rgba(0,0,0,.6);
+    --glass:rgba(28,28,30,.88);
+    --sheet:#1c1c1e;
+    --shadow:rgba(0,0,0,.6);
+    --glow:transparent;
+    --emoji-plate:var(--card);
+    --on-cover:#ffffff;
+    --nav-bg:rgba(28,28,30,.9);
+    --nav-line:#38383a;
+    --nav-ink:#98989f;
+    --nav-ink-on:#7d7aff;
+    --bt-note:#0a84ff; --bt-check:#30d158; --bt-task:#ff9f0a;
+    --bt-fin:#ffd60a; --bt-media:#ff375f; --bt-ai:#bf5af2;
+    --ico:#98989f;
+    --ico-on:#7d7aff;
+    --folder-fill:#1c1c1e;
+    --folder-line:#2c2c2e;
+    --sel:rgba(125,122,255,.16);
+  }
+  html[data-theme="fq-dark"]{background:#000;}
   /* ── B · СТУДІЯ · темна ── */
   html[data-theme="studio-dark"]{
     --bg:#0e1011; --bg-2:#111415; --card:#16191b; --card-2:#1c2022; --field:#141718;
@@ -220,7 +288,7 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   html{height:100%;background:var(--bg);overflow:hidden;}
   html{background:#0b0d12;min-height:100%;}
-  body{background:var(--bg);color:var(--text);font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;
+  body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;
     min-height:100vh;min-height:100dvh;
     min-height:var(--tg-viewport-stable-height, 100dvh);
     overflow-y:auto;overflow-x:hidden;

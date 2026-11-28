@@ -17,7 +17,7 @@
   .rst-ic{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:17px;background:var(--field);}
   .rst-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
   .rst-tx b{font-size:13px;font-weight:800;color:var(--text);}
-  .rst-tx small{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rst-tx small{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .rst-go{flex:none;font-size:12px;font-weight:800;padding:8px 12px;border-radius:11px;background:var(--accent);color:#fff;}
   .rst-ok{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#3ad487;color:#06210f;font-weight:900;}
   .rst-chk{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;border:2px solid var(--line);font-weight:900;}
@@ -37,7 +37,7 @@
   .red-b.x{color:#ff6b6f;}
   .red-lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:0 2px 8px;}
   .red-adds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
-  .red-add{font:inherit;font-size:12.5px;font-weight:700;padding:8px 11px;min-height:38px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--text);cursor:pointer;}
+  .red-add{font:inherit;font-size:13px;font-weight:700;padding:8px 11px;min-height:38px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--text);cursor:pointer;}
   .red-add.own{border-style:solid;color:var(--accent);}
   .red-ok{width:100%;border:0;border-radius:15px;padding:15px;margin-bottom:9px;font:inherit;font-size:15px;font-weight:800;background:var(--accent);color:#fff;cursor:pointer;}
   .red-ok:disabled{opacity:.4;}
@@ -73,7 +73,7 @@
   .red-card.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);}
   .red-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .rc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
-  .rc-top b{font-size:14.5px;font-weight:800;}
+  .rc-top b{font-size:15px;font-weight:800;}
   .rc-min{flex:none;font-size:12px;font-weight:800;color:var(--accent);}
   .rc-who{font-size:12px;font-weight:700;color:var(--muted);}
-  .rc-steps{font-size:12.5px;line-height:1.4;color:var(--text);opacity:.85;}
+  .rc-steps{font-size:13px;line-height:1.4;color:var(--text);opacity:.85;}

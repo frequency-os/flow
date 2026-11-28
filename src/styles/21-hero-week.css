@@ -94,7 +94,7 @@ html.t-flat #scr-home .summary>.label b{font-weight:800;color:#fff;}
 html.t-flat #scr-home .summary>.hweek{order:4;position:relative;z-index:2;}
 /* ── місяць: другий показник, навмисно тихіший за тиждень ── */
 html.t-flat #scr-home .summary>.hint{order:5;display:block;position:relative;z-index:2;
-  font-size:11.5px;margin:10px 0 0;color:rgba(255,255,255,.82);}
+  font-size:12px;margin:10px 0 0;color:rgba(255,255,255,.82);}
 html.t-flat #scr-home .summary>.hint b{font-weight:800;color:#fff;font-variant-numeric:tabular-nums;}
 html.t-flat #scr-home .summary>.bar{order:6;display:block;position:relative;z-index:2;
   width:150px;max-width:150px;height:2.5px;margin:6px 0 0;background:rgba(255,255,255,.22);}
@@ -109,7 +109,7 @@ html.t-flat #scr-home .summary .wishdots.on{display:none;}
 /* ── 4. Сім крапок Пн→Нд ───────────────────────────────────────────── */
 .hweek{display:flex;justify-content:flex-start;gap:9px;margin:9px 0 0;}
 .hweek i{display:flex;flex-direction:column;align-items:center;gap:5px;font-style:normal;}
-.hweek i span{font-size:8.5px;font-weight:800;letter-spacing:.06em;
+.hweek i span{font-size:9px;font-weight:800;letter-spacing:.06em;
   color:rgba(255,255,255,.66);text-shadow:0 1px 4px rgba(0,0,0,.7);}
 .hweek i b{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.26);
   box-shadow:0 1px 3px rgba(0,0,0,.5);}

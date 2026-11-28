@@ -8,7 +8,7 @@
   .fh-hero .fh-grain{position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:14px 14px;mix-blend-mode:overlay;pointer-events:none;}
   .fh-hl{position:relative;z-index:2;font-size:10px;color:rgba(255,255,255,.9);font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
   .fh-hv{position:relative;z-index:2;font-size:30px;font-weight:800;color:#fff;margin:5px 0 7px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
-  .fh-hs{position:relative;z-index:2;font-size:11.5px;color:rgba(255,255,255,.9);}
+  .fh-hs{position:relative;z-index:2;font-size:12px;color:rgba(255,255,255,.9);}
   .fh-mods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
   .fh-mod{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:14px;padding:14px;cursor:pointer;font-family:inherit;text-align:left;display:flex;flex-direction:column;}
   .fh-mod .e{font-size:22px;} .fh-mod .t{font-size:13px;font-weight:800;color:var(--text);margin-top:8px;} .fh-mod .s{font-size:11px;color:var(--muted);margin-top:2px;}
@@ -67,7 +67,7 @@
   .fh-env .fh-water svg{position:absolute;top:-10px;left:0;width:200%;height:13px;}
   .fh-env .fh-water .wv{animation:fhWaveX 4s linear infinite;fill:color-mix(in srgb,var(--c) 30%,transparent);}
   @keyframes fhWaveX{to{transform:translateX(-50%)}}
-  .fh-env-h{position:relative;z-index:2;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;}
+  .fh-env-h{position:relative;z-index:2;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;}
   .fh-env-h .fh-eni{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);}
   .fh-env-h .fh-eni svg{width:17px;height:17px;}
   .fh-env-h .fh-enn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -192,7 +192,7 @@
   .dgoals-h .dh-c{margin-left:auto;font-size:11px;color:var(--muted);font-weight:700;}
   .dg-seg{display:flex;background:var(--field);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px;}
   .dg-seg button{flex:1;border:none;background:transparent;color:var(--muted);padding:7px 4px;border-radius:8px;
-    font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;}
+    font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;}
   .dg-seg button.on{background:var(--accent);color:#fff;}
   .dg-prog{height:5px;border-radius:3px;background:var(--field);margin-bottom:11px;overflow:hidden;}
   .dg-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));
@@ -203,7 +203,7 @@
     display:grid;place-items:center;font-size:12px;cursor:pointer;transition:.18s;color:transparent;}
   .dg-ck:active{transform:scale(.86);}
   .dg-item.done .dg-ck{background:var(--hab);border-color:var(--hab);color:#fff;}
-  .dg-tx{flex:1;font-size:13.5px;min-width:0;}
+  .dg-tx{flex:1;font-size:14px;min-width:0;}
   .dg-item.done .dg-tx{text-decoration:line-through;color:var(--muted);}
   .dg-push{font-size:11px;border:1px solid var(--line);background:var(--field);color:var(--muted);
     border-radius:7px;padding:3px 7px;cursor:pointer;font-weight:700;font-family:inherit;flex-shrink:0;}
@@ -216,7 +216,7 @@
   .dg-add input::placeholder{color:var(--muted);}
   .dg-add button{width:36px;flex-shrink:0;border:none;border-radius:9px;background:var(--accent);
     color:#fff;font-size:18px;cursor:pointer;}
-  .dg-note{font-size:10.5px;color:var(--muted);margin-top:8px;opacity:.85;}
+  .dg-note{font-size:11px;color:var(--muted);margin-top:8px;opacity:.85;}
   /* ── вибір папки при створенні цілі ── */
   .gfp-row{display:flex;align-items:center;gap:11px;width:100%;background:var(--field);border:1px solid var(--line);
     border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer;color:var(--text);
@@ -387,7 +387,7 @@
   .nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.14),transparent 60%);}
   .nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    color:var(--nav-ink);font-size:10.5px;line-height:13px;font-weight:600;cursor:pointer;padding:0;
+    color:var(--nav-ink);font-size:11px;line-height:13px;font-weight:600;cursor:pointer;padding:0;
     border-radius:18px;transition:color .25s ease;-webkit-tap-highlight-color:transparent;}
   .nav a.on{color:var(--nav-ink-on);}
   .nav a.on::after{content:"";position:absolute;inset:0 4px;border-radius:20px;z-index:-1;

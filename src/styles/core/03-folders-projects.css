@@ -30,7 +30,7 @@
   .pw .pw-empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 8px;line-height:1.6;}
   .pw .pw-empty small{color:var(--muted);opacity:.75;}
   /* стек */
-  .pw-btn{flex:1;border:0;border-radius:11px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;background:var(--fc,var(--accent));color:#fff;transition:.15s;}
+  .pw-btn{flex:1;border:0;border-radius:11px;padding:10px 6px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;background:var(--fc,var(--accent));color:#fff;transition:.15s;}
   .pw-btn:active{transform:scale(.96);}
   .pw-btn.ghost{background:color-mix(in srgb,var(--fc,#6a7dff) 12%,transparent);color:var(--text);}
   .pw-btn.go{background:var(--fc,var(--accent));}
@@ -149,7 +149,7 @@
   .pce-t{font-size:13px;font-weight:800;color:#9aa0ae;}
   .pce-stage{flex:1;position:relative;overflow:hidden;touch-action:none;background:#000;}
   .pce-img{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:center center;will-change:transform;}
-  .pce-hint{text-align:center;font-size:11.5px;color:#7d8394;padding:14px 24px;}
+  .pce-hint{text-align:center;font-size:12px;color:#7d8394;padding:14px 24px;}
   .pce-reset{display:block;margin:0 auto calc(20px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.14);background:none;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:9px 18px;border-radius:12px;cursor:pointer;}
   .fc2 .fc2-veil{position:absolute;inset:0;z-index:1;}
   .fc2 .fc2-body{position:relative;z-index:2;}
@@ -158,7 +158,7 @@
   .fc2.nocover .fc2-em{background:color-mix(in srgb,var(--c,#6a7dff) 30%,rgba(14,12,22,.55));}
   .fc2 .fc2-name{font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5);
     word-break:break-word;}
-  .fc2 .fstat{font-size:11.5px;color:rgba(255,255,255,.76);margin-top:3px;font-weight:600;}
+  .fc2 .fstat{font-size:12px;color:rgba(255,255,255,.76);margin-top:3px;font-weight:600;}
   .fc2 .fstat b{color:#fff;font-weight:800;}
   .fc2 .fproj{margin-top:6px;}
   .fc2 .fmenu,.fc2 .fdrag-handle{z-index:5;}
@@ -175,7 +175,7 @@
   .fc2-row.nocover .fc2-veil{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#6a7dff) 34%,#0a0a12),rgba(10,10,18,.94) 72%);}
   .fc2-row .fc2-em{position:relative;width:52px;height:52px;border-radius:16px;font-size:25px;}
   .fc2-row .fc2-body{flex:1;min-width:0;}
-  .fc2-row .fc2-name{font-size:17.5px;}
+  .fc2-row .fc2-name{font-size:18px;}
   .fc2-row .fmenu{top:12px;right:14px;}
   .fc2-row .fdrag-handle{bottom:12px;right:12px;}
   .fc2-row .fpin{position:absolute;top:15px;right:48px;font-size:13px;}
@@ -206,7 +206,7 @@
     border-radius:12px;font-size:18px;z-index:3;background:var(--card);border:2px solid var(--card);
     -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 12px var(--shadow);}
   .fc2-tile .fc2-body{padding:82px 12px 12px;}
-  .fc2-tile .fc2-name{font-size:14.5px;color:var(--text);text-shadow:none;}
+  .fc2-tile .fc2-name{font-size:15px;color:var(--text);text-shadow:none;}
   .fc2-tile .fstat{color:var(--muted);}
   .fc2-tile .fstat b{color:var(--c,#6a7dff);}
   .fc2-tile .fmenu{top:11px;right:11px;}
@@ -247,9 +247,9 @@
     background:linear-gradient(140deg,color-mix(in srgb,var(--c,#6a7dff) 42%,#101018),transparent 82%);}
   .fc2-mag .fc2-em{position:absolute;left:12px;top:50%;transform:translateY(-50%);
     width:40px;height:40px;border-radius:13px;font-size:19px;z-index:3;}
-  .fc2-mag .fc2-name{font-size:15.5px;}
+  .fc2-mag .fc2-name{font-size:16px;}
   .fc2-mag .fstat{display:inline-flex;align-items:center;gap:4px;margin-top:5px;
-    font-size:10.5px;font-weight:800;color:var(--c,#6a7dff);
+    font-size:11px;font-weight:800;color:var(--c,#6a7dff);
     background:color-mix(in srgb,var(--c,#6a7dff) 13%,transparent);
     border:1px solid color-mix(in srgb,var(--c,#6a7dff) 34%,transparent);
     border-radius:99px;padding:2px 9px;}
@@ -433,7 +433,7 @@
   .ovhead-mini[hidden]{display:none;}
   .ovhead-mini .ovm{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;
     background:color-mix(in srgb,var(--ovc,var(--accent)) 14%,transparent);color:var(--ovc,var(--accent));
-    font-size:11.5px;font-weight:700;white-space:nowrap;}
+    font-size:12px;font-weight:700;white-space:nowrap;}
   /* контур іконки зі спрайта: символи fo-* самі стилю не несуть, а правило для
      .hw-card .hw-ico (20-depth.css) сюди не дістає — без цього svg лягає чорним квадратом */
   .ovhead-mini .ovm .hw-ico{width:13px;height:13px;flex:none;
@@ -449,15 +449,15 @@
   .hw-card{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;
     padding:13px 14px;cursor:pointer;font-family:inherit;color:var(--text);transition:.13s;}
   .hw-card:active{transform:scale(.985);}
-  .hw-card .hw-h{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+  .hw-card .hw-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
   .hw-card .hw-big{font-size:21px;font-weight:800;line-height:1.1;}
-  .hw-card .hw-sub{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35;}
+  .hw-card .hw-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35;}
   .hw-card .hw-blk{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;min-width:0;}
   .hw-card .hw-blk i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;}
   .hw-card .hw-blk b{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;}
   .hw-card .hw-blk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .hw-card .hw-empty{font-size:12.5px;color:var(--muted);}
-  .hw-card .hw-cta{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--accent);
+  .hw-card .hw-empty{font-size:13px;color:var(--muted);}
+  .hw-card .hw-cta{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--accent);
     background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:99px;padding:5px 11px;}
   html.t-flat #scr-home .summary .wishgen{display:none;}
   html.t-flat.home-glass #scr-home .summary{box-shadow:none;}
@@ -567,7 +567,7 @@
   .fv-row{display:flex;gap:8px;align-items:stretch;}
   .fv-row .fvseg.fvseg-wide{flex:1;min-width:0;width:auto;}
   .fv-merge{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;
-    border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+    border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
   .fv-merge svg{width:16px;height:16px;color:var(--accent);}
   .fv-merge:active{background:var(--hair);}
   .fv-merge:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -598,7 +598,7 @@
   .fgs-go{color:var(--muted);font-size:18px;font-weight:700;flex:none;}
   .fgs-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
   .fgs-add button{height:44px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--text);
-    font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
+    font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
   .fgs-add button:active{background:var(--hair);}
   /* «Обʼєднати»: назва + галочки */
   .fgm-lbl{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 10px 6px;}
@@ -611,7 +611,7 @@
   .fgm-ok{width:100%;height:50px;margin-top:12px;border-radius:15px;border:0;background:var(--accent);color:#fff;
     font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
   .fgm-ok:disabled{background:var(--card-2);color:var(--muted);cursor:default;}
-  .fmi .fmi-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+  .fmi .fmi-sub{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;}
 
   /* ════════ Верхній бар документа (крок 2) ════════
      «‹ · шлях групи / Назва ▾ · ⋯». Старі значки (тема, скасувати, сховані,
@@ -671,7 +671,7 @@
   .fm-swrow[aria-checked="true"] .fm-sw::after{transform:translateX(16px);}
   .fm-docbar{display:flex;gap:6px;margin:0 2px 10px;overflow-x:auto;}
   .fm-dact{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:7px 8px;border-radius:12px;
-    border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;}
+    border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
   .fm-dact span{font-size:16px;line-height:1;}
   .fm-dact.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);}
   .fm-dact:disabled{opacity:.35;cursor:default;}
@@ -684,7 +684,7 @@
   .fgs-row .prio-dot.big[style*="transparent"]{box-shadow:inset 0 0 0 1.5px var(--muted);}
   .fgs-row.fgs-prio{min-height:48px;}
   /* розділ «Високий / Середній / …» між папками на головній (порядок «За пріоритетом») */
-  .fprio-h{grid-column:1/-1;flex:0 0 100%;display:flex;align-items:center;gap:2px;margin:10px 2px 2px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pc,var(--muted));}
+  .fprio-h{grid-column:1/-1;flex:0 0 100%;display:flex;align-items:center;gap:2px;margin:10px 2px 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pc,var(--muted));}
   .fprio-h:first-child{margin-top:0;}
   .fprio-h .prio-dot[style*="transparent"]{box-shadow:inset 0 0 0 1.5px var(--muted);}
   /* «Список»/«Журнал» на всю ширину (margin 0 -18px, заокруглений верх) — заголовкам розділів потрібен свій бічний відступ */

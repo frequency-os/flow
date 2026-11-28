@@ -34,7 +34,7 @@
   #scr-page .pgcov-btn{background:transparent !important;border:0 !important;backdrop-filter:none !important;
     color:rgba(255,255,255,.62) !important;font-weight:650;}
   #scr-page.pg-paper .pgcov-btn{color:rgba(0,0,0,.45) !important;}
-  #scr-page .pg-cover.empty .pgcov-add{position:absolute;left:14px;top:10px;z-index:3;font-size:11.5px;opacity:.6;}
+  #scr-page .pg-cover.empty .pgcov-add{position:absolute;left:14px;top:10px;z-index:3;font-size:12px;opacity:.6;}
   #scr-page .pg-cover.has .pgcov-menu{top:auto;bottom:10px;}
   #scr-page .pg-cover.empty .pgcov-menu{top:38px;left:12px;}
   #scr-page .pg-pagetitle{font-size:32px;letter-spacing:-.04em;line-height:1.08;}
@@ -46,7 +46,7 @@
   .pgmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:relative;padding:2px 0 11px;margin-bottom:10px;}
   .pgmeta::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
     background:linear-gradient(90deg,color-mix(in srgb,var(--pg-acc) 45%,transparent),transparent 68%);}
-  .pgm-c{font-size:10.5px;font-weight:700;letter-spacing:.01em;color:var(--pg-mut);
+  .pgm-c{font-size:11px;font-weight:700;letter-spacing:.01em;color:var(--pg-mut);
     background:color-mix(in srgb,var(--pg-fg) 5%,transparent);border:1px solid var(--pg-line);
     border-radius:20px;padding:3px 9px;}
   .pgm-c.acc{color:var(--pg-acc);background:color-mix(in srgb,var(--pg-acc) 13%,transparent);
@@ -119,7 +119,7 @@
   #scr-page .pg-cover.empty .pgcov-add{display:inline-flex !important;align-items:center;gap:5px;
     top:56px !important;bottom:auto !important;left:auto !important;right:14px !important;
     min-height:32px;padding:0 12px;border-radius:16px;opacity:1;
-    font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--pg-fg) 62%,transparent);
+    font-size:13px;font-weight:700;color:color-mix(in srgb,var(--pg-fg) 62%,transparent);
     background:color-mix(in srgb,var(--pg-fg) 6%,transparent);border:1px solid color-mix(in srgb,var(--pg-fg) 12%,transparent);}
   /* підпапки й чати під назвою — над низом обкладинки, а не під її розчиненням */
   #scr-page .pg-links{position:relative;z-index:1;}
@@ -143,11 +143,11 @@
     border:1px solid color-mix(in srgb,var(--pg-acc) 26%,transparent);}
   #scr-page .pg-es-ic::after{content:"";width:17px;height:17px;border-radius:5px;
     border:1.7px solid var(--pg-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pg-acc) 9%,transparent);}
-  #scr-page .pg-es-t{font-size:16.5px !important;font-weight:800;letter-spacing:-.025em;margin-bottom:7px !important;}
-  #scr-page .pg-es-d{font-size:12.5px !important;line-height:1.6;color:var(--pg-mut);}
+  #scr-page .pg-es-t{font-size:17px !important;font-weight:800;letter-spacing:-.025em;margin-bottom:7px !important;}
+  #scr-page .pg-es-d{font-size:13px !important;line-height:1.6;color:var(--pg-mut);}
   /* простори — компактні пігулки, вирівняні по базовій лінії */
   #scr-page .pgsp{gap:6px;margin:0 0 14px;align-items:center;}
-  #scr-page .pgsp-c{border-radius:13px !important;padding:7px 12px !important;font-size:12.5px !important;
+  #scr-page .pgsp-c{border-radius:13px !important;padding:7px 12px !important;font-size:13px !important;
     line-height:1.15;background:color-mix(in srgb,var(--pg-fg) 5%,transparent) !important;
     border:1px solid var(--pg-line) !important;color:var(--pg-mut) !important;}
   #scr-page .pgsp-c span{font-size:13px;line-height:1;}
@@ -164,12 +164,12 @@
       var(--pgsheet) 100%) !important;}
   #scr-page .pgcov-menu{display:none !important;}
   .coved{position:fixed;inset:0;z-index:900;display:none;flex-direction:column;background:#0f1117;color:#eef0f4;
-    font-family:'Manrope',system-ui,sans-serif;padding-top:env(safe-area-inset-top);}
+    font-family:var(--font-ui);padding-top:env(safe-area-inset-top);}
   .coved.on{display:flex;animation:covedup .28s cubic-bezier(.2,.85,.25,1);}
   @keyframes covedup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   .coved-hd{display:flex;align-items:center;gap:12px;padding:13px 15px;}
   .coved-x{border:0;background:transparent;color:#8b93a3;font:inherit;font-size:17px;cursor:pointer;padding:0;width:28px;text-align:left;}
-  .coved-t{font-size:14.5px;font-weight:800;letter-spacing:-.015em;}
+  .coved-t{font-size:15px;font-weight:800;letter-spacing:-.015em;}
   .coved-ok{margin-left:auto;border:0;background:transparent;color:#7c8cff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
   .coved-prev{position:relative;margin:0 15px;height:160px;border-radius:16px;overflow:hidden;touch-action:none;cursor:grab;}
   .coved-img{position:absolute;inset:0;background-size:cover;background-position:center;}
@@ -180,7 +180,7 @@
     color:rgba(255,255,255,.78);background:rgba(0,0,0,.45);backdrop-filter:blur(10px);
     padding:5px 11px;border-radius:20px;pointer-events:none;white-space:nowrap;}
   .coved-body{flex:1;overflow-y:auto;padding:18px 15px 0;}
-  .coved-lbl{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#6b7280;margin-bottom:8px;}
+  .coved-lbl{font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#6b7280;margin-bottom:8px;}
   .coved-rng{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;margin:0 0 20px;
     background:rgba(255,255,255,.12);outline:none;}
   .coved-rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
@@ -190,7 +190,7 @@
   .coved-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(255,255,255,.08);
     padding:12px 15px calc(18px + env(safe-area-inset-bottom));}
   .coved-b{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#dfe3ea;font:inherit;
-    font-size:12.5px;font-weight:700;border-radius:12px;padding:12px;cursor:pointer;}
+    font-size:13px;font-weight:700;border-radius:12px;padding:12px;cursor:pointer;}
   .coved-b.pri{background:linear-gradient(135deg,#7c8cff,#b48bff);color:#0c0e16;border-color:transparent;}
   .coved-b.dan{color:#ff8a8a;border-color:rgba(255,107,107,.28);}
 
@@ -206,7 +206,7 @@
     color:var(--pg-mut);font:inherit;font-size:12px;font-weight:750;padding:8px 5px;border-radius:12px;
     cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:color .25s;}
   #scr-page .pgsg-b.on{color:var(--pg-fg);}
-  #scr-page .pgsg-b .e{font-size:12.5px;line-height:1;flex:none;}
+  #scr-page .pgsg-b .e{font-size:13px;line-height:1;flex:none;}
   #scr-page .pgsg-b .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   #scr-page .pgsg-b .bdg{flex:none;font-size:9px;font-weight:800;min-width:15px;height:15px;padding:0 4px;
     border-radius:8px;display:grid;place-items:center;color:var(--pg-mut);
@@ -216,11 +216,11 @@
   /* ══════════ ПОРОЖНЯ СТОРІНКА ══════════ */
   #scr-page .pg-es-qk{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:15px;}
   #scr-page .pg-es-qk button{border:1px solid var(--pg-line);background:color-mix(in srgb,var(--pg-fg) 5%,transparent);
-    color:var(--pg-fg);font:inherit;font-size:11.5px;font-weight:700;border-radius:11px;padding:8px 13px;cursor:pointer;}
+    color:var(--pg-fg);font:inherit;font-size:12px;font-weight:700;border-radius:11px;padding:8px 13px;cursor:pointer;}
   #scr-page .pg-es-qk button:active{transform:scale(.96);}
   #scr-page .pg-es-qk button.pri{background:linear-gradient(135deg,var(--pg-acc),#b48bff);
     color:#0c0e16;border-color:transparent;}
-  #scr-page .pg-es-last{margin-top:14px;font-size:10.5px;color:var(--pg-mut);cursor:pointer;}
+  #scr-page .pg-es-last{margin-top:14px;font-size:11px;color:var(--pg-mut);cursor:pointer;}
   #scr-page .pg-es-last b{color:var(--pg-fg);font-weight:700;}
 
   /* ══════════ БЛОК «ВІКНО» ══════════ */
@@ -229,7 +229,7 @@
   .pgwin-b{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--pg-hair);}
   .pgwin-d{width:7px;height:7px;border-radius:50%;flex:none;cursor:pointer;background:var(--pg-acc);transition:background .2s;}
   .pgwin.closed .pgwin-d{background:var(--pg-mut);}
-  .pgwin-t{flex:1;min-width:0;font-size:12.5px;font-weight:750;color:var(--pg-fg2);outline:none;line-height:1.4;}
+  .pgwin-t{flex:1;min-width:0;font-size:13px;font-weight:750;color:var(--pg-fg2);outline:none;line-height:1.4;}
   .pgwin-h{flex:none;border:1px solid var(--pg-line);background:transparent;color:var(--pg-mut);
     font:inherit;font-size:10px;font-weight:700;border-radius:7px;padding:3px 7px;cursor:pointer;}
   .pgwin-h:active{background:var(--pg-field);color:var(--pg-fg2);}

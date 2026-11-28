@@ -267,7 +267,7 @@
     try{ epCustom = typeof aiEndpoint==='function' && typeof AI_EP_DEFAULT!=='undefined' && aiEndpoint()!==AI_EP_DEFAULT; }catch(_){}
     const showProxy=!window.FLOW_NATIVE && ((typeof aiProxyUiOn==='function'&&aiProxyUiOn()) || epCustom);
     // мініатюри наборів: тло темної теми + акцент набору (01-tokens-base.css)
-    const SW={desk:['#101317','#7c93ff'], studio:['#0e1011','#d4a24c'], classic:['#0c0e14','#8b7cff']};
+    const SW={frequency:['#000000','#7d7aff']};
     const swatches=Object.keys(THEME_SETS).map(id=>{
       const c=SW[id]||['#222','#888'];
       return `<button class="mr-sw ${set===id?'on':''}" data-ts="${id}" title="${THEME_SETS[id].name}" aria-label="${THEME_SETS[id].name}" aria-pressed="${set===id}" style="--a:${c[0]};--b:${c[1]}"></button>`;
@@ -279,9 +279,9 @@
         <div class="mr-row">${stgIco('theme','violet')}
           <span class="mr-tx"><b>Тема</b><small>${THEME_META[theme]?THEME_META[theme][1]:''}</small></span>
           ${seg('tm',[['light','Світла'],['dark','Темна']],dark?'dark':'light')}</div>
-        <div class="mr-row">${stgIco('palette','pink')}
+        ${Object.keys(THEME_SETS).length>1?`<div class="mr-row">${stgIco('palette','pink')}
           <span class="mr-tx"><b>Стиль</b><small>${THEME_SETS[set].name}</small></span>
-          <span class="mr-sws" id="stgThemeSetSeg">${swatches}</span></div>
+          <span class="mr-sws" id="stgThemeSetSeg">${swatches}</span></div>`:''}
         ${langRow?`<div class="mr-row">${stgIco('globe','teal')}
           <span class="mr-tx"><b>Мова</b><small>Interface language</small></span>
           <span class="mr-seg" id="stgLangSeg">
@@ -431,53 +431,35 @@
      у кожного своя світла й темна пара. Кнопка в шапці всередині нового
      набору не гортає по колу, а перемикає світло↔темно — з семи тем
      карусель була б незручною. Сам набір обирають у Налаштуваннях. */
+  /* Оболонка, етап 1 (28.11.2026): одна тема в стилі Apple — світла й темна.
+     Сім старих тем (класична ×3, робочий стіл ×2, студія ×2) більше не пропонуються.
+     Збережене значення flowtheme НЕ переписуємо: старе ім'я лише ЧИТАЄТЬСЯ як нове
+     (THEME_LEGACY) — у сховищі й хмарі нічого не змінюється, доки людина сама
+     не перемкне тему. Так нема міграції і нема ризику затерти вибір з іншого пристрою. */
   const THEME_SETS={
-    classic:{ name:'Класична',      light:'light',        dark:'dark' },
-    desk:   { name:'Робочий стіл',  light:'desk-light',   dark:'desk-dark' },
-    studio: { name:'Студія',        light:'studio-light', dark:'studio-dark' },
+    frequency:{ name:'Frequency', light:'fq-light', dark:'fq-dark' },
   };
+  const THEME_LEGACY={ dark:'fq-dark', black:'fq-dark', light:'fq-light',
+    'desk-dark':'fq-dark', 'desk-light':'fq-light', 'studio-dark':'fq-dark', 'studio-light':'fq-light' };
+  const themeResolve=v=>(v && THEME_LEGACY[v]) || v;
   // [значок, назва, колір шапки платформи, id SVG-іконки або '' для емодзі]
   const THEME_META={
-    dark:          ['🌙','Frequency-дарк',        '#0c0e14','i-moon'],
-    black:         ['⚫','Чорна (AMOLED)',        '#000000','i-moon'],
-    light:         ['☀️','Світла',                '#f4f6fb','i-sun'],
-    'desk-light':  ['', 'Робочий стіл · світла',  '#f6f7f9','i-sun'],
-    'desk-dark':   ['', 'Робочий стіл · темна',   '#101317','i-moon'],
-    'studio-light':['', 'Студія · світла',        '#f7f7f6','i-sun'],
-    'studio-dark': ['', 'Студія · темна',         '#0e1011','i-moon'],
+    'fq-light':    ['', 'Світла',  '#f2f2f7','i-sun'],
+    'fq-dark':     ['', 'Темна',   '#000000','i-moon'],
   };
   const THEME_KEYS=Object.keys(THEME_META);
   const isTheme=v=>THEME_KEYS.indexOf(v)>=0;
   // до якого набору належить тема (для перемикача в Налаштуваннях)
   function themeSetOf(t){
     for(const id in THEME_SETS){ const s=THEME_SETS[id]; if(s.light===t||s.dark===t) return id; }
-    return 'classic'; // 'black' теж класика
+    return 'frequency';
   }
-  function themeIsDark(t){ return t!=='light' && t!=='desk-light' && t!=='studio-light'; }
-  let theme='desk-dark';
-  try{ const t=localStorage.getItem('flowtheme'); if(isTheme(t)) theme=t; }catch(_){}
-  /* Базовий набір — desk (рішення Ярослава 01.09.2026): чистий плоский дизайн +
-     нейтральна палітра. Хто був на класичній темі — переїжджає на пару desk
-     (light→desk-light, dark/black→desk-dark), нові користувачі стартують на
-     desk-dark. Робиться РАЗ (прапорець), далі будь-який вибір сталий — класична,
-     студія, AMOLED лишаються доступними в «Набір стилю».
-     Поза реєстром MIGRATIONS_ONCE (27-canvas.js) навмисно: тема потрібна ДО
-     першого малювання, а load() ще не почався. Тому пишемо лише справжній
-     перехід зі збереженої класичної теми; новий дефолт не записуємо зовсім —
-     він і так 'desk-dark' (вище), а запис зі свіжою міткою на новому пристрої
-     поїхав би в хмару поверх теми, яку людина вибрала деінде. */
-  try{
-    if(!localStorage.getItem('theme_flat_default_v1')){
-      const MIG={ light:'desk-light', dark:'desk-dark', black:'desk-dark' };
-      const saved=localStorage.getItem('flowtheme');
-      if(saved && MIG[saved]){                    // був на класичній — переносимо
-        theme=MIG[saved];
-        try{ prefSet('flowtheme', theme); }catch(_){ try{ localStorage.setItem('flowtheme', theme); }catch(_){} }
-      }
-      // прапорець — лише після проходу (виняток вище → спробуємо при наступному старті)
-      localStorage.setItem('theme_flat_default_v1','1');
-    }
-  }catch(_){}
+  function themeIsDark(t){ return !/(^|-)light$/.test(String(t)); }
+  let theme='fq-dark';
+  try{ const t=themeResolve(localStorage.getItem('flowtheme')); if(isTheme(t)) theme=t; }catch(_){}
+  /* Стара одноразова міграція theme_flat_default_v1 (01.09.2026: класика → desk)
+     прибрана 28.11.2026: THEME_LEGACY вище читає будь-яке старе ім'я як нове,
+     без запису в сховище. */
   function applyTheme(){
     const r=document.documentElement;
     // 'dark' — тема за замовчуванням, вона живе на голому :root без атрибута
@@ -492,7 +474,7 @@
        світлим desk-light / studio-light, а для класичної light просто дублює
        наявні правила (нешкідливо). */
     r.classList.toggle('t-light', !themeIsDark(theme));
-    const m=THEME_META[theme]||THEME_META.dark;
+    const m=THEME_META[theme]||THEME_META['fq-dark'];
     const b=document.getElementById('themeToggle');
     if(b){
       if(m[3]) b.innerHTML=`<svg class="ico"><use href="#${m[3]}"/></svg>`;
@@ -502,7 +484,7 @@
     // синхронізувати колір системної панелі, якщо платформа вміє
     window.platform.setBgColor(m[2]);
   }
-  prefCatchup('flowtheme', v=>{ if(isTheme(v)){ theme=v; applyTheme(); } });
+  prefCatchup('flowtheme', v=>{ v=themeResolve(v); if(isTheme(v)){ theme=v; applyTheme(); } });
   function setTheme(t){
     if(!isTheme(t)||t===theme) return;
     theme=t;
@@ -519,8 +501,6 @@
   }
   function toggleTheme(){
     const set=themeSetOf(theme);
-    // класика: стара карусель dark → black → light → dark, без змін
-    if(set==='classic'){ setTheme(theme==='dark' ? 'black' : theme==='black' ? 'light' : 'dark'); return; }
     const s=THEME_SETS[set];
     setTheme(themeIsDark(theme) ? s.light : s.dark);
   }

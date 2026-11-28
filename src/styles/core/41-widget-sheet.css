@@ -15,7 +15,7 @@
 
   /* ── «Змінити» (селектори з .pg-board.wboard.wb-edit — сильніші за правило, що ховає ручку поза режимом) ── */
   .pg-bfoot .wb-ed{margin-left:auto;margin-right:8px;border:0;border-radius:999px;padding:8px 15px;min-height:36px;cursor:pointer;
-    font:inherit;font-size:12.5px;font-weight:800;color:var(--pg-fg,var(--text));background:color-mix(in srgb,var(--pg-fg,var(--text)) 9%,transparent);}
+    font:inherit;font-size:13px;font-weight:800;color:var(--pg-fg,var(--text));background:color-mix(in srgb,var(--pg-fg,var(--text)) 9%,transparent);}
   .pg-bfoot .wb-ed.on{background:var(--pg-acc,var(--accent));color:#fff;}
   .pg-bfoot .wb-ed:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
   #scr-page .wb-edit .wb-cell{animation:wbjig .34s ease-in-out infinite alternate;cursor:pointer;overflow:visible;}
@@ -63,12 +63,12 @@
   .pg-board.wboard .wg-t.wd.tx-xs .wd-big.xl{font-size:28px;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-big>span{display:none;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-strk .wd-cap,.pg-board.wboard .wg-t.wd.tx-xs .tm-live>small{display:none;}
-  .pg-board.wboard .wg-t.wd.tx-xs .wd-cnt .wd-cap{font-size:10.5px;}
+  .pg-board.wboard .wg-t.wd.tx-xs .wd-cnt .wd-cap{font-size:11px;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-ring{width:52px;height:52px;} .pg-board.wboard .wg-t.wd.tx-xs .wd-ring b{font-size:13px;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-cnt,.pg-board.wboard .wg-t.wd.tx-xs .wd-strk{flex-direction:column;align-items:center;gap:0;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-pair{width:100%;height:100%;}
   .pg-board.wboard .wg-t.wd.tx-xs .wd-big.cal-today{display:flex;flex-direction:column;align-items:center;line-height:1;}
-  .pg-board.wboard .wg-t.wd.tx-xs .wd-big.cal-today span{display:block;font-size:10.5px;font-weight:800;color:#ff5d5d;letter-spacing:.04em;margin-bottom:3px;}
+  .pg-board.wboard .wg-t.wd.tx-xs .wd-big.cal-today span{display:block;font-size:11px;font-weight:800;color:#ff5d5d;letter-spacing:.04em;margin-bottom:3px;}
   /* ── один ряд: назва ліворуч, число праворуч ── */
   .pg-board.wboard .wg-t.wd.tx-row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;}
   .pg-board.wboard .wg-t.wd.tx-row>*:not(.wg-hit):not(.wd-h):not(.wd-big):not(.wd-cnt):not(.wd-ringc):not(.wd-strk):not(.tm-live){display:none!important;}
@@ -121,7 +121,7 @@
   .ws-tabs button.on{background:color-mix(in srgb,var(--card) 70%,color-mix(in srgb,var(--text) 14%,transparent));color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12);}
   .ws-body{display:grid;grid-auto-rows:max-content;gap:12px;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
   .ws-grp{border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--text) 6%,transparent);}
-  .ws-gt{padding:10px 14px 0;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  .ws-gt{padding:10px 14px 0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
   .ws-it{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:48px;box-sizing:border-box;font-size:14px;font-weight:600;color:var(--text);}
   .ws-it.wrap{flex-wrap:wrap;row-gap:8px;}
   .ws-it.wrap>span:first-child{flex:1 0 100%;}
@@ -137,11 +137,11 @@
   .ws-in.sm{flex:0 1 auto;}
   .ws-in::placeholder{color:var(--muted);}
   .ws-seg{display:flex;flex-wrap:wrap;padding:2px;border-radius:10px;background:color-mix(in srgb,var(--text) 9%,transparent);}
-  .ws-seg button{border:0;background:transparent;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;color:var(--muted);}
+  .ws-seg button{border:0;background:transparent;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:var(--muted);}
   .ws-seg button.on{background:color-mix(in srgb,var(--card) 60%,color-mix(in srgb,var(--text) 16%,transparent));color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
   .ws-it>.ws-seg:only-child{flex:1;justify-content:space-between;}
   .ws-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 12px;}
-  .ws-chips button{border:0;border-radius:999px;padding:7px 12px;min-height:34px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:var(--text);
+  .ws-chips button{border:0;border-radius:999px;padding:7px 12px;min-height:34px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--text);
     background:color-mix(in srgb,var(--text) 8%,transparent);}
   .ws-chips button.on{background:color-mix(in srgb,var(--accent) 26%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent);}
   .ws-cc{display:flex;flex-wrap:wrap;gap:8px;}
@@ -182,7 +182,7 @@
   .ws-in.sm{margin-left:auto;max-width:62%;}
   /* вигляди трекера (22.11.2026): 5 плиток зі значком */
   .ws-looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 14px 12px;}
-  .ws-looks button{border:0;border-radius:12px;padding:8px 2px 6px;min-height:58px;cursor:pointer;font:inherit;font-size:11.5px;font-weight:700;color:var(--text);
+  .ws-looks button{border:0;border-radius:12px;padding:8px 2px 6px;min-height:58px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--text);
     display:flex;flex-direction:column;align-items:center;gap:5px;background:color-mix(in srgb,var(--text) 7%,transparent);}
   .ws-looks button.on{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent);}
   .ws-looks button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -194,7 +194,7 @@
   .ws-lk.ring{border-radius:50%;background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,currentColor 25%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 7px,#000 7.5px);mask:radial-gradient(circle,transparent 7px,#000 7.5px);}
   /* вихідні трекера (22.11.2026) */
   .ws-days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:10px 14px 4px;}
-  .ws-days7 button{border:0;border-radius:10px;min-height:40px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent);}
+  .ws-days7 button{border:0;border-radius:10px;min-height:40px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent);}
   .ws-days7 button.on{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 30%,transparent) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1.5px var(--accent);}
   .ws-days7 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .ws-note{font-size:12px;color:var(--muted);padding:2px 14px 12px;line-height:1.35;}
