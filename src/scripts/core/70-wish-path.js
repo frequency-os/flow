@@ -146,3 +146,54 @@
     ov.onclick=e=>{ if(e.target===ov) close(); };
   }
   window.wishPathSheet=wishPathSheet;
+
+  /* ── Бібліотека перешкод (28.11.2026) ──
+     Сім типових перешкод: розгорни — прочитай «чому так буває» — візьми готовий план.
+     «Взяти» пише перешкоду (з ключем obsK) і план разом. Якщо в мрії вже є своя перешкода
+     чи план з іншим текстом — спершу питаємо, бо це заміна написаного людиною. */
+  function wishObsLibrary(w,opts){
+    opts=opts||{}; if(!w) return;
+    const en=wpEn(), st={open:(w.woop&&w.woop.obsK)||''};
+    const ov=document.createElement('div'); ov.className='asheet wps wpl';
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="asheet-in"></div>';
+    document.body.appendChild(ov);
+    const box=ov.firstChild, close=()=>ov.remove();
+    const done=()=>{ close(); try{ if(typeof opts.onSave==='function') opts.onSave(); }catch(e){ console.error('wishObsLibrary',e); } };
+    const take=(o,pi)=>{
+      const obsT=wpL(o.x), planT=wpL(o.plans[pi]);
+      const put=()=>{ wishPathSet(w,'obs',obsT,o.k); wishPathSet(w,'plan',planT); done(); };
+      const curO=wishPathVal(w,'obs').trim(), curP=wishPathVal(w,'plan').trim();
+      if((curO&&curO!==obsT)||(curP&&curP!==planT)) confirmSheet({
+        title:en?'Replace your obstacle and plan?':'Замінити твою перешкоду і план?',
+        sub:en?'What you wrote will be replaced by the template. You can edit it afterwards.':'Написане тобою заміниться шаблоном. Потім його можна дописати.',
+        ic:'edit', okLabel:en?'Replace':'Замінити', onOk:put});
+      else put();
+    };
+    const draw=()=>{
+      const rows=WP_OBS.map(o=>{ const op=o.k===st.open;
+        const plans=op?o.plans.map((p,i)=>`<div class="wpl-plan"><span>${esc(wpL(p))}</span>
+            <button type="button" class="wpl-take" data-wpltake="${esc(o.k)}" data-wplp="${i}">${en?'Take':'Взяти'}</button></div>`).join(''):'';
+        return `<div class="wpl-item ${op?'open':''}">
+          <button type="button" class="wpl-head" data-wplopen="${esc(o.k)}" aria-expanded="${op}">
+            <span class="wpl-dot" aria-hidden="true"></span>
+            <span class="wpl-tx"><b>${esc(wpL(o.t))}</b><small>${esc(wpL(o.sub))}</small></span>
+            <span class="wpl-ar" aria-hidden="true">${op?'−':'+'}</span></button>
+          ${op?`<div class="wpl-body"><p><b>${en?'Why it happens.':'Чому так буває.'}</b> ${esc(wpL(o.why))}</p>
+            <div class="wpl-ph">${en?'Ready “if — then” plans':'Готові плани «якщо — то»'}</div>${plans}</div>`:''}
+        </div>`; }).join('');
+      box.innerHTML=`<div class="asheet-grip"></div>
+        <div class="asheet-title">${en?'Obstacles and plans':'Перешкоди і плани'}</div>
+        <div class="asheet-sub">${en?'Read, recognise yourself — take a plan.':'Прочитай, впізнай себе — візьми план.'}</div>
+        <div class="wpl-list">${rows}</div>
+        <button type="button" class="wpl-own" data-wplown="1">${en?'＋ My obstacle — write my own':'＋ Моя перешкода — написати своє'}</button>
+        <button type="button" class="asheet-cancel">${en?'Close':'Закрити'}</button>`;
+      box.querySelector('.asheet-cancel').onclick=close;
+      box.querySelectorAll('[data-wplopen]').forEach(b=>b.onclick=()=>{ const k=b.dataset.wplopen; st.open=st.open===k?'':k; draw(); });
+      box.querySelectorAll('[data-wpltake]').forEach(b=>b.onclick=()=>{ const o=wpObsByKey(b.dataset.wpltake); if(o) take(o,+b.dataset.wplp); });
+      box.querySelector('[data-wplown]').onclick=()=>{ close(); wishPathSheet(w,'obs',{onSave:opts.onSave}); };
+    };
+    draw();
+    ov.onclick=e=>{ if(e.target===ov) close(); };
+  }
+  window.wishObsLibrary=wishObsLibrary;

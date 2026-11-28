@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 107 |
-| Рядків JS | 42142 |
+| Рядків JS | 42193 |
 | Файлів CSS | 53 |
-| Рядків CSS | 12959 |
-| Сутностей верхнього рівня | 3300 |
+| Рядків CSS | 12978 |
+| Сутностей верхнього рівня | 3302 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -104,7 +104,7 @@
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
-| `src/scripts/core/70-wish-path.js` | 148 | 12 |
+| `src/scripts/core/70-wish-path.js` | 199 | 14 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1189 | 60 |
@@ -154,7 +154,7 @@
 | `src/styles/core/02-page-editor.css` | 1427 | 9 |
 | `src/styles/core/03-folders-projects.css` | 711 | 0 |
 | `src/styles/core/04-menus.css` | 89 | 0 |
-| `src/styles/core/05-values-wishes.css` | 186 | 0 |
+| `src/styles/core/05-values-wishes.css` | 205 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 596 | 0 |
 | `src/styles/core/08-work.css` | 263 | 0 |
@@ -3406,7 +3406,7 @@
 | `visSession` | функція | `src/scripts/core/69-vis-session.js:42` |
 | `window.visSession` | значення | `src/scripts/core/69-vis-session.js:117` |
 
-### `src/scripts/core/70-wish-path.js` — 12 сутностей
+### `src/scripts/core/70-wish-path.js` — 14 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3422,6 +3422,8 @@
 | `wishPathTpl` | функція | `src/scripts/core/70-wish-path.js:81` |
 | `wishPathSheet` | функція | `src/scripts/core/70-wish-path.js:95` |
 | `window.wishPathSheet` | значення | `src/scripts/core/70-wish-path.js:148` |
+| `wishObsLibrary` | функція | `src/scripts/core/70-wish-path.js:154` |
+| `window.wishObsLibrary` | значення | `src/scripts/core/70-wish-path.js:199` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 
