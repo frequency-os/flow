@@ -549,6 +549,7 @@
     });
     t=out.join('\n').replace(/^\n+|\n+$/g,'');
     t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code class="ai-code">$1</code>');
+    t=t.replace(/ +\| +/g,' · ').replace(/(\d) [–-] (\d)/g,'$1–$2');   // «20:00 – 20:45 | Англ.» → «20:00–20:45 · Англ.»
     return t.replace(/\n{2,}/g,'<span class="ai-gap"></span>').replace(/\n/g,'<br>');
   }
   function aiBusyHTML(){
