@@ -1310,7 +1310,8 @@
     let wi=pool.length?Math.floor(Math.random()*pool.length):0;
     if(opts.startId){ const k=pool.findIndex(w=>w.id===opts.startId); if(k>=0) wi=k; }
     // голос фоном: свій плеєр, а не спільний ritAudio — щоб не обірвати чужий запис і не плутати кнопку «Мікс»
-    const vq=opts.voice?RIT.mix.filter(m=>m&&m.a&&m.vis!==false).map(m=>m.a):[];
+    // лише власні записи (data:audio): синхронізований ключ не має змушувати телефон ходити на чужі адреси
+    const vq=opts.voice?RIT.mix.filter(m=>m&&/^data:audio\//.test(String(m.a||''))&&m.vis!==false).map(m=>m.a):[];
     let vAud=null, vOn=vq.length>0, vi=0;
     const vStop=()=>{ try{ if(vAud){ vAud.onended=null; vAud.pause(); } }catch(_){} vAud=null; };
     const vNext=()=>{ if(!vOn||!vq.length) return; vStop();

@@ -72,6 +72,9 @@
       ${(typeof ritMediaSheet==='function')?`<div class="wm2-tiles">
         <button type="button" class="wm2-tile" data-wm2="voice"><b>${esc(T.voice)}</b><small>${esc(T.rec(mix.length))}${mix.length?' · '+esc(fmtDur(mixDur)):''}</small></button>
         <button type="button" class="wm2-tile" data-wm2="video"><b>${esc(T.video)}</b><small>${esc(T.vids(links.length))}</small></button>
+        ${(typeof capsuleSheet==='function')?(()=>{ const c=capsuleTileInfo(), X=tcT();
+          return `<button type="button" class="wm2-tile ${c.hot?'hot':''}" data-wm2="caps"><b>${esc(X.tile)}</b><small>${esc(c.sub)}</small></button>
+          <button type="button" class="wm2-tile" data-wm2="wall"><b>${esc(X.wall)}</b><small>${esc(X.wallSub)}</small></button>`; })():''}
       </div>`:''}`;
   }
   function wm2Bind(root){
@@ -81,6 +84,8 @@
       else if(k==='blocks') ritWithCtx('m',ritEditor);
       else if(k==='vis') ritFinishVis();
       else if(k==='hist') ritHistory();
+      else if(k==='caps') capsuleSheet();
+      else if(k==='wall') wishWallpaper();
       else if(k==='voice'||k==='video') ritMediaSheet(k);
     });
   }

@@ -46,7 +46,7 @@
       // «хвиля» для вигляду: стала для кожного запису, справжню амплітуду не рахуємо
       return Array.from({length:22},(_,i)=>{ h=(h*1103515245+12345)>>>0; return 4+(h>>>24)%11; }); };
     const draw=()=>{
-      const mix=RIT.mix.filter(m=>m&&m.a), links=RIT.links||[], live=!!ritRec;
+      const mix=RIT.mix.filter(m=>m&&/^data:audio\//.test(String(m.a||''))), links=RIT.links||[], live=!!ritRec;
       const tabs=[['voice',T.voice+' · '+mix.length],['video',T.video+' · '+links.length]].map(([k,l])=>
         `<button type="button" role="tab" class="rms-tab ${k===cur?'on':''}" data-rmt="${k}" aria-selected="${k===cur?'true':'false'}">${esc(l)}</button>`).join('');
       let body='';
@@ -92,7 +92,7 @@
         ]}); });
       const rb=box.querySelector('[data-rmr]'); if(rb) rb.onclick=()=>{ stopPlay(); ritWithCtx('m',()=>ritRecord('mix')); };
       $a('[data-rml]').forEach(b=>b.onclick=()=>{ const l=(RIT.links||[]).find(x=>x.id===b.dataset.rml); if(!l) return;
-        try{ window.platform.openLink(l.url); }catch(_){ try{ window.open(l.url,'_blank','noopener'); }catch(__){} } });
+        try{ window.platform.openLink(l.url); }catch(_){ try{ const u=safeHref(l.url); if(u) window.open(u,'_blank','noopener'); }catch(__){} } });
       $a('[data-rmlm]').forEach(b=>b.onclick=()=>ritLinkMenu(b.dataset.rmlm));
       const ad=box.querySelector('[data-rma]'); if(ad) ad.onclick=ritAddLink;
     };

@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 113 |
-| Рядків JS | 43090 |
+| Рядків JS | 43099 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13355 |
-| Сутностей верхнього рівня | 3378 |
+| Сутностей верхнього рівня | 3381 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -61,7 +61,7 @@
 | `src/scripts/core/24-reminders.js` | 181 | 16 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
-| `src/scripts/core/27-canvas.js` | 663 | 35 |
+| `src/scripts/core/27-canvas.js` | 664 | 35 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
 | `src/scripts/core/29-more-screen.js` | 649 | 31 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
@@ -110,7 +110,7 @@
 | `src/scripts/core/73-rit-media.js` | 103 | 4 |
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
-| `src/scripts/core/76-capsule.js` | 155 | 13 |
+| `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
@@ -1764,23 +1764,23 @@
 | `loadInFlight` | значення | `src/scripts/core/27-canvas.js:306` |
 | `load` | функція | `src/scripts/core/27-canvas.js:307` |
 | `loadOnce` | функція | `src/scripts/core/27-canvas.js:312` |
-| `vv` | значення | `src/scripts/core/27-canvas.js:512` |
-| `FIELD` | значення | `src/scripts/core/27-canvas.js:513` |
-| `isField` | функція | `src/scripts/core/27-canvas.js:515` |
-| `kbHeight` | функція | `src/scripts/core/27-canvas.js:520` |
-| `kbSettle` | значення | `src/scripts/core/27-canvas.js:526` |
-| `syncKb` | функція | `src/scripts/core/27-canvas.js:527` |
-| `unshift` | функція | `src/scripts/core/27-canvas.js:539` |
-| `DOCKED` | значення | `src/scripts/core/27-canvas.js:546` |
-| `BARS` | значення | `src/scripts/core/27-canvas.js:549` |
-| `scroller` | функція | `src/scripts/core/27-canvas.js:551` |
-| `inFixed` | функція | `src/scripts/core/27-canvas.js:558` |
-| `caretRect` | функція | `src/scripts/core/27-canvas.js:565` |
-| `ensureVisible` | функція | `src/scripts/core/27-canvas.js:574` |
-| `typeT` | значення | `src/scripts/core/27-canvas.js:604` |
-| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:629` |
-| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:636` |
-| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:654` |
+| `vv` | значення | `src/scripts/core/27-canvas.js:513` |
+| `FIELD` | значення | `src/scripts/core/27-canvas.js:514` |
+| `isField` | функція | `src/scripts/core/27-canvas.js:516` |
+| `kbHeight` | функція | `src/scripts/core/27-canvas.js:521` |
+| `kbSettle` | значення | `src/scripts/core/27-canvas.js:527` |
+| `syncKb` | функція | `src/scripts/core/27-canvas.js:528` |
+| `unshift` | функція | `src/scripts/core/27-canvas.js:540` |
+| `DOCKED` | значення | `src/scripts/core/27-canvas.js:547` |
+| `BARS` | значення | `src/scripts/core/27-canvas.js:550` |
+| `scroller` | функція | `src/scripts/core/27-canvas.js:552` |
+| `inFixed` | функція | `src/scripts/core/27-canvas.js:559` |
+| `caretRect` | функція | `src/scripts/core/27-canvas.js:566` |
+| `ensureVisible` | функція | `src/scripts/core/27-canvas.js:575` |
+| `typeT` | значення | `src/scripts/core/27-canvas.js:605` |
+| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:630` |
+| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:637` |
+| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:655` |
 
 ### `src/scripts/core/28-vision.js` — 3 сутностей
 
@@ -3525,23 +3525,26 @@
 | `ritHistory` | функція | `src/scripts/core/75-rit-history.js:45` |
 | `window.ritHistory` | значення | `src/scripts/core/75-rit-history.js:115` |
 
-### `src/scripts/core/76-capsule.js` — 13 сутностей
+### `src/scripts/core/76-capsule.js` — 16 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `TC_KEY` | значення | `src/scripts/core/76-capsule.js:10` |
 | `TC` | масив | `src/scripts/core/76-capsule.js:12` |
-| `tcClean` | функція | `src/scripts/core/76-capsule.js:13` |
-| `tcLoad` | функція | `src/scripts/core/76-capsule.js:15` |
-| `tcCommit` | функція | `src/scripts/core/76-capsule.js:26` |
-| `TC_TX` | обʼєкт | `src/scripts/core/76-capsule.js:33` |
-| `tcT` | функція | `src/scripts/core/76-capsule.js:53` |
-| `tcFmt` | функція | `src/scripts/core/76-capsule.js:54` |
-| `tcIsOpen` | функція | `src/scripts/core/76-capsule.js:55` |
-| `capsuleTileInfo` | функція | `src/scripts/core/76-capsule.js:57` |
-| `capsuleSheet` | функція | `src/scripts/core/76-capsule.js:64` |
-| `wishWallpaper` | функція | `src/scripts/core/76-capsule.js:121` |
-| `window.capsuleSheet` | значення | `src/scripts/core/76-capsule.js:155` |
+| `tcClean` | функція | `src/scripts/core/76-capsule.js:14` |
+| `TC_MAX` | значення | `src/scripts/core/76-capsule.js:15` |
+| `tcTrusted` | функція | `src/scripts/core/76-capsule.js:19` |
+| `tcLoad` | функція | `src/scripts/core/76-capsule.js:20` |
+| `window.tcLoad` | значення | `src/scripts/core/76-capsule.js:29` |
+| `tcCommit` | функція | `src/scripts/core/76-capsule.js:31` |
+| `TC_TX` | обʼєкт | `src/scripts/core/76-capsule.js:41` |
+| `tcT` | функція | `src/scripts/core/76-capsule.js:61` |
+| `tcFmt` | функція | `src/scripts/core/76-capsule.js:62` |
+| `tcIsOpen` | функція | `src/scripts/core/76-capsule.js:63` |
+| `capsuleTileInfo` | функція | `src/scripts/core/76-capsule.js:65` |
+| `capsuleSheet` | функція | `src/scripts/core/76-capsule.js:72` |
+| `wishWallpaper` | функція | `src/scripts/core/76-capsule.js:129` |
+| `window.capsuleSheet` | значення | `src/scripts/core/76-capsule.js:163` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 
