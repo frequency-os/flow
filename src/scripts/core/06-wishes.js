@@ -408,11 +408,7 @@
           <div class="wcard-stat" data-wcdate="1"><div class="k">Дата-ціль</div><div class="v">${w.targetDate?esc(w.targetDate):'— тап —'}</div></div>
           <div class="wcard-stat"><div class="k">Прогрес</div><div class="v g">${pct}%</div></div>
         </div>
-        <div class="wcard-field">
-          <div class="wcard-fl">📝 Чому я цього хочу</div>
-          <div class="wcard-desc ${w.desc?'':'empty'}" data-wcdesc="1">${w.desc?esc(w.desc):'Тап, щоб описати — навіщо тобі це…'}</div>
-        </div>
-        ${wishWoopHTML(w)}
+        ${wishPathHTML(w)}
         <div class="wcard-field">
           <div class="wcard-fl">✅ Кроки до мрії${linkedGoal?' <span class="wcard-link">· з цілі</span>':''}</div>
           <div class="wcard-list">${stepsHtml}</div>
@@ -430,16 +426,17 @@
     const rerender=()=>{ close(); openWishCard(id); };
     ov.onclick=e=>{ if(e.target===ov) close(); };
     ov.querySelector('[data-wcx]').onclick=close;
-    // опис
-    ov.querySelector('[data-wcdesc]').onclick=()=>inputModal({title:'Чому я цього хочу', value:w.desc||'', placeholder:'Що це для тебе значить…', onOk:(v)=>{ w.desc=v; saveWishes(); rerender(); }});
-    // мрія + перешкода + план (WOOP) — кожне поле окремо, пишемо лише після «OK»
-    ov.querySelectorAll('[data-wcwoop]').forEach(el=>el.onclick=()=>{
-      const k=el.dataset.wcwoop, f=WISH_WOOP.find(x=>x[0]===k); if(!f) return;
-      const en=ritEn(), cur=(w.woop&&typeof w.woop[k]==='string')?w.woop[k]:'';
-      inputModal({title:en?f[2]:f[1], value:cur, placeholder:en?f[4]:f[3], onOk:(v)=>{
-        if(v===null||v===undefined) return;
-        wishWoopSet(w,k,v); rerender(); }});
-    });
+    // шлях мрії: тап по кроку чи прикладу — шторка з полем і шаблонами (70-wish-path.js)
+    const pathOpen=(k,at)=>{
+      if(typeof wishPathSheet==='function'){ wishPathSheet(w,k,{open:at, onSave:rerender}); return; }
+      const f=WISH_PATH.find(x=>x[0]===k); if(!f) return; const en=ritEn();
+      inputModal({title:en?f[2]:f[1], value:wishPathVal(w,k), placeholder:en?f[4]:f[3], onOk:(v)=>{
+        if(v===null||v===undefined) return; wishPathSet(w,k,v); rerender(); }});
+    };
+    ov.querySelectorAll('[data-wcpath]').forEach(el=>el.onclick=()=>pathOpen(el.dataset.wcpath));
+    ov.querySelectorAll('[data-wcex]').forEach(el=>el.onclick=e=>{ e.stopPropagation();
+      pathOpen(el.dataset.wcex, el.dataset.wcexi==null?undefined:+el.dataset.wcexi); });
+    ov.querySelectorAll('[data-wclog]').forEach(el=>el.onclick=()=>{ wishLogSet(w,+el.dataset.wclog); rerender(); });
     // дата-ціль
     ov.querySelector('[data-wcdate]').onclick=()=>inputModal({title:'Дата-ціль', value:w.targetDate||'', placeholder:'Напр. Літо 2027', onOk:(v)=>{ w.targetDate=v; saveWishes(); rerender(); }});
     // кроки (тільки якщо власні, без зв'язаної цілі)
@@ -472,16 +469,76 @@
     w.woop=Object.assign({}, (w.woop&&typeof w.woop==='object')?w.woop:{}, {[k]:String(v==null?'':v).trim().slice(0,300)});
     saveWishes();
   }
-  function wishWoopHTML(w){
-    const en=ritEn(), wo=(w&&w.woop&&typeof w.woop==='object')?w.woop:{};
-    const rows=WISH_WOOP.map(f=>{ const v=typeof wo[f[0]]==='string'?wo[f[0]]:'';
-      return `<button type="button" class="wc-woop ${f[0]==='plan'?'plan':''} ${v?'':'is-empty'}" data-wcwoop="${f[0]}">
-        <span class="wc-woop-k">${esc(en?f[2]:f[1])}</span>
-        <span class="wc-woop-v">${v?esc(v):esc(en?f[4]:f[3])}</span></button>`; }).join('');
+  /* ── В1+ «Шлях мрії» (28.11.2026): Сенс → Результат → Перешкода → План ──
+     Сенс — це давнє поле w.desc («Чому я цього хочу»), решта — w.woop. Порожній крок не сірий:
+     під ним два приклади з шаблонів (70-wish-path.js) і «Написати своє».
+     Під планом — «Спрацювало сьогодні?»: w.woopLog={'РРРР-ММ-ДД':1|0}, лише з тапу. */
+  const WISH_PATH=[ // ключ · назва uk · назва en · підказка uk · підказка en · колір
+    ['why', 'Сенс · навіщо мені це', 'Meaning · why it matters', 'Що ця мрія дасть тобі по-справжньому?', 'What will this dream really give you?', '#34c77b'],
+    ['res', 'Результат · як це відчувається', 'Outcome · how it feels', WISH_WOOP[0][3], WISH_WOOP[0][4], '#5b8def'],
+    ['obs', 'Перешкода в мені', 'Inner obstacle', WISH_WOOP[1][3], WISH_WOOP[1][4], '#e0607e'],
+    ['plan','План · якщо — то', 'Plan · if — then', WISH_WOOP[2][3], WISH_WOOP[2][4], '#e8a33c']
+  ];
+  function wishPathVal(w,k){
+    if(!w) return '';
+    if(k==='why') return typeof w.desc==='string'?w.desc:'';
+    const wo=(w.woop&&typeof w.woop==='object')?w.woop:{};
+    return typeof wo[k]==='string'?wo[k]:'';
+  }
+  // obsK — ключ перешкоди з бібліотеки (щоб показати плани саме під неї); своє слово — без ключа
+  function wishPathSet(w,k,v,obsK){
+    if(!w) return;
+    if(k==='why'){ w.desc=String(v==null?'':v).trim().slice(0,500); saveWishes(); return; }
+    if(k==='obs'){
+      const wo=Object.assign({}, (w.woop&&typeof w.woop==='object')?w.woop:{});
+      if(obsK) wo.obsK=String(obsK).slice(0,24); else delete wo.obsK;
+      w.woop=wo;
+    }
+    wishWoopSet(w,k,v);
+  }
+  function wishLogSet(w,val){
+    if(!w) return;
+    const ds=ymdLocal(), log=Object.assign({}, (w.woopLog&&typeof w.woopLog==='object')?w.woopLog:{});
+    if(log[ds]===val) delete log[ds]; else log[ds]=val?1:0;
+    const old=new Date(); old.setDate(old.getDate()-60); const cut=ymdLocal(old);
+    Object.keys(log).forEach(d=>{ if(d<cut) delete log[d]; });   // журнал не росте безкінечно
+    w.woopLog=log; saveWishes();
+  }
+  function wishPathHTML(w){
+    const en=ritEn(), log=(w.woopLog&&typeof w.woopLog==='object')?w.woopLog:{};
+    const tpl=k=>(typeof wishPathTpl==='function')?wishPathTpl(k,w):[];
+    const done=WISH_PATH.filter(f=>wishPathVal(w,f[0]).trim()).length;
+    const steps=WISH_PATH.map((f,i)=>{
+      const k=f[0], v=wishPathVal(w,k).trim(), last=i===WISH_PATH.length-1;
+      let lbl=en?f[2]:f[1];
+      if(k==='obs'&&v&&typeof wishObsName==='function'){ const nm=wishObsName(w); if(nm) lbl+=' · '+nm; }
+      let body;
+      if(v){
+        body=`<button type="button" class="wp-val" data-wcpath="${k}"><small class="wp-k">${esc(lbl)}</small><span class="wp-v">${esc(v)}</span></button>`;
+      } else {
+        const ex=tpl(k).slice(0,2).map(x=>`<button type="button" class="wp-ex" data-wcex="${k}" data-wcexi="${x.i}">${esc(x.t)}</button>`).join('');
+        body=`<div class="wp-empty"><small class="wp-k">${esc(lbl)}</small>
+          <span class="wp-hint">${en?'Empty for now. Take an example or write your own:':'Ще порожньо. Візьми приклад або напиши своє:'}</span>
+          <div class="wp-exs">${ex}<button type="button" class="wp-ex own" data-wcex="${k}">${en?'Write my own':'Написати своє'}</button></div></div>`;
+      }
+      if(k==='plan'&&v){
+        const ds=ymdLocal(), today=log[ds];
+        const days=[]; for(let j=6;j>=0;j--){ const d=new Date(); d.setDate(d.getDate()-j); const x=log[ymdLocal(d)];
+          days.push(`<i class="${x===1?'on':(x===0?'off':'')}"></i>`); }
+        const n=Object.keys(log).filter(d=>{ const lim=new Date(); lim.setDate(lim.getDate()-6); return d>=ymdLocal(lim)&&log[d]===1; }).length;
+        body=`<div class="wp-plan">${body}
+          <div class="wp-log"><span>${en?'Did it work today?':'Спрацювало сьогодні?'}</span>
+            <button type="button" class="wp-yes ${today===1?'on':''}" data-wclog="1" aria-pressed="${today===1}">${en?'Yes':'Так'}</button>
+            <button type="button" class="wp-no ${today===0?'on':''}" data-wclog="0" aria-pressed="${today===0}">${en?'Not yet':'Ще ні'}</button></div>
+          <div class="wp-week" role="img" aria-label="${en?`Worked ${n} of 7 days`:`Спрацювало ${n} з 7 днів`}">${days.join('')}</div></div>`;
+      }
+      return `<div class="wp-step ${v?'has':'is-empty'} ${last?'last':''}" style="--wpc:${f[5]}">
+        <div class="wp-rail"><span class="wp-dot">${i+1}</span>${last?'':'<i></i>'}</div>
+        <div class="wp-body">${body}</div></div>`;
+    }).join('');
     return `<div class="wcard-field">
-      <div class="wcard-fl">🧭 ${en?'Dream + obstacle':'Мрія + перешкода'}</div>
-      <div class="wc-woop-sub">${en?'A dream with an obstacle and a plan works better than a dream alone.':'Мрія разом із перешкодою і планом працює краще, ніж сама мрія.'}</div>
-      <div class="wc-woop-list">${rows}</div></div>`;
+      <div class="wcard-fl">🧭 ${en?'Dream path':'Шлях мрії'} · ${done}/${WISH_PATH.length}</div>
+      <div class="wp">${steps}</div></div>`;
   }
   function pickProofPhoto(id, cb){
     const w=wishes.find(x=>x.id===id); if(!w) return;

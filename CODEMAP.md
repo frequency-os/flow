@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 106 |
-| Рядків JS | 41937 |
+| Рядків JS | 41994 |
 | Файлів CSS | 53 |
-| Рядків CSS | 12914 |
-| Сутностей верхнього рівня | 3284 |
+| Рядків CSS | 12935 |
+| Сутностей верхнього рівня | 3288 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -40,7 +40,7 @@
 | `src/scripts/core/03-platform.js` | 61 | 14 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
 | `src/scripts/core/05-spaces.js` | 709 | 58 |
-| `src/scripts/core/06-wishes.js` | 1662 | 125 |
+| `src/scripts/core/06-wishes.js` | 1719 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 655 | 84 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
@@ -153,7 +153,7 @@
 | `src/styles/core/02-page-editor.css` | 1427 | 9 |
 | `src/styles/core/03-folders-projects.css` | 711 | 0 |
 | `src/styles/core/04-menus.css` | 89 | 0 |
-| `src/styles/core/05-values-wishes.css` | 141 | 0 |
+| `src/styles/core/05-values-wishes.css` | 162 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 596 | 0 |
 | `src/styles/core/08-work.css` | 263 | 0 |
@@ -681,7 +681,7 @@
 | `goWishes` | функція | `src/scripts/core/05-spaces.js:696` |
 | `window.goWishes` | значення | `src/scripts/core/05-spaces.js:700` |
 
-### `src/scripts/core/06-wishes.js` — 125 сутностей
+### `src/scripts/core/06-wishes.js` — 129 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -721,95 +721,99 @@
 | `replaceWishPhoto` | функція | `src/scripts/core/06-wishes.js:348` |
 | `askWishCap` | функція | `src/scripts/core/06-wishes.js:372` |
 | `openWishCard` | функція | `src/scripts/core/06-wishes.js:378` |
-| `WISH_WOOP` | масив | `src/scripts/core/06-wishes.js:464` |
-| `wishWoopSet` | функція | `src/scripts/core/06-wishes.js:470` |
-| `wishWoopHTML` | функція | `src/scripts/core/06-wishes.js:475` |
-| `pickProofPhoto` | функція | `src/scripts/core/06-wishes.js:486` |
-| `delWish` | функція | `src/scripts/core/06-wishes.js:493` |
-| `parseVideo` | функція | `src/scripts/core/06-wishes.js:508` |
-| `addWishVideo` | функція | `src/scripts/core/06-wishes.js:526` |
-| `setWishCover` | функція | `src/scripts/core/06-wishes.js:551` |
-| `openWishVideo` | функція | `src/scripts/core/06-wishes.js:568` |
-| `openWishMenu` | функція | `src/scripts/core/06-wishes.js:577` |
-| `moveWish` | функція | `src/scripts/core/06-wishes.js:606` |
-| `wishToGoal` | функція | `src/scripts/core/06-wishes.js:614` |
-| `RIT_KEY` | значення | `src/scripts/core/06-wishes.js:642` |
-| `RIT` | обʼєкт | `src/scripts/core/06-wishes.js:643` |
-| `RIT_STEPS_KEY` | значення | `src/scripts/core/06-wishes.js:647` |
-| `RIT_STEPS` | значення | `src/scripts/core/06-wishes.js:648` |
-| `loadRitual` | функція | `src/scripts/core/06-wishes.js:654` |
-| `saveRitual` | функція | `src/scripts/core/06-wishes.js:661` |
-| `saveRitSteps` | функція | `src/scripts/core/06-wishes.js:662` |
-| `__ritLoad` | значення | `src/scripts/core/06-wishes.js:663` |
-| `ritualRerender` | функція | `src/scripts/core/06-wishes.js:665` |
-| `ritualSheet` | функція | `src/scripts/core/06-wishes.js:674` |
-| `ritForWorld` | функція | `src/scripts/core/06-wishes.js:692` |
-| `ritForWorldM` | функція | `src/scripts/core/06-wishes.js:693` |
-| `ritDayForWorld` | функція | `src/scripts/core/06-wishes.js:702` |
-| `ritDayForWorldM` | функція | `src/scripts/core/06-wishes.js:703` |
-| `goRitual` | функція | `src/scripts/core/06-wishes.js:720` |
-| `ritCtx` | значення | `src/scripts/core/06-wishes.js:745` |
-| `ritWithCtx` | функція | `src/scripts/core/06-wishes.js:746` |
-| `ritDaysObj` | функція | `src/scripts/core/06-wishes.js:749` |
-| `ritDay` | функція | `src/scripts/core/06-wishes.js:754` |
-| `ritDs` | функція | `src/scripts/core/06-wishes.js:755` |
-| `ritStreak` | функція | `src/scripts/core/06-wishes.js:756` |
-| `ytId` | функція | `src/scripts/core/06-wishes.js:771` |
-| `fmtDur` | функція | `src/scripts/core/06-wishes.js:772` |
-| `ritRec` | значення | `src/scripts/core/06-wishes.js:775` |
-| `ritStopAll` | функція | `src/scripts/core/06-wishes.js:776` |
-| `ritRecord` | функція | `src/scripts/core/06-wishes.js:778` |
-| `ritPlay` | функція | `src/scripts/core/06-wishes.js:815` |
-| `ritMixPlay` | функція | `src/scripts/core/06-wishes.js:816` |
-| `ritFieldMic` | функція | `src/scripts/core/06-wishes.js:825` |
-| `ritMixMenu` | функція | `src/scripts/core/06-wishes.js:835` |
-| `ritAddLink` | функція | `src/scripts/core/06-wishes.js:843` |
-| `ritLinkMenu` | функція | `src/scripts/core/06-wishes.js:853` |
-| `RIT_CAT` | обʼєкт | `src/scripts/core/06-wishes.js:866` |
-| `RIT_TPL` | масив | `src/scripts/core/06-wishes.js:894` |
-| `ritEn` | функція | `src/scripts/core/06-wishes.js:909` |
-| `ritLoc` | функція | `src/scripts/core/06-wishes.js:910` |
-| `RIT_TY` | обʼєкт | `src/scripts/core/06-wishes.js:912` |
-| `ritCleanStep` | функція | `src/scripts/core/06-wishes.js:914` |
-| `RIT_MORNING_ONLY` | масив | `src/scripts/core/06-wishes.js:925` |
-| `ritSteps` | функція | `src/scripts/core/06-wishes.js:926` |
-| `RIT_OWN_IC` | обʼєкт | `src/scripts/core/06-wishes.js:932` |
-| `ritCat` | функція | `src/scripts/core/06-wishes.js:933` |
-| `ritMeta` | функція | `src/scripts/core/06-wishes.js:934` |
-| `ritAudioKey` | функція | `src/scripts/core/06-wishes.js:937` |
-| `ritStepDone` | функція | `src/scripts/core/06-wishes.js:938` |
-| `ritTouch` | функція | `src/scripts/core/06-wishes.js:945` |
-| `ritSaveToday` | функція | `src/scripts/core/06-wishes.js:946` |
-| `ritTplName` | функція | `src/scripts/core/06-wishes.js:951` |
-| `ritStepHTML` | функція | `src/scripts/core/06-wishes.js:958` |
-| `ritMixHTML` | функція | `src/scripts/core/06-wishes.js:983` |
-| `ritLinksHTML` | функція | `src/scripts/core/06-wishes.js:994` |
-| `ritualInnerHTML` | функція | `src/scripts/core/06-wishes.js:1007` |
-| `ritualBind` | функція | `src/scripts/core/06-wishes.js:1033` |
-| `ritEditor` | функція | `src/scripts/core/06-wishes.js:1104` |
-| `RPH_ICON` | значення | `src/scripts/core/06-wishes.js:1187` |
-| `ritPhotoCardHTML` | функція | `src/scripts/core/06-wishes.js:1188` |
-| `ritPhotoTap` | функція | `src/scripts/core/06-wishes.js:1202` |
-| `ritSavePhoto` | функція | `src/scripts/core/06-wishes.js:1218` |
-| `ritPhotoMenu` | функція | `src/scripts/core/06-wishes.js:1231` |
-| `rmomTimer` | значення | `src/scripts/core/06-wishes.js:1240` |
-| `ritEnterMoment` | функція | `src/scripts/core/06-wishes.js:1243` |
-| `ritMixRecTap` | функція | `src/scripts/core/06-wishes.js:1291` |
-| `ritMixLongOrRec` | функція | `src/scripts/core/06-wishes.js:1292` |
-| `CLG_KEY` | значення | `src/scripts/core/06-wishes.js:1300` |
-| `collage` | масив | `src/scripts/core/06-wishes.js:1301` |
-| `loadCollage` | функція | `src/scripts/core/06-wishes.js:1303` |
-| `saveCollage` | функція | `src/scripts/core/06-wishes.js:1305` |
-| `goCollage` | функція | `src/scripts/core/06-wishes.js:1308` |
-| `clgPickPhotos` | функція | `src/scripts/core/06-wishes.js:1311` |
-| `clgImportWishes` | функція | `src/scripts/core/06-wishes.js:1326` |
-| `clgMenu` | функція | `src/scripts/core/06-wishes.js:1337` |
-| `renderCollage` | функція | `src/scripts/core/06-wishes.js:1350` |
-| `clgWrap` | функція | `src/scripts/core/06-wishes.js:1407` |
-| `clgWallpaper` | функція | `src/scripts/core/06-wishes.js:1413` |
-| `wishDateInfo` | функція | `src/scripts/core/06-wishes.js:1487` |
-| `renderWishDeck` | функція | `src/scripts/core/06-wishes.js:1506` |
-| `renderWishes` | функція | `src/scripts/core/06-wishes.js:1592` |
+| `WISH_WOOP` | масив | `src/scripts/core/06-wishes.js:461` |
+| `wishWoopSet` | функція | `src/scripts/core/06-wishes.js:467` |
+| `WISH_PATH` | масив | `src/scripts/core/06-wishes.js:476` |
+| `wishPathVal` | функція | `src/scripts/core/06-wishes.js:482` |
+| `wishPathSet` | функція | `src/scripts/core/06-wishes.js:489` |
+| `wishLogSet` | функція | `src/scripts/core/06-wishes.js:499` |
+| `wishPathHTML` | функція | `src/scripts/core/06-wishes.js:507` |
+| `pickProofPhoto` | функція | `src/scripts/core/06-wishes.js:543` |
+| `delWish` | функція | `src/scripts/core/06-wishes.js:550` |
+| `parseVideo` | функція | `src/scripts/core/06-wishes.js:565` |
+| `addWishVideo` | функція | `src/scripts/core/06-wishes.js:583` |
+| `setWishCover` | функція | `src/scripts/core/06-wishes.js:608` |
+| `openWishVideo` | функція | `src/scripts/core/06-wishes.js:625` |
+| `openWishMenu` | функція | `src/scripts/core/06-wishes.js:634` |
+| `moveWish` | функція | `src/scripts/core/06-wishes.js:663` |
+| `wishToGoal` | функція | `src/scripts/core/06-wishes.js:671` |
+| `RIT_KEY` | значення | `src/scripts/core/06-wishes.js:699` |
+| `RIT` | обʼєкт | `src/scripts/core/06-wishes.js:700` |
+| `RIT_STEPS_KEY` | значення | `src/scripts/core/06-wishes.js:704` |
+| `RIT_STEPS` | значення | `src/scripts/core/06-wishes.js:705` |
+| `loadRitual` | функція | `src/scripts/core/06-wishes.js:711` |
+| `saveRitual` | функція | `src/scripts/core/06-wishes.js:718` |
+| `saveRitSteps` | функція | `src/scripts/core/06-wishes.js:719` |
+| `__ritLoad` | значення | `src/scripts/core/06-wishes.js:720` |
+| `ritualRerender` | функція | `src/scripts/core/06-wishes.js:722` |
+| `ritualSheet` | функція | `src/scripts/core/06-wishes.js:731` |
+| `ritForWorld` | функція | `src/scripts/core/06-wishes.js:749` |
+| `ritForWorldM` | функція | `src/scripts/core/06-wishes.js:750` |
+| `ritDayForWorld` | функція | `src/scripts/core/06-wishes.js:759` |
+| `ritDayForWorldM` | функція | `src/scripts/core/06-wishes.js:760` |
+| `goRitual` | функція | `src/scripts/core/06-wishes.js:777` |
+| `ritCtx` | значення | `src/scripts/core/06-wishes.js:802` |
+| `ritWithCtx` | функція | `src/scripts/core/06-wishes.js:803` |
+| `ritDaysObj` | функція | `src/scripts/core/06-wishes.js:806` |
+| `ritDay` | функція | `src/scripts/core/06-wishes.js:811` |
+| `ritDs` | функція | `src/scripts/core/06-wishes.js:812` |
+| `ritStreak` | функція | `src/scripts/core/06-wishes.js:813` |
+| `ytId` | функція | `src/scripts/core/06-wishes.js:828` |
+| `fmtDur` | функція | `src/scripts/core/06-wishes.js:829` |
+| `ritRec` | значення | `src/scripts/core/06-wishes.js:832` |
+| `ritStopAll` | функція | `src/scripts/core/06-wishes.js:833` |
+| `ritRecord` | функція | `src/scripts/core/06-wishes.js:835` |
+| `ritPlay` | функція | `src/scripts/core/06-wishes.js:872` |
+| `ritMixPlay` | функція | `src/scripts/core/06-wishes.js:873` |
+| `ritFieldMic` | функція | `src/scripts/core/06-wishes.js:882` |
+| `ritMixMenu` | функція | `src/scripts/core/06-wishes.js:892` |
+| `ritAddLink` | функція | `src/scripts/core/06-wishes.js:900` |
+| `ritLinkMenu` | функція | `src/scripts/core/06-wishes.js:910` |
+| `RIT_CAT` | обʼєкт | `src/scripts/core/06-wishes.js:923` |
+| `RIT_TPL` | масив | `src/scripts/core/06-wishes.js:951` |
+| `ritEn` | функція | `src/scripts/core/06-wishes.js:966` |
+| `ritLoc` | функція | `src/scripts/core/06-wishes.js:967` |
+| `RIT_TY` | обʼєкт | `src/scripts/core/06-wishes.js:969` |
+| `ritCleanStep` | функція | `src/scripts/core/06-wishes.js:971` |
+| `RIT_MORNING_ONLY` | масив | `src/scripts/core/06-wishes.js:982` |
+| `ritSteps` | функція | `src/scripts/core/06-wishes.js:983` |
+| `RIT_OWN_IC` | обʼєкт | `src/scripts/core/06-wishes.js:989` |
+| `ritCat` | функція | `src/scripts/core/06-wishes.js:990` |
+| `ritMeta` | функція | `src/scripts/core/06-wishes.js:991` |
+| `ritAudioKey` | функція | `src/scripts/core/06-wishes.js:994` |
+| `ritStepDone` | функція | `src/scripts/core/06-wishes.js:995` |
+| `ritTouch` | функція | `src/scripts/core/06-wishes.js:1002` |
+| `ritSaveToday` | функція | `src/scripts/core/06-wishes.js:1003` |
+| `ritTplName` | функція | `src/scripts/core/06-wishes.js:1008` |
+| `ritStepHTML` | функція | `src/scripts/core/06-wishes.js:1015` |
+| `ritMixHTML` | функція | `src/scripts/core/06-wishes.js:1040` |
+| `ritLinksHTML` | функція | `src/scripts/core/06-wishes.js:1051` |
+| `ritualInnerHTML` | функція | `src/scripts/core/06-wishes.js:1064` |
+| `ritualBind` | функція | `src/scripts/core/06-wishes.js:1090` |
+| `ritEditor` | функція | `src/scripts/core/06-wishes.js:1161` |
+| `RPH_ICON` | значення | `src/scripts/core/06-wishes.js:1244` |
+| `ritPhotoCardHTML` | функція | `src/scripts/core/06-wishes.js:1245` |
+| `ritPhotoTap` | функція | `src/scripts/core/06-wishes.js:1259` |
+| `ritSavePhoto` | функція | `src/scripts/core/06-wishes.js:1275` |
+| `ritPhotoMenu` | функція | `src/scripts/core/06-wishes.js:1288` |
+| `rmomTimer` | значення | `src/scripts/core/06-wishes.js:1297` |
+| `ritEnterMoment` | функція | `src/scripts/core/06-wishes.js:1300` |
+| `ritMixRecTap` | функція | `src/scripts/core/06-wishes.js:1348` |
+| `ritMixLongOrRec` | функція | `src/scripts/core/06-wishes.js:1349` |
+| `CLG_KEY` | значення | `src/scripts/core/06-wishes.js:1357` |
+| `collage` | масив | `src/scripts/core/06-wishes.js:1358` |
+| `loadCollage` | функція | `src/scripts/core/06-wishes.js:1360` |
+| `saveCollage` | функція | `src/scripts/core/06-wishes.js:1362` |
+| `goCollage` | функція | `src/scripts/core/06-wishes.js:1365` |
+| `clgPickPhotos` | функція | `src/scripts/core/06-wishes.js:1368` |
+| `clgImportWishes` | функція | `src/scripts/core/06-wishes.js:1383` |
+| `clgMenu` | функція | `src/scripts/core/06-wishes.js:1394` |
+| `renderCollage` | функція | `src/scripts/core/06-wishes.js:1407` |
+| `clgWrap` | функція | `src/scripts/core/06-wishes.js:1464` |
+| `clgWallpaper` | функція | `src/scripts/core/06-wishes.js:1470` |
+| `wishDateInfo` | функція | `src/scripts/core/06-wishes.js:1544` |
+| `renderWishDeck` | функція | `src/scripts/core/06-wishes.js:1563` |
+| `renderWishes` | функція | `src/scripts/core/06-wishes.js:1649` |
 
 ### `src/scripts/core/07-values.js` — 4 сутностей
 
