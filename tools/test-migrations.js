@@ -154,7 +154,10 @@ async function scenarioA() {
   await start(win);
   const s1 = await snap(win);
   // 1) міграції справді відпрацювали
-  FLAGS.concat('theme_flat_default_v1').forEach(f => { if (!s1[f]) bad(S, 'не виставлено прапорець ' + f); });
+  FLAGS.forEach(f => { if (!s1[f]) bad(S, 'не виставлено прапорець ' + f); });
+  // тема (28.11.2026): стару міграцію theme_flat_default_v1 прибрано — старе ім'я лише ЧИТАЄТЬСЯ
+  // як нове (THEME_LEGACY у 05-spaces.js), тож при старті flowtheme не має переписуватись
+  if (s1.flowtheme !== 'dark') bad(S, 'тему переписано при старті: ' + s1.flowtheme);
   const cfg = dataOf(s1, 'folders_cfg') || {};
   ['f_agsk_seed', 'f_agsk_c', 'pat', 'f_vision_seed', 'f_inbox', 'f_space_1'].forEach(k => { if (cfg[k]) bad(S, 'папка ' + k + ' лишилась'); });
   if (!cfg.f_proj) bad(S, 'зникла власна папка f_proj');
