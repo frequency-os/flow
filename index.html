@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-28-1751-2e3e1ae';
+  var BUILD='2026-11-28-2242-78b8a14';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10899,6 +10899,30 @@
 
   /* у Флоу блок високий — починаємо згори, а не по центру */
   .ai-stage:has(.td-flow-host){justify-content:flex-start;padding-top:6px;}
+  /* у розмові Флоу — смужка завжди нагорі (прилипає під час прокрутки чату) */
+  .td-flow-bar{position:sticky;top:0;z-index:3;padding:6px 2px 8px;background:var(--bg);box-shadow:0 -40px 0 var(--bg);}
+  .td-flow-bar .td-lens{max-width:none;margin:0;gap:8px;}
+  .td-flow-bar .td-lens.is-open{max-height:70vh;overflow:auto;padding-bottom:4px;}
+  .td-flow-bar .td-island{animation:none;}
+  .td-fold{align-self:center;min-height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--field);
+    color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+
+  /* ── Етап 4: відповіді Флоу — текст без бульбашки, як в Apple (28.11.2026) ── */
+  .aiscr .ai-msg.a,
+  html.t-light .aiscr .ai-msg.a,
+  html[data-theme="light"] .aiscr .ai-msg.a{background:transparent !important;border:0 !important;box-shadow:none !important;
+    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-left:2px;padding-right:2px;max-width:100%;
+    color:var(--text);font-size:var(--ts-callout);line-height:1.5;}
+  .aiscr .ai-msg.a .ai-h{display:block;font-size:var(--ts-headline);margin:2px 0 2px;}
+  .aiscr .ai-msg.a .ai-gap{display:block;height:10px;}
+  .aiscr .ai-msg.a .ai-li{padding-left:18px;margin:2px 0;}
+  .aiscr .ai-msg.a .ai-li::before{color:var(--accent);}
+  .aiscr .ai-msg.a .ai-ol::before{content:attr(data-n);font-weight:600;left:0;}
+  .aiscr .ai-msg.a .ai-code{font:var(--ts-subhead)/1.4 ui-monospace,Menlo,monospace;padding:1px 5px;border-radius:6px;background:var(--card-2);}
+  .aiscr .ai-msg.a{font-weight:400;}
+  .aiscr .ai-msg.a b{font-weight:650;}
+  /* заголовок і пункт списку вже блоки — перенос після них зайвий */
+  .aiscr .ai-msg.a .ai-li + br,.aiscr .ai-msg.a .ai-h + br{display:none;}
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -23348,12 +23372,26 @@
     s=s||16;
     return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(AI_ICO[n]||AI_ICO.plus)+'</svg>';
   }
-  /* ── markdown-lite: **жирне**, списки, переноси ── */
+  /* ── markdown-lite (етап 4 оболонки, 28.11.2026): текст як у застосунках Apple ──
+     Спершу esc() — усе, що прийшло від моделі, стає звичайним текстом; лише потім
+     наші власні теги. Прибрано сирі розділювачі «---» і рамки коду ```, які
+     модель ставила для «картки» — на телефоні вони виглядали як сміття.
+     **жирне**, # заголовок, списки «- • 1.», `код`, порожній рядок = абзац. */
   function aiMD(t){
     t=esc(String(t||''));
-    t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
-    t=t.split('\n').map(l=>{ const m2=l.match(/^\s*[-•]\s+(.*)$/); return m2?'<span class="ai-li">'+m2[1]+'</span>':l; }).join('\n');
-    return t.replace(/\n{2,}/g,'\n').replace(/\n/g,'<br>');
+    const out=[];
+    t.split('\n').forEach(l=>{
+      if(/^\s*(-{3,}|\*{3,}|_{3,}|—{2,})\s*$/.test(l)) return;        // розділювачі — геть
+      if(/^\s*```/.test(l)) return;                                   // рамки коду — геть, вміст лишається
+      let m;
+      if((m=l.match(/^\s*#{1,4}\s+(.*)$/))){ out.push('<b class="ai-h">'+m[1]+'</b>'); return; }
+      if((m=l.match(/^\s*[-•*]\s+(.*)$/))){ out.push('<span class="ai-li">'+m[1]+'</span>'); return; }
+      if((m=l.match(/^\s*(\d{1,2})[.)]\s+(.*)$/))){ out.push('<span class="ai-li ai-ol" data-n="'+m[1]+'.">'+m[2]+'</span>'); return; }
+      out.push(l);
+    });
+    t=out.join('\n').replace(/^\n+|\n+$/g,'');
+    t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code class="ai-code">$1</code>');
+    return t.replace(/\n{2,}/g,'<span class="ai-gap"></span>').replace(/\n/g,'<br>');
   }
   function aiBusyHTML(){
     const m=aiChatMsgs[aiChatMsgs.length-1];
@@ -23657,6 +23695,8 @@
     for(let i=aiChatMsgs.length-1;i>=0;i--){
       if(aiChatMsgs[i].role==='assistant'&&aiChatMsgs[i].trace){ lastTraceIdx=i; break; }
     }
+    // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
+    html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
       if(m.role==='user') return `<div class="ai-msg u" data-i18n-skip="1">${esc(m.content)}</div>`;
       if(m.streaming) return '';
@@ -23673,6 +23713,7 @@
     }).join('')}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
     el.innerHTML=html;
     aiWireBody(el);
+    try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
     aiMountActionCard();
     el.scrollTop=el.scrollHeight;
   }
@@ -44796,6 +44837,7 @@
      ставить .td-flow-host), а Огляд з «Картою бажань» лишається як був. */
   (function(){
     let tdManual=null;                       // вибір людини в цій сесії: 'day' | 'res' | 'plan'
+    let tdOpen=false;                        // у розмові Флоу: смужку розгорнуто (лише пам'ять сесії)
     const TD_NAMES={day:'Мій день', res:'Мій баланс', plan:'Мій курс'};
     const TD_DAYS=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
     const TD_MON=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
@@ -44885,13 +44927,22 @@
       const d=new Date();
       const seg=(k,l)=>`<button data-td-lens="${k}" class="${lens===k?'on':''}" aria-pressed="${lens===k}">${l}</button>`;
       const body= lens==='res'?tdRes(s) : lens==='plan'?tdPlan(s) : tdDay(s, blocks);
-      host.innerHTML=
+      /* у розмові — компактна смужка: острівець + перемикач; тап по лінзі розгортає */
+      const compact=host.classList.contains('td-compact') && !tdOpen;
+      host.classList.toggle('is-open', host.classList.contains('td-compact') && tdOpen);
+      if(compact){
+        host.innerHTML=
+          (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
+          `<div class="td-seg" role="group" aria-label="Лінза — тапни, щоб розгорнути">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`;
+      } else host.innerHTML=
         (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
         `<div class="td-head"><span class="td-date">${TD_DAYS[d.getDay()]}, ${d.getDate()} ${TD_MON[d.getMonth()]}</span><h2>${TD_NAMES[lens]}</h2></div>`+
         `<div class="td-seg" role="group" aria-label="Лінза">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`+
         `<p class="td-why">${esc(why)}</p>`+
-        `<div class="td-body">${body}</div>`;
-      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
+        `<div class="td-body">${body}</div>`+
+        (host.classList.contains('td-compact')?`<button class="td-fold" data-td-fold="1">Згорнути</button>`:'');
+      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; if(host.classList.contains('td-compact')) tdOpen=true; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
+      host.querySelectorAll('[data-td-fold]').forEach(b=>b.onclick=()=>{ tdOpen=false; tdRender(host); });
       host.querySelectorAll('[data-td-go]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.tdGo;
         try{
