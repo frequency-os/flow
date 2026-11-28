@@ -8,14 +8,14 @@
        • Банка мрії — смужка на фото мрії, якщо до неї привʼязано конверт Гаманця (w.envId).
          Конверт лише ЧИТАЄМО: суму рахуємо самі з e.ops, а не через envSaved (вона дописує поля конверта). */
   const WM2_T={
-    uk:{morning:'Мій ранок', of:' з ', start:'Почати ранок', cont:'Продовжити', again:'✓ Зараховано · відкрити', blocks:'Блоки',
+    uk:{morning:'Мій ранок', of:' з ', start:'Почати ранок', cont:'Продовжити', again:'✓ Зараховано · відкрити', blocks:'Блоки', hist:'Історія',
       streak:n=>'🔥 '+n+' '+(n===1?'день':(n>=2&&n<=4?'дні':'днів')),
       vis:'Візуалізація по фото', visSub:'тиха · з твоїм голосом · 2 хв', voice:'♪ Мій голос', video:'▶ Відео',
       rec:n=>n?(n+' '+(n===1?'запис':(n>=2&&n<=4?'записи':'записів'))):'запиши себе з майбутнього',
       vids:n=>n?(n+' відео'):'полиця посилань',
       jar:'Банка мрії', jarPick:'Банка мрії', jarSub:'Конверт із Гаманця, який наповнює цю мрію', jarNone:'привʼязати конверт',
       jarOff:'Відвʼязати конверт', jarEmpty:'У Гаманці ще нема конвертів — створи там конверт-ціль.', weekAria:'Ранки за тиждень'},
-    en:{morning:'My morning', of:' of ', start:'Start the morning', cont:'Continue', again:'✓ Counted · open', blocks:'Blocks',
+    en:{morning:'My morning', of:' of ', start:'Start the morning', cont:'Continue', again:'✓ Counted · open', blocks:'Blocks', hist:'History',
       streak:n=>'🔥 '+n+(n===1?' day':' days'),
       vis:'Photo visualization', visSub:'quiet · with your voice · 2 min', voice:'♪ My voice', video:'▶ Video',
       rec:n=>n?(n+(n===1?' recording':' recordings')):'record your future self',
@@ -63,7 +63,8 @@
         <div class="wm2-mh"><b>${esc(T.morning)} · ${r.n}${esc(T.of)}${r.of}</b>${r.streak?`<span class="wm2-st">${esc(T.streak(r.streak))}</span>`:''}</div>
         <div class="wm2-wk" role="img" aria-label="${esc(T.weekAria)}">${r.week.map(c=>`<i class="${c}"></i>`).join('')}</div>
         <div class="wm2-mb"><button type="button" class="wm2-go" data-wm2="go">${esc(go)}</button>
-          <button type="button" class="wm2-sec" data-wm2="blocks">${esc(T.blocks)}</button></div>
+          <button type="button" class="wm2-sec" data-wm2="blocks">${esc(T.blocks)}</button>
+          ${(typeof ritHistory==='function')?`<button type="button" class="wm2-sec" data-wm2="hist">${esc(T.hist)}</button>`:''}</div>
       </section>
       ${(typeof ritFinishVis==='function')?`<button type="button" class="wm2-vis" data-wm2="vis">
         <span class="wm2-vr" aria-hidden="true">2:00</span>
@@ -79,6 +80,7 @@
       if(k==='go'){ if(typeof moodFocus==='function') moodFocus('m'); }
       else if(k==='blocks') ritWithCtx('m',ritEditor);
       else if(k==='vis') ritFinishVis();
+      else if(k==='hist') ritHistory();
       else if(k==='voice'||k==='video') ritMediaSheet(k);
     });
   }

@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 111 |
-| Рядків JS | 42803 |
-| Файлів CSS | 57 |
-| Рядків CSS | 13281 |
-| Сутностей верхнього рівня | 3358 |
+| Файлів JS | 112 |
+| Рядків JS | 42920 |
+| Файлів CSS | 58 |
+| Рядків CSS | 13325 |
+| Сутностей верхнього рівня | 3365 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -108,7 +108,8 @@
 | `src/scripts/core/71-lenses.js` | 168 | 20 |
 | `src/scripts/core/72-rit-finish.js` | 106 | 9 |
 | `src/scripts/core/73-rit-media.js` | 103 | 4 |
-| `src/scripts/core/74-wish-map2.js` | 86 | 10 |
+| `src/scripts/core/74-wish-map2.js` | 88 | 10 |
+| `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
@@ -197,6 +198,7 @@
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
+| `src/styles/core/49-rit-history.css` | 44 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (84)
 
@@ -3505,9 +3507,21 @@
 | `wishJarHTML` | функція | `src/scripts/core/74-wish-map2.js:31` |
 | `wishJarMenuItem` | функція | `src/scripts/core/74-wish-map2.js:38` |
 | `wm2BlocksHTML` | функція | `src/scripts/core/74-wish-map2.js:52` |
-| `wm2Bind` | функція | `src/scripts/core/74-wish-map2.js:76` |
-| `window.wishJarHTML` | значення | `src/scripts/core/74-wish-map2.js:85` |
-| `window.wm2BlocksHTML` | значення | `src/scripts/core/74-wish-map2.js:86` |
+| `wm2Bind` | функція | `src/scripts/core/74-wish-map2.js:77` |
+| `window.wishJarHTML` | значення | `src/scripts/core/74-wish-map2.js:87` |
+| `window.wm2BlocksHTML` | значення | `src/scripts/core/74-wish-map2.js:88` |
+
+### `src/scripts/core/75-rit-history.js` — 7 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `RH_T` | обʼєкт | `src/scripts/core/75-rit-history.js:8` |
+| `rhT` | функція | `src/scripts/core/75-rit-history.js:28` |
+| `RH_FEEL` | обʼєкт | `src/scripts/core/75-rit-history.js:29` |
+| `rhDayItems` | функція | `src/scripts/core/75-rit-history.js:32` |
+| `rhMonday` | функція | `src/scripts/core/75-rit-history.js:43` |
+| `ritHistory` | функція | `src/scripts/core/75-rit-history.js:45` |
+| `window.ritHistory` | значення | `src/scripts/core/75-rit-history.js:115` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 
