@@ -816,11 +816,13 @@
     // порожній чат, не спить → привітальний hero з чипсами
     if(!aiChatMsgs.length&&!aiBusy){
       html+=`<div class="ai-stage">
-        <div class="ai-pet-stage" style="--pet-glow:${FLOW_PETS[petCur()].glow}55">${petSVG(petCur(),112)}</div>
-        <div class="ai-greet">Скажи — <b>я зміню день</b></div>
+        <div class="td-flow-host"></div>
         ${aiChipsHTML()}
       </div>`;
-      el.innerHTML=html; aiWireBody(el); return;
+      el.innerHTML=html; aiWireBody(el);
+      // лінзи «Сьогодні» (71-lenses.js, 28.11.2026) — замість великого героя на порожньому екрані
+      try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
+      return;
     }
     // спить посеред розмови → компактний гамак над діалогом
     if(petSleeping()&&!aiBusy){

@@ -10,7 +10,8 @@
        • Острівець: справа Планера почнеться за ≤30 хв або йде зараз. Інакше його нема.
        • Розділ Core ще не прочитано зі сховища (ready:false) — пишемо «звіряється»,
          а не нулі: «не знаю» ≠ «порожньо».
-     Старий банер Огляду (#summaryCard) ховається CSS-ом (45-lenses.css), код не чіпаємо. */
+     28.11.2026 рішення Ярослава: лінзи живуть у ФЛОУ (порожній екран чату, 15-flow-spot.js
+     ставить .td-flow-host), а Огляд з «Картою бажань» лишається як був. */
   (function(){
     let tdManual=null;                       // вибір людини в цій сесії: 'day' | 'res' | 'plan'
     const TD_NAMES={day:'Мій день', res:'Мій баланс', plan:'Мій курс'};
@@ -91,11 +92,10 @@
         `<div class="td-doors"><button class="td-btn2" data-td-go="wishes">Карта бажань</button><button class="td-btn2" data-td-go="diary">Щоденник</button></div>`;
     }
 
-    function tdRender(){
-      const home=document.getElementById('scr-home'), sum=document.getElementById('summaryCard');
-      if(!home||!sum||!window.Core||typeof window.Core.snapshot!=='function') return;
-      let host=document.getElementById('tdLens');
-      if(!host){ host=document.createElement('section'); host.id='tdLens'; host.setAttribute('aria-label','Сьогодні'); sum.parentNode.insertBefore(host, sum); }
+    function tdRender(target){
+      const host=target||document.querySelector('.td-flow-host');
+      if(!host||!window.Core||typeof window.Core.snapshot!=='function') return;
+      host.classList.add('td-lens'); host.setAttribute('aria-label','Сьогодні');
       let s={}; try{ s=window.Core.snapshot()||{}; }catch(_){ s={}; }
       const a=tdAuto(), lens=tdManual||a.lens;
       const why=tdManual ? 'Обрано тобою — система не перебиває.' : a.why;
@@ -109,10 +109,11 @@
         `<div class="td-seg" role="group" aria-label="Лінза">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`+
         `<p class="td-why">${esc(why)}</p>`+
         `<div class="td-body">${body}</div>`;
-      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; try{ window.platform.haptic('light'); }catch(_){} tdRender(); });
+      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
       host.querySelectorAll('[data-td-go]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.tdGo;
         try{
+          try{ if(typeof aiClose==='function') aiClose(); }catch(_){}   // зі Флоу — спершу закрити чат
           if(k==='planner'&&typeof goPlanner==='function') goPlanner();
           else if(k==='goals'&&typeof goGoals==='function') goGoals();
           else if(k==='wishes'&&window.goWishes) window.goWishes();
@@ -127,6 +128,6 @@
     document.addEventListener('flowsync', tdSoon);
     document.addEventListener('flowcorechange', tdSoon);
     document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tdSoon(); });
-    setInterval(()=>{ const h=document.getElementById('scr-home'); if(h&&h.classList.contains('active')&&!document.hidden) tdSoon(); }, 60000);
+    setInterval(()=>{ if(document.querySelector('.td-flow-host')&&!document.hidden) tdSoon(); }, 60000);
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tdSoon); else tdSoon();
   })();

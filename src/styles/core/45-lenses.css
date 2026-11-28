@@ -1,15 +1,8 @@
   /* ════════ «Сьогодні»: лінзи й острівець (71-lenses.js, етап 3, 28.11.2026) ════════
      Усе через токени етапу 1 (--ts-*, --card, --accent…), тож однаково в світлій і темній. */
 
-  /* старий банер ховаємо, коли є новий блок; шапка більше не лягає на нього зверху */
-  #scr-home:has(#tdLens) #summaryCard{display:none !important;}
-  #scr-home:has(#tdLens) .top{margin-bottom:0 !important;}
-  #scr-home:has(#tdLens) .top .brand h1{color:var(--text);text-shadow:none;}
-  #scr-home:has(#tdLens) .top .brand span{color:var(--muted);text-shadow:none;}
-  #scr-home:has(#tdLens) .top .icon-btn{background:var(--card);border-color:var(--line);}
-  #scr-home:has(#tdLens) .top .icon-btn svg{color:var(--text);}
-
-  #tdLens{display:flex;flex-direction:column;gap:12px;margin:14px 0 22px;font-family:var(--font-ui);color:var(--text);}
+  /* 28.11.2026: лінзи — у Флоу (порожній екран чату). Огляд і «Карта бажань» не чіпаємо. */
+  .td-lens{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;width:100%;max-width:560px;text-align:left;font-family:var(--font-ui);color:var(--text);}
 
   /* острівець — капсула, з'являється лише коли є подія */
   .td-island{align-self:center;display:flex;align-items:center;gap:10px;max-width:100%;min-height:40px;padding:0 16px;
@@ -80,4 +73,6 @@
   .td-btn2{min-height:46px;border:0;border-radius:14px;background:var(--card);color:var(--text);
     font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
 
-  @media (min-width:1024px){ #tdLens{max-width:720px;} }
+
+  /* у Флоу блок високий — починаємо згори, а не по центру */
+  .ai-stage:has(.td-flow-host){justify-content:flex-start;padding-top:6px;}
