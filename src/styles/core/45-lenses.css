@@ -103,3 +103,12 @@
   /* смужка у Флоу — «скло» iOS: власний фон Флоу просвічує, повідомлення під нею розмиваються */
   .aiscr .td-flow-bar{background:transparent;box-shadow:none;
     -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);}
+
+  /* ── Етап 5: комп'ютер (≥1024) — Флоу панеллю справа, застосунок лишається видимим ──
+     Як у прототипі E/F «комп'ютер»: бічна панель ліворуч · вміст · Флоу праворуч. */
+  @media (min-width:1024px){
+    .aiscr{left:auto;right:0;width:min(440px,38vw);border-left:1px solid var(--line);
+      box-shadow:-24px 0 60px rgba(0,0,0,.35);animation:tdPanelIn .26s var(--ease-out);}
+    .aiscr .td-lens{max-width:none;}
+    @keyframes tdPanelIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  }

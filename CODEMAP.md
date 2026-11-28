@@ -16,7 +16,7 @@
 | Файлів JS | 113 |
 | Рядків JS | 43099 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13355 |
+| Рядків CSS | 13364 |
 | Сутностей верхнього рівня | 3381 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
@@ -195,7 +195,7 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 511 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 105 | 0 |
+| `src/styles/core/45-lenses.css` | 114 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
