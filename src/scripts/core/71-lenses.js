@@ -14,6 +14,7 @@
      ставить .td-flow-host), а Огляд з «Картою бажань» лишається як був. */
   (function(){
     let tdManual=null;                       // вибір людини в цій сесії: 'day' | 'res' | 'plan'
+    let tdOpen=false;                        // у розмові Флоу: смужку розгорнуто (лише пам'ять сесії)
     const TD_NAMES={day:'Мій день', res:'Мій баланс', plan:'Мій курс'};
     const TD_DAYS=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
     const TD_MON=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
@@ -103,13 +104,22 @@
       const d=new Date();
       const seg=(k,l)=>`<button data-td-lens="${k}" class="${lens===k?'on':''}" aria-pressed="${lens===k}">${l}</button>`;
       const body= lens==='res'?tdRes(s) : lens==='plan'?tdPlan(s) : tdDay(s, blocks);
-      host.innerHTML=
+      /* у розмові — компактна смужка: острівець + перемикач; тап по лінзі розгортає */
+      const compact=host.classList.contains('td-compact') && !tdOpen;
+      host.classList.toggle('is-open', host.classList.contains('td-compact') && tdOpen);
+      if(compact){
+        host.innerHTML=
+          (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
+          `<div class="td-seg" role="group" aria-label="Лінза — тапни, щоб розгорнути">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`;
+      } else host.innerHTML=
         (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
         `<div class="td-head"><span class="td-date">${TD_DAYS[d.getDay()]}, ${d.getDate()} ${TD_MON[d.getMonth()]}</span><h2>${TD_NAMES[lens]}</h2></div>`+
         `<div class="td-seg" role="group" aria-label="Лінза">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`+
         `<p class="td-why">${esc(why)}</p>`+
-        `<div class="td-body">${body}</div>`;
-      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
+        `<div class="td-body">${body}</div>`+
+        (host.classList.contains('td-compact')?`<button class="td-fold" data-td-fold="1">Згорнути</button>`:'');
+      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; if(host.classList.contains('td-compact')) tdOpen=true; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
+      host.querySelectorAll('[data-td-fold]').forEach(b=>b.onclick=()=>{ tdOpen=false; tdRender(host); });
       host.querySelectorAll('[data-td-go]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.tdGo;
         try{

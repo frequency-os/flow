@@ -839,6 +839,8 @@
     for(let i=aiChatMsgs.length-1;i>=0;i--){
       if(aiChatMsgs[i].role==='assistant'&&aiChatMsgs[i].trace){ lastTraceIdx=i; break; }
     }
+    // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
+    html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
       if(m.role==='user') return `<div class="ai-msg u" data-i18n-skip="1">${esc(m.content)}</div>`;
       if(m.streaming) return '';
@@ -855,6 +857,7 @@
     }).join('')}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
     el.innerHTML=html;
     aiWireBody(el);
+    try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
     aiMountActionCard();
     el.scrollTop=el.scrollHeight;
   }

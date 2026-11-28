@@ -76,3 +76,10 @@
 
   /* у Флоу блок високий — починаємо згори, а не по центру */
   .ai-stage:has(.td-flow-host){justify-content:flex-start;padding-top:6px;}
+  /* у розмові Флоу — смужка завжди нагорі (прилипає під час прокрутки чату) */
+  .td-flow-bar{position:sticky;top:0;z-index:3;padding:6px 2px 8px;background:var(--bg);box-shadow:0 -40px 0 var(--bg);}
+  .td-flow-bar .td-lens{max-width:none;margin:0;gap:8px;}
+  .td-flow-bar .td-lens.is-open{max-height:70vh;overflow:auto;padding-bottom:4px;}
+  .td-flow-bar .td-island{animation:none;}
+  .td-fold{align-self:center;min-height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--field);
+    color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
