@@ -1142,19 +1142,11 @@
       if(dd.done){ delete dd.done; ritSaveToday(); ritualRerender(); return; }
       const finish=()=>{ const d2=ritDay(today); d2.done=1; ritSaveToday(); ritualRerender();
         try{ window.platform.haptic('medium'); plToast('🔥 День у стріку'); }catch(_){} };
-      // у ранку вже є крок «Візуалізація» — не повторюємо її на фініші
-      if(ritCtx!=='m' || ritSteps().some(s=>s.id==='vis')){ finish(); return; }
-      try{ plToast('✨ Перейти до візуалізації мрій…'); }catch(_){}
-      setTimeout(()=>{
-        ritEnterMoment({
-          seconds:150,
-          label:'Перейди до візуалізації мрій',
-          hint:'Уяви, що цей день сьогодні — саме цей: як ти його відчуваєш, як проживаєш?',
-          doneLabel:'Зарахувати день',
-          emptyMsg:'День зараховано — додай образи в Карту бажань, щоб бачити тут миті',
-          onClose:finish
-        });
-      },550);
+      if(ritCtx!=='m'){ finish(); return; }
+      // Ранок: день зараховуємо одразу, далі — екран «Ранок зараховано» і 2 хвилини з мрією (72-rit-finish.js)
+      const d2=ritDay(today); d2.done=1; ritSaveToday(); ritualRerender();
+      try{ window.platform.haptic('medium'); }catch(_){}
+      if(typeof ritFinishScreen==='function') ritFinishScreen(); else try{ plToast('🔥 День у стріку'); }catch(_){}
     };
   }
   // ── Конструктор ранку: шаблон, порядок, додати/прибрати крок, своє питання ──
@@ -1297,6 +1289,8 @@
   let rmomTimer=null;
   // opts: seconds, label, cap, hint, doneLabel, emptyMsg, plain (без фото — для дихання/медитації),
   //       onDone — людина завершила (кнопка або ✕ після кінця таймера), onClose — будь-яке закриття
+  //       startId — з якої мрії почати (а не навмання); quoteOf(w) — твоє речення під назвою мрії;
+  //       voice — записи «Мій голос» тихо грають фоном (кнопка ♪ вимикає)
   function ritEnterMoment(opts){
     opts=opts||{};
     const pool=opts.plain?[]:wishes.filter(w=> (w.type==='video') ? !!w.thumb : !!w.img);
@@ -1308,16 +1302,25 @@
     if(rmomTimer){ clearInterval(rmomTimer); rmomTimer=null; }
     { const o=document.getElementById('rmomOv'); if(o) o.remove(); }
     let wi=pool.length?Math.floor(Math.random()*pool.length):0;
+    if(opts.startId){ const k=pool.findIndex(w=>w.id===opts.startId); if(k>=0) wi=k; }
+    // голос фоном: свій плеєр, а не спільний ritAudio — щоб не обірвати чужий запис і не плутати кнопку «Мікс»
+    const vq=opts.voice?RIT.mix.filter(m=>m&&m.a&&m.vis!==false).map(m=>m.a):[];
+    let vAud=null, vOn=vq.length>0, vi=0;
+    const vStop=()=>{ try{ if(vAud){ vAud.onended=null; vAud.pause(); } }catch(_){} vAud=null; };
+    const vNext=()=>{ if(!vOn||!vq.length) return; vStop();
+      try{ vAud=new Audio(vq[vi++%vq.length]); vAud.volume=.8; vAud.onended=vNext; vAud.play().catch(()=>{ vOn=false; vPaint(); }); }catch(_){ vOn=false; } };
+    let vPaint=()=>{};
     const secTotal=opts.seconds||75, R=54, C=2*Math.PI*R;
     const ov=document.createElement('div'); ov.className='rmom-ov'+(opts.plain?' plain':''); ov.id='rmomOv';
     ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
     ov.innerHTML=`
       <div class="rmom-bg"></div>
-      <div class="rmom-top">${pool.length>1?'<span class="rmom-n"></span>':'<span></span>'}<button class="rmom-x" aria-label="Закрити">✕</button></div>
+      <div class="rmom-top">${pool.length>1?'<span class="rmom-n"></span>':'<span></span>'}${vq.length?'<button type="button" class="rmom-v" aria-pressed="true"></button>':''}<button class="rmom-x" aria-label="Закрити">✕</button></div>
       <div class="rmom-mid">
         <div class="rmom-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" class="rr-bg"/><circle cx="60" cy="60" r="${R}" class="rr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><b class="rmom-tm">${fmtDur(secTotal)}</b></div>
         <div class="rmom-lb">${esc(opts.label||'Проживи цю мить')}</div>
         <div class="rmom-cap"></div>
+        <div class="rmom-q" hidden></div>
         <div class="rmom-hint">${esc(opts.hint||'Кілька хвилин уяви, що ти вже тут — як це відчувається, що бачиш, що чуєш')}</div>
       </div>
       <div class="rmom-bot">${pool.length>1?'<button class="rmom-next">Наступна мрія ›</button>':''}<button class="rmom-done">${esc(opts.doneLabel||'Завершити')}</button></div>`;
@@ -1329,8 +1332,14 @@
       bg.style.backgroundImage="url('"+safeImg(img)+"')";
       cap.textContent=opts.cap||w.cap||'Це вже твоє сьогодні';
       if(num) num.textContent='Мрія '+(wi+1)+' з '+pool.length;
+      const qe=ov.querySelector('.rmom-q'), q=opts.quoteOf?String(opts.quoteOf(w)||'').trim():'';
+      if(qe){ qe.textContent=q?'«'+q+'»':''; qe.hidden=!q; }
     };
     show();
+    { const vb=ov.querySelector('.rmom-v'); if(vb){
+        vPaint=()=>{ vb.textContent=vOn?'♪ твій голос':'♪ вимкнено'; vb.setAttribute('aria-pressed',vOn?'true':'false'); vb.classList.toggle('off',!vOn); };
+        vb.onclick=()=>{ vOn=!vOn; if(vOn) vNext(); else vStop(); vPaint(); };
+        vPaint(); vNext(); } }
     let sec=secTotal; const tm=ov.querySelector('.rmom-tm'), fg=ov.querySelector('.rr-fg'), btn=ov.querySelector('.rmom-done');
     const tick=()=>{ if(tm) tm.textContent=fmtDur(Math.max(0,sec));
       if(fg) fg.setAttribute('stroke-dashoffset',(C*(1-Math.max(0,sec)/secTotal)).toFixed(1));
@@ -1338,7 +1347,7 @@
         try{ window.platform.haptic('medium'); }catch(_){} }
       sec--; };
     tick(); rmomTimer=setInterval(tick,1000);
-    const close=(finished)=>{ if(rmomTimer){ clearInterval(rmomTimer); rmomTimer=null; } ov.remove();
+    const close=(finished)=>{ if(rmomTimer){ clearInterval(rmomTimer); rmomTimer=null; } vOn=false; vStop(); ov.remove();
       if(finished&&opts.onDone) opts.onDone();
       if(opts.onClose) opts.onClose(); };
     ov.querySelector('.rmom-x').onclick=()=>close(sec<0);

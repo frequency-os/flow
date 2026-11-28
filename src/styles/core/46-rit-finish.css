@@ -1,0 +1,29 @@
+  /* ════════ Фініш ранку (Z3, 28.11.2026) — 72-rit-finish.js ════════
+     Шар 1290, як сеанс візуалізації: над покроковим режимом настроїв (1250), під шторками (1300).
+     Візуалізація по фото («Момент», 1400) відкривається вже після того, як цей екран закрито. */
+  .rfin{position:fixed;inset:0;z-index:1290;background:#0f0c1c;color:#eceaf6;overflow-y:auto;animation:fadein .2s ease;}
+  .rfin-in{min-height:100%;box-sizing:border-box;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+    padding:calc(env(safe-area-inset-top,0px) + 56px) 20px calc(env(safe-area-inset-bottom,0px) + 22px);}
+  .rfin-ring{width:112px;height:112px;border-radius:50%;border:4px solid #e8a33c;display:grid;place-items:center;font-size:42px;font-weight:800;color:#e8a33c;font-variant-numeric:tabular-nums;}
+  .rfin-t{margin:4px 0 0;font-size:24px;font-weight:800;line-height:1.2;}
+  .rfin-s{font-size:14px;color:#b8b3cc;}
+  .rfin-list{list-style:none;margin:8px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;}
+  .rfin-list li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;}
+  .rfin-list li span{color:#7fd3a8;font-weight:800;}
+  .rfin-list li.none{color:#b8b3cc;}
+  .rfin-card{margin-top:auto;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;text-align:left;
+    background:rgba(139,108,240,.14);border:1px solid rgba(139,108,240,.45);}
+  .rfin-txt{font-size:14px;line-height:1.45;}
+  .rfin-cd{color:#cfc4ff;}
+  .rfin-row{display:flex;gap:8px;}
+  .rfin-go,.rfin-sk{font:inherit;min-height:48px;border-radius:14px;font-size:14px;cursor:pointer;}
+  .rfin-go{flex:2;border:0;background:#8b6cf0;color:#fff;font-weight:800;}
+  .rfin-sk{flex:1;border:1px solid rgba(255,255,255,.18);background:transparent;color:#eceaf6;font-weight:700;}
+  .rfin-lnk{align-self:flex-start;font:inherit;font-size:12.5px;font-weight:700;min-height:36px;padding:0 2px;border:0;background:none;color:#b8b3cc;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .rfin-go:focus-visible,.rfin-sk:focus-visible,.rfin-lnk:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+  /* «Момент»: твоє речення під назвою мрії і кнопка голосу фоном */
+  .rmom-q{font-size:16px;line-height:1.45;font-weight:600;color:rgba(255,255,255,.92);max-width:340px;margin:2px 0 8px;text-shadow:0 1px 4px rgba(0,0,0,.5);}
+  .rmom-v{font:inherit;font-size:12px;font-weight:800;min-height:36px;padding:0 12px;margin-left:auto;margin-right:8px;border-radius:18px;border:0;background:rgba(0,0,0,.4);color:#fff;cursor:pointer;}
+  .rmom-v.off{color:rgba(255,255,255,.55);}
+  @media (prefers-reduced-motion:reduce){ .rfin{animation:none;} }
