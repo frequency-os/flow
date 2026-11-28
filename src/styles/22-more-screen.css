@@ -24,6 +24,19 @@
 #scr-more>.more-head{order:-10;}
 .more-index{display:none;}
 
+/* ── Пошук налаштувань (оболонка, етап 2, 28.11.2026) — як поле в Налаштуваннях iPhone ── */
+#scr-more>.more-search{order:-9;display:flex;align-items:center;gap:8px;height:40px;margin:0 0 14px;padding:0 12px;
+  border-radius:12px;background:var(--field);color:var(--muted);}
+#scr-more>.more-search svg{width:17px;height:17px;flex:0 0 auto;}
+#scr-more>.more-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
+  font:inherit;font-size:var(--ts-headline);}
+#scr-more>.more-search input::placeholder{color:var(--muted);}
+#scr-more>.more-search:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);}
+#scr-more .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+#scr-more>.more-search-empty{order:-8;margin:24px 0;text-align:center;color:var(--muted);font-size:var(--ts-subhead);}
+/* під час пошуку сховане — сховане по-справжньому, навіть на комп'ютері з розділами */
+#scr-more.mr-searching [hidden]{display:none !important;}
+
 /* порядок розділів на екрані */
 /* варіант A (15.11.2026): Профіль · Вигляд · Мій день · Дані і приватність · Про застосунок · Розширені */
 #scr-more [data-sec="profile"]{order:1;}
@@ -122,6 +135,7 @@
 @media (min-width:1024px){
   #scr-more.active{display:grid;grid-template-columns:210px minmax(0,640px);column-gap:36px;align-content:start;align-items:start;}
   #scr-more>.more-head{grid-column:1 / -1;}
+  #scr-more>.more-search,#scr-more>.more-search-empty{grid-column:2;max-width:520px;}
   .more-index{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-row:2 / span 30;position:sticky;top:16px;align-self:start;}
   .more-index .mi{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;font-weight:700;
     color:var(--muted);padding:9px 12px;border-radius:10px;cursor:pointer;}
@@ -158,6 +172,9 @@
   #scr-more[data-msec="about"] .mr-grp[data-sec="about"],
   #scr-more[data-msec="danger"] .mr-sl[data-sec="danger"],
   #scr-more[data-msec="danger"] .mr-grp[data-sec="danger"]{display:block;}
+  /* пошук (28.11.2026): поки є запит — показуємо всі розділи з влученнями, а не лише вибраний */
+  #scr-more.mr-searching[data-msec] .mr-sl[data-sec],
+  #scr-more.mr-searching[data-msec] .mr-grp[data-sec]{display:block;}
 
   /* …а інструменти стоять завжди, угорі, чотирма плитками */
   #scr-more[data-msec] .mr-grp[data-sec="tools"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;

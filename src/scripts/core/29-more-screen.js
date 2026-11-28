@@ -61,6 +61,44 @@
       }
     }
     window.moreShowSection=moreShowSection;
+
+    /* ── Пошук налаштувань (оболонка, етап 2, 28.11.2026) ──
+       Рядок підходить, якщо запит є в його тексті або серед слів Core.prefs
+       (data-pref на рядку). Розділ без влучень ховаємо разом із заголовком.
+       Лише показ/приховування — нічого не пишемо. */
+    function moreSearchHit(row, q){
+      if(row.textContent.toLowerCase().includes(q)) return true;
+      const kw=(window.Core&&window.Core.prefs&&row.dataset.pref) ? window.Core.prefs.kw(row.dataset.pref) : [];
+      return kw.some(w=>w.includes(q));
+    }
+    function moreSearchApply(){
+      const scr=document.getElementById('scr-more'), inp=document.getElementById('moreSearchIn');
+      if(!scr||!inp) return;
+      const q=inp.value.trim().toLowerCase();
+      scr.classList.toggle('mr-searching', !!q);
+      let any=false;
+      scr.querySelectorAll('.mr-grp[data-sec]').forEach(g=>{
+        const rows=g.querySelectorAll('.mr-row');
+        let hits=0;
+        rows.forEach(r=>{ const ok=!q||moreSearchHit(r,q); r.hidden=!ok; if(ok) hits++; });
+        // група без рядків (профіль тощо) — шукаємо по її тексту цілком
+        const show=!q || (rows.length ? hits>0 : g.textContent.toLowerCase().includes(q));
+        g.hidden=!show; if(show&&q) any=true;
+        const sl=scr.querySelector('.mr-sl[data-sec="'+g.dataset.sec+'"]'); if(sl) sl.hidden=!show;
+      });
+      const em=document.getElementById('moreSearchEmpty'); if(em) em.hidden=!q||any;
+    }
+    { const inp=document.getElementById('moreSearchIn');
+      if(inp){ inp.addEventListener('input', moreSearchApply);
+        inp.addEventListener('keydown', e=>{ if(e.key==='Escape'){ inp.value=''; moreSearchApply(); inp.blur(); } }); }
+      // розділи перемальовуються (тема, мова, вхід) — фільтр має пережити це
+      const scr=document.getElementById('scr-more');
+      if(scr && 'MutationObserver' in window){
+        let t=null;
+        new MutationObserver(()=>{ const i=document.getElementById('moreSearchIn'); if(i&&i.value.trim()){ clearTimeout(t); t=setTimeout(moreSearchApply,30); } })
+          .observe(scr,{childList:true,subtree:true});
+      }
+    }
     // кожна плитка — жива дія (колишня шторка «🚧 У розробці» більше не потрібна)
     function openMoreSheet(key){
       try{ window.platform.haptic('light'); }catch(_){}

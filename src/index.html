@@ -780,6 +780,13 @@
       <h1>Ще</h1>
       <p>Налаштування</p>
     </div>
+    <!-- пошук налаштувань (оболонка, етап 2, 28.11.2026): фільтр у 29-more-screen.js, слова — Core.prefs -->
+    <label class="more-search" for="moreSearchIn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="sr-only">Пошук налаштувань</span>
+      <input id="moreSearchIn" type="search" placeholder="Пошук" autocomplete="off" enterkeyhint="search">
+    </label>
+    <p class="more-search-empty" id="moreSearchEmpty" hidden>Нічого не знайдено</p>
     <!-- список розділів ліворуч — лише на комп'ютері (29-more-screen.js, renderMoreIndex) -->
     <nav class="more-index" id="moreIndex" aria-label="Розділи"></nav>
     <!-- три блоки розкладаються в один список розділів через data-sec (22-more-screen.css) -->

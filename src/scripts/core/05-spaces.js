@@ -276,24 +276,24 @@
     host.innerHTML = `
       <div class="mr-sl" data-sec="look">Вигляд</div>
       <div class="mr-grp" data-sec="look">
-        <div class="mr-row">${stgIco('theme','violet')}
+        <div class="mr-row" data-pref="theme">${stgIco('theme','violet')}
           <span class="mr-tx"><b>Тема</b><small>${THEME_META[theme]?THEME_META[theme][1]:''}</small></span>
           ${seg('tm',[['light','Світла'],['dark','Темна']],dark?'dark':'light')}</div>
         ${Object.keys(THEME_SETS).length>1?`<div class="mr-row">${stgIco('palette','pink')}
           <span class="mr-tx"><b>Стиль</b><small>${THEME_SETS[set].name}</small></span>
           <span class="mr-sws" id="stgThemeSetSeg">${swatches}</span></div>`:''}
-        ${langRow?`<div class="mr-row">${stgIco('globe','teal')}
+        ${langRow?`<div class="mr-row" data-pref="lang">${stgIco('globe','teal')}
           <span class="mr-tx"><b>Мова</b><small>Interface language</small></span>
           <span class="mr-seg" id="stgLangSeg">
             <button data-l="uk" class="${lang==='uk'?'on':''}">UA</button>
             <button data-l="en" class="${lang==='en'?'on':''}">EN</button></span></div>`:''}
-        <div class="mr-row">${stgIco('mode','slate')}
+        <div class="mr-row" data-pref="game">${stgIco('mode','slate')}
           <span class="mr-tx"><b>Гра</b><small>${um==='lite'?'Сховано':'На виду'}</small></span>
           ${seg('uimode',[['pro','Показати'],['lite','Сховати']],um)}</div>
-        <button class="mr-row" id="stgFolderView">${stgIco('palette','blue')}
+        <button class="mr-row" id="stgFolderView" data-pref="folderview">${stgIco('palette','blue')}
           <span class="mr-tx"><b>Папки на Огляді</b><small>галерея, секції чи бенто · фото на плитці</small></span>
           <span class="mr-chev">${stgSvg('chev')}</span></button>
-        <div class="mr-row">${stgIco('paw','orange')}
+        <div class="mr-row" data-pref="pet">${stgIco('paw','orange')}
           <span class="mr-tx"><b>Показувати котика</b><small>на Огляді й у списках</small></span>
           <button class="mr-tg ${petOn?'on':''}" id="stgPetSw" role="switch" aria-checked="${petOn}" aria-label="Показувати котика"></button></div>
       </div>
@@ -509,6 +509,11 @@
      функцій: файли складаються в один глобальний скоуп, тож window.themeSetOf
      затер би функцію themeSetOf і вона почала б викликати саму себе. */
   try{ window.flowSetThemeSet=setThemeSet; window.flowThemeSet=()=>themeSetOf(theme); window.FLOW_THEME_SETS=THEME_SETS; }catch(_){}
+  /* Для Core.prefs (57-core.js, 28.11.2026): світла/темна в межах поточного набору. */
+  try{
+    window.flowThemeIsDark=()=>themeIsDark(theme);
+    window.flowThemeSetDark=(d)=>{ const s=THEME_SETS[themeSetOf(theme)]; if(s) setTheme(d?s.dark:s.light); };
+  }catch(_){}
 
   // ── PRO-СТИЛЬ (Quiet Luxe + aurora + bento hero) ── увімкнено за замовчуванням
   let proTheme=true;

@@ -113,4 +113,51 @@
       };
     }
     window.Core={ version:CORE_VERSION, snapshot, graph };
+
+    /* ── Core.prefs (оболонка, етап 2, 28.11.2026) — один список налаштувань ──
+       Не нове сховище, а ОПИС наявних налаштувань: де кожне живе, як його
+       прочитати і чиєю ж функцією змінити. Нових ключів у FLOW_KEYS нема;
+       set() кличе ті самі setTheme / petHiddenSet / setUiMode / flowSetLang, що
+       й кнопки в «Ще», — тож шлях запису один і синк не змінюється.
+       Хто читає: пошук у «Ще» (kw — слова, за якими рядок знаходиться),
+       а далі Флоу («зроби світлу тему») і лінзи Огляду.
+       Додаєш налаштування в «Ще» — опиши його тут і постав рядку data-pref. */
+    const PREFS=[
+      { id:'theme', title:'Тема', sec:'look', kw:['тема','світла','темна','нічна','кольори','dark','light','theme'],
+        get:()=> (window.flowThemeIsDark&&window.flowThemeIsDark()) ? 'dark' : 'light',
+        label:v=> v==='dark'?'Темна':'Світла',
+        set:v=>{ if(v!=='dark'&&v!=='light') return false; window.flowThemeSetDark(v==='dark'); return true; } },
+      { id:'game', title:'Гра', sec:'look', kw:['гра','герой','режим','lite','pro','сховати гру'],
+        get:()=> window.uiMode==='lite' ? 'lite' : 'pro',
+        label:v=> v==='lite'?'Сховано':'На виду',
+        set:v=>{ if(v!=='lite'&&v!=='pro') return false; window.setUiMode(v); return true; } },
+      { id:'pet', title:'Показувати котика', sec:'look', kw:['котик','напарник','кіт','пет','pet'],
+        get:()=> !(typeof window.petHidden==='function' && window.petHidden()),
+        label:v=> v?'Увімкнено':'Вимкнено',
+        set:v=>{ if(typeof v!=='boolean') return false; window.petHiddenSet(!v); return true; } },
+      { id:'folderview', title:'Папки на Огляді', sec:'look', kw:['папки','огляд','галерея','секції','бенто','плитки','обкладинка'],
+        get:()=>{ try{ return localStorage.getItem('folderview')||''; }catch(_){ return ''; } },
+        label:v=> ({gallery:'Галерея', sections:'Секції', bento:'Бенто', rows:'Рядки', list:'Список', mag:'Журнал'})[v]||'Галерея' },
+      { id:'lang', title:'Мова', sec:'look', kw:['мова','англійська','українська','language','english'],
+        get:()=> (window.flowLang&&window.flowLang())||'uk',
+        label:v=> v==='en'?'English':'Українська',
+        set:v=>{ if(v!=='uk'&&v!=='en') return false; window.flowSetLang(v); return true; } }
+    ];
+    function prefFind(id){ return PREFS.find(p=>p.id===id)||null; }
+    function prefRead(p){ try{ const v=p.get(); return {id:p.id, title:p.title, sec:p.sec, value:v, label:p.label?p.label(v):String(v), canSet:!!p.set}; }
+                          catch(err){ return {id:p.id, title:p.title, sec:p.sec, value:null, label:'—', canSet:!!p.set}; } }
+    window.Core.prefs={
+      list: ()=> PREFS.map(prefRead),
+      get:  (id)=>{ const p=prefFind(id); return p?prefRead(p):null; },
+      kw:   (id)=>{ const p=prefFind(id); return p?p.kw.slice():[]; },
+      set:  (id,v)=>{
+        const p=prefFind(id);
+        if(!p) return {ok:false, why:'нема такого налаштування'};
+        if(!p.set) return {ok:false, why:'це налаштування змінюють у його шторці'};
+        try{ if(p.set(v)===false) return {ok:false, why:'недопустиме значення'}; }
+        catch(err){ return {ok:false, why:String(err&&err.message||err)}; }
+        try{ if(typeof window.renderSettingsCard==='function') window.renderSettingsCard(); }catch(_){}
+        return {ok:true, value:prefRead(p).value};
+      }
+    };
   })();

@@ -48,10 +48,16 @@
   /* Звірки сховані (рішення Ярослава 10.10.2026): у шторці лишаються лише герої загону (48-hero.js).
      Код і записи звірків не видаляються — хто обрав звірка, бачить Міу, а ai_pet не переписується;
      щоб повернути звірків, досить PETS_LEGACY_HIDDEN=false. Далі вирішимо: видалити чи окремим блоком. */
-  const PETS_LEGACY_HIDDEN=true;
+  /* 28.11.2026 рішення Ярослава: «поверни старих котиків, люди не подобаються».
+     Тепер навпаки: звірки на виду, герої загону сховані (PETS_HEROES_HIDDEN).
+     Код героїв (48-hero.js, шафа, кадри) і запис ai_pet не чіпаємо: хто мав героя,
+     бачить Спарка, доки сам не вибере звірка; повернути героїв — перемкнути прапорці. */
+  const PETS_LEGACY_HIDDEN=false;
+  const PETS_HEROES_HIDDEN=true;
+  function petShown(id){ const q=FLOW_PETS[id]; return !!q && id!=='dev' && (q.hero ? !PETS_HEROES_HIDDEN : !PETS_LEGACY_HIDDEN); }
   function petCur(){ try{ if(aiDevOn()) return 'dev';   // Нокс — лише у dev-режимі власника, не за голим прапорцем
      const p=localStorage.getItem('ai_pet');
-    if(FLOW_PETS[p]&&p!=='dev'&&(!PETS_LEGACY_HIDDEN||FLOW_PETS[p].hero)) return p;
+    if(petShown(p)) return p;
     return PETS_LEGACY_HIDDEN?'mia':'spark'; }catch(_){ return PETS_LEGACY_HIDDEN?'mia':'spark'; } }
   function petPersona(){ return FLOW_PETS[petCur()].persona+' Ти залишаєшся Флоу-асистентом системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
   function petSVG(id,size){
@@ -99,7 +105,7 @@
   function petPickerSheet(){
     try{ heroLoad(); }catch(_){}   // кадри героїв загону — щоб у сітці були справжні портрети
     const ov=document.createElement('div'); ov.className='ai-ov'; ov.id='petOv';
-    const cards=Object.keys(FLOW_PETS).filter(id=>id!=='dev'&&(!PETS_LEGACY_HIDDEN||FLOW_PETS[id].hero)).map(id=>{ const q=FLOW_PETS[id];
+    const cards=Object.keys(FLOW_PETS).filter(petShown).map(id=>{ const q=FLOW_PETS[id];
       return `<div class="pet-card${id===petCur()?' on':''}" data-pet="${id}" style="--pc:${q.glow};border-color:${id===petCur()?q.glow:'var(--line)'}">
         <div style="display:flex;justify-content:center">${petSVG(id,56)}</div>
         <b>${q.name}</b><small>${q.kind}</small><span class="pv" style="color:${q.glow}">${q.vibe}</span></div>`; }).join('');

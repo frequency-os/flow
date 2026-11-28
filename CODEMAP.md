@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 107 |
-| Рядків JS | 42192 |
+| Рядків JS | 42288 |
 | Файлів CSS | 53 |
-| Рядків CSS | 13055 |
-| Сутностей верхнього рівня | 3308 |
+| Рядків CSS | 13072 |
+| Сутностей верхнього рівня | 3315 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -39,7 +39,7 @@
 | `src/scripts/core/02-storage.js` | 2173 | 177 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
-| `src/scripts/core/05-spaces.js` | 689 | 60 |
+| `src/scripts/core/05-spaces.js` | 694 | 60 |
 | `src/scripts/core/06-wishes.js` | 1719 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 655 | 84 |
@@ -47,7 +47,7 @@
 | `src/scripts/core/10-planner.js` | 881 | 43 |
 | `src/scripts/core/11-ai-flow.js` | 337 | 36 |
 | `src/scripts/core/12-ai-agent.js` | 2191 | 105 |
-| `src/scripts/core/13-pets.js` | 226 | 14 |
+| `src/scripts/core/13-pets.js` | 232 | 16 |
 | `src/scripts/core/14-react.js` | 338 | 43 |
 | `src/scripts/core/15-flow-spot.js` | 1796 | 93 |
 | `src/scripts/core/16-dashboard.js` | 1641 | 88 |
@@ -63,7 +63,7 @@
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
 | `src/scripts/core/27-canvas.js` | 663 | 35 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
-| `src/scripts/core/29-more-screen.js` | 611 | 29 |
+| `src/scripts/core/29-more-screen.js` | 649 | 31 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
@@ -91,7 +91,7 @@
 | `src/scripts/core/54-links.js` | 293 | 31 |
 | `src/scripts/core/55-focus.js` | 391 | 43 |
 | `src/scripts/core/56-run.js` | 347 | 50 |
-| `src/scripts/core/57-core.js` | 116 | 14 |
+| `src/scripts/core/57-core.js` | 163 | 17 |
 | `src/scripts/core/57-my-plan.js` | 486 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
 | `src/scripts/core/60-core-actions.js` | 180 | 14 |
@@ -148,7 +148,7 @@
 | `src/styles/19-themes-flat.css` | 417 | 3 |
 | `src/styles/20-depth.css` | 129 | 8 |
 | `src/styles/21-hero-week.css` | 133 | 2 |
-| `src/styles/22-more-screen.css` | 186 | 0 |
+| `src/styles/22-more-screen.css` | 203 | 0 |
 | `src/styles/23-doc-readable.css` | 102 | 4 |
 | `src/styles/core/01-tokens-base.css` | 421 | 11 |
 | `src/styles/core/02-page-editor.css` | 1427 | 9 |
@@ -668,25 +668,25 @@
 | `setTheme` | функція | `src/scripts/core/05-spaces.js:488` |
 | `setThemeSet` | функція | `src/scripts/core/05-spaces.js:498` |
 | `toggleTheme` | функція | `src/scripts/core/05-spaces.js:502` |
-| `proTheme` | значення | `src/scripts/core/05-spaces.js:514` |
-| `applyProTheme` | функція | `src/scripts/core/05-spaces.js:516` |
-| `toggleProTheme` | функція | `src/scripts/core/05-spaces.js:522` |
-| `cardSkin` | значення | `src/scripts/core/05-spaces.js:532` |
-| `applyCardSkin` | функція | `src/scripts/core/05-spaces.js:534` |
-| `RR_DEFS` | обʼєкт | `src/scripts/core/05-spaces.js:555` |
-| `rrCfg` | функція | `src/scripts/core/05-spaces.js:556` |
-| `rrSave` | функція | `src/scripts/core/05-spaces.js:561` |
-| `rrCfgSheet` | функція | `src/scripts/core/05-spaces.js:562` |
-| `renderRightRail` | функція | `src/scripts/core/05-spaces.js:581` |
-| `goGoals` | функція | `src/scripts/core/05-spaces.js:609` |
-| `prjHexToRgb` | функція | `src/scripts/core/05-spaces.js:612` |
-| `prjTileHTML` | функція | `src/scripts/core/05-spaces.js:620` |
-| `renderProjects` | функція | `src/scripts/core/05-spaces.js:628` |
-| `goProjects` | функція | `src/scripts/core/05-spaces.js:662` |
-| `goPlanner` | функція | `src/scripts/core/05-spaces.js:667` |
-| `wishBackFn` | значення | `src/scripts/core/05-spaces.js:675` |
-| `goWishes` | функція | `src/scripts/core/05-spaces.js:676` |
-| `window.goWishes` | значення | `src/scripts/core/05-spaces.js:680` |
+| `proTheme` | значення | `src/scripts/core/05-spaces.js:519` |
+| `applyProTheme` | функція | `src/scripts/core/05-spaces.js:521` |
+| `toggleProTheme` | функція | `src/scripts/core/05-spaces.js:527` |
+| `cardSkin` | значення | `src/scripts/core/05-spaces.js:537` |
+| `applyCardSkin` | функція | `src/scripts/core/05-spaces.js:539` |
+| `RR_DEFS` | обʼєкт | `src/scripts/core/05-spaces.js:560` |
+| `rrCfg` | функція | `src/scripts/core/05-spaces.js:561` |
+| `rrSave` | функція | `src/scripts/core/05-spaces.js:566` |
+| `rrCfgSheet` | функція | `src/scripts/core/05-spaces.js:567` |
+| `renderRightRail` | функція | `src/scripts/core/05-spaces.js:586` |
+| `goGoals` | функція | `src/scripts/core/05-spaces.js:614` |
+| `prjHexToRgb` | функція | `src/scripts/core/05-spaces.js:617` |
+| `prjTileHTML` | функція | `src/scripts/core/05-spaces.js:625` |
+| `renderProjects` | функція | `src/scripts/core/05-spaces.js:633` |
+| `goProjects` | функція | `src/scripts/core/05-spaces.js:667` |
+| `goPlanner` | функція | `src/scripts/core/05-spaces.js:672` |
+| `wishBackFn` | значення | `src/scripts/core/05-spaces.js:680` |
+| `goWishes` | функція | `src/scripts/core/05-spaces.js:681` |
+| `window.goWishes` | значення | `src/scripts/core/05-spaces.js:685` |
 
 ### `src/scripts/core/06-wishes.js` — 129 сутностей
 
@@ -1155,24 +1155,26 @@
 | `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2093` |
 | `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2109` |
 
-### `src/scripts/core/13-pets.js` — 14 сутностей
+### `src/scripts/core/13-pets.js` — 16 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `FLOW_PETS` | обʼєкт | `src/scripts/core/13-pets.js:2` |
-| `PETS_LEGACY_HIDDEN` | значення | `src/scripts/core/13-pets.js:51` |
-| `petCur` | функція | `src/scripts/core/13-pets.js:52` |
-| `petPersona` | функція | `src/scripts/core/13-pets.js:56` |
-| `petSVG` | функція | `src/scripts/core/13-pets.js:57` |
-| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:99` |
-| `petSleeping` | функція | `src/scripts/core/13-pets.js:166` |
-| `petSleepSet` | функція | `src/scripts/core/13-pets.js:167` |
-| `window.petWake` | функція | `src/scripts/core/13-pets.js:168` |
-| `fcPos` | функція | `src/scripts/core/13-pets.js:169` |
-| `fcClamp` | функція | `src/scripts/core/13-pets.js:170` |
-| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:175` |
-| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:181` |
-| `fcBurst` | функція | `src/scripts/core/13-pets.js:219` |
+| `PETS_LEGACY_HIDDEN` | значення | `src/scripts/core/13-pets.js:55` |
+| `PETS_HEROES_HIDDEN` | значення | `src/scripts/core/13-pets.js:56` |
+| `petShown` | функція | `src/scripts/core/13-pets.js:57` |
+| `petCur` | функція | `src/scripts/core/13-pets.js:58` |
+| `petPersona` | функція | `src/scripts/core/13-pets.js:62` |
+| `petSVG` | функція | `src/scripts/core/13-pets.js:63` |
+| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:105` |
+| `petSleeping` | функція | `src/scripts/core/13-pets.js:172` |
+| `petSleepSet` | функція | `src/scripts/core/13-pets.js:173` |
+| `window.petWake` | функція | `src/scripts/core/13-pets.js:174` |
+| `fcPos` | функція | `src/scripts/core/13-pets.js:175` |
+| `fcClamp` | функція | `src/scripts/core/13-pets.js:176` |
+| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:181` |
+| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:187` |
+| `fcBurst` | функція | `src/scripts/core/13-pets.js:225` |
 
 ### `src/scripts/core/14-react.js` — 43 сутностей
 
@@ -1776,7 +1778,7 @@
 | `vzData` | обʼєкт | `src/scripts/core/28-vision.js:6` |
 | `vzNorm` | функція | `src/scripts/core/28-vision.js:8` |
 
-### `src/scripts/core/29-more-screen.js` — 29 сутностей
+### `src/scripts/core/29-more-screen.js` — 31 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1790,25 +1792,27 @@
 | `renderMoreIndex` | функція | `src/scripts/core/29-more-screen.js:46` |
 | `moreShowSection` | функція | `src/scripts/core/29-more-screen.js:54` |
 | `window.moreShowSection` | значення | `src/scripts/core/29-more-screen.js:63` |
-| `openMoreSheet` | функція | `src/scripts/core/29-more-screen.js:65` |
-| `goMore` | функція | `src/scripts/core/29-more-screen.js:77` |
-| `window.goMore` | значення | `src/scripts/core/29-more-screen.js:84` |
-| `escA` | функція | `src/scripts/core/29-more-screen.js:87` |
-| `safeImgA` | функція | `src/scripts/core/29-more-screen.js:88` |
-| `readAvatarFile` | функція | `src/scripts/core/29-more-screen.js:90` |
-| `syncLabel` | функція | `src/scripts/core/29-more-screen.js:111` |
-| `flowStorageInfo` | функція | `src/scripts/core/29-more-screen.js:129` |
-| `fmtMem` | функція | `src/scripts/core/29-more-screen.js:138` |
-| `fillMemRow` | функція | `src/scripts/core/29-more-screen.js:139` |
-| `renderAccount` | функція | `src/scripts/core/29-more-screen.js:154` |
-| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:557` |
-| `maskMail` | функція | `src/scripts/core/29-more-screen.js:564` |
-| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:565` |
-| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:580` |
-| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:590` |
-| `hm` | значення | `src/scripts/core/29-more-screen.js:603` |
-| `na` | функція | `src/scripts/core/29-more-screen.js:604` |
-| `nm` | значення | `src/scripts/core/29-more-screen.js:605` |
+| `moreSearchHit` | функція | `src/scripts/core/29-more-screen.js:69` |
+| `moreSearchApply` | функція | `src/scripts/core/29-more-screen.js:74` |
+| `openMoreSheet` | функція | `src/scripts/core/29-more-screen.js:103` |
+| `goMore` | функція | `src/scripts/core/29-more-screen.js:115` |
+| `window.goMore` | значення | `src/scripts/core/29-more-screen.js:122` |
+| `escA` | функція | `src/scripts/core/29-more-screen.js:125` |
+| `safeImgA` | функція | `src/scripts/core/29-more-screen.js:126` |
+| `readAvatarFile` | функція | `src/scripts/core/29-more-screen.js:128` |
+| `syncLabel` | функція | `src/scripts/core/29-more-screen.js:149` |
+| `flowStorageInfo` | функція | `src/scripts/core/29-more-screen.js:167` |
+| `fmtMem` | функція | `src/scripts/core/29-more-screen.js:176` |
+| `fillMemRow` | функція | `src/scripts/core/29-more-screen.js:177` |
+| `renderAccount` | функція | `src/scripts/core/29-more-screen.js:192` |
+| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:595` |
+| `maskMail` | функція | `src/scripts/core/29-more-screen.js:602` |
+| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:603` |
+| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:618` |
+| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:628` |
+| `hm` | значення | `src/scripts/core/29-more-screen.js:641` |
+| `na` | функція | `src/scripts/core/29-more-screen.js:642` |
+| `nm` | значення | `src/scripts/core/29-more-screen.js:643` |
 
 ### `src/scripts/core/30-dev-gate.js` — 5 сутностей
 
@@ -2933,7 +2937,7 @@
 | `runOpen` | функція | `src/scripts/core/56-run.js:337` |
 | `window.runOpen` | значення | `src/scripts/core/56-run.js:347` |
 
-### `src/scripts/core/57-core.js` — 14 сутностей
+### `src/scripts/core/57-core.js` — 17 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2951,6 +2955,9 @@
 | `graph` | функція | `src/scripts/core/57-core.js:94` |
 | `snapshot` | функція | `src/scripts/core/57-core.js:103` |
 | `window.Core` | обʼєкт | `src/scripts/core/57-core.js:115` |
+| `PREFS` | масив | `src/scripts/core/57-core.js:125` |
+| `prefFind` | функція | `src/scripts/core/57-core.js:146` |
+| `prefRead` | функція | `src/scripts/core/57-core.js:147` |
 
 ### `src/scripts/core/57-my-plan.js` — 50 сутностей
 
