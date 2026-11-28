@@ -1,0 +1,83 @@
+  /* ════════ «Сьогодні»: лінзи й острівець (71-lenses.js, етап 3, 28.11.2026) ════════
+     Усе через токени етапу 1 (--ts-*, --card, --accent…), тож однаково в світлій і темній. */
+
+  /* старий банер ховаємо, коли є новий блок; шапка більше не лягає на нього зверху */
+  #scr-home:has(#tdLens) #summaryCard{display:none !important;}
+  #scr-home:has(#tdLens) .top{margin-bottom:0 !important;}
+  #scr-home:has(#tdLens) .top .brand h1{color:var(--text);text-shadow:none;}
+  #scr-home:has(#tdLens) .top .brand span{color:var(--muted);text-shadow:none;}
+  #scr-home:has(#tdLens) .top .icon-btn{background:var(--card);border-color:var(--line);}
+  #scr-home:has(#tdLens) .top .icon-btn svg{color:var(--text);}
+
+  #tdLens{display:flex;flex-direction:column;gap:12px;margin:14px 0 22px;font-family:var(--font-ui);color:var(--text);}
+
+  /* острівець — капсула, з'являється лише коли є подія */
+  .td-island{align-self:center;display:flex;align-items:center;gap:10px;max-width:100%;min-height:40px;padding:0 16px;
+    border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--text);
+    font:600 var(--ts-footnote)/1.2 var(--font-ui);cursor:pointer;animation:tdIn .35s var(--ease-spring);}
+  .td-island i{width:9px;height:9px;border-radius:50%;background:var(--hab);flex:0 0 auto;}
+  .td-island.live i{animation:tdPulse 1.6s ease-in-out infinite;}
+  .td-island .td-it{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;}
+  .td-island .td-ir{color:var(--hab);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  @keyframes tdIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  @keyframes tdPulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .td-head{display:flex;flex-direction:column;gap:2px;padding:0 4px;}
+  .td-date{font-size:var(--ts-footnote);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+  .td-head h2{margin:0;font-size:var(--ts-large);line-height:1.2;font-weight:700;letter-spacing:-.01em;}
+
+  .td-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:12px;background:var(--field);}
+  .td-seg button{height:34px;border:0;border-radius:9px;background:transparent;color:var(--text);
+    font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+  .td-seg button.on{background:var(--card);box-shadow:0 1px 3px var(--shadow);}
+  .td-why{margin:-4px 6px 0;font-size:var(--ts-footnote);color:var(--muted);}
+
+  /* День: стос карток */
+  .td-stack{position:relative;}
+  .td-stack.has-back{padding-top:30px;}
+  .td-back{position:absolute;top:0;left:14px;right:14px;height:60px;border-radius:20px;background:var(--card-2);
+    padding:8px 16px;box-sizing:border-box;font-size:var(--ts-caption1);font-weight:600;color:var(--muted);}
+  .td-back span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .td-back1{top:0;}
+  .td-main{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;
+    background:var(--accent);color:#fff;}
+  .td-main.td-free{background:var(--card);color:var(--text);}
+  .td-cap{font-size:var(--ts-caption1);font-weight:600;letter-spacing:.04em;opacity:.9;}
+  .td-big{font-size:var(--ts-title2);line-height:1.2;font-weight:700;overflow-wrap:anywhere;}
+  .td-btn{align-self:flex-start;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff;color:#1c1c1e;
+    font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+  .td-free .td-btn{background:var(--accent);color:#fff;}
+
+  .td-list{display:flex;flex-direction:column;border-radius:16px;background:var(--card);padding:2px 16px;}
+  .td-row{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:var(--ts-subhead);}
+  .td-row:last-child{border-bottom:0;}
+  .td-row b{font-weight:600;white-space:nowrap;}
+  .td-row b.neg{color:var(--owe);}
+  .td-row.done .td-rt{color:var(--muted);text-decoration:line-through;}
+  .td-time{width:46px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;}
+  .td-rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .td-wait{color:var(--muted);font-weight:400;}
+  .td-link{border:0;background:none;color:var(--accent);font:600 var(--ts-subhead)/1 var(--font-ui);min-height:44px;cursor:pointer;}
+
+  /* Баланс: кільця */
+  .td-rings{display:flex;align-items:center;gap:18px;padding:16px;border-radius:20px;background:var(--card);}
+  .td-rings svg{width:120px;height:120px;flex:0 0 auto;}
+  .td-legend{display:flex;flex-direction:column;gap:10px;font-size:var(--ts-subhead);min-width:0;}
+  .td-legend span{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .td-legend i{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+
+  /* Курс: тиждень і цілі */
+  .td-week{padding:14px 16px;border-radius:18px;background:var(--card);display:flex;flex-direction:column;gap:10px;}
+  .td-wl{display:flex;justify-content:space-between;font-size:var(--ts-subhead);font-weight:600;}
+  .td-wl span:last-child{color:var(--muted);font-weight:400;}
+  .td-wbar{height:8px;border-radius:4px;background:var(--card-2);overflow:hidden;}
+  .td-wbar i{display:block;height:100%;border-radius:4px;background:var(--accent);}
+  .td-goal{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:var(--ts-subhead);}
+  .td-goal:last-child{border-bottom:0;}
+  .td-bar{width:70px;height:5px;border-radius:3px;background:var(--card-2);overflow:hidden;flex:0 0 auto;}
+  .td-bar i{display:block;height:100%;background:var(--hab);}
+  .td-doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .td-btn2{min-height:46px;border:0;border-radius:14px;background:var(--card);color:var(--text);
+    font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+
+  @media (min-width:1024px){ #tdLens{max-width:720px;} }

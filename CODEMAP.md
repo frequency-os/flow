@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 107 |
-| Рядків JS | 42291 |
-| Файлів CSS | 53 |
-| Рядків CSS | 13072 |
-| Сутностей верхнього рівня | 3315 |
+| Файлів JS | 108 |
+| Рядків JS | 42423 |
+| Файлів CSS | 54 |
+| Рядків CSS | 13155 |
+| Сутностей верхнього рівня | 3332 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -105,6 +105,7 @@
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
+| `src/scripts/core/71-lenses.js` | 132 | 17 |
 | `src/scripts/page-editor/01-palette.js` | 194 | 17 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
@@ -189,6 +190,7 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 511 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
+| `src/styles/core/45-lenses.css` | 83 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (84)
 
@@ -3437,6 +3439,28 @@
 | `window.wishPathSheet` | значення | `src/scripts/core/70-wish-path.js:148` |
 | `wishObsLibrary` | функція | `src/scripts/core/70-wish-path.js:154` |
 | `window.wishObsLibrary` | значення | `src/scripts/core/70-wish-path.js:199` |
+
+### `src/scripts/core/71-lenses.js` — 17 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `tdManual` | значення | `src/scripts/core/71-lenses.js:15` |
+| `TD_NAMES` | обʼєкт | `src/scripts/core/71-lenses.js:16` |
+| `TD_DAYS` | масив | `src/scripts/core/71-lenses.js:17` |
+| `TD_MON` | масив | `src/scripts/core/71-lenses.js:18` |
+| `tdNowH` | функція | `src/scripts/core/71-lenses.js:20` |
+| `tdHM` | функція | `src/scripts/core/71-lenses.js:21` |
+| `tdAuto` | функція | `src/scripts/core/71-lenses.js:22` |
+| `tdBlocks` | функція | `src/scripts/core/71-lenses.js:28` |
+| `tdIsland` | функція | `src/scripts/core/71-lenses.js:33` |
+| `tdRing` | функція | `src/scripts/core/71-lenses.js:41` |
+| `tdPart` | функція | `src/scripts/core/71-lenses.js:46` |
+| `tdDay` | функція | `src/scripts/core/71-lenses.js:48` |
+| `tdRes` | функція | `src/scripts/core/71-lenses.js:63` |
+| `tdPlan` | функція | `src/scripts/core/71-lenses.js:82` |
+| `tdRender` | функція | `src/scripts/core/71-lenses.js:94` |
+| `window.tdRender` | значення | `src/scripts/core/71-lenses.js:123` |
+| `tdSoon` | функція | `src/scripts/core/71-lenses.js:126` |
 
 ### `src/scripts/page-editor/01-palette.js` — 17 сутностей
 

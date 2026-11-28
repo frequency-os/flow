@@ -1,0 +1,132 @@
+  /* ════════ «Сьогодні»: лінзи й острівець (оболонка, етап 3, 28.11.2026) ════════
+     Задум — полотно «нова оболонка», прототип H2: один екран, три лінзи
+       День (що робити зараз) · Баланс (як я живу) · Курс (куди я йду),
+     і острівець, що з'являється лише коли є що показати.
+     Правила:
+       • Лише ЧИТАЄ — дані з Core.snapshot() (57-core.js), нічого не пише.
+         Ручний вибір лінзи живе в пам'яті сесії, нового ключа сховища нема.
+       • Хто обирає лінзу: людина → час доби (ранок — Курс, вечір — Баланс, день — День).
+         Рядок «чому» під перемикачем завжди пояснює вибір.
+       • Острівець: справа Планера почнеться за ≤30 хв або йде зараз. Інакше його нема.
+       • Розділ Core ще не прочитано зі сховища (ready:false) — пишемо «звіряється»,
+         а не нулі: «не знаю» ≠ «порожньо».
+     Старий банер Огляду (#summaryCard) ховається CSS-ом (45-lenses.css), код не чіпаємо. */
+  (function(){
+    let tdManual=null;                       // вибір людини в цій сесії: 'day' | 'res' | 'plan'
+    const TD_NAMES={day:'Мій день', res:'Мій баланс', plan:'Мій курс'};
+    const TD_DAYS=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+    const TD_MON=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+
+    function tdNowH(){ const d=new Date(); return d.getHours()+d.getMinutes()/60; }
+    function tdHM(h){ h=+h||0; const H=Math.floor(h), M=Math.round((h-H)*60); return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'); }
+    function tdAuto(){
+      const h=new Date().getHours();
+      if(h<9) return {lens:'plan', why:'Ранок — звіряємо курс тижня.'};
+      if(h>=21) return {lens:'res', why:'Вечір — час підсумків.'};
+      return {lens:'day', why:'День у розпалі — показую, що далі.'};
+    }
+    function tdBlocks(){
+      try{ return (typeof jnDayBlocks==='function' ? jnDayBlocks(ymdLocal()) : []).filter(b=>b&&String(b.t||'').trim()); }
+      catch(_){ return []; }
+    }
+    /* острівець: найближча справа (≤30 хв) або та, що йде зараз */
+    function tdIsland(blocks){
+      const now=tdNowH();
+      const cur=blocks.find(b=>!b.done && +b.h<=now && (+b.endH||+b.h+1)>now);
+      if(cur) return {t:cur.t, right:'іде · до '+tdHM(+cur.endH||+cur.h+1), live:true};
+      const next=blocks.find(b=>!b.done && +b.h>now && (+b.h-now)*60<=30);
+      if(next) return {t:next.t, right:'через '+Math.max(1,Math.round((+next.h-now)*60))+' хв', live:false};
+      return null;
+    }
+    function tdRing(r, pct, col){
+      const C=2*Math.PI*r, d=Math.max(0,Math.min(1,pct||0))*C;
+      return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--card-2)" stroke-width="11"/>`+
+        `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`;
+    }
+    function tdPart(ok, html){ return ok ? html : '<span class="td-wait">звіряється…</span>'; }
+
+    function tdDay(s, blocks){
+      const now=tdNowH();
+      const open=blocks.filter(b=>!b.done && (+b.endH||+b.h+1)>now);
+      const main=open[0];
+      const back=open.slice(1,2);            // одна картка позаду — її підпис видно повністю
+      const stack=main
+        ? back.map((b,i)=>`<div class="td-back td-back${back.length-i}"><span>${esc(tdHM(b.h))} · ${esc(b.t)}</span></div>`).join('')+
+          `<div class="td-main"><span class="td-cap">ГОЛОВНЕ ЗАРАЗ · ${esc(tdHM(main.h))}</span><b class="td-big">${esc(main.t)}</b>`+
+          `<button class="td-btn" data-td-go="planner">Відкрити в Планері</button></div>`
+        : `<div class="td-main td-free"><span class="td-cap">НА СЬОГОДНІ</span><b class="td-big">День вільний</b>`+
+          `<button class="td-btn" data-td-go="planner">Спланувати день</button></div>`;
+      const rows=blocks.slice(0,5).map(b=>`<div class="td-row${b.done?' done':''}"><span class="td-time">${esc(tdHM(b.h))}</span><span class="td-rt">${esc(b.t)}</span></div>`).join('');
+      return `<div class="td-stack${main&&back.length?' has-back':''}">${stack}</div>`+
+        (rows?`<div class="td-list">${rows}</div>`:'');
+    }
+    function tdRes(s){
+      const w=s.week||{}, d=s.day||{}, g=s.goals||{}, m=s.money||{}, di=s.diary||{};
+      const gl=(g.list||[]), gs=gl.reduce((a,x)=>a+x.steps,0), gd=gl.reduce((a,x)=>a+x.done,0);
+      const pw=w.blocks?w.done/w.blocks:0, pg=gs?gd/gs:0, pd=d.blocks?d.done/d.blocks:0;
+      const net=m.month?m.month.net:0;
+      const fm=v=>{ try{ return money(v, m.cur); }catch(_){ return String(Math.round(v)); } };
+      return `<div class="td-rings"><svg viewBox="0 0 120 120" role="img" aria-label="Тиждень ${Math.round(pw*100)}%, цілі ${Math.round(pg*100)}%, сьогодні ${Math.round(pd*100)}%">`+
+        tdRing(52,pw,'var(--accent)')+tdRing(38,pg,'var(--hab)')+tdRing(24,pd,'var(--fin)')+`</svg>`+
+        `<div class="td-legend">`+
+          `<span><i style="background:var(--accent)"></i>Тиждень <b>${tdPart(w.ready,(w.done||0)+' з '+(w.blocks||0))}</b></span>`+
+          `<span><i style="background:var(--hab)"></i>Цілі <b>${tdPart(g.ready,gs?Math.round(pg*100)+' %':'кроків нема')}</b></span>`+
+          `<span><i style="background:var(--fin)"></i>Сьогодні <b>${tdPart(d.ready,(d.done||0)+' з '+(d.blocks||0))}</b></span>`+
+        `</div></div>`+
+        `<div class="td-list">`+
+          `<div class="td-row"><span class="td-rt">Гроші за місяць</span><b class="${net<0?'neg':''}">${tdPart(m.ready, (net>0?'+':'')+fm(net))}</b></div>`+
+          `<div class="td-row"><span class="td-rt">Щоденник</span><b>${tdPart(di.ready, di.today?'записано сьогодні':'сьогодні без запису')}</b></div>`+
+          `<div class="td-row"><span class="td-rt">Серія днів</span><b>${tdPart(d.ready, (d.streak&&d.streak.s!=null?d.streak.s:(+d.streak||0))+' дн.')}</b></div>`+
+        `</div>`;
+    }
+    function tdPlan(s){
+      const g=s.goals||{}, wd=(new Date().getDay()+6)%7;
+      const goals=(g.list||[]).filter(x=>x.status!=='done').slice(0,3).map(x=>{
+        const p=x.steps?Math.round(x.done/x.steps*100):0;
+        return `<div class="td-goal"><span class="td-rt">${esc(x.name)}</span><span class="td-bar"><i style="width:${p}%"></i></span><b>${x.steps?p+' %':'—'}</b></div>`;
+      }).join('');
+      return `<div class="td-week"><div class="td-wl"><span>Тиждень</span><span>${TD_DAYS[new Date().getDay()]}</span></div>`+
+        `<div class="td-wbar"><i style="width:${((wd+1)/7*100).toFixed(1)}%"></i></div></div>`+
+        `<div class="td-list">${g.ready? (goals||'<div class="td-row"><span class="td-rt">Цілей ще нема</span><button class="td-link" data-td-go="goals">Додати</button></div>') : '<div class="td-row"><span class="td-wait">звіряється…</span></div>'}</div>`+
+        `<div class="td-doors"><button class="td-btn2" data-td-go="wishes">Карта бажань</button><button class="td-btn2" data-td-go="diary">Щоденник</button></div>`;
+    }
+
+    function tdRender(){
+      const home=document.getElementById('scr-home'), sum=document.getElementById('summaryCard');
+      if(!home||!sum||!window.Core||typeof window.Core.snapshot!=='function') return;
+      let host=document.getElementById('tdLens');
+      if(!host){ host=document.createElement('section'); host.id='tdLens'; host.setAttribute('aria-label','Сьогодні'); sum.parentNode.insertBefore(host, sum); }
+      let s={}; try{ s=window.Core.snapshot()||{}; }catch(_){ s={}; }
+      const a=tdAuto(), lens=tdManual||a.lens;
+      const why=tdManual ? 'Обрано тобою — система не перебиває.' : a.why;
+      const blocks=tdBlocks(), isl=tdIsland(blocks);
+      const d=new Date();
+      const seg=(k,l)=>`<button data-td-lens="${k}" class="${lens===k?'on':''}" aria-pressed="${lens===k}">${l}</button>`;
+      const body= lens==='res'?tdRes(s) : lens==='plan'?tdPlan(s) : tdDay(s, blocks);
+      host.innerHTML=
+        (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
+        `<div class="td-head"><span class="td-date">${TD_DAYS[d.getDay()]}, ${d.getDate()} ${TD_MON[d.getMonth()]}</span><h2>${TD_NAMES[lens]}</h2></div>`+
+        `<div class="td-seg" role="group" aria-label="Лінза">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`+
+        `<p class="td-why">${esc(why)}</p>`+
+        `<div class="td-body">${body}</div>`;
+      host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; try{ window.platform.haptic('light'); }catch(_){} tdRender(); });
+      host.querySelectorAll('[data-td-go]').forEach(b=>b.onclick=()=>{
+        const k=b.dataset.tdGo;
+        try{
+          if(k==='planner'&&typeof goPlanner==='function') goPlanner();
+          else if(k==='goals'&&typeof goGoals==='function') goGoals();
+          else if(k==='wishes'&&window.goWishes) window.goWishes();
+          else if(k==='diary'&&window.goDiary) window.goDiary();
+        }catch(e){ console.error('td go '+k, e); }
+      });
+    }
+    window.tdRender=tdRender;
+    /* Коли перемальовувати: старт, синк зі сховищем, дія через Core.run, повернення
+       на вкладку і раз на хвилину (острівець рахує хвилини). */
+    function tdSoon(){ clearTimeout(tdSoon.t); tdSoon.t=setTimeout(()=>{ try{ tdRender(); }catch(e){ console.error('tdRender',e); } },60); }
+    document.addEventListener('flowsync', tdSoon);
+    document.addEventListener('flowcorechange', tdSoon);
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tdSoon(); });
+    setInterval(()=>{ const h=document.getElementById('scr-home'); if(h&&h.classList.contains('active')&&!document.hidden) tdSoon(); }, 60000);
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tdSoon); else tdSoon();
+  })();
