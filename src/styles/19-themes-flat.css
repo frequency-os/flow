@@ -346,8 +346,17 @@ html.t-flat #scr-home .summary.has-wish .wishlink{display:block;order:0;
   position:static;z-index:2;margin:0 0 auto;font-size:0;color:#fff;
   text-shadow:0 1px 12px rgba(0,0,0,.5);}
 html.t-flat #scr-home .summary .wishlink::before{content:"Карта бажань";
-  font-family:'Caveat',cursive;font-size:29px;font-weight:700;letter-spacing:.01em;
-  text-transform:none;line-height:1;}
+  /* 28.11.2026 етап 0 нової оболонки: замість рукописного Caveat — системний шрифт Apple,
+     як заголовок картки в iOS (одна родина шрифтів на весь застосунок). */
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Manrope',system-ui,sans-serif;
+  font-size:24px;font-weight:700;letter-spacing:-.01em;
+  text-transform:none;line-height:1.1;}
+/* 28.11.2026 етап 0: на телефоні в шапці Огляду лишаємо Фокус і Пошук. Тема і Налаштування
+   дублювали вкладку «Ще» (там є і перемикач теми) — менше кнопок, як у застосунках Apple.
+   Кнопки не видаляємо з розмітки: 05-spaces.js кличе themeToggle.click() з дій. */
+@media (max-width:1023px){
+  #scr-home .top #themeToggle, #scr-home .top #dashSettingsBtn{display:none;}
+}
 html.t-flat #scr-home .summary:not(.has-wish) .wishlink{color:var(--text);text-shadow:none;}
 /* число притискаємо до низу текстового блоку — між назвою і ним усе повітря */
 html.t-flat #scr-home .summary>.big{margin-top:auto;}
