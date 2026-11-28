@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-28-0736-18daf4a';
+  var BUILD='2026-11-28-1621-0135217';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -2932,20 +2932,84 @@
   .wish-empty .big{font-size:34px;margin-bottom:10px;}
 
 
-  /* ── В1 «Мрія + перешкода» (WOOP) у картці мрії, 28.11.2026 ── */
-  .wc-woop-sub{font-size:12.5px;line-height:1.45;color:var(--muted);margin:-2px 0 10px;}
-  .wc-woop-list{display:flex;flex-direction:column;gap:8px;}
-  .wc-woop{font:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;padding:11px 12px;min-height:44px;
-    border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;}
-  .wc-woop:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .wc-woop-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--muted);}
-  .wc-woop-v{font-size:14px;line-height:1.5;}
-  .wc-woop.is-empty .wc-woop-v{color:var(--muted);}
-  .wc-woop.plan{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card));}
-  .wc-woop.plan .wc-woop-k{color:var(--accent);}
+  /* ── В1+ «Шлях мрії» у картці (28.11.2026): рейка з кружечками + крок ── */
+  .wp{display:flex;flex-direction:column;}
+  .wp-step{display:flex;gap:12px;}
+  .wp-rail{width:28px;flex:none;display:flex;flex-direction:column;align-items:center;}
+  .wp-rail i{flex:1;width:2px;min-height:12px;background:var(--line);margin:4px 0;}
+  .wp-dot{width:28px;height:28px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;background:var(--wpc);color:#fff;}
+  .wp-step.is-empty .wp-dot{background:transparent;border:2px dashed var(--wpc);color:var(--wpc);}
+  .wp-body{flex:1;min-width:0;padding-bottom:14px;}
+  .wp-step.last .wp-body{padding-bottom:0;}
+  .wp-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--wpc);margin-bottom:3px;}
+  .wp-val{font:inherit;width:100%;text-align:left;background:transparent;border:0;padding:3px 0;color:var(--text);cursor:pointer;min-height:44px;}
+  .wp-v{display:block;font-size:15px;line-height:1.45;}
+  .wp-empty{padding-top:3px;}
+  .wp-hint{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .wp-exs{display:flex;flex-wrap:wrap;gap:6px;}
+  .wp-ex{font:inherit;font-size:12.5px;font-weight:700;min-height:36px;padding:0 12px;border-radius:18px;cursor:pointer;
+    border:1px solid color-mix(in srgb,var(--wpc) 45%,transparent);background:color-mix(in srgb,var(--wpc) 12%,transparent);color:var(--text);}
+  .wp-ex.own{border-color:var(--line);background:transparent;}
+  .wp-plan{border-radius:16px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--wpc) 50%,transparent);
+    background:color-mix(in srgb,var(--wpc) 11%,var(--card));}
+  .wp-log{display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .wp-log span{flex:1;font-size:12.5px;font-weight:700;color:var(--muted);}
+  .wp-yes,.wp-no{font:inherit;font-size:13px;font-weight:800;min-height:36px;padding:0 14px;border-radius:12px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--text);}
+  .wp-yes.on{background:var(--wpc);border-color:var(--wpc);color:#1b1206;}
+  .wp-no.on{background:var(--field);border-color:var(--muted);}
+  .wp-week{display:flex;gap:4px;margin-top:10px;}
+  .wp-week i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 8%,transparent);}
+  .wp-week i.on{background:var(--wpc);}
+  .wp-week i.off{background:color-mix(in srgb,var(--text) 22%,transparent);}
+  .wp-val:focus-visible,.wp-ex:focus-visible,.wp-yes:focus-visible,.wp-no:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* план «якщо — то» на слайді колоди — поверх фото, тому білий текст на темній підкладці */
   .wdk-plan{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.42);color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;}
   .wdk-plan span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  /* ── шторка кроку шляху мрії (70-wish-path.js) ── */
+  .wps .asheet-in{max-height:90vh;overflow-y:auto;overscroll-behavior:contain;}
+  .wps-step{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--wpc);text-align:center;margin-bottom:4px;}
+  .wps-q{margin-bottom:4px;}
+  .wps-d{margin-bottom:14px;}
+  .wps-lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 6px;}
+  .wps-ta{box-sizing:border-box;width:100%;font:inherit;font-size:16px;line-height:1.45;color:var(--text);background:var(--field);
+    border:1px solid var(--line);border-radius:14px;padding:12px;resize:none;margin-bottom:14px;}
+  .wps-ta:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .wps-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 8px;}
+  .wps-h span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--muted);}
+  .wps-lib{font:inherit;font-size:13px;font-weight:700;color:var(--accent);background:none;border:0;min-height:40px;padding:0 4px;cursor:pointer;}
+  .wps-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .wps-chip{font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:6px 13px;border-radius:20px;cursor:pointer;text-align:left;
+    border:1px solid var(--line);background:transparent;color:var(--text);}
+  .wps-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);}
+  .wps-prev{border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));
+    background:color-mix(in srgb,var(--accent) 8%,var(--card));display:flex;flex-direction:column;gap:8px;}
+  .wps-prev > b{font-size:14.5px;}
+  .wps-prev p{margin:0;font-size:13.5px;line-height:1.5;}
+  .wps-take{align-self:flex-start;font:inherit;font-size:13px;font-weight:800;min-height:40px;padding:0 14px;border-radius:12px;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;}
+  .wps-chip:focus-visible,.wps-take:focus-visible,.wps-lib:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* ── бібліотека перешкод (70-wish-path.js) ── */
+  .wpl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .wpl-item{border-radius:16px;border:1px solid var(--line);background:var(--card);}
+  .wpl-item.open{border-color:color-mix(in srgb,#e0607e 50%,var(--line));background:color-mix(in srgb,#e0607e 6%,var(--card));}
+  .wpl-head{font:inherit;width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:none;border:0;color:var(--text);text-align:left;cursor:pointer;}
+  .wpl-dot{width:10px;height:10px;border-radius:50%;background:#e0607e;flex:none;}
+  .wpl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .wpl-tx b{font-size:14.5px;}
+  .wpl-tx small{font-size:12px;color:var(--muted);}
+  .wpl-ar{font-size:18px;color:var(--muted);}
+  .wpl-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;}
+  .wpl-body p{margin:0;font-size:13.5px;line-height:1.5;}
+  .wpl-ph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:#e8a33c;margin-top:2px;}
+  .wpl-plan{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+    border:1px solid color-mix(in srgb,#e8a33c 40%,transparent);background:color-mix(in srgb,#e8a33c 9%,transparent);}
+  .wpl-plan span{flex:1;font-size:13.5px;line-height:1.45;}
+  .wpl-take{font:inherit;font-size:13px;font-weight:800;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#e8a33c;color:#1b1206;cursor:pointer;flex:none;}
+  .wpl-own{font:inherit;width:100%;min-height:48px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;}
+  .wpl-head:focus-visible,.wpl-take:focus-visible,.wpl-own:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* ===== GOALS screen ===== */
   .gyear{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 18px;}
   .gyear-nav{width:40px;height:40px;border-radius:50%;background:var(--field);border:1px solid var(--line);color:var(--text);font-size:18px;cursor:pointer;}
@@ -14308,6 +14372,20 @@
     window.platform = { kind, haptic, user, setBgColor, openLink, diag, lockSwipe, expand, popup, hasCloud:false };
   })();
 
+  /* Скляні «острівці» Safari над клавіатурою (28.11.2026, знімок з iPhone).
+     В iOS 26 смужка над клавіатурою (🔑 💳 📍 зліва, ⌨ справа) висить ПОВЕРХ сторінки,
+     а visualViewport її не рахує: наше поле ставало впритул до клавіатури — і острівці
+     лягали на панель «S A 🔗 ☑». Прибрати їх зі сторінки не можна (лише нативний застосунок),
+     тож усі, хто тримає щось над клавіатурою, додають цей запас.
+     kb — висота клавіатури в px; повертає, скільки ще px лишити над нею. */
+  (function(){
+    const ua = navigator.userAgent || '';
+    // iPad у режимі «як комп'ютер» назветься MacIntel, але має дотик; Android — ніколи не iOS
+    const ios = !/Android/.test(ua) && (/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1));
+    window.KB_ACC_PX = 52;   // висота острівця (~44pt) + повітря; підкручувати тут
+    window.kbAcc = function(kb){ return (ios && kb >= 40) ? window.KB_ACC_PX : 0; };
+  })();
+
   /* Текст відмови мікрофона залежить від платформи: на iOS дозвіл живе в
      Налаштуваннях системи, а не в браузері. Неправильна підказка тут — це
      App Review 2.1 (рецензент бачить інструкцію для чужого застосунку). */
@@ -15892,11 +15970,7 @@
           <div class="wcard-stat" data-wcdate="1"><div class="k">Дата-ціль</div><div class="v">${w.targetDate?esc(w.targetDate):'— тап —'}</div></div>
           <div class="wcard-stat"><div class="k">Прогрес</div><div class="v g">${pct}%</div></div>
         </div>
-        <div class="wcard-field">
-          <div class="wcard-fl">📝 Чому я цього хочу</div>
-          <div class="wcard-desc ${w.desc?'':'empty'}" data-wcdesc="1">${w.desc?esc(w.desc):'Тап, щоб описати — навіщо тобі це…'}</div>
-        </div>
-        ${wishWoopHTML(w)}
+        ${wishPathHTML(w)}
         <div class="wcard-field">
           <div class="wcard-fl">✅ Кроки до мрії${linkedGoal?' <span class="wcard-link">· з цілі</span>':''}</div>
           <div class="wcard-list">${stepsHtml}</div>
@@ -15914,16 +15988,17 @@
     const rerender=()=>{ close(); openWishCard(id); };
     ov.onclick=e=>{ if(e.target===ov) close(); };
     ov.querySelector('[data-wcx]').onclick=close;
-    // опис
-    ov.querySelector('[data-wcdesc]').onclick=()=>inputModal({title:'Чому я цього хочу', value:w.desc||'', placeholder:'Що це для тебе значить…', onOk:(v)=>{ w.desc=v; saveWishes(); rerender(); }});
-    // мрія + перешкода + план (WOOP) — кожне поле окремо, пишемо лише після «OK»
-    ov.querySelectorAll('[data-wcwoop]').forEach(el=>el.onclick=()=>{
-      const k=el.dataset.wcwoop, f=WISH_WOOP.find(x=>x[0]===k); if(!f) return;
-      const en=ritEn(), cur=(w.woop&&typeof w.woop[k]==='string')?w.woop[k]:'';
-      inputModal({title:en?f[2]:f[1], value:cur, placeholder:en?f[4]:f[3], onOk:(v)=>{
-        if(v===null||v===undefined) return;
-        wishWoopSet(w,k,v); rerender(); }});
-    });
+    // шлях мрії: тап по кроку чи прикладу — шторка з полем і шаблонами (70-wish-path.js)
+    const pathOpen=(k,at)=>{
+      if(typeof wishPathSheet==='function'){ wishPathSheet(w,k,{open:at, onSave:rerender}); return; }
+      const f=WISH_PATH.find(x=>x[0]===k); if(!f) return; const en=ritEn();
+      inputModal({title:en?f[2]:f[1], value:wishPathVal(w,k), placeholder:en?f[4]:f[3], onOk:(v)=>{
+        if(v===null||v===undefined) return; wishPathSet(w,k,v); rerender(); }});
+    };
+    ov.querySelectorAll('[data-wcpath]').forEach(el=>el.onclick=()=>pathOpen(el.dataset.wcpath));
+    ov.querySelectorAll('[data-wcex]').forEach(el=>el.onclick=e=>{ e.stopPropagation();
+      pathOpen(el.dataset.wcex, el.dataset.wcexi==null?undefined:+el.dataset.wcexi); });
+    ov.querySelectorAll('[data-wclog]').forEach(el=>el.onclick=()=>{ wishLogSet(w,+el.dataset.wclog); rerender(); });
     // дата-ціль
     ov.querySelector('[data-wcdate]').onclick=()=>inputModal({title:'Дата-ціль', value:w.targetDate||'', placeholder:'Напр. Літо 2027', onOk:(v)=>{ w.targetDate=v; saveWishes(); rerender(); }});
     // кроки (тільки якщо власні, без зв'язаної цілі)
@@ -15956,16 +16031,76 @@
     w.woop=Object.assign({}, (w.woop&&typeof w.woop==='object')?w.woop:{}, {[k]:String(v==null?'':v).trim().slice(0,300)});
     saveWishes();
   }
-  function wishWoopHTML(w){
-    const en=ritEn(), wo=(w&&w.woop&&typeof w.woop==='object')?w.woop:{};
-    const rows=WISH_WOOP.map(f=>{ const v=typeof wo[f[0]]==='string'?wo[f[0]]:'';
-      return `<button type="button" class="wc-woop ${f[0]==='plan'?'plan':''} ${v?'':'is-empty'}" data-wcwoop="${f[0]}">
-        <span class="wc-woop-k">${esc(en?f[2]:f[1])}</span>
-        <span class="wc-woop-v">${v?esc(v):esc(en?f[4]:f[3])}</span></button>`; }).join('');
+  /* ── В1+ «Шлях мрії» (28.11.2026): Сенс → Результат → Перешкода → План ──
+     Сенс — це давнє поле w.desc («Чому я цього хочу»), решта — w.woop. Порожній крок не сірий:
+     під ним два приклади з шаблонів (70-wish-path.js) і «Написати своє».
+     Під планом — «Спрацювало сьогодні?»: w.woopLog={'РРРР-ММ-ДД':1|0}, лише з тапу. */
+  const WISH_PATH=[ // ключ · назва uk · назва en · підказка uk · підказка en · колір
+    ['why', 'Сенс · навіщо мені це', 'Meaning · why it matters', 'Що ця мрія дасть тобі по-справжньому?', 'What will this dream really give you?', '#34c77b'],
+    ['res', 'Результат · як це відчувається', 'Outcome · how it feels', WISH_WOOP[0][3], WISH_WOOP[0][4], '#5b8def'],
+    ['obs', 'Перешкода в мені', 'Inner obstacle', WISH_WOOP[1][3], WISH_WOOP[1][4], '#e0607e'],
+    ['plan','План · якщо — то', 'Plan · if — then', WISH_WOOP[2][3], WISH_WOOP[2][4], '#e8a33c']
+  ];
+  function wishPathVal(w,k){
+    if(!w) return '';
+    if(k==='why') return typeof w.desc==='string'?w.desc:'';
+    const wo=(w.woop&&typeof w.woop==='object')?w.woop:{};
+    return typeof wo[k]==='string'?wo[k]:'';
+  }
+  // obsK — ключ перешкоди з бібліотеки (щоб показати плани саме під неї); своє слово — без ключа
+  function wishPathSet(w,k,v,obsK){
+    if(!w) return;
+    if(k==='why'){ w.desc=String(v==null?'':v).trim().slice(0,500); saveWishes(); return; }
+    if(k==='obs'){
+      const wo=Object.assign({}, (w.woop&&typeof w.woop==='object')?w.woop:{});
+      if(obsK) wo.obsK=String(obsK).slice(0,24); else delete wo.obsK;
+      w.woop=wo;
+    }
+    wishWoopSet(w,k,v);
+  }
+  function wishLogSet(w,val){
+    if(!w) return;
+    const ds=ymdLocal(), log=Object.assign({}, (w.woopLog&&typeof w.woopLog==='object')?w.woopLog:{});
+    if(log[ds]===val) delete log[ds]; else log[ds]=val?1:0;
+    const old=new Date(); old.setDate(old.getDate()-60); const cut=ymdLocal(old);
+    Object.keys(log).forEach(d=>{ if(d<cut) delete log[d]; });   // журнал не росте безкінечно
+    w.woopLog=log; saveWishes();
+  }
+  function wishPathHTML(w){
+    const en=ritEn(), log=(w.woopLog&&typeof w.woopLog==='object')?w.woopLog:{};
+    const tpl=k=>(typeof wishPathTpl==='function')?wishPathTpl(k,w):[];
+    const done=WISH_PATH.filter(f=>wishPathVal(w,f[0]).trim()).length;
+    const steps=WISH_PATH.map((f,i)=>{
+      const k=f[0], v=wishPathVal(w,k).trim(), last=i===WISH_PATH.length-1;
+      let lbl=en?f[2]:f[1];
+      if(k==='obs'&&v&&typeof wishObsName==='function'){ const nm=wishObsName(w); if(nm) lbl+=' · '+nm; }
+      let body;
+      if(v){
+        body=`<button type="button" class="wp-val" data-wcpath="${k}"><small class="wp-k">${esc(lbl)}</small><span class="wp-v">${esc(v)}</span></button>`;
+      } else {
+        const ex=tpl(k).slice(0,2).map(x=>`<button type="button" class="wp-ex" data-wcex="${k}" data-wcexi="${x.i}">${esc(x.t)}</button>`).join('');
+        body=`<div class="wp-empty"><small class="wp-k">${esc(lbl)}</small>
+          <span class="wp-hint">${en?'Empty for now. Take an example or write your own:':'Ще порожньо. Візьми приклад або напиши своє:'}</span>
+          <div class="wp-exs">${ex}<button type="button" class="wp-ex own" data-wcex="${k}">${en?'Write my own':'Написати своє'}</button></div></div>`;
+      }
+      if(k==='plan'&&v){
+        const ds=ymdLocal(), today=log[ds];
+        const days=[]; for(let j=6;j>=0;j--){ const d=new Date(); d.setDate(d.getDate()-j); const x=log[ymdLocal(d)];
+          days.push(`<i class="${x===1?'on':(x===0?'off':'')}"></i>`); }
+        const n=Object.keys(log).filter(d=>{ const lim=new Date(); lim.setDate(lim.getDate()-6); return d>=ymdLocal(lim)&&log[d]===1; }).length;
+        body=`<div class="wp-plan">${body}
+          <div class="wp-log"><span>${en?'Did it work today?':'Спрацювало сьогодні?'}</span>
+            <button type="button" class="wp-yes ${today===1?'on':''}" data-wclog="1" aria-pressed="${today===1}">${en?'Yes':'Так'}</button>
+            <button type="button" class="wp-no ${today===0?'on':''}" data-wclog="0" aria-pressed="${today===0}">${en?'Not yet':'Ще ні'}</button></div>
+          <div class="wp-week" role="img" aria-label="${en?`Worked ${n} of 7 days`:`Спрацювало ${n} з 7 днів`}">${days.join('')}</div></div>`;
+      }
+      return `<div class="wp-step ${v?'has':'is-empty'} ${last?'last':''}" style="--wpc:${f[5]}">
+        <div class="wp-rail"><span class="wp-dot">${i+1}</span>${last?'':'<i></i>'}</div>
+        <div class="wp-body">${body}</div></div>`;
+    }).join('');
     return `<div class="wcard-field">
-      <div class="wcard-fl">🧭 ${en?'Dream + obstacle':'Мрія + перешкода'}</div>
-      <div class="wc-woop-sub">${en?'A dream with an obstacle and a plan works better than a dream alone.':'Мрія разом із перешкодою і планом працює краще, ніж сама мрія.'}</div>
-      <div class="wc-woop-list">${rows}</div></div>`;
+      <div class="wcard-fl">🧭 ${en?'Dream path':'Шлях мрії'} · ${done}/${WISH_PATH.length}</div>
+      <div class="wp">${steps}</div></div>`;
   }
   function pickProofPhoto(id, cb){
     const w=wishes.find(x=>x.id===id); if(!w) return;
@@ -30451,7 +30586,8 @@
       // без requestAnimationFrame: кличуть лише з таймерів (фокус, клавіатура встоялась, друк), чекати кадру нема чого
       {
         const top0 = vv ? vv.offsetTop : 0, h0 = vv ? vv.height : window.innerHeight;
-        let bottom = top0 + h0;
+        // острівці Safari над клавіатурою (iOS 26) visualViewport не рахує — віднімаємо їх самі (03-platform.js)
+        let bottom = top0 + h0 - window.kbAcc(kbHeight());
         document.querySelectorAll(BARS).forEach(b=>{
           if(b.hidden || b.contains(el)) return;
           const cs=getComputedStyle(b); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return;
@@ -32030,7 +32166,7 @@
     // клавіатура: composer тримається над нею (iOS не зсуває fixed-елементи сам)
     const vv=window.visualViewport;
     if(vv){ const sync=()=>{ if(!document.getElementById('scr-channel').classList.contains('active')){ comp.style.bottom=''; return; }
-        const kb=Math.max(0, window.innerHeight - vv.height - vv.offsetTop); comp.style.bottom = kb>120 ? kb+'px' : ''; };
+        const kb=Math.max(0, window.innerHeight - vv.height - vv.offsetTop); comp.style.bottom = kb>120 ? (kb+window.kbAcc(kb))+'px' : ''; };   // + острівці Safari (03-platform.js)
       vv.addEventListener('resize',sync); vv.addEventListener('scroll',sync); }
   }
   function chAutoGrow(){ const inp=document.getElementById('chInput'); if(!inp) return; inp.style.height='auto'; inp.style.height=Math.min(140,inp.scrollHeight)+'px'; }
@@ -44214,6 +44350,205 @@
     go(0);
   }
   window.visSession=visSession;
+  /* ════════ Шлях мрії: шаблони і шторка поля (В1+, 28.11.2026) ════════
+     Картка мрії (06-wishes.js, wishPathHTML) показує 4 кроки: Сенс → Результат → Перешкода → План.
+     Тап по кроку відкриває шторку: питання, поле «своїми словами» і шаблони під ним.
+     Шаблон спершу розгортається почитати («Чому так буває», «Як звучить»), і лише «Взяти в поле»
+     кладе текст у поле — далі його можна дописати. Пишемо в мрію тільки по «Готово» (wishPathSet).
+     Перешкода з шаблону запамʼятовує свій ключ (w.woop.obsK) — тоді на кроці «План» видно плани саме під неї. */
+
+  // ── шаблони: [uk, en] ──
+  const WP_WHY=[
+    {t:['Свобода','Freedom'], x:['Свобода обирати, де жити й працювати','Freedom to choose where to live and work']},
+    {t:['Спокій за близьких','Peace for my people'], x:['Спокій за близьких — знати, що їм добре','Peace of mind that my loved ones are okay']},
+    {t:['Довести собі','Prove it to myself'], x:['Довести собі, що можу','Prove to myself that I can']},
+    {t:['Час із рідними','Time with loved ones'], x:['Більше часу з людьми, яких люблю','More time with the people I love']},
+    {t:['Здоровʼя','Health'], x:['Здоровʼя й сили на роки вперед','Health and energy for years ahead']},
+    {t:['Творити','Create'], x:['Творити й ділитися тим, що вмію','Create and share what I can do']},
+    {t:['Безпека','Security'], x:['Подушка безпеки — і спокійний сон','A safety cushion — and calm sleep']}
+  ];
+  const WP_RES=[
+    {t:['Без тривоги','No anxiety'], x:['Прокидаюсь без тривоги про гроші','I wake up without money anxiety']},
+    {t:['Гордість','Pride'], x:['Відчуваю гордість, коли розповідаю про це','I feel proud when I talk about it']},
+    {t:['Час на себе','Time for me'], x:['Маю час і сили на себе','I have time and energy for myself']},
+    {t:['Легкість','Lightness'], x:['Легкість у тілі й ясна голова','A light body and a clear head']},
+    {t:['Близькі поруч','My people near'], x:['Близькі поруч, і їм добре','My people are close, and they are well']}
+  ];
+  const WP_OBS=[
+    {k:'tired', t:['Втома ввечері','Evening tiredness'], sub:['«нема сил — потім»','“no energy — later”'],
+      why:['Сила волі витрачається за день. Ввечері мозок обирає найлегше — це не лінь, а механіка.','Willpower gets used up during the day. In the evening the brain picks the easiest option — not laziness, just mechanics.'],
+      x:['Ввечері нема сил, і я обираю легке замість важливого','In the evening I have no energy and pick the easy thing over the important one'],
+      plans:[['Якщо о 20:00 нема сил — то роблю лише 5 хвилин','If I have no energy at 8 pm — then I do just 5 minutes'],
+             ['Якщо втома — то спершу душ, потім вирішую','If I am tired — then shower first, decide after']]},
+    {k:'phone', t:['Телефон і стрічка','Phone and feeds'], sub:['«ще хвилинку погортаю»','“just one more minute”'],
+      why:['Стрічка дає швидку нагороду, мрія — повільну. Коли телефон під рукою, швидка перемагає майже завжди.','Feeds give a fast reward, a dream a slow one. With the phone at hand, the fast one almost always wins.'],
+      x:['Рука сама тягнеться до телефону, і час зникає','My hand reaches for the phone and time disappears'],
+      plans:[['Якщо сідаю працювати — то телефон іде в іншу кімнату на 25 хв','If I sit down to work — then the phone goes to another room for 25 min'],
+             ['Якщо відкрито стрічку без мети — то закриваю і роблю один крок до мрії','If I open a feed with no purpose — then I close it and take one step toward the dream'],
+             ['Якщо 22:00 — то телефон на зарядку поза спальнею','If it is 10 pm — then the phone charges outside the bedroom']]},
+    {k:'later', t:['«Потім»','“Later”'], sub:['крок здається завеликим','the step feels too big'],
+      why:['Великий крок лякає, і мозок відкладає його, щоб не відчувати дискомфорт.','A big step feels scary, so the brain postpones it to avoid discomfort.'],
+      x:['Відкладаю на потім, бо крок здається завеликим','I put it off because the step feels too big'],
+      plans:[['Якщо думаю «потім» — то починаю з 2 хвилин прямо зараз','If I think “later” — then I start with 2 minutes right now'],
+             ['Якщо крок великий — то ділю його на найменший перший рух','If the step is big — then I cut it down to the smallest first move']]},
+    {k:'fear', t:['Страх оцінки','Fear of judgement'], sub:['«а що скажуть»','“what will they say”'],
+      why:['Показати незавершене — ризик почути критику. Простіше не показувати зовсім.','Showing unfinished work risks criticism. It feels easier not to show it at all.'],
+      x:['Боюсь, що скажуть інші, і не показую свою роботу','I fear what others will say, so I do not show my work'],
+      plans:[['Якщо страшно показати — то показую одній людині, якій довіряю','If I am scared to show it — then I show it to one person I trust']]},
+    {k:'money', t:['Імпульсивні витрати','Impulse spending'], sub:['купую, коли сумно','buying when sad'],
+      why:['Покупка радує одразу, заощадження — колись. Утома й смуток підсилюють тягу.','A purchase pleases now, savings someday. Tiredness and sadness make the pull stronger.'],
+      x:['Купую не за списком, коли сумно чи втомлено','I buy things off my list when I am sad or tired'],
+      plans:[['Якщо хочеться купити не за списком — то чекаю 24 години','If I want to buy something off my list — then I wait 24 hours'],
+             ['Якщо тягне до доставки — то готую просте і кидаю суму в скарбничку мрії','If I crave delivery — then I cook something simple and put the money in the dream jar']]},
+    {k:'perfect', t:['Перфекціонізм','Perfectionism'], sub:['«ще не ідеально»','“not perfect yet”'],
+      why:['Ідеал недосяжний, тож робота ніколи не «готова» — і не виходить у світ.','Perfect is unreachable, so the work is never “ready” — and never goes out.'],
+      x:['Не віддаю роботу, доки вона не ідеальна','I do not let work go until it is perfect'],
+      plans:[['Якщо не ідеально — то віддаю на 80% і покращую потім','If it is not perfect — then I ship at 80% and improve later']]},
+    {k:'doubt', t:['«У мене не вийде»','“I can’t do it”'], sub:['сумнів у собі','self-doubt'],
+      why:['Мозок памʼятає невдачі яскравіше за успіхи, тому сумнів здається правдою.','The brain remembers failures more vividly than wins, so doubt feels true.'],
+      x:['Думаю, що в мене не вийде, і не починаю','I think I will fail, so I do not start'],
+      plans:[['Якщо думаю «не вийде» — то згадую один доказ з минулого тижня','If I think “it won’t work” — then I recall one proof from last week']]}
+  ];
+  const WP_PLAN_GEN=[
+    ['Якщо пропущено день — то завтра роблю найменшу версію, але роблю','If I miss a day — then tomorrow I do the smallest version, but I do it'],
+    ['Якщо сумнів — то роблю 2 хвилини і дивлюсь, як піде','If I doubt — then I do 2 minutes and see how it goes']
+  ];
+  const WP_Q={
+    why:{q:['Навіщо тобі ця мрія?','Why do you want this dream?'],
+         d:['Сенс — паливо на важкі дні. Пиши не про річ, а про те, що вона змінить у житті.','Meaning is fuel for hard days. Write not about the thing, but about what it changes in your life.']},
+    res:{q:['Як це відчувається, коли вже здійснилось?','How does it feel once it has come true?'],
+         d:['Опиши один момент, ніби він уже є: що бачиш, чуєш, відчуваєш.','Describe one moment as if it is already here: what you see, hear, feel.']},
+    obs:{q:['Що в тобі самому може завадити?','What in you could get in the way?'],
+         d:['Не обставини, а звичка, страх чи втома. Чесна перешкода — половина плану.','Not circumstances — a habit, a fear, tiredness. An honest obstacle is half the plan.']},
+    plan:{q:['Якщо перешкода прийде — що ти зробиш?','If the obstacle shows up — what will you do?'],
+         d:['«Якщо — то» обирає дію наперед: у важкий момент не треба думати.','“If — then” picks the action in advance: no thinking needed in the hard moment.']}
+  };
+  const wpEn=()=>(typeof ritEn==='function'&&ritEn());
+  const wpL=a=>Array.isArray(a)?(wpEn()?a[1]:a[0]):'';
+  function wpObsByKey(k){ return WP_OBS.find(o=>o.k===k)||null; }
+  function wishObsName(w){ const k=w&&w.woop&&w.woop.obsK; const o=k?wpObsByKey(k):null; return o?wpL(o.t):''; }
+
+  /* Шаблони кроку → [{i, t (назва), x (текст), why?, sub?, obsK?}] — мовою застосунку.
+     План: спершу плани під обрану перешкоду, потім загальні. */
+  function wishPathTpl(k,w){
+    if(k==='why') return WP_WHY.map((o,i)=>({i, t:wpL(o.t), x:wpL(o.x)}));
+    if(k==='res') return WP_RES.map((o,i)=>({i, t:wpL(o.t), x:wpL(o.x)}));
+    if(k==='obs') return WP_OBS.map((o,i)=>({i, t:wpL(o.t), x:wpL(o.x), why:wpL(o.why), sub:wpL(o.sub), obsK:o.k}));
+    if(k==='plan'){
+      const o=wpObsByKey(w&&w.woop&&w.woop.obsK);
+      const list=(o?o.plans:[]).concat(WP_PLAN_GEN);
+      return list.map((p,i)=>({i, t:wpL(p), x:wpL(p)}));
+    }
+    return [];
+  }
+
+  /* Шторка кроку. opts.open — номер шаблону, який розгорнути одразу (тап по прикладу в картці);
+     opts.onSave — перемалювати картку після «Готово». */
+  function wishPathSheet(w,k,opts){
+    opts=opts||{};
+    const f=(typeof WISH_PATH!=='undefined')?WISH_PATH.find(x=>x[0]===k):null; if(!w||!f||!WP_Q[k]) return;
+    const en=wpEn(), idx=WISH_PATH.indexOf(f);
+    const orig=wishPathVal(w,k), origKey=(k==='obs'&&w.woop&&w.woop.obsK)||'';
+    const st={text:orig, open:(typeof opts.open==='number')?opts.open:-1, taken:''};
+    const ov=document.createElement('div'); ov.className='asheet wps';
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="asheet-in"></div>';
+    document.body.appendChild(ov);
+    const box=ov.firstChild, close=()=>ov.remove();
+    const draw=()=>{
+      const tpls=wishPathTpl(k,w), cur=tpls.find(x=>x.i===st.open);
+      const obsNm=k==='plan'?wishObsName(w):'';
+      const chips=tpls.map(x=>`<button type="button" class="wps-chip ${x.i===st.open?'on':''}" data-wpsopen="${x.i}" aria-expanded="${x.i===st.open}">${esc(x.t)}</button>`).join('');
+      const prev=cur?`<div class="wps-prev">
+          ${k==='plan'?'':`<b>${esc(cur.t)}</b>`}
+          ${cur.why?`<p><b>${en?'Why it happens:':'Чому так буває:'}</b> ${esc(cur.why)}</p>`:''}
+          <p>${k==='plan'?'':`<b>${en?'How it sounds:':'Як звучить:'}</b> `}«${esc(cur.x)}»</p>
+          <button type="button" class="wps-take" data-wpstake="1">${en?'Put in the field — and edit':'Взяти в поле — і дописати'}</button></div>`:'';
+      box.innerHTML=`<div class="asheet-grip"></div>
+        <div class="wps-step" style="--wpc:${f[5]}">${en?'Step':'Крок'} ${idx+1}/${WISH_PATH.length} · ${esc(en?f[2]:f[1])}</div>
+        <div class="asheet-title wps-q">${esc(wpL(WP_Q[k].q))}</div>
+        <div class="asheet-sub wps-d">${esc(wpL(WP_Q[k].d))}</div>
+        <label class="wps-lbl" for="wpsTa">${en?'In your own words':'Своїми словами'}</label>
+        <textarea class="wps-ta" id="wpsTa" rows="3" maxlength="${k==='why'?500:300}" placeholder="${esc(en?f[4]:f[3])}">${esc(st.text)}</textarea>
+        <div class="wps-h"><span>${k==='plan'&&obsNm?(en?'Plans for «':'Плани під «')+esc(obsNm)+'»':(en?'Or pick a template':'Або обери шаблон')}</span>
+          ${k==='obs'&&typeof wishObsLibrary==='function'?`<button type="button" class="wps-lib" data-wpslib="1">${en?'Whole library':'Уся бібліотека'}</button>`:''}</div>
+        <div class="wps-chips">${chips}</div>
+        ${prev}
+        <button type="button" class="red-ok" data-wpsok="1">${en?'Done':'Готово'}</button>
+        <button type="button" class="asheet-cancel">${en?'Cancel':'Скасувати'}</button>`;
+      const ta=box.querySelector('#wpsTa'); ta.oninput=()=>{ st.text=ta.value; };
+      box.querySelector('.asheet-cancel').onclick=close;
+      box.querySelectorAll('[data-wpsopen]').forEach(b=>b.onclick=()=>{ st.text=ta.value; const i=+b.dataset.wpsopen; st.open=st.open===i?-1:i; draw(); });
+      const tk=box.querySelector('[data-wpstake]'); if(tk) tk.onclick=()=>{
+        const c=wishPathTpl(k,w).find(x=>x.i===st.open); if(!c) return;
+        st.text=c.x; st.taken=c.obsK||''; st.open=-1; draw();
+        const t2=box.querySelector('#wpsTa'); if(t2){ t2.focus(); try{ t2.setSelectionRange(t2.value.length,t2.value.length); }catch(_){} } };
+      const lb=box.querySelector('[data-wpslib]'); if(lb) lb.onclick=()=>{ close(); wishObsLibrary(w,{onSave:opts.onSave}); };
+      box.querySelector('[data-wpsok]').onclick=()=>{
+        const v=String(ta.value||'').trim();
+        if(v!==orig.trim()||st.taken){
+          // ключ перешкоди: узятий шаблон; або старий, якщо текст не чіпали; своє слово — без ключа
+          const key=k==='obs'?(st.taken||(v===orig.trim()?origKey:'')):'';
+          wishPathSet(w,k,v,key);
+        }
+        close(); try{ if(typeof opts.onSave==='function') opts.onSave(); }catch(e){ console.error('wishPathSheet',e); }
+      };
+    };
+    draw();
+    ov.onclick=e=>{ if(e.target===ov) close(); };
+  }
+  window.wishPathSheet=wishPathSheet;
+
+  /* ── Бібліотека перешкод (28.11.2026) ──
+     Сім типових перешкод: розгорни — прочитай «чому так буває» — візьми готовий план.
+     «Взяти» пише перешкоду (з ключем obsK) і план разом. Якщо в мрії вже є своя перешкода
+     чи план з іншим текстом — спершу питаємо, бо це заміна написаного людиною. */
+  function wishObsLibrary(w,opts){
+    opts=opts||{}; if(!w) return;
+    const en=wpEn(), st={open:(w.woop&&w.woop.obsK)||''};
+    const ov=document.createElement('div'); ov.className='asheet wps wpl';
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="asheet-in"></div>';
+    document.body.appendChild(ov);
+    const box=ov.firstChild, close=()=>ov.remove();
+    const done=()=>{ close(); try{ if(typeof opts.onSave==='function') opts.onSave(); }catch(e){ console.error('wishObsLibrary',e); } };
+    const take=(o,pi)=>{
+      const obsT=wpL(o.x), planT=wpL(o.plans[pi]);
+      const put=()=>{ wishPathSet(w,'obs',obsT,o.k); wishPathSet(w,'plan',planT); done(); };
+      const curO=wishPathVal(w,'obs').trim(), curP=wishPathVal(w,'plan').trim();
+      if((curO&&curO!==obsT)||(curP&&curP!==planT)) confirmSheet({
+        title:en?'Replace your obstacle and plan?':'Замінити твою перешкоду і план?',
+        sub:en?'What you wrote will be replaced by the template. You can edit it afterwards.':'Написане тобою заміниться шаблоном. Потім його можна дописати.',
+        ic:'edit', okLabel:en?'Replace':'Замінити', onOk:put});
+      else put();
+    };
+    const draw=()=>{
+      const rows=WP_OBS.map(o=>{ const op=o.k===st.open;
+        const plans=op?o.plans.map((p,i)=>`<div class="wpl-plan"><span>${esc(wpL(p))}</span>
+            <button type="button" class="wpl-take" data-wpltake="${esc(o.k)}" data-wplp="${i}">${en?'Take':'Взяти'}</button></div>`).join(''):'';
+        return `<div class="wpl-item ${op?'open':''}">
+          <button type="button" class="wpl-head" data-wplopen="${esc(o.k)}" aria-expanded="${op}">
+            <span class="wpl-dot" aria-hidden="true"></span>
+            <span class="wpl-tx"><b>${esc(wpL(o.t))}</b><small>${esc(wpL(o.sub))}</small></span>
+            <span class="wpl-ar" aria-hidden="true">${op?'−':'+'}</span></button>
+          ${op?`<div class="wpl-body"><p><b>${en?'Why it happens.':'Чому так буває.'}</b> ${esc(wpL(o.why))}</p>
+            <div class="wpl-ph">${en?'Ready “if — then” plans':'Готові плани «якщо — то»'}</div>${plans}</div>`:''}
+        </div>`; }).join('');
+      box.innerHTML=`<div class="asheet-grip"></div>
+        <div class="asheet-title">${en?'Obstacles and plans':'Перешкоди і плани'}</div>
+        <div class="asheet-sub">${en?'Read, recognise yourself — take a plan.':'Прочитай, впізнай себе — візьми план.'}</div>
+        <div class="wpl-list">${rows}</div>
+        <button type="button" class="wpl-own" data-wplown="1">${en?'＋ My obstacle — write my own':'＋ Моя перешкода — написати своє'}</button>
+        <button type="button" class="asheet-cancel">${en?'Close':'Закрити'}</button>`;
+      box.querySelector('.asheet-cancel').onclick=close;
+      box.querySelectorAll('[data-wplopen]').forEach(b=>b.onclick=()=>{ const k=b.dataset.wplopen; st.open=st.open===k?'':k; draw(); });
+      box.querySelectorAll('[data-wpltake]').forEach(b=>b.onclick=()=>{ const o=wpObsByKey(b.dataset.wpltake); if(o) take(o,+b.dataset.wplp); });
+      box.querySelector('[data-wplown]').onclick=()=>{ close(); wishPathSheet(w,'obs',{onSave:opts.onSave}); };
+    };
+    draw();
+    ov.onclick=e=>{ if(e.target===ov) close(); };
+  }
+  window.wishObsLibrary=wishObsLibrary;
 </script>
 <div class="pg-backdrop" id="pgBackdrop"></div>
 <div class="pg-slash" id="pgSlash">
@@ -46657,9 +46992,11 @@
         var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
         if(h===kbLast) return; kbLast=h;
-        box.style.bottom = h ? (h+8)+'px' : '';
-        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60)+'px' : '';
-        document.body.style.setProperty('--pgc-kb', h+'px');
+        // + острівці Safari над клавіатурою (iOS 26 їх не рахує — window.kbAcc, 03-platform.js)
+        var acc=h?window.kbAcc(h):0;
+        box.style.bottom = h ? (h+acc+8)+'px' : '';
+        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
+        document.body.style.setProperty('--pgc-kb', (h+acc)+'px');
       };
       var kb=function(){ if(kbQ) return; kbQ=true; requestAnimationFrame(kbApply); };
       vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); }
@@ -47832,7 +48169,7 @@
     pgMenuTheme(rbBar); rbSync();
     if(phone){
       var vv=window.visualViewport, bottom=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
-      rbBar.style.left=''; rbBar.style.top=''; rbBar.style.bottom=(bottom+8)+'px';
+      rbBar.style.left=''; rbBar.style.top=''; rbBar.style.bottom=(bottom+window.kbAcc(bottom)+8)+'px';   // + острівці Safari (03-platform.js)
     } else {
       var r=s.getRangeAt(0).getBoundingClientRect(), w=rbBar.offsetWidth||300;
       rbBar.style.bottom=''; rbBar.style.top=Math.max(8,r.top-rbBar.offsetHeight-10)+'px';
@@ -47860,7 +48197,9 @@
   // записати поле в блок (позначки) — так само, як це робить набір тексту
   function rbSave(el){ el=el||rbEl; if(!el) return; if(rbIsPgc(el)){ pgcApi.save(el); return; } var lc=locate(el.dataset.edit); if(!lc) return; setTxt(lc.block,txFromDom(el)); save(); }
   document.addEventListener('selectionchange',function(){ if(!rbBusy) setTimeout(rbPlace,0); });
-  if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(rbEl) rbPlace(); }); window.visualViewport.addEventListener('scroll',function(){ if(rbEl) rbPlace(); }); }
+  // раз на кадр, а не на кожну з десятків подій, поки їде клавіатура (28.11.2026: панель «лагала»)
+  if(window.visualViewport){ var rbQ=false, rbVv=function(){ if(!rbEl||rbQ) return; rbQ=true; requestAnimationFrame(function(){ rbQ=false; if(rbEl&&!rbBusy) rbPlace(); }); };
+    window.visualViewport.addEventListener('resize',rbVv); window.visualViewport.addEventListener('scroll',rbVv); }
   // кнопки панелі не забирають фокус у тексту — інакше на iPhone ховається клавіатура
   rbBar.addEventListener('pointerdown',function(e){ e.preventDefault(); });
   rbBar.addEventListener('mousedown',function(e){ e.preventDefault(); });
@@ -51757,7 +52096,7 @@ try{
     var vv=window.visualViewport;
     var updKb=function(){ try{
       var kb=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      document.documentElement.style.setProperty('--fdkb', (kb>80?kb:0)+'px');
+      document.documentElement.style.setProperty('--fdkb', (kb>80?kb+(window.kbAcc?window.kbAcc(kb):0):0)+'px');   // + острівці Safari
     }catch(_){} };
     vv.addEventListener('resize',updKb); vv.addEventListener('scroll',updKb); updKb();
   }
