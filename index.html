@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-28-2312-c7c5356';
+  var BUILD='2026-11-29-0832-425dac3';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -2021,23 +2021,37 @@
   #pgComposer.pgc-search .pgc-field{display:flex !important;}
   .pgbm-q{flex:1;min-width:0;height:40px;border:0;outline:none;background:transparent;color:var(--pg-fg);font:inherit;font-size:16px;padding:0 6px;-webkit-appearance:none;appearance:none;}
   .pgbm-q::placeholder{color:var(--pg-mut);}
-  .pgbm{flex:1 0 100%;order:-1;display:grid;gap:6px;max-height:min(46vh,380px);min-height:0;}
-  .pgbm-cats{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 2px;scrollbar-width:none;}
+  /* 28.11.2026 (варіант Б): стала висота (bmFit у 08b-rich-text.js), список гортається всередині —
+     раніше рядок сітки без minmax(0,1fr) не стискався, і нижні блоки лягали під поле «Знайти блок…» */
+  .pgbm{flex:1 0 100%;order:-1;display:flex;flex-direction:column;gap:8px;height:420px;min-height:0;min-width:0;max-width:100%;}
+  .pgbm-rec{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 4px 0;}
+  .pgbm-rec button{border:0;border-radius:16px;min-height:62px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    cursor:pointer;font:inherit;color:var(--pg-fg);background:color-mix(in srgb,var(--pg-fg) 6%,transparent);}
+  .pgbm-rec .sic{color:var(--sc);display:grid;} .pgbm-rec .sic svg{width:22px;height:22px;}
+  /* лінійні значки: без цього svg заливався чорним — «Завдання» ставало квадратом, заголовки крапками (28.11.2026) */
+  .pgbm .sic svg{stroke:currentColor;fill:none;stroke-width:1.8;}
+  .pgbm-rec small{font-size:11px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pgbm.tight .pgbm-rec{display:none;}
+  .pgbm-cats{flex:none;display:flex;gap:6px;overflow-x:auto;padding:2px 4px 8px;scrollbar-width:none;scroll-behavior:smooth;
+    border-bottom:1px solid color-mix(in srgb,var(--pg-fg) 10%,transparent);}
   .pgbm-cats::-webkit-scrollbar{display:none;}
-  .pgbm-cats button{flex:none;border:0;border-radius:999px;min-height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  .pgbm-cats button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;min-height:34px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
     background:color-mix(in srgb,var(--pg-fg) 7%,transparent);color:var(--pg-fg);}
-  .pgbm-cats button.on{background:var(--pg-acc);color:#fff;}
+  .pgbm-cats button i{width:8px;height:8px;border-radius:4px;background:var(--sc);}
+  .pgbm-cats button.on{background:color-mix(in srgb,var(--sc) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 60%,transparent);}
   .pgbm-cats .pgbm-shop b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#ff5c7a;color:#fff;font-size:11px;margin-left:4px;}
-  .pgbm-list{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;gap:2px;padding:0 2px 2px;min-height:0;}
-  .pgbm-it{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;min-height:48px;padding:6px 10px;text-align:left;cursor:pointer;
+  .pgbm-list{position:relative;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 2px 10px;}
+  .pgbm-sec{padding-top:6px;}
+  .pgbm-h{margin:0;padding:8px 10px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--sc) 70%,var(--pg-fg));}
+  .pgbm-it{display:flex;width:100%;align-items:center;gap:12px;border:0;border-radius:14px;min-height:52px;padding:6px 10px;text-align:left;cursor:pointer;
     background:transparent;color:var(--pg-fg);font:inherit;}
   .pgbm-it:hover,.pgbm-it.on{background:color-mix(in srgb,var(--pg-fg) 8%,transparent);}
-  .pgbm-it .sic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 22%,transparent);color:var(--sc);}
-  .pgbm-it .sic svg{width:18px;height:18px;}
+  .pgbm-it .sic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 20%,transparent);color:var(--sc);}
+  .pgbm-it .sic svg{width:20px;height:20px;}
   .pgbm-t{display:grid;min-width:0;} .pgbm-t b{font-size:15px;font-weight:700;} .pgbm-t small{font-size:12px;color:var(--pg-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .pgbm-more{justify-content:center;font-size:13px;font-weight:700;color:var(--pg-acc);}
+  .pgbm-more{justify-content:center;margin-top:6px;font-size:13px;font-weight:700;color:var(--pg-acc);background:color-mix(in srgb,var(--pg-fg) 5%,transparent);}
   .pgbm-none{padding:14px;text-align:center;font-size:13px;color:var(--pg-mut);}
-  .pgbm-it:focus-visible,.pgbm-cats button:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px;}
+  .pgbm-it:focus-visible,.pgbm-cats button:focus-visible,.pgbm-rec button:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px;}
   /* «⋯» — велика панель на місці клавіатури (телефон) / віконце над карткою (ноутбук) */
   .pg-rbar [data-rb="more"]{font-size:18px;font-weight:800;}
   .pg-pane{position:fixed;left:0;right:0;bottom:0;z-index:250;box-sizing:border-box;display:grid;gap:10px;align-content:start;
@@ -10935,6 +10949,10 @@
     .aiscr .td-lens{max-width:none;}
     @keyframes tdPanelIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
   }
+
+  /* «＋ В календар телефону» у шторці блоку Планера (28.11.2026) */
+  .pl-sheet-cal{display:block;width:100%;min-height:44px;margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card-2);color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
   /* ════════ Фініш ранку (Z3, 28.11.2026) — 72-rit-finish.js ════════
      Шар 1290, як сеанс візуалізації: над покроковим режимом настроїв (1250), під шторками (1300).
      Візуалізація по фото («Момент», 1400) відкривається вже після того, як цей екран закрито. */
@@ -24663,6 +24681,7 @@
           <option value="">— без папки —</option>
           ${folderKeys.map(k=>`<option value="${esc(k)}" ${(b&&b.folder===k)?'selected':''}>${esc(folders[k].emoji||'📁')} ${esc(folders[k].name||'Папка')}</option>`).join('')}
         </select>`:''}
+        ${b?`<button type="button" class="pl-sheet-cal" id="pbCal">＋ В календар телефону</button>`:''}
         <div class="pl-sheet-btns">
           ${b?`<button class="pl-sheet-del" id="pbDel">Видалити</button>`:''}
           <button class="pl-sheet-cancel" id="pbCancel">Скасувати</button>
@@ -24768,6 +24787,16 @@
     renderLinkExtra();
     linkTypeSel.onchange=renderLinkExtra;
     ov.querySelector('#pbCancel').onclick=close;
+    /* «＋ В календар» (28.11.2026, варіант А): одна подія файлом .ics з того, що зараз у полях.
+       Нічого не зберігає — лише віддає файл календарю телефону чи Mac. */
+    { const cb=ov.querySelector('#pbCal'); if(cb) cb.onclick=()=>{
+        const t=(ov.querySelector('#pbTitle').value||'').trim()||(b&&b.t)||'Frequency';
+        const hm=v=>{ const m=String(v||'').match(/^(\d{1,2}):(\d{2})/); return m?(+m[1]+(+m[2])/60):null; };
+        const h0=hm(ov.querySelector('#pbFrom').value), h1=hm(ov.querySelector('#pbTo').value);
+        const rv=ov.querySelector('#pbRemind').value;
+        try{ if(typeof window.plIcsOpen==='function') window.plIcsOpen({ds, h:h0!=null?h0:(b?b.h:9), endH:h1!=null?h1:null, t, remind:rv===''?null:+rv, id:b&&b.id}); }
+        catch(e){ console.error('plIcsOpen',e); }
+      }; }
     ov.querySelector('#pbOk').onclick=()=>{
       const t=ov.querySelector('#pbTitle').value.trim();
       const from=plHMtoDec(fromSel.value), to=plHMtoDec(toSel.value);
@@ -39060,6 +39089,35 @@
       };
     });
   }
+
+  /* ════════ «＋ В календар»: одна подія у форматі .ics (28.11.2026, варіант А) ════════
+     Календар iPhone, Mac чи Google відкриває файл і пропонує «Додати». Час — «плаваючий»
+     (без поясу): пристрій ставить подію на свій місцевий час, як у Планері.
+     Нічого не пише в сховище. Підписка webcal (варіант Б) — окремим кроком. */
+  function plIcsText(ev){
+    const pad=n=>String(n).padStart(2,'0');
+    const dt=(ds,h)=>{ const H=Math.floor(h), M=Math.round((h-H)*60); const d=String(ds).replace(/-/g,'');
+      return d+'T'+pad(Math.min(H,23))+pad(H>=24?59:M)+'00'; };
+    const txt=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+    const now=new Date(), stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+    const h=+ev.h||0, end=(ev.endH!=null&&+ev.endH>h)?+ev.endH:h+1;
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frequency//Planner//UK','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+      'UID:'+String(ev.id||('b'+Date.now())).replace(/[^\w.-]/g,'')+'-'+String(ev.ds).replace(/-/g,'')+'@frequency',
+      'DTSTAMP:'+stamp,'DTSTART:'+dt(ev.ds,h),'DTEND:'+dt(ev.ds,end),'SUMMARY:'+txt(ev.t)];
+    if(ev.remind!=null&&ev.remind>=0) L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(ev.t),'TRIGGER:-PT'+(+ev.remind)+'M','END:VALARM');
+    L.push('END:VEVENT','END:VCALENDAR');
+    return L.join('\r\n')+'\r\n';
+  }
+  function plIcsOpen(ev){
+    const ics=plIcsText(ev);
+    const name=(String(ev.t||'podiya').replace(/[^\wа-яіїєґА-ЯІЇЄҐ -]/g,'').trim().slice(0,40)||'podiya')+'.ics';
+    const a=document.createElement('a');
+    a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+    a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+    try{ if(typeof plToast==='function') plToast('Відкрий файл — календар запропонує додати подію'); }catch(_){}
+    return ics;
+  }
+  window.plIcsText=plIcsText; window.plIcsOpen=plIcsOpen;
   /* ════════ Фінансові звички і «Школа грошей» (49-finlit.js, 10.10.2026) ════════
      Додає в Книгу правил (47-rules.js, масив RL) групу «Фінансові звички». Як і решта правил — лише пропонують,
      записує людина; кожне вимикається. Усе в головній валюті.
@@ -45999,16 +46057,20 @@
 (function(){
   /* «Студія»: категорії + преміальні лінійні іконки (feather-стиль) */
   var PGS_CATS=[
-    {id:'base',   t:'Базові',    ic:'text'},
-    {id:'struct', t:'Структура', ic:'toggle'},
-    {id:'folders',t:'Папки',     ic:'folder'},   /* 16.10.2026: «Папка» і «Підпапки» — окремим розділом */
-    {id:'media',  t:'Медіа',     ic:'photo'},
-    {id:'data',   t:'Звʼязки',   ic:'link'},   /* 10.10.2026: «Дані» + «Гроші» → одні «Звʼязки» — вікна в Планер, Журнал і Гаманець */
-    {id:'ai',     t:'AI',        ic:'text'},
+    /* 28.11.2026 (макет «Панель блоків», варіант Б): розділи за тим, ЗВІДКИ блок бере дані.
+       «Звʼязки» (17 блоків купою) → «Планер» і «Гроші»; «Папки» — у «Будову». c — колір розділу:
+       значки фарбуються ним, а не кожен своїм (світлі #f3f5f8 у заголовків губились на паперовій темі). */
+    {id:'base',   t:'Текст',  ic:'text',     c:'#7c8cff'},
+    {id:'struct', t:'Будова', ic:'win',      c:'#2bb5aa'},
+    {id:'media',  t:'Медіа',  ic:'photo',    c:'#ff6b9d'},
+    {id:'plan',   t:'Планер', ic:'calendar', c:'#e8a317'},
+    {id:'money',  t:'Гроші',  ic:'wallet',   c:'#2fb36d'},
+    {id:'ai',     t:'Флоу',   ic:'spark',    c:'#a48cff'},
   ];
+  function pgsCatOf(i){ for(var j=0;j<PGS_CATS.length;j++) if(PGS_CATS[j].id===i.cat) return PGS_CATS[j]; return PGS_CATS[0]; }
   var CATALOG=[
-    {cat:'ai', k:'ai',   t:'Флоу AI',     d:'AI-дія з цією сторінкою', c:'#9b8cff', ic:'text'},
-    {cat:'ai', k:'weekreview', t:'Огляд тижня', d:'AI-підсумок цієї сторінки, перегенерується', c:'#9b8cff', ic:'journal'},
+    {cat:'ai', k:'ai',   t:'Флоу AI',     d:'AI-дія з цією сторінкою', c:'#9b8cff', ic:'spark'},
+    {cat:'ai', k:'weekreview', t:'Огляд тижня', d:'AI-підсумок цієї сторінки, перегенерується', c:'#9b8cff', ic:'review'},
     {cat:'base', k:'note', t:'Текст',       d:'Звичайний абзац',      c:'#5b8def', ic:'text'},
     {cat:'base', k:'h1',   t:'Заголовок 1', d:'Великий',              c:'#f3f5f8', ic:'h1'},
     {cat:'base', k:'h2',   t:'Заголовок 2', d:'Середній',             c:'#c7cad3', ic:'h2'},
@@ -46017,37 +46079,37 @@
     {cat:'base', k:'bullet',t:'Маркер',     d:'Список з крапками',    c:'#5b8def', ic:'bullet'},
     {cat:'base', k:'num',  t:'Нумерований', d:'Список 1. 2. 3.',      c:'#9b8cff', ic:'num'},
     {cat:'media', k:'photo',t:'Фото',        d:'Картинка з пристрою',  c:'#ff6b9d', ic:'photo'},
-    {cat:'media', k:'attach',t:'Вкладення',  d:'Посилання, відео, аудіо чи файл — визначає саме', c:'#4ecdc4', ic:'link'},
+    {cat:'media', k:'attach',t:'Вкладення',  d:'Посилання, відео, аудіо чи файл — визначає саме', c:'#4ecdc4', ic:'clip'},
     {cat:'struct',k:'page', t:'Сторінка',  d:'Вкладений аркуш',      c:'#7c8cff', ic:'pagefile'},
     {cat:'struct',k:'toggle',t:'Тогл',      d:'Згортається',          c:'#5b8def', ic:'toggle'},
     {cat:'struct',k:'card', t:'Картка',    d:'Скло / колір / фото / рамка + вкладені блоки', c:'#7c8cff', ic:'win'},
-    {cat:'folders',k:'subs', t:'Підпапки', d:'Стрічка папок цієї папки, як сторіс — «＋» створює нову', c:'#f0b429', ic:'folder'},
-    {cat:'folders',k:'fold', t:'Папка',     d:'Одна папка застосунку в документі — відкрити або створити нову', c:'#f0b429', ic:'folder'},
-    {cat:'struct',k:'tbl',  t:'Таблиця',   d:'Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком', c:'#4ecdc4', ic:'db'},
-    {cat:'struct',k:'board', t:'Дошка',   d:'Сітка 12 колонок для віджетів, ресайз за кут', c:'#e8843c', ic:'db'},
+    {cat:'struct',k:'subs', t:'Підпапки', d:'Стрічка папок цієї папки, як сторіс — «＋» створює нову', c:'#f0b429', ic:'subs'},
+    {cat:'struct',k:'fold', t:'Папка',     d:'Одна папка застосунку в документі — відкрити або створити нову', c:'#f0b429', ic:'folder'},
+    {cat:'struct',k:'tbl',  t:'Таблиця',   d:'Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком', c:'#4ecdc4', ic:'table'},
+    {cat:'struct',k:'board', t:'Дошка',   d:'Сітка 12 колонок для віджетів, ресайз за кут', c:'#e8843c', ic:'board'},
     {cat:'struct',k:'divider',t:'Роздільник',d:'Лінія між секціями',  c:'#8b93a3', ic:'divider'},
     {cat:'base',k:'code',   t:'Код',        d:'Моноширинний + копіювати', c:'#4ecdc4', ic:'code'},
     /* ═══ Дані (core/48-widgets.js, 10.10.2026) — вікна в місію, трекер і Планер; лягають у дошку віджетів S/M/L.
        «План на день / місяць» (wplanday/wplanmonth) з меню прибрано — їх заміняє «Час папки»; старі блоки малюються як були. ═══ */
-    {cat:'data',k:'dtime',    t:'Час папки',    d:'Блоки Планера цієї папки: день, тиждень, місяць', c:'#5b8def', ic:'calendar'},
-    {cat:'data',k:'dtasks',   t:'Справи папки', d:'Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа', c:'#34c77b', ic:'task'},
-    {cat:'data',k:'dcal',     t:'Календар папки', d:'Місяць: блоки й події папки, тап — день у Планері', c:'#ff9a4d', ic:'calendar'},
-    {cat:'data',k:'dmission', t:'Місія папки', d:'Прогрес місії, наступний крок, дедлайн',        c:'#34c77b', ic:'target'},
-    {cat:'data',k:'dhabit',   t:'Трекер цілі', d:'Позначка щодня: ланцюг, шлях, сезон, росток, кільце',  c:'#e8843c', ic:'habits'},
-    {cat:'data',k:'dcount',   t:'Відлік до мети', d:'Скільки днів до фінішу місії',               c:'#9b8cff', ic:'calendar'},
-    {cat:'data',k:'countdown',t:'Відлік часу',    d:'До дати чи від дати: роки … секунди',          c:'#5ec8ff', ic:'countdown'},   /* 17.11.2026: старий блок «Відлік» — тепер віджет (48-widgets.js tmHTML) */
-    {cat:'data',k:'dsave',    t:'Скарбничка місії', d:'Скільки зібрано на місію з цілі, ＋ ₴',      c:'#34c77b', ic:'envelope'},
-    {cat:'data',k:'dcounter', t:'Лічильник місії', d:'Будь-яке число з метою: слова, кг, сторінки', c:'#f0b429', ic:'num'},
-    {cat:'data',k:'dphoto',   t:'Фото-прогрес',   d:'Було → стало: перше і останнє фото місії',  c:'#ff7a9c', ic:'photo'},
+    {cat:'plan',k:'dtime',    t:'Час папки',    d:'Блоки Планера цієї папки: день, тиждень, місяць', c:'#5b8def', ic:'clock'},
+    {cat:'plan',k:'dtasks',   t:'Справи папки', d:'Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа', c:'#34c77b', ic:'checks'},
+    {cat:'plan',k:'dcal',     t:'Календар папки', d:'Місяць: блоки й події папки, тап — день у Планері', c:'#ff9a4d', ic:'calendar'},
+    {cat:'plan',k:'dmission', t:'Місія папки', d:'Прогрес місії, наступний крок, дедлайн',        c:'#34c77b', ic:'target'},
+    {cat:'plan',k:'dhabit',   t:'Трекер цілі', d:'Позначка щодня: ланцюг, шлях, сезон, росток, кільце',  c:'#e8843c', ic:'flame'},
+    {cat:'plan',k:'dcount',   t:'Відлік до мети', d:'Скільки днів до фінішу місії',               c:'#9b8cff', ic:'flag'},
+    {cat:'plan',k:'countdown',t:'Відлік часу',    d:'До дати чи від дати: роки … секунди',          c:'#5ec8ff', ic:'countdown'},   /* 17.11.2026: старий блок «Відлік» — тепер віджет (48-widgets.js tmHTML) */
+    {cat:'money',k:'dsave',    t:'Скарбничка місії', d:'Скільки зібрано на місію з цілі, ＋ ₴',      c:'#34c77b', ic:'coin'},
+    {cat:'plan',k:'dcounter', t:'Лічильник місії', d:'Будь-яке число з метою: слова, кг, сторінки', c:'#f0b429', ic:'bars'},
+    {cat:'plan',k:'dphoto',   t:'Фото-прогрес',   d:'Було → стало: перше і останнє фото місії',  c:'#ff7a9c', ic:'twin'},
     /* гроші цієї папки — вікна в Гаманець (48-widgets.js) */
-    {cat:'data',  k:'wgin',     t:'Доходи',        d:'Дохід цієї папки: тип (основний/додатковий/пасивний), ціль', c:'#34c77b', ic:'envelope'},
-    {cat:'data',  k:'wgout',    t:'Витрати',       d:'Витрати цієї папки з лімітом на місяць',  c:'#ff7a59', ic:'envelope'},
-    {cat:'data',  k:'wgwallet', t:'Гаманець',      d:'Баланс, прогноз місяця, кільця, − / ＋',   c:'#7f8cff', ic:'envelope'},
-    {cat:'data',  k:'wgmission',t:'Гроші місії',   d:'Дохід, бюджет і приз місії цієї папки',   c:'#34c77b', ic:'envelope'},
-    {cat:'data',  k:'wgenv',    t:'Конверти й платежі', d:'Сума в конвертах і найближчі рядки Плану', c:'#f0b429', ic:'envelope'},
-    {cat:'data',  k:'wgwork',   t:'Робота',        d:'Години й зароблене за місяць, ＋ години сьогодні', c:'#5b8def', ic:'calendar'},   /* 22.11.2026: плитка з Гаманця — у Магазин блоків */
-    {cat:'data',  k:'wgworkpanel', t:'Робота: календар годин', d:'Години → зарплата → конверти: календар місяця і розподіл', c:'#5b8def', ic:'calendar'},
-    {cat:'data',  k:'wgdebt',   t:'Борги й правила', d:'Хто кому винен, серія, дисципліна',     c:'#ff4d6d', ic:'envelope'},
+    {cat:'money',  k:'wgin',     t:'Доходи',        d:'Дохід цієї папки: тип (основний/додатковий/пасивний), ціль', c:'#34c77b', ic:'inc'},
+    {cat:'money',  k:'wgout',    t:'Витрати',       d:'Витрати цієї папки з лімітом на місяць',  c:'#ff7a59', ic:'out'},
+    {cat:'money',  k:'wgwallet', t:'Гаманець',      d:'Баланс, прогноз місяця, кільця, − / ＋',   c:'#7f8cff', ic:'wallet'},
+    {cat:'money',  k:'wgmission',t:'Гроші місії',   d:'Дохід, бюджет і приз місії цієї папки',   c:'#34c77b', ic:'fin'},
+    {cat:'money',  k:'wgenv',    t:'Конверти й платежі', d:'Сума в конвертах і найближчі рядки Плану', c:'#f0b429', ic:'envelope'},
+    {cat:'money',  k:'wgwork',   t:'Робота',        d:'Години й зароблене за місяць, ＋ години сьогодні', c:'#5b8def', ic:'work'},   /* 22.11.2026: плитка з Гаманця — у Магазин блоків */
+    {cat:'money',  k:'wgworkpanel', t:'Робота: календар годин', d:'Години → зарплата → конверти: календар місяця і розподіл', c:'#5b8def', ic:'workcal'},
+    {cat:'money',  k:'wgdebt',   t:'Борги й правила', d:'Хто кому винен, серія, дисципліна',     c:'#ff4d6d', ic:'contacts'},
     /* ═══ PREMIUM PACK V1 ═══ */
     {cat:'struct',k:'tabs',   t:'Таби',      d:'Кілька вкладок в одному блоці', c:'#9b8cff', ic:'tabs'},
   ];
@@ -46087,6 +46149,25 @@
   /* видалені з палітри Акордеон/Секція/Промт/Папку(group), і зведені в Картку/Вкладення типи —
      їхній рендер і applySlash-кейси навмисно лишені нижче незмінними: старі сторінки читаються як і раніше (SPECblocksv2 §3.1) */
   var PGS_ICONS={
+    /* 28.11.2026: свій значок кожному блоку (раніше 7 грошових — один конверт, 5 — один календар) */
+    spark:'<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 16v4M17 18h4" stroke-linecap="round"/>',
+    review:'<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke-linecap="round"/>',
+    clip:'<path d="M15.5 7.5l-7 7a2.5 2.5 0 0 0 3.5 3.5l7.5-7.5a4.5 4.5 0 0 0-6.4-6.4L5.6 11.6a6.5 6.5 0 0 0 9.2 9.2L19 16.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    subs:'<path d="M3 9a1.5 1.5 0 0 1 1.5-1.5H8l2 2h9.5A1.5 1.5 0 0 1 21 11v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" stroke-linejoin="round"/><path d="M6 4.5h4.5l1.5 1.5h6" stroke-linecap="round" stroke-linejoin="round"/>',
+    table:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9 9.5v10" stroke-linecap="round"/>',
+    board:'<rect x="3.5" y="3.5" width="7" height="8" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.8"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round" stroke-linejoin="round"/>',
+    checks:'<path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M12.5 8h7.5M12.5 16h7.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    flame:'<path d="M12 3c2.5 3.5 6 5.8 6 10.5a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.8-6 .7 1.8 1.7 2.8 3 3.1C11.6 8.4 11.4 5.6 12 3z" stroke-linecap="round" stroke-linejoin="round"/>',
+    flag:'<path d="M5 21V4M5 4.5h11l-2 4 2 4H5" stroke-linecap="round" stroke-linejoin="round"/>',
+    coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.4-.9-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.3 0-2.4-.6-2.8-1.5M12 6v1.7M12 16.3V18" stroke-linecap="round"/>',
+    bars:'<path d="M5 20v-6M10 20V9M15 20v-9M20 20V5" stroke-linecap="round"/>',
+    twin:'<rect x="2.5" y="5.5" width="8" height="13" rx="2"/><rect x="13.5" y="5.5" width="8" height="13" rx="2"/><path d="M10.5 12h3" stroke-linecap="round"/>',
+    inc:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" stroke-linecap="round" stroke-linejoin="round"/>',
+    out:'<path d="M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14" stroke-linecap="round" stroke-linejoin="round"/>',
+    wallet:'<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9.5a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2 2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
+    work:'<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 13h18" stroke-linecap="round"/>',
+    workcal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke-linecap="round"/><path d="M12 12.5v3l2 1.2" stroke-linecap="round" stroke-linejoin="round"/>',
     target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
     win:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18" stroke-linecap="round"/><path d="M6.5 13h8M6.5 16h5" stroke-linecap="round" opacity=".65"/>',
     text:'<path d="M4 7V5h16v2M12 5v14M9 19h6" stroke-linecap="round"/>',
@@ -47050,7 +47131,7 @@
         var rhead=document.createElement('div'); rhead.className='pg-ssec'; rhead.textContent='Нещодавні';
         slist.appendChild(rhead);
         recentItems.forEach(function(i){
-          var rel=document.createElement('div');rel.className='pg-sitem pgs-recent';rel.style.setProperty('--sc',i.c);
+          var rel=document.createElement('div');rel.className='pg-sitem pgs-recent';rel.style.setProperty('--sc',pgsCatOf(i).c);
           rel.dataset.k=i.k;
           rel.innerHTML='<span class="sic">'+pgsIc(i.ic)+'</span><div class="sb"><div class="st">'+i.t+'</div><div class="sd">'+i.d+'</div></div>';
           slist.appendChild(rel);
@@ -47060,7 +47141,7 @@
       }
     }
     pgsShown.forEach(function(i,idx){
-      var el=document.createElement('div');el.className='pg-sitem'+(idx===0?' on':'');el.style.setProperty('--sc',i.c);
+      var el=document.createElement('div');el.className='pg-sitem'+(idx===0?' on':'');el.style.setProperty('--sc',pgsCatOf(i).c);
       el.dataset.k=i.k;
       el.innerHTML='<span class="sic">'+pgsIc(i.ic)+'</span><div class="sb"><div class="st">'+i.t+'</div><div class="sd">'+i.d+'</div></div>';
       el.onmouseenter=function(){
@@ -49721,48 +49802,79 @@
 
   /* ═══ ＋ у картці: пошук блоків прямо в полі (21.11.2026, макет «Картка B3: ＋ і панель», варіант B) ═══
      Те саме меню, що «/»: розділи PGS_CATS, недавні, фільтр Магазину (pgsGotOk) і синоніми (pgsMatch). Поле «Написати…» на час пошуку
-     стає рядком «Знайти блок…»; вибраний блок стає під рядком, де людина писала. */
-  var bmOpen=false, bmCat='', bmPanel=null, bmQ=null;
-  function bmItems(){
-    var q=(bmQ&&bmQ.value||'').toLowerCase().trim();
-    if(q) return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,q); });
-    if(bmCat==='recent') return pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); });
-    return CATALOG.filter(function(i){ return i.cat===bmCat&&pgsGotOk(i); });
-  }
+     стає рядком «Знайти блок…»; вибраний блок стає під рядком, де людина писала.
+     28.11.2026 (полотно «Панель блоків», варіант Б): усі розділи ОДНИМ списком — вкладка не відрізає решту, а прокручує до свого
+     розділу, а коли гортаєш сам, підсвічується розділ, у якому ти зараз. Висота панелі стала (bmFit), а не «скільки блоків у вкладці»:
+     раніше список не прокручувався (рядок сітки без minmax), нижні блоки лягали під поле «Знайти блок…» і тап «не додавав» блок. */
+  var bmOpen=false, bmPanel=null, bmQ=null;
+  function bmFound(q){ return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,q); }); }
+  function bmRow(i,on){
+    return '<button type="button" role="menuitem" class="pgbm-it'+(on?' on':'')+'" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(pgsCatOf(i).c)+'"><span class="sic">'+pgsIc(i.ic)+'</span>'
+      +'<span class="pgbm-t"><b>'+esc(i.t)+'</b><small>'+esc(i.d)+'</small></span></button>'; }
+  function bmMore(n){ return n?'<button type="button" class="pgbm-it pgbm-more" data-bmshop>＋ Ще '+n+' '+(typeof pluralUk==='function'?pluralUk(n,'блок','блоки','блоків'):'блоків')+' в Магазині ›</button>':''; }
   function bmDraw(){
     if(!bmPanel) return;
-    var q=(bmQ&&bmQ.value||'').trim(), L=bmItems(), rec=pgRecentGet().length;
-    var cats=(rec?[{id:'recent',t:'Недавні'}]:[]).concat(PGS_CATS);
+    var q=(bmQ&&bmQ.value||'').toLowerCase().trim();
+    bmPanel.classList.toggle('q',!!q);
+    if(q){   // пошук: лише знайдене, без розділів
+      var L=bmFound(q);
+      bmPanel.innerHTML='<div class="pgbm-list" role="menu">'+(L.length?L.map(function(i,ix){ return bmRow(i,!ix); }).join(''):'<div class="pgbm-none">Нічого не знайшлося</div>')+bmMore(pgsHiddenN(q))+'</div>';
+      return;
+    }
+    var rec=pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); }).slice(0,4);
+    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i); })}; }).filter(function(x){ return x.L.length; });
     var nn=0; try{ nn=typeof window.bsNewCount==='function'?window.bsNewCount():0; }catch(_){}
-    var hid=q?pgsHiddenN(q):(bmCat==='recent'?0:CATALOG.filter(function(i){ return !pgsGotOk(i)&&i.cat===bmCat; }).length);
-    bmPanel.innerHTML=(q?'':'<div class="pgbm-cats" role="tablist">'+cats.map(function(c){ return '<button type="button" role="tab" data-bmc="'+esc(c.id)+'" class="'+(c.id===bmCat?'on':'')+'" aria-selected="'+(c.id===bmCat)+'">'+esc(c.t)+'</button>'; }).join('')
-        +'<button type="button" class="pgbm-shop" data-bmshop>🛍 Магазин'+(nn?' <b>'+nn+'</b>':'')+'</button></div>')
-      +'<div class="pgbm-list" role="menu">'+(L.length?L.map(function(i,ix){ return '<button type="button" role="menuitem" class="pgbm-it'+(q&&!ix?' on':'')+'" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(i.c||'#7c8cff')+'"><span class="sic">'+pgsIc(i.ic)+'</span><span class="pgbm-t"><b>'+esc(i.t)+'</b><small>'+esc(i.d)+'</small></span></button>'; }).join('')
-        :'<div class="pgbm-none">Нічого не знайшлося</div>')
-      +(hid?'<button type="button" class="pgbm-it pgbm-more" data-bmshop>＋ Ще '+hid+' '+(typeof pluralUk==='function'?pluralUk(hid,'блок','блоки','блоків'):'блоків')+' в Магазині ›</button>':'')+'</div>';
+    var hid=CATALOG.filter(function(i){ return !pgsGotOk(i); }).length;
+    bmPanel.innerHTML=(rec.length?'<div class="pgbm-rec" aria-label="Недавні">'+rec.map(function(i){
+          return '<button type="button" data-bmk="'+esc(i.k)+'" style="--sc:'+esc(pgsCatOf(i).c)+'"><span class="sic">'+pgsIc(i.ic)+'</span><small>'+esc(i.t)+'</small></button>'; }).join('')+'</div>':'')
+      +'<div class="pgbm-cats" role="tablist">'+secs.map(function(x,ix){
+          return '<button type="button" role="tab" data-bmc="'+esc(x.c.id)+'" class="'+(ix?'':'on')+'" aria-selected="'+(!ix)+'" style="--sc:'+esc(x.c.c)+'"><i></i>'+esc(x.c.t)+'</button>'; }).join('')
+        +'<button type="button" class="pgbm-shop" data-bmshop>🛍 Магазин'+(nn?' <b>'+nn+'</b>':'')+'</button></div>'
+      +'<div class="pgbm-list" role="menu">'+secs.map(function(x){
+          return '<section class="pgbm-sec" data-bms="'+esc(x.c.id)+'"><h4 class="pgbm-h" style="--sc:'+esc(x.c.c)+'">'+esc(x.c.t)+'</h4>'+x.L.map(function(i){ return bmRow(i,false); }).join('')+'</section>'; }).join('')
+        +bmMore(hid)+'</div>';
+    var list=bmPanel.querySelector('.pgbm-list'); if(list) list.addEventListener('scroll',bmSpy,{passive:true});
   }
+  // гортаєш сам — підсвічується розділ, який зараз угорі списку (і його вкладка виїжджає на видноту)
+  var bmSpyQ=false, bmSpyOff=0;   // після тапу по вкладці — не перебивати її вибір (короткий розділ біля дна не стає «угорі»)
+  function bmSpy(){ if(bmSpyQ||Date.now()<bmSpyOff) return; bmSpyQ=true; requestAnimationFrame(function(){ bmSpyQ=false; if(!bmPanel) return;
+    var list=bmPanel.querySelector('.pgbm-list'), cur=null; if(!list) return;
+    bmPanel.querySelectorAll('.pgbm-sec').forEach(function(s){ if(s.offsetTop<=list.scrollTop+24) cur=s.dataset.bms; });
+    if(list.scrollTop+list.clientHeight>=list.scrollHeight-4){ var all=bmPanel.querySelectorAll('.pgbm-sec'); if(all.length) cur=all[all.length-1].dataset.bms; }   // дно: останній розділ, навіть якщо короткий
+    bmMark(cur); }); }
+  function bmMark(id){ if(!bmPanel||!id) return; var cats=bmPanel.querySelector('.pgbm-cats');
+    bmPanel.querySelectorAll('[data-bmc]').forEach(function(c){ var on=c.dataset.bmc===id; c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on));
+      if(on&&cats){ var l=c.offsetLeft-cats.offsetLeft, r=l+c.offsetWidth; if(l<cats.scrollLeft) cats.scrollLeft=l-8; else if(r>cats.scrollLeft+cats.clientWidth) cats.scrollLeft=r-cats.clientWidth+8; } }); }
+  // висота — стала: скільки вміщує видима частина над клавіатурою (і острівцями Safari), не більше 440
+  function bmFit(){ if(!bmPanel) return;
+    var vv=window.visualViewport, vh=vv?vv.height:window.innerHeight, kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+    var h=Math.round(Math.max(200,Math.min(440,vh-window.kbAcc(kb)-150)));
+    bmPanel.style.height=h+'px'; bmPanel.classList.toggle('tight',h<330); }   // мало місця (клавіатура) — «Недавні» ховаємо, список більший
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(bmOpen) bmFit(); }); }
   function pgcBlocks(force){
     var b=pgcApi&&pgcApi.box; if(!b||!bridge()) return;
     var plus=document.getElementById('pgcPlus'), field=b.querySelector('.pgc-field');
     if(bmOpen&&!force){ bmClose(); return; }
     if(bmOpen) return;
-    bmOpen=true; bmCat=pgRecentGet().length?'recent':'base';
+    bmOpen=true;
     pnClose(false);
     bmPanel=document.createElement('div'); bmPanel.className='pgbm'; b.insertBefore(bmPanel,b.firstChild);
     bmQ=document.createElement('input'); bmQ.type='search'; bmQ.className='pgbm-q'; bmQ.placeholder='Знайти блок: таблиця, звичка, фото…';
     bmQ.setAttribute('aria-label','Знайти блок'); bmQ.setAttribute('enterkeyhint','go'); bmQ.autocomplete='off';
     if(field) field.insertBefore(bmQ,field.firstChild);
     b.classList.add('pgc-search'); if(plus) plus.setAttribute('aria-expanded','true');
-    rbHide(); bmDraw();
+    rbHide(); bmDraw(); bmFit();
     setTimeout(function(){ try{ bmQ&&bmQ.focus(); }catch(_){} },30);
     bmQ.addEventListener('input',bmDraw);
     bmQ.addEventListener('keydown',function(e){
       if(e.key==='Escape'){ e.preventDefault(); bmClose(); }
-      else if(e.key==='Enter'){ e.preventDefault(); var f=bmItems()[0]; if(f) bmPick(f.k); }
+      else if(e.key==='Enter'){ e.preventDefault(); var q=bmQ.value.toLowerCase().trim(), f=q?bmFound(q)[0]:null; if(f) bmPick(f.k); }
     });
     bmPanel.addEventListener('pointerdown',function(e){ if(e.target.closest('button')) e.preventDefault(); });
     bmPanel.addEventListener('click',function(e){
-      var c=e.target.closest('[data-bmc]'); if(c){ bmCat=c.dataset.bmc; bmDraw(); return; }
+      var c=e.target.closest('[data-bmc]');
+      if(c){ var list=bmPanel.querySelector('.pgbm-list'), sec=bmPanel.querySelector('.pgbm-sec[data-bms="'+c.dataset.bmc+'"]');
+        bmSpyOff=Date.now()+400; if(list&&sec) list.scrollTop=sec.offsetTop; bmMark(c.dataset.bmc); return; }
       if(e.target.closest('[data-bmshop]')){ bmClose(); pgsShopOpen(); return; }
       var it=e.target.closest('[data-bmk]'); if(it) bmPick(it.dataset.bmk);
     });
