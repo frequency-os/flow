@@ -148,6 +148,13 @@
         tdManual=lens; tdOpen=true; tdSoon();
         return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.'};
       }
+      /* «що в Ремонті», «покажи папку Ремонт» → картка папки в чаті (K1 з полотна, 29.11.2026).
+         Лише показ: читає дошку папки тут, на пристрої; нічого не шле в ШІ й нічого не пише. */
+      const fm=q.match(/^(?:що\s+(?:в|у)|покажи(?:\s+папку)?|відкрий\s+папку)\s+(?:папці\s+)?«?(.+?)»?$/);
+      if(fm){
+        const key=tdFolderFind(fm[1]);
+        if(key) return {reply:'Ось «'+String(folders[key].name||'')+'».', fcard:key};
+      }
       const th=q.match(/^((зроби|увімкни|постав)\s+)?(світл|темн)\S*\s+тем\S*$/);
       if(th && window.Core && window.Core.prefs){
         const want=th[3]==='світл'?'light':'dark';
@@ -157,6 +164,40 @@
       return null;
     }
     window.tdIntent=tdIntent;
+
+    /* ── Картка папки в чаті Флоу (K1) ── */
+    function tdFolderFind(raw){
+      if(typeof folders!=='object'||!folders) return null;
+      const n=v=>String(v||'').trim().toLowerCase().normalize('NFC');
+      const want=n(raw);
+      const ok=k=>k!=='fin'&&k!=='work'&&folders[k]&&!folders[k].deleted&&(typeof folderVisible!=='function'||folderVisible(k));
+      const keys=Object.keys(folders).filter(ok);
+      // точна назва, потім «Ремонті» → «Ремонт» (відмінок: збіг перших літер)
+      return keys.find(k=>n(folders[k].name)===want)
+        || keys.find(k=>{ const f=n(folders[k].name); return f.length>=4 && want.startsWith(f.slice(0,Math.max(4,f.length-1))); })
+        || null;
+    }
+    function tdFolderCardHTML(key){
+      const f=(typeof folders==='object'&&folders)?folders[key]:null;
+      if(!f) return '';
+      let rows=[];
+      try{ rows=(typeof aiFolderDocRows==='function'&&typeof boards==='object')?aiFolderDocRows(boards[key],Infinity,true):[]; }catch(_){ rows=[]; }
+      const total=rows.length, done=rows.filter(r=>r.done).length, pct=total?Math.round(done/total*100):0;
+      const open=rows.filter(r=>!r.done).slice(0,4);
+      const col=/^#[0-9a-f]{3,8}$/i.test(String(f.color||''))?f.color:'var(--accent)';
+      return `<div class="td-fcard" style="--fc:${col}">`+
+        `<div class="td-fc-head"><b>${esc(String(f.emoji||''))} ${esc(String(f.name||'Папка'))}</b><span>${total?done+' з '+total+' · '+pct+'%':'справ ще нема'}</span></div>`+
+        `<div class="td-fc-bar"><i style="width:${pct}%"></i></div>`+
+        (open.length?`<div class="td-fc-list">${open.map(r=>`<div class="td-fc-row"><span class="td-fc-dot"></span><span>${esc(r.text.length>80?r.text.slice(0,79)+'…':r.text)}</span></div>`).join('')}</div>`
+          :(total?'<div class="td-fc-empty">Усе зроблено ✓</div>':''))+
+        `<button class="td-fc-open" data-td-folder="${esc(key)}">Відкрити папку</button></div>`;
+    }
+    window.tdFolderCardHTML=tdFolderCardHTML;
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-folder]'); if(!b) return;
+      const k=b.getAttribute('data-td-folder');
+      try{ if(typeof aiClose==='function') aiClose(); if(typeof goFolder==='function'&&folders&&folders[k]) goFolder(k); }catch(err){ console.error('td folder',err); }
+    });
     /* Коли перемальовувати: старт, синк зі сховищем, дія через Core.run, повернення
        на вкладку і раз на хвилину (острівець рахує хвилини). */
     function tdSoon(){ clearTimeout(tdSoon.t); tdSoon.t=setTimeout(()=>{ try{ tdRender(); }catch(e){ console.error('tdRender',e); } },60); }

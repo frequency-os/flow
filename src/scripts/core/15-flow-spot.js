@@ -863,6 +863,7 @@
       const cnt=aiOpsCount(pr);
       let s=m.trace?aiTraceRowHTML(m.trace):'';
       s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
+      if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
@@ -928,7 +929,8 @@
     if(!aiAttach.length && typeof window.tdIntent==='function'){
       const hit=window.tdIntent(q);
       if(hit){
-        aiChatMsgs.push({role:'user',content:q}, {role:'assistant',content:hit.reply});
+        const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
+        aiChatMsgs.push({role:'user',content:q}, am);
         aiChatSave(); aiRenderBody();
         try{ window.platform.haptic('light'); }catch(_){}
         return;

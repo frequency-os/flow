@@ -116,3 +116,20 @@
   /* «＋ В календар телефону» у шторці блоку Планера (28.11.2026) */
   .pl-sheet-cal{display:block;width:100%;min-height:44px;margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;
     background:var(--card-2);color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+
+  /* ── Картка папки в чаті Флоу (K1, 29.11.2026) ── */
+  .td-fcard{margin-top:10px;border-radius:18px;background:var(--card);overflow:hidden;border:1px solid var(--line);}
+  .td-fc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 14px 10px;
+    background:color-mix(in srgb,var(--fc) 28%,var(--card));}
+  .td-fc-head b{font-size:var(--ts-title3);}
+  .td-fc-head span{font-size:var(--ts-caption1);font-weight:600;color:var(--muted);white-space:nowrap;}
+  .td-fc-bar{height:4px;background:var(--card-2);}
+  .td-fc-bar i{display:block;height:100%;background:var(--fc);}
+  .td-fc-list{padding:4px 14px;}
+  .td-fc-row{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);font-size:var(--ts-subhead);}
+  .td-fc-row:last-child{border-bottom:0;}
+  .td-fc-dot{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box;}
+  .td-fc-empty{padding:12px 14px;color:var(--hab);font-size:var(--ts-subhead);}
+  .td-fc-open{display:block;width:calc(100% - 28px);margin:6px 14px 14px;min-height:40px;border:0;border-radius:12px;
+    background:var(--card-2);color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
+  .aiscr .ai-msg.a:has(.td-fcard){width:100%;max-width:420px;}
