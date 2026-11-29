@@ -1134,9 +1134,9 @@
     // більше НЕ рахуємо bottom формулою «висота клавіатури», а МІРЯЄМО, де поле справді стоїть, і доводимо
     // його низ до низу видимої частини. Так байдуже, як саме iOS зсуває екран чи до чого чіпляє fixed.
     // І ще ~1,2 с після дотику перевіряємо кожен кадр: iPhone повідомляє про клавіатуру із запізненням або ніяк.
-    if(vv){ var kbQ=false, kbH=-1, kbUntil=0, kbDbg=null;
+    if(vv){ var kbQ=false, kbH=-1, kbUntil=0;
       var kbApply=function(){ kbQ=false;
-        if(!scr.classList.contains('active')){ if(kbH!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbH=0; } kbDebug(null); return; }
+        if(!scr.classList.contains('active')){ if(kbH!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbH=0; } return; }
         // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою; після неї — рахуємо наново
         if(box.classList.contains('pgc-panemode')){ kbH=-1; return; }
         // висота клавіатури — без offsetTop (як kbHeight у 27-canvas.js): коли iPhone сам зсуває екран до поля,
@@ -1157,24 +1157,9 @@
           var nb=Math.round(Math.max(0, Math.min(window.innerHeight-60, cur + (r.bottom - target))));
           if(Math.abs(nb-cur)>=1) box.style.bottom=nb+'px';
         }
-        kbDebug(h, acc, target);
         if(performance.now()<kbUntil) kb();   // клавіатура ще їде — дивимось і наступний кадр
       };
       var kb=function(){ if(kbQ) return; kbQ=true; requestAnimationFrame(kbApply); };
-      // ТИМЧАСОВО (29.11.2026, до перевірки на iPhone): цифри клавіатури — лише власнику (upDevOn, 30-dev-gate.js)
-      var kbDebug=function(h, acc, target){
-        var on=h>0 && typeof window.upDevOn==='function' && window.upDevOn();   // лише поки відкрита клавіатура
-        if(!on){ if(kbDbg){ kbDbg.remove(); kbDbg=null; } return; }
-        if(!kbDbg){ kbDbg=document.createElement('div'); kbDbg.setAttribute('aria-hidden','true');
-          kbDbg.style.cssText='position:fixed;left:8px;right:8px;z-index:100003;pointer-events:none;padding:4px 8px;border-radius:8px;'
-            +'background:rgba(0,0,0,.78);color:#7CFC8A;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;';
-          document.body.appendChild(kbDbg); }
-        var r=box.getBoundingClientRect(), sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-        kbDbg.style.top=Math.round((vv.offsetTop||0)+60)+'px';
-        kbDbg.textContent='вікно '+window.innerHeight+' · видно '+Math.round(vv.height)+' · зсув '+Math.round(vv.offsetTop)+' · scrollY '+Math.round(window.scrollY)
-          +'\nклав '+h+' · острівці '+acc+' · '+(sa?'з іконки':'Safari')
-          +'\nполе '+Math.round(r.top)+'–'+Math.round(r.bottom)+' · ціль '+(target==null?'—':target)+' · bottom '+(box.style.bottom||'css');
-      };
       var kbWatch=function(){ kbUntil=performance.now()+1200; kb(); };
       vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);
       window.addEventListener('resize',kb);   // якщо iOS таки стискає саме вікно
