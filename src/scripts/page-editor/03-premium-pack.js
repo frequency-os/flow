@@ -1130,24 +1130,56 @@
     // (раніше поле стрибало на порозі 120 px і блимало, бо 08b-rich-text.js гасило його на кожен рух екрана).
     // Поки клавіатура відкрита, поле росте не вище половини видимої частини — інакше залазило під верх.
     var vv=window.visualViewport;
-    if(vv){ var kbQ=false, kbLast=-1;
+    // 29.11.2026 (iPhone з іконки: поле ховалось під клавіатурою від першого дотику, хоча в браузері все сходилось):
+    // більше НЕ рахуємо bottom формулою «висота клавіатури», а МІРЯЄМО, де поле справді стоїть, і доводимо
+    // його низ до низу видимої частини. Так байдуже, як саме iOS зсуває екран чи до чого чіпляє fixed.
+    // І ще ~1,2 с після дотику перевіряємо кожен кадр: iPhone повідомляє про клавіатуру із запізненням або ніяк.
+    if(vv){ var kbQ=false, kbH=-1, kbUntil=0, kbDbg=null;
       var kbApply=function(){ kbQ=false;
-        if(!scr.classList.contains('active')){ if(kbLast!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbLast=0; } return; }
-        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою.
-        // Забуваємо висоту (29.11.2026): закриваючи панель, вона скидає bottom, а клавіатура повертається
-        // тієї ж висоти — без цього h===kbLast і поле лишалось під клавіатурою («⌄ До клавіатури»)
-        if(box.classList.contains('pgc-panemode')){ kbLast=-1; return; }
-        var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        if(!scr.classList.contains('active')){ if(kbH!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbH=0; } kbDebug(null); return; }
+        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою; після неї — рахуємо наново
+        if(box.classList.contains('pgc-panemode')){ kbH=-1; return; }
+        // висота клавіатури — без offsetTop (як kbHeight у 27-canvas.js): коли iPhone сам зсуває екран до поля,
+        // offsetTop росте, а клавіатура та сама
+        var h=Math.max(0, Math.round(window.innerHeight - vv.height));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
-        if(h===kbLast) return; kbLast=h;
         // + острівці Safari над клавіатурою (iOS 26 їх не рахує — window.kbAcc, 03-platform.js)
         var acc=h?window.kbAcc(h):0;
-        box.style.bottom = h ? (h+acc+8)+'px' : '';
-        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
-        document.body.style.setProperty('--pgc-kb', (h+acc)+'px');
+        if(h!==kbH){ kbH=h;
+          wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
+          document.body.style.setProperty('--pgc-kb', (h+acc)+'px'); }
+        var target=null;
+        if(!h){ if(box.style.bottom) box.style.bottom=''; }
+        else if(!box.hidden){
+          target=Math.round(vv.offsetTop + vv.height - acc - 8);   // де має бути низ поля
+          var r=box.getBoundingClientRect(), cur=parseFloat(box.style.bottom);
+          if(isNaN(cur)) cur=parseFloat(getComputedStyle(box).bottom)||0;
+          var nb=Math.round(Math.max(0, Math.min(window.innerHeight-60, cur + (r.bottom - target))));
+          if(Math.abs(nb-cur)>=1) box.style.bottom=nb+'px';
+        }
+        kbDebug(h, acc, target);
+        if(performance.now()<kbUntil) kb();   // клавіатура ще їде — дивимось і наступний кадр
       };
       var kb=function(){ if(kbQ) return; kbQ=true; requestAnimationFrame(kbApply); };
-      vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); }
+      // ТИМЧАСОВО (29.11.2026, до перевірки на iPhone): цифри клавіатури — лише власнику (upDevOn, 30-dev-gate.js)
+      var kbDebug=function(h, acc, target){
+        var on=h>0 && typeof window.upDevOn==='function' && window.upDevOn();   // лише поки відкрита клавіатура
+        if(!on){ if(kbDbg){ kbDbg.remove(); kbDbg=null; } return; }
+        if(!kbDbg){ kbDbg=document.createElement('div'); kbDbg.setAttribute('aria-hidden','true');
+          kbDbg.style.cssText='position:fixed;left:8px;right:8px;z-index:100003;pointer-events:none;padding:4px 8px;border-radius:8px;'
+            +'background:rgba(0,0,0,.78);color:#7CFC8A;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;';
+          document.body.appendChild(kbDbg); }
+        var r=box.getBoundingClientRect(), sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+        kbDbg.style.top=Math.round((vv.offsetTop||0)+60)+'px';
+        kbDbg.textContent='вікно '+window.innerHeight+' · видно '+Math.round(vv.height)+' · зсув '+Math.round(vv.offsetTop)+' · scrollY '+Math.round(window.scrollY)
+          +'\nклав '+h+' · острівці '+acc+' · '+(sa?'з іконки':'Safari')
+          +'\nполе '+Math.round(r.top)+'–'+Math.round(r.bottom)+' · ціль '+(target==null?'—':target)+' · bottom '+(box.style.bottom||'css');
+      };
+      var kbWatch=function(){ kbUntil=performance.now()+1200; kb(); };
+      vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);
+      window.addEventListener('resize',kb);   // якщо iOS таки стискає саме вікно
+      document.addEventListener('focusin',function(e){ if(scr.contains(e.target)||box.contains(e.target)) kbWatch(); });
+      document.addEventListener('focusout',function(e){ if(scr.contains(e.target)||box.contains(e.target)) kbWatch(); }); }
     // видно лише в документі (і не в «Стрічці» папки); на ноутбуці — по ширині колонки документа
     function sync(){
       var on=scr.classList.contains('active')&&!scr.classList.contains('lk-feedmode')&&!!bridge();
