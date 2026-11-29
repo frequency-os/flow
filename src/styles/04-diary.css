@@ -138,3 +138,21 @@
 .dia-tile .db-play{margin-top:6px;}
 .dia-tile .db-del{position:absolute;top:6px;right:4px;width:30px;height:30px;}
 @media (min-width:1024px){ .dia-bk-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
+/* «Запис → дані» (29.11.2026): рядок під записом зошита і шторка правки */
+.dia-tile .dia-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:6px 8px;min-height:32px;width:100%;box-sizing:border-box;
+  border:0;border-radius:10px;background:color-mix(in srgb,var(--bc) 12%,transparent);color:var(--text);font:inherit;font-size:12px;text-align:left;cursor:pointer;}
+.dia-tile .dia-dt.pend{background:transparent;color:var(--muted);cursor:default;padding-left:0;}
+.dia-tile .dia-dt.fail{background:transparent;color:var(--muted);text-decoration:underline;padding-left:0;}
+.dia-dt .dd-en{font-weight:800;color:color-mix(in srgb,var(--bc) 70%,var(--text));}
+.dia-dt .dd-m{font-weight:700;}
+.dia-dt .dd-t{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto;}
+.dia-dt .dd-me{font-size:11px;color:var(--muted);}
+.dds{display:flex;flex-direction:column;gap:10px;padding:4px 10px 6px;}
+.dds-l{font-size:13px;font-weight:700;color:var(--muted);}
+.dds-l b{color:var(--text);font-size:15px;}
+.dds-range{width:100%;accent-color:var(--accent);min-height:32px;}
+.dds-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.dds-c{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;}
+.dds-c.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.dds-in{min-height:36px;padding:0 12px;border-radius:18px;border:1px dashed var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;width:110px;}
+.dds-save{margin-top:6px;min-height:48px;border:0;border-radius:14px;background:var(--text);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer;}
