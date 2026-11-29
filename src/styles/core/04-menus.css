@@ -2,10 +2,12 @@
   .asheet{position:fixed;inset:0;background:rgba(8,10,16,.55);backdrop-filter:blur(5px);
     display:flex;align-items:flex-end;justify-content:center;z-index:1300;animation:fadein .2s;}
   @keyframes fadein{from{opacity:0}to{opacity:1}}
-  .asheet-in{width:100%;max-width:480px;background:rgba(22,26,34,.99);border-top:1px solid var(--hair-2);
+  /* Фон шторки — з теми (--sheet), як у .fmenu-in: у світлих темах світлий, тож
+     заголовок і підпис кольором теми читаються (28.11.2026; раніше фон був завжди темний). */
+  .asheet-in{width:100%;max-width:480px;background:var(--sheet);color:var(--text);border-top:1px solid var(--hair-2);
     border-radius:24px 24px 0 0;padding:10px 14px calc(20px + env(safe-area-inset-bottom));
     box-shadow:0 -14px 50px rgba(0,0,0,.55);animation:up .32s cubic-bezier(.2,.85,.25,1);}
-  .asheet-grip{width:40px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:6px auto 12px;}
+  .asheet-grip{width:40px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--text) 22%,transparent);margin:6px auto 12px;}
   .asheet-title{font-size:16px;font-weight:800;text-align:center;margin-bottom:4px;}
   .asheet-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px;line-height:1.4;padding:0 10px;}
   .asheet-item{display:flex;align-items:center;gap:14px;width:100%;background:var(--field);border:1px solid var(--line);
@@ -13,7 +15,7 @@
     color:var(--text);cursor:pointer;transition:background .15s,transform .1s;text-align:left;}
   .asheet-item:active{transform:scale(.98);background:var(--hair);}
   .asheet-item .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
-    background:var(--hair);color:#cfd6e4;}
+    background:var(--hair);color:var(--muted);}
   .asheet-item .ic svg{width:20px;height:20px;display:block;}
   .asheet-item .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
   .asheet-item .tx .lab2{font-size:16px;font-weight:700;line-height:1.25;}
@@ -23,6 +25,9 @@
   .asheet-item.primary .ic{background:rgba(91,141,239,.18);color:var(--val);}
   .asheet-cancel{width:100%;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;
     font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;margin-top:4px;}
+  /* «Медіа ранку» (73-rit-media) і «Капсула» (76-capsule) мають власний світлий текст
+     на темному тлі — їм лишаємо старий темний фон. */
+  .rms .asheet-in,.tcs .asheet-in{background:rgba(22,26,34,.99);}
   .asheet-row{display:flex;gap:9px;}
   .asheet-row .asheet-item{margin-bottom:0;flex-direction:column;gap:8px;text-align:center;padding:16px 8px;}
   .asheet-row .asheet-item .ic{width:42px;height:42px;font-size:20px;}

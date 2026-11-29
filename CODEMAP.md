@@ -16,7 +16,7 @@
 | Файлів JS | 115 |
 | Рядків JS | 45568 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13410 |
+| Рядків CSS | 13415 |
 | Сутностей верхнього рівня | 3553 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
@@ -161,7 +161,7 @@
 | `src/styles/core/01-tokens-base.css` | 421 | 11 |
 | `src/styles/core/02-page-editor.css` | 1441 | 9 |
 | `src/styles/core/03-folders-projects.css` | 711 | 0 |
-| `src/styles/core/04-menus.css` | 89 | 0 |
+| `src/styles/core/04-menus.css` | 94 | 0 |
 | `src/styles/core/05-values-wishes.css` | 205 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 596 | 0 |
