@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 113 |
-| Рядків JS | 43366 |
+| Рядків JS | 43369 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13408 |
 | Сутностей верхнього рівня | 3399 |
@@ -95,7 +95,7 @@
 | `src/scripts/core/57-my-plan.js` | 486 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
 | `src/scripts/core/60-core-actions.js` | 180 | 14 |
-| `src/scripts/core/61-folder-canvas.js` | 150 | 15 |
+| `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 241 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
@@ -3108,11 +3108,11 @@
 | `fcDefSize` | функція | `src/scripts/core/61-folder-canvas.js:23` |
 | `fcLayout` | функція | `src/scripts/core/61-folder-canvas.js:40` |
 | `fcCardHTML` | функція | `src/scripts/core/61-folder-canvas.js:58` |
-| `fcRender` | функція | `src/scripts/core/61-folder-canvas.js:67` |
-| `fcFreeze` | функція | `src/scripts/core/61-folder-canvas.js:94` |
-| `fcAlign` | функція | `src/scripts/core/61-folder-canvas.js:98` |
-| `fcBindDrag` | функція | `src/scripts/core/61-folder-canvas.js:109` |
-| `fcRz` | значення | `src/scripts/core/61-folder-canvas.js:149` |
+| `fcvRender` | функція | `src/scripts/core/61-folder-canvas.js:70` |
+| `fcFreeze` | функція | `src/scripts/core/61-folder-canvas.js:97` |
+| `fcAlign` | функція | `src/scripts/core/61-folder-canvas.js:101` |
+| `fcvBindDrag` | функція | `src/scripts/core/61-folder-canvas.js:112` |
+| `fcRz` | значення | `src/scripts/core/61-folder-canvas.js:152` |
 
 ### `src/scripts/core/62-block-store.js` — 27 сутностей
 

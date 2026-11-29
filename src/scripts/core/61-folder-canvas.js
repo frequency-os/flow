@@ -1,5 +1,5 @@
   /* ════════ Полотно папки (61-folder-canvas.js, 18.11.2026) ════════
-     Вигляд папки «Полотно» поруч із Документ · Чат · Фото (36-chats.js → fhApplyView кличе fcRender).
+     Вигляд папки «Полотно» поруч із Документ · Чат · Фото (36-chats.js → fhApplyView кличе fcvRender).
      На полотні ті самі блоки, що в документі: віджети живі (wgFill), текст / завдання / таблиця — картками.
      «Змінити»: блок тягнеш куди завгодно, розмір — за кут, прилипання до сітки 8px і напрямні; «Вирівняти» — акуратні рядки.
      Свій стіл на кожному пристрої: місце зберігається в самому блоці, b.cv = {m:{x,y,w,h}, d:{x,y,w,h}}
@@ -7,7 +7,7 @@
      Пишеться ЛИШЕ тапом людини: коли відпустила блок (тоді фіксується весь стіл цього пристрою) або натиснула «Вирівняти».
      Поки на пристрої нічого не рухали — стіл розкладається сам (рахується, нічого не пише): телефон бере порядок
      із компʼютера, нова папка — порядок документа. Старі версії застосунку поле cv просто не бачать. */
-  var FC_GAP=12, FC_SNAP=8;   // var, не const: 36-chats.js (раніше в збірці) може покликати fcRender ще до цього рядка
+  var FC_GAP=12, FC_SNAP=8;   // var, не const: 36-chats.js (раніше в збірці) може покликати fcvRender ще до цього рядка
   var fcEdit='';   // папка, у якій зараз режим «Змінити» (лише в памʼяті)
   function fcDev(){ return innerWidth>=1024?'d':'m'; }
   function fcCols(){ return fcDev()==='d'?4:2; }
@@ -64,7 +64,10 @@
     if(FH_TEXTY[t]) return `<button class="fc-in fc-text${(t==='h1'||t==='h2'||t==='h3')?' fc-h':''}" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button>`;
     return `<div class="fc-in fc-gen"><b data-i18n-skip="1">${esc(fhLabel(b))}</b></div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
   }
-  function fcRender(box,arr,fk){
+  /* Префікс fcv, а не fc (29.11.2026): fcRender — «Фокус» (55-focus.js), fcBindDrag — котик (13-pets.js).
+     Усі файли core — один спільний простір: однакове ім'я тихо підміняло чужу функцію (з 18.11 «Фокус»
+     не відкривався, котик не тягнувся). Сторожить tools/dupnames.py у npm run check. */
+  function fcvRender(box,arr,fk){
     const list=fcList(arr), edit=fcEdit===fk;
     box.classList.toggle('fc-editing',edit);
     if(!list.length){ box.innerHTML=`<div class="fhv-empty"><b>Полотно порожнє</b><span>Додай блок через «＋» або напиши внизу — він ляже на стіл.</span></div>`; return; }
@@ -86,7 +89,7 @@
     on('[data-fcedit-mode]',()=>{ fcEdit=fk; chHaptic('select'); fhApplyView(); });
     on('[data-fcdone-edit]',()=>{ fcEdit=''; chHaptic('select'); fhApplyView(); });
     on('[data-fcalign]',()=>fcAlign(box,list));
-    if(edit) fcBindDrag(box,list);
+    if(edit) fcvBindDrag(box,list);
   }
   // стіл цього пристрою фіксується повністю: інакше нові блоки, що лягають «самі», наїжджали б на поставлені руками
   // keep — id картки, яку щойно рухали: вона пишеться завжди; уже поставлені інші не переписуємо
@@ -106,7 +109,7 @@
       if(!b.cv||typeof b.cv!=='object'||Array.isArray(b.cv)) b.cv={}; if(r) b.cv[dev]=r; else delete b.cv[dev]; }); fhCommit(); }); }catch(_){}
   }
   // «Змінити»: тягнути картку, розмір — за кут; прилипання до сітки й до країв сусідів
-  function fcBindDrag(box,list){
+  function fcvBindDrag(box,list){
     const desk=box.querySelector('.fc-desk'); if(!desk) return;
     const pos=box._fcPos, W=box._fcW, snap=v=>Math.round(v/FC_SNAP)*FC_SNAP;
     let d=null;

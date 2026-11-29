@@ -1168,7 +1168,7 @@
     if(v==='doc'){ if(box) box.remove(); fhWallSig=''; if(!feed) ed.hidden=false; return; }
     if(!box){ box=document.createElement('div'); box.id='fhView'; ed.parentNode.insertBefore(box,ed); }
     const arr=(fhBridge()&&fhBridge().getBlocks())||[];
-    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcRender(box,arr,fk); return; }
+    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
     if(v==='chat'){
       ed.hidden=true; box.className='fhv fhv-chat'; box.innerHTML=fhChatHTML(arr); fhWallSig='';
       box.querySelectorAll('[data-fhm]').forEach(el=>el.onclick=()=>fhMsgSheet(fk,el.dataset.fhm));
