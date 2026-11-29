@@ -1795,7 +1795,7 @@
     const g=goalsData, p=plData(), td=plTodayStr(), n=new Date();
     const DNF=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
     const out=['Сьогодні: '+td+', '+DNF[n.getDay()]+', зараз '+plHM(n.getHours()+n.getMinutes()/60)];
-    try{ const mc=typeof aiMentorCtx==='function'?aiMentorCtx():''; if(mc) out.unshift(mc); }catch(_){}   // ментор папки (11-ai-flow.js)
+    try{ const mc=typeof aiMentorCtx==='function'?aiMentorCtx(parts):''; if(mc) out.unshift(mc); }catch(_){}   // ментор папки (11-ai-flow.js)
     if(want('day')){
       const blocks=(plBlocksFor(td)||[]).slice().sort((a,b)=>a.h-b.h)
         .map(b=>plHM(b.h)+'–'+plHM(plBlockEnd(b))+' '+(b.t||'')

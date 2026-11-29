@@ -243,7 +243,7 @@
   window.aiMentorPeek=fk=>{ if(aiMentorsLoaded) return window.aiMentorOf(fk); aiMentorLoad().then(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){} }); return null; };
   /* Рядки підказки для ментора відкритої папки (aiCtx, 12-ai-agent.js). Назва папки, роль і «що Флоу
      знає тут» — тексти людини: у підказку лише цитатою (aiQuoteData), як памʼять і резюме. */
-  function aiMentorCtx(){
+  function aiMentorCtx(parts){   // parts — частини контексту, які просить навичка; без 'diary' — записів не додаємо
     if(!aiMentorFk) return '';
     const e=aiMentors[aiMentorFk]||{}, f=(typeof folders==='object'&&folders[aiMentorFk])||null;
     const out=['РЕЖИМ МЕНТОРА ПАПКИ. Ти — Флоу в ролі особистого ментора людини в одній її папці. Говори коротко й по-людськи, '
@@ -252,8 +252,28 @@
       'Папка: '+aiQuoteData(f?String(f.name||''):'без назви')];
     if(e.role) out.push('Твоя роль: '+aiQuoteData(e.role));
     if(e.know) out.push('Що людина просить знати в цій папці:\n'+aiQuoteData(e.know));
+    // щоденники цієї папки за 28 днів (крок 3): лише з відкритим розділом «Щоденник»
+    if(Array.isArray(parts)&&parts.indexOf('diary')<0) return out.join('\n');
+    const dg=aiMentorDigest();
+    if(dg.off) out.push('Щоденник: '+aiSectionOffMsg('diary'));
+    else if(dg.rows.length){
+      const MN=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+      const lines=dg.rows.map(r=>{ const d=new Date(r.ts);
+        const meta=r.data?(' [енергія '+r.data.energy+'/10, настрій '+r.data.mood+(r.data.tags.length?', теми: '+r.data.tags.join(', '):'')+']'):'';
+        return d.getDate()+' '+MN[d.getMonth()]+' · '+r.book+meta+': '+r.text; });
+      out.push('ЗАПИСИ ЩОДЕННИКІВ ЦІЄЇ ПАПКИ (28 днів, нові зверху; енергія/настрій/теми — розбір Флоу або виправлено людиною):\n'+aiQuoteData(lines.join('\n')));
+    } else if(dg.books) out.push('Щоденники цієї папки: за 28 днів записів нема.');
+    else out.push('У цій папці ще нема щоденника — можна запропонувати його завести («＋ → Щоденник»).');
     return out.join('\n');
   }
+  // що ментор читає зараз: {off, books, rows}
+  function aiMentorDigest(){
+    const off=(typeof aiSectionOff==='function')&&aiSectionOff('diary');
+    if(off) return {off:true, books:0, rows:[]};
+    try{ const d=typeof window.diaFolderDigest==='function'?window.diaFolderDigest(aiMentorFk,28):null; if(d) return {off:false, books:d.books, rows:d.rows}; }catch(_){}
+    return {off:false, books:0, rows:[]};
+  }
+  window.aiMentorDigest=aiMentorDigest;
   window.aiMentorCtx=aiMentorCtx;
   function aiMemSave(){
     if(!aiChatLoaded){ aiSaveWait.mem=true; aiChatLoad(); return; }    // памʼять до читання — поки лише тут, потім злиття

@@ -923,7 +923,9 @@
   window.aiMentorOpen=aiMentorOpen;
   function aiMentorBarHTML(){
     const fk=aiMentorFk, f=folders[fk]||{}, m=window.aiMentorOf(fk)||{};
-    return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}</span>`
+    const dg=window.aiMentorDigest?window.aiMentorDigest():{off:false,books:0,rows:[]};
+    const reads=dg.off?'щоденник закрито для ШІ':dg.books?('щоденники · '+dg.rows.length+' '+pluralUk(dg.rows.length,'запис','записи','записів')+' за 28 днів'):'щоденника в папці ще нема';
+    return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}<small class="ai-mbar-r">Читає: ${esc(reads)} + твій загальний контекст</small></span>`
       +`<button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></div>`;
   }
   function aiMentorEmptyHTML(){

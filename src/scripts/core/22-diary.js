@@ -458,6 +458,20 @@
           onClick:()=>{ if(diaBookSetFolder(b.id,fk)&&then) then(b.id); } }; }) });
   }
   window.diaBooksForFolder=diaBooksForFolder;
+  /* Для ментора папки (11-ai-flow.js): записи зошитів цієї папки за останні days днів — від нових до старих,
+     з даними «Запис → дані». Лише читання. Тексти обрізані, щоб підказка не роздувалась. */
+  window.diaFolderDigest=function(fk,days){
+    const since=Date.now()-(days||28)*864e5, rows=[];
+    diaBooksForFolder(fk).forEach(b=>{
+      (diaBooks.entries[b.id]||[]).forEach(e=>{
+        if(!e||!(e.ts>=since)) return;
+        const t=String(e.text||'').trim(); if(!t&&!e.data) return;
+        rows.push({book:String(b.name||''), ts:e.ts, text:t.slice(0,300), data:diaCleanData(e.data)});
+      });
+    });
+    rows.sort((x,y)=>y.ts-x.ts);
+    return {books:diaBooksForFolder(fk).length, rows:rows.slice(0,40)};
+  };
   window.diaBookLast=diaBookLast;
   window.diaNewBookInFolder=diaNewBookInFolder;
   window.diaPickBookForFolder=diaPickBookForFolder;
