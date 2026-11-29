@@ -142,6 +142,8 @@ function createCloud(opts) {
     e.returnValue = d ? { dev: d.name, uid: d.uid, email: d.email, clock: d.clock } : {};
   });
   ipcMain.on('fsb-clock', (e, off) => { const d = DEV.get(e.sender.id); if (d) d.clock = +off || 0; });
+  // сторінка сама «рве мережу» в точно потрібну мить (S10: між спробами звірки перед записом)
+  ipcMain.on('fsb-offline', (e, on) => { const d = DEV.get(e.sender.id); if (d) d.offline = !!on; });
   ipcMain.on('fsb-harness', (e, msg) => { const d = DEV.get(e.sender.id); HARNESS.push((d ? d.scn + '/' + d.name : '?') + ': ' + msg); });
   ipcMain.handle('fsb', (e, r) => handle(DEV.get(e.sender.id), r));
 
@@ -199,6 +201,7 @@ const CFG = ipcRenderer.sendSync('fsb-cfg') || {};
 (function(){
   if (!CFG.dev) return;
   const harness = msg => { try { ipcRenderer.send('fsb-harness', msg); } catch (_) {} };
+  window.__testOffline = on => ipcRenderer.send('fsb-offline', !!on);
   function Q(table){
     const r = { table, op: null, cols: null, f: [], order: null, range: null, single: false, rows: null, opts: null, vals: null };
     let p = null;

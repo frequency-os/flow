@@ -175,7 +175,9 @@
          'flowapp___ph_ts', 'flowapp___seeded' (Preferences), 'flowapp___owner'
          (чиї локальні дані — див. sbSetUser у 02-storage.js),
          'flowapp___held_keep_<час>_<ключ>' (резерв спірного зі звірки 'u', до 3) і
-         'flowapp___held_wipe_<час>_<ключ>' (місцеве, на яке лягло порожнє з хмари, до 6) —
+         'flowapp___held_wipe_<час>_<ключ>' (місцеве, на яке лягло порожнє з хмари, до 6),
+         'flowapp___held_merge_<час>_<ключ>' (хмарна версія папки, правленої на двох пристроях, до 4) і
+         'flowapp___sb_base_<ключ>' (база звірки перед записом: мітка + відбитки папок) —
          див. sbKeepHeld у 02-storage.js; у хмару не їдуть, назва без «backup», щоб
          purgeDisposable їх не стирав першими.
        • 'rit_auto', 'fd_*', 'pet3d*' модулі додають у FLOW_KEYS на льоту, але

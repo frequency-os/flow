@@ -931,6 +931,7 @@
        Повертає true, лише якщо копія справді лягла в резерв. */
     const HK_PREFIX = 'flowapp___held_keep_';
     const HW_PREFIX = 'flowapp___held_wipe_';
+    const HM_PREFIX = 'flowapp___held_merge_';   // хмарна версія папки, яку правили на двох пристроях (S2, 29.11.2026)
     function sbKeepHeld(key, value, why, prefix){
       const P = prefix || HK_PREFIX;
       try{
@@ -939,11 +940,19 @@
         localStorage.setItem(P + Date.now() + '_' + key, str);
         const all = [];
         for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(P)===0) all.push(k); }
-        const max = P === HW_PREFIX ? 6 : 3;
+        const max = P === HW_PREFIX ? 6 : P === HM_PREFIX ? 4 : 3;
         all.sort(); while(all.length > max) localStorage.removeItem(all.shift());
         try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці з хмарою') + ' — місцеве відкладено в резерв:', key); }catch(_){}
         return true;
       }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} return false; }
+    }
+    /* Резерв звірки перед записом — окремий префікс і ліміт (рецензія 29.11): часті конфлікти
+       однієї папки на телефоні й компʼютері не витісняють резерв «гість → вхід» (held_keep).
+       Не влізло — кажемо людині, а не мовчимо: хмарна версія папки інакше зникла б без сліду. */
+    function sbKeepMerged(key, value, why){
+      const ok = sbKeepHeld(key, value, why, HM_PREFIX);
+      if(!ok){ try{ if(typeof chToast === 'function') chToast('Папку правили на двох пристроях — версію з іншого не вдалось відкласти: мало місця'); }catch(_){} }
+      return ok;
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
        1) sbReconcile (кличе storage.get): прочитати хмарне і віддати злите.
@@ -1281,22 +1290,33 @@
        звести тристоронньо, покласти взяте з хмари в памʼять (і в новішу правку в
        черзі, якщо людина друкувала, поки ми зводили) → новий умовний запис.
        Повертає { value, raw } (що записано і мітка хмари) або null (повторити пізніше).
-       Помилка мережі/хмари — кидає, як і upsert: партія повернеться в чергу. */
+       Помилка мережі/хмари — кидає, як і upsert: партія повернеться в чергу.
+       Рецензія 29.11 (S10): база між спробами живе ЛИШЕ тут, у змінних циклу. На диск
+       (sbBaseSet) — тільки після успіху, у sbFlushWrites. Інакше обрив між спробами
+       лишав би базу «вже злитою», а в черзі — ще НЕзведене значення: повтор проходив би
+       умову й повертав у хмару стару копію чужої папки. Повторне зведення безпечне:
+       __boardApplyRemote пропускає вже застосоване (відбиток папки інший). */
     async function sbWriteMerged(key, val, u){
       let value = val;
+      const b0 = sbBaseGet(key);
+      let baseRaw = b0 ? b0.raw : '', baseH = b0 ? b0.h : null;
+      // той самий акаунт і не скидання — перед КОЖНИМ мережевим кроком (рецензія 29.11: між кроками
+      // supabase міняє обʼєкт сесії при поверненні на екран, а «Стерти все» може піти паралельно)
+      const alive = () => !!sbUserCache && sbUserCache.id === u.id && !window.__flowWriteLock && !sbForeign;
       for(let attempt = 0; attempt < 3; attempt++){
-        if(sbUserCache !== u || window.__flowWriteLock || sbForeign) return null;
-        const base = sbBaseGet(key);
+        if(!alive()) return null;
         const iso = new Date(Date.now()).toISOString();
-        if(base){
+        if(baseRaw){
           const { data, error } = await sb.from('user_data').update({ value: sbToCloud(value), updated_at: iso })
-            .eq('user_id', u.id).eq('key', key).eq('updated_at', base.raw).select('updated_at');
+            .eq('user_id', u.id).eq('key', key).eq('updated_at', baseRaw).select('updated_at');
           if(error) throw error;
           if(Array.isArray(data) && data.length) return { value, raw: data[0].updated_at || iso };
         }
+        if(!alive()) return null;
         // у хмарі вже інша версія (або бази ще нема) — дочитати рядок
         const { data: row, error: e2 } = await sb.from('user_data').select('value,updated_at').eq('user_id', u.id).eq('key', key).maybeSingle();
         if(e2) throw e2;
+        if(!alive()) return null;
         if(!row){
           // рядка ще нема — перший запис ключа, як і досі
           const { error: e3 } = await sb.from('user_data').upsert([{ user_id: u.id, key, value: sbToCloud(value), updated_at: iso }], { onConflict: 'user_id,key' });
@@ -1304,12 +1324,12 @@
           return { value, raw: iso };
         }
         const cv = sbFromCloud(row.value);
-        const m = sbMergeBoard(base ? base.h : null, value, cv);
+        const m = sbMergeBoard(baseH, value, cv);
         if(!m){
           // не дошка-обʼєкт (дуже старий формат) — зводити нема як: моє, хмарне цілим у резерв
-          sbKeepHeld(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
+          sbKeepMerged(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
         } else {
-          if(Object.keys(m.held).length) sbKeepHeld(key, JSON.stringify(m.held), 'папку правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
+          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), 'папку правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
           const took = Object.keys(m.took);
           if(took.length) sbLastMerge[key] = { from: value, took: m.took, localH: m.localH };
           if(took.length){
@@ -1331,7 +1351,8 @@
           }
           value = m.value;
         }
-        sbBaseSet(key, row.updated_at, cv);   // ця версія хмари вже врахована — наступна спроба пише умовно щодо неї
+        // ця версія хмари вже врахована — наступна спроба пише умовно щодо неї (лише в памʼяті циклу)
+        baseRaw = row.updated_at; baseH = sbBoardHashes(cv);
       }
       return null;   // тричі поспіль хтось писав швидше — повторимо пізніше
     }
@@ -1400,6 +1421,8 @@
           if(!Object.keys(sbWriteQueue).length && !Object.keys(sbInFlight).length){
             try{ if(window.__setSync){ window.__flowSync.sbHadError=false; window.__setSync('synced'); } }catch(_){}
           }
+          // у черзі чекає дошка, відкладена, поки летіла ця партія (SB_MERGE), — дати їй повтор (рецензія 29.11)
+          if(Object.keys(sbWriteQueue).length && !sbWriteTimer) sbWriteTimer=setTimeout(sbFlushWrites, 500);
           return;
         }
         window.__flowSync.sbHadError = true;

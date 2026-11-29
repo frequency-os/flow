@@ -554,9 +554,25 @@ async function S2b(c) {
   await B.edit('f_s1', 103, 'S2b-B'); await B.flush();
   await c.settle();
   await c.mustHave('S2b', ['S2b-B']);
-  const kept = await B.js(`Object.keys(localStorage).filter(k=>k.indexOf('flowapp___held_keep_')===0).some(k=>String(localStorage.getItem(k)).includes('S2b-A'))`);
+  const kept = await B.js(`Object.keys(localStorage).filter(k=>k.indexOf('flowapp___held_merge_')===0).some(k=>String(localStorage.getItem(k)).includes('S2b-A'))`);
   const shown = (await c.where('S2b-A')).length;
   if (!kept && !shown) c.fail('S2b', 'правка A «S2b-A» зникла мовчки: ні на екрані, ні в резерві B');
+}
+
+// S10 «Обрив між спробами звірки» (рецензія 29.11): A зводить свою правку з чужою, а друга
+// спроба запису обривається (мережа / нова сесія після повернення на екран). Повтор не сміє
+// повернути в хмару стару копію чужої папки: база мусить лишатись тією, з якої виросла черга
+async function S10(c) {
+  c.check('S10');
+  const { A, B } = await c.boot();
+  await B.edit('f_s2', 202, 'S10-B'); await B.flush();
+  await A.js(`(()=>{ const f=window.__boardApplyRemote; let once=false;
+    window.__boardApplyRemote=function(){ const r=f.apply(this,arguments); if(!once){ once=true; window.__testOffline(true); } return r; }; return 1; })()`);
+  await A.edit('f_s1', 101, 'S10-A'); await A.flush();
+  await A.js(`window.__testOffline(false), 1`);
+  await A.flush();                                   // повтор кошика: те, що лежить у черзі
+  await c.settle();
+  await c.mustHave('S10', ['S10-A', 'S10-B']);
 }
 
 // SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
@@ -577,7 +593,7 @@ async function SG(c) {
 const SCENARIOS = [
   ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -681,7 +697,8 @@ const TITLE = {
   S8: 'запис у польоті: A не втрачає своєї правки, хмара не розходиться з екраном',
   S9: 'годинник B відстає на 10 хв → правку B не затирають',
   S9s: 'те саме, але мітку ставить сервер (чи допоможе тригер/rpc)',
+  S10: 'обрив між спробами звірки → повтор не повертає в хмару стару чужу папку',
   SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
