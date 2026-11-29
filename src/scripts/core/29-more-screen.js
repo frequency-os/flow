@@ -192,10 +192,15 @@
     function renderAccount(){
       const host=document.getElementById('accountCard'); if(!host) return;
       const gUser=(window.sbUser && window.sbUser())||null;
-      const cloud=window.__flowSync?.cloud;
       // поки Supabase ще перевіряє сесію (перша мить після відкриття сайту) —
       // НЕ стверджуємо «Гість», щоб не блимати хибним станом, який сам собою виправляється
       const checking = !gUser && !window.FLOW_NATIVE && window.__sbReady===false;
+      /* ↻ «Синхронізувати» — лише з входом Google, не в iPhone-збірці (там дані на пристрої),
+         не на чужих даних (__flowForeign: синк вимкнено) і не поки сесію ще перевіряють.
+         29.11.2026: до того показ висів на __flowSync.cloud — це був прапорець хмари Telegram,
+         після її вирізання 05.09 (0548bd7) він завжди false, і кнопка не зʼявлялась ніколи.
+         Умова — з нічної гілки night/sync-settings (6e11f3a); стереже сценарій S1.btn у npm run test:sync. */
+      const canSync = !!gUser && !window.FLOW_NATIVE && !window.__flowForeign && !checking;
       const name=checking?'Перевіряємо…'
         :(gUser?((gUser.user_metadata&&gUser.user_metadata.full_name)||gUser.email||'Google'):'Гість');
       const sub=checking?'':(gUser?(gUser.email||'Google'):'без входу · дані лише тут');
@@ -248,7 +253,7 @@
               <div class="acc-hname">${escA(name)}</div>
               <div class="acc-hsub"><span class="acc-dot ${cls}"></span>${escA(txt)}</div>
             </div>
-            ${cloud?`<button class="acc-refresh" data-acc-sync aria-label="Синхронізувати">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
+            ${canSync?`<button class="acc-refresh" data-acc-sync aria-label="Синхронізувати">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
           </div>
           <input type="file" accept="image/*" data-acc-av-file style="display:none">
           ${avHint}

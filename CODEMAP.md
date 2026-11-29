@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 115 |
-| Рядків JS | 44818 |
+| Рядків JS | 44823 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13408 |
 | Сутностей верхнього рівня | 3502 |
@@ -63,7 +63,7 @@
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
 | `src/scripts/core/27-canvas.js` | 672 | 35 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
-| `src/scripts/core/29-more-screen.js` | 651 | 31 |
+| `src/scripts/core/29-more-screen.js` | 656 | 31 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
@@ -1829,14 +1829,14 @@
 | `fmtMem` | функція | `src/scripts/core/29-more-screen.js:176` |
 | `fillMemRow` | функція | `src/scripts/core/29-more-screen.js:177` |
 | `renderAccount` | функція | `src/scripts/core/29-more-screen.js:192` |
-| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:595` |
-| `maskMail` | функція | `src/scripts/core/29-more-screen.js:602` |
-| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:603` |
-| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:618` |
-| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:628` |
-| `hm` | значення | `src/scripts/core/29-more-screen.js:641` |
-| `na` | функція | `src/scripts/core/29-more-screen.js:642` |
-| `nm` | значення | `src/scripts/core/29-more-screen.js:643` |
+| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:600` |
+| `maskMail` | функція | `src/scripts/core/29-more-screen.js:607` |
+| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:608` |
+| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:623` |
+| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:633` |
+| `hm` | значення | `src/scripts/core/29-more-screen.js:646` |
+| `na` | функція | `src/scripts/core/29-more-screen.js:647` |
+| `nm` | значення | `src/scripts/core/29-more-screen.js:648` |
 
 ### `src/scripts/core/30-dev-gate.js` — 5 сутностей
 
