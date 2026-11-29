@@ -1,7 +1,10 @@
   /* ============ ЩОДЕННИК ============ */
   const DIARY_KEY='diary_entries_v1';
   const DIAINS_KEY='diary_insights_v1';   // кеш AI: настрій по днях + збережені аналізи тижнів
-  const DIABOOKS_KEY='diary_books_v1';    // зошити: {books:[{id,name,emoji,color}], entries:{bookId:[{id,text,ts,audio?}]}}
+  const DIABOOKS_KEY='diary_books_v1';    // зошити: {books:[{id,name,emoji,color,folder?}], entries:{bookId:[{id,text,ts,audio?}]}}
+                                          // folder — ключ папки, де живе зошит (29.11.2026, «Щоденник у папці», етап 1).
+                                          // Звʼязок пишеться ЛИШЕ тут, у зошита; папка його тільки читає (diaBooksForFolder) —
+                                          // те саме правило, що й чат↔папка (36-chats.js). Ставиться лише дією людини.
   let diaryEntries={};              // { 'YYYY-MM-DD': {text, ts, mood?, audio?} } — mood 1..5, поставлений рукою
   let diaInsights={mood:{},weeks:{}}; // mood: {'YYYY-MM-DD': 1..5 (оцінка AI)}, weeks: {'пн тижня': {text,ts}}
   let diaBooks={books:[],entries:{}};
@@ -366,11 +369,55 @@
       .concat((diaBooks.books||[]).map(b=>({id:b.id, name:b.name, emoji:b.emoji, color:b.color, n:(diaBooks.entries[b.id]||[]).length})));
   }
   function diaBookName(id){ const b=(diaBooks.books||[]).find(x=>x.id===id); return b?b.name:''; }
-  function diaCreateBook(name,emoji,color){
+  function diaCreateBook(name,emoji,color,folder){
     name=String(name||'').trim().slice(0,24); if(!name) return '';
     const b={id:'b'+Date.now(), name, emoji:String(emoji||'📖').slice(0,4), color:String(color||'#8b7cff')};
+    if(folder&&typeof folders==='object'&&folders[folder]) b.folder=folder;
     diaBooks.books.push(b); saveDiaBooks(); return b.id;
   }
+
+  /* ── щоденник у папці (29.11.2026): зошит знає свою папку, папка лише читає ── */
+  // папки, якої вже нема (видалили на іншому пристрої), не показуємо — але й поле не стираємо мовчки:
+  // папка може ще доїхати з хмари, а прибрати звʼязок має лише людина
+  function diaFolderOf(b){ return (b&&b.folder&&typeof folders==='object'&&folders[b.folder])?folders[b.folder]:null; }
+  function diaBooksForFolder(fk){ return (diaBooks.books||[]).filter(b=>b&&b.folder===fk); }
+  function diaBookSetFolder(id,fk){
+    const b=(diaBooks.books||[]).find(x=>x.id===id); if(!b) return false;
+    if(fk){ if(typeof folders!=='object'||!folders[fk]) return false; b.folder=fk; }
+    else delete b.folder;
+    saveDiaBooks(); return true;
+  }
+  // останній запис зошита — для рядка в папці
+  function diaBookLast(id){
+    const arr=diaBooks.entries[id]||[]; let last=null;
+    arr.forEach(e=>{ if(e&&(!last||e.ts>last.ts)) last=e; });
+    return last;
+  }
+  // з папки: новий щоденник одразу в ній
+  function diaNewBookInFolder(fk,then){
+    if(typeof folders!=='object'||!folders[fk]) return;
+    inputModal({ title:'Новий щоденник', placeholder:'Назва щоденника', emoji:true, emojiVal:'📖',
+      onOk:(name,em)=>{
+        const n=(diaBooks.books||[]).length;
+        const id=diaCreateBook(name, (em!==undefined&&em)?em:'📖', DIA_BOOK_COLORS[n%DIA_BOOK_COLORS.length], fk);
+        if(!id){ try{ flowAlert('Дай щоденнику назву.'); }catch(_){} return; }
+        if(then) then(id);
+      }});
+  }
+  // з папки: покласти сюди один із наявних щоденників
+  function diaPickBookForFolder(fk,then){
+    if(typeof folders!=='object'||!folders[fk]) return;
+    const list=(diaBooks.books||[]).filter(b=>b.folder!==fk);
+    if(!list.length){ try{ flowAlert((diaBooks.books||[]).length?'Усі щоденники вже в цій папці.':'Щоденників ще нема — створи новий.'); }catch(_){} return; }
+    actionSheet({ title:'Покласти щоденник у «'+folders[fk].name+'»',
+      items:list.map(b=>{ const f=diaFolderOf(b);
+        return { ic:diaEsc(b.emoji||'📖'), label:b.name, sub:f?('зараз у «'+f.name+'»'):'',
+          onClick:()=>{ if(diaBookSetFolder(b.id,fk)&&then) then(b.id); } }; }) });
+  }
+  window.diaBooksForFolder=diaBooksForFolder;
+  window.diaBookLast=diaBookLast;
+  window.diaNewBookInFolder=diaNewBookInFolder;
+  window.diaPickBookForFolder=diaPickBookForFolder;
   // один запис на день від настрою: є entryId — оновлюємо його, нема — додаємо новий; повертає id
   function diaUpsertEntry(bookId,entryId,text){
     if(!(diaBooks.books||[]).some(b=>b.id===bookId)) return '';
@@ -384,6 +431,7 @@
   window.goDiaryBook=goDiaryBook;
 
   /* ══════════ вкладка «Зошити»: окремі папки під свої теми ══════════ */
+  const DIA_I_FOLDER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   const DIA_BOOK_EMOJIS=['🙏','💡','🌙','📖','✈️','❤️','🌱','🎨','🧠','💼','🏃','☕'];
   const DIA_BOOK_COLORS=['#34c77b','#e8843c','#c4a8ff','#5b8def','#e0607e','#3cb8c4','#d4a62a','#8b6cf0'];
   let diaNewEmoji=DIA_BOOK_EMOJIS[0], diaNewColor=DIA_BOOK_COLORS[0];
@@ -398,7 +446,8 @@
       const n=(diaBooks.entries[b.id]||[]).length;
       return '<div class="dia-book" style="--bc:'+safeColor(b.color,'#8b7cff')+'" data-diabook="'+diaEsc(b.id)+'">'
         +'<div class="db-ic">'+diaEsc(b.emoji)+'</div><div class="db-t">'+diaEsc(b.name)+'</div>'
-        +'<div class="db-n">'+n+' '+diaPlural(n,'запис','записи','записів')+'</div></div>';
+        +'<div class="db-n">'+n+' '+diaPlural(n,'запис','записи','записів')+'</div>'
+        +(diaFolderOf(b)?'<div class="db-f" data-i18n-skip="1">'+diaEsc(diaFolderOf(b).name)+'</div>':'')+'</div>';
     }).join('');
     grid.querySelectorAll('[data-diabook]').forEach(el=>{ el.onclick=()=>{ diaCurBook=el.dataset.diabook; renderDiaBooks(); }; });
     // пікери форми створення (поле назви не перемальовуємо, щоб не губити введене)
@@ -424,7 +473,8 @@
     if(sub){
       const first=all.length?new Date(all[all.length-1].ts):null;
       sub.textContent=all.length+' '+diaPlural(all.length,'запис','записи','записів')
-        +(first?' · з '+first.getDate()+' '+DIA_MONTHS[first.getMonth()]:'');
+        +(first?' · з '+first.getDate()+' '+DIA_MONTHS[first.getMonth()]:'')
+        +(diaFolderOf(book)?' · у папці «'+diaFolderOf(book).name+'»':'');   // textContent — екранування не треба
     }
     // місяці, у яких є записи — чипами; «Усі» лише коли місяців більше одного
     const mKey=ts=>{ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
@@ -498,11 +548,17 @@
   { const b=document.getElementById('diaBookMenu');
     if(b) b.onclick=()=>{
       const book=diaBooks.books.find(x=>x.id===diaCurBook); if(!book) return;
-      confirmSheet({title:'Видалити щоденник «'+book.name+'»?',sub:'Разом з усіма його записами. Це незворотно.',okLabel:'Видалити щоденник',onOk:()=>{
+      const f=diaFolderOf(book);
+      const del=()=>confirmSheet({title:'Видалити щоденник «'+book.name+'»?',sub:'Разом з усіма його записами. Це незворотно.',okLabel:'Видалити щоденник',onOk:()=>{
         diaBooks.books=diaBooks.books.filter(x=>x.id!==book.id);
         delete diaBooks.entries[book.id];
         diaCurBook=''; saveDiaBooks(); renderDiaBooks();
       }});
+      const items=[{ ic:DIA_I_FOLDER, label:f?'Перенести в іншу папку…':'Покласти в папку…', sub:f?('зараз у «'+f.name+'»'):'Зʼявиться в папці поруч зі справами',
+        onClick:()=>pickFolderForGoal(k=>{ diaBookSetFolder(book.id,k||''); renderDiaBooks(); }, 'Куди покласти щоденник?') }];
+      if(f) items.push({ ic:DIA_I_FOLDER, label:'Прибрати з папки', sub:'Записи лишаються в щоденнику', onClick:()=>{ diaBookSetFolder(book.id,''); renderDiaBooks(); } });
+      items.push({ ic:'trash', label:'Видалити щоденник', danger:true, onClick:del });
+      actionSheet({ title:book.name, items });
     };
   }
 

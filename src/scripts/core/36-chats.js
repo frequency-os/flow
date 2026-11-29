@@ -656,13 +656,26 @@
       `<button class="pgl-row" data-pgchat="${esc(c.id)}" style="--cc:${safeColor(c.c,'var(--accent)')}">
         <span class="pgl-av">${esc(c.emoji||'💬')}</span>
         <span class="pgl-body"><b data-i18n-skip="1">${esc(c.name)}</b><small data-i18n-skip="1">${esc(chatPreview(last&&last.b))}</small></span>
-        <small class="pgl-time">${chatTimeLabel(last?last.at:0)}</small></button>`).join('')+`</div>`);
+        <small class="pgl-time">${chatTimeLabel(last?last.at:0)}</small></button>`).join('')+`</div>`)+pgDiaHTML(fk);
     host.hidden=!host.innerHTML;   // нема підпапок і чатів — без порожньої смужки під назвою
     host.querySelectorAll('[data-pgchat]').forEach(b=>b.onclick=()=>goChat(b.dataset.pgchat,{from:'page',key:fk}));
+    host.querySelectorAll('[data-pgdia]').forEach(b=>b.onclick=()=>{ try{ window.goDiaryBook(b.dataset.pgdia); }catch(e){ console.error('pgDia',e); } });
     host.querySelectorAll('[data-pgsub]').forEach(b=>b.onclick=()=>pgSubOpen(fk,b.dataset.pgsub));
     const sn=host.querySelector('[data-pgsubnew]'); if(sn) sn.onclick=()=>pgSubNew(fk);
     try{ lkAsideSync(); }catch(_){}   // ноутбук: «Звʼязки» панеллю праворуч
     try{ lkViewApply(fk); }catch(_){}   // «Документ · Стрічка» — вибір у меню ⋯ (54-links.js)
+  }
+  /* ── «Щоденники папки» (29.11.2026, «Щоденник у папці», етап 1): зошити з полем folder.
+     Звʼязок живе в зошиті (22-diary.js); тут лише читаємо. Тап — відкрити щоденник. */
+  function pgDiaHTML(fk){
+    let list=[]; try{ list=typeof window.diaBooksForFolder==='function'?window.diaBooksForFolder(fk):[]; }catch(_){}
+    if(!list.length) return '';
+    const rows=list.map(b=>({b,last:window.diaBookLast(b.id)})).sort((x,y)=>(y.last?y.last.ts:0)-(x.last?x.last.ts:0));
+    return `<div class="pgl-box"><div class="pgl-head"><span>📔</span>Щоденники папки · ${list.length}</div>`+rows.map(({b,last})=>
+      `<button class="pgl-row" data-pgdia="${esc(b.id)}" style="--cc:${safeColor(b.color,'var(--accent)')}">
+        <span class="pgl-av">${esc(b.emoji||'📖')}</span>
+        <span class="pgl-body"><b data-i18n-skip="1">${esc(b.name)}</b><small data-i18n-skip="1">${last?esc(String(last.text||(last.audio?'🎙 голосовий запис':'')).slice(0,80)):'Ще без записів'}</small></span>
+        <small class="pgl-time">${chatTimeLabel(last?last.ts:0)}</small></button>`).join('')+`</div>`;
   }
   /* ── «Підпапки» — стрічка маленьких карток, як сторіс (16.10.2026, етап 2 «папки-нотатки»).
      Живе блоком {type:'subs'} там, куди його поставили (05-fold.js); блок нічого не зберігає —
@@ -1029,16 +1042,29 @@
         const cl=ov.querySelector('[data-fhc="clear"]'); if(cl) cl.onclick=()=>{ api.clear(ck); fhRender(); close(); };
       });
   }
-  // «＋» у шапці: блок у кінець, нова підпапка або чат папки
+  // «＋» у шапці: блок у кінець, нова підпапка, чат папки або щоденник папки
   function fhAddSheet(fk){
     chSheet('Додати',
       `<button class="ch-sheet-row" data-fha="block"><span class="ic">${chI('plus')}</span><span>Блок<small>Текст, фото, таблиця, картка…</small></span></button>
        <button class="ch-sheet-row" data-fha="sub"><span class="ic">${chI('folderPlus')}</span><span>Підпапка</span></button>
-       <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>Чат папки</span></button>`,
+       <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>Чат папки</span></button>
+       <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>Щоденник<small>Новий або один із наявних</small></span></button>`,
       (ov,close)=>{
         ov.querySelector('[data-fha="block"]').onclick=()=>{ close(); const p=document.getElementById('pgcPlus')||document.getElementById('pgAddBlock'); if(p) p.click(); };
         ov.querySelector('[data-fha="sub"]').onclick=()=>{ close(); pgSubNew(fk); };
         ov.querySelector('[data-fha="chat"]').onclick=()=>{ close(); setTimeout(()=>folderAddSheet(fk),200); };
+        ov.querySelector('[data-fha="diary"]').onclick=()=>{ close(); setTimeout(()=>pgDiaAddSheet(fk),200); };
+      });
+  }
+  // щоденник папки: новий тут або покласти наявний (29.11.2026)
+  function pgDiaAddSheet(fk){
+    const done=msg=>{ renderPgLinks(); chHaptic('medium'); chToast(msg); };
+    chSheet('Щоденник у папці',
+      `<button class="ch-sheet-row" data-pd="new"><span class="ic e">📔</span><span>Новий щоденник<small>Живе в цій папці</small></span></button>
+       <button class="ch-sheet-row" data-pd="link"><span class="ic e">📚</span><span>Покласти наявний<small>Вибрати з усіх щоденників</small></span></button>`,
+      (ov,close)=>{
+        ov.querySelector('[data-pd="new"]').onclick=()=>{ close(); setTimeout(()=>window.diaNewBookInFolder(fk,()=>done('Щоденник створено в папці')),200); };
+        ov.querySelector('[data-pd="link"]').onclick=()=>{ close(); setTimeout(()=>window.diaPickBookForFolder(fk,()=>done('Щоденник тепер у папці')),200); };
       });
   }
   // «Вигляд» папки чи підпапки: фото, іконка, колір. Дія людини — звичайний saveFolders()

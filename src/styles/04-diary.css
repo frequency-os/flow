@@ -86,6 +86,8 @@
   background:color-mix(in srgb,var(--bc,#7c8cff) 18%,transparent);}
 .dia-book .db-t{font-size:15px;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere;}
 .dia-book .db-n{font-size:11px;color:var(--muted);font-weight:700;margin-top:auto;}
+/* щоденник у папці (29.11.2026): назва папки під лічильником */
+.dia-book .db-f{font-size:11px;color:var(--bc);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dia-book-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:transparent;
   border:1.5px dashed var(--hair-2);border-radius:15px;color:var(--muted);font-family:inherit;font-size:14px;
   font-weight:800;padding:13px;cursor:pointer;margin:0 0 10px;}

@@ -448,7 +448,7 @@
   }
 
   // ── вибір папки для цілі: список існуючих + нова + без папки ──
-  function pickFolderForGoal(onPick){
+  function pickFolderForGoal(onPick,title){   // title — для інших кличів (щоденник 22-diary.js)
     const existing=document.getElementById('goalFolderSheet'); if(existing) existing.remove();
     const sheet=document.createElement('div');
     sheet.className='fmenu-sheet on-top'; sheet.id='goalFolderSheet';   // кличуть і з вікна місії — мусить лягти над ним
@@ -463,7 +463,7 @@
     }).join('');
     sheet.innerHTML=`<div class="fmenu-in">
       <div class="fmenu-grip"></div>
-      <div class="fmenu-title">Куди привʼязати місію?</div>
+      <div class="fmenu-title">${esc(title||'Куди привʼязати місію?')}</div>
       <button class="gfp-row gfp-new" data-gfnew="1"><span class="gfp-em">➕</span><span class="gfp-nm">Нова папка</span></button>
       ${rows?`<div class="gfp-sec">Існуючі папки</div>${rows}`:''}
       <button class="gfp-row gfp-none" data-gfnone="1"><span class="gfp-em">○</span><span class="gfp-nm">Без папки</span></button>

@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 115 |
-| Рядків JS | 45299 |
+| Рядків JS | 45381 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13408 |
-| Сутностей верхнього рівня | 3531 |
+| Рядків CSS | 13410 |
+| Сутностей верхнього рівня | 3544 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -56,7 +56,7 @@
 | `src/scripts/core/19-spending.js` | 136 | 14 |
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
-| `src/scripts/core/22-diary.js` | 589 | 62 |
+| `src/scripts/core/22-diary.js` | 645 | 73 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -68,7 +68,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 709 | 65 |
-| `src/scripts/core/36-chats.js` | 1327 | 150 |
+| `src/scripts/core/36-chats.js` | 1353 | 152 |
 | `src/scripts/core/37-ai-privacy.js` | 204 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
@@ -145,7 +145,7 @@
 | Файл | Рядків | Селекторів |
 |---|---|---|
 | `src/styles/00-fonts.css` | 68 | 0 |
-| `src/styles/04-diary.css` | 138 | 0 |
+| `src/styles/04-diary.css` | 140 | 0 |
 | `src/styles/10-fd26.css` | 29 | 0 |
 | `src/styles/12-theme-nightfire.css` | 419 | 6 |
 | `src/styles/13-planner.css` | 82 | 0 |
@@ -1586,72 +1586,83 @@
 | `patTCheck` | функція | `src/scripts/core/21-patterns.js:21` |
 | `patLast7` | функція | `src/scripts/core/21-patterns.js:29` |
 
-### `src/scripts/core/22-diary.js` — 62 сутностей
+### `src/scripts/core/22-diary.js` — 73 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `DIARY_KEY` | значення | `src/scripts/core/22-diary.js:2` |
 | `DIAINS_KEY` | значення | `src/scripts/core/22-diary.js:3` |
 | `DIABOOKS_KEY` | значення | `src/scripts/core/22-diary.js:4` |
-| `diaryEntries` | обʼєкт | `src/scripts/core/22-diary.js:5` |
-| `diaInsights` | обʼєкт | `src/scripts/core/22-diary.js:6` |
-| `diaBooks` | обʼєкт | `src/scripts/core/22-diary.js:7` |
-| `diaSelDate` | значення | `src/scripts/core/22-diary.js:8` |
-| `diaSaveTimer` | значення | `src/scripts/core/22-diary.js:9` |
-| `diaTab` | значення | `src/scripts/core/22-diary.js:10` |
-| `diaViewWeek` | значення | `src/scripts/core/22-diary.js:11` |
-| `diaCurBook` | значення | `src/scripts/core/22-diary.js:12` |
-| `DIA_MONTHS` | масив | `src/scripts/core/22-diary.js:13` |
-| `DIA_MOODS` | масив | `src/scripts/core/22-diary.js:14` |
-| `diaEsc` | функція | `src/scripts/core/22-diary.js:15` |
-| `diaPlural` | функція | `src/scripts/core/22-diary.js:16` |
-| `saveDiaryEntries` | функція | `src/scripts/core/22-diary.js:17` |
-| `saveDiaInsights` | функція | `src/scripts/core/22-diary.js:21` |
-| `saveDiaBooks` | функція | `src/scripts/core/22-diary.js:22` |
-| `diaFmtDate` | функція | `src/scripts/core/22-diary.js:23` |
-| `diaFmtYmd` | функція | `src/scripts/core/22-diary.js:32` |
-| `diaDs` | функція | `src/scripts/core/22-diary.js:34` |
-| `diaAddDays` | функція | `src/scripts/core/22-diary.js:35` |
-| `diaMonday` | функція | `src/scripts/core/22-diary.js:36` |
-| `diaFmtRange` | функція | `src/scripts/core/22-diary.js:38` |
-| `diaHasEntry` | функція | `src/scripts/core/22-diary.js:47` |
-| `diaStreakCalc` | функція | `src/scripts/core/22-diary.js:48` |
-| `diaCalHTML` | функція | `src/scripts/core/22-diary.js:59` |
-| `goDiary` | функція | `src/scripts/core/22-diary.js:72` |
-| `window.goDiary` | значення | `src/scripts/core/22-diary.js:74` |
-| `window.flowSearchDiary` | функція | `src/scripts/core/22-diary.js:76` |
-| `diaShowTab` | функція | `src/scripts/core/22-diary.js:84` |
-| `diaMoodOf` | функція | `src/scripts/core/22-diary.js:97` |
-| `diaSetMood` | функція | `src/scripts/core/22-diary.js:104` |
-| `diaRenderStreak` | функція | `src/scripts/core/22-diary.js:112` |
-| `renderDiary` | функція | `src/scripts/core/22-diary.js:117` |
-| `window.renderDiary` | значення | `src/scripts/core/22-diary.js:193` |
-| `diaWeekDss` | функція | `src/scripts/core/22-diary.js:230` |
-| `diaWeekAvg` | функція | `src/scripts/core/22-diary.js:231` |
-| `renderDiaView` | функція | `src/scripts/core/22-diary.js:232` |
-| `diaWeekAnalyze` | функція | `src/scripts/core/22-diary.js:293` |
-| `diaMoodBusy` | значення | `src/scripts/core/22-diary.js:327` |
-| `diaMoodBatch` | функція | `src/scripts/core/22-diary.js:328` |
-| `diaShelf` | функція | `src/scripts/core/22-diary.js:362` |
-| `diaBookName` | функція | `src/scripts/core/22-diary.js:368` |
-| `diaCreateBook` | функція | `src/scripts/core/22-diary.js:369` |
-| `diaUpsertEntry` | функція | `src/scripts/core/22-diary.js:375` |
-| `goDiaryBook` | функція | `src/scripts/core/22-diary.js:383` |
-| `window.goDiaryBook` | значення | `src/scripts/core/22-diary.js:384` |
-| `DIA_BOOK_EMOJIS` | масив | `src/scripts/core/22-diary.js:387` |
-| `DIA_BOOK_COLORS` | масив | `src/scripts/core/22-diary.js:388` |
-| `diaNewEmoji` | значення | `src/scripts/core/22-diary.js:389` |
-| `renderDiaBooks` | функція | `src/scripts/core/22-diary.js:390` |
-| `diaBookMonth` | значення | `src/scripts/core/22-diary.js:415` |
-| `diaBookOpenId` | значення | `src/scripts/core/22-diary.js:416` |
-| `renderDiaBook` | функція | `src/scripts/core/22-diary.js:417` |
-| `diaRec` | значення | `src/scripts/core/22-diary.js:510` |
-| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:511` |
-| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:512` |
-| `diaRecord` | функція | `src/scripts/core/22-diary.js:513` |
-| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:544` |
-| `diaBookRec` | значення | `src/scripts/core/22-diary.js:548` |
-| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:549` |
+| `diaryEntries` | обʼєкт | `src/scripts/core/22-diary.js:8` |
+| `diaInsights` | обʼєкт | `src/scripts/core/22-diary.js:9` |
+| `diaBooks` | обʼєкт | `src/scripts/core/22-diary.js:10` |
+| `diaSelDate` | значення | `src/scripts/core/22-diary.js:11` |
+| `diaSaveTimer` | значення | `src/scripts/core/22-diary.js:12` |
+| `diaTab` | значення | `src/scripts/core/22-diary.js:13` |
+| `diaViewWeek` | значення | `src/scripts/core/22-diary.js:14` |
+| `diaCurBook` | значення | `src/scripts/core/22-diary.js:15` |
+| `DIA_MONTHS` | масив | `src/scripts/core/22-diary.js:16` |
+| `DIA_MOODS` | масив | `src/scripts/core/22-diary.js:17` |
+| `diaEsc` | функція | `src/scripts/core/22-diary.js:18` |
+| `diaPlural` | функція | `src/scripts/core/22-diary.js:19` |
+| `saveDiaryEntries` | функція | `src/scripts/core/22-diary.js:20` |
+| `saveDiaInsights` | функція | `src/scripts/core/22-diary.js:24` |
+| `saveDiaBooks` | функція | `src/scripts/core/22-diary.js:25` |
+| `diaFmtDate` | функція | `src/scripts/core/22-diary.js:26` |
+| `diaFmtYmd` | функція | `src/scripts/core/22-diary.js:35` |
+| `diaDs` | функція | `src/scripts/core/22-diary.js:37` |
+| `diaAddDays` | функція | `src/scripts/core/22-diary.js:38` |
+| `diaMonday` | функція | `src/scripts/core/22-diary.js:39` |
+| `diaFmtRange` | функція | `src/scripts/core/22-diary.js:41` |
+| `diaHasEntry` | функція | `src/scripts/core/22-diary.js:50` |
+| `diaStreakCalc` | функція | `src/scripts/core/22-diary.js:51` |
+| `diaCalHTML` | функція | `src/scripts/core/22-diary.js:62` |
+| `goDiary` | функція | `src/scripts/core/22-diary.js:75` |
+| `window.goDiary` | значення | `src/scripts/core/22-diary.js:77` |
+| `window.flowSearchDiary` | функція | `src/scripts/core/22-diary.js:79` |
+| `diaShowTab` | функція | `src/scripts/core/22-diary.js:87` |
+| `diaMoodOf` | функція | `src/scripts/core/22-diary.js:100` |
+| `diaSetMood` | функція | `src/scripts/core/22-diary.js:107` |
+| `diaRenderStreak` | функція | `src/scripts/core/22-diary.js:115` |
+| `renderDiary` | функція | `src/scripts/core/22-diary.js:120` |
+| `window.renderDiary` | значення | `src/scripts/core/22-diary.js:196` |
+| `diaWeekDss` | функція | `src/scripts/core/22-diary.js:233` |
+| `diaWeekAvg` | функція | `src/scripts/core/22-diary.js:234` |
+| `renderDiaView` | функція | `src/scripts/core/22-diary.js:235` |
+| `diaWeekAnalyze` | функція | `src/scripts/core/22-diary.js:296` |
+| `diaMoodBusy` | значення | `src/scripts/core/22-diary.js:330` |
+| `diaMoodBatch` | функція | `src/scripts/core/22-diary.js:331` |
+| `diaShelf` | функція | `src/scripts/core/22-diary.js:365` |
+| `diaBookName` | функція | `src/scripts/core/22-diary.js:371` |
+| `diaCreateBook` | функція | `src/scripts/core/22-diary.js:372` |
+| `diaFolderOf` | функція | `src/scripts/core/22-diary.js:382` |
+| `diaBooksForFolder` | функція | `src/scripts/core/22-diary.js:383` |
+| `diaBookSetFolder` | функція | `src/scripts/core/22-diary.js:384` |
+| `diaBookLast` | функція | `src/scripts/core/22-diary.js:391` |
+| `diaNewBookInFolder` | функція | `src/scripts/core/22-diary.js:397` |
+| `diaPickBookForFolder` | функція | `src/scripts/core/22-diary.js:408` |
+| `window.diaBooksForFolder` | значення | `src/scripts/core/22-diary.js:417` |
+| `window.diaBookLast` | значення | `src/scripts/core/22-diary.js:418` |
+| `window.diaNewBookInFolder` | значення | `src/scripts/core/22-diary.js:419` |
+| `window.diaPickBookForFolder` | значення | `src/scripts/core/22-diary.js:420` |
+| `diaUpsertEntry` | функція | `src/scripts/core/22-diary.js:422` |
+| `goDiaryBook` | функція | `src/scripts/core/22-diary.js:430` |
+| `window.goDiaryBook` | значення | `src/scripts/core/22-diary.js:431` |
+| `DIA_I_FOLDER` | значення | `src/scripts/core/22-diary.js:434` |
+| `DIA_BOOK_EMOJIS` | масив | `src/scripts/core/22-diary.js:435` |
+| `DIA_BOOK_COLORS` | масив | `src/scripts/core/22-diary.js:436` |
+| `diaNewEmoji` | значення | `src/scripts/core/22-diary.js:437` |
+| `renderDiaBooks` | функція | `src/scripts/core/22-diary.js:438` |
+| `diaBookMonth` | значення | `src/scripts/core/22-diary.js:464` |
+| `diaBookOpenId` | значення | `src/scripts/core/22-diary.js:465` |
+| `renderDiaBook` | функція | `src/scripts/core/22-diary.js:466` |
+| `diaRec` | значення | `src/scripts/core/22-diary.js:566` |
+| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:567` |
+| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:568` |
+| `diaRecord` | функція | `src/scripts/core/22-diary.js:569` |
+| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:600` |
+| `diaBookRec` | значення | `src/scripts/core/22-diary.js:604` |
+| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:605` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 
@@ -1968,7 +1979,7 @@
 | `chVoice` | функція | `src/scripts/core/35-channel.js:664` |
 | `chSheet` | функція | `src/scripts/core/35-channel.js:695` |
 
-### `src/scripts/core/36-chats.js` — 150 сутностей
+### `src/scripts/core/36-chats.js` — 152 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2055,73 +2066,75 @@
 | `window.openChatSettings` | значення | `src/scripts/core/36-chats.js:643` |
 | `pgFolderKey` | функція | `src/scripts/core/36-chats.js:646` |
 | `renderPgLinks` | функція | `src/scripts/core/36-chats.js:647` |
-| `pgSubStripHTML` | функція | `src/scripts/core/36-chats.js:670` |
-| `pgHasSubsBlock` | функція | `src/scripts/core/36-chats.js:683` |
-| `pgSubHTML` | функція | `src/scripts/core/36-chats.js:686` |
-| `pgSubOpen` | функція | `src/scripts/core/36-chats.js:692` |
-| `pgSubNew` | функція | `src/scripts/core/36-chats.js:693` |
-| `FH_I` | обʼєкт | `src/scripts/core/36-chats.js:700` |
-| `fhBridge` | функція | `src/scripts/core/36-chats.js:704` |
-| `fhWalk` | функція | `src/scripts/core/36-chats.js:705` |
-| `fhStats` | функція | `src/scripts/core/36-chats.js:707` |
-| `fhTx` | функція | `src/scripts/core/36-chats.js:718` |
-| `fhRichTx` | функція | `src/scripts/core/36-chats.js:720` |
-| `fhPlain` | функція | `src/scripts/core/36-chats.js:722` |
-| `fhLabel` | функція | `src/scripts/core/36-chats.js:723` |
-| `fhCoverStyle` | функція | `src/scripts/core/36-chats.js:729` |
-| `fhAvatar` | функція | `src/scripts/core/36-chats.js:745` |
-| `fhChipsHTML` | функція | `src/scripts/core/36-chats.js:750` |
-| `fhTitleHome` | функція | `src/scripts/core/36-chats.js:759` |
-| `fhRender` | функція | `src/scripts/core/36-chats.js:763` |
-| `FH_NOTE` | обʼєкт | `src/scripts/core/36-chats.js:803` |
-| `FH_FILT` | обʼєкт | `src/scripts/core/36-chats.js:804` |
-| `fhFilt` | обʼєкт | `src/scripts/core/36-chats.js:805` |
-| `fhFiltKey` | функція | `src/scripts/core/36-chats.js:806` |
-| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:807` |
-| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:818` |
-| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:826` |
-| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:851` |
-| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:852` |
-| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:853` |
-| `fhAiBind` | функція | `src/scripts/core/36-chats.js:867` |
-| `fhAiRun` | функція | `src/scripts/core/36-chats.js:875` |
-| `fhAiMove` | функція | `src/scripts/core/36-chats.js:907` |
-| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:930` |
-| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:954` |
-| `fhMelt` | функція | `src/scripts/core/36-chats.js:955` |
-| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:967` |
-| `fhT` | значення | `src/scripts/core/36-chats.js:971` |
-| `fhSoon` | функція | `src/scripts/core/36-chats.js:972` |
-| `fhFlash` | функція | `src/scripts/core/36-chats.js:976` |
-| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:980` |
-| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1017` |
-| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1033` |
-| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1046` |
-| `fhView` | функція | `src/scripts/core/36-chats.js:1091` |
-| `fhSetView` | функція | `src/scripts/core/36-chats.js:1092` |
-| `fhFind` | функція | `src/scripts/core/36-chats.js:1100` |
-| `fhCommit` | функція | `src/scripts/core/36-chats.js:1107` |
-| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1110` |
-| `fhRich` | функція | `src/scripts/core/36-chats.js:1111` |
-| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1114` |
-| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1121` |
-| `fhPeek` | значення | `src/scripts/core/36-chats.js:1141` |
-| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1142` |
-| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1143` |
-| `fhBubble` | функція | `src/scripts/core/36-chats.js:1148` |
-| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1161` |
-| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1171` |
-| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1177` |
-| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1178` |
-| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1212` |
-| `fhCopy` | функція | `src/scripts/core/36-chats.js:1234` |
-| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1236` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1243` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1251` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1269` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1278` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1293` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1303` |
+| `pgDiaHTML` | функція | `src/scripts/core/36-chats.js:670` |
+| `pgSubStripHTML` | функція | `src/scripts/core/36-chats.js:683` |
+| `pgHasSubsBlock` | функція | `src/scripts/core/36-chats.js:696` |
+| `pgSubHTML` | функція | `src/scripts/core/36-chats.js:699` |
+| `pgSubOpen` | функція | `src/scripts/core/36-chats.js:705` |
+| `pgSubNew` | функція | `src/scripts/core/36-chats.js:706` |
+| `FH_I` | обʼєкт | `src/scripts/core/36-chats.js:713` |
+| `fhBridge` | функція | `src/scripts/core/36-chats.js:717` |
+| `fhWalk` | функція | `src/scripts/core/36-chats.js:718` |
+| `fhStats` | функція | `src/scripts/core/36-chats.js:720` |
+| `fhTx` | функція | `src/scripts/core/36-chats.js:731` |
+| `fhRichTx` | функція | `src/scripts/core/36-chats.js:733` |
+| `fhPlain` | функція | `src/scripts/core/36-chats.js:735` |
+| `fhLabel` | функція | `src/scripts/core/36-chats.js:736` |
+| `fhCoverStyle` | функція | `src/scripts/core/36-chats.js:742` |
+| `fhAvatar` | функція | `src/scripts/core/36-chats.js:758` |
+| `fhChipsHTML` | функція | `src/scripts/core/36-chats.js:763` |
+| `fhTitleHome` | функція | `src/scripts/core/36-chats.js:772` |
+| `fhRender` | функція | `src/scripts/core/36-chats.js:776` |
+| `FH_NOTE` | обʼєкт | `src/scripts/core/36-chats.js:816` |
+| `FH_FILT` | обʼєкт | `src/scripts/core/36-chats.js:817` |
+| `fhFilt` | обʼєкт | `src/scripts/core/36-chats.js:818` |
+| `fhFiltKey` | функція | `src/scripts/core/36-chats.js:819` |
+| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:820` |
+| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:831` |
+| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:839` |
+| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:864` |
+| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:865` |
+| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:866` |
+| `fhAiBind` | функція | `src/scripts/core/36-chats.js:880` |
+| `fhAiRun` | функція | `src/scripts/core/36-chats.js:888` |
+| `fhAiMove` | функція | `src/scripts/core/36-chats.js:920` |
+| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:943` |
+| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:967` |
+| `fhMelt` | функція | `src/scripts/core/36-chats.js:968` |
+| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:980` |
+| `fhT` | значення | `src/scripts/core/36-chats.js:984` |
+| `fhSoon` | функція | `src/scripts/core/36-chats.js:985` |
+| `fhFlash` | функція | `src/scripts/core/36-chats.js:989` |
+| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:993` |
+| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1030` |
+| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1046` |
+| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1060` |
+| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1072` |
+| `fhView` | функція | `src/scripts/core/36-chats.js:1117` |
+| `fhSetView` | функція | `src/scripts/core/36-chats.js:1118` |
+| `fhFind` | функція | `src/scripts/core/36-chats.js:1126` |
+| `fhCommit` | функція | `src/scripts/core/36-chats.js:1133` |
+| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1136` |
+| `fhRich` | функція | `src/scripts/core/36-chats.js:1137` |
+| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1140` |
+| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1147` |
+| `fhPeek` | значення | `src/scripts/core/36-chats.js:1167` |
+| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1168` |
+| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1169` |
+| `fhBubble` | функція | `src/scripts/core/36-chats.js:1174` |
+| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1187` |
+| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1197` |
+| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1203` |
+| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1204` |
+| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1238` |
+| `fhCopy` | функція | `src/scripts/core/36-chats.js:1260` |
+| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1262` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1269` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1277` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1295` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1304` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1319` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1329` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 20 сутностей
 
