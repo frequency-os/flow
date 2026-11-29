@@ -656,9 +656,10 @@
       `<button class="pgl-row" data-pgchat="${esc(c.id)}" style="--cc:${safeColor(c.c,'var(--accent)')}">
         <span class="pgl-av">${esc(c.emoji||'💬')}</span>
         <span class="pgl-body"><b data-i18n-skip="1">${esc(c.name)}</b><small data-i18n-skip="1">${esc(chatPreview(last&&last.b))}</small></span>
-        <small class="pgl-time">${chatTimeLabel(last?last.at:0)}</small></button>`).join('')+`</div>`)+pgDiaHTML(fk);
+        <small class="pgl-time">${chatTimeLabel(last?last.at:0)}</small></button>`).join('')+`</div>`)+pgMentorHTML(fk)+pgDiaHTML(fk);
     host.hidden=!host.innerHTML;   // нема підпапок і чатів — без порожньої смужки під назвою
     host.querySelectorAll('[data-pgchat]').forEach(b=>b.onclick=()=>goChat(b.dataset.pgchat,{from:'page',key:fk}));
+    host.querySelectorAll('[data-pgmentor]').forEach(b=>b.onclick=()=>{ try{ window.aiMentorOpen(fk); }catch(e){ console.error('pgMentor',e); } });
     host.querySelectorAll('[data-pgdia]').forEach(b=>b.onclick=()=>{ try{ window.goDiaryBook(b.dataset.pgdia); }catch(e){ console.error('pgDia',e); } });
     host.querySelectorAll('[data-pgsub]').forEach(b=>b.onclick=()=>pgSubOpen(fk,b.dataset.pgsub));
     const sn=host.querySelector('[data-pgsubnew]'); if(sn) sn.onclick=()=>pgSubNew(fk);
@@ -667,6 +668,14 @@
   }
   /* ── «Щоденники папки» (29.11.2026, «Щоденник у папці», етап 1): зошити з полем folder.
      Звʼязок живе в зошиті (22-diary.js); тут лише читаємо. Тап — відкрити щоденник. */
+  // ментор папки (30.11.2026): рядок, щойно у папки є роль чи розмова; відкриває Флоу в режимі папки
+  function pgMentorHTML(fk){
+    let m=null; try{ m=typeof window.aiMentorPeek==='function'?window.aiMentorPeek(fk):null; }catch(_){}
+    if(!m||(!m.role&&!m.n)) return '';
+    return `<div class="pgl-box"><button class="pgl-row" data-pgmentor style="--cc:var(--accent)">
+        <span class="pgl-av">✦</span>
+        <span class="pgl-body"><b>Ментор${m.role?' · <span data-i18n-skip="1">'+esc(m.role)+'</span>':''}</b><small>${m.n?m.n+' '+pluralUk(m.n,'повідомлення','повідомлення','повідомлень'):'Спитай про цю папку'}</small></span></button></div>`;
+  }
   function pgDiaHTML(fk){
     let list=[]; try{ list=typeof window.diaBooksForFolder==='function'?window.diaBooksForFolder(fk):[]; }catch(_){}
     if(!list.length) return '';
@@ -1048,12 +1057,14 @@
       `<button class="ch-sheet-row" data-fha="block"><span class="ic">${chI('plus')}</span><span>Блок<small>Текст, фото, таблиця, картка…</small></span></button>
        <button class="ch-sheet-row" data-fha="sub"><span class="ic">${chI('folderPlus')}</span><span>Підпапка</span></button>
        <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>Чат папки</span></button>
-       <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>Щоденник<small>Новий або один із наявних</small></span></button>`,
+       <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>Щоденник<small>Новий або один із наявних</small></span></button>
+       <button class="ch-sheet-row" data-fha="mentor"><span class="ic e">✦</span><span>Ментор папки<small>Флоу з фокусом на цю папку</small></span></button>`,
       (ov,close)=>{
         ov.querySelector('[data-fha="block"]').onclick=()=>{ close(); const p=document.getElementById('pgcPlus')||document.getElementById('pgAddBlock'); if(p) p.click(); };
         ov.querySelector('[data-fha="sub"]').onclick=()=>{ close(); pgSubNew(fk); };
         ov.querySelector('[data-fha="chat"]').onclick=()=>{ close(); setTimeout(()=>folderAddSheet(fk),200); };
         ov.querySelector('[data-fha="diary"]').onclick=()=>{ close(); setTimeout(()=>pgDiaAddSheet(fk),200); };
+        ov.querySelector('[data-fha="mentor"]').onclick=()=>{ close(); setTimeout(()=>{ try{ window.aiMentorOpen(fk); }catch(e){ console.error('mentor',e); } },200); };
       });
   }
   // щоденник папки: новий тут або покласти наявний (29.11.2026)

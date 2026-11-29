@@ -222,7 +222,8 @@
     window.__aiHamAct=null; // нове заняття в гамачку при кожному відкритті
   }
   function aiClose(){
-    try{ aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
+    let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
+    if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){} },0);   // рядок «Ментор» у папці — свіжа кількість
     if(aiActionReview) aiActionReview.cancel();
     if(aiActionReceipt) aiActionReceipt.remove();
     aiActionReceipt=null;
@@ -825,10 +826,13 @@
   function aiRenderBody(){
     const el=document.getElementById('aiChatBody'); if(!el) return;
     el.className='ai-body v-uni';
-    if(petSleeping()&&!aiChatMsgs.length&&!aiBusy){   // порожній день = він і є сцена
+    // ментор папки: смуга зверху; порожня розмова — привітання ментора, а не лінзи «Сьогодні»
+    if(aiMentorFk){
+      if(!aiChatMsgs.length&&!aiBusy){ el.innerHTML=aiMentorBarHTML()+aiMentorEmptyHTML(); aiMentorBind(el); return; }
+    } else if(petSleeping()&&!aiChatMsgs.length&&!aiBusy){   // порожній день = він і є сцена
       el.innerHTML=aiHamSceneHTML(); aiHamBind(el); return;
     }
-    let html=aiLogHTML();
+    let html=(aiMentorFk?aiMentorBarHTML():'')+aiLogHTML();
     // порожній чат, не спить → привітальний hero з чипсами
     if(!aiChatMsgs.length&&!aiBusy){
       html+=`<div class="ai-stage">
@@ -897,6 +901,67 @@
     const k=Object.keys(AI_SKILLS).find(x=>x.startsWith(w)&&w);
     return k?{key:k,rest:q.slice(1+w.length).trim()}:null;
   }
+  /* ══════════ МЕНТОР ПАПКИ — вхід, смуга, роль (30.11.2026, етап 3, крок 2) ══════════
+     Відкривається з папки (36-chats.js). Історія — окрема (11-ai-flow.js: aiMentorEnter/aiMentorExit),
+     усе інше — звичайний Флоу: стрім, голос, дії через шторку підтвердження. */
+  const AI_MENTOR_ROLES=[
+    {t:'Тренер', d:'тіло, сили, звички руху'},
+    {t:'Фінансист', d:'гроші, витрати, накопичення'},
+    {t:'Наставник у навчанні', d:'навчання, практика, памʼять'},
+    {t:'Карʼєрний коуч', d:'робота, проєкти, ріст'},
+    {t:'Співрозмовник', d:'вислухати й допомогти розібратись'},
+    {t:'Творчий партнер', d:'ідеї, тексти, творчість'}];
+  async function aiMentorOpen(fk){
+    if(typeof folders!=='object'||!folders[fk]) return;
+    if(document.getElementById('aiScr')) aiClose();
+    const ok=await aiMentorEnter(fk);
+    if(!ok){ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); return; }
+    aiChatSheet();
+    const m=window.aiMentorOf(fk);
+    if(m&&!m.role) setTimeout(()=>aiMentorRoleSheet(fk),250);   // перший раз — одразу обрати роль
+  }
+  window.aiMentorOpen=aiMentorOpen;
+  function aiMentorBarHTML(){
+    const fk=aiMentorFk, f=folders[fk]||{}, m=window.aiMentorOf(fk)||{};
+    return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}</span>`
+      +`<button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></div>`;
+  }
+  function aiMentorEmptyHTML(){
+    const f=folders[aiMentorFk]||{};
+    return `<div class="ai-mempty"><p>Я бачу записи папки «<span data-i18n-skip="1">${esc(f.name||'')}</span>». Спитай, що змінити, — чи просто розкажи, як справи.</p>`
+      +`<div class="ai-mchips"><button data-mq="Що в мене виходить добре останнім часом?">Що виходить добре?</button>`
+      +`<button data-mq="Яку одну зміну мені зробити цього тижня?">Одна зміна на тиждень</button>`
+      +`<button data-mq="Що мені варто записувати, щоб ти краще бачив картину?">Що записувати?</button></div></div>`;
+  }
+  function aiMentorBind(el){
+    const r=el.querySelector('[data-mrole]'); if(r) r.onclick=()=>aiMentorRoleSheet(aiMentorFk);
+    el.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.mq));
+  }
+  function aiMentorRoleSheet(fk){
+    const m=window.aiMentorOf(fk); if(!m) return;
+    let pick=m.role||'';
+    const own=pick&&!AI_MENTOR_ROLES.some(r=>r.t===pick);
+    chSheet(esc('Ментор папки'),
+      `<div class="ai-mrole">`
+      +AI_MENTOR_ROLES.map(r=>`<button class="ch-sheet-row${pick===r.t?' on':''}" data-mr="${esc(r.t)}" aria-pressed="${pick===r.t}"><span>${esc(r.t)}<small>${esc(r.d)}</small></span></button>`).join('')
+      +`<label class="ai-mrole-l" for="aiMrOwn">Своя роль</label><input id="aiMrOwn" class="ai-mrole-in" maxlength="24" placeholder="напр. Кухар-наставник" value="${own?esc(pick):''}">`
+      +`<label class="ai-mrole-l" for="aiMrKnow">Що Флоу варто знати в цій папці</label>`
+      +`<textarea id="aiMrKnow" class="ai-mrole-in" rows="3" maxlength="600" placeholder="напр. Готуюсь до напівмарафону у квітні, болить ліве коліно">${esc(m.know||'')}</textarea>`
+      +`<button class="dds-save" id="aiMrSave">Готово</button></div>`,
+      (ov,close)=>{
+        ov.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{ pick=b.dataset.mr;
+          ov.querySelectorAll('[data-mr]').forEach(x=>{ const on=x.dataset.mr===pick; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
+          const o=ov.querySelector('#aiMrOwn'); if(o) o.value=''; });
+        ov.querySelector('#aiMrSave').onclick=()=>{
+          const ownV=(ov.querySelector('#aiMrOwn').value||'').trim();
+          const role=ownV||pick||'Співрозмовник';
+          window.aiMentorSetRole(fk, role, (ov.querySelector('#aiMrKnow').value||'').trim());
+          close(); aiRenderBody();
+          try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}
+        };
+      });
+  }
+
   /* ── rolling summary: стара історія стискається, а не викидається ── */
   let aiSumBusy=false;
   async function aiMaybeSummarize(){

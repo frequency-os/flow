@@ -239,6 +239,22 @@
   window.aiMentorSetRole=aiMentorSetRole;
   window.aiMentorOf=fk=>{ const e=aiMentors[fk]; return e?{role:e.role,know:e.know,n:(fk===aiMentorFk?aiChatMsgs:e.msgs).length}:null; };
   window.aiMentorFolder=()=>aiMentorFk;
+  // підгляд для папки (рядок «Ментор» у документі): лише читання, без запису
+  window.aiMentorPeek=fk=>{ if(aiMentorsLoaded) return window.aiMentorOf(fk); aiMentorLoad().then(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){} }); return null; };
+  /* Рядки підказки для ментора відкритої папки (aiCtx, 12-ai-agent.js). Назва папки, роль і «що Флоу
+     знає тут» — тексти людини: у підказку лише цитатою (aiQuoteData), як памʼять і резюме. */
+  function aiMentorCtx(){
+    if(!aiMentorFk) return '';
+    const e=aiMentors[aiMentorFk]||{}, f=(typeof folders==='object'&&folders[aiMentorFk])||null;
+    const out=['РЕЖИМ МЕНТОРА ПАПКИ. Ти — Флоу в ролі особистого ментора людини в одній її папці. Говори коротко й по-людськи, '
+      +'спирайся на записи цієї папки, пропонуй ОДНУ конкретну зміну за раз, без моралізаторства і без медичних чи фінансових гарантій. '
+      +'Не вигадуй того, чого нема в даних; бракує даних — так і скажи і запропонуй, що записувати.',
+      'Папка: '+aiQuoteData(f?String(f.name||''):'без назви')];
+    if(e.role) out.push('Твоя роль: '+aiQuoteData(e.role));
+    if(e.know) out.push('Що людина просить знати в цій папці:\n'+aiQuoteData(e.know));
+    return out.join('\n');
+  }
+  window.aiMentorCtx=aiMentorCtx;
   function aiMemSave(){
     if(!aiChatLoaded){ aiSaveWait.mem=true; aiChatLoad(); return; }    // памʼять до читання — поки лише тут, потім злиття
     try{
