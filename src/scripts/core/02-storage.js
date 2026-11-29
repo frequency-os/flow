@@ -598,7 +598,10 @@
           я — моє; лише інший пристрій — його (разом із видаленням); обидва — моє, а
           хмарне цілим — у резерв held_keep (sbKeepHeld), щоб нічого не зникло мовчки.
        Конфлікт виявляє сама база (умова «та сама версія»), а не годинник пристрою. */
-    const SB_MERGE = { board: 1 };
+    /* Які ключі звіряємо і як (29.11.2026): 'obj' — обʼєкт, зводиться за ключами (дошка: папка → блоки);
+       'arr' — список обʼєктів, зводиться за id (чати, S5 — видалений чат воскресав від «застарілого» пристрою).
+       apply — місток модуля, що кладе взяте з хмари в памʼять. */
+    const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' } };
     const SB_BASE_P = 'flowapp___sb_base_';
     // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
     function sbStable(v){
@@ -623,9 +626,23 @@
       try{ if(Array.isArray(x) && typeof normalizeBlocks === 'function') x = normalizeBlocks(x); }catch(_){}
       return sbHash(sbStable(x));
     }
-    function sbBoardHashes(str){
-      const h = {};
-      try{ const o = JSON.parse(str); if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = sbFolderHash(o[k]); }); }catch(_){}
+    // відбиток чату — з нормалізованого (normChat, 36-chats.js), як памʼять його й тримає
+    function sbChatHash(c){
+      let x = c;
+      try{ x = JSON.parse(JSON.stringify(c)); }catch(_){}
+      try{ if(x && typeof x === 'object' && typeof normChat === 'function') x = normChat(x); }catch(_){}
+      return sbHash(sbStable(x));
+    }
+    function sbItemHash(key){ return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbChatHash : sbFolderHash; }
+    const sbIdOf = x => (x && typeof x === 'object' && x.id != null) ? String(x.id) : null;
+    // відбитки частин значення ключа: 'obj' — за ключами обʼєкта, 'arr' — за id елементів
+    function sbItemHashes(key, str){
+      const h = {}, H = sbItemHash(key);
+      try{
+        const o = JSON.parse(str);
+        if(SB_MERGE[key] && SB_MERGE[key].kind === 'arr'){ if(Array.isArray(o)) o.forEach(x => { const id = sbIdOf(x); if(id != null) h[id] = H(x); }); }
+        else if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = H(o[k]); });
+      }catch(_){}
       return h;
     }
     function sbBaseGet(key){
@@ -637,7 +654,7 @@
     }
     function sbBaseSet(key, raw, valueStr){
       if(!SB_MERGE[key] || !sbUserCache || !raw || window.__flowWriteLock) return;
-      try{ localStorage.setItem(SB_BASE_P + key, JSON.stringify({ uid: sbUserCache.id, raw: String(raw), h: sbBoardHashes(valueStr) })); }catch(_){}
+      try{ localStorage.setItem(SB_BASE_P + key, JSON.stringify({ uid: sbUserCache.id, raw: String(raw), h: sbItemHashes(key, valueStr) })); }catch(_){}
     }
     /* load() прийняв значення ключа в памʼять: якщо це рівно те хмарне, що віддав sbGet,
        — саме з цієї версії хмари тепер виросла памʼять, вона й стає базою. Локальну
@@ -651,7 +668,7 @@
       try{
         if(!SB_MERGE[key] || typeof valueStr !== 'string') return false;
         const lm = sbLastMerge[key];
-        if(lm && lm.from === valueStr) return { took: lm.took, localH: lm.localH, hash: sbFolderHash };
+        if(lm && lm.from === valueStr) return { took: lm.took, localH: lm.localH, hash: sbItemHash(key) };
         const s = sbSeen[key];
         if(!s || s.value !== valueStr) return false;
         sbBaseSet(key, s.raw, valueStr); return true;
@@ -679,7 +696,35 @@
       });
       return { value: JSON.stringify(out), took, held, localH, conflicts };
     }
-    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbFolderHash = sbFolderHash; }catch(_){}   // для тестів стенду
+    /* Те саме для СПИСКУ обʼєктів з id (чати): ті самі правила, що й для папок. Порядок — мій;
+       узяте з хмари стає на місце свого id, нове з хмари — в кінець (у хмарному порядку),
+       видалене там — прибирається. took/held/localH — за id. */
+    function sbMergeList(baseH, localStr, cloudStr, H){
+      let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
+      if(!Array.isArray(L) || !Array.isArray(C)) return null;
+      const mapL = new Map(), mapC = new Map();
+      L.forEach(x => { const id = sbIdOf(x); if(id != null && !mapL.has(id)) mapL.set(id, x); });
+      C.forEach(x => { const id = sbIdOf(x); if(id != null && !mapC.has(id)) mapC.set(id, x); });
+      const pick = new Map(), took = {}, held = {}, localH = {}; let conflicts = 0;
+      new Set([...Object.keys(baseH || {}), ...mapL.keys(), ...mapC.keys()]).forEach(id => {
+        const inL = mapL.has(id), inC = mapC.has(id), hb = baseH ? baseH[id] : undefined;
+        const hl = inL ? H(mapL.get(id)) : undefined, hc = inC ? H(mapC.get(id)) : undefined;
+        localH[id] = hl;
+        if(hc === hb || hl === hc){ if(inL) pick.set(id, mapL.get(id)); return; }
+        if(hl === hb){ if(inC){ pick.set(id, mapC.get(id)); took[id] = mapC.get(id); } else took[id] = null; return; }
+        conflicts++;
+        if(inL){ pick.set(id, mapL.get(id)); if(inC) held[id] = mapC.get(id); }
+        else if(inC){ pick.set(id, mapC.get(id)); took[id] = mapC.get(id); }
+      });
+      const out = [], used = new Set();
+      L.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      C.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      return { value: JSON.stringify(out), took, held, localH, conflicts };
+    }
+    function sbMerge(key, baseH, localStr, cloudStr){
+      return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbMergeList(baseH, localStr, cloudStr, sbChatHash) : sbMergeBoard(baseH, localStr, cloudStr);
+    }
+    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; }catch(_){}   // для тестів стенду
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
@@ -1324,23 +1369,31 @@
           return { value, raw: iso };
         }
         const cv = sbFromCloud(row.value);
-        const m = sbMergeBoard(baseH, value, cv);
+        const m = sbMerge(key, baseH, value, cv);
+        const H = sbItemHash(key), applyFn = SB_MERGE[key] && SB_MERGE[key].apply;
         if(!m){
           // не дошка-обʼєкт (дуже старий формат) — зводити нема як: моє, хмарне цілим у резерв
           sbKeepMerged(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
         } else {
-          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), 'папку правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
+          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), (key === 'board' ? 'папку' : 'запис') + ' правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
           const took = Object.keys(m.took);
           if(took.length) sbLastMerge[key] = { from: value, took: m.took, localH: m.localH };
           if(took.length){
-            try{ if(typeof window.__boardApplyRemote === 'function') window.__boardApplyRemote(m.took, m.localH, sbFolderHash); }catch(e){ console.error('boardApplyRemote', e); }
+            try{ if(applyFn && typeof window[applyFn] === 'function') window[applyFn](m.took, m.localH, H); }catch(e){ console.error(applyFn, e); }
             // у черзі вже новіша правка (людина друкувала, поки ми зводили) — докласти туди взяте з хмари,
             // але лише в ті папки, яких вона відтоді не чіпала
             if(Object.prototype.hasOwnProperty.call(sbWriteQueue, key)){
               try{
                 const Q = JSON.parse(sbWriteQueue[key]); let ch = false;
-                took.forEach(k => {
-                  const cur = Object.prototype.hasOwnProperty.call(Q, k) ? sbFolderHash(Q[k]) : undefined;
+                if(Array.isArray(Q)){
+                  took.forEach(id => {
+                    const i = Q.findIndex(x => sbIdOf(x) === id), cur = i >= 0 ? H(Q[i]) : undefined;
+                    if(cur !== m.localH[id]) return;
+                    if(m.took[id] === null){ if(i >= 0) Q.splice(i, 1); } else if(i >= 0) Q[i] = m.took[id]; else Q.push(m.took[id]);
+                    ch = true;
+                  });
+                } else took.forEach(k => {
+                  const cur = Object.prototype.hasOwnProperty.call(Q, k) ? H(Q[k]) : undefined;
                   if(cur !== m.localH[k]) return;
                   if(m.took[k] === null) delete Q[k]; else Q[k] = m.took[k];
                   ch = true;
@@ -1352,7 +1405,7 @@
           value = m.value;
         }
         // ця версія хмари вже врахована — наступна спроба пише умовно щодо неї (лише в памʼяті циклу)
-        baseRaw = row.updated_at; baseH = sbBoardHashes(cv);
+        baseRaw = row.updated_at; baseH = sbItemHashes(key, cv);
       }
       return null;   // тричі поспіль хтось писав швидше — повторимо пізніше
     }

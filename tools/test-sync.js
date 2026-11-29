@@ -50,9 +50,8 @@ if (!fs.existsSync(target)) { console.log('❌ нема збірки: ' + target
 // S7: латка SYNC-A4 прибрала застарілу копію B, і стала видимою давня втрата від SYNC-A1 —
 // A пише всю дошку без «S7-B0», бо перед правкою не взяв свіже з хмари (як у S2/S4).
 const KNOWN = {
-  // 29.11.2026 (feat/board-merge, звірка перед записом для 'board' + правка «в польоті» в sbGet): зникли S2, S3a,
-  // S3b, S4, S7, S8, S9. Лишилось воскресіння видаленого ЧАТУ — ключ chats_v1 зводиться окремо, наступним кроком.
-  S5: { bug: 'SYNC-A7', why: /^воскресло «c_s1»/ },
+  // 29.11.2026: порожньо. Звірка перед записом ('board' — feat/board-merge, 'chats_v1' — feat/chats-merge)
+  // і правка «в польоті» в sbGet прибрали всі відомі баги стенду: S2, S3a, S3b, S4, S5, S7, S8, S9.
 };
 
 // прапорці разових міграцій (ті самі, що в tools/test-migrations.js): пристрій «уже пройшов» їх
@@ -575,6 +574,19 @@ async function S10(c) {
   await c.mustHave('S10', ['S10-A', 'S10-B']);
 }
 
+// S11 «Два пристрої правлять різні чати» (ключ chats_v1, S5-подібний корінь): A перейменовує
+// один чат, «застарілий» B — інший. Список чатів пишеться цілим, тож без звірки один затирав іншого
+async function S11(c) {
+  c.check('S11');
+  const { A, B } = await c.boot();
+  await B.tick();
+  await A.js(`(()=>{ const x=chats.find(c=>c.id==='c_s1'); x.name='S11-A'; saveChats(); return 1; })()`); await A.flush();
+  await B.hideShow();
+  await B.js(`(()=>{ const x=chats.find(c=>c.id==='inbox'); x.name='S11-B'; saveChats(); return 1; })()`); await B.flush();
+  await c.settle();
+  await c.mustHave('S11', ['S11-A', 'S11-B'], 'chats_v1', 'chats');
+}
+
 // SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
 // Інакше (нормалізація, порядок ключів jsonb) кожна папка «змінена» — злиття виродиться в «моє перемагає»
 async function SG(c) {
@@ -583,6 +595,11 @@ async function SG(c) {
   const r = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_board')||'null'); if(!b) return {nobase:1};
     const bad=Object.keys(b.h).filter(k=>Object.prototype.hasOwnProperty.call(boards,k)&&window.__sbFolderHash(boards[k])!==b.h[k]);
     const miss=Object.keys(boards).filter(k=>!(k in b.h)); return {bad, miss, n:Object.keys(b.h).length}; })()`);
+  const rc = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_chats_v1')||'null'); if(!b) return {nobase:1};
+    const bad=chats.filter(x=>Object.prototype.hasOwnProperty.call(b.h,String(x.id))&&window.__sbChatHash(x)!==b.h[String(x.id)]).map(x=>x.id);
+    return {bad, n:Object.keys(b.h).length}; })()`);
+  if (rc.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки чатів flowapp___sb_base_chats_v1');
+  else if (rc.bad.length) c.fail('SG', 'відбиток незміненого чату ≠ бази: ' + rc.bad.join(', '));
   if (r.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки flowapp___sb_base_board');
   else {
     if (r.bad.length) c.fail('SG', 'відбиток незміненої папки ≠ бази: ' + r.bad.join(', ') + ' — злиття виродиться в «моє перемагає»');
@@ -593,7 +610,7 @@ async function SG(c) {
 const SCENARIOS = [
   ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -698,7 +715,8 @@ const TITLE = {
   S9: 'годинник B відстає на 10 хв → правку B не затирають',
   S9s: 'те саме, але мітку ставить сервер (чи допоможе тригер/rpc)',
   S10: 'обрив між спробами звірки → повтор не повертає в хмару стару чужу папку',
+  S11: 'A і B правлять різні чати → обидві зміни живі (chats_v1)',
   SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };

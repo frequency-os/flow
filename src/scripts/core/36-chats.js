@@ -139,6 +139,27 @@
     try{ const p=raw?JSON.parse(raw):null; if(Array.isArray(p)) chats=p.filter(c=>c&&c.id).map(normChat); }
     catch(e){ console.error('chats parse',e); }
   }
+  /* Звірка перед записом (S5, 02-storage.js → sbWriteMerged, 29.11.2026): чати, які змінив лише
+     ІНШИЙ пристрій (зокрема видалив), кладемо в памʼять — інакше наступне saveChats() знову
+     записало б «застарілий» список і видалений чат воскрес би. took: {id: чат | null (видалено)},
+     localH: відбиток чату, з яким щойно зводили; hash — та сама функція відбитка. Чат, який тут
+     відтоді вже правили (відбиток інший), не чіпаємо. opts.silent — load() перемалює сам. */
+  window.__chatsApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    Object.keys(took||{}).forEach(id=>{
+      const i=chats.findIndex(c=>c&&String(c.id)===id);
+      const cur=i>=0?hash(chats[i]):undefined;
+      if(cur!==(localH||{})[id]) return;
+      if(took[id]==null){ if(i>=0) chats.splice(i,1); }
+      else { let c=null; try{ c=normChat(JSON.parse(JSON.stringify(took[id]))); }catch(_){} if(!c) return; if(i>=0) chats[i]=c; else chats.push(c); }
+      changed.push(id);
+    });
+    if(changed.length && !(opts&&opts.silent)){
+      if(chKey && changed.indexOf(String(chKey))>=0 && !chatById(chKey)){ chKey=null; try{ goHome(); }catch(_){} }   // відкритий чат видалили на іншому пристрої
+      try{ chatsRefresh(); }catch(_){}
+    }
+    return changed;
+  };
 
   /* ── створення / перейменування / видалення ── */
   function chatCreate(o){

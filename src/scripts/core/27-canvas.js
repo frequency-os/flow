@@ -439,6 +439,11 @@
       }
     }catch(_){}
     try{ applyChatsRaw(__RAW['chats_v1']); }catch(e){ console.error('chats load',e); }
+    // база звірки перед записом для чатів (S5) — так само, як для дошки вище
+    try{
+      const rc=__RAW['chats_v1'], ad=(window.sbBaseAdopt && typeof rc==='string') ? window.sbBaseAdopt('chats_v1', rc) : false;
+      if(ad && ad.took && window.__chatsApplyRemote) window.__chatsApplyRemote(ad.took, ad.localH, ad.hash, {silent:true});
+    }catch(_){}
     // папки, видалені на іншому пристрої, — геть разом з документом, темами, фото й посиланнями чатів
     try{ applyFolderTombsRaw(tombsGot); }catch(e){ console.error('folder tombs',e); }
     // goals data
