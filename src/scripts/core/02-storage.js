@@ -403,6 +403,8 @@
     let sb = null, sbUserCache = null, sbInitPromise = null;
     let sbBatchCache = null; // {key: rawJsonString} — заповнюється одним пакетним запитом
     let sbBatchTs = {};      // {key: час оновлення в хмарі, мс} — для звірки «що новіше»
+    let sbBatchRaw = {};     // {key: updated_at рядком, як віддала хмара} — для умовного запису (S2)
+    const sbSeen = {};       // {key: {raw, value}} — хмарне, яке sbGet щойно віддав модулю (sbBaseAdopt)
     window.__sbReady = false; // стає true, коли перевірку сесії завершено (успішно чи ні)
 
     /* ── ЧИЇ ЦЕ ЛОКАЛЬНІ ДАНІ ──
@@ -584,6 +586,100 @@
       // JSON-рядок ('"abc"') кладемо як є, інакше при читанні він втратив би лапки
       return typeof parsed==='string' ? raw : parsed;
     }
+    /* ═══ ЗВІРКА ПЕРЕД ЗАПИСОМ (S2 / SYNC-A1, 29.11.2026, варіант А) ═══
+       Документи всіх папок і чатів лежать в ОДНОМУ ключі 'board' і пишуться цілком.
+       Досі запис ішов «наосліп» (upsert): пристрій, що ще не дочитав чужу правку в
+       іншій папці, перезаписував її своєю старою копією. Тепер для ключів із SB_MERGE:
+       1) база — версія хмари, з якої виросла памʼять пристрою: мітка updated_at рядком
+          (як віддала хмара) і відбиток КОЖНОЇ папки; лежить у flowapp___sb_base_<ключ>
+          (службовий: у хмару, бекап і на інший акаунт не потрапляє);
+       2) запис — update «лише якщо в хмарі досі версія бази» (оптимістичне блокування);
+       3) хтось устиг раніше — дочитати й звести ТРИСТОРОННЬО за папками: змінив лише
+          я — моє; лише інший пристрій — його (разом із видаленням); обидва — моє, а
+          хмарне цілим — у резерв held_keep (sbKeepHeld), щоб нічого не зникло мовчки.
+       Конфлікт виявляє сама база (умова «та сама версія»), а не годинник пристрою. */
+    const SB_MERGE = { board: 1 };
+    const SB_BASE_P = 'flowapp___sb_base_';
+    // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
+    function sbStable(v){
+      if(Array.isArray(v)) return '[' + v.map(x => sbStable(x === undefined ? null : x)).join(',') + ']';
+      if(v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined && typeof v[k] !== 'function')
+        .map(k => JSON.stringify(k) + ':' + sbStable(v[k])).join(',') + '}';
+      const s = JSON.stringify(v); return s === undefined ? 'null' : s;
+    }
+    // відбиток рядка: два FNV-подібні 32-бітні проходи → 16 hex (випадковий збіг практично неможливий)
+    function sbHash(s){
+      let a = 0x811c9dc5, b = 0x9747b28c;
+      for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a ^= c; a = Math.imul(a, 0x01000193); b ^= c; b = Math.imul(b, 0x5bd1e995); b ^= b >>> 13; }
+      return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+    }
+    /* Відбиток папки — з НОРМАЛІЗОВАНИХ блоків (normalizeBlocks, 27-canvas.js, на копії):
+       памʼять тримає нормалізоване, і без цього кожна папка з хмари «відрізнялась» би
+       від бази, а злиття виродилось би в «моє перемагає». Невдалий збіг безпечний:
+       папка виглядає зміненою з обох боків → конфлікт → хмарне в резерв, не втрата. */
+    function sbFolderHash(arr){
+      let x = arr;
+      try{ x = JSON.parse(JSON.stringify(arr)); }catch(_){}
+      try{ if(Array.isArray(x) && typeof normalizeBlocks === 'function') x = normalizeBlocks(x); }catch(_){}
+      return sbHash(sbStable(x));
+    }
+    function sbBoardHashes(str){
+      const h = {};
+      try{ const o = JSON.parse(str); if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = sbFolderHash(o[k]); }); }catch(_){}
+      return h;
+    }
+    function sbBaseGet(key){
+      try{
+        const o = JSON.parse(localStorage.getItem(SB_BASE_P + key) || 'null');
+        if(o && sbUserCache && o.uid === sbUserCache.id && typeof o.raw === 'string' && o.raw && o.h && typeof o.h === 'object') return o;
+      }catch(_){}
+      return null;
+    }
+    function sbBaseSet(key, raw, valueStr){
+      if(!SB_MERGE[key] || !sbUserCache || !raw || window.__flowWriteLock) return;
+      try{ localStorage.setItem(SB_BASE_P + key, JSON.stringify({ uid: sbUserCache.id, raw: String(raw), h: sbBoardHashes(valueStr) })); }catch(_){}
+    }
+    /* load() прийняв значення ключа в памʼять: якщо це рівно те хмарне, що віддав sbGet,
+       — саме з цієї версії хмари тепер виросла памʼять, вона й стає базою. Локальну
+       (новішу за хмару) копію базою не робимо: її ще треба звести з хмарою при записі. */
+    /* Останнє злиття ключа: з якого МОГО значення зводили і що взяли з хмари. Потрібне, коли
+       load() кладе в памʼять саме це значення вже ПІСЛЯ злиття (прочитав правку «в польоті»,
+       а звірка тим часом завершилась, S3b): тоді взяте з хмари треба докласти знову, інакше
+       памʼять без чужої правки, а база вже злита — і наступне збереження «видалило» б її. */
+    const sbLastMerge = {};
+    window.sbBaseAdopt = function(key, valueStr){
+      try{
+        if(!SB_MERGE[key] || typeof valueStr !== 'string') return false;
+        const lm = sbLastMerge[key];
+        if(lm && lm.from === valueStr) return { took: lm.took, localH: lm.localH, hash: sbFolderHash };
+        const s = sbSeen[key];
+        if(!s || s.value !== valueStr) return false;
+        sbBaseSet(key, s.raw, valueStr); return true;
+      }catch(_){ return false; }
+    };
+    /* Тристороннє злиття дошки за папками. baseH — відбитки бази (null — бази нема:
+       тоді все різне з обох боків = конфлікт, моє + хмарне в резерв). Повертає
+       { value, took:{папка: масив|null (видалено)}, held:{папка: хмарний масив}, localH, conflicts }
+       або null, якщо формат не дошка-обʼєкт (зводити нема як). Чиста функція — без побічних дій. */
+    function sbMergeBoard(baseH, localStr, cloudStr){
+      let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
+      const isO = x => !!x && typeof x === 'object' && !Array.isArray(x);
+      if(!isO(L) || !isO(C)) return null;
+      const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      const out = {}, took = {}, held = {}, localH = {}; let conflicts = 0;
+      new Set([...Object.keys(baseH || {}), ...Object.keys(L), ...Object.keys(C)]).forEach(k => {
+        const inL = own(L, k), inC = own(C, k), hb = baseH ? baseH[k] : undefined;
+        const hl = inL ? sbFolderHash(L[k]) : undefined, hc = inC ? sbFolderHash(C[k]) : undefined;
+        localH[k] = hl;
+        if(hc === hb || hl === hc){ if(inL) out[k] = L[k]; return; }              // хмара не мінялась / однаково — моє (і моє видалення)
+        if(hl === hb){ if(inC){ out[k] = C[k]; took[k] = C[k]; } else took[k] = null; return; }   // мінялась лише хмара — її
+        conflicts++;                                                            // змінили обидва
+        if(inL){ out[k] = L[k]; if(inC) held[k] = C[k]; }
+        else if(inC){ out[k] = C[k]; took[k] = C[k]; }                         // я видалив, там правили — чуже не губимо
+      });
+      return { value: JSON.stringify(out), took, held, localH, conflicts };
+    }
+    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbFolderHash = sbFolderHash; }catch(_){}   // для тестів стенду
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
@@ -603,8 +699,8 @@
         // ліниво — їх дотягує sbPhotoFetch при промаху в IndexedDB
         const { data, error } = await sb.from('user_data').select('key,value,updated_at').eq('user_id', sbUserCache.id).not('key','like','photo:%');
         if(error || !data){ window.__sbCloudOk=false; return false; }
-        const c={}, ts={}; data.forEach(r=>{ c[r.key]=sbFromCloud(r.value); ts[r.key]=Date.parse(r.updated_at)||0; });
-        sbBatchCache=c; sbBatchTs=ts;
+        const c={}, ts={}, raw={}; data.forEach(r=>{ c[r.key]=sbFromCloud(r.value); ts[r.key]=Date.parse(r.updated_at)||0; raw[r.key]=r.updated_at; });
+        sbBatchCache=c; sbBatchTs=ts; sbBatchRaw=raw;
         window.__sbCloudOk=true;
         return true;
       }catch(_){ window.__sbCloudOk=false; return false; }
@@ -1051,6 +1147,14 @@
         if(typeof sbWriteQueue!=='undefined' && sbWriteQueue && Object.prototype.hasOwnProperty.call(sbWriteQueue,key)){
           return { key, value: sbWriteQueue[key], shared:false };
         }
+        /* 1б) SYNC-A2 (29.11.2026): власна правка, яку sbFlushWrites уже забрав у політ, — так само
+           найсвіжіша. Досі sbGet її не бачив: після перезапуску кошик одразу летить (сесія щойно
+           зʼявилась), load() читав у цю мить, бачив новішу хмару іншого пристрою — і в памʼять
+           лягала хмара БЕЗ власної офлайн-правки (S3b), а пул під час польоту прибирав її з екрана (S8).
+           Для 'board' чуже з хмари домішає звірка перед записом (__boardApplyRemote). */
+        if(typeof sbInFlight!=='undefined' && sbInFlight && Object.prototype.hasOwnProperty.call(sbInFlight,key)){
+          return { key, value: sbInFlight[key], shared:false };
+        }
         // 1а) локальна копія ще не звірена з хмарою акаунта ('u'/'g') — зводимо
         //     її з хмарною (sbReconcile), а не міряємося мітками часу
         const mark = window.storage.localMeta(key).m;
@@ -1079,6 +1183,7 @@
              затирає ним хмару (рецензія 9da3b34, тест R3). */
           const hasLocal = window.storage.localMeta(key).has;
           if(hasLocal && localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
+          if(SB_MERGE[key]) sbSeen[key] = { raw: sbBatchRaw[key], value: sbBatchCache[key] };   // для sbBaseAdopt (S2)
           return { key, value: sbBatchCache[key], shared:false };
         }
         // 3) немає в кеші — точковий запит, теж зі звіркою свіжості
@@ -1090,6 +1195,7 @@
             const cv = sbFromCloud(data.value);
             // кеш хмари ще не прийшов (перший load() якраз застав появу сесії) — так само в копію
             if(window.storage.localMeta(key).has && localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}   // F4 — як вище
+            if(SB_MERGE[key]) sbSeen[key] = { raw: data.updated_at, value: cv };   // для sbBaseAdopt (S2)
             return { key, value: cv, shared:false };
           }
         }catch(_){}
@@ -1170,32 +1276,109 @@
       if(sbWriteTimer) return;
       sbWriteTimer = setTimeout(sbFlushWrites, 500);
     }
+    /* Умовний запис ключа з SB_MERGE (див. «ЗВІРКА ПЕРЕД ЗАПИСОМ» вище). До 3 спроб:
+       update «лише якщо в хмарі досі версія бази» → не та версія → дочитати рядок,
+       звести тристоронньо, покласти взяте з хмари в памʼять (і в новішу правку в
+       черзі, якщо людина друкувала, поки ми зводили) → новий умовний запис.
+       Повертає { value, raw } (що записано і мітка хмари) або null (повторити пізніше).
+       Помилка мережі/хмари — кидає, як і upsert: партія повернеться в чергу. */
+    async function sbWriteMerged(key, val, u){
+      let value = val;
+      for(let attempt = 0; attempt < 3; attempt++){
+        if(sbUserCache !== u || window.__flowWriteLock || sbForeign) return null;
+        const base = sbBaseGet(key);
+        const iso = new Date(Date.now()).toISOString();
+        if(base){
+          const { data, error } = await sb.from('user_data').update({ value: sbToCloud(value), updated_at: iso })
+            .eq('user_id', u.id).eq('key', key).eq('updated_at', base.raw).select('updated_at');
+          if(error) throw error;
+          if(Array.isArray(data) && data.length) return { value, raw: data[0].updated_at || iso };
+        }
+        // у хмарі вже інша версія (або бази ще нема) — дочитати рядок
+        const { data: row, error: e2 } = await sb.from('user_data').select('value,updated_at').eq('user_id', u.id).eq('key', key).maybeSingle();
+        if(e2) throw e2;
+        if(!row){
+          // рядка ще нема — перший запис ключа, як і досі
+          const { error: e3 } = await sb.from('user_data').upsert([{ user_id: u.id, key, value: sbToCloud(value), updated_at: iso }], { onConflict: 'user_id,key' });
+          if(e3) throw e3;
+          return { value, raw: iso };
+        }
+        const cv = sbFromCloud(row.value);
+        const m = sbMergeBoard(base ? base.h : null, value, cv);
+        if(!m){
+          // не дошка-обʼєкт (дуже старий формат) — зводити нема як: моє, хмарне цілим у резерв
+          sbKeepHeld(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
+        } else {
+          if(Object.keys(m.held).length) sbKeepHeld(key, JSON.stringify(m.held), 'папку правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
+          const took = Object.keys(m.took);
+          if(took.length) sbLastMerge[key] = { from: value, took: m.took, localH: m.localH };
+          if(took.length){
+            try{ if(typeof window.__boardApplyRemote === 'function') window.__boardApplyRemote(m.took, m.localH, sbFolderHash); }catch(e){ console.error('boardApplyRemote', e); }
+            // у черзі вже новіша правка (людина друкувала, поки ми зводили) — докласти туди взяте з хмари,
+            // але лише в ті папки, яких вона відтоді не чіпала
+            if(Object.prototype.hasOwnProperty.call(sbWriteQueue, key)){
+              try{
+                const Q = JSON.parse(sbWriteQueue[key]); let ch = false;
+                took.forEach(k => {
+                  const cur = Object.prototype.hasOwnProperty.call(Q, k) ? sbFolderHash(Q[k]) : undefined;
+                  if(cur !== m.localH[k]) return;
+                  if(m.took[k] === null) delete Q[k]; else Q[k] = m.took[k];
+                  ch = true;
+                });
+                if(ch){ const s = JSON.stringify(Q); sbWriteQueue[key] = s; try{ origSet(key, s, false, { v: sbLocalVersion(key) || Date.now() }); }catch(_){} sbOutboxSaveSoon(key); }
+              }catch(_){}
+            }
+          }
+          value = m.value;
+        }
+        sbBaseSet(key, row.updated_at, cv);   // ця версія хмари вже врахована — наступна спроба пише умовно щодо неї
+      }
+      return null;   // тричі поспіль хтось писав швидше — повторимо пізніше
+    }
     async function sbFlushWrites(){
       sbWriteTimer = null;
       // на пристрої дані іншого акаунта — черга чекає в кошику, без повторів і «Помилки»
       if(sbForeign) return;
       const u = sbUserCache;
       const q = sbWriteQueue; sbWriteQueue = {};   // знімаємо поточну партію
+      // ключ зі звіркою ще летить у попередній партії — новіше значення чекає, доки та відповість
+      // (дві умовні спроби одного пристрою наввипередки звели б його самого з собою)
+      Object.keys(q).forEach(k=>{ if(SB_MERGE[k] && (k in sbInFlight)){ sbWriteQueue[k]=q[k]; delete q[k]; } });
       const keys = Object.keys(q);
       if(!keys.length){ sbOutboxSave(); return; }
       keys.forEach(k=>{ sbInFlight[k]=q[k]; });
       const seq = ++sbFlushSeq;
-      let ok=false;
+      let okKeys=[];
       if(u && sb){
-        try{
-          const now = Date.now();
-          const rows = keys.map(k=>{
-            return { user_id:u.id, key:k, value:sbToCloud(q[k]), updated_at:new Date(now).toISOString() };
-          });
-          // ВАЖЛИВО: supabase-js повертає {error}, а не кидає — перевіряємо явно,
-          // інакше зірваний запис вважався б успішним і правка зникала б.
-          const { error } = await sb.from('user_data').upsert(rows, { onConflict:'user_id,key' });
-          if(error) throw error;
-          if(sbBatchCache) keys.forEach(k=>{ sbBatchCache[k]=q[k]; });
-          keys.forEach(k=>{ sbBatchTs[k]=now; sbDoneSeq[k]=seq; });   // свіжість хмари тепер відома точно
-          ok=true;
-        }catch(_){ ok=false; }
+        const plain = keys.filter(k=>!SB_MERGE[k]), merged = keys.filter(k=>SB_MERGE[k]);
+        if(plain.length){
+          try{
+            const now = Date.now(), iso = new Date(now).toISOString();
+            const rows = plain.map(k=>({ user_id:u.id, key:k, value:sbToCloud(q[k]), updated_at:iso }));
+            // ВАЖЛИВО: supabase-js повертає {error}, а не кидає — перевіряємо явно,
+            // інакше зірваний запис вважався б успішним і правка зникала б.
+            const { error } = await sb.from('user_data').upsert(rows, { onConflict:'user_id,key' });
+            if(error) throw error;
+            if(sbBatchCache) plain.forEach(k=>{ sbBatchCache[k]=q[k]; });
+            plain.forEach(k=>{ sbBatchTs[k]=now; sbBatchRaw[k]=iso; sbDoneSeq[k]=seq; });   // свіжість хмари тепер відома точно
+            okKeys = okKeys.concat(plain);
+          }catch(_){}
+        }
+        for(const k of merged){
+          try{
+            const r = await sbWriteMerged(k, q[k], u);
+            if(!r) continue;
+            if(sbBatchCache) sbBatchCache[k]=r.value;
+            sbBatchTs[k]=Date.parse(r.raw)||Date.now(); sbBatchRaw[k]=r.raw; sbDoneSeq[k]=seq;
+            sbBaseSet(k, r.raw, r.value);   // тепер памʼять виросла саме з цієї версії хмари
+            // злите ≠ те, що лежить локально — копія стає злитим, з міткою хмари
+            // (якщо новішої правки в черзі нема: тоді локальна копія вже новіша)
+            if(r.value!==q[k] && !(k in sbWriteQueue)) try{ origSet(k, r.value, false, { v: sbBatchTs[k] }); }catch(_){}
+            okKeys.push(k);
+          }catch(_){}
+        }
       }
+      const ok = okKeys.length === keys.length;
       // відповідь є — ця партія більше не «в польоті» (якщо ключ уже летить
       // новішим значенням в іншій партії, його не чіпаємо)
       keys.forEach(k=>{ if(sbInFlight[k]===q[k]) delete sbInFlight[k]; });
@@ -1206,7 +1389,7 @@
         // партії (у sbInFlight лишається лише чуже, своє ми щойно прибрали) або
         // пізніша партія вже дійшла — інакше старе перемогло б новіше.
         let back = 0;
-        keys.forEach(k=>{ if(!(k in sbWriteQueue) && !(k in sbInFlight) && !((sbDoneSeq[k]||0) > seq)){ sbWriteQueue[k]=q[k]; back++; } });
+        keys.filter(k=>okKeys.indexOf(k)<0).forEach(k=>{ if(!(k in sbWriteQueue) && !(k in sbInFlight) && !((sbDoneSeq[k]||0) > seq)){ sbWriteQueue[k]=q[k]; back++; } });
         sbOutboxSave(); sbSyncPending();
         if(!back){
           /* Жодного ключа не повернули: у кожного вже є новіше значення (дійшло,
@@ -1287,13 +1470,13 @@
         const stamps = {};
         data.forEach(r=>{ stamps[r.key]=Date.parse(r.updated_at)||0; });
         // ключ зник із хмари — прибрати з кешу, як це зробило б повне читання
-        Object.keys(sbBatchCache).forEach(k=>{ if(!(k in stamps)){ delete sbBatchCache[k]; delete sbBatchTs[k]; } });
+        Object.keys(sbBatchCache).forEach(k=>{ if(!(k in stamps)){ delete sbBatchCache[k]; delete sbBatchTs[k]; delete sbBatchRaw[k]; } });
         const need = Object.keys(stamps).filter(k=> !(k in sbBatchCache) || stamps[k]!==(sbBatchTs[k]||0));
         if(need.length){
           const r2 = await sb.from('user_data').select('key,value,updated_at').eq('user_id', uid).in('key', need);
           if(r2.error || !r2.data){ window.__sbCloudOk=false; return false; }
           // sbFromCloud, як і в sbPrefetchAll: сирий текст (аватарка, ui_mode) — без лапок
-          r2.data.forEach(r=>{ sbBatchCache[r.key]=sbFromCloud(r.value); sbBatchTs[r.key]=Date.parse(r.updated_at)||0; });
+          r2.data.forEach(r=>{ sbBatchCache[r.key]=sbFromCloud(r.value); sbBatchTs[r.key]=Date.parse(r.updated_at)||0; sbBatchRaw[r.key]=r.updated_at; });
         }
         window.__sbCloudOk=true;
         return true;
@@ -1472,7 +1655,8 @@
       try{
         const { error } = await sb.from('user_data').delete().eq('user_id', sbUserCache.id);
         if(error) throw error;
-        sbBatchCache={}; sbBatchTs={}; sbWriteQueue={}; sbInFlight={};
+        sbBatchCache={}; sbBatchTs={}; sbBatchRaw={}; sbWriteQueue={}; sbInFlight={};
+        try{ Object.keys(SB_MERGE).forEach(k=>localStorage.removeItem(SB_BASE_P+k)); }catch(_){}   // хмара порожня — бази більше нема
         sbOutboxSave(); sbSyncPending();
         return true;
       }catch(_){ return false; }

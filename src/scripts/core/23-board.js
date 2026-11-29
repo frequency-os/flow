@@ -34,6 +34,34 @@
       switchSpace:function(id){ try{ switchSpace(id); }catch(_){} }
     };
   }catch(_){}
+  /* Звірка перед записом (S2, 02-storage.js → sbWriteMerged): папки, які змінив лише ІНШИЙ
+     пристрій, кладемо в памʼять — інакше наступне збереження (saveBoard пише всю дошку)
+     знову затерло б чужу правку старою копією. took: {папка: масив | null (там видалили)},
+     localH: відбиток папки, з якою щойно зводили; hash — та сама функція відбитка.
+     Папку, яку тут відтоді вже правили (відбиток інший), не чіпаємо: вона й так «моя».
+     Редактор бере блоки щоразу свіжо (bridge().getBlocks()), тож заміна масиву безпечна;
+     відкриту папку перемальовуємо, лише коли в ній ніхто не друкує. */
+  window.__boardApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    Object.keys(took||{}).forEach(k=>{
+      const has=Object.prototype.hasOwnProperty.call(boards,k);
+      const cur=has?hash(boards[k]):undefined;
+      if(cur!==(localH||{})[k]) return;
+      if(took[k]==null) delete boards[k];
+      else { let arr=[]; try{ arr=JSON.parse(JSON.stringify(took[k])); }catch(_){} boards[k]=normalizeBlocks(arr); }
+      changed.push(k);
+    });
+    if(!changed.length || (opts&&opts.silent)) return changed;   // silent: load() сам перемалює наприкінці
+    syncBlocks();
+    try{ renderDashboard(); }catch(_){}
+    try{
+      const pg=document.getElementById('scr-page'), ae=document.activeElement;
+      const typing=!!(ae&&(ae.isContentEditable||ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'));
+      if(pg&&pg.classList.contains('active')&&changed.indexOf(boardKey)>=0&&!typing&&typeof window.__pgRender==='function') window.__pgRender();
+    }catch(_){}
+    try{ document.dispatchEvent(new CustomEvent('flowsync',{detail:{merged:changed}})); }catch(_){}
+    return changed;
+  };
   function resortPinned(){
     const arr=curBoard();
     // стабільне сортування: закріплені нагору, решта зберігає свій порядок

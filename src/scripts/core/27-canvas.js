@@ -387,6 +387,12 @@
       if(Array.isArray(parsed)) boards={all:parsed};        // migrate old single board
       else if(parsed&&typeof parsed==='object') boards=parsed;
       else boards={};
+      // памʼять тепер виросла з цієї версії — якщо це хмарна, вона стає базою звірки перед записом (S2, 02-storage.js)
+      // а якщо це моя версія, яку звірка вже звела з хмарою, — докласти взяте з хмари (S3b), тихо: load() ще триває
+      try{
+        const ad=(window.sbBaseAdopt && typeof raw3==='string') ? window.sbBaseAdopt(BKEY, raw3) : false;
+        if(ad && ad.took && window.__boardApplyRemote) window.__boardApplyRemote(ad.took, ad.localH, ad.hash, {silent:true});
+      }catch(_){}
       // нормалізуємо всі блоки, щоб старі/неповні дані не ламали рендер
       Object.keys(boards).forEach(k=>{ if(Array.isArray(boards[k])) boards[k]=normalizeBlocks(boards[k]); });
       // залишки простору «Патерни» ('pat') прибирає реєстр міграцій (board_pat) — після довіреного читання

@@ -114,6 +114,24 @@ try {
   check('B НЕ може переписати свій рядок на A', !r7.ok && leaked === 0, `${r7.status}, у A з'явилось: ${leaked}`);
   await rest(B, 'DELETE', `?user_id=eq.${B.id}&key=eq.${enc(kB)}`);
 
+  // 7б) Умовний запис — «звірка перед записом» для 'board' (02-storage.js → sbWriteMerged, 29.11.2026):
+  //     PATCH … &updated_at=eq.<мітка, яку бачив> оновлює рядок, лише якщо в хмарі досі ця версія.
+  //     Мітку беремо рядком, рівно як її віддала хмара (так робить застосунок).
+  const ts0 = (await rest(A, 'GET', onA + '&select=updated_at')).rows[0]?.updated_at;
+  check('A бачить мітку updated_at свого рядка (умовний запис)', typeof ts0 === 'string' && ts0.length > 0, String(ts0));
+  const c1 = await rest(A, 'PATCH', onA + `&updated_at=eq.${enc('2000-01-01T00:00:00.000Z')}&select=updated_at`,
+    { value: { secret: 'не та версія' }, updated_at: new Date().toISOString() });
+  check('умовний запис зі СТАРОЮ міткою не змінює нічого (0 рядків)', c1.ok && c1.rows.length === 0 && (await readA())?.secret === 'A',
+    `${c1.status} ${c1.rows.length} рядків`);
+  const sent = new Date(Date.parse(ts0 || 0) + 1000).toISOString();
+  const c2 = await rest(A, 'PATCH', onA + `&updated_at=eq.${enc(ts0 || '')}&select=updated_at`, { value: { secret: 'A' }, updated_at: sent });
+  check('умовний запис із ТІЄЮ САМОЮ міткою змінює рівно 1 рядок', c2.ok && c2.rows.length === 1, `${c2.status} ${c2.rows.length} рядків`);
+  const back = c2.rows[0]?.updated_at;
+  check('хмара повертає нову мітку, і вона та, що ми надіслали (тригер її не переписує)',
+    typeof back === 'string' && Date.parse(back) === Date.parse(sent), `надіслали ${sent}, повернуло ${back}`);
+  const c3 = await rest(B, 'PATCH', onA + `&updated_at=eq.${enc(back || '')}&select=updated_at`, { value: { secret: 'умовно B' } });
+  check('B НЕ може умовно змінити рядок A навіть із правильною міткою', denied(c3) && (await readA())?.secret === 'A', `${c3.status} ${c3.rows.length}`);
+
   // 8) Без входу (лише публічний ключ сайту)
   const r8 = await rest(null, 'GET', '?select=user_id&limit=5');
   check('без входу таблиця порожня', r8.rows.length === 0, `${r8.status} ${r8.rows.length} рядків`);

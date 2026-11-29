@@ -384,6 +384,16 @@ function cloudQuery(c, st) {
     return { data: null, error: null };
   }
   if (st.op === 'delete') { Object.keys(c.rows).filter(match).forEach(k => { delete c.rows[k]; }); return { data: null, error: null }; }
+  if (st.op === 'update') {
+    // умовний запис (звірка перед записом, S2): лише рядки, що пройшли фільтр ключа І eq updated_at
+    const ua = st.filters.find(f => f[0] === 'eq' && f[1] === 'updated_at');
+    const hit = Object.keys(c.rows).filter(match).filter(k => !ua || c.rows[k].updated_at === ua[2]);
+    hit.forEach(k => { c.rows[k] = { value: st.vals.value, updated_at: st.vals.updated_at };
+      c.writes.push({ key: k, value: st.vals.value, at: st.vals.updated_at }); });
+    if (!st.cols) return { data: null, error: null };
+    const cols = String(st.cols).split(',').map(s => s.trim()).filter(Boolean);
+    return { data: hit.map(k => Object.fromEntries(cols.map(x => [x, x === 'key' ? k : c.rows[k][x]]))), error: null };
+  }
   const cols = String(st.cols || '').split(',').map(s => s.trim()).filter(Boolean);
   const out = Object.keys(c.rows).filter(match).sort().map(k => {
     const r = { key: k, value: c.rows[k].value, updated_at: c.rows[k].updated_at }, o = {};
@@ -407,7 +417,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function qb(){
   const st = { op:'select', cols:'', filters:[], single:false, range:null, rows:null };
   const b = {
-    select(c){ if(st.op==='select') st.cols=c; return b; },
+    select(c){ if(st.op==='select'||st.op==='update') st.cols=c; return b; },
     eq(c,v){ st.filters.push(['eq',c,v]); return b; },
     not(c,o,v){ st.filters.push(['not'+o,c,v]); return b; },
     like(c,v){ st.filters.push(['like',c,v]); return b; },
@@ -416,6 +426,7 @@ function qb(){
     range(a,z){ st.range=[a,z]; return b; },
     maybeSingle(){ st.single=true; return b; },
     upsert(rows){ st.op='upsert'; st.rows=JSON.parse(JSON.stringify([].concat(rows))); return b; },
+    update(vals){ st.op='update'; st.vals=JSON.parse(JSON.stringify(vals)); return b; },
     delete(){ st.op='delete'; return b; },
     then(ok, no){ return wait(20).then(()=>call('q', st)).then(ok, no); }
   };

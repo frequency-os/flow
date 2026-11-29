@@ -48,6 +48,7 @@ function createCloud(opts) {
   }
   // для часової стрічки: з якою міткою і яким вмістом пішов запис
   function upInfo(r) {
+    if (r.op === 'update') return { ts: r.vals && r.vals.updated_at, vals: ['(умовно) ' + JSON.stringify(r.vals && r.vals.value)], cond: (r.f.find(f => f[0] === 'eq' && f[1] === 'updated_at') || [])[2] };
     if (r.op !== 'upsert') return null;
     const rows = Array.isArray(r.rows) ? r.rows : [r.rows];
     return { ts: rows.map(x => x && x.updated_at)[0], vals: rows.map(x => x && (x.key + ':' + JSON.stringify(x.value))) };
@@ -93,6 +94,23 @@ function createCloud(opts) {
         tb.set(x.key, { value, updated_at, by: dev.name, n: (prev ? prev.n : 0) + 1 });
       });
       return { data: null, error: null };
+    }
+    if (r.op === 'update') {
+      // умовний запис (звірка перед записом, S2): оновлює лише рядки, що пройшли ВСІ фільтри
+      // (зокрема eq updated_at); .select(cols) після update — повернути оновлені рядки
+      if (r.vals && r.vals.user_id && r.vals.user_id !== dev.uid) return { data: null, error: { code: '42501', message: 'RLS: чужий user_id' } };
+      const tb = table(dev.uid);
+      const hit = rowsFor(dev, r);
+      const updated_at = MODE.get(dev.uid) === 'server' ? new Date().toISOString() : (r.vals && r.vals.updated_at);
+      hit.forEach(row => {
+        const prev = tb.get(row.key);
+        const value = jsonbSort ? jsonbOrder(JSON.parse(JSON.stringify(r.vals.value))) : JSON.parse(JSON.stringify(r.vals.value));
+        tb.set(row.key, { value, updated_at, by: dev.name, n: (prev ? prev.n : 0) + 1 });
+      });
+      if (!r.cols) return { data: null, error: null };
+      const cols = r.cols === '*' ? null : r.cols.split(',').map(s => s.trim());
+      const out = hit.map(row => { const x = Object.assign({}, row, { updated_at }); return cols ? Object.fromEntries(cols.map(c => [c, x[c]])) : x; });
+      return { data: JSON.parse(JSON.stringify(out)), error: null };
     }
     if (r.op === 'delete') {
       const tb = table(dev.uid);
@@ -182,11 +200,12 @@ const CFG = ipcRenderer.sendSync('fsb-cfg') || {};
   if (!CFG.dev) return;
   const harness = msg => { try { ipcRenderer.send('fsb-harness', msg); } catch (_) {} };
   function Q(table){
-    const r = { table, op: null, cols: null, f: [], order: null, range: null, single: false, rows: null, opts: null };
+    const r = { table, op: null, cols: null, f: [], order: null, range: null, single: false, rows: null, opts: null, vals: null };
     let p = null;
     const api = {
       select(c){ if (!r.op) r.op = 'select'; r.cols = c || '*'; return px; },
       upsert(rows, o){ r.op = 'upsert'; r.rows = rows; r.opts = o || {}; return px; },
+      update(vals){ r.op = 'update'; r.vals = vals; return px; },
       delete(){ r.op = 'delete'; return px; },
       eq(c, v){ r.f.push(['eq', c, v]); return px; },
       like(c, v){ r.f.push(['like', c, v]); return px; },

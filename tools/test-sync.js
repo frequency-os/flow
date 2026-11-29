@@ -50,14 +50,9 @@ if (!fs.existsSync(target)) { console.log('❌ нема збірки: ' + target
 // S7: латка SYNC-A4 прибрала застарілу копію B, і стала видимою давня втрата від SYNC-A1 —
 // A пише всю дошку без «S7-B0», бо перед правкою не взяв свіже з хмари (як у S2/S4).
 const KNOWN = {
-  S2: { bug: 'SYNC-A1', why: /^втрачено «S2-A»/ },
-  S3a: { bug: 'SYNC-A2', why: /^втрачено «S3-B»/ },
-  S3b: { bug: 'SYNC-A2', why: /^(втрачено «S3-[AB]»|одразу після перезапуску A не бачить своєї офлайн-правки)/ },
-  S4: { bug: 'SYNC-A1', why: /^втрачено «S4-A»/ },
-  S5: { bug: 'SYNC-A7', why: /^воскресло «(c_s1|S5-REC|S5-BLK)»/ },
-  S7: { bug: 'SYNC-A1', why: /^втрачено «S7-B0»/ },
-  S8: { bug: 'SYNC-A2', why: /^(поки запис A летить, пул прибрав з екрана A|втрачено «S8-[AB]»)/ },
-  S9: { bug: 'SYNC-A8', why: /^втрачено «S9-B»/ },
+  // 29.11.2026 (feat/board-merge, звірка перед записом для 'board' + правка «в польоті» в sbGet): зникли S2, S3a,
+  // S3b, S4, S7, S8, S9. Лишилось воскресіння видаленого ЧАТУ — ключ chats_v1 зводиться окремо, наступним кроком.
+  S5: { bug: 'SYNC-A7', why: /^воскресло «c_s1»/ },
 };
 
 // прапорці разових міграцій (ті самі, що в tools/test-migrations.js): пристрій «уже пройшов» їх
@@ -70,6 +65,8 @@ const NOISE = /Failed to load resource|net::ERR_|ServiceWorker|service worker|sw
 const MARK_RE = /\bS\d+[a-z]?-[A-Z0-9]+\b/g;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// запис у хмару: upsert або умовний update (звірка перед записом для 'board', S2, 29.11.2026)
+const isWrite = x => x.op === 'upsert' || x.op === 'update';
 class HarnessError extends Error {}
 const harness = msg => { throw new HarnessError(msg); };
 
@@ -103,7 +100,10 @@ function seedCloud(uid) {
     },
     folders_order: ['work', 'f_s1', 'f_s2', 'f_s3'],
     board: {
-      f_s1: [{ id: 101, type: 'note', text: 'n1' }, { id: 103, type: 'note', text: 'S5-BLK' }],
+      // 104 — чекліст: normalizeBlocks кладе пункти як {id,text,done}, а jsonb у хмарі — {done,id,text}.
+      // Без нього стенд не ловив «наївний» відбиток (без сортування ключів і нормалізації), 29.11.2026
+      f_s1: [{ id: 101, type: 'note', text: 'n1' }, { id: 103, type: 'note', text: 'S5-BLK' },
+        { id: 104, type: 'check', title: 'Чек', items: [{ id: 1041, text: 'пункт', done: false }] }],
       f_s2: [{ id: 202, type: 'note', text: 'n2' }],
       f_s3: [{ id: 301, type: 'note', text: 'n3' }],
       chat_inbox: [],
@@ -339,7 +339,7 @@ async function S0(c) {
   await c.boot();
   await sleep(3000);
   await c.settle();
-  const ups = cloud.log(c.scn).filter(x => x.op === 'upsert');
+  const ups = cloud.log(c.scn).filter(isWrite);
   const seedMap = Object.fromEntries(c.seeded);
   ups.forEach(u => (u.vals || []).forEach(s => {
     const k = s.slice(0, s.indexOf(':'));
@@ -401,7 +401,7 @@ async function S3(c, variant) {
   if (variant === 'a') {
     await A.offline(false);
     let sent = false;
-    for (let i = 0; i < 40 && !sent; i++) { sent = cloud.log(c.scn).some(x => x.dev === 'A' && x.op === 'upsert' && x.res === 'ok'); if (!sent) await sleep(200); }
+    for (let i = 0; i < 40 && !sent; i++) { sent = cloud.log(c.scn).some(x => x.dev === 'A' && isWrite(x) && x.res === 'ok'); if (!sent) await sleep(200); }
     if (!sent) harness('A з мережею так і не відправив кошик за 8 с');
   } else {
     const tc = Date.now() - cloud.t0;
@@ -411,7 +411,7 @@ async function S3(c, variant) {
   }
   await c.settle();
   // кошик пережив вбиту вкладку: після перезапуску A таки відправив свою офлайн-правку
-  if (variant === 'b' && !cloud.log(c.scn).some(x => x.dev === 'A' && x.op === 'upsert' && x.res === 'ok' && x.t >= c.tc
+  if (variant === 'b' && !cloud.log(c.scn).some(x => x.dev === 'A' && isWrite(x) && x.res === 'ok' && x.t >= c.tc
     && (x.vals || []).join(' ').includes('S3-A'))) c.fail(id, 'після перезапуску A так і не відправив офлайн-правку «S3-A» (кошик загубився?)');
   await c.mustHave(id, ['S3-A', 'S3-B']);
 }
@@ -510,7 +510,7 @@ async function S7(c) {
 async function S8(c) {
   c.check('S8');
   const { A, B } = await c.boot();
-  cloud.hold(A.d, ['upsert']);
+  cloud.hold(A.d, ['upsert', 'update']);
   await A.edit('f_s1', 101, 'S8-A');
   await A.js(`window.sbFlushWrites(), 1`);                 // не чекаємо — запит «летить»
   await sleep(100);
@@ -543,10 +543,41 @@ async function S9(c, serverTs) {
 }
 
 const PREFLIGHT = ['T4', c => T4(c)];
+// S2b «Одну й ту саму папку правлять обидва» (різні блоки, B ще не дочитав A) → етап 1 зводить
+// цілою папкою: на екрані лишається версія B, а версія A — у резерві B (held_keep), не зникла мовчки
+async function S2b(c) {
+  c.check('S2b');
+  const { A, B } = await c.boot();
+  await B.tick();                                   // успішний пул: наступне повернення в межах 30 с пул пропустить
+  await A.edit('f_s1', 101, 'S2b-A'); await A.flush();
+  await B.hideShow();
+  await B.edit('f_s1', 103, 'S2b-B'); await B.flush();
+  await c.settle();
+  await c.mustHave('S2b', ['S2b-B']);
+  const kept = await B.js(`Object.keys(localStorage).filter(k=>k.indexOf('flowapp___held_keep_')===0).some(k=>String(localStorage.getItem(k)).includes('S2b-A'))`);
+  const shown = (await c.where('S2b-A')).length;
+  if (!kept && !shown) c.fail('S2b', 'правка A «S2b-A» зникла мовчки: ні на екрані, ні в резерві B');
+}
+
+// SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
+// Інакше (нормалізація, порядок ключів jsonb) кожна папка «змінена» — злиття виродиться в «моє перемагає»
+async function SG(c) {
+  c.check('SG');
+  const { A } = await c.boot();
+  const r = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_board')||'null'); if(!b) return {nobase:1};
+    const bad=Object.keys(b.h).filter(k=>Object.prototype.hasOwnProperty.call(boards,k)&&window.__sbFolderHash(boards[k])!==b.h[k]);
+    const miss=Object.keys(boards).filter(k=>!(k in b.h)); return {bad, miss, n:Object.keys(b.h).length}; })()`);
+  if (r.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки flowapp___sb_base_board');
+  else {
+    if (r.bad.length) c.fail('SG', 'відбиток незміненої папки ≠ бази: ' + r.bad.join(', ') + ' — злиття виродиться в «моє перемагає»');
+    if (!r.n) c.fail('SG', 'база порожня');
+  }
+}
+
 const SCENARIOS = [
-  ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
+  ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -557,7 +588,7 @@ function timeline(c) {
       const t = ((cloud.t0 + x.t - c.bootAt) / 1000).toFixed(2);
       const marks = [...new Set(((x.vals || []).join(' ').match(MARK_RE) || []))];
       return '      +' + t + 'с ' + x.dev + ' ' + x.op + ' ' + x.keys.filter(Boolean).join(',') + ' → ' + x.res
-        + (x.op === 'upsert' ? ' (мітка ' + fmt(x.ts) + ' UTC' + (marks.length ? '; несе ' + marks.join(' ') : '') + ')' : '');
+        + (isWrite(x) ? ' (мітка ' + fmt(x.ts) + ' UTC' + (x.cond ? '; умова ' + fmt(x.cond) : '') + (marks.length ? '; несе ' + marks.join(' ') : '') + ')' : '');
     });
 }
 function classify(ck, info) {
@@ -639,6 +670,7 @@ const TITLE = {
   S1: 'контроль: A правка → B бачить після повернення',
   'S1.btn': 'кнопка «↻ Синхронізувати» на «Ще»',
   S2: 'A і B правлять різні папки → обидві правки живі',
+  S2b: 'A і B правлять ОДНУ папку → версія B на екрані, версія A в резерві, нічого не зникло мовчки',
   S3a: 'офлайн-кошик A + правка B, мережа повернулась → обидві живі',
   S3b: 'офлайн-кошик A + правка B, вкладку A вбито → обидві живі',
   S4: 'курсор у тексті на B + правка на A → обидві живі, текст під пальцями цілий',
@@ -649,6 +681,7 @@ const TITLE = {
   S8: 'запис у польоті: A не втрачає своєї правки, хмара не розходиться з екраном',
   S9: 'годинник B відстає на 10 хв → правку B не затирають',
   S9s: 'те саме, але мітку ставить сервер (чи допоможе тригер/rpc)',
+  SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
