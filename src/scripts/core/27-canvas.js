@@ -499,6 +499,11 @@
     try{ const raw=__RAW[DIARY_KEY]; const d=raw?JSON.parse(raw):null; if(d&&typeof d==='object') diaryEntries=d; }catch(_){}
     try{ const raw=__RAW[DIAINS_KEY]; const d=raw?JSON.parse(raw):null; if(d&&typeof d==='object') diaInsights=Object.assign({mood:{},weeks:{}},d); }catch(_){}
     try{ const raw=__RAW[DIABOOKS_KEY]; const d=raw?JSON.parse(raw):null; if(d&&typeof d==='object'&&Array.isArray(d.books)) diaBooks=Object.assign({books:[],entries:{}},d); }catch(_){}
+    // база звірки перед записом для щоденників (29.11.2026) — так само, як для дошки й чатів
+    try{
+      const rd=__RAW[DIABOOKS_KEY], ad=(window.sbBaseAdopt && typeof rd==='string') ? window.sbBaseAdopt(DIABOOKS_KEY, rd) : false;
+      if(ad && ad.took && window.__diaBooksApplyRemote) window.__diaBooksApplyRemote(ad.took, ad.localH, ad.hash, {silent:true});
+    }catch(_){}
     /* Усі разові переїзди даних — у реєстрі MIGRATIONS_ONCE (вище) і лише після
        довіреного читання: коли сховище/хмара мовчать, runMigrations нічого не пише
        і прапорців не ставить — спробує наступний load(). */

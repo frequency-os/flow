@@ -1350,4 +1350,4 @@
     const br=window.__flowPageBridge;
     if(br&&!br.__fh){ const sv=br.save; br.save=function(){ sv.apply(br,arguments); try{ fhSoon(); }catch(_){} }; br.__fh=true; }
   }
-  try{ window.createChat=createChat; window.chatsForFolder=chatsForFolder; window.folderAddSheet=folderAddSheet; }catch(_){}
+  try{ window.createChat=createChat; window.chatsForFolder=chatsForFolder; window.folderAddSheet=folderAddSheet; window.renderPgLinks=renderPgLinks; }catch(_){}

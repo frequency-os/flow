@@ -601,7 +601,11 @@
     /* Які ключі звіряємо і як (29.11.2026): 'obj' — обʼєкт, зводиться за ключами (дошка: папка → блоки);
        'arr' — список обʼєктів, зводиться за id (чати, S5 — видалений чат воскресав від «застарілого» пристрою).
        apply — місток модуля, що кладе взяте з хмари в памʼять. */
-    const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' } };
+    /* 'diab' (29.11.2026) — щоденники {books:[…], entries:{зошит:[…]}}: для звірки розкладаються на
+       окремі цеглинки (кожен зошит і КОЖЕН запис — sbDiaFlat) і зводяться тим самим тристороннім
+       злиттям, що й папки. Два пристрої, що дописали в один зошит, більше не затирають одне одного. */
+    const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' },
+      diary_books_v1: { kind: 'diab', apply: '__diaBooksApplyRemote' } };
     const SB_BASE_P = 'flowapp___sb_base_';
     // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
     function sbStable(v){
@@ -633,14 +637,71 @@
       try{ if(x && typeof x === 'object' && typeof normChat === 'function') x = normChat(x); }catch(_){}
       return sbHash(sbStable(x));
     }
-    function sbItemHash(key){ return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbChatHash : sbFolderHash; }
+    // відбиток цеглинки щоденника (зошит чи запис) — як зберігається, без нормалізації
+    function sbPlainHash(x){
+      let y = x;
+      try{ y = JSON.parse(JSON.stringify(x)); }catch(_){}
+      return sbHash(sbStable(y === undefined ? null : y));
+    }
+    function sbKind(key){ return SB_MERGE[key] ? SB_MERGE[key].kind : ''; }
+    function sbItemHash(key){ const k = sbKind(key); return k === 'arr' ? sbChatHash : k === 'diab' ? sbPlainHash : sbFolderHash; }
     const sbIdOf = x => (x && typeof x === 'object' && x.id != null) ? String(x.id) : null;
+    /* Щоденники → плаский обʼєкт цеглинок і назад. Ключ цеглинки:
+         'b:<id зошита>'                  — зошит;
+         'e:' + JSON([id зошита, id запису]) — запис (JSON — бо в id може бути будь-що);
+         'x:<поле>'                       — інше поле верхнього рівня, якщо колись зʼявиться, — цілим.
+       Без id (дуже старі дані) — ключ із відбитка вмісту: такий запис не губиться, лише не зливається «правками».
+       Порядок: як у першому обʼєкті, нове з другого — в кінець (зошити й записи кожного зошита). */
+    function sbDiaFlat(o){
+      const out = {};
+      if(!o || typeof o !== 'object' || Array.isArray(o)) return out;
+      (Array.isArray(o.books) ? o.books : []).forEach(b => {
+        if(!b || typeof b !== 'object') return;
+        const id = sbIdOf(b); out['b:' + (id != null ? id : '~' + sbPlainHash(b))] = b;
+      });
+      const E = (o.entries && typeof o.entries === 'object' && !Array.isArray(o.entries)) ? o.entries : {};
+      Object.keys(E).forEach(bid => {
+        (Array.isArray(E[bid]) ? E[bid] : []).forEach(e => {
+          if(!e || typeof e !== 'object') return;
+          const id = sbIdOf(e), base = [bid, id != null ? id : '~' + sbPlainHash(e)];
+          // два записи з тим самим id (створені в одну мілісекунду) — не склеювати: другий отримує номер
+          let k = 'e:' + JSON.stringify(base), n = 2;
+          while(Object.prototype.hasOwnProperty.call(out, k)) k = 'e:' + JSON.stringify(base.concat(n++));
+          out[k] = e;
+        });
+      });
+      Object.keys(o).forEach(k => { if(k !== 'books' && k !== 'entries') out['x:' + k] = o[k]; });
+      return out;
+    }
+    function sbDiaUnflat(flat){
+      const out = { books: [], entries: {} };
+      Object.keys(flat || {}).forEach(k => {
+        const v = flat[k];
+        if(k.indexOf('b:') === 0){ if(v && typeof v === 'object') out.books.push(v); }
+        else if(k.indexOf('e:') === 0){
+          let p = null; try{ p = JSON.parse(k.slice(2)); }catch(_){}
+          if(!Array.isArray(p) || !v || typeof v !== 'object') return;
+          (out.entries[p[0]] = out.entries[p[0]] || []).push(v);
+        }
+        else if(k.indexOf('x:') === 0) out[k.slice(2)] = v;
+      });
+      return out;
+    }
+    // зібрати плаский обʼєкт у порядку «спершу ключі first, потім нові з second»
+    function sbDiaOrder(map, first, second){
+      const o = {};
+      [first, second].forEach(src => Object.keys(src || {}).forEach(k => { if(Object.prototype.hasOwnProperty.call(map, k) && !(k in o)) o[k] = map[k]; }));
+      Object.keys(map).forEach(k => { if(!(k in o)) o[k] = map[k]; });
+      return o;
+    }
+    try{ window.__sbDiaFlat = sbDiaFlat; window.__sbDiaUnflat = sbDiaUnflat; window.__sbPlainHash = sbPlainHash; }catch(_){}
     // відбитки частин значення ключа: 'obj' — за ключами обʼєкта, 'arr' — за id елементів
     function sbItemHashes(key, str){
       const h = {}, H = sbItemHash(key);
       try{
         const o = JSON.parse(str);
-        if(SB_MERGE[key] && SB_MERGE[key].kind === 'arr'){ if(Array.isArray(o)) o.forEach(x => { const id = sbIdOf(x); if(id != null) h[id] = H(x); }); }
+        if(sbKind(key) === 'arr'){ if(Array.isArray(o)) o.forEach(x => { const id = sbIdOf(x); if(id != null) h[id] = H(x); }); }
+        else if(sbKind(key) === 'diab'){ const f = sbDiaFlat(o); Object.keys(f).forEach(k => { h[k] = H(f[k]); }); }
         else if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = H(o[k]); });
       }catch(_){}
       return h;
@@ -678,7 +739,8 @@
        тоді все різне з обох боків = конфлікт, моє + хмарне в резерв). Повертає
        { value, took:{папка: масив|null (видалено)}, held:{папка: хмарний масив}, localH, conflicts }
        або null, якщо формат не дошка-обʼєкт (зводити нема як). Чиста функція — без побічних дій. */
-    function sbMergeBoard(baseH, localStr, cloudStr){
+    function sbMergeBoard(baseH, localStr, cloudStr, Hf){
+      const HH = Hf || sbFolderHash;
       let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
       const isO = x => !!x && typeof x === 'object' && !Array.isArray(x);
       if(!isO(L) || !isO(C)) return null;
@@ -686,7 +748,7 @@
       const out = {}, took = {}, held = {}, localH = {}; let conflicts = 0;
       new Set([...Object.keys(baseH || {}), ...Object.keys(L), ...Object.keys(C)]).forEach(k => {
         const inL = own(L, k), inC = own(C, k), hb = baseH ? baseH[k] : undefined;
-        const hl = inL ? sbFolderHash(L[k]) : undefined, hc = inC ? sbFolderHash(C[k]) : undefined;
+        const hl = inL ? HH(L[k]) : undefined, hc = inC ? HH(C[k]) : undefined;
         localH[k] = hl;
         if(hc === hb || hl === hc){ if(inL) out[k] = L[k]; return; }              // хмара не мінялась / однаково — моє (і моє видалення)
         if(hl === hb){ if(inC){ out[k] = C[k]; took[k] = C[k]; } else took[k] = null; return; }   // мінялась лише хмара — її
@@ -721,10 +783,39 @@
       C.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
       return { value: JSON.stringify(out), took, held, localH, conflicts };
     }
-    function sbMerge(key, baseH, localStr, cloudStr){
-      return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbMergeList(baseH, localStr, cloudStr, sbChatHash) : sbMergeBoard(baseH, localStr, cloudStr);
+    /* Щоденники: розкласти обидва боки на цеглинки, звести як папки, скласти назад.
+       took/held/localH — за ключами цеглинок; held віддаємо вже у вигляді щоденника (для резерву). */
+    function sbMergeDiary(baseH, localStr, cloudStr){
+      let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
+      const isO = x => !!x && typeof x === 'object' && !Array.isArray(x);
+      if(!isO(L) || !isO(C)) return null;
+      const fl = sbDiaFlat(L), fc = sbDiaFlat(C);
+      const m = sbMergeBoard(baseH, JSON.stringify(fl), JSON.stringify(fc), sbPlainHash);
+      if(!m) return null;
+      let out = {}; try{ out = JSON.parse(m.value); }catch(_){ return null; }
+      /* Сироти: зошит видалили на одному пристрої, а на іншому в нього дописали. Записи живуть, а зошита
+         нема — жоден екран їх не покаже. Правило те саме, що й у папок («я видалив, там правили — чуже не
+         губимо»): зошит повертається — моя копія, якщо вона в мене є, інакше хмарна. */
+      Object.keys(out).forEach(k => {
+        if(k.indexOf('e:') !== 0) return;
+        let p = null; try{ p = JSON.parse(k.slice(2)); }catch(_){}
+        if(!Array.isArray(p)) return;
+        const bk = 'b:' + p[0];
+        if(Object.prototype.hasOwnProperty.call(out, bk)) return;
+        if(Object.prototype.hasOwnProperty.call(fl, bk)){ out[bk] = fl[bk]; delete m.took[bk]; }
+        else if(Object.prototype.hasOwnProperty.call(fc, bk)){ out[bk] = fc[bk]; m.took[bk] = fc[bk]; }
+      });
+      const merged = sbDiaUnflat(sbDiaOrder(out, fl, fc));
+      const heldN = Object.keys(m.held).length;
+      return { value: JSON.stringify(merged), took: m.took, held: m.held, heldDiary: heldN ? sbDiaUnflat(m.held) : null, localH: m.localH, conflicts: m.conflicts };
     }
-    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; }catch(_){}   // для тестів стенду
+    function sbMerge(key, baseH, localStr, cloudStr){
+      const k = sbKind(key);
+      return k === 'arr' ? sbMergeList(baseH, localStr, cloudStr, sbChatHash)
+        : k === 'diab' ? sbMergeDiary(baseH, localStr, cloudStr)
+        : sbMergeBoard(baseH, localStr, cloudStr);
+    }
+    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbMergeDiary = sbMergeDiary; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; }catch(_){}   // для тестів стенду
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
@@ -996,7 +1087,7 @@
        Не влізло — кажемо людині, а не мовчимо: хмарна версія папки інакше зникла б без сліду. */
     function sbKeepMerged(key, value, why){
       const ok = sbKeepHeld(key, value, why, HM_PREFIX);
-      if(!ok){ try{ if(typeof chToast === 'function') chToast('Папку правили на двох пристроях — версію з іншого не вдалось відкласти: мало місця'); }catch(_){} }
+      if(!ok){ try{ if(typeof chToast === 'function') chToast((key === 'diary_books_v1' ? 'Запис щоденника' : key === 'chats_v1' ? 'Чат' : 'Папку') + ' правили на двох пристроях — версію з іншого не вдалось відкласти: мало місця'); }catch(_){} }
       return ok;
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
@@ -1375,7 +1466,7 @@
           // не дошка-обʼєкт (дуже старий формат) — зводити нема як: моє, хмарне цілим у резерв
           sbKeepMerged(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
         } else {
-          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), (key === 'board' ? 'папку' : 'запис') + ' правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
+          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.heldDiary || m.held), (key === 'board' ? 'папку' : 'запис') + ' правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
           const took = Object.keys(m.took);
           if(took.length) sbLastMerge[key] = { from: value, took: m.took, localH: m.localH };
           if(took.length){
@@ -1384,8 +1475,10 @@
             // але лише в ті папки, яких вона відтоді не чіпала
             if(Object.prototype.hasOwnProperty.call(sbWriteQueue, key)){
               try{
-                const Q = JSON.parse(sbWriteQueue[key]); let ch = false;
-                if(Array.isArray(Q)){
+                const Q0 = JSON.parse(sbWriteQueue[key]); let ch = false;
+                const isDia = sbKind(key) === 'diab';
+                const Q = isDia ? sbDiaFlat(Q0) : Q0;
+                if(!isDia && Array.isArray(Q)){
                   took.forEach(id => {
                     const i = Q.findIndex(x => sbIdOf(x) === id), cur = i >= 0 ? H(Q[i]) : undefined;
                     if(cur !== m.localH[id]) return;
@@ -1398,7 +1491,7 @@
                   if(m.took[k] === null) delete Q[k]; else Q[k] = m.took[k];
                   ch = true;
                 });
-                if(ch){ const s = JSON.stringify(Q); sbWriteQueue[key] = s; try{ origSet(key, s, false, { v: sbLocalVersion(key) || Date.now() }); }catch(_){} sbOutboxSaveSoon(key); }
+                if(ch){ const s = JSON.stringify(isDia ? sbDiaUnflat(Q) : Q); sbWriteQueue[key] = s; try{ origSet(key, s, false, { v: sbLocalVersion(key) || Date.now() }); }catch(_){} sbOutboxSaveSoon(key); }
               }catch(_){}
             }
           }

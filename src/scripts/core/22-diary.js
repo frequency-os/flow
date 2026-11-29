@@ -376,6 +376,49 @@
     diaBooks.books.push(b); saveDiaBooks(); return b.id;
   }
 
+  /* Звірка перед записом (29.11.2026, 02-storage.js → sbWriteMerged, вид 'diab'): зошити й записи, які
+     змінив лише ІНШИЙ пристрій (зокрема видалив), кладемо в памʼять — інакше наступне saveDiaBooks()
+     знову записало б «застарілу» копію: чужий запис зник би, видалений воскрес. took — за ключами
+     цеглинок (window.__sbDiaFlat): {ключ: зошит/запис | null (видалено)}; localH — відбиток цеглинки,
+     з якою щойно зводили; hash — та сама функція. Цеглинку, яку тут відтоді правили, не чіпаємо.
+     opts.silent — load() перемалює сам. */
+  window.__diaBooksApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    if(!diaBooks||typeof diaBooks!=='object') return changed;
+    if(!Array.isArray(diaBooks.books)) diaBooks.books=[];
+    if(!diaBooks.entries||typeof diaBooks.entries!=='object') diaBooks.entries={};
+    const flat=(typeof window.__sbDiaFlat==='function')?window.__sbDiaFlat(diaBooks):{};
+    const copy=v=>{ try{ return JSON.parse(JSON.stringify(v)); }catch(_){ return null; } };
+    Object.keys(took||{}).forEach(k=>{
+      const cur=Object.prototype.hasOwnProperty.call(flat,k)?hash(flat[k]):undefined;
+      if(cur!==(localH||{})[k]) return;
+      const v=took[k];
+      if(k.indexOf('b:')===0){
+        const id=k.slice(2), i=diaBooks.books.findIndex(b=>b&&String(b.id)===id);
+        if(v==null){ if(i>=0) diaBooks.books.splice(i,1); }
+        else { const b=copy(v); if(!b) return; if(i>=0) diaBooks.books[i]=b; else diaBooks.books.push(b); }
+      } else if(k.indexOf('e:')===0){
+        let p=null; try{ p=JSON.parse(k.slice(2)); }catch(_){}
+        if(!Array.isArray(p)) return;
+        const bid=p[0], eid=String(p[1]), nth=(+p[2]||1)-1;   // p[2] — номер повтору того самого id (02-storage.js, sbDiaFlat)
+        const arr=(diaBooks.entries[bid]=Array.isArray(diaBooks.entries[bid])?diaBooks.entries[bid]:[]);
+        let i=-1, seen=0; arr.forEach((e,j)=>{ if(i<0&&e&&String(e.id)===eid){ if(seen===nth) i=j; seen++; } });
+        if(v==null){ if(i>=0) arr.splice(i,1); if(!arr.length) delete diaBooks.entries[bid]; }
+        else { const e=copy(v); if(!e) return; if(i>=0) arr[i]=e; else arr.push(e); }
+      } else if(k.indexOf('x:')===0){
+        const f=k.slice(2); if(v==null) delete diaBooks[f]; else diaBooks[f]=copy(v);
+      } else return;
+      changed.push(k);
+    });
+    if(changed.length && !(opts&&opts.silent)){
+      if(diaCurBook && !diaBooks.books.some(b=>b.id===diaCurBook)) diaCurBook='';   // відкритий зошит видалили на іншому пристрої
+      try{ renderDiaBooks(); }catch(_){}
+      try{ renderDiary(); }catch(_){}
+      try{ if(typeof window.renderPgLinks==='function') window.renderPgLinks(); }catch(_){}
+    }
+    return changed;
+  };
+
   /* ── щоденник у папці (29.11.2026): зошит знає свою папку, папка лише читає ── */
   // папки, якої вже нема (видалили на іншому пристрої), не показуємо — але й поле не стираємо мовчки:
   // папка може ще доїхати з хмари, а прибрати звʼязок має лише людина

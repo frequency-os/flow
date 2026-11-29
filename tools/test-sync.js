@@ -112,6 +112,9 @@ function seedCloud(uid) {
       { id: 'inbox', name: 'Вхідні', emoji: '📥', c: '#6a7dff', members: ['me'], folders: [], at: T, pinned: false },
       { id: 'c_s1', name: 'Чат S5', emoji: '💬', c: '#34c77b', members: ['me'], folders: [], at: T, pinned: false },
     ],
+    // щоденники (S12): один зошит із записом, якого торкаються обидва пристрої
+    diary_books_v1: { books: [{ id: 'bk_s1', name: 'S-Зошит', emoji: '📖', color: '#34c77b' }],
+      entries: { bk_s1: [{ id: 'e_old', text: 'S12-OLD', ts: T }, { id: 'e_keep', text: 'S12-KEEP', ts: T + 1 }] } },
     folders_deleted_v1: { reset: 0, ids: {} },
     income_cards: [{ id: 'wallet', name: 'Гаманець', cur: 'UAH' }],
     folderview: 'gallery',
@@ -587,6 +590,42 @@ async function S11(c) {
   await c.mustHave('S11', ['S11-A', 'S11-B'], 'chats_v1', 'chats');
 }
 
+// S12 «Два пристрої пишуть в один щоденник» (ключ diary_books_v1, 29.11.2026): A додає запис і
+// видаляє старий, «застарілий» B додає свій запис у той самий зошит. Ключ пишеться цілим, тож без
+// звірки новіша копія затирала записи іншого пристрою, а видалений запис воскресав
+async function S12(c) {
+  c.check('S12');
+  const { A, B } = await c.boot();
+  await B.tick();
+  await A.js(`(()=>{ const a=diaBooks.entries.bk_s1; a.push({id:'e_a',text:'S12-A',ts:Date.now()});
+    diaBooks.entries.bk_s1=a.filter(e=>e.id!=='e_old'); saveDiaBooks(); return 1; })()`); await A.flush();
+  if (JSON.stringify(cloud.get(c.uid, 'diary_books_v1')).includes('S12-OLD')) harness('A не видалив запис e_old у хмарі');
+  await B.hideShow();
+  await B.js(`(()=>{ diaBooks.entries.bk_s1.push({id:'e_b',text:'S12-B',ts:Date.now()}); saveDiaBooks(); return 1; })()`); await B.flush();
+  await c.settle(); await c.settle();
+  await c.mustHave('S12', ['S12-A', 'S12-B', 'S12-KEEP'], 'diary_books_v1', 'diaBooks');
+  await c.mustLack('S12', ['S12-OLD'], 'diary_books_v1', 'diaBooks');
+}
+
+// S12b «Зошит видалено, а в нього дописали»: A видаляє зошит, «застарілий» B дописує в нього запис.
+// Чуже не губимо (як «я видалив, там правили» у папок): зошит повертається разом із новим записом,
+// інакше запис лежав би в даних, але жоден екран його не показав би (сирота)
+async function S12b(c) {
+  c.check('S12b');
+  const { A, B } = await c.boot();
+  await B.tick();
+  await A.js(`(()=>{ diaBooks.books=diaBooks.books.filter(b=>b.id!=='bk_s1'); delete diaBooks.entries.bk_s1; saveDiaBooks(); return 1; })()`); await A.flush();
+  if (JSON.stringify(cloud.get(c.uid, 'diary_books_v1')).includes('S-Зошит')) harness('A не видалив зошит bk_s1 у хмарі');
+  await B.hideShow();
+  await B.js(`(()=>{ diaBooks.entries.bk_s1.push({id:'e_b2',text:'S12-B2',ts:Date.now()}); saveDiaBooks(); return 1; })()`); await B.flush();
+  await c.settle(); await c.settle();
+  await c.mustHave('S12b', ['S12-B2', 'S-Зошит'], 'diary_books_v1', 'diaBooks');
+  for (const d of c.devs) {
+    const orphan = await d.js(`Object.keys(diaBooks.entries).filter(k=>!diaBooks.books.some(b=>String(b.id)===k)).length`);
+    if (orphan) c.fail('S12b', d.name + ': записи без зошита (' + orphan + ') — їх не видно на жодному екрані');
+  }
+}
+
 // SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
 // Інакше (нормалізація, порядок ключів jsonb) кожна папка «змінена» — злиття виродиться в «моє перемагає»
 async function SG(c) {
@@ -598,6 +637,11 @@ async function SG(c) {
   const rc = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_chats_v1')||'null'); if(!b) return {nobase:1};
     const bad=chats.filter(x=>Object.prototype.hasOwnProperty.call(b.h,String(x.id))&&window.__sbChatHash(x)!==b.h[String(x.id)]).map(x=>x.id);
     return {bad, n:Object.keys(b.h).length}; })()`);
+  const rd = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_diary_books_v1')||'null'); if(!b) return {nobase:1};
+    const f=window.__sbDiaFlat(diaBooks); const bad=Object.keys(f).filter(k=>Object.prototype.hasOwnProperty.call(b.h,k)&&window.__sbPlainHash(f[k])!==b.h[k]);
+    const miss=Object.keys(f).filter(k=>!(k in b.h)); return {bad, miss, n:Object.keys(b.h).length}; })()`);
+  if (rd.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки щоденників flowapp___sb_base_diary_books_v1');
+  else if (rd.bad.length || rd.miss.length) c.fail('SG', 'цеглинка щоденника ≠ бази: ' + rd.bad.concat(rd.miss).join(', '));
   if (rc.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки чатів flowapp___sb_base_chats_v1');
   else if (rc.bad.length) c.fail('SG', 'відбиток незміненого чату ≠ бази: ' + rc.bad.join(', '));
   if (r.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки flowapp___sb_base_board');
@@ -610,7 +654,7 @@ async function SG(c) {
 const SCENARIOS = [
   ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['S12', c => S12(c)], ['S12b', c => S12b(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -716,7 +760,9 @@ const TITLE = {
   S9s: 'те саме, але мітку ставить сервер (чи допоможе тригер/rpc)',
   S10: 'обрив між спробами звірки → повтор не повертає в хмару стару чужу папку',
   S11: 'A і B правлять різні чати → обидві зміни живі (chats_v1)',
+  S12b: 'A видаляє зошит, B дописує в нього → зошит повертається з новим записом, сиріт нема',
+  S12: 'A і B пишуть в один щоденник → обидва записи живі, видалений не воскресає (diary_books_v1)',
   SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S12: 'звірка перед записом · diary_books_v1', S12b: 'звірка перед записом · diary_books_v1 (сироти)', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
