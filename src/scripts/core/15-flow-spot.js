@@ -189,7 +189,7 @@
 
   /* ── повноекранний UI ── */
   function aiChatSheet(){
-    setTimeout(()=>{ try{ aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);
+    setTimeout(()=>{ try{ if(aiMentorFk) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
     if(document.getElementById('aiScr')) return;
     const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr';
     scr.innerHTML=`
@@ -222,6 +222,7 @@
     window.__aiHamAct=null; // нове заняття в гамачку при кожному відкритті
   }
   function aiClose(){
+    try{ aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
     if(aiActionReview) aiActionReview.cancel();
     if(aiActionReceipt) aiActionReceipt.remove();
     aiActionReceipt=null;
@@ -330,7 +331,7 @@
     h.querySelector('#aiMemBtn').onclick=aiMemSheet;
     h.querySelector('#aiClear').onclick=()=>{
       confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
-        aiChatMsgs=[]; aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();
+        aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
       }});
     };
   }
@@ -902,12 +903,15 @@
     if(aiSumBusy||aiChatMsgs.length<28) return;
     if(!aiAllowed()) return;   // фонове стискання: після «Не зараз» не питаємо згоду вдруге
     aiSumBusy=true;
+    // для ЯКОЇ історії стискаємо: поки модель думала, людина могла закрити ментора чи відкрити його (рецензія даних 30.11)
+    const tgt=(typeof aiMentorFk==='string')?aiMentorFk:'', arrRef=aiChatMsgs;
     try{
       const old=aiChatMsgs.slice(0,aiChatMsgs.length-16).filter(m=>!m.folderPrivate);
       const dlg=old.map(m=>(m.role==='user'?'Я: ':'Флоу: ')+aiStreamText(m.content).slice(0,300)).join('\n');
       const s=await aiCall('Стисни діалог у резюме до 500 символів українською: факти про людину, рішення, домовленості, незакриті теми. Без води, без markdown. Якщо є попереднє резюме — обʼєднай.',
         [{role:'user',content:(aiSum?'ПОПЕРЕДНЄ РЕЗЮМЕ: '+aiSum+'\n\n':'')+'ДІАЛОГ:\n'+dlg}], null, {bg:true});
-      if(s){ aiSum=s.slice(0,1600); aiChatMsgs=aiChatMsgs.slice(-16); aiChatSave(); }
+      // історія вже інша (перемкнулись між загальним і ментором чи її переписали) — резюме відкидаємо, стиснемо наступного разу
+      if(s&&aiMentorFk===tgt&&aiChatMsgs===arrRef){ aiSum=s.slice(0,1600); aiChatMsgs=aiChatMsgs.slice(-16); aiChatSave(); }
     }catch(e){ if(!(e&&e.aiOff)) console.error('aiSum',e); }
     aiSumBusy=false;
   }

@@ -14,11 +14,11 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 115 |
-| Рядків JS | 45677 |
+| Рядків JS | 45885 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13433 |
-| Сутностей верхнього рівня | 3564 |
-| Ключів сховища (FLOW_KEYS) | 84 |
+| Сутностей верхнього рівня | 3593 |
+| Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
 
@@ -35,8 +35,8 @@
 | `src/scripts/43-planner.js` | 137 | 0 |
 | `src/scripts/45-month.js` | 662 | 0 |
 | `src/scripts/46-mx.js` | 220 | 0 |
-| `src/scripts/core/01-base.js` | 459 | 39 |
-| `src/scripts/core/02-storage.js` | 2634 | 213 |
+| `src/scripts/core/01-base.js` | 460 | 39 |
+| `src/scripts/core/02-storage.js` | 2658 | 216 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
 | `src/scripts/core/05-spaces.js` | 695 | 60 |
@@ -45,11 +45,11 @@
 | `src/scripts/core/08-finance.js` | 655 | 84 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 881 | 43 |
-| `src/scripts/core/11-ai-flow.js` | 345 | 36 |
+| `src/scripts/core/11-ai-flow.js` | 495 | 61 |
 | `src/scripts/core/12-ai-agent.js` | 2197 | 105 |
 | `src/scripts/core/13-pets.js` | 232 | 16 |
 | `src/scripts/core/14-react.js` | 338 | 43 |
-| `src/scripts/core/15-flow-spot.js` | 1839 | 93 |
+| `src/scripts/core/15-flow-spot.js` | 1843 | 93 |
 | `src/scripts/core/16-dashboard.js` | 1641 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -134,7 +134,7 @@
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
 | `tools/test-rls.mjs` | 150 | 16 |
-| `tools/test-sync.js` | 768 | 53 |
+| `tools/test-sync.js` | 797 | 54 |
 | `worker/flow-ai-worker.js` | 581 | 20 |
 | `worker/preview-worker.js` | 269 | 24 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
@@ -204,37 +204,39 @@
 | `src/styles/core/49-rit-history.css` | 44 | 0 |
 | `src/styles/core/50-capsule.css` | 30 | 0 |
 
-## Ключі сховища — FLOW_KEYS (84)
+## Ключі сховища — FLOW_KEYS (85)
 
 `src/scripts/core/01-base.js`
 
-`0` · `active_space_map_v2` · `ai_chat` · `ai_endpoint` · `ai_memory` · `ai_pet`
+`0` · `active_space_map_v2` · `ai_chat` · `ai_endpoint` · `ai_memory` · `ai_mentor_v1`
 
-`ai_privacy_v1` · `ai_prompts` · `ai_voice` · `blocks_got` · `blockusage` · `board`
+`ai_pet` · `ai_privacy_v1` · `ai_prompts` · `ai_voice` · `blocks_got` · `blockusage`
 
-`chats_v1` · `collage_board` · `custom_avatar_v1` · `customboards` · `debts` · `diary_books_v1`
+`board` · `chats_v1` · `collage_board` · `custom_avatar_v1` · `customboards` · `debts`
 
-`diary_entries_v1` · `diary_insights_v1` · `envelopes` · `fin_curs` · `fin_fs` · `fin_ops`
+`diary_books_v1` · `diary_entries_v1` · `diary_insights_v1` · `envelopes` · `fin_curs` · `fin_fs`
 
-`fin_projects` · `fin_recurring` · `fin_tomb` · `flowPgCovers` · `flowcardskin` · `flowprotheme`
+`fin_ops` · `fin_projects` · `fin_recurring` · `fin_tomb` · `flowPgCovers` · `flowcardskin`
 
-`flowtheme` · `folder_widgets` · `folderopts` · `folders_cfg` · `folders_deleted_v1` · `folders_order`
+`flowprotheme` · `flowtheme` · `folder_widgets` · `folderopts` · `folders_cfg` · `folders_deleted_v1`
 
-`folderview` · `forcedesktop` · `forcemobile` · `fx_cfg` · `fx_mode` · `fx_say`
+`folders_order` · `folderview` · `forcedesktop` · `forcemobile` · `fx_cfg` · `fx_mode`
 
-`goals_data` · `hero_look` · `home_glass_on` · `home_tabs_del` · `home_tabs_v1` · `homeov`
+`fx_say` · `goals_data` · `hero_look` · `home_glass_on` · `home_tabs_del` · `home_tabs_v1`
 
-`hometab` · `homewidgets` · `htabs_view` · `i18n_content_cache` · `income_cards` · `lang_pref`
+`homeov` · `hometab` · `homewidgets` · `htabs_view` · `i18n_content_cache` · `income_cards`
 
-`main_cur` · `patterns_chains` · `patterns_score` · `patterns_transform` · `pet_hidden` · `pet_pos`
+`lang_pref` · `main_cur` · `patterns_chains` · `patterns_score` · `patterns_transform` · `pet_hidden`
 
-`pet_sleep` · `readerCfg` · `ritual_board` · `sidebarcol` · `spacecanvas` · `spacecanvaszoom`
+`pet_pos` · `pet_sleep` · `readerCfg` · `ritual_board` · `sidebarcol` · `spacecanvas`
 
-`spacefull` · `spaces_map_v2` · `spaceview` · `spacewide` · `spend` · `switcher_style`
+`spacecanvaszoom` · `spacefull` · `spaces_map_v2` · `spaceview` · `spacewide` · `spend`
 
-`ui_mode` · `upgrade_profile_v1` · `values_state` · `vision_v1` · `wish_active_days_v1` · `wish_price`
+`switcher_style` · `ui_mode` · `upgrade_profile_v1` · `values_state` · `vision_v1` · `wish_active_days_v1`
 
-`wishes_board` · `work_blocks` · `work_cfg` · `work_extras` · `work_sessions` · `world_game`
+`wish_price` · `wishes_board` · `work_blocks` · `work_cfg` · `work_extras` · `work_sessions`
+
+`world_game`
 
 ## Сутності по файлах
 
@@ -338,33 +340,33 @@
 | `safeColor` | функція | `src/scripts/core/01-base.js:106` |
 | `window.safeColor` | значення | `src/scripts/core/01-base.js:111` |
 | `window.FLOW_KEYS` | масив | `src/scripts/core/01-base.js:120` |
-| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:190` |
-| `getLang` | функція | `src/scripts/core/01-base.js:208` |
-| `setLang` | функція | `src/scripts/core/01-base.js:209` |
-| `window.__flowLang` | значення | `src/scripts/core/01-base.js:210` |
-| `window.flowLang` | значення | `src/scripts/core/01-base.js:211` |
-| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:212` |
-| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:217` |
-| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:305` |
-| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:333` |
-| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:348` |
-| `translateNode` | функція | `src/scripts/core/01-base.js:351` |
-| `i18nApply` | функція | `src/scripts/core/01-base.js:374` |
-| `window.i18nApply` | значення | `src/scripts/core/01-base.js:378` |
-| `i18nBlocked` | функція | `src/scripts/core/01-base.js:382` |
-| `raf` | значення | `src/scripts/core/01-base.js:392` |
-| `flush` | функція | `src/scripts/core/01-base.js:393` |
-| `mo` | функція | `src/scripts/core/01-base.js:400` |
-| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:421` |
-| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:424` |
-| `hash` | функція | `src/scripts/core/01-base.js:425` |
-| `cacheGet` | функція | `src/scripts/core/01-base.js:426` |
-| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:431` |
-| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:447` |
-| `push` | функція | `src/scripts/core/01-base.js:448` |
-| `window.flowErrors` | функція | `src/scripts/core/01-base.js:457` |
+| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:191` |
+| `getLang` | функція | `src/scripts/core/01-base.js:209` |
+| `setLang` | функція | `src/scripts/core/01-base.js:210` |
+| `window.__flowLang` | значення | `src/scripts/core/01-base.js:211` |
+| `window.flowLang` | значення | `src/scripts/core/01-base.js:212` |
+| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:213` |
+| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:218` |
+| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:306` |
+| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:334` |
+| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:349` |
+| `translateNode` | функція | `src/scripts/core/01-base.js:352` |
+| `i18nApply` | функція | `src/scripts/core/01-base.js:375` |
+| `window.i18nApply` | значення | `src/scripts/core/01-base.js:379` |
+| `i18nBlocked` | функція | `src/scripts/core/01-base.js:383` |
+| `raf` | значення | `src/scripts/core/01-base.js:393` |
+| `flush` | функція | `src/scripts/core/01-base.js:394` |
+| `mo` | функція | `src/scripts/core/01-base.js:401` |
+| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:422` |
+| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:425` |
+| `hash` | функція | `src/scripts/core/01-base.js:426` |
+| `cacheGet` | функція | `src/scripts/core/01-base.js:427` |
+| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:432` |
+| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:448` |
+| `push` | функція | `src/scripts/core/01-base.js:449` |
+| `window.flowErrors` | функція | `src/scripts/core/01-base.js:458` |
 
-### `src/scripts/core/02-storage.js` — 213 сутностей
+### `src/scripts/core/02-storage.js` — 216 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -420,167 +422,170 @@
 | `sbFromCloud` | функція | `src/scripts/core/02-storage.js:583` |
 | `sbToCloud` | функція | `src/scripts/core/02-storage.js:584` |
 | `SB_MERGE` | обʼєкт | `src/scripts/core/02-storage.js:607` |
-| `SB_BASE_P` | значення | `src/scripts/core/02-storage.js:609` |
-| `sbStable` | функція | `src/scripts/core/02-storage.js:611` |
-| `sbHash` | функція | `src/scripts/core/02-storage.js:618` |
-| `sbFolderHash` | функція | `src/scripts/core/02-storage.js:627` |
-| `sbChatHash` | функція | `src/scripts/core/02-storage.js:634` |
-| `sbPlainHash` | функція | `src/scripts/core/02-storage.js:641` |
-| `sbKind` | функція | `src/scripts/core/02-storage.js:646` |
-| `sbItemHash` | функція | `src/scripts/core/02-storage.js:647` |
-| `sbIdOf` | функція | `src/scripts/core/02-storage.js:648` |
-| `sbDiaFlat` | функція | `src/scripts/core/02-storage.js:655` |
-| `sbDiaUnflat` | функція | `src/scripts/core/02-storage.js:676` |
-| `sbDiaOrder` | функція | `src/scripts/core/02-storage.js:691` |
-| `sbItemHashes` | функція | `src/scripts/core/02-storage.js:699` |
-| `sbBaseGet` | функція | `src/scripts/core/02-storage.js:709` |
-| `sbBaseSet` | функція | `src/scripts/core/02-storage.js:716` |
-| `sbLastMerge` | обʼєкт | `src/scripts/core/02-storage.js:727` |
-| `window.sbBaseAdopt` | функція | `src/scripts/core/02-storage.js:728` |
-| `sbMergeBoard` | функція | `src/scripts/core/02-storage.js:742` |
-| `sbMergeList` | функція | `src/scripts/core/02-storage.js:764` |
-| `sbMergeDiary` | функція | `src/scripts/core/02-storage.js:788` |
-| `sbMerge` | функція | `src/scripts/core/02-storage.js:812` |
-| `window.sbAccessToken` | функція | `src/scripts/core/02-storage.js:822` |
-| `sbPrefetchAll` | функція | `src/scripts/core/02-storage.js:831` |
-| `sbLocalVersion` | функція | `src/scripts/core/02-storage.js:846` |
-| `window.sbPrefetchAll` | значення | `src/scripts/core/02-storage.js:854` |
-| `window.sbCloudHas` | функція | `src/scripts/core/02-storage.js:861` |
-| `window.sbCloudFresher` | функція | `src/scripts/core/02-storage.js:862` |
-| `window.sbCacheLocal` | функція | `src/scripts/core/02-storage.js:876` |
-| `sbCacheFresh` | функція | `src/scripts/core/02-storage.js:882` |
-| `sbIsEmptyVal` | функція | `src/scripts/core/02-storage.js:904` |
-| `window.sbDataTrusted` | функція | `src/scripts/core/02-storage.js:919` |
-| `keyRead` | обʼєкт | `src/scripts/core/02-storage.js:935` |
-| `keyMark` | обʼєкт | `src/scripts/core/02-storage.js:936` |
-| `keyRecon` | обʼєкт | `src/scripts/core/02-storage.js:937` |
-| `keyPending` | обʼєкт | `src/scripts/core/02-storage.js:938` |
-| `sbLastGot` | обʼєкт | `src/scripts/core/02-storage.js:939` |
-| `autoDepth` | значення | `src/scripts/core/02-storage.js:940` |
-| `sbReconciled` | функція | `src/scripts/core/02-storage.js:941` |
-| `window.storeMarkRead` | функція | `src/scripts/core/02-storage.js:943` |
-| `window.storeKeyReady` | функція | `src/scripts/core/02-storage.js:963` |
-| `window.storeAutoBegin` | функція | `src/scripts/core/02-storage.js:973` |
-| `window.storeAuto` | функція | `src/scripts/core/02-storage.js:977` |
-| `sbWriteMeta` | функція | `src/scripts/core/02-storage.js:994` |
-| `sbMergeHeld` | функція | `src/scripts/core/02-storage.js:1026` |
-| `HK_PREFIX` | значення | `src/scripts/core/02-storage.js:1068` |
-| `HW_PREFIX` | значення | `src/scripts/core/02-storage.js:1069` |
-| `HM_PREFIX` | значення | `src/scripts/core/02-storage.js:1070` |
-| `sbKeepHeld` | функція | `src/scripts/core/02-storage.js:1071` |
-| `sbKeepMerged` | функція | `src/scripts/core/02-storage.js:1088` |
-| `sbReconcile` | функція | `src/scripts/core/02-storage.js:1103` |
-| `sbCommitReconciled` | функція | `src/scripts/core/02-storage.js:1124` |
-| `sbSigningIn` | значення | `src/scripts/core/02-storage.js:1145` |
-| `window.sbSignInGoogle` | функція | `src/scripts/core/02-storage.js:1146` |
-| `window.sbSignOut` | функція | `src/scripts/core/02-storage.js:1245` |
-| `origGet` | значення | `src/scripts/core/02-storage.js:1283` |
-| `origSet` | значення | `src/scripts/core/02-storage.js:1284` |
-| `origDelete` | значення | `src/scripts/core/02-storage.js:1285` |
-| `origList` | значення | `src/scripts/core/02-storage.js:1286` |
-| `sbGet` | функція | `src/scripts/core/02-storage.js:1288` |
-| `sbWriteQueue` | обʼєкт | `src/scripts/core/02-storage.js:1360` |
-| `sbWriteTimer` | значення | `src/scripts/core/02-storage.js:1361` |
-| `sbInFlight` | обʼєкт | `src/scripts/core/02-storage.js:1367` |
-| `sbFlushSeq` | значення | `src/scripts/core/02-storage.js:1373` |
-| `sbDoneSeq` | обʼєкт | `src/scripts/core/02-storage.js:1374` |
-| `sbOutboxSave` | функція | `src/scripts/core/02-storage.js:1377` |
-| `sbOutboxTimer` | значення | `src/scripts/core/02-storage.js:1401` |
-| `sbOutboxKeys` | обʼєкт | `src/scripts/core/02-storage.js:1402` |
-| `sbHiding` | значення | `src/scripts/core/02-storage.js:1403` |
-| `sbOutboxSaveSoon` | функція | `src/scripts/core/02-storage.js:1404` |
-| `sbOutboxLoad` | функція | `src/scripts/core/02-storage.js:1408` |
-| `sbSyncPending` | функція | `src/scripts/core/02-storage.js:1415` |
-| `sbScheduleWrite` | функція | `src/scripts/core/02-storage.js:1416` |
-| `sbWriteMerged` | функція | `src/scripts/core/02-storage.js:1435` |
-| `sbFlushWrites` | функція | `src/scripts/core/02-storage.js:1505` |
-| `window.sbFlushWrites` | значення | `src/scripts/core/02-storage.js:1588` |
-| `window.sbDropQueue` | функція | `src/scripts/core/02-storage.js:1590` |
-| `sbOnHide` | функція | `src/scripts/core/02-storage.js:1597` |
-| `sbPullChanged` | функція | `src/scripts/core/02-storage.js:1632` |
-| `sbLastPull` | значення | `src/scripts/core/02-storage.js:1654` |
-| `sbPullFresh` | функція | `src/scripts/core/02-storage.js:1655` |
-| `sbPullAndLoad` | функція | `src/scripts/core/02-storage.js:1673` |
-| `window.sbPullFresh` | значення | `src/scripts/core/02-storage.js:1696` |
-| `window.sbPullAndLoad` | значення | `src/scripts/core/02-storage.js:1697` |
-| `PH_KEY` | значення | `src/scripts/core/02-storage.js:1713` |
-| `PH_PENDING` | значення | `src/scripts/core/02-storage.js:1714` |
-| `phPendingGet` | функція | `src/scripts/core/02-storage.js:1715` |
-| `phPendingSet` | функція | `src/scripts/core/02-storage.js:1716` |
-| `phPendingAdd` | функція | `src/scripts/core/02-storage.js:1717` |
-| `phPendingDrop` | функція | `src/scripts/core/02-storage.js:1718` |
-| `PH_TS` | значення | `src/scripts/core/02-storage.js:1723` |
-| `phTsGet` | функція | `src/scripts/core/02-storage.js:1724` |
-| `phTsSet` | функція | `src/scripts/core/02-storage.js:1725` |
-| `phTsDrop` | функція | `src/scripts/core/02-storage.js:1726` |
-| `window.sbPhotoPush` | функція | `src/scripts/core/02-storage.js:1728` |
-| `window.sbPhotoFetch` | функція | `src/scripts/core/02-storage.js:1744` |
-| `window.sbPhotoList` | функція | `src/scripts/core/02-storage.js:1761` |
-| `window.sbPhotoDel` | функція | `src/scripts/core/02-storage.js:1776` |
-| `phSyncBusy` | значення | `src/scripts/core/02-storage.js:1786` |
-| `sbPhotoSync` | функція | `src/scripts/core/02-storage.js:1787` |
-| `window.sbPhotoSync` | значення | `src/scripts/core/02-storage.js:1817` |
-| `window.sbWipeAll` | функція | `src/scripts/core/02-storage.js:1822` |
-| `prefSet` | функція | `src/scripts/core/02-storage.js:1892` |
-| `prefCatchupOne` | функція | `src/scripts/core/02-storage.js:1898` |
-| `prefCatchReg` | обʼєкт | `src/scripts/core/02-storage.js:1925` |
-| `prefCatchup` | функція | `src/scripts/core/02-storage.js:1926` |
-| `window.prefCatchup` | значення | `src/scripts/core/02-storage.js:1930` |
-| `window.prefCatchupAll` | функція | `src/scripts/core/02-storage.js:1931` |
-| `window.prefsCaught` | функція | `src/scripts/core/02-storage.js:1944` |
-| `UIMODE_KEY` | значення | `src/scripts/core/02-storage.js:1951` |
-| `window.uiMode` | значення | `src/scripts/core/02-storage.js:1952` |
-| `applyUiMode` | функція | `src/scripts/core/02-storage.js:1953` |
-| `setUiMode` | функція | `src/scripts/core/02-storage.js:1954` |
-| `window.setUiMode` | значення | `src/scripts/core/02-storage.js:1962` |
-| `LP` | значення | `src/scripts/core/02-storage.js:1969` |
-| `FORMAT` | значення | `src/scripts/core/02-storage.js:1970` |
-| `APP` | значення | `src/scripts/core/02-storage.js:1971` |
-| `ZIP_JSON` | значення | `src/scripts/core/02-storage.js:1972` |
-| `isSvc` | функція | `src/scripts/core/02-storage.js:1978` |
-| `RAW_DATA` | масив | `src/scripts/core/02-storage.js:1982` |
-| `JSON_KEYS` | масив | `src/scripts/core/02-storage.js:1984` |
-| `collect` | функція | `src/scripts/core/02-storage.js:1988` |
-| `collectRaw` | функція | `src/scripts/core/02-storage.js:2005` |
-| `stats` | функція | `src/scripts/core/02-storage.js:2012` |
-| `phBytes` | функція | `src/scripts/core/02-storage.js:2018` |
-| `signedIn` | функція | `src/scripts/core/02-storage.js:2019` |
-| `photoStats` | функція | `src/scripts/core/02-storage.js:2025` |
-| `gatherPhotos` | функція | `src/scripts/core/02-storage.js:2046` |
-| `makeEnvelope` | функція | `src/scripts/core/02-storage.js:2073` |
-| `loadZip` | функція | `src/scripts/core/02-storage.js:2086` |
-| `PH_EXT` | обʼєкт | `src/scripts/core/02-storage.js:2091` |
-| `dataUrlParts` | функція | `src/scripts/core/02-storage.js:2092` |
-| `makeFile` | функція | `src/scripts/core/02-storage.js:2105` |
-| `saveBlob` | функція | `src/scripts/core/02-storage.js:2155` |
-| `saveFile` | функція | `src/scripts/core/02-storage.js:2200` |
-| `photosGap` | функція | `src/scripts/core/02-storage.js:2207` |
-| `tapStillFresh` | функція | `src/scripts/core/02-storage.js:2218` |
-| `exportToFile` | функція | `src/scripts/core/02-storage.js:2227` |
-| `snapshot` | функція | `src/scripts/core/02-storage.js:2242` |
-| `restoreSnapshot` | функція | `src/scripts/core/02-storage.js:2245` |
-| `unwrapVal` | функція | `src/scripts/core/02-storage.js:2253` |
-| `valOf` | функція | `src/scripts/core/02-storage.js:2258` |
-| `checkEnvelope` | функція | `src/scripts/core/02-storage.js:2267` |
-| `plural` | функція | `src/scripts/core/02-storage.js:2285` |
-| `summarize` | функція | `src/scripts/core/02-storage.js:2290` |
-| `readFile` | функція | `src/scripts/core/02-storage.js:2313` |
-| `inspectFile` | функція | `src/scripts/core/02-storage.js:2323` |
-| `applyEnvelope` | функція | `src/scripts/core/02-storage.js:2352` |
-| `pushRestored` | функція | `src/scripts/core/02-storage.js:2378` |
-| `applyInspected` | функція | `src/scripts/core/02-storage.js:2407` |
-| `importFromFile` | функція | `src/scripts/core/02-storage.js:2425` |
-| `window.flowBackup` | обʼєкт | `src/scripts/core/02-storage.js:2431` |
-| `window.flowFactoryReset` | функція | `src/scripts/core/02-storage.js:2448` |
-| `window.PhotoDB` | значення | `src/scripts/core/02-storage.js:2530` |
-| `window.__photoCache` | значення | `src/scripts/core/02-storage.js:2568` |
-| `__phPending` | обʼєкт | `src/scripts/core/02-storage.js:2574` |
-| `__photoPoke` | функція | `src/scripts/core/02-storage.js:2575` |
-| `window.photoSrc` | функція | `src/scripts/core/02-storage.js:2584` |
-| `window.photoIsRef` | функція | `src/scripts/core/02-storage.js:2608` |
-| `window.photoWarm` | функція | `src/scripts/core/02-storage.js:2609` |
-| `window.photoPut` | функція | `src/scripts/core/02-storage.js:2615` |
-| `window.photoDel` | функція | `src/scripts/core/02-storage.js:2624` |
+| `SB_BASE_P` | значення | `src/scripts/core/02-storage.js:610` |
+| `sbStable` | функція | `src/scripts/core/02-storage.js:612` |
+| `sbHash` | функція | `src/scripts/core/02-storage.js:619` |
+| `sbFolderHash` | функція | `src/scripts/core/02-storage.js:628` |
+| `sbChatHash` | функція | `src/scripts/core/02-storage.js:635` |
+| `sbPlainHash` | функція | `src/scripts/core/02-storage.js:642` |
+| `sbKind` | функція | `src/scripts/core/02-storage.js:647` |
+| `sbItemHash` | функція | `src/scripts/core/02-storage.js:648` |
+| `sbIdOf` | функція | `src/scripts/core/02-storage.js:649` |
+| `sbDiaFlat` | функція | `src/scripts/core/02-storage.js:656` |
+| `sbDiaUnflat` | функція | `src/scripts/core/02-storage.js:677` |
+| `sbDiaOrder` | функція | `src/scripts/core/02-storage.js:692` |
+| `sbItemHashes` | функція | `src/scripts/core/02-storage.js:700` |
+| `sbBaseGet` | функція | `src/scripts/core/02-storage.js:710` |
+| `sbBaseSet` | функція | `src/scripts/core/02-storage.js:717` |
+| `sbLastMerge` | обʼєкт | `src/scripts/core/02-storage.js:728` |
+| `window.sbBaseAdopt` | функція | `src/scripts/core/02-storage.js:729` |
+| `sbForgetNext` | обʼєкт | `src/scripts/core/02-storage.js:746` |
+| `window.sbBaseForget` | функція | `src/scripts/core/02-storage.js:747` |
+| `sbForgetDone` | функція | `src/scripts/core/02-storage.js:753` |
+| `sbMergeBoard` | функція | `src/scripts/core/02-storage.js:762` |
+| `sbMergeList` | функція | `src/scripts/core/02-storage.js:784` |
+| `sbMergeDiary` | функція | `src/scripts/core/02-storage.js:808` |
+| `sbMerge` | функція | `src/scripts/core/02-storage.js:832` |
+| `window.sbAccessToken` | функція | `src/scripts/core/02-storage.js:842` |
+| `sbPrefetchAll` | функція | `src/scripts/core/02-storage.js:851` |
+| `sbLocalVersion` | функція | `src/scripts/core/02-storage.js:866` |
+| `window.sbPrefetchAll` | значення | `src/scripts/core/02-storage.js:874` |
+| `window.sbCloudHas` | функція | `src/scripts/core/02-storage.js:881` |
+| `window.sbCloudFresher` | функція | `src/scripts/core/02-storage.js:882` |
+| `window.sbCacheLocal` | функція | `src/scripts/core/02-storage.js:896` |
+| `sbCacheFresh` | функція | `src/scripts/core/02-storage.js:902` |
+| `sbIsEmptyVal` | функція | `src/scripts/core/02-storage.js:924` |
+| `window.sbDataTrusted` | функція | `src/scripts/core/02-storage.js:939` |
+| `keyRead` | обʼєкт | `src/scripts/core/02-storage.js:955` |
+| `keyMark` | обʼєкт | `src/scripts/core/02-storage.js:956` |
+| `keyRecon` | обʼєкт | `src/scripts/core/02-storage.js:957` |
+| `keyPending` | обʼєкт | `src/scripts/core/02-storage.js:958` |
+| `sbLastGot` | обʼєкт | `src/scripts/core/02-storage.js:959` |
+| `autoDepth` | значення | `src/scripts/core/02-storage.js:960` |
+| `sbReconciled` | функція | `src/scripts/core/02-storage.js:961` |
+| `window.storeMarkRead` | функція | `src/scripts/core/02-storage.js:963` |
+| `window.storeKeyReady` | функція | `src/scripts/core/02-storage.js:983` |
+| `window.storeAutoBegin` | функція | `src/scripts/core/02-storage.js:993` |
+| `window.storeAuto` | функція | `src/scripts/core/02-storage.js:997` |
+| `sbWriteMeta` | функція | `src/scripts/core/02-storage.js:1014` |
+| `sbMergeHeld` | функція | `src/scripts/core/02-storage.js:1046` |
+| `HK_PREFIX` | значення | `src/scripts/core/02-storage.js:1088` |
+| `HW_PREFIX` | значення | `src/scripts/core/02-storage.js:1089` |
+| `HM_PREFIX` | значення | `src/scripts/core/02-storage.js:1090` |
+| `sbKeepHeld` | функція | `src/scripts/core/02-storage.js:1091` |
+| `sbKeepMerged` | функція | `src/scripts/core/02-storage.js:1108` |
+| `sbReconcile` | функція | `src/scripts/core/02-storage.js:1123` |
+| `sbCommitReconciled` | функція | `src/scripts/core/02-storage.js:1144` |
+| `sbSigningIn` | значення | `src/scripts/core/02-storage.js:1165` |
+| `window.sbSignInGoogle` | функція | `src/scripts/core/02-storage.js:1166` |
+| `window.sbSignOut` | функція | `src/scripts/core/02-storage.js:1265` |
+| `origGet` | значення | `src/scripts/core/02-storage.js:1303` |
+| `origSet` | значення | `src/scripts/core/02-storage.js:1304` |
+| `origDelete` | значення | `src/scripts/core/02-storage.js:1305` |
+| `origList` | значення | `src/scripts/core/02-storage.js:1306` |
+| `sbGet` | функція | `src/scripts/core/02-storage.js:1308` |
+| `sbWriteQueue` | обʼєкт | `src/scripts/core/02-storage.js:1380` |
+| `sbWriteTimer` | значення | `src/scripts/core/02-storage.js:1381` |
+| `sbInFlight` | обʼєкт | `src/scripts/core/02-storage.js:1387` |
+| `sbFlushSeq` | значення | `src/scripts/core/02-storage.js:1393` |
+| `sbDoneSeq` | обʼєкт | `src/scripts/core/02-storage.js:1394` |
+| `sbOutboxSave` | функція | `src/scripts/core/02-storage.js:1397` |
+| `sbOutboxTimer` | значення | `src/scripts/core/02-storage.js:1421` |
+| `sbOutboxKeys` | обʼєкт | `src/scripts/core/02-storage.js:1422` |
+| `sbHiding` | значення | `src/scripts/core/02-storage.js:1423` |
+| `sbOutboxSaveSoon` | функція | `src/scripts/core/02-storage.js:1424` |
+| `sbOutboxLoad` | функція | `src/scripts/core/02-storage.js:1428` |
+| `sbSyncPending` | функція | `src/scripts/core/02-storage.js:1435` |
+| `sbScheduleWrite` | функція | `src/scripts/core/02-storage.js:1436` |
+| `sbWriteMerged` | функція | `src/scripts/core/02-storage.js:1455` |
+| `sbFlushWrites` | функція | `src/scripts/core/02-storage.js:1528` |
+| `window.sbFlushWrites` | значення | `src/scripts/core/02-storage.js:1612` |
+| `window.sbDropQueue` | функція | `src/scripts/core/02-storage.js:1614` |
+| `sbOnHide` | функція | `src/scripts/core/02-storage.js:1621` |
+| `sbPullChanged` | функція | `src/scripts/core/02-storage.js:1656` |
+| `sbLastPull` | значення | `src/scripts/core/02-storage.js:1678` |
+| `sbPullFresh` | функція | `src/scripts/core/02-storage.js:1679` |
+| `sbPullAndLoad` | функція | `src/scripts/core/02-storage.js:1697` |
+| `window.sbPullFresh` | значення | `src/scripts/core/02-storage.js:1720` |
+| `window.sbPullAndLoad` | значення | `src/scripts/core/02-storage.js:1721` |
+| `PH_KEY` | значення | `src/scripts/core/02-storage.js:1737` |
+| `PH_PENDING` | значення | `src/scripts/core/02-storage.js:1738` |
+| `phPendingGet` | функція | `src/scripts/core/02-storage.js:1739` |
+| `phPendingSet` | функція | `src/scripts/core/02-storage.js:1740` |
+| `phPendingAdd` | функція | `src/scripts/core/02-storage.js:1741` |
+| `phPendingDrop` | функція | `src/scripts/core/02-storage.js:1742` |
+| `PH_TS` | значення | `src/scripts/core/02-storage.js:1747` |
+| `phTsGet` | функція | `src/scripts/core/02-storage.js:1748` |
+| `phTsSet` | функція | `src/scripts/core/02-storage.js:1749` |
+| `phTsDrop` | функція | `src/scripts/core/02-storage.js:1750` |
+| `window.sbPhotoPush` | функція | `src/scripts/core/02-storage.js:1752` |
+| `window.sbPhotoFetch` | функція | `src/scripts/core/02-storage.js:1768` |
+| `window.sbPhotoList` | функція | `src/scripts/core/02-storage.js:1785` |
+| `window.sbPhotoDel` | функція | `src/scripts/core/02-storage.js:1800` |
+| `phSyncBusy` | значення | `src/scripts/core/02-storage.js:1810` |
+| `sbPhotoSync` | функція | `src/scripts/core/02-storage.js:1811` |
+| `window.sbPhotoSync` | значення | `src/scripts/core/02-storage.js:1841` |
+| `window.sbWipeAll` | функція | `src/scripts/core/02-storage.js:1846` |
+| `prefSet` | функція | `src/scripts/core/02-storage.js:1916` |
+| `prefCatchupOne` | функція | `src/scripts/core/02-storage.js:1922` |
+| `prefCatchReg` | обʼєкт | `src/scripts/core/02-storage.js:1949` |
+| `prefCatchup` | функція | `src/scripts/core/02-storage.js:1950` |
+| `window.prefCatchup` | значення | `src/scripts/core/02-storage.js:1954` |
+| `window.prefCatchupAll` | функція | `src/scripts/core/02-storage.js:1955` |
+| `window.prefsCaught` | функція | `src/scripts/core/02-storage.js:1968` |
+| `UIMODE_KEY` | значення | `src/scripts/core/02-storage.js:1975` |
+| `window.uiMode` | значення | `src/scripts/core/02-storage.js:1976` |
+| `applyUiMode` | функція | `src/scripts/core/02-storage.js:1977` |
+| `setUiMode` | функція | `src/scripts/core/02-storage.js:1978` |
+| `window.setUiMode` | значення | `src/scripts/core/02-storage.js:1986` |
+| `LP` | значення | `src/scripts/core/02-storage.js:1993` |
+| `FORMAT` | значення | `src/scripts/core/02-storage.js:1994` |
+| `APP` | значення | `src/scripts/core/02-storage.js:1995` |
+| `ZIP_JSON` | значення | `src/scripts/core/02-storage.js:1996` |
+| `isSvc` | функція | `src/scripts/core/02-storage.js:2002` |
+| `RAW_DATA` | масив | `src/scripts/core/02-storage.js:2006` |
+| `JSON_KEYS` | масив | `src/scripts/core/02-storage.js:2008` |
+| `collect` | функція | `src/scripts/core/02-storage.js:2012` |
+| `collectRaw` | функція | `src/scripts/core/02-storage.js:2029` |
+| `stats` | функція | `src/scripts/core/02-storage.js:2036` |
+| `phBytes` | функція | `src/scripts/core/02-storage.js:2042` |
+| `signedIn` | функція | `src/scripts/core/02-storage.js:2043` |
+| `photoStats` | функція | `src/scripts/core/02-storage.js:2049` |
+| `gatherPhotos` | функція | `src/scripts/core/02-storage.js:2070` |
+| `makeEnvelope` | функція | `src/scripts/core/02-storage.js:2097` |
+| `loadZip` | функція | `src/scripts/core/02-storage.js:2110` |
+| `PH_EXT` | обʼєкт | `src/scripts/core/02-storage.js:2115` |
+| `dataUrlParts` | функція | `src/scripts/core/02-storage.js:2116` |
+| `makeFile` | функція | `src/scripts/core/02-storage.js:2129` |
+| `saveBlob` | функція | `src/scripts/core/02-storage.js:2179` |
+| `saveFile` | функція | `src/scripts/core/02-storage.js:2224` |
+| `photosGap` | функція | `src/scripts/core/02-storage.js:2231` |
+| `tapStillFresh` | функція | `src/scripts/core/02-storage.js:2242` |
+| `exportToFile` | функція | `src/scripts/core/02-storage.js:2251` |
+| `snapshot` | функція | `src/scripts/core/02-storage.js:2266` |
+| `restoreSnapshot` | функція | `src/scripts/core/02-storage.js:2269` |
+| `unwrapVal` | функція | `src/scripts/core/02-storage.js:2277` |
+| `valOf` | функція | `src/scripts/core/02-storage.js:2282` |
+| `checkEnvelope` | функція | `src/scripts/core/02-storage.js:2291` |
+| `plural` | функція | `src/scripts/core/02-storage.js:2309` |
+| `summarize` | функція | `src/scripts/core/02-storage.js:2314` |
+| `readFile` | функція | `src/scripts/core/02-storage.js:2337` |
+| `inspectFile` | функція | `src/scripts/core/02-storage.js:2347` |
+| `applyEnvelope` | функція | `src/scripts/core/02-storage.js:2376` |
+| `pushRestored` | функція | `src/scripts/core/02-storage.js:2402` |
+| `applyInspected` | функція | `src/scripts/core/02-storage.js:2431` |
+| `importFromFile` | функція | `src/scripts/core/02-storage.js:2449` |
+| `window.flowBackup` | обʼєкт | `src/scripts/core/02-storage.js:2455` |
+| `window.flowFactoryReset` | функція | `src/scripts/core/02-storage.js:2472` |
+| `window.PhotoDB` | значення | `src/scripts/core/02-storage.js:2554` |
+| `window.__photoCache` | значення | `src/scripts/core/02-storage.js:2592` |
+| `__phPending` | обʼєкт | `src/scripts/core/02-storage.js:2598` |
+| `__photoPoke` | функція | `src/scripts/core/02-storage.js:2599` |
+| `window.photoSrc` | функція | `src/scripts/core/02-storage.js:2608` |
+| `window.photoIsRef` | функція | `src/scripts/core/02-storage.js:2632` |
+| `window.photoWarm` | функція | `src/scripts/core/02-storage.js:2633` |
+| `window.photoPut` | функція | `src/scripts/core/02-storage.js:2639` |
+| `window.photoDel` | функція | `src/scripts/core/02-storage.js:2648` |
 
 ### `src/scripts/core/03-platform.js` — 18 сутностей
 
@@ -1054,7 +1059,7 @@
 | `plWeekReviewSheet` | функція | `src/scripts/core/10-planner.js:802` |
 | `plWeekAI` | функція | `src/scripts/core/10-planner.js:855` |
 
-### `src/scripts/core/11-ai-flow.js` — 36 сутностей
+### `src/scripts/core/11-ai-flow.js` — 61 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1069,31 +1074,56 @@
 | `aiChatLoadOnce` | функція | `src/scripts/core/11-ai-flow.js:27` |
 | `AI_STORE_TXT` | значення | `src/scripts/core/11-ai-flow.js:68` |
 | `aiStoreContent` | функція | `src/scripts/core/11-ai-flow.js:69` |
-| `aiChatSave` | функція | `src/scripts/core/11-ai-flow.js:77` |
-| `aiMemSave` | функція | `src/scripts/core/11-ai-flow.js:92` |
-| `aiMemAdd` | функція | `src/scripts/core/11-ai-flow.js:99` |
-| `aiMoodCalc` | функція | `src/scripts/core/11-ai-flow.js:111` |
-| `aiMood` | функція | `src/scripts/core/11-ai-flow.js:125` |
-| `AI_CORE_SYS` | значення | `src/scripts/core/11-ai-flow.js:136` |
-| `aiQuoteData` | функція | `src/scripts/core/11-ai-flow.js:165` |
-| `AI_PAGES_SYS` | значення | `src/scripts/core/11-ai-flow.js:172` |
-| `AI_FLOWOPS_SYS` | значення | `src/scripts/core/11-ai-flow.js:181` |
-| `AI_CHAT_SYS` | значення | `src/scripts/core/11-ai-flow.js:192` |
-| `aiHttpError` | функція | `src/scripts/core/11-ai-flow.js:197` |
-| `aiStreamError` | функція | `src/scripts/core/11-ai-flow.js:210` |
-| `aiNetDown` | функція | `src/scripts/core/11-ai-flow.js:221` |
-| `aiHumanError` | функція | `src/scripts/core/11-ai-flow.js:225` |
-| `aiLangDirective` | функція | `src/scripts/core/11-ai-flow.js:235` |
-| `AI_MAX_TOKENS` | значення | `src/scripts/core/11-ai-flow.js:245` |
-| `AI_IDLE_MS` | значення | `src/scripts/core/11-ai-flow.js:246` |
-| `AI_NOSTREAM_MS` | значення | `src/scripts/core/11-ai-flow.js:251` |
-| `AI_CUT_NOTE` | значення | `src/scripts/core/11-ai-flow.js:252` |
-| `AI_REFUSAL_NOTE` | значення | `src/scripts/core/11-ai-flow.js:253` |
-| `AI_BROKEN_NOTE` | значення | `src/scripts/core/11-ai-flow.js:254` |
-| `aiLastStop` | значення | `src/scripts/core/11-ai-flow.js:255` |
-| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:256` |
-| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:265` |
-| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:288` |
+| `aiMsgSer` | функція | `src/scripts/core/11-ai-flow.js:78` |
+| `aiChatLastStr` | значення | `src/scripts/core/11-ai-flow.js:84` |
+| `aiSharedSig` | функція | `src/scripts/core/11-ai-flow.js:86` |
+| `aiChatWriteGeneral` | функція | `src/scripts/core/11-ai-flow.js:88` |
+| `aiChatSave` | функція | `src/scripts/core/11-ai-flow.js:96` |
+| `AI_MENTOR_KEY` | значення | `src/scripts/core/11-ai-flow.js:127` |
+| `aiMentors` | обʼєкт | `src/scripts/core/11-ai-flow.js:128` |
+| `aiMentorFk` | значення | `src/scripts/core/11-ai-flow.js:129` |
+| `aiMentorHold` | значення | `src/scripts/core/11-ai-flow.js:130` |
+| `aiMentorDirty` | значення | `src/scripts/core/11-ai-flow.js:131` |
+| `aiMentorSharedSig` | значення | `src/scripts/core/11-ai-flow.js:132` |
+| `aiMentorForget` | обʼєкт | `src/scripts/core/11-ai-flow.js:133` |
+| `aiMentorStr` | функція | `src/scripts/core/11-ai-flow.js:134` |
+| `aiMentorClean` | функція | `src/scripts/core/11-ai-flow.js:136` |
+| `aiMentorSer` | функція | `src/scripts/core/11-ai-flow.js:147` |
+| `aiMentorLoad` | функція | `src/scripts/core/11-ai-flow.js:154` |
+| `aiMentorLoadOnce` | функція | `src/scripts/core/11-ai-flow.js:159` |
+| `aiMentorSave` | функція | `src/scripts/core/11-ai-flow.js:174` |
+| `aiMentorEnter` | функція | `src/scripts/core/11-ai-flow.js:189` |
+| `aiMentorExit` | функція | `src/scripts/core/11-ai-flow.js:207` |
+| `aiMentorSetRole` | функція | `src/scripts/core/11-ai-flow.js:216` |
+| `window.__mentorApplyRemote` | функція | `src/scripts/core/11-ai-flow.js:225` |
+| `window.aiMentorEnter` | значення | `src/scripts/core/11-ai-flow.js:238` |
+| `window.aiMentorSetRole` | значення | `src/scripts/core/11-ai-flow.js:239` |
+| `window.aiMentorOf` | функція | `src/scripts/core/11-ai-flow.js:240` |
+| `window.aiMentorFolder` | функція | `src/scripts/core/11-ai-flow.js:241` |
+| `aiMemSave` | функція | `src/scripts/core/11-ai-flow.js:242` |
+| `aiMemAdd` | функція | `src/scripts/core/11-ai-flow.js:249` |
+| `aiMoodCalc` | функція | `src/scripts/core/11-ai-flow.js:261` |
+| `aiMood` | функція | `src/scripts/core/11-ai-flow.js:275` |
+| `AI_CORE_SYS` | значення | `src/scripts/core/11-ai-flow.js:286` |
+| `aiQuoteData` | функція | `src/scripts/core/11-ai-flow.js:315` |
+| `AI_PAGES_SYS` | значення | `src/scripts/core/11-ai-flow.js:322` |
+| `AI_FLOWOPS_SYS` | значення | `src/scripts/core/11-ai-flow.js:331` |
+| `AI_CHAT_SYS` | значення | `src/scripts/core/11-ai-flow.js:342` |
+| `aiHttpError` | функція | `src/scripts/core/11-ai-flow.js:347` |
+| `aiStreamError` | функція | `src/scripts/core/11-ai-flow.js:360` |
+| `aiNetDown` | функція | `src/scripts/core/11-ai-flow.js:371` |
+| `aiHumanError` | функція | `src/scripts/core/11-ai-flow.js:375` |
+| `aiLangDirective` | функція | `src/scripts/core/11-ai-flow.js:385` |
+| `AI_MAX_TOKENS` | значення | `src/scripts/core/11-ai-flow.js:395` |
+| `AI_IDLE_MS` | значення | `src/scripts/core/11-ai-flow.js:396` |
+| `AI_NOSTREAM_MS` | значення | `src/scripts/core/11-ai-flow.js:401` |
+| `AI_CUT_NOTE` | значення | `src/scripts/core/11-ai-flow.js:402` |
+| `AI_REFUSAL_NOTE` | значення | `src/scripts/core/11-ai-flow.js:403` |
+| `AI_BROKEN_NOTE` | значення | `src/scripts/core/11-ai-flow.js:404` |
+| `aiLastStop` | значення | `src/scripts/core/11-ai-flow.js:405` |
+| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:406` |
+| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:415` |
+| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:438` |
 
 ### `src/scripts/core/12-ai-agent.js` — 105 сутностей
 
@@ -1294,83 +1324,83 @@
 | `window.flowSpotOpen` | значення | `src/scripts/core/15-flow-spot.js:188` |
 | `aiChatSheet` | функція | `src/scripts/core/15-flow-spot.js:191` |
 | `aiClose` | функція | `src/scripts/core/15-flow-spot.js:224` |
-| `aiDayPct` | функція | `src/scripts/core/15-flow-spot.js:234` |
-| `aiVoiceOn` | значення | `src/scripts/core/15-flow-spot.js:241` |
-| `aiSpeakStop` | функція | `src/scripts/core/15-flow-spot.js:243` |
-| `aiSpeak` | функція | `src/scripts/core/15-flow-spot.js:244` |
-| `aiVoiceToggle` | функція | `src/scripts/core/15-flow-spot.js:284` |
-| `aiRenderHead` | функція | `src/scripts/core/15-flow-spot.js:291` |
-| `aiMemSheet` | функція | `src/scripts/core/15-flow-spot.js:338` |
-| `aiRenderViews` | функція | `src/scripts/core/15-flow-spot.js:360` |
-| `aiLogHTML` | функція | `src/scripts/core/15-flow-spot.js:365` |
-| `aiTlHTML` | функція | `src/scripts/core/15-flow-spot.js:372` |
-| `aiActsHTML` | функція | `src/scripts/core/15-flow-spot.js:395` |
-| `aiTraceLiveHTML` | функція | `src/scripts/core/15-flow-spot.js:435` |
-| `aiTraceRowHTML` | функція | `src/scripts/core/15-flow-spot.js:441` |
-| `AI_SHELF_GO` | обʼєкт | `src/scripts/core/15-flow-spot.js:446` |
-| `aiShelfHTML` | функція | `src/scripts/core/15-flow-spot.js:447` |
-| `aiTraceKpisHTML` | функція | `src/scripts/core/15-flow-spot.js:457` |
-| `aiWireBody` | функція | `src/scripts/core/15-flow-spot.js:472` |
-| `aiChipsHTML` | функція | `src/scripts/core/15-flow-spot.js:492` |
-| `AI_SVG` | обʼєкт | `src/scripts/core/15-flow-spot.js:498` |
-| `AI_ICO` | обʼєкт | `src/scripts/core/15-flow-spot.js:506` |
-| `aiIco` | функція | `src/scripts/core/15-flow-spot.js:529` |
-| `aiMD` | функція | `src/scripts/core/15-flow-spot.js:538` |
-| `aiBusyHTML` | функція | `src/scripts/core/15-flow-spot.js:555` |
-| `aiSlashHide` | функція | `src/scripts/core/15-flow-spot.js:563` |
-| `aiSlashShow` | функція | `src/scripts/core/15-flow-spot.js:564` |
-| `aiAttachRender` | функція | `src/scripts/core/15-flow-spot.js:579` |
-| `aiImgShrink` | функція | `src/scripts/core/15-flow-spot.js:591` |
-| `aiFileB64` | функція | `src/scripts/core/15-flow-spot.js:608` |
-| `aiPickFile` | функція | `src/scripts/core/15-flow-spot.js:616` |
-| `aiPlusSheet` | функція | `src/scripts/core/15-flow-spot.js:642` |
-| `aiPromptsSheet` | функція | `src/scripts/core/15-flow-spot.js:662` |
-| `aiPromptEdit` | функція | `src/scripts/core/15-flow-spot.js:681` |
-| `aiEnvKpi` | функція | `src/scripts/core/15-flow-spot.js:698` |
-| `aiPlanCardHTML` | функція | `src/scripts/core/15-flow-spot.js:706` |
-| `aiActionReview` | значення | `src/scripts/core/15-flow-spot.js:732` |
-| `aiMountActionCard` | функція | `src/scripts/core/15-flow-spot.js:733` |
-| `aiReviewActions` | функція | `src/scripts/core/15-flow-spot.js:743` |
-| `aiShowActionReceipt` | функція | `src/scripts/core/15-flow-spot.js:811` |
-| `aiRenderBody` | функція | `src/scripts/core/15-flow-spot.js:824` |
-| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:881` |
-| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:893` |
-| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:900` |
-| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:901` |
-| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:914` |
-| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1048` |
-| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1049` |
-| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1050` |
-| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1088` |
-| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1111` |
-| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1115` |
-| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1117` |
-| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1137` |
-| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1154` |
-| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1163` |
-| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1169` |
-| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1194` |
-| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1208` |
-| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1213` |
-| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1214` |
-| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1223` |
-| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1229` |
-| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1284` |
-| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1346` |
-| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1360` |
-| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1374` |
-| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1375` |
-| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1398` |
-| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1425` |
-| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1430` |
-| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1438` |
-| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1455` |
-| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1468` |
-| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1525` |
-| `plToast` | функція | `src/scripts/core/15-flow-spot.js:1542` |
-| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1550` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1785` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1788` |
+| `aiDayPct` | функція | `src/scripts/core/15-flow-spot.js:235` |
+| `aiVoiceOn` | значення | `src/scripts/core/15-flow-spot.js:242` |
+| `aiSpeakStop` | функція | `src/scripts/core/15-flow-spot.js:244` |
+| `aiSpeak` | функція | `src/scripts/core/15-flow-spot.js:245` |
+| `aiVoiceToggle` | функція | `src/scripts/core/15-flow-spot.js:285` |
+| `aiRenderHead` | функція | `src/scripts/core/15-flow-spot.js:292` |
+| `aiMemSheet` | функція | `src/scripts/core/15-flow-spot.js:339` |
+| `aiRenderViews` | функція | `src/scripts/core/15-flow-spot.js:361` |
+| `aiLogHTML` | функція | `src/scripts/core/15-flow-spot.js:366` |
+| `aiTlHTML` | функція | `src/scripts/core/15-flow-spot.js:373` |
+| `aiActsHTML` | функція | `src/scripts/core/15-flow-spot.js:396` |
+| `aiTraceLiveHTML` | функція | `src/scripts/core/15-flow-spot.js:436` |
+| `aiTraceRowHTML` | функція | `src/scripts/core/15-flow-spot.js:442` |
+| `AI_SHELF_GO` | обʼєкт | `src/scripts/core/15-flow-spot.js:447` |
+| `aiShelfHTML` | функція | `src/scripts/core/15-flow-spot.js:448` |
+| `aiTraceKpisHTML` | функція | `src/scripts/core/15-flow-spot.js:458` |
+| `aiWireBody` | функція | `src/scripts/core/15-flow-spot.js:473` |
+| `aiChipsHTML` | функція | `src/scripts/core/15-flow-spot.js:493` |
+| `AI_SVG` | обʼєкт | `src/scripts/core/15-flow-spot.js:499` |
+| `AI_ICO` | обʼєкт | `src/scripts/core/15-flow-spot.js:507` |
+| `aiIco` | функція | `src/scripts/core/15-flow-spot.js:530` |
+| `aiMD` | функція | `src/scripts/core/15-flow-spot.js:539` |
+| `aiBusyHTML` | функція | `src/scripts/core/15-flow-spot.js:556` |
+| `aiSlashHide` | функція | `src/scripts/core/15-flow-spot.js:564` |
+| `aiSlashShow` | функція | `src/scripts/core/15-flow-spot.js:565` |
+| `aiAttachRender` | функція | `src/scripts/core/15-flow-spot.js:580` |
+| `aiImgShrink` | функція | `src/scripts/core/15-flow-spot.js:592` |
+| `aiFileB64` | функція | `src/scripts/core/15-flow-spot.js:609` |
+| `aiPickFile` | функція | `src/scripts/core/15-flow-spot.js:617` |
+| `aiPlusSheet` | функція | `src/scripts/core/15-flow-spot.js:643` |
+| `aiPromptsSheet` | функція | `src/scripts/core/15-flow-spot.js:663` |
+| `aiPromptEdit` | функція | `src/scripts/core/15-flow-spot.js:682` |
+| `aiEnvKpi` | функція | `src/scripts/core/15-flow-spot.js:699` |
+| `aiPlanCardHTML` | функція | `src/scripts/core/15-flow-spot.js:707` |
+| `aiActionReview` | значення | `src/scripts/core/15-flow-spot.js:733` |
+| `aiMountActionCard` | функція | `src/scripts/core/15-flow-spot.js:734` |
+| `aiReviewActions` | функція | `src/scripts/core/15-flow-spot.js:744` |
+| `aiShowActionReceipt` | функція | `src/scripts/core/15-flow-spot.js:812` |
+| `aiRenderBody` | функція | `src/scripts/core/15-flow-spot.js:825` |
+| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:882` |
+| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:894` |
+| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:901` |
+| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:902` |
+| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:918` |
+| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1052` |
+| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1053` |
+| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1054` |
+| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1092` |
+| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1115` |
+| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1119` |
+| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1121` |
+| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1141` |
+| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1158` |
+| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1167` |
+| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1173` |
+| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1198` |
+| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1212` |
+| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1217` |
+| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1218` |
+| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1227` |
+| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1233` |
+| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1288` |
+| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1350` |
+| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1364` |
+| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1378` |
+| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1379` |
+| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1402` |
+| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1429` |
+| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1434` |
+| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1442` |
+| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1459` |
+| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1472` |
+| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1529` |
+| `plToast` | функція | `src/scripts/core/15-flow-spot.js:1546` |
+| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1554` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1789` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1792` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -4184,7 +4214,7 @@
 | `onA` | значення | `tools/test-rls.mjs:72` |
 | `readA` | функція | `tools/test-rls.mjs:73` |
 
-### `tools/test-sync.js` — 53 сутностей
+### `tools/test-sync.js` — 54 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4210,37 +4240,38 @@
 | `blank` | значення | `tools/test-sync.js:82` |
 | `done` | функція | `tools/test-sync.js:85` |
 | `seedCloud` | функція | `tools/test-sync.js:92` |
-| `READY_OK` | значення | `tools/test-sync.js:133` |
-| `READY_SILENT` | значення | `tools/test-sync.js:137` |
-| `makeDevice` | функція | `tools/test-sync.js:140` |
-| `uidN` | значення | `tools/test-sync.js:245` |
-| `makeCtx` | функція | `tools/test-sync.js:246` |
-| `GLOBALS` | масив | `tools/test-sync.js:312` |
-| `T4` | функція | `tools/test-sync.js:315` |
-| `S0` | функція | `tools/test-sync.js:339` |
-| `S1` | функція | `tools/test-sync.js:359` |
-| `S2` | функція | `tools/test-sync.js:381` |
-| `S3` | функція | `tools/test-sync.js:394` |
-| `S4` | функція | `tools/test-sync.js:422` |
-| `S5` | функція | `tools/test-sync.js:441` |
-| `S5b` | функція | `tools/test-sync.js:457` |
-| `S6` | функція | `tools/test-sync.js:475` |
-| `S7` | функція | `tools/test-sync.js:494` |
-| `S8` | функція | `tools/test-sync.js:512` |
-| `S9` | функція | `tools/test-sync.js:530` |
-| `PREFLIGHT` | функція | `tools/test-sync.js:547` |
-| `S2b` | функція | `tools/test-sync.js:550` |
-| `S10` | функція | `tools/test-sync.js:567` |
-| `S11` | функція | `tools/test-sync.js:582` |
-| `S12` | функція | `tools/test-sync.js:596` |
-| `S12b` | функція | `tools/test-sync.js:613` |
-| `SG` | функція | `tools/test-sync.js:631` |
-| `SCENARIOS` | масив | `tools/test-sync.js:654` |
-| `timeline` | функція | `tools/test-sync.js:661` |
-| `classify` | функція | `tools/test-sync.js:671` |
-| `runOne` | функція | `tools/test-sync.js:680` |
-| `TITLE` | обʼєкт | `tools/test-sync.js:744` |
-| `BUGS` | обʼєкт | `tools/test-sync.js:767` |
+| `READY_OK` | значення | `tools/test-sync.js:135` |
+| `READY_SILENT` | значення | `tools/test-sync.js:139` |
+| `makeDevice` | функція | `tools/test-sync.js:142` |
+| `uidN` | значення | `tools/test-sync.js:247` |
+| `makeCtx` | функція | `tools/test-sync.js:248` |
+| `GLOBALS` | масив | `tools/test-sync.js:314` |
+| `T4` | функція | `tools/test-sync.js:317` |
+| `S0` | функція | `tools/test-sync.js:341` |
+| `S1` | функція | `tools/test-sync.js:361` |
+| `S2` | функція | `tools/test-sync.js:383` |
+| `S3` | функція | `tools/test-sync.js:396` |
+| `S4` | функція | `tools/test-sync.js:424` |
+| `S5` | функція | `tools/test-sync.js:443` |
+| `S5b` | функція | `tools/test-sync.js:459` |
+| `S6` | функція | `tools/test-sync.js:477` |
+| `S7` | функція | `tools/test-sync.js:496` |
+| `S8` | функція | `tools/test-sync.js:514` |
+| `S9` | функція | `tools/test-sync.js:532` |
+| `PREFLIGHT` | функція | `tools/test-sync.js:549` |
+| `S2b` | функція | `tools/test-sync.js:552` |
+| `S10` | функція | `tools/test-sync.js:569` |
+| `S11` | функція | `tools/test-sync.js:584` |
+| `S12` | функція | `tools/test-sync.js:598` |
+| `S12b` | функція | `tools/test-sync.js:615` |
+| `S13` | функція | `tools/test-sync.js:634` |
+| `SG` | функція | `tools/test-sync.js:655` |
+| `SCENARIOS` | масив | `tools/test-sync.js:682` |
+| `timeline` | функція | `tools/test-sync.js:689` |
+| `classify` | функція | `tools/test-sync.js:699` |
+| `runOne` | функція | `tools/test-sync.js:708` |
+| `TITLE` | обʼєкт | `tools/test-sync.js:772` |
+| `BUGS` | обʼєкт | `tools/test-sync.js:796` |
 
 ### `worker/flow-ai-worker.js` — 20 сутностей
 

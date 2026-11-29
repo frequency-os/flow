@@ -74,21 +74,171 @@
     if(tail.length>AI_STORE_OPS) tail='';   // такий план однаково не вміститься — краще без картки, ніж із битим JSON
     return (txt+tail).trim();
   }
+  // повідомлення → форма для сховища (і загальний чат, і ментор папки — однаково)
+  function aiMsgSer(m){
+    const o={role:m.role,content:aiStoreContent(m.content),applied:!!m.applied,declined:!!m.declined};
+    if(m.folderPrivate) o.folderPrivate=true;
+    if(m.trace) o.trace=m.trace;   // слід агента: вже компактний (aiTraceFinish обрізає)
+    return o;
+  }
+  let aiChatLastStr='';   // що востаннє записали в ai_chat — однакове вдруге не пишемо
+  // спільне з загальним чатом, що можна змінити і в менторі: журнал змін («Повернути»), «Авто», вигляд
+  function aiSharedSig(){ try{ return JSON.stringify([aiLog.slice(0,15),aiView,aiAuto]); }catch(_){ return ''; } }
+  // загальний ai_chat: історія — з переданого масиву (у менторі — схована загальна), журнал змін і перемикачі — спільні
+  function aiChatWriteGeneral(arr,sum){
+    aiLog=aiLog.slice(0,15);
+    const msgs=(arr||[]).filter(m=>m&&!m.streaming).map(aiMsgSer);   // недописане (хід ще йде) не зберігаємо: хід допише й збереже сам
+    const str=JSON.stringify({v:3,msgs:msgs,log:aiLog,view:aiView,auto:aiAuto,sum:String(sum||'').slice(0,1600)});
+    if(str===aiChatLastStr) return;
+    aiChatLastStr=str;
+    window.storage.set('ai_chat', str);
+  }
   function aiChatSave(){
+    if(aiMentorFk){
+      aiMentorSave();   // відкрито ментора папки — його історія йде в ai_mentor_v1
+      /* а журнал «Повернути», «Авто» і вигляд живуть у ai_chat. Пишемо його ЛИШЕ коли людина в менторі
+         справді їх змінила (знімок на вході — aiMentorSharedSig), і зі СХОВАНОЮ загальною історією.
+         Інакше перше ж повідомлення ментору переписувало б ai_chat старою копією з цієї сесії — і загальна
+         розмова з іншого пристрою зникала б (ai_chat пишеться цілим, без звірки; рецензія даних 30.11) */
+      const sig=aiSharedSig();
+      if(aiChatLoaded&&aiMentorHold&&sig!==aiMentorSharedSig){
+        try{ aiChatWriteGeneral(aiMentorHold.msgs,aiMentorHold.sum); aiMentorSharedSig=sig; }catch(e){ console.error('aiChatSave',e); }
+      }
+      return;
+    }
     if(!aiChatLoaded){ aiSaveWait.chat=true; aiChatLoad(); return; }   // спершу прочитати — і злити, а не затерти
     try{
       aiChatMsgs=aiChatMsgs.slice(-30);   // ті самі обʼєкти: хід, що ще пише відповідь у своє повідомлення, її не губить
-      // недописане (хід ще йде) не зберігаємо: хід допише й збереже сам
-      const msgs=aiChatMsgs.filter(m=>!m.streaming).map(m=>{
-        const o={role:m.role,content:aiStoreContent(m.content),applied:!!m.applied,declined:!!m.declined};
-        if(m.folderPrivate) o.folderPrivate=true;
-        if(m.trace) o.trace=m.trace;   // слід агента: вже компактний (aiTraceFinish обрізає)
-        return o;
-      });
-      aiLog=aiLog.slice(0,15);
-      window.storage.set('ai_chat', JSON.stringify({v:3,msgs:msgs,log:aiLog,view:aiView,auto:aiAuto,sum:aiSum.slice(0,1600)}));
+      aiChatWriteGeneral(aiChatMsgs,aiSum);
     }catch(e){ console.error('aiChatSave',e); }
+    // ментора закрили, поки Флоу ще відповідав: його хід дописався вже тут — зберегти й історію ментора
+    if(aiMentorDirty){ aiMentorSave(); if(!aiBusy) aiMentorDirty=false; }
   }
+
+  /* ══════════ МЕНТОР ПАПКИ (30.11.2026, «Щоденник у папці», етап 3, варіант Б) ══════════
+     Той самий екран Флоу, але з історією ОКРЕМОЇ папки. Ключ ai_mentor_v1:
+       { <ключ папки>: { role, know, sum, at, msgs:[як у ai_chat] } }
+     Поки ментор відкритий, aiChatMsgs/aiSum ВКАЗУЮТЬ на історію папки, а загальні лежать
+     у aiMentorHold і повертаються при виході (aiMentorExit, кличе aiClose). aiLog (журнал
+     змін з «Повернути») і aiMem (памʼять про людину) — спільні. Читання — ліниве і лише
+     довірене (як aiChatLoad): доки сховище не відповіло, ментор не відкривається й не пише.
+     Пише лише дія людини (повідомлення, відповідь на нього, роль). Синк — звірка перед
+     записом (SB_MERGE, вид 'obj': кожна папка окремо). */
+  const AI_MENTOR_KEY='ai_mentor_v1';
+  let aiMentors={}, aiMentorsLoaded=false, aiMentorsLoading=null;
+  let aiMentorFk='';        // '' — загальний чат; інакше ключ папки, чий ментор відкритий
+  let aiMentorHold=null;    // {msgs,sum} загального чату, поки відкрито ментора
+  let aiMentorDirty=false;  // хід ментора дописується після закриття — зберегти, щойно допишеться
+  let aiMentorSharedSig=''; // знімок спільного (aiSharedSig) на вході в ментора
+  const aiMentorForget={};  // папки, чию хмарну версію не взяли під час ходу Флоу: базу звірки для них — забути
+  const aiMentorStr=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  // з будь-якого входу (хмара, пам'ять) — лише відомі поля; на вже чистих даних — тотожність (відбиток не міняється)
+  function aiMentorClean(x){
+    if(!x||typeof x!=='object'||Array.isArray(x)) return null;
+    const msgs=(Array.isArray(x.msgs)?x.msgs:[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-30).map(m=>{
+      const o={role:m.role,content:m.content,applied:!!m.applied,declined:!!m.declined};
+      if(m.folderPrivate) o.folderPrivate=true;
+      if(m.trace&&typeof m.trace==='object') o.trace=m.trace;
+      return o;
+    });
+    return {role:aiMentorStr(x.role,24), know:aiMentorStr(x.know,600), sum:aiMentorStr(x.sum,1600), at:+x.at||0, msgs};
+  }
+  // запис ментора папки — у формі сховища; для відкритого — з живих aiChatMsgs/aiSum
+  function aiMentorSer(fk){
+    const e=aiMentors[fk]; if(!e) return null;
+    const live=fk===aiMentorFk;
+    const arr=(live?aiChatMsgs:e.msgs)||[];
+    return {role:aiMentorStr(e.role,24), know:aiMentorStr(e.know,600), sum:aiMentorStr(live?aiSum:e.sum,1600), at:+e.at||0,
+      msgs:arr.filter(m=>m&&!m.streaming).slice(-30).map(aiMsgSer)};
+  }
+  function aiMentorLoad(){
+    if(aiMentorsLoaded) return Promise.resolve();
+    if(!aiMentorsLoading) aiMentorsLoading=aiMentorLoadOnce().finally(()=>{ aiMentorsLoading=null; });
+    return aiMentorsLoading;
+  }
+  async function aiMentorLoadOnce(){
+    const trusted=(typeof window.sbDataTrusted==='function')?window.sbDataTrusted():true;   // довіра — ДО читання
+    let raw=null, got=false;
+    try{ const r=await window.storage.get(AI_MENTOR_KEY); got=r&&r.value!=null; raw=got?r.value:null; }catch(_){}
+    if(!(got||trusted)) return;          // сховище ще мовчить: не прочитано — і нічого не пишемо
+    let j=null; try{ j=raw?JSON.parse(raw):null; }catch(_){ j=null; }
+    const out={};
+    if(j&&typeof j==='object'&&!Array.isArray(j)) Object.keys(j).forEach(fk=>{ const c=aiMentorClean(j[fk]); if(c) out[fk]=c; });
+    aiMentors=out; aiMentorsLoaded=true;
+    // база звірки перед записом — так само, як для чатів (27-canvas.js)
+    try{
+      const ad=(window.sbBaseAdopt&&typeof raw==='string')?window.sbBaseAdopt(AI_MENTOR_KEY,raw):false;
+      if(ad&&ad.took) window.__mentorApplyRemote(ad.took,ad.localH,ad.hash);
+    }catch(_){}
+  }
+  function aiMentorSave(){
+    if(!aiMentorsLoaded) return;         // до довіреного читання — ніколи
+    try{
+      if(aiMentorFk&&aiMentors[aiMentorFk]){
+        aiChatMsgs=aiChatMsgs.slice(-30);   // як у загальному чаті: ті самі обʼєкти
+        aiMentors[aiMentorFk].msgs=aiChatMsgs; aiMentors[aiMentorFk].sum=aiSum;
+      }
+      const o={}; Object.keys(aiMentors).forEach(fk=>{ const v=aiMentorSer(fk); if(v) o[fk]=v; });
+      /* Звірка віддала хмарі чужу версію папки, а памʼять лишилась моєю (хід ішов). Без бази цієї папки
+         наступне злиття бачить «змінили обидва»: моє лишається, хмарне — в резерв, а не тихо перекривається. */
+      Object.keys(aiMentorForget).forEach(fk=>{ try{ if(window.sbBaseForget) window.sbBaseForget(AI_MENTOR_KEY,fk); }catch(_){} delete aiMentorForget[fk]; });
+      window.storage.set(AI_MENTOR_KEY, JSON.stringify(o));
+    }catch(e){ console.error('aiMentorSave',e); }
+  }
+  // відкрити ментора папки fk: загальну історію — у схованку, на її місце — історію папки
+  async function aiMentorEnter(fk){
+    if(!fk||aiBusy) return false;
+    /* щоразу — свіже читання: інший пристрій міг дописати ментору цієї чи іншої папки (S13). Безпечно:
+       усе своє вже в сховищі (aiMentorSave пише одразу), а sbGet віддає новіше — свій кошик чи хмару.
+       Не перечитуємо лише тоді, коли закритий ментор ще дописує відповідь (aiMentorDirty). */
+    if(aiMentorsLoaded&&!aiMentorFk&&!aiMentorDirty) aiMentorsLoaded=false;
+    await aiChatLoad(); await aiMentorLoad();
+    if(!aiChatLoaded||!aiMentorsLoaded) return false;   // хмара ще не відповіла — нічого не відкриваємо
+    if(aiBusy) return false;
+    if(aiMentorFk===fk) return true;
+    if(aiMentorFk) aiMentorExit();
+    if(!aiMentors[fk]) aiMentors[fk]={role:'',know:'',sum:'',at:Date.now(),msgs:[]};   // на диск піде лише з першою дією людини
+    aiMentorHold={msgs:aiChatMsgs, sum:aiSum};
+    aiMentorSharedSig=aiSharedSig();
+    aiChatMsgs=aiMentors[fk].msgs; aiSum=aiMentors[fk].sum||'';
+    aiMentorFk=fk;
+    return true;
+  }
+  function aiMentorExit(){
+    if(!aiMentorFk) return;
+    const e=aiMentors[aiMentorFk];
+    if(e){ e.msgs=aiChatMsgs; e.sum=aiSum; }
+    if(aiBusy) aiMentorDirty=true;      // відповідь ще пишеться в e.msgs — збережемо, щойно допишеться
+    if(aiMentorHold){ aiChatMsgs=aiMentorHold.msgs; aiSum=aiMentorHold.sum; }
+    aiMentorHold=null; aiMentorFk='';
+  }
+  // роль і «що Флоу знає тут» — дія людини: пишемо одразу
+  function aiMentorSetRole(fk,role,know){
+    if(!aiMentorsLoaded||!fk) return false;
+    const e=aiMentors[fk]||(aiMentors[fk]={role:'',know:'',sum:'',at:Date.now(),msgs:[]});
+    e.role=aiMentorStr(String(role||''),24); e.know=aiMentorStr(String(know||''),600); e.at=Date.now();
+    aiMentorSave(); return true;
+  }
+  /* Звірка перед записом (02-storage.js → sbWriteMerged): папки, змінені лише ІНШИМ пристроєм, —
+     у памʼять, інакше наступний aiMentorSave повернув би застарілу копію. Відкритий зараз ментор
+     під час ходу Флоу не чіпаємо (відбиток уже інший — звірка лишить моє, хмарне в резерв). */
+  window.__mentorApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    Object.keys(took||{}).forEach(fk=>{
+      const cur=aiMentors[fk]?hash(aiMentorSer(fk)):undefined;
+      if(cur!==(localH||{})[fk]) return;
+      if(fk===aiMentorFk&&aiBusy){ aiMentorForget[fk]=1; return; }   // хмара вже взяла їхнє — після ходу звести як конфлікт
+      if(took[fk]==null){ delete aiMentors[fk]; if(fk===aiMentorFk){ aiChatMsgs=[]; aiSum=''; aiMentors[fk]={role:'',know:'',sum:'',at:Date.now(),msgs:aiChatMsgs}; } }
+      else { const c=aiMentorClean(took[fk]); if(!c) return; aiMentors[fk]=c; if(fk===aiMentorFk){ aiChatMsgs=c.msgs; aiSum=c.sum; } }
+      changed.push(fk);
+    });
+    if(changed.indexOf(aiMentorFk)>=0&&!(opts&&opts.silent)){ try{ aiRenderHead(); aiRenderBody(); }catch(_){} }
+    return changed;
+  };
+  window.aiMentorEnter=aiMentorEnter; window.aiMentorExit=aiMentorExit;
+  window.aiMentorSetRole=aiMentorSetRole;
+  window.aiMentorOf=fk=>{ const e=aiMentors[fk]; return e?{role:e.role,know:e.know,n:(fk===aiMentorFk?aiChatMsgs:e.msgs).length}:null; };
+  window.aiMentorFolder=()=>aiMentorFk;
   function aiMemSave(){
     if(!aiChatLoaded){ aiSaveWait.mem=true; aiChatLoad(); return; }    // памʼять до читання — поки лише тут, потім злиття
     try{

@@ -115,6 +115,8 @@ function seedCloud(uid) {
     // щоденники (S12): один зошит із записом, якого торкаються обидва пристрої
     diary_books_v1: { books: [{ id: 'bk_s1', name: 'S-Зошит', emoji: '📖', color: '#34c77b' }],
       entries: { bk_s1: [{ id: 'e_old', text: 'S12-OLD', ts: T }, { id: 'e_keep', text: 'S12-KEEP', ts: T + 1 }] } },
+    // ментор папки (S13): у f_s1 уже є розмова, f_s2 — ще без ментора
+    ai_mentor_v1: { f_s1: { role: 'Тренер', know: '', sum: '', at: T, msgs: [{ role: 'user', content: 'S13-OLD', applied: false, declined: false }] } },
     folders_deleted_v1: { reset: 0, ids: {} },
     income_cards: [{ id: 'wallet', name: 'Гаманець', cur: 'UAH' }],
     folderview: 'gallery',
@@ -626,6 +628,28 @@ async function S12b(c) {
   }
 }
 
+// S13 «Ментори двох папок на двох пристроях» (ai_mentor_v1, 30.11.2026): A пише ментору f_s1,
+// «застарілий» B — ментору f_s2. Ключ пишеться цілим — без звірки один затирав іншого.
+// Плюс: загальний чат Флоу не змінюється від того, що відкривали ментора
+async function S13(c) {
+  c.check('S13');
+  const { A, B } = await c.boot();
+  const say = (fk, mark) => `(async()=>{ const before=JSON.stringify(aiChatMsgs);
+    if(!(await aiMentorEnter(${JSON.stringify(fk)}))) return 'noenter';
+    aiChatMsgs.push({role:'user',content:${JSON.stringify(mark)}},{role:'assistant',content:'ok'}); aiChatSave(); aiMentorExit();
+    return JSON.stringify(aiChatMsgs)===before ? 'ok' : 'general-changed'; })()`;
+  await B.tick();
+  const ra = await A.js(say('f_s1', 'S13-A')); await A.flush();
+  await B.hideShow();
+  const rb = await B.js(say('f_s2', 'S13-B')); await B.flush();
+  if (ra !== 'ok') c.fail('S13', 'A: ' + ra);
+  if (rb !== 'ok') c.fail('S13', 'B: ' + rb);
+  await c.settle(); await c.settle();
+  for (const d of c.devs) await d.js(`(async()=>{ await aiMentorEnter('f_s1'); aiMentorExit(); return 1; })()`);   // повторне відкриття — свіже читання
+  await c.mustHave('S13', ['S13-A', 'S13-B', 'S13-OLD'], 'ai_mentor_v1', 'aiMentors');
+  if (JSON.stringify(cloud.get(c.uid, 'ai_chat') || null).includes('S13-')) c.fail('S13', 'розмова ментора потрапила в загальний чат ai_chat');
+}
+
 // SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
 // Інакше (нормалізація, порядок ключів jsonb) кожна папка «змінена» — злиття виродиться в «моє перемагає»
 async function SG(c) {
@@ -640,6 +664,10 @@ async function SG(c) {
   const rd = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_diary_books_v1')||'null'); if(!b) return {nobase:1};
     const f=window.__sbDiaFlat(diaBooks); const bad=Object.keys(f).filter(k=>Object.prototype.hasOwnProperty.call(b.h,k)&&window.__sbPlainHash(f[k])!==b.h[k]);
     const miss=Object.keys(f).filter(k=>!(k in b.h)); return {bad, miss, n:Object.keys(b.h).length}; })()`);
+  const rm = await A.js(`(async()=>{ await aiMentorLoad(); const b=JSON.parse(localStorage.getItem('flowapp___sb_base_ai_mentor_v1')||'null'); if(!b) return {nobase:1};
+    const bad=Object.keys(aiMentors).filter(k=>Object.prototype.hasOwnProperty.call(b.h,k)&&window.__sbFolderHash(aiMentorSer(k))!==b.h[k]); return {bad}; })()`);
+  if (rm.nobase) c.fail('SG', 'після читання ментора нема бази звірки flowapp___sb_base_ai_mentor_v1');
+  else if (rm.bad.length) c.fail('SG', 'відбиток незміненого ментора ≠ бази: ' + rm.bad.join(', '));
   if (rd.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки щоденників flowapp___sb_base_diary_books_v1');
   else if (rd.bad.length || rd.miss.length) c.fail('SG', 'цеглинка щоденника ≠ бази: ' + rd.bad.concat(rd.miss).join(', '));
   if (rc.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки чатів flowapp___sb_base_chats_v1');
@@ -654,7 +682,7 @@ async function SG(c) {
 const SCENARIOS = [
   ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['S12', c => S12(c)], ['S12b', c => S12b(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['S12', c => S12(c)], ['S12b', c => S12b(c)], ['S13', c => S13(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -761,8 +789,9 @@ const TITLE = {
   S10: 'обрив між спробами звірки → повтор не повертає в хмару стару чужу папку',
   S11: 'A і B правлять різні чати → обидві зміни живі (chats_v1)',
   S12b: 'A видаляє зошит, B дописує в нього → зошит повертається з новим записом, сиріт нема',
+  S13: 'A і B пишуть менторам різних папок → обидві розмови живі, загальний чат не змінився (ai_mentor_v1)',
   S12: 'A і B пишуть в один щоденник → обидва записи живі, видалений не воскресає (diary_books_v1)',
   SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S12: 'звірка перед записом · diary_books_v1', S12b: 'звірка перед записом · diary_books_v1 (сироти)', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S12: 'звірка перед записом · diary_books_v1', S12b: 'звірка перед записом · diary_books_v1 (сироти)', S13: 'звірка перед записом · ai_mentor_v1', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };

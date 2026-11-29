@@ -605,7 +605,8 @@
        окремі цеглинки (кожен зошит і КОЖЕН запис — sbDiaFlat) і зводяться тим самим тристороннім
        злиттям, що й папки. Два пристрої, що дописали в один зошит, більше не затирають одне одного. */
     const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' },
-      diary_books_v1: { kind: 'diab', apply: '__diaBooksApplyRemote' } };
+      diary_books_v1: { kind: 'diab', apply: '__diaBooksApplyRemote' },
+      ai_mentor_v1: { kind: 'obj', apply: '__mentorApplyRemote' } };   // ментор папки: кожна папка окремо (30.11.2026)
     const SB_BASE_P = 'flowapp___sb_base_';
     // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
     function sbStable(v){
@@ -735,6 +736,25 @@
         sbBaseSet(key, s.raw, valueStr); return true;
       }catch(_){ return false; }
     };
+    // забути базу ОДНІЄЇ частини ключа (папки ментора): наступне злиття вважатиме її зміненою з обох боків —
+    // моє лишиться, хмарне піде в резерв. Для випадку, коли памʼять свідомо не взяла хмарне (11-ai-flow.js)
+    /* Відкладено (рецензія 30.11): позначку застосовує ПОЧАТОК наступного sbWriteMerged цього ключа. Пряма
+       правка бази тут програвала б, якщо поточний запис ще летить: після успіху він перезаписує базу заново. */
+    /* Знімається лише ПІСЛЯ вдалого запису (sbFlushWrites, поруч із sbBaseSet): обрив мережі між ними
+       лишав би повтор зі старою базою — і моє знову тихо перекривало б чуже. Лічильник — щоб позначка,
+       поставлена вже під час польоту, не знялась успіхом цього ж запису. */
+    const sbForgetNext = {};   // {ключ: {частина: лічильник}}
+    window.sbBaseForget = function(key, sub){
+      if(!SB_MERGE[key] || sub == null) return false;
+      const m = (sbForgetNext[key] = sbForgetNext[key] || {});
+      m[String(sub)] = (m[String(sub)] || 0) + 1;
+      return true;
+    };
+    function sbForgetDone(key, snap){
+      const m = sbForgetNext[key]; if(!m || !snap) return;
+      Object.keys(snap).forEach(k => { if(m[k] === snap[k]) delete m[k]; });
+      if(!Object.keys(m).length) delete sbForgetNext[key];
+    }
     /* Тристороннє злиття дошки за папками. baseH — відбитки бази (null — бази нема:
        тоді все різне з обох боків = конфлікт, моє + хмарне в резерв). Повертає
        { value, took:{папка: масив|null (видалено)}, held:{папка: хмарний масив}, localH, conflicts }
@@ -1436,6 +1456,9 @@
       let value = val;
       const b0 = sbBaseGet(key);
       let baseRaw = b0 ? b0.raw : '', baseH = b0 ? b0.h : null;
+      // частини, які памʼять свідомо не взяла з хмари (sbBaseForget): без бази — злиття бачить «змінили обидва»
+      const forgot = sbForgetNext[key] ? Object.assign({}, sbForgetNext[key]) : null;   // лише читаємо: знімемо після успіху
+      if(baseH && forgot){ baseH = Object.assign({}, baseH); Object.keys(forgot).forEach(k => { delete baseH[k]; }); }
       // той самий акаунт і не скидання — перед КОЖНИМ мережевим кроком (рецензія 29.11: між кроками
       // supabase міняє обʼєкт сесії при поверненні на екран, а «Стерти все» може піти паралельно)
       const alive = () => !!sbUserCache && sbUserCache.id === u.id && !window.__flowWriteLock && !sbForeign;
@@ -1446,7 +1469,7 @@
           const { data, error } = await sb.from('user_data').update({ value: sbToCloud(value), updated_at: iso })
             .eq('user_id', u.id).eq('key', key).eq('updated_at', baseRaw).select('updated_at');
           if(error) throw error;
-          if(Array.isArray(data) && data.length) return { value, raw: data[0].updated_at || iso };
+          if(Array.isArray(data) && data.length) return { value, raw: data[0].updated_at || iso, forgot };
         }
         if(!alive()) return null;
         // у хмарі вже інша версія (або бази ще нема) — дочитати рядок
@@ -1457,7 +1480,7 @@
           // рядка ще нема — перший запис ключа, як і досі
           const { error: e3 } = await sb.from('user_data').upsert([{ user_id: u.id, key, value: sbToCloud(value), updated_at: iso }], { onConflict: 'user_id,key' });
           if(e3) throw e3;
-          return { value, raw: iso };
+          return { value, raw: iso, forgot };
         }
         const cv = sbFromCloud(row.value);
         const m = sbMerge(key, baseH, value, cv);
@@ -1538,6 +1561,7 @@
             if(sbBatchCache) sbBatchCache[k]=r.value;
             sbBatchTs[k]=Date.parse(r.raw)||Date.now(); sbBatchRaw[k]=r.raw; sbDoneSeq[k]=seq;
             sbBaseSet(k, r.raw, r.value);   // тепер памʼять виросла саме з цієї версії хмари
+            sbForgetDone(k, r.forgot);      // позначки «забути базу», які цей запис уже врахував
             // злите ≠ те, що лежить локально — копія стає злитим, з міткою хмари
             // (якщо новішої правки в черзі нема: тоді локальна копія вже новіша)
             if(r.value!==q[k] && !(k in sbWriteQueue)) try{ origSet(k, r.value, false, { v: sbBatchTs[k] }); }catch(_){}
