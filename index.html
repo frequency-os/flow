@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-29-0850-6a21806';
+  var BUILD='2026-11-29-1154-c338d1e';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -12282,7 +12282,11 @@
          префіксом, але це НЕ дані: див. MIGRATIONS_ONCE у 27-canvas.js.
        • службові з префіксом: 'flowapp___sb_outbox', 'flowapp___ph_push',
          'flowapp___ph_ts', 'flowapp___seeded' (Preferences), 'flowapp___owner'
-         (чиї локальні дані — див. sbSetUser у 02-storage.js).
+         (чиї локальні дані — див. sbSetUser у 02-storage.js),
+         'flowapp___held_keep_<час>_<ключ>' (резерв спірного зі звірки 'u', до 3) і
+         'flowapp___held_wipe_<час>_<ключ>' (місцеве, на яке лягло порожнє з хмари, до 6) —
+         див. sbKeepHeld у 02-storage.js; у хмару не їдуть, назва без «backup», щоб
+         purgeDisposable їх не стирав першими.
        • 'rit_auto', 'fd_*', 'pet3d*' модулі додають у FLOW_KEYS на льоту, але
          пишуть СИРИМИ — запис у реєстрі для них нічого не дає.
        • лише цей пристрій: ai_agent, ai_dev, ai_usage, ai_brief_ds, ai_week_ds,
@@ -13026,6 +13030,8 @@
           sbTabOwner = u.id;
         }
       }
+      // інший акаунт (чи вихід) — налаштування ще не звірені з його хмарою (prefsCaught, NEW-5)
+      if((u&&u.id) !== (sbUserCache&&sbUserCache.id)) window.__prefCaught = false;
       sbUserCache = u;
       window.__flowForeign = sbForeign ? { owner: sbForeign.email, as: sbForeign.as } : null;
       if(sbForeign && !was){
@@ -13185,6 +13191,8 @@
        правили з іншого, локальна копія стара, і бекап лише з localStorage
        зберіг би НЕ те, що людина бачить на екрані. Віддаємо у форматі
        localStorage ({_v,d}), щоб бекап просто поклав їх поверх локальних. */
+    // чи є ключ у кеші хмари (prefCatchupAll не смикає мережу заради ключів, яких там нема)
+    window.sbCloudHas = function(key){ return !!(sbBatchCache && Object.prototype.hasOwnProperty.call(sbBatchCache, key)); };
     window.sbCloudFresher = function(){
       if(!sb || !sbUserCache || !sbBatchCache) return null;
       const out = {};
@@ -13200,13 +13208,41 @@
        сам злив прочитане з памʼяттю і злите вийшло рівно хмарним (надгробки
        папок): інакше локальна копія лишалась би старою до першої правки. */
     window.sbCacheLocal = function(key, value){
-      if(!sb || !sbUserCache || !sbBatchCache || window.__flowWriteLock) return false;
-      const ts = sbBatchTs[key]; if(!ts) return false;
+      if(!sbBatchCache) return false;
+      return sbCacheFresh(key, value, sbBatchTs[key]);
+    };
+    /* Те саме для значення, яке щойно віддав sbGet (SYNC-A4): ts — мітка хмари цього ключа.
+       Пошкоджене (схоже на JSON, але не розбирається) не кладемо — хай лишається добра копія. */
+    function sbCacheFresh(key, value, ts){
+      if(!sb || !sbUserCache || window.__flowWriteLock) return false;
+      if(!ts || value==null) return false;
       if(key in sbWriteQueue || key in sbInFlight) return false;   // своя правка ще летить — вона новіша
       if(window.storage.localMeta(key).m) return false;            // незвірену копію зводить sbReconcile
       if(sbLocalVersion(key) > ts) return false;                   // локальна свіжіша — не чіпаємо
+      if(typeof value==='string' && /^[\[{]/.test(value)){ try{ JSON.parse(value); }catch(_){ return false; } }
+      /* Рецензія 15.10.2026: порожнє з хмари ('{}', '[]') поверх НЕпорожньої локальної копії.
+         Не відсікаємо — це буває законно («Почати фінанси з нуля» на іншому пристрої), але
+         місцеву копію спершу кладемо в резерв, щоб її можна було повернути.
+         Рецензія злиттів 16.10 (F1): резерв окремий (HW_PREFIX) — скидання на іншому пристрої
+         кладе кілька порожніх ключів разом і не має витісняти спірні правки звірки 'u'.
+         Не влізло в резерв (копія >1 МБ, нема місця) — локальну НЕ перезаписуємо: лишається
+         як до SYNC-A4, а на екрані й так хмарне (sbGet віддає його модулю). */
+      if(sbIsEmptyVal(value)){
+        let local = null; try{ local = window.storage.getLocal(key); }catch(_){}
+        if(local != null && !sbIsEmptyVal(local)
+           && !sbKeepHeld(key, local, 'порожнє з хмари лягло поверх місцевого', HW_PREFIX)) return false;
+      }
       try{ origSet(key, value, false, { v: ts }); return true; }catch(_){ return false; }
-    };
+    }
+    // порожня заглушка: '', 'null', '[]', '{}' (з пробілами чи без)
+    function sbIsEmptyVal(v){
+      if(v == null) return true;
+      if(typeof v !== 'string') return false;
+      const t = v.trim();
+      if(t === '' || t === 'null') return true;
+      if(!/^[\[{]/.test(t)) return false;
+      try{ const p = JSON.parse(t); return Array.isArray(p) ? p.length === 0 : (!!p && typeof p==='object' && Object.keys(p).length === 0); }catch(_){ return false; }
+    }
     /* ── ЧИ МОЖНА ВІРИТИ ПОРОЖНЬОМУ ЧИТАННЮ? ──
        Головне питання перед будь-яким автоматичним записом: «у сховищі справді
        нічого нема» чи «сховище не відповіло»? Досі обидва випадки виглядали
@@ -13293,6 +13329,13 @@
       const cur = window.storage.localMeta(key);
       let v = Date.now(), m = '';
       if(auto && !sbUserCache && (!cur.has || (cur.w && cur.v === 0))) v = 0;
+      /* NEW-2 (13.10.2026): автозапис ДО перевірки сесії (__sbReady ще false: supabase-js
+         довантажується, а перший load() уже йде) — мітку копії не міняємо. Це та сама копія
+         з автоправкою (прапорець нагадування), а не свіжа дія людини; зі свіжою міткою вона
+         після входу «перемагала» новішу хмару, і перша ж ручна правка затирала хмару старим.
+         Так само робить restampLocal. Програла хмарі — автоправка повториться в наступному
+         load() уже на свіжих даних. На native __sbReady=true з самого старту — без змін. */
+      else if(auto && window.__sbReady !== true && cur.has && cur.w) v = cur.v;
       if(Object.prototype.hasOwnProperty.call(keyRead, key)){
         /* На native сесія не відновлюється при старті (вхід — через frequency://auth
            у самій сесії), тож «без входу» там — звичайна робота з власними даними,
@@ -13348,19 +13391,29 @@
       return { value: JSON.stringify(mg(c, l, 0)), dropped };
     }
     /* Резерв спірного зі звірки 'u': flowapp___held_keep_<час>_<ключ> = { at, key, value }.
+       Окремо (F1, 16.10) — місцеве, на яке лягло порожнє з хмари: flowapp___held_wipe_<час>_<ключ>.
+       У кожного префікса свій ліміт, тож скидання на іншому пристрої не витісняє правок людини.
        Назва без «backup»/«bak»: такі ключі purgeDisposable() стирає першими.
-       Не більше трьох (найстаріші прибираємо) і не більше ~1 МБ на один; їде в експорт. */
+       Ліміт на префікс (найстаріші прибираємо): спірного 'u' — три; порожнього з хмари — шість,
+       бо одне «Почати фінанси з нуля» на іншому пристрої саме по собі обнуляє чотири списки
+       (finResetAll), і з лімітом 3 перший з них витіснявся б тим самим скиданням.
+       Не більше ~1 МБ на один запис.
+       Повертає true, лише якщо копія справді лягла в резерв. */
     const HK_PREFIX = 'flowapp___held_keep_';
-    function sbKeepHeld(key, value){
+    const HW_PREFIX = 'flowapp___held_wipe_';
+    function sbKeepHeld(key, value, why, prefix){
+      const P = prefix || HK_PREFIX;
       try{
         const str = JSON.stringify({ at: new Date().toISOString(), key, value });
         if(str.length > 1000000) throw new Error('завеликий');
-        localStorage.setItem(HK_PREFIX + Date.now() + '_' + key, str);
+        localStorage.setItem(P + Date.now() + '_' + key, str);
         const all = [];
-        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(HK_PREFIX)===0) all.push(k); }
-        all.sort(); while(all.length > 3) localStorage.removeItem(all.shift());
-        try{ console.warn('[Flow storage] спірне при звірці з хмарою відкладено в резерв:', key); }catch(_){}
-      }catch(_){ try{ console.warn('[Flow storage] спірне при звірці не влізло в резерв:', key); }catch(_){} }
+        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(P)===0) all.push(k); }
+        const max = P === HW_PREFIX ? 6 : 3;
+        all.sort(); while(all.length > max) localStorage.removeItem(all.shift());
+        try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці з хмарою') + ' — місцеве відкладено в резерв:', key); }catch(_){}
+        return true;
+      }catch(_){ try{ console.warn('[Flow storage] ' + (why || 'спірне при звірці') + ' — місцеве не влізло в резерв:', key); }catch(_){} return false; }
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
        1) sbReconcile (кличе storage.get): прочитати хмарне і віддати злите.
@@ -13578,6 +13631,20 @@
         if(sbBatchCache && Object.prototype.hasOwnProperty.call(sbBatchCache,key)){
           const cloudTs = sbBatchTs[key]||0;
           if(localTs > cloudTs) return origGet(key);          // локальна свіжіша
+          /* SYNC-A4 (14.10.2026): хмарне новіше — кладемо його і в локальну копію, з міткою
+             хмари. Досі воно жило лише в памʼяті: старт без мережі (чи перша секунда до
+             сесії) оживляв стару копію, а перша ж правка робила її «новішою» за хмару.
+             Запобіжники — у sbCacheFresh: не під час скидання, не поверх кошика й польоту,
+             не поверх незвіреної 'u'/'g', не поверх новішої, не пошкоджене. Мітка = хмарна,
+             тож назад у хмару копія не їде. */
+          /* F4 (16.10): лише НАЯВНУ локальну копію. Ключ, якого тут нема, не кешуємо —
+             інакше новий пристрій тягнув би весь обсяг хмари в localStorage (квота,
+             purgeDisposable без дії людини). Саме «чи є копія» (localMeta.has), а не
+             localTs > 0: заводська копія гостя має мітку 0 (SYNC-1), і якщо її не освіжити,
+             офлайн-старт показує заводське, а перша ручна правка зі свіжою міткою
+             затирає ним хмару (рецензія 9da3b34, тест R3). */
+          const hasLocal = window.storage.localMeta(key).has;
+          if(hasLocal && localTs < cloudTs) try{ sbCacheFresh(key, sbBatchCache[key], cloudTs); }catch(_){}
           return { key, value: sbBatchCache[key], shared:false };
         }
         // 3) немає в кеші — точковий запит, теж зі звіркою свіжості
@@ -13586,7 +13653,10 @@
           if(!error && data){
             const cloudTs = Date.parse(data.updated_at)||0;
             if(localTs > cloudTs) return origGet(key);         // локальна свіжіша
-            return { key, value: sbFromCloud(data.value), shared:false };
+            const cv = sbFromCloud(data.value);
+            // кеш хмари ще не прийшов (перший load() якраз застав появу сесії) — так само в копію
+            if(window.storage.localMeta(key).has && localTs < cloudTs) try{ sbCacheFresh(key, cv, cloudTs); }catch(_){}   // F4 — як вище
+            return { key, value: cv, shared:false };
           }
         }catch(_){}
         // хмара порожня/недоступна — фолбек на локальну копію, щоб дані не «зникали»
@@ -14036,17 +14106,59 @@
     try{ localStorage.setItem(key, raw); }catch(_){}
     try{ const p=window.storage.set(key, raw, false); if(p&&p.catch)p.catch(()=>{}); }catch(_){}
   }
-  function prefCatchup(key, applyFn){
+  /* again — повторний прохід після входу (prefCatchupAll), а не перший, на розборі скриптів:
+     applyFn отримує це другим аргументом (обкладинки на першому проході зливають, а не заміняють) */
+  function prefCatchupOne(key, applyFn, again){
+    if(window.__flowWriteLock) return Promise.resolve();   // скидання: сирий localStorage не чіпаємо
     try{
       const p = window.storage.get(key);
-      if(p && p.then) p.then(r=>{
+      if(p && p.then) return p.then(r=>{
+        if(window.__flowWriteLock) return;
         if(r && r.value!=null && r.value !== localStorage.getItem(key)){
           try{ localStorage.setItem(key, r.value); }catch(_){}
-          try{ applyFn(r.value); }catch(_){}
+          /* застосування — автоматичне (людина нічого не робила): якщо перемальовка раптом
+             щось запише, хай іде як автозапис під запобіжниками SYNC-2 */
+          const ctx = { again: !!again };
+          try{ if(window.storeAuto) window.storeAuto(()=>applyFn(r.value, ctx)); else applyFn(r.value, ctx); }catch(_){}
         }
       }).catch(()=>{});
     }catch(_){}
+    return Promise.resolve();
   }
+  /* SYNC-A3 / NEW-5 (14.10.2026): prefCatchup кличуть на розборі скриптів — сесії ще нема,
+     і sbGet бачив лише локальну копію. Повтору після входу не було, тож налаштування з
+     іншого пристрою (головна валюта, карта тем, вигляд папок і героя, обкладинки…) сюди
+     не доходили, а перша ж правка відправляла в хмару весь старий ключ. Тепер кожен ключ
+     запамʼятовується, і prefCatchupAll() проходить їх ще раз — у кінці кожного load()
+     з живою хмарою (старт із сесією, OAuth, пул, «↻»). Застосування — лише памʼять,
+     сирий localStorage і перемальовка, без запису в хмару. Не відправлену ще правку цього
+     пристрою не перебиває: sbGet спершу віддає кошик, а новішу локальну копію — її.
+     {once:true} — лише перший прохід: великі дублікати B3 (fin_ops, goals_data) і те, що людина
+     вважає своїм для пристрою (місце котика, вкладка Огляду, розкладка вікна — рецензія 15.10). */
+  const prefCatchReg = new Map();   // ключ → applyFn (повторна реєстрація заміняє)
+  function prefCatchup(key, applyFn, opt){
+    if(!(opt && opt.once)) prefCatchReg.set(key, applyFn);
+    return prefCatchupOne(key, applyFn);
+  }
+  window.prefCatchup = prefCatchup;
+  window.prefCatchupAll = async function(){
+    if(!(window.sbUser && window.sbUser()) || window.__sbCloudOk !== true) return false;
+    const has = window.sbCloudHas;
+    // ключа в хмарі нема — нема чого наздоганяти (і зайвого точкового запиту теж)
+    const jobs = [];
+    prefCatchReg.forEach((fn, k)=>{ if(!has || has(k)) jobs.push(prefCatchupOne(k, fn, true)); });
+    await Promise.all(jobs);
+    window.__prefCaught = true;   // налаштування цієї сесії вже звірено з хмарою (NEW-5)
+    return true;
+  };
+  /* Налаштування вже можна брати за правду акаунта? Гість/без сесії — так (локальне і є
+     правда); із сесією — лише після prefCatchupAll. Для автозаписів, що залежать від
+     налаштувань (зарплата Роботи пише операцію в головній валюті). */
+  window.prefsCaught = function(){
+    if(window.sbDataTrusted && !window.sbDataTrusted()) return false;
+    if(!(window.sbUser && window.sbUser())) return true;
+    return window.__prefCaught === true;
+  };
 
   /* ── Режим Lite/Pro: один організм, два шари. Lite = фільтр поверх тих самих даних ── */
   const UIMODE_KEY='ui_mode';
@@ -15654,8 +15766,9 @@
   let sidebarCollapsed=false, spaceFull=false;
   try{ sidebarCollapsed = localStorage.getItem('sidebarcol')==='1'; }catch(_){}
   try{ spaceFull = localStorage.getItem('spacefull')==='1'; }catch(_){}
-  prefCatchup('sidebarcol', v=>{ sidebarCollapsed = v==='1'; try{applyChrome();}catch(_){} });
-  prefCatchup('spacefull', v=>{ spaceFull = v==='1'; try{applyChrome();}catch(_){} });
+  // {once:true}: розкладка вікна — своя для пристрою, після входу з хмари не перечитується
+  prefCatchup('sidebarcol', v=>{ sidebarCollapsed = v==='1'; try{applyChrome();}catch(_){} }, {once:true});
+  prefCatchup('spacefull', v=>{ spaceFull = v==='1'; try{applyChrome();}catch(_){} }, {once:true});
   function applyChrome(){
     document.body.classList.toggle('sidebar-collapsed', sidebarCollapsed);
     document.body.classList.toggle('space-full', spaceFull);
@@ -15674,7 +15787,7 @@
   // ── Варіант 3: панель віджетів на Огляді (десктоп) ──
   let homeWidgets=false;
   try{ homeWidgets = localStorage.getItem('homewidgets')==='1'; }catch(_){}
-  prefCatchup('homewidgets', v=>{ homeWidgets = v==='1'; });
+  prefCatchup('homewidgets', v=>{ homeWidgets = v==='1'; }, {once:true});   // своє для пристрою (див. sidebarcol)
   function applyHomeWidgets(){
     document.body.classList.toggle('home-widgets', homeWidgets);
     // якщо ми зараз на Огляді — гарантуємо клас in-home для показу панелі
@@ -28580,7 +28693,13 @@
     if(delay<=0||delay>24*3600e3) return; // далеке — спрацює при наступному відкритті
     reminderTimers[b.id]=setTimeout(()=>{ fireReminder(b); },delay);
   }
+  /* Нагадування, які вже показано в цій сесії (NEW-1, 13.10.2026). Таймер (fireReminder,
+     plFireReminder) прапорця remindFired не ставить, а інший пристрій може прислати блок без
+     прапорця — і кожен load() показував те саме нагадування знову. Тепер повторно не показуємо;
+     прапорець на свіжих даних ставимо й зберігаємо, як і раніше. Живе до перезапуску. */
+  const remindShown=new Set();
   function fireReminder(b){
+    try{ remindShown.add('b_'+b.id); }catch(_){}
     const msg='⏰ '+(b.title||'Нагадування');
     try{
       if('Notification'in window && Notification.permission==='granted'){
@@ -28619,8 +28738,12 @@
     }catch(_){}
     if(due.length){
       saveBoard();
-      const names=due.slice(0,4).map(b=>'• '+(b.title||'завдання')).join('\n');
-      const extra=due.length>4?`\n…і ще ${due.length-4}`:'';
+      // уже показане в цій сесії (таймером чи попереднім load()) — лише прапорець, без вікна
+      const fresh=due.filter(b=>!remindShown.has('b_'+b.id));
+      fresh.forEach(b=>remindShown.add('b_'+b.id));
+      if(!fresh.length) return;
+      const names=fresh.slice(0,4).map(b=>'• '+(b.title||'завдання')).join('\n');
+      const extra=fresh.length>4?`\n…і ще ${fresh.length-4}`:'';
       setTimeout(()=>{ try{ flowAlert('⏰ Нагадування, що настали:\n'+names+extra); }catch(_){} },400);
     }
   }
@@ -28637,6 +28760,7 @@
     reminderTimers[key]=setTimeout(()=>{ plFireReminder(b); },delay);
   }
   function plFireReminder(b){
+    try{ remindShown.add('pl_'+b.id); }catch(_){}
     const msg='⏰ '+(b.t||'Блок часу')+(b.h!=null?' · '+plHM(b.h):'');
     try{
       if('Notification'in window && Notification.permission==='granted'){
@@ -28665,8 +28789,11 @@
       });
       if(due.length){
         saveGoals();
-        const names=due.slice(0,4).map(b=>'• '+(b.t||'блок')).join('\n');
-        const extra=due.length>4?`\n…і ще ${due.length-4}`:'';
+        const fresh=due.filter(b=>!remindShown.has('pl_'+b.id));
+        fresh.forEach(b=>remindShown.add('pl_'+b.id));
+        if(!fresh.length) return;
+        const names=fresh.slice(0,4).map(b=>'• '+(b.t||'блок')).join('\n');
+        const extra=fresh.length>4?`\n…і ще ${fresh.length-4}`:'';
         setTimeout(()=>{ try{ flowAlert('⏰ Нагадування планера:\n'+names+extra); }catch(_){} },500);
       }
     }catch(_){}
@@ -30883,7 +31010,6 @@
     }
     catch{ boards={}; }
     try{ rescheduleAllReminders(); checkDueReminders(); }catch(_){}
-    try{ plRescheduleReminders(); plCheckDueReminders(); }catch(_){}
     try{ const rawc=__RAW[RDR_CFG_KEY]; const c=rawc?JSON.parse(rawc):null; if(c&&typeof c==='object') Object.assign(rdrCfg,c); }
     catch{}
     // надгробки видалених папок — злити ДО конфігу: reset (відновлення з бекапу) мусить
@@ -30941,6 +31067,11 @@
         if(goalsData.wishTheme!=='classic'&&goalsData.wishTheme!=='ai') goalsData.wishTheme='classic';
       }
     }catch(_){}
+    /* Нагадування планера — лише ПІСЛЯ того, як прочитаний goals_data ліг у памʼять (NEW-1,
+       13.10.2026). Досі вони стояли вище, біля дошки: прапорець ставився в СТАРІЙ памʼяті, і
+       saveGoals() відправляв її в хмару поверх щойно прочитаної — правки з іншого пристрою
+       зникали. Тут ми ще всередині storeAuto, тож SYNC-2 діє як і раніше. */
+    try{ plRescheduleReminders(); plCheckDueReminders(); }catch(_){}
     // vision
     try{
       const rawv=__RAW[VZKEY];
@@ -30989,6 +31120,10 @@
     try{ renderDashboard(); }catch(e){ console.error('dashboard',e); }
     try{ updateSummaryBg(); }catch(_){}
     } finally { endAuto(); }
+    /* Легкі налаштування (prefCatchup) — ще раз, уже з хмари (SYNC-A3, 14.10.2026): на розборі
+       скриптів сесії ще не було. Після finally/endAuto, але кожне застосування prefCatchupAll сам
+       загортає в storeAuto: лише памʼять і перемальовка; випадковий запис — як автозапис. */
+    try{ if(window.prefCatchupAll) await window.prefCatchupAll(); }catch(_){}
   }
   try{ applyHomeWidgets(); }catch(_){}
   try{ applyTheme(); }catch(_){}
@@ -31382,10 +31517,15 @@
     function renderAccount(){
       const host=document.getElementById('accountCard'); if(!host) return;
       const gUser=(window.sbUser && window.sbUser())||null;
-      const cloud=window.__flowSync?.cloud;
       // поки Supabase ще перевіряє сесію (перша мить після відкриття сайту) —
       // НЕ стверджуємо «Гість», щоб не блимати хибним станом, який сам собою виправляється
       const checking = !gUser && !window.FLOW_NATIVE && window.__sbReady===false;
+      /* ↻ «Синхронізувати» — лише з входом Google, не в iPhone-збірці (там дані на пристрої),
+         не на чужих даних (__flowForeign: синк вимкнено) і не поки сесію ще перевіряють.
+         29.11.2026: до того показ висів на __flowSync.cloud — це був прапорець хмари Telegram,
+         після її вирізання 05.09 (0548bd7) він завжди false, і кнопка не зʼявлялась ніколи.
+         Умова — з нічної гілки night/sync-settings (6e11f3a); стереже сценарій S1.btn у npm run test:sync. */
+      const canSync = !!gUser && !window.FLOW_NATIVE && !window.__flowForeign && !checking;
       const name=checking?'Перевіряємо…'
         :(gUser?((gUser.user_metadata&&gUser.user_metadata.full_name)||gUser.email||'Google'):'Гість');
       const sub=checking?'':(gUser?(gUser.email||'Google'):'без входу · дані лише тут');
@@ -31438,7 +31578,7 @@
               <div class="acc-hname">${escA(name)}</div>
               <div class="acc-hsub"><span class="acc-dot ${cls}"></span>${escA(txt)}</div>
             </div>
-            ${cloud?`<button class="acc-refresh" data-acc-sync aria-label="Синхронізувати">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
+            ${canSync?`<button class="acc-refresh" data-acc-sync aria-label="Синхронізувати">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
           </div>
           <input type="file" accept="image/*" data-acc-av-file style="display:none">
           ${avHint}
@@ -31832,7 +31972,9 @@
     const na=document.getElementById('navAI'); if(na) na.onclick=()=>{ if(window.aiChatSheet) window.aiChatSheet(); };
     const nm=document.getElementById('navMore'); if(nm) nm.onclick=goMore;
     try{ flowCapRender(); visInterval(flowCapRender,60000,{now:true}); }catch(_){}
-    try{ prefCatchup('pet_pos',()=>flowCapRender()); prefCatchup('pet_sleep',()=>flowCapRender()); }catch(_){}
+    /* {once:true}: місце й сон котика — свої для кожного пристрою (екрани різні); після входу
+       з хмари не перечитуємо, інакше котик стрибав би між пристроями й міг лягти на кнопку */
+    try{ prefCatchup('pet_pos',()=>flowCapRender(),{once:true}); prefCatchup('pet_sleep',()=>flowCapRender(),{once:true}); }catch(_){}
     document.querySelectorAll('.dsb-i[data-dnav="more"]').forEach(b=>b.onclick=goMore);
     renderMore();
     renderAccount();
@@ -32890,7 +33032,8 @@
   const htabOk=v=>HTABS.includes(v)||!!utById(v);
   let homeTab='folders';
   try{ const v=localStorage.getItem(HTAB_KEY); if(htabOk(v)) homeTab=v; }catch(_){}
-  prefCatchup(HTAB_KEY, v=>{ homeTab = htabOk(v) ? v : 'folders'; });
+  // {once:true}: вкладка Огляду — своя для пристрою, після входу з хмари не перечитується
+  prefCatchup(HTAB_KEY, v=>{ homeTab = htabOk(v) ? v : 'folders'; }, {once:true});
   /* на холодному старті сесії ще нема — prefCatchup бачить лише локальне; доганяємо хмару, коли сесія зʼявилась
      і після звірок (як 62-block-store.js), інакше новий пристрій не побачив би вкладок з іншого */
   let utCatchAt=0;
@@ -33960,7 +34103,7 @@
     if(v==='doc'){ if(box) box.remove(); fhWallSig=''; if(!feed) ed.hidden=false; return; }
     if(!box){ box=document.createElement('div'); box.id='fhView'; ed.parentNode.insertBefore(box,ed); }
     const arr=(fhBridge()&&fhBridge().getBlocks())||[];
-    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcRender(box,arr,fk); return; }
+    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
     if(v==='chat'){
       ed.hidden=true; box.className='fhv fhv-chat'; box.innerHTML=fhChatHTML(arr); fhWallSig='';
       box.querySelectorAll('[data-fhm]').forEach(el=>el.onclick=()=>fhMsgSheet(fk,el.dataset.fhm));
@@ -38675,7 +38818,8 @@
 
   // дані прийшли з хмари / з іншого пристрою — віджети оновлюються самі (як колись 33-home-widgets.js)
   // лише ключі, що й так живуть сирими в localStorage (FLOW_RAW_KEYS) — prefCatchup кладе значення туди
-  try{ ['fin_ops','goals_data'].forEach(k=>prefCatchup(k,()=>{ try{ wgRefresh(); }catch(_){} })); }catch(_){}
+  // {once:true}: після входу дані й так перечитує load(), а повтор щоразу копіював би цілі ключі в сирі дублікати (B3)
+  try{ ['fin_ops','goals_data'].forEach(k=>prefCatchup(k,()=>{ try{ wgRefresh(); }catch(_){} },{once:true})); }catch(_){}
 
   /* ════════ «Відлік часу» (17.11.2026): старий блок countdown став віджетом «Даних» ════════
      Блок зберігає лише свої налаштування. Старі поля лишились тими самими (їх пишуть агент Флоу і шаблони сфер):
@@ -42262,7 +42406,7 @@
     C.onChange=fn=>{ if(typeof fn==='function') listeners.push(fn); };
   })();
   /* ════════ Полотно папки (61-folder-canvas.js, 18.11.2026) ════════
-     Вигляд папки «Полотно» поруч із Документ · Чат · Фото (36-chats.js → fhApplyView кличе fcRender).
+     Вигляд папки «Полотно» поруч із Документ · Чат · Фото (36-chats.js → fhApplyView кличе fcvRender).
      На полотні ті самі блоки, що в документі: віджети живі (wgFill), текст / завдання / таблиця — картками.
      «Змінити»: блок тягнеш куди завгодно, розмір — за кут, прилипання до сітки 8px і напрямні; «Вирівняти» — акуратні рядки.
      Свій стіл на кожному пристрої: місце зберігається в самому блоці, b.cv = {m:{x,y,w,h}, d:{x,y,w,h}}
@@ -42270,7 +42414,7 @@
      Пишеться ЛИШЕ тапом людини: коли відпустила блок (тоді фіксується весь стіл цього пристрою) або натиснула «Вирівняти».
      Поки на пристрої нічого не рухали — стіл розкладається сам (рахується, нічого не пише): телефон бере порядок
      із компʼютера, нова папка — порядок документа. Старі версії застосунку поле cv просто не бачать. */
-  var FC_GAP=12, FC_SNAP=8;   // var, не const: 36-chats.js (раніше в збірці) може покликати fcRender ще до цього рядка
+  var FC_GAP=12, FC_SNAP=8;   // var, не const: 36-chats.js (раніше в збірці) може покликати fcvRender ще до цього рядка
   var fcEdit='';   // папка, у якій зараз режим «Змінити» (лише в памʼяті)
   function fcDev(){ return innerWidth>=1024?'d':'m'; }
   function fcCols(){ return fcDev()==='d'?4:2; }
@@ -42327,7 +42471,10 @@
     if(FH_TEXTY[t]) return `<button class="fc-in fc-text${(t==='h1'||t==='h2'||t==='h3')?' fc-h':''}" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button>`;
     return `<div class="fc-in fc-gen"><b data-i18n-skip="1">${esc(fhLabel(b))}</b></div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
   }
-  function fcRender(box,arr,fk){
+  /* Префікс fcv, а не fc (29.11.2026): fcRender — «Фокус» (55-focus.js), fcBindDrag — котик (13-pets.js).
+     Усі файли core — один спільний простір: однакове ім'я тихо підміняло чужу функцію (з 18.11 «Фокус»
+     не відкривався, котик не тягнувся). Сторожить tools/dupnames.py у npm run check. */
+  function fcvRender(box,arr,fk){
     const list=fcList(arr), edit=fcEdit===fk;
     box.classList.toggle('fc-editing',edit);
     if(!list.length){ box.innerHTML=`<div class="fhv-empty"><b>Полотно порожнє</b><span>Додай блок через «＋» або напиши внизу — він ляже на стіл.</span></div>`; return; }
@@ -42349,7 +42496,7 @@
     on('[data-fcedit-mode]',()=>{ fcEdit=fk; chHaptic('select'); fhApplyView(); });
     on('[data-fcdone-edit]',()=>{ fcEdit=''; chHaptic('select'); fhApplyView(); });
     on('[data-fcalign]',()=>fcAlign(box,list));
-    if(edit) fcBindDrag(box,list);
+    if(edit) fcvBindDrag(box,list);
   }
   // стіл цього пристрою фіксується повністю: інакше нові блоки, що лягають «самі», наїжджали б на поставлені руками
   // keep — id картки, яку щойно рухали: вона пишеться завжди; уже поставлені інші не переписуємо
@@ -42369,7 +42516,7 @@
       if(!b.cv||typeof b.cv!=='object'||Array.isArray(b.cv)) b.cv={}; if(r) b.cv[dev]=r; else delete b.cv[dev]; }); fhCommit(); }); }catch(_){}
   }
   // «Змінити»: тягнути картку, розмір — за кут; прилипання до сітки й до країв сусідів
-  function fcBindDrag(box,list){
+  function fcvBindDrag(box,list){
     const desk=box.querySelector('.fc-desk'); if(!desk) return;
     const pos=box._fcPos, W=box._fcW, snap=v=>Math.round(v/FC_SNAP)*FC_SNAP;
     let d=null;
@@ -48519,7 +48666,10 @@
     if(vv){ var kbQ=false, kbLast=-1;
       var kbApply=function(){ kbQ=false;
         if(!scr.classList.contains('active')){ if(kbLast!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbLast=0; } return; }
-        if(box.classList.contains('pgc-panemode')) return;   // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою
+        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою.
+        // Забуваємо висоту (29.11.2026): закриваючи панель, вона скидає bottom, а клавіатура повертається
+        // тієї ж висоти — без цього h===kbLast і поле лишалось під клавіатурою («⌄ До клавіатури»)
+        if(box.classList.contains('pgc-panemode')){ kbLast=-1; return; }
         var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
         if(h===kbLast) return; kbLast=h;
@@ -49403,11 +49553,32 @@
   var COVKEY='flowPgCovers';
   var covers={};
   try{ covers=JSON.parse(localStorage.getItem(COVKEY)||'{}')||{}; }catch(_){ covers={}; }
+  /* S7 (14.10.2026): обкладинки з хмари — через prefCatchup, тобто ще раз після входу (кінець
+     load()). Досі читали один раз до сесії і зливали Object.assign(хмара, місцеве) — місцеве
+     перемагало, і перша ж нова обкладинка відкочувала в хмарі змінені на іншому пристрої.
+     sbGet уже вирішив за мітками, що новіше (і кошик не віддасть хмарі).
+     Жест ще не зберігся (covSaveT) — не чіпаємо: місцева правка новіша, за мить піде сама.
+     Рецензія 15.10: перший прохід (на розборі скриптів, без сесії — лише збережена копія) —
+     злиття, як було до S7: сира копія flowPgCovers перемагає, а злите лягає назад у сиру, щоб
+     обкладинки, які жили лише там, не зникли після перезапуску.
+     Рецензія злиттів 16.10 (F2): після входу — теж злиття, але по id сторінки: для того самого id
+     перемагає хмарне (новіше за мітками), а сторінки, що є лише тут, лишаються. Цілим ключем
+     обкладинка X з ноута губилась, щойно телефон за 2 хв ставив Y іншій сторінці.
+     ВІДОМА ДІРКА (рецензія 9da3b34, F2 — свідомо лишено, як було до гілки): злиття не знає
+     про видалення. Обкладинку прибрали на телефоні — на ноуті вона ще лежить у місцевій
+     копії, злиття її повертає, і перша ж правка обкладинок на ноуті воскрешає її в хмарі.
+     Лікується лише «надгробками» обкладинок (як folders_deleted_v1 у 04-folders-nav.js) —
+     окрема задача. */
   try{
-    var _cp=window.storage&&window.storage.get&&window.storage.get(COVKEY);
-    if(_cp&&_cp.then)_cp.then(function(r){
-      if(r&&r.value){ try{ var v=JSON.parse(r.value)||{}; covers=Object.assign({},v,covers); renderCover(); }catch(_){} }
-    }).catch(function(){});
+    if(window.prefCatchup) window.prefCatchup(COVKEY, function(raw, ctx){
+      if(covSaveT) return;
+      try{
+        var v=JSON.parse(raw); if(!(v&&typeof v==='object'&&!Array.isArray(v))) return;
+        covers=(ctx&&ctx.again) ? Object.assign({},covers,v) : Object.assign({},v,covers);
+        if(!window.__flowWriteLock){ try{ localStorage.setItem(COVKEY, JSON.stringify(covers)); }catch(_){} }
+        renderCover();
+      }catch(_){}
+    });
   }catch(_){}
   /* ── В1 (10.10.2026): картинка обкладинки — у сховищі фото (PhotoDB + хмара фото), а в ключі
      flowPgCovers лише посилання «idb:pc_…». Раніше кожна обкладинка лежала тут як data-URL
