@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-29-1905-a206cd3';
+  var BUILD='2026-11-29-2011-0ace14c';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -13166,7 +13166,10 @@
           я — моє; лише інший пристрій — його (разом із видаленням); обидва — моє, а
           хмарне цілим — у резерв held_keep (sbKeepHeld), щоб нічого не зникло мовчки.
        Конфлікт виявляє сама база (умова «та сама версія»), а не годинник пристрою. */
-    const SB_MERGE = { board: 1 };
+    /* Які ключі звіряємо і як (29.11.2026): 'obj' — обʼєкт, зводиться за ключами (дошка: папка → блоки);
+       'arr' — список обʼєктів, зводиться за id (чати, S5 — видалений чат воскресав від «застарілого» пристрою).
+       apply — місток модуля, що кладе взяте з хмари в памʼять. */
+    const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' } };
     const SB_BASE_P = 'flowapp___sb_base_';
     // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
     function sbStable(v){
@@ -13191,9 +13194,23 @@
       try{ if(Array.isArray(x) && typeof normalizeBlocks === 'function') x = normalizeBlocks(x); }catch(_){}
       return sbHash(sbStable(x));
     }
-    function sbBoardHashes(str){
-      const h = {};
-      try{ const o = JSON.parse(str); if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = sbFolderHash(o[k]); }); }catch(_){}
+    // відбиток чату — з нормалізованого (normChat, 36-chats.js), як памʼять його й тримає
+    function sbChatHash(c){
+      let x = c;
+      try{ x = JSON.parse(JSON.stringify(c)); }catch(_){}
+      try{ if(x && typeof x === 'object' && typeof normChat === 'function') x = normChat(x); }catch(_){}
+      return sbHash(sbStable(x));
+    }
+    function sbItemHash(key){ return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbChatHash : sbFolderHash; }
+    const sbIdOf = x => (x && typeof x === 'object' && x.id != null) ? String(x.id) : null;
+    // відбитки частин значення ключа: 'obj' — за ключами обʼєкта, 'arr' — за id елементів
+    function sbItemHashes(key, str){
+      const h = {}, H = sbItemHash(key);
+      try{
+        const o = JSON.parse(str);
+        if(SB_MERGE[key] && SB_MERGE[key].kind === 'arr'){ if(Array.isArray(o)) o.forEach(x => { const id = sbIdOf(x); if(id != null) h[id] = H(x); }); }
+        else if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = H(o[k]); });
+      }catch(_){}
       return h;
     }
     function sbBaseGet(key){
@@ -13205,7 +13222,7 @@
     }
     function sbBaseSet(key, raw, valueStr){
       if(!SB_MERGE[key] || !sbUserCache || !raw || window.__flowWriteLock) return;
-      try{ localStorage.setItem(SB_BASE_P + key, JSON.stringify({ uid: sbUserCache.id, raw: String(raw), h: sbBoardHashes(valueStr) })); }catch(_){}
+      try{ localStorage.setItem(SB_BASE_P + key, JSON.stringify({ uid: sbUserCache.id, raw: String(raw), h: sbItemHashes(key, valueStr) })); }catch(_){}
     }
     /* load() прийняв значення ключа в памʼять: якщо це рівно те хмарне, що віддав sbGet,
        — саме з цієї версії хмари тепер виросла памʼять, вона й стає базою. Локальну
@@ -13219,7 +13236,7 @@
       try{
         if(!SB_MERGE[key] || typeof valueStr !== 'string') return false;
         const lm = sbLastMerge[key];
-        if(lm && lm.from === valueStr) return { took: lm.took, localH: lm.localH, hash: sbFolderHash };
+        if(lm && lm.from === valueStr) return { took: lm.took, localH: lm.localH, hash: sbItemHash(key) };
         const s = sbSeen[key];
         if(!s || s.value !== valueStr) return false;
         sbBaseSet(key, s.raw, valueStr); return true;
@@ -13247,7 +13264,35 @@
       });
       return { value: JSON.stringify(out), took, held, localH, conflicts };
     }
-    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbFolderHash = sbFolderHash; }catch(_){}   // для тестів стенду
+    /* Те саме для СПИСКУ обʼєктів з id (чати): ті самі правила, що й для папок. Порядок — мій;
+       узяте з хмари стає на місце свого id, нове з хмари — в кінець (у хмарному порядку),
+       видалене там — прибирається. took/held/localH — за id. */
+    function sbMergeList(baseH, localStr, cloudStr, H){
+      let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
+      if(!Array.isArray(L) || !Array.isArray(C)) return null;
+      const mapL = new Map(), mapC = new Map();
+      L.forEach(x => { const id = sbIdOf(x); if(id != null && !mapL.has(id)) mapL.set(id, x); });
+      C.forEach(x => { const id = sbIdOf(x); if(id != null && !mapC.has(id)) mapC.set(id, x); });
+      const pick = new Map(), took = {}, held = {}, localH = {}; let conflicts = 0;
+      new Set([...Object.keys(baseH || {}), ...mapL.keys(), ...mapC.keys()]).forEach(id => {
+        const inL = mapL.has(id), inC = mapC.has(id), hb = baseH ? baseH[id] : undefined;
+        const hl = inL ? H(mapL.get(id)) : undefined, hc = inC ? H(mapC.get(id)) : undefined;
+        localH[id] = hl;
+        if(hc === hb || hl === hc){ if(inL) pick.set(id, mapL.get(id)); return; }
+        if(hl === hb){ if(inC){ pick.set(id, mapC.get(id)); took[id] = mapC.get(id); } else took[id] = null; return; }
+        conflicts++;
+        if(inL){ pick.set(id, mapL.get(id)); if(inC) held[id] = mapC.get(id); }
+        else if(inC){ pick.set(id, mapC.get(id)); took[id] = mapC.get(id); }
+      });
+      const out = [], used = new Set();
+      L.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      C.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      return { value: JSON.stringify(out), took, held, localH, conflicts };
+    }
+    function sbMerge(key, baseH, localStr, cloudStr){
+      return SB_MERGE[key] && SB_MERGE[key].kind === 'arr' ? sbMergeList(baseH, localStr, cloudStr, sbChatHash) : sbMergeBoard(baseH, localStr, cloudStr);
+    }
+    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; }catch(_){}   // для тестів стенду
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
@@ -13892,23 +13937,31 @@
           return { value, raw: iso };
         }
         const cv = sbFromCloud(row.value);
-        const m = sbMergeBoard(baseH, value, cv);
+        const m = sbMerge(key, baseH, value, cv);
+        const H = sbItemHash(key), applyFn = SB_MERGE[key] && SB_MERGE[key].apply;
         if(!m){
           // не дошка-обʼєкт (дуже старий формат) — зводити нема як: моє, хмарне цілим у резерв
           sbKeepMerged(key, cv, 'не вдалось звести з хмарою — хмарну версію відкладено');
         } else {
-          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), 'папку правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
+          if(Object.keys(m.held).length) sbKeepMerged(key, JSON.stringify(m.held), (key === 'board' ? 'папку' : 'запис') + ' правили на двох пристроях (' + Object.keys(m.held).join(', ') + ') — хмарну версію відкладено');
           const took = Object.keys(m.took);
           if(took.length) sbLastMerge[key] = { from: value, took: m.took, localH: m.localH };
           if(took.length){
-            try{ if(typeof window.__boardApplyRemote === 'function') window.__boardApplyRemote(m.took, m.localH, sbFolderHash); }catch(e){ console.error('boardApplyRemote', e); }
+            try{ if(applyFn && typeof window[applyFn] === 'function') window[applyFn](m.took, m.localH, H); }catch(e){ console.error(applyFn, e); }
             // у черзі вже новіша правка (людина друкувала, поки ми зводили) — докласти туди взяте з хмари,
             // але лише в ті папки, яких вона відтоді не чіпала
             if(Object.prototype.hasOwnProperty.call(sbWriteQueue, key)){
               try{
                 const Q = JSON.parse(sbWriteQueue[key]); let ch = false;
-                took.forEach(k => {
-                  const cur = Object.prototype.hasOwnProperty.call(Q, k) ? sbFolderHash(Q[k]) : undefined;
+                if(Array.isArray(Q)){
+                  took.forEach(id => {
+                    const i = Q.findIndex(x => sbIdOf(x) === id), cur = i >= 0 ? H(Q[i]) : undefined;
+                    if(cur !== m.localH[id]) return;
+                    if(m.took[id] === null){ if(i >= 0) Q.splice(i, 1); } else if(i >= 0) Q[i] = m.took[id]; else Q.push(m.took[id]);
+                    ch = true;
+                  });
+                } else took.forEach(k => {
+                  const cur = Object.prototype.hasOwnProperty.call(Q, k) ? H(Q[k]) : undefined;
                   if(cur !== m.localH[k]) return;
                   if(m.took[k] === null) delete Q[k]; else Q[k] = m.took[k];
                   ch = true;
@@ -13920,7 +13973,7 @@
           value = m.value;
         }
         // ця версія хмари вже врахована — наступна спроба пише умовно щодо неї (лише в памʼяті циклу)
-        baseRaw = row.updated_at; baseH = sbBoardHashes(cv);
+        baseRaw = row.updated_at; baseH = sbItemHashes(key, cv);
       }
       return null;   // тричі поспіль хтось писав швидше — повторимо пізніше
     }
@@ -31293,6 +31346,11 @@
       }
     }catch(_){}
     try{ applyChatsRaw(__RAW['chats_v1']); }catch(e){ console.error('chats load',e); }
+    // база звірки перед записом для чатів (S5) — так само, як для дошки вище
+    try{
+      const rc=__RAW['chats_v1'], ad=(window.sbBaseAdopt && typeof rc==='string') ? window.sbBaseAdopt('chats_v1', rc) : false;
+      if(ad && ad.took && window.__chatsApplyRemote) window.__chatsApplyRemote(ad.took, ad.localH, ad.hash, {silent:true});
+    }catch(_){}
     // папки, видалені на іншому пристрої, — геть разом з документом, темами, фото й посиланнями чатів
     try{ applyFolderTombsRaw(tombsGot); }catch(e){ console.error('folder tombs',e); }
     // goals data
@@ -33316,6 +33374,27 @@
     try{ const p=raw?JSON.parse(raw):null; if(Array.isArray(p)) chats=p.filter(c=>c&&c.id).map(normChat); }
     catch(e){ console.error('chats parse',e); }
   }
+  /* Звірка перед записом (S5, 02-storage.js → sbWriteMerged, 29.11.2026): чати, які змінив лише
+     ІНШИЙ пристрій (зокрема видалив), кладемо в памʼять — інакше наступне saveChats() знову
+     записало б «застарілий» список і видалений чат воскрес би. took: {id: чат | null (видалено)},
+     localH: відбиток чату, з яким щойно зводили; hash — та сама функція відбитка. Чат, який тут
+     відтоді вже правили (відбиток інший), не чіпаємо. opts.silent — load() перемалює сам. */
+  window.__chatsApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    Object.keys(took||{}).forEach(id=>{
+      const i=chats.findIndex(c=>c&&String(c.id)===id);
+      const cur=i>=0?hash(chats[i]):undefined;
+      if(cur!==(localH||{})[id]) return;
+      if(took[id]==null){ if(i>=0) chats.splice(i,1); }
+      else { let c=null; try{ c=normChat(JSON.parse(JSON.stringify(took[id]))); }catch(_){} if(!c) return; if(i>=0) chats[i]=c; else chats.push(c); }
+      changed.push(id);
+    });
+    if(changed.length && !(opts&&opts.silent)){
+      if(chKey && changed.indexOf(String(chKey))>=0 && !chatById(chKey)){ chKey=null; try{ goHome(); }catch(_){} }   // відкритий чат видалили на іншому пристрої
+      try{ chatsRefresh(); }catch(_){}
+    }
+    return changed;
+  };
 
   /* ── створення / перейменування / видалення ── */
   function chatCreate(o){
@@ -48906,24 +48985,56 @@
     // (раніше поле стрибало на порозі 120 px і блимало, бо 08b-rich-text.js гасило його на кожен рух екрана).
     // Поки клавіатура відкрита, поле росте не вище половини видимої частини — інакше залазило під верх.
     var vv=window.visualViewport;
-    if(vv){ var kbQ=false, kbLast=-1;
+    // 29.11.2026 (iPhone з іконки: поле ховалось під клавіатурою від першого дотику, хоча в браузері все сходилось):
+    // більше НЕ рахуємо bottom формулою «висота клавіатури», а МІРЯЄМО, де поле справді стоїть, і доводимо
+    // його низ до низу видимої частини. Так байдуже, як саме iOS зсуває екран чи до чого чіпляє fixed.
+    // І ще ~1,2 с після дотику перевіряємо кожен кадр: iPhone повідомляє про клавіатуру із запізненням або ніяк.
+    if(vv){ var kbQ=false, kbH=-1, kbUntil=0, kbDbg=null;
       var kbApply=function(){ kbQ=false;
-        if(!scr.classList.contains('active')){ if(kbLast!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbLast=0; } return; }
-        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою.
-        // Забуваємо висоту (29.11.2026): закриваючи панель, вона скидає bottom, а клавіатура повертається
-        // тієї ж висоти — без цього h===kbLast і поле лишалось під клавіатурою («⌄ До клавіатури»)
-        if(box.classList.contains('pgc-panemode')){ kbLast=-1; return; }
-        var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        if(!scr.classList.contains('active')){ if(kbH!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbH=0; } kbDebug(null); return; }
+        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою; після неї — рахуємо наново
+        if(box.classList.contains('pgc-panemode')){ kbH=-1; return; }
+        // висота клавіатури — без offsetTop (як kbHeight у 27-canvas.js): коли iPhone сам зсуває екран до поля,
+        // offsetTop росте, а клавіатура та сама
+        var h=Math.max(0, Math.round(window.innerHeight - vv.height));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
-        if(h===kbLast) return; kbLast=h;
         // + острівці Safari над клавіатурою (iOS 26 їх не рахує — window.kbAcc, 03-platform.js)
         var acc=h?window.kbAcc(h):0;
-        box.style.bottom = h ? (h+acc+8)+'px' : '';
-        wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
-        document.body.style.setProperty('--pgc-kb', (h+acc)+'px');
+        if(h!==kbH){ kbH=h;
+          wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
+          document.body.style.setProperty('--pgc-kb', (h+acc)+'px'); }
+        var target=null;
+        if(!h){ if(box.style.bottom) box.style.bottom=''; }
+        else if(!box.hidden){
+          target=Math.round(vv.offsetTop + vv.height - acc - 8);   // де має бути низ поля
+          var r=box.getBoundingClientRect(), cur=parseFloat(box.style.bottom);
+          if(isNaN(cur)) cur=parseFloat(getComputedStyle(box).bottom)||0;
+          var nb=Math.round(Math.max(0, Math.min(window.innerHeight-60, cur + (r.bottom - target))));
+          if(Math.abs(nb-cur)>=1) box.style.bottom=nb+'px';
+        }
+        kbDebug(h, acc, target);
+        if(performance.now()<kbUntil) kb();   // клавіатура ще їде — дивимось і наступний кадр
       };
       var kb=function(){ if(kbQ) return; kbQ=true; requestAnimationFrame(kbApply); };
-      vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); }
+      // ТИМЧАСОВО (29.11.2026, до перевірки на iPhone): цифри клавіатури — лише власнику (upDevOn, 30-dev-gate.js)
+      var kbDebug=function(h, acc, target){
+        var on=h>0 && typeof window.upDevOn==='function' && window.upDevOn();   // лише поки відкрита клавіатура
+        if(!on){ if(kbDbg){ kbDbg.remove(); kbDbg=null; } return; }
+        if(!kbDbg){ kbDbg=document.createElement('div'); kbDbg.setAttribute('aria-hidden','true');
+          kbDbg.style.cssText='position:fixed;left:8px;right:8px;z-index:100003;pointer-events:none;padding:4px 8px;border-radius:8px;'
+            +'background:rgba(0,0,0,.78);color:#7CFC8A;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;';
+          document.body.appendChild(kbDbg); }
+        var r=box.getBoundingClientRect(), sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+        kbDbg.style.top=Math.round((vv.offsetTop||0)+60)+'px';
+        kbDbg.textContent='вікно '+window.innerHeight+' · видно '+Math.round(vv.height)+' · зсув '+Math.round(vv.offsetTop)+' · scrollY '+Math.round(window.scrollY)
+          +'\nклав '+h+' · острівці '+acc+' · '+(sa?'з іконки':'Safari')
+          +'\nполе '+Math.round(r.top)+'–'+Math.round(r.bottom)+' · ціль '+(target==null?'—':target)+' · bottom '+(box.style.bottom||'css');
+      };
+      var kbWatch=function(){ kbUntil=performance.now()+1200; kb(); };
+      vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);
+      window.addEventListener('resize',kb);   // якщо iOS таки стискає саме вікно
+      document.addEventListener('focusin',function(e){ if(scr.contains(e.target)||box.contains(e.target)) kbWatch(); });
+      document.addEventListener('focusout',function(e){ if(scr.contains(e.target)||box.contains(e.target)) kbWatch(); }); }
     // видно лише в документі (і не в «Стрічці» папки); на ноутбуці — по ширині колонки документа
     function sync(){
       var on=scr.classList.contains('active')&&!scr.classList.contains('lk-feedmode')&&!!bridge();
