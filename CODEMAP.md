@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 113 |
-| Рядків JS | 43369 |
+| Рядків JS | 43391 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13408 |
 | Сутностей верхнього рівня | 3399 |
@@ -129,7 +129,7 @@
 | `src/web/sw.js` | 109 | 9 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
-| `tools/smoke.js` | 61 | 5 |
+| `tools/smoke.js` | 83 | 5 |
 | `tools/test-migrations.js` | 377 | 34 |
 | `tools/test-month.js` | 198 | 7 |
 | `tools/test-rls.mjs` | 132 | 16 |
