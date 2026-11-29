@@ -43,19 +43,41 @@ app.whenReady().then(async () => {
         try{ await window[f](); await sleep(350); steps.push({f,ok:1,scr:visible()}); }
         catch(e){ steps.push({f,err:String(e&&e.stack||e).slice(0,300)}); }
       }
+      // Дії, а не лише екрани (29.11.2026): «Фокус» і котик 10 днів були зламані тихою
+      // підміною функцій (fcRender / fcBindDrag), а прохід екранами цього не бачив.
+      const taps=[];
+      const tap=async(name,fn)=>{ try{ const r=await fn(); taps.push(r===null?{name,skip:1}:r?{name,ok:1}:{name,err:'не той результат'}); }
+        catch(e){ taps.push({name,err:String(e&&e.message||e).slice(0,200)}); } };
+      await tap('Фокус', async()=>{
+        if(typeof window.goHome==='function') await window.goHome();
+        const b=document.getElementById('homeFocusBtn'); if(!b) return null;
+        b.click(); await sleep(500);
+        const ov=document.querySelector('.fc-ov'); const ok=!!(ov&&ov.innerText.trim().length>20);
+        if(ov) ov.remove(); return ok; });
+      await tap('Котик тягнеться', async()=>{
+        const c=document.getElementById('flowCap'); if(!c||c.offsetParent===null&&getComputedStyle(c).display==='none') return null;
+        return c.__fcDrag===true; });
+      await tap('Полотно', async()=>{
+        if(typeof window.fcvRender!=='function') return false;
+        const box=document.createElement('div'); box.style.width='340px'; document.body.appendChild(box);
+        try{ window.fcvRender(box,[{id:'smoke1',type:'text',text:'Перевірка'}],'__smoke');
+          return !!box.querySelector('.fc-desk [data-fc="smoke1"]'); } finally{ box.remove(); } });
       const cs=document.getElementById('crashScreen')||document.querySelector('.crash-screen,#crash');
-      return {steps, crash: !!(cs&&cs.offsetParent!==null), bodyLen: document.body.innerText.length};
+      return {steps, taps, crash: !!(cs&&cs.offsetParent!==null), bodyLen: document.body.innerText.length};
     })()`);
   } catch (e) { errors.push('executeJavaScript: ' + e.message); }
   clearTimeout(timer);
   const stepErr = res.steps.filter(s => s.err);
   console.log('Екрани: ' + res.steps.map(s => s.skip ? '·' + s.f + '(нема)' : s.err ? '✗' + s.f : '✓' + s.f).join(' '));
   stepErr.forEach(s => console.log('   ✗ ' + s.f + ': ' + s.err));
+  const taps = res.taps || [], tapErr = taps.filter(t => t.err);
+  console.log('Дії: ' + taps.map(t => t.skip ? '·' + t.name + '(нема)' : t.err ? '✗' + t.name : '✓' + t.name).join(' '));
+  tapErr.forEach(t => console.log('   ✗ ' + t.name + ': ' + t.err));
   if (res.crash) console.log('   ✗ показано аварійний екран');
   if (res.bodyLen < 50) errors.push('сторінка майже порожня (' + res.bodyLen + ' симв.)');
   console.log('Помилок у консолі: ' + errors.length + (noise.length ? ` (+${noise.length} мережевого шуму, не рахую)` : ''));
   errors.slice(0, 25).forEach(m => console.log('   ✗ ' + m));
-  const bad = errors.length + stepErr.length + (res.crash ? 1 : 0);
+  const bad = errors.length + stepErr.length + tapErr.length + (res.crash ? 1 : 0);
   console.log(bad ? `\n❌ Димовий тест: проблем ${bad}` : '\n✅ Димовий тест: чисто');
   app.exit(bad ? 1 : 0);
 });
