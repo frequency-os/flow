@@ -248,6 +248,7 @@
     if(moOwnFolder(cur.folderKey)) t.folder=cur.folderKey;   // у «Плані» справа покаже папку цілі
     plData().tasks.push(t); saveGoals(); (typeof rer==='function'?rer:ypRender)();
     try{ plToast(ypT('＋ крок у «Плані»','＋ step in Plan')); }catch(_){}
+    return t;
   }
 
   // ── дорога: 4 квартали від сьогодні, кроки (віхи) цілі в кожному ──
@@ -321,7 +322,7 @@
     q('[data-ypfree]').forEach(b=>b.onclick=()=>{ ypShowFree=!ypShowFree; rer(); });
     q('[data-ypflow]').forEach(b=>b.onclick=ypFlowOpen);
     q('[data-ypnext]').forEach(b=>b.onclick=ypFlowOpenNext);
-    q('[data-ypcatch]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypcatch); if(g) ypFlowCatch(g); });   // стіна й «Мій рік», 24.11   // етап 12
+    q('[data-ypcatch]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypcatch); if(g) ypCatch(g,b); });   // 29.11: спершу 3 виходи застосунку   // стіна й «Мій рік», 24.11   // етап 12
     q('[data-ypjn]').forEach(b=>b.onclick=()=>{ mrDetail=false; goJournal({tab:'year'}); });
     q('[data-ypopen]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrGoalPage(g); });
     q('[data-ypfpick]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrPickFolder(g,rer); });   // етап 3
@@ -541,8 +542,8 @@
      з goalId, як ypPushTask) · money (лише СУМА-мета цілі; гроші ніхто не переказує).
      Пише тими самими формами, що й кнопки, лише після ypReady(); кожен запис — у undo для aiLog. */
   const YP_BATCH_MAX=30;
-  const YP_TYPE_UK={goal:'Ціль',quarter_step:'Дорога',week_step:'План',money:'Гроші'};
-  const YP_TYPE_EN={goal:'Goal',quarter_step:'Road',week_step:'Plan',money:'Money'};
+  const YP_TYPE_UK={goal:'Ціль',quarter_step:'Дорога',week_step:'План',money:'Гроші',move_step:'Перенести',finish:'Фініш'};
+  const YP_TYPE_EN={goal:'Goal',quarter_step:'Road',week_step:'Plan',money:'Money',move_step:'Move',finish:'Finish'};
   function ypYm(off){ const d=new Date(ymdLocal()+'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth()+off); return ymdLocal(d).slice(0,7); }
   // перевірка й привʼязка до справжніх цілей ДО шторки; неоднозначне — моделі, не людині
   function ypBatchPrepare(items){
@@ -575,6 +576,29 @@
         if(goals.some(g=>low(g.name)===low(name))){ errors.push('#'+(i+1)+': ціль «'+name.slice(0,40)+'» вже є — не дублюю'); return; }
         if(rows.some(r=>r.type==='goal'&&low(r.name)===low(name))){ errors.push('#'+(i+1)+': ціль «'+name.slice(0,40)+'» двічі в пакеті'); return; }
         rows.push({type, name, label:name}); return;
+      }
+      /* 29.11.2026 «Перепланувати»: лише НАЯВНІ цілі й віхи. move_step — віха (фрагмент тексту step) на інший місяць ym;
+         finish — нова дата фінішу ds (від завтра до +2 років). Двічі ту саму віху/фініш в одному пакеті не приймаємо. */
+      if(type==='move_step'||type==='finish'){
+        const ref=resolve(it.goal,i); if(!ref) return;
+        if(!ref.g){ errors.push('#'+(i+1)+': '+type+' — лише для наявної цілі'); return; }
+        const g=ref.g, gName=String(g.name||'');
+        if(type==='finish'){
+          const ds=String(it.ds||''), max=ypAddDays(td,730);
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)||ymdLocal(new Date(ds+'T12:00:00'))!==ds||ds<=td||ds>max){ errors.push('#'+(i+1)+': ds «'+ds.slice(0,12)+'» — потрібна дата РРРР-ММ-ДД після '+td+' і до '+max); return; }
+          if(rows.some(r=>r.type==='finish'&&r.ref.g===g)){ errors.push('#'+(i+1)+': фініш «'+gName.slice(0,40)+'» двічі в пакеті'); return; }
+          const old=mrDueDs(g);
+          rows.push({type, ref, ds, label:gName+' · '+ypT('фініш ','finish ')+(old?ypDateTxt(old)+' → ':'')+ypDateTxt(ds)}); return;
+        }
+        const ym=String(it.ym||''), f=low(it.step);
+        if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)||ym<ymMin||ym>ymMax){ errors.push('#'+(i+1)+': ym «'+ym.slice(0,10)+'» — потрібен РРРР-ММ від '+ymMin+' до '+ymMax); return; }
+        if(!f){ errors.push('#'+(i+1)+': move_step без step (фрагмент тексту віхи)'); return; }
+        const lv=jnLevels(g).filter(m=>!m.done), ex=lv.filter(m=>low(m.t)===f), part=ex.length?ex:lv.filter(m=>low(m.t).includes(f));
+        if(!part.length){ errors.push('#'+(i+1)+': у «'+gName.slice(0,40)+'» нема незробленої віхи «'+String(it.step).slice(0,40)+'»'); return; }
+        if(part.length>1){ ambiguous.push('«'+gName.slice(0,40)+'» / «'+String(it.step).slice(0,40)+'» → '+part.slice(0,5).map(m=>'«'+String(m.t||'').slice(0,40)+'»').join(', ')); return; }
+        const m=part[0];
+        if(rows.some(r=>r.type==='move_step'&&r.m===m)){ errors.push('#'+(i+1)+': віха «'+String(m.t||'').slice(0,40)+'» двічі в пакеті'); return; }
+        rows.push({type, ref, m, ym, label:gName+' · «'+String(m.t||'').slice(0,60)+'» '+mrMonth(m.ym,true)+' → '+mrMonth(ym,true)}); return;
       }
       if(type==='quarter_step'||type==='week_step'||type==='money'){
         const ref=resolve(it.goal,i); if(!ref) return;
@@ -635,7 +659,7 @@
   // запис обраних пунктів; повертає {done:[рядки], undo:{goals,ms,tasks,money}}
   function ypBatchApply(rows,idx){
     const pick=idx.map(i=>rows[i]).filter(Boolean);
-    const undo={goals:[],ms:[],tasks:[],money:[]}, done=[], newIds={};
+    const undo={goals:[],ms:[],tasks:[],money:[],moves:[],dues:[]}, done=[], newIds={};
     const uid=p=>p+Date.now()+'_'+Math.random().toString(36).slice(2,6);
     if(!Array.isArray(goalsData.goals)) goalsData.goals=[];
     let hasMain=goalsData.goals.some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
@@ -658,6 +682,19 @@
         g.money=Object.assign({}, (g.money&&typeof g.money==='object')?g.money:{}, {sum:r.sum});
         if(e0){ e0.goal=r.sum; envTouched=true; }   // як ручна кнопка (57-my-plan.js mrSumSheet): ціль конверта = та сама сума
         done.push(ypT('сума «','sum “')+(g.name||'')+ypT('» = ','” = ')+r.sum); return;
+      }
+      if(r.type==='finish'){
+        const had=Object.prototype.hasOwnProperty.call(g,'due');
+        undo.dues.push({gid:String(g.id), had, prev:had?g.due:null}); g.due=r.ds;
+        done.push(ypT('фініш «','finish “')+(g.name||'')+ypT('» = ','” = ')+r.ds); return;
+      }
+      if(r.type==='move_step'){
+        const m=(g.ms||[]).find(x=>x===r.m);
+        if(!m||m.done){ lost.push(r.label); return; }   // віху прибрали чи відмітили, поки була шторка
+        if(!m.id) m.id=uid('ms_');   // стара віха без id — інакше відкат не знайде саме її (рецензія 29.11)
+        undo.moves.push({gid:String(g.id), id:String(m.id), ym:m.ym, due:m.due||''});
+        m.ym=r.ym; delete m.due;   // своя дата належала старому місяцю
+        done.push(ypT('віха «','step “')+(m.t||'')+ypT('» → ','” → ')+mrMonth(r.ym,true)); return;
       }
       if(r.type==='quarter_step'){
         if(!Array.isArray(g.ms)) g.ms=[];
@@ -686,6 +723,9 @@
       if(x.envId){ const e=(envelopes||[]).find(v=>v&&String(v.id)===x.envId); if(e){ e.goal=x.envPrev; envTouched=true; } }
     });
     if(envTouched) try{ saveEnvelopes(); }catch(_){}
+    (u.moves||[]).forEach(x=>{ const g=jnGoalById(x.gid), m=g&&(g.ms||[]).find(v=>v&&String(v.id||'')===x.id);
+      if(m&&x.id){ m.ym=x.ym; if(x.due) m.due=x.due; else delete m.due; } });
+    (u.dues||[]).forEach(x=>{ const g=jnGoalById(x.gid); if(!g) return; if(x.had) g.due=x.prev; else delete g.due; });
     (u.goals||[]).forEach(id=>{
       const g=jnGoalById(id); if(!g) return;
       // ціль, якою людина вже користується (гроші в конверті, свої кроки, відмітки трекера, розклад у планері), — лишаємо
@@ -738,35 +778,36 @@
   function ypStatus(g){
     const pct=ypPct(g);
     if(pct>=100||jnStatus(g)==='archive') return {k:'done'};
+    if(jnStatus(g)==='pause') return {k:'pause'};   // «Перепланувати» (29.11): пауза — свідомий вибір, не «позаду»
     const td=ymdLocal(), qs=mrQuarters()[0], qStart=qs.y+'-'+String(qs.q*3+1).padStart(2,'0');
     const lv=jnLevels(g), sum=mrMoneySum(g), n=jnNum(g), pace=n?ypNumPace(g,n):null;
     const sens=ypPrefs().sens, slack=sens==='soft'?20:sens==='strict'?5:10;   // ⚙: Мʼяко · Звичайно · Суворо
-    const why=[];
+    const why=[], src=[];   // src — звідки сигнал (для виходів «Наздогнати»): ms · money · num · time
     // 1) віха минулого кварталу (або з власною датою, що минула) — не відмічена
     const miss=lv.find(m=>!m.done&&(mrDueOk(m.due)?m.due<td:m.ym<qStart));
-    if(miss) why.push(ypT('пропущено крок «','missed step “')+String(miss.t||'').slice(0,40)+ypT('»','”'));
+    if(miss){ why.push(ypT('пропущено крок «','missed step “')+String(miss.t||'').slice(0,40)+ypT('»','”')); src.push('ms'); }
     // 2) гроші: за минулий місяць відкладено менше, ніж треба щомісяця (лише якщо ціль уже жила того місяця)
     if(sum&&mrSaved(g)<sum){
       const per=mrPerMonth(g), pym=ypPrevYm(), st=ypStartDs(g);
       if(per>0&&st&&st.slice(0,7)<=pym){ const got=ypMonthSaved(g,pym);
-        if(sens==='soft'?got<=0:got<per) why.push(ypT('за ','for ')+mrMonth(pym,true)+' '+mrK(got,g)+ypT(' з ',' of ')+mrK(per,g)); }
+        if(sens==='soft'?got<=0:got<per){ why.push(ypT('за ','for ')+mrMonth(pym,true)+' '+mrK(got,g)+ypT(' з ',' of ')+mrK(per,g)); src.push('money'); } }
     }
     // 3) «Число» відстає від темпу (те саме, що показує трекер)
-    if(pace&&!pace.ok&&sens!=='soft') why.push(ypT('«Число» позаду на ','Number behind by ')+ypFmtNum(pace.gap));
-    if(why.length) return {k:'behind', why:why[0], n:why.length};
+    if(pace&&!pace.ok&&sens!=='soft'){ why.push(ypT('«Число» позаду на ','Number behind by ')+ypFmtNum(pace.gap)); src.push('num'); }
+    if(why.length) return {k:'behind', why:why[0], n:why.length, src:src[0], ms:miss?String(miss.id||''):''};
     if((lv.length||sum||pace)&&sens!=='strict') return {k:'ok'};   // суворо — час перевіряємо завжди
     // А) запасне правило часу — коли сигналам нема з чого рахувати
     const due=mrDueDs(g), st=ypStartDs(g);
     if(due&&st&&due>st&&jnHasMeasure(g)){
       const day=s=>new Date(s+'T12:00:00').getTime(), f=Math.max(0,Math.min(1,(day(td)-day(st))/(day(due)-day(st))));
       const tp=Math.round(f*100);
-      if(tp-pct>slack) return {k:'behind', why:ypT('минуло ','')+tp+ypT('% часу, зроблено ','% of time gone, ')+pct+ypT('%','% done')};
+      if(tp-pct>slack) return {k:'behind', why:ypT('минуло ','')+tp+ypT('% часу, зроблено ','% of time gone, ')+pct+ypT('%','% done'), n:1, src:'time', ms:''};
       return {k:'ok'};
     }
     return (jnHasMeasure(g)||lv.length||sum||pace)?{k:'ok'}:{k:'none'};
   }
   function ypStatusTxt(s){
-    return s.k==='done'?ypT('здійснено','done'):s.k==='behind'?ypT('позаду · ','behind · ')+s.why:s.k==='none'?ypT('кроків ще нема','no steps yet'):ypT('у темпі','on track');
+    return s.k==='done'?ypT('здійснено','done'):s.k==='pause'?ypT('на паузі','paused'):s.k==='behind'?ypT('позаду · ','behind · ')+s.why:s.k==='none'?ypT('кроків ще нема','no steps yet'):ypT('у темпі','on track');
   }
   // «Мій рік»: стан цілі під героєм — лише коли позаду (з причиною й «Наздогнати»)
   function ypStatusRow(g){
@@ -794,7 +835,7 @@
     const w=s.k==='done'?ypWishOf(g):null, proof=w&&w.proofImg?safeImg(w.proofImg):'', src=proof||ph;
     const fp=proof?'':jnMissionFocus(g);   // фото-доказ — інший знімок, для нього точки нема
     const role=jnRole(g)==='main'&&s.k!=='done'?`<span class="yw-tag">${ypT('головна','main')}</span>`:'';
-    const meta=s.k==='done'?'':[s.k==='none'?'':pct+'%', ypDaysTxt(g)].filter(Boolean).join(' · ');
+    const meta=s.k==='done'?'':[s.k==='pause'?ypT('пауза','paused'):'', s.k==='none'?'':pct+'%', ypDaysTxt(g)].filter(Boolean).join(' · ');
     return `<div class="yw-card${big?' big':''}${src?' ph':''} st-${s.k}" style="--c:${c};${src?`background-image:url('${esc(src)}');${fp}`:''}">
       <button class="yw-hit" data-ypwall="${esc(g.id)}" aria-label="${esc(String(g.name||ypT('Ціль','Goal'))+' — '+ypStatusTxt(s))}"></button>
       ${role}${s.k==='done'?'<span class="yw-ok" aria-hidden="true">✓</span>':''}
@@ -1077,13 +1118,96 @@
       +`<div class="yp-menu">${items.map((it,i)=>`<button class="yp-mi${it.primary?' pri':''}" data-ypmi="${i}"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')}</div>`,
       (pop,close)=>pop.querySelectorAll('[data-ypmi]').forEach(b=>b.onclick=()=>{ const it=items[+b.dataset.ypmi]; close(); if(it&&typeof it.onClick==='function') it.onClick(); }));
   }
+  /* «Перепланувати одним дотиком» (29.11.2026): «Наздогнати» → 3 виходи, які рахує сам застосунок, + «Порадитись із Флоу».
+     Кожен вихід перевіряємо НАПЕРЕД: пробуємо зміну на живих даних, питаємо ypStatus і одразу повертаємо як було —
+     тож «Перенести» показуємо лише тоді, коли воно справді знімає «позаду». Після дотику — «Скасувати» в повідомленні. */
+  function ypTry(g,apply,revert){ apply(); try{ return ypStatus(g); }finally{ revert(); } }
+  // віха: на наступний місяць (своя дата — на +14 днів); null — якщо віхи нема
+  function ypMoveMsPlan(g,s){
+    const m=s.ms&&(g.ms||[]).find(x=>x&&String(x.id)===s.ms); if(!m) return null;
+    const due=mrDueOk(m.due)?ypAddDays(ymdLocal(),14):'', ym=due?due.slice(0,7):ypYm(1);
+    return {m, ym, due, label:due?ypDateTxt(due):mrMonth(ym,true)};
+  }
+  function ypMoveMsSet(m,ym,due){ m.ym=ym; if(due) m.due=due; else delete m.due; }
+  // фініш: найменший зсув на 2/4 тижні чи 1–12 місяців, з яким ціль більше не «позаду»; null — такого нема
+  function ypFinishPlan(g){
+    const old=mrDueDs(g); if(!old) return null;
+    const had=Object.prototype.hasOwnProperty.call(g,'due'), prev=g.due;
+    const tries=[14,28].map(d=>ypAddDays(old,d));
+    for(let k=2;k<=12;k++){ const d=new Date(old+'T12:00:00'); d.setMonth(d.getMonth()+k); tries.push(ymdLocal(d)); }
+    for(const ds of tries){
+      const r=ypTry(g,()=>{ g.due=ds; },()=>{ if(had) g.due=prev; else delete g.due; });
+      if(r.k!=='behind') return {old, ds};
+    }
+    return null;
+  }
+  function ypUndoToast(msg,undo){
+    document.querySelectorAll('.yp-undo').forEach(x=>x.remove());
+    try{ const pt=document.getElementById('plToast'); if(pt) pt.classList.remove('show'); }catch(_){}   // одне повідомлення, а не два одне на одному
+    const t=document.createElement('div'); t.className='yp-undo'; t.setAttribute('role','status');
+    t.innerHTML=`<span>${esc(msg)}</span><button type="button">${esc(ypT('Скасувати','Undo'))}</button>`;
+    document.body.appendChild(t);
+    const kill=()=>{ clearTimeout(tm); t.remove(); }, tm=setTimeout(kill,6000);
+    t.querySelector('button').onclick=()=>{ kill(); if(!ypReady()){ ypNotReady(); return; } try{ undo(); }catch(e){ console.error('ypUndo',e); } };
+  }
+  function ypAfter(g,msg,undo){
+    saveGoals(); ypRender(); try{ if(typeof plRerender==='function') plRerender(); }catch(_){}
+    const s=ypStatus(g);   // чесно: якщо лишилась інша причина — так і кажемо
+    ypUndoToast(s.k==='behind'?msg+ypT(' · ще позаду: ',' · still behind: ')+s.why:msg, ()=>{ undo(); saveGoals(); ypRender(); try{ if(typeof plRerender==='function') plRerender(); }catch(_){} });
+  }
+  function ypCatch(g,anchor){
+    const s=ypStatus(g); if(s.k!=='behind'){ ypRender(); return; }
+    const name=String(g.name||''), items=[];
+    // 1) менший крок сьогодні — S-справа в «План»
+    const mv=s.src==='ms'?ypMoveMsPlan(g,s):null;
+    const stepTxt=mv?ypT('Почати: ','Start: ')+String(mv.m.t||'').slice(0,120):'';
+    items.push({ label:ypT('Менший крок сьогодні','A smaller step today'), sub:ypT('S · 15 хв у «Плані»','S · 15 min in Plan'), primary:true, onClick:()=>{
+      inputModal({ title:ypT('Крок на сьогодні','Step for today'), value:stepTxt, placeholder:ypT('Напр. Подзвонити в банк','E.g. Call the bank'),
+        pick:Object.assign(ypSzPick(),{value:'s'}), onOk:(v,_e,sz)=>{
+          v=String(v||'').trim().slice(0,200); if(!v) return;
+          const t=ypPushTask(g,v,ymdLocal(),ypRender,sz||'s'); if(!t) return;
+          try{ if(typeof plRerender==='function') plRerender(); }catch(_){}
+          ypUndoToast(ypT('Крок на сьогодні додано','Step for today added'), ()=>{ const p=plData(); p.tasks=(p.tasks||[]).filter(x=>x!==t); saveGoals(); ypRender(); try{ if(typeof plRerender==='function') plRerender(); }catch(_){} });
+        }});
+    }});
+    // 2) перенести — віху на наступний місяць або фініш на стільки, щоб темп сходився
+    if(mv){
+      items.push({ label:ypT('Перенести крок','Move the step'), sub:ypT('«','“')+String(mv.m.t||'').slice(0,40)+ypT('» → ','” → ')+mv.label, onClick:()=>{
+        if(!ypReady()){ ypNotReady(); return; }
+        const cur=jnGoalById(g.id), m=cur&&(cur.ms||[]).find(x=>x&&String(x.id)===s.ms); if(!m) return;
+        const pYm=m.ym, pDue=m.due; ypMoveMsSet(m,mv.ym,mv.due);
+        ypAfter(cur, ypT('Крок перенесено: ','Step moved: ')+mv.label, ()=>{ const c=jnGoalById(cur.id), x=c&&(c.ms||[]).find(v=>v&&String(v.id)===s.ms); if(x) ypMoveMsSet(x,pYm,pDue); });
+      }});
+    } else {
+      const fp=ypFinishPlan(g);
+      if(fp) items.push({ label:ypT('Перенести фініш','Move the finish'), sub:ypDateTxt(fp.old)+' → '+ypDateTxt(fp.ds), onClick:()=>{
+        if(!ypReady()){ ypNotReady(); return; }
+        const cur=jnGoalById(g.id); if(!cur) return;   // синк міг замінити цілі, поки відкрите віконце
+        const had=Object.prototype.hasOwnProperty.call(cur,'due'), prev=cur.due; cur.due=fp.ds;
+        ypAfter(cur, ypT('Фініш тепер ','Finish now ')+ypDateTxt(fp.ds), ()=>{ const c=jnGoalById(cur.id); if(!c) return; if(had) c.due=prev; else delete c.due; });
+      }});
+    }
+    // 3) пауза — ціль лишається, але не «позаду»; повернути — у Журналі (місія → Стан) або «Скасувати»
+    items.push({ label:ypT('Пауза','Pause'), sub:ypT('ціль лишається, тиск — ні','the goal stays, the pressure goes'), onClick:()=>{
+      if(!ypReady()){ ypNotReady(); return; }
+      const cur=jnGoalById(g.id); if(!cur) return;
+      const prev=cur.status; cur.status='pause';
+      ypAfter(cur, ypT('«','“')+name.slice(0,40)+ypT('» на паузі','” paused'), ()=>{ const c=jnGoalById(cur.id); if(!c) return; if(prev) c.status=prev; else delete c.status; });
+    }});
+    items.push({ label:'✦ '+ypT('Порадитись із Флоу','Ask Flow'), sub:ypT('запропонує пакетом — ти вибереш галочками','suggests a batch — you pick with checkboxes'), onClick:()=>ypFlowCatch(g) });
+    ypMenu(anchor, ypT('Як наздогнати «','How to catch up “')+name.slice(0,40)+ypT('»','”'), items, ypT('Позаду: ','Behind: ')+s.why);
+  }
+  // дата з роком, якщо не цей рік: «12 квіт» / «12 квіт 2027»
+  function ypDateTxt(ds){ if(!mrDueOk(ds)) return ''; const y=ds.slice(0,4);
+    if(mrEn()){ try{ return new Date(ds+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:y===ymdLocal().slice(0,4)?undefined:'numeric'}); }catch(_){ } }
+    return jnDateTxt(ds)+(y===ymdLocal().slice(0,4)?'':' '+y); }
   // «✦ Наздогнати»: Флоу з ВПИСАНИМ (не надісланим) питанням; зміни — лише шторкою year_plan з галочками
   function ypFlowCatch(g){
     if(!window.aiChatSheet) return;
     const s=ypStatus(g);
     const q=ypT('Ціль «','My goal “')+String(g.name||'').slice(0,80)+ypT('» позаду: ','” is behind: ')+(s.why||'')
-      +ypT('. Запропонуй пакетом, як наздогнати: 2–3 кроки на цей тиждень і що перенести в дорозі року.',
-           '. Suggest as one batch how to catch up: 2–3 steps for this week and what to move on the road of the year.');
+      +ypT('. Запропонуй пакетом, як наздогнати: менший крок на сьогодні, 2–3 кроки на цей тиждень, а якщо не встигаю — перенести віху чи фініш на реальну дату.',
+           '. Suggest as one batch how to catch up: a smaller step today, 2–3 steps for this week, and if I can’t make it — move the step or the finish to a realistic date.');
     window.aiChatSheet();
     setTimeout(()=>{ const i=document.getElementById('aiInput'); if(i&&!i.value){ i.value=q; try{ i.dispatchEvent(new Event('input',{bubbles:true})); i.focus(); }catch(_){} } }, 60);
   }

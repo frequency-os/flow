@@ -532,7 +532,9 @@
       description:'План року ПАКЕТОМ (екран «Мій рік»): кілька нових цілей, кроків по кварталах, кроків на тиждень і сум-мет за ОДИН виклик. '
         +'Людина бачить усі пункти в шторці з галочками і застосовує обрані одним натиском — тому це одна зміна для ліміту. До 30 пунктів. '
         +'type: goal (нова ціль, goal = назва) · quarter_step (віха: goal, t, ym РРРР-ММ у межах 12 місяців від поточного) · '
-        +'week_step (справа в «Плані»: goal, t, ds РРРР-ММ-ДД від сьогодні до +31 дня) · money (лише СУМА-мета цілі: goal, sum; гроші НЕ переказує). '
+        +'week_step (справа в «Плані»: goal, t, ds РРРР-ММ-ДД від сьогодні до +31 дня) · money (лише СУМА-мета цілі: goal, sum; гроші НЕ переказує) · '
+        +'move_step (ПЕРЕНЕСТИ наявну незроблену віху: goal, step = фрагмент її тексту, ym РРРР-ММ — новий місяць) · finish (нова дата фінішу наявної цілі: goal, ds РРРР-ММ-ДД, після сьогодні, до +2 років). '
+        +'Коли ціль позаду, пропонуй людині вибір у ОДНОМУ пакеті: менший крок сьогодні (week_step size S на сьогодні) і/або move_step пропущеної віхи і/або finish на реальну дату — не все разом без потреби. '
         +'goal для кроків/сум — фрагмент назви наявної цілі або точна назва нової цілі з цього ж пакета. '
         +'Неоднозначні назви повертаються тобі списком — уточни й виклич знову. Перед пакетом подивись цілі через get_data goals. '
         +'Кожному week_step став size: S (до ~15 хв: дзвінок, одна дія), M (~1 год), L (~3 год, пів дня); людина бачить і може змінити розмір у шторці. '
@@ -540,11 +542,12 @@
       input_schema:{ type:'object', properties:{
         note:{ type:'string', description:'одне речення для людини над списком: на чому тримається план' },
         items:{ type:'array', items:{ type:'object', properties:{
-          type:{ type:'string', enum:['goal','quarter_step','week_step','money'] },
+          type:{ type:'string', enum:['goal','quarter_step','week_step','money','move_step','finish'] },
           goal:{ type:'string' },
           t:{ type:'string', description:'текст кроку (quarter_step / week_step)' },
-          ym:{ type:'string', description:'РРРР-ММ для quarter_step' },
-          ds:{ type:'string', description:'РРРР-ММ-ДД для week_step' },
+          ym:{ type:'string', description:'РРРР-ММ для quarter_step і move_step' },
+          ds:{ type:'string', description:'РРРР-ММ-ДД для week_step і finish' },
+          step:{ type:'string', description:'фрагмент тексту наявної віхи для move_step' },
           sum:{ type:'number', description:'сума-мета для money' },
           size:{ type:'string', enum:['S','M','L'], description:'розмір week_step: S≈15 хв, M≈1 год, L≈3 год; без поля — M' }
         }, required:['type','goal'] } }
@@ -655,6 +658,9 @@
       if(g.from||g.to) parts.push(String(g.from||'?').slice(0,30)+' → '+String(g.to||'?').slice(0,30));
       const lv=(typeof ylGoalMs==='function'?ylGoalMs(g):[]).slice(0,8).map(m=>(m.done?'✓ ':'')+String(m.t||'').slice(0,60)+(m.due?' до '+m.due:' ('+m.ym+')'));
       if(lv.length) parts.push('рівні: '+lv.join('; '));
+      // 29.11 «Перепланувати»: фініш і стан — щоб Флоу бачив те саме «позаду», що й людина, і міг запропонувати move_step / finish
+      try{ const due=typeof mrDueDs==='function'?mrDueDs(g):''; if(due) parts.push('фініш: '+due+(g.due?'':' (за останньою віхою)'));
+        if(typeof ypStatus==='function'){ const ys=ypStatus(g); if(ys.k==='behind'||ys.k==='pause') parts.push('стан: '+ypStatusTxt(ys)); } }catch(_){}
       const sc=g.sched;
       if(sc&&Array.isArray(sc.dows)&&sc.dows.length){
         const D=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
