@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 115 |
-| Рядків JS | 44823 |
+| Рядків JS | 44826 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13408 |
 | Сутностей верхнього рівня | 3502 |
@@ -113,7 +113,7 @@
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/page-editor/01-palette.js` | 217 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1191 | 60 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1194 | 60 |
 | `src/scripts/page-editor/04-table.js` | 228 | 26 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 803 | 47 |
@@ -3723,9 +3723,9 @@
 | `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:926` |
 | `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:933` |
 | `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:948` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1170` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1171` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1176` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1173` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1174` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1179` |
 
 ### `src/scripts/page-editor/04-table.js` — 26 сутностей
 

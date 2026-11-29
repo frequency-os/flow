@@ -1133,7 +1133,10 @@
     if(vv){ var kbQ=false, kbLast=-1;
       var kbApply=function(){ kbQ=false;
         if(!scr.classList.contains('active')){ if(kbLast!==0){ box.style.bottom=''; wrap.style.maxHeight=''; document.body.style.removeProperty('--pgc-kb'); kbLast=0; } return; }
-        if(box.classList.contains('pgc-panemode')) return;   // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою
+        // відкрита панель «⋯» (08b-rich-text.js) сама тримає картку над собою.
+        // Забуваємо висоту (29.11.2026): закриваючи панель, вона скидає bottom, а клавіатура повертається
+        // тієї ж висоти — без цього h===kbLast і поле лишалось під клавіатурою («⌄ До клавіатури»)
+        if(box.classList.contains('pgc-panemode')){ kbLast=-1; return; }
         var h=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         if(h<40) h=0;   // смуга браузера / заокруглення — не клавіатура
         if(h===kbLast) return; kbLast=h;
