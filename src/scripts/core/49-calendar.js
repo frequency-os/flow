@@ -308,3 +308,32 @@
       };
     });
   }
+
+  /* ════════ «＋ В календар»: одна подія у форматі .ics (28.11.2026, варіант А) ════════
+     Календар iPhone, Mac чи Google відкриває файл і пропонує «Додати». Час — «плаваючий»
+     (без поясу): пристрій ставить подію на свій місцевий час, як у Планері.
+     Нічого не пише в сховище. Підписка webcal (варіант Б) — окремим кроком. */
+  function plIcsText(ev){
+    const pad=n=>String(n).padStart(2,'0');
+    const dt=(ds,h)=>{ const H=Math.floor(h), M=Math.round((h-H)*60); const d=String(ds).replace(/-/g,'');
+      return d+'T'+pad(Math.min(H,23))+pad(H>=24?59:M)+'00'; };
+    const txt=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+    const now=new Date(), stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+    const h=+ev.h||0, end=(ev.endH!=null&&+ev.endH>h)?+ev.endH:h+1;
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frequency//Planner//UK','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+      'UID:'+String(ev.id||('b'+Date.now())).replace(/[^\w.-]/g,'')+'-'+String(ev.ds).replace(/-/g,'')+'@frequency',
+      'DTSTAMP:'+stamp,'DTSTART:'+dt(ev.ds,h),'DTEND:'+dt(ev.ds,end),'SUMMARY:'+txt(ev.t)];
+    if(ev.remind!=null&&ev.remind>=0) L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(ev.t),'TRIGGER:-PT'+(+ev.remind)+'M','END:VALARM');
+    L.push('END:VEVENT','END:VCALENDAR');
+    return L.join('\r\n')+'\r\n';
+  }
+  function plIcsOpen(ev){
+    const ics=plIcsText(ev);
+    const name=(String(ev.t||'podiya').replace(/[^\wа-яіїєґА-ЯІЇЄҐ -]/g,'').trim().slice(0,40)||'podiya')+'.ics';
+    const a=document.createElement('a');
+    a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+    a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+    try{ if(typeof plToast==='function') plToast('Відкрий файл — календар запропонує додати подію'); }catch(_){}
+    return ics;
+  }
+  window.plIcsText=plIcsText; window.plIcsOpen=plIcsOpen;

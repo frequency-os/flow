@@ -1602,6 +1602,7 @@
           <option value="">— без папки —</option>
           ${folderKeys.map(k=>`<option value="${esc(k)}" ${(b&&b.folder===k)?'selected':''}>${esc(folders[k].emoji||'📁')} ${esc(folders[k].name||'Папка')}</option>`).join('')}
         </select>`:''}
+        ${b?`<button type="button" class="pl-sheet-cal" id="pbCal">＋ В календар телефону</button>`:''}
         <div class="pl-sheet-btns">
           ${b?`<button class="pl-sheet-del" id="pbDel">Видалити</button>`:''}
           <button class="pl-sheet-cancel" id="pbCancel">Скасувати</button>
@@ -1707,6 +1708,16 @@
     renderLinkExtra();
     linkTypeSel.onchange=renderLinkExtra;
     ov.querySelector('#pbCancel').onclick=close;
+    /* «＋ В календар» (28.11.2026, варіант А): одна подія файлом .ics з того, що зараз у полях.
+       Нічого не зберігає — лише віддає файл календарю телефону чи Mac. */
+    { const cb=ov.querySelector('#pbCal'); if(cb) cb.onclick=()=>{
+        const t=(ov.querySelector('#pbTitle').value||'').trim()||(b&&b.t)||'Frequency';
+        const hm=v=>{ const m=String(v||'').match(/^(\d{1,2}):(\d{2})/); return m?(+m[1]+(+m[2])/60):null; };
+        const h0=hm(ov.querySelector('#pbFrom').value), h1=hm(ov.querySelector('#pbTo').value);
+        const rv=ov.querySelector('#pbRemind').value;
+        try{ if(typeof window.plIcsOpen==='function') window.plIcsOpen({ds, h:h0!=null?h0:(b?b.h:9), endH:h1!=null?h1:null, t, remind:rv===''?null:+rv, id:b&&b.id}); }
+        catch(e){ console.error('plIcsOpen',e); }
+      }; }
     ov.querySelector('#pbOk').onclick=()=>{
       const t=ov.querySelector('#pbTitle').value.trim();
       const from=plHMtoDec(fromSel.value), to=plHMtoDec(toSel.value);

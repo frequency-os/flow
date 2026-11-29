@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 113 |
-| Рядків JS | 43153 |
+| Рядків JS | 43193 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13378 |
-| Сутностей верхнього рівня | 3385 |
+| Рядків CSS | 13382 |
+| Сутностей верхнього рівня | 3388 |
 | Ключів сховища (FLOW_KEYS) | 84 |
 
 ## Файли JS
@@ -49,7 +49,7 @@
 | `src/scripts/core/12-ai-agent.js` | 2191 | 105 |
 | `src/scripts/core/13-pets.js` | 232 | 16 |
 | `src/scripts/core/14-react.js` | 338 | 43 |
-| `src/scripts/core/15-flow-spot.js` | 1826 | 93 |
+| `src/scripts/core/15-flow-spot.js` | 1837 | 93 |
 | `src/scripts/core/16-dashboard.js` | 1641 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -81,7 +81,7 @@
 | `src/scripts/core/47-rules.js` | 351 | 29 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 984 | 105 |
-| `src/scripts/core/49-calendar.js` | 310 | 36 |
+| `src/scripts/core/49-calendar.js` | 339 | 39 |
 | `src/scripts/core/49-finlit.js` | 150 | 18 |
 | `src/scripts/core/50-quickadd.js` | 65 | 5 |
 | `src/scripts/core/51-money-reset.js` | 147 | 16 |
@@ -195,7 +195,7 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 511 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 114 | 0 |
+| `src/styles/core/45-lenses.css` | 118 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
@@ -1331,8 +1331,8 @@
 | `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1523` |
 | `plToast` | функція | `src/scripts/core/15-flow-spot.js:1540` |
 | `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1548` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1772` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1775` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:1783` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:1786` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -2636,7 +2636,7 @@
 | `wgOldScan` | функція | `src/scripts/core/48-widgets.js:956` |
 | `wgOldCleanup` | функція | `src/scripts/core/48-widgets.js:963` |
 
-### `src/scripts/core/49-calendar.js` — 36 сутностей
+### `src/scripts/core/49-calendar.js` — 39 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2676,6 +2676,9 @@
 | `wgoSave` | функція | `src/scripts/core/49-calendar.js:267` |
 | `wgoBind` | функція | `src/scripts/core/49-calendar.js:270` |
 | `wgoSheet` | функція | `src/scripts/core/49-calendar.js:290` |
+| `plIcsText` | функція | `src/scripts/core/49-calendar.js:316` |
+| `plIcsOpen` | функція | `src/scripts/core/49-calendar.js:330` |
+| `window.plIcsText` | значення | `src/scripts/core/49-calendar.js:339` |
 
 ### `src/scripts/core/49-finlit.js` — 18 сутностей
 
