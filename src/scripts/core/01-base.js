@@ -234,6 +234,12 @@
       // Щоденник: вкладка й обкладинка щоденника (22-diary.js, 16.11.2026)
       '📚 Щоденники':'📚 Journals', '‹ Щоденники':'‹ Journals', '+ Новий щоденник':'+ New journal', 'Створити щоденник':'Create journal',
       'Додати запис':'Add entry', 'Усі':'All', 'Перший запис — у полі зверху.':'First entry goes in the field above.',
+      // редизайн «Запису» (30.11.2026)
+      'інше питання':'another question',   // підписи вкладок «Запис/Огляд/Щоденники» — у 22-diary.js (diaLabels): загальні слова тут перекладали б і назви папок людини
+      'Як минув день? Що вдалось, що зачепило…':'How was your day? What went well, what stayed with you…',
+      'Розказати голосом':'Tell it by voice', 'Зберігається само':'Saves automatically', 'Попередні дні':'Earlier days',
+      'Цього дня в інших щоденниках':'This day in other journals', 'Настрій дня':'Mood of the day', 'Запис за день':'Entry for the day',
+      'Тут будуть попередні дні — щойно зʼявиться перший запис.':'Earlier days will show up here after your first entry.',
       'Січень':'January', 'Лютий':'February', 'Березень':'March', 'Квітень':'April', 'Травень':'May', 'Червень':'June',
       'Липень':'July', 'Серпень':'August', 'Вересень':'September', 'Жовтень':'October', 'Листопад':'November', 'Грудень':'December',
       // профіль / шторка налаштувань

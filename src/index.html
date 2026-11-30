@@ -610,15 +610,14 @@
   <!-- ===== SCREEN: ЩОДЕННИК ===== -->
   <section class="screen" id="scr-diary">
     <button class="back" id="diaryBack" style="--c:#7c8cff">‹ Огляд</button>
-    <div class="ph" style="--c:#7c8cff">
-      <div class="ey">Рефлексія · <b>Щоденник</b></div>
-      <h2><span class="em" style="background:color-mix(in srgb,#7c8cff 16%,transparent)">📔</span>Як пройшов день</h2>
+    <div class="ph dia-ph">
+      <h2 id="diaTitle" data-i18n-skip="1">Щоденник</h2>
     </div>
 
-    <div class="dia-tabs" id="diaTabs">
-      <button class="dia-tab on" data-diatab="write">✍️ Запис</button>
-      <button class="dia-tab" data-diatab="view">🧠 Огляд</button>
-      <button class="dia-tab" data-diatab="books">📚 Щоденники</button>
+    <div class="dia-tabs" id="diaTabs" role="tablist" data-i18n-skip="1">
+      <button class="dia-tab on" data-diatab="write" role="tab">Запис</button>
+      <button class="dia-tab" data-diatab="view" role="tab">Огляд</button>
+      <button class="dia-tab" data-diatab="books" role="tab">Щоденники</button>
     </div>
 
     <!-- ── вкладка «Запис» ── -->
@@ -627,24 +626,26 @@
       <div class="rit-streak" id="diaStreakLine"></div>
 
       <div class="dia-today">
-        <div class="dia-date-row">
-          <div class="dia-date" id="diaTodayDate"></div>
-          <div class="dia-mood" id="diaMoodRow"></div>
-        </div>
-        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Опиши сьогоднішній день: що зробив, що вдалось, що зачепило, як почувався..."></textarea>
+        <div class="dia-date" id="diaTodayDate"></div>
+        <div class="dia-q" id="diaQ" data-i18n-skip="1"></div>
+        <button class="dia-qnext" id="diaQNext" type="button">інше питання</button>
+        <label class="sr-only" for="diaInput">Запис за день</label>
+        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Як минув день? Що вдалось, що зачепило…"></textarea>
         <div class="dia-audio" id="diaAudioRow" style="display:none"></div>
+        <div class="dia-mood" id="diaMoodRow" role="group" aria-label="Настрій дня"></div>
         <div class="dia-mic-row">
-          <button class="dia-mic-big" id="diaMicBtn" title="Голосовий запис">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+          <button class="dia-mic-big" id="diaMicBtn" aria-label="Голосовий запис">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
           </button>
-          <div class="dia-mic-hint">Або просто натисни<br>і розкажи голосом <b class="dia-mic-tm" id="diaRecTm"></b></div>
-          <div class="dia-savehint" id="diaSaveHint">Зберігається автоматично</div>
+          <div class="dia-mic-hint">Розказати голосом <b class="dia-mic-tm" id="diaRecTm"></b></div>
+          <div class="dia-savehint" id="diaSaveHint">Зберігається само</div>
         </div>
       </div>
 
       <div id="diaDayBooks"></div>
+      <div id="diaYearAgo"></div>
 
-      <div class="dia-list-head">Попередні записи</div>
+      <div class="dia-list-head">Попередні дні</div>
       <div class="dia-list" id="diaList"></div>
     </div>
 

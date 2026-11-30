@@ -59,21 +59,87 @@
     });
     return {s,best:Math.max(best,s)};
   }
+  // мова інтерфейсу — function, а не const: її кличуть і функції, що стоять вище за diaEn (порядок оголошення)
+  function diaLangEn(){ try{ return !!(window.flowLang&&window.flowLang()==='en'); }catch(_){ return false; } }
   function diaCalHTML(){
-    const DW=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+    const DW=diaLangEn()?['Su','Mo','Tu','We','Th','Fr','Sa']:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
     const cal=[];
     for(let i=-10;i<=2;i++){
       const dd=new Date(); dd.setDate(dd.getDate()+i);
       const ds=diaDs(i);
       const sel=ds===diaSelDate;
-      cal.push('<div class="cd '+(sel?'today':'')+' '+(diaHasEntry(ds)?'done':(i<0?'miss':''))+'" data-diacal="'+ds+'"'
+      // крапка під днем — колір настрою (редизайн 30.11.2026); запис без настрою — нейтральна крапка
+      const m=diaMoodOf(ds), mc=m?' m'+m.v:'';
+      cal.push('<div class="cd '+(sel?'today':'')+' '+(diaHasEntry(ds)?'done':(i<0?'miss':''))+mc+'" data-diacal="'+ds+'"'
         +(ds===diaDs(0)?' id="diaTodayCell"':'')+'><s>'+DW[dd.getDay()]+'</s><b>'+dd.getDate()+'</b><i></i></div>');
     }
     return cal.join('');
   }
+  /* ── редизайн «Запису» (30.11.2026): питання дня, настрій словами, «Рік тому» ── */
+  const DIA_MOOD_W={uk:['Важко','Так собі','Рівно','Добре','Чудово'], en:['Rough','Meh','Okay','Good','Great']};
+  const diaMoodWord=v=>(diaLangEn()?DIA_MOOD_W.en:DIA_MOOD_W.uk)[v-1]||'';
+  // питання дня: без ШІ, за датою; нейтральні до роду, парами uk/en
+  const DIA_Q=[
+    ['Що сьогодні дало тобі сили?','What gave you energy today?'],
+    ['Що сьогодні вдалося — хай навіть дрібниця?','What went well today, even something small?'],
+    ['Що зачепило сьогодні?','What stayed with you today?'],
+    ['За що хочеться подякувати цьому дню?','What are you grateful for today?'],
+    ['Що забрало найбільше сил?','What took the most energy?'],
+    ['Яка думка сьогодні поверталась найчастіше?','Which thought kept coming back today?'],
+    ['Що хочеться повторити завтра?','What would you like to repeat tomorrow?'],
+    ['Що сьогодні було зайвим?','What was unnecessary today?'],
+    ['Де сьогодні було спокійно?','Where did you feel calm today?'],
+    ['З ким сьогодні було добре?','Who did you enjoy being with today?'],
+    ['Чого сьогодні навчився день?','What did today teach you?'],
+    ['Що зробило б завтра трохи легшим?','What would make tomorrow a bit easier?'],
+    ['Який момент дня хочеться запамʼятати?','Which moment of today do you want to remember?'],
+    ['Що тіло сьогодні намагалось сказати?','What was your body telling you today?'],
+    ['Що сьогодні ти зробиш інакше наступного разу?','What would you do differently next time?'],
+    ['Що сьогодні наблизило до важливого?','What moved you closer to what matters today?'],
+    ['Від чого сьогодні хотілося сховатись?','What did you want to hide from today?'],
+    ['Що сьогодні здивувало?','What surprised you today?'],
+    ['Яка маленька радість трапилась сьогодні?','What small joy happened today?'],
+    ['Що сьогодні можна відпустити?','What can you let go of today?'],
+    ['Як ти сьогодні подбаєш про себе?','How will you take care of yourself today?'],
+    ['Що дало відчуття руху вперед?','What gave you a sense of progress?'],
+    ['Що сьогодні було складніше, ніж здавалось?','What was harder than it looked today?'],
+    ['Яке рішення сьогодні було правильним?','Which decision today was the right one?'],
+    ['Що хочеться сказати собі ввечері?','What would you like to tell yourself tonight?'],
+    ['Що сьогодні надихнуло?','What inspired you today?'],
+    ['Як змінився настрій за день?','How did your mood change during the day?'],
+    ['Що сьогодні варто відсвяткувати?','What deserves a small celebration today?'],
+    ['Чого сьогодні забракло?','What was missing today?'],
+    ['Яким був найтихіший момент дня?','What was the quietest moment of today?']];
+  let diaQShift=0;   // «інше питання» — лише в памʼяті сесії
+  function diaQuestion(ds){
+    const d=new Date(ds+'T12:00:00'); const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+    const q=DIA_Q[(doy+diaQShift)%DIA_Q.length]; return diaLangEn()?q[1]:q[0];
+  }
+  function diaDayTitle(ds){
+    try{ const t=new Date(ds+'T12:00:00').toLocaleDateString(diaLangEn()?'en-GB':'uk-UA',{weekday:'long',day:'numeric',month:'long'});
+      return t.charAt(0).toUpperCase()+t.slice(1); }catch(_){ return diaFmtDate(ds); }
+  }
+  // «Рік тому»: запис цього ж дня торік — лише читання
+  function diaYearAgoHTML(ds){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds))) return '';
+    const p=String(ds).split('-');
+    const ys=(+p[0]-1)+'-'+p[1]+'-'+p[2];
+    const e=diaryEntries[ys]; if(!e||!e.text||!e.text.trim()) return '';
+    const m=diaMoodOf(ys);
+    return '<div class="dia-sec">'+(diaLangEn()?'A year ago':'Рік тому')+' · '+p[2]+'.'+p[1]+'.'+(+p[0]-1)+'</div>'
+      +'<div class="dia-entry dia-yago" data-diaopen="'+ys+'">'+(m?'<div class="de-date">'+diaEsc(diaMoodWord(m.v))+'</div>':'')
+      +'<div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
+  }
   // ds — необовʼязкова дата 'YYYY-MM-DD' (глобальний пошук); onclick передає Event — відсіюємо
-  function goDiary(ds){ diaSelDate=(typeof ds==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ds))?ds:plTodayStr();
-    diaViewWeek=diaMonday(diaSelDate); renderDiary(); diaShowTab('write'); show('scr-diary'); }
+  const DIA_DS_RE=/^\d{4}-\d{2}-\d{2}$/;   // ключ дня — лише дата: ключі з хмари/бекапу інакше йшли б у HTML (рецензія 30.11)
+  // підписи заголовка й вкладок за мовою (не через I18N_DICT: «Запис»/«Щоденник» там перекладали б і назви папок людини)
+  function diaLabels(){
+    const en=diaLangEn(), L=en?{t:'Journal',write:'Write',view:'Overview',books:'Journals'}:{t:'Щоденник',write:'Запис',view:'Огляд',books:'Щоденники'};
+    const h=document.getElementById('diaTitle'); if(h) h.textContent=L.t;
+    document.querySelectorAll('#diaTabs [data-diatab]').forEach(b=>{ if(L[b.dataset.diatab]) b.textContent=L[b.dataset.diatab]; });
+  }
+  function goDiary(ds){ diaSelDate=(typeof ds==='string'&&DIA_DS_RE.test(ds))?ds:plTodayStr();
+    diaViewWeek=diaMonday(diaSelDate); diaLabels(); renderDiary(); diaShowTab('write'); show('scr-diary'); }
   window.goDiary=goDiary;
   // місток для глобального пошуку: всі записи (щоденник + зошити)
   window.flowSearchDiary=function(){
@@ -115,7 +181,10 @@
   function diaRenderStreak(){
     const stEl=document.getElementById('diaStreakLine'); if(!stEl) return;
     const st=diaStreakCalc();
-    stEl.innerHTML='🔥 <b>стрік '+st.s+' '+diaPlural(st.s,'день','дні','днів')+'</b> · найкращий — '+st.best;
+    // серія показується, лише коли вона є: «0 днів» на порожньому екрані звучить як докір (редизайн 30.11)
+    if(st.s<2){ stEl.innerHTML=''; stEl.style.display='none'; return; }
+    stEl.style.display='';
+    stEl.innerHTML=st.s+' '+diaPlural(st.s,'день','дні','днів')+' поспіль · найдовше — '+st.best;
   }
   function renderDiary(){
     const dEl=document.getElementById('diaTodayDate');
@@ -128,21 +197,23 @@
     const moodEl=document.getElementById('diaMoodRow');
     if(!dEl||!inp||!listEl) return;
     const isToday = diaSelDate===plTodayStr();
-    dEl.textContent = (isToday?'Сьогодні · ':'') + diaFmtDate(diaSelDate);
+    dEl.textContent = diaDayTitle(diaSelDate);
+    const qEl=document.getElementById('diaQ'); if(qEl) qEl.textContent=diaQuestion(diaSelDate);
+    const yEl=document.getElementById('diaYearAgo'); if(yEl) yEl.innerHTML=diaYearAgoHTML(diaSelDate);
     inp.value = (diaryEntries[diaSelDate]&&diaryEntries[diaSelDate].text) || '';
     if(moodEl){
       const cur=(diaryEntries[diaSelDate]||{}).mood||0;
-      moodEl.innerHTML=DIA_MOODS.map((m,i)=>'<button class="dia-mood-b'+(cur===i+1?' on':'')+'" data-diamood="'+(i+1)+'" title="Настрій дня">'+m+'</button>').join('');
+      moodEl.innerHTML=DIA_MOODS.map((m,i)=>'<button class="dia-mood-b'+(cur===i+1?' on':'')+'" data-diamood="'+(i+1)+'" aria-pressed="'+(cur===i+1)+'">'+diaEsc(diaMoodWord(i+1))+'</button>').join('');
       moodEl.querySelectorAll('[data-diamood]').forEach(b=>{ b.onclick=()=>diaSetMood(+b.dataset.diamood); });
     }
     const days=Object.keys(diaryEntries)
-      .filter(k=>diaryEntries[k]&&diaryEntries[k].text&&diaryEntries[k].text.trim()&&k!==diaSelDate)
+      .filter(k=>DIA_DS_RE.test(k)&&diaryEntries[k]&&diaryEntries[k].text&&diaryEntries[k].text.trim()&&k!==diaSelDate)
       .sort().reverse();
     listEl.innerHTML = days.length ? days.slice(0,60).map(k=>{
       const e=diaryEntries[k];
       const m=diaMoodOf(k);
-      return '<div class="dia-entry" data-diaopen="'+k+'"><div class="de-date">'+diaFmtDate(k)+(m?' · '+DIA_MOODS[m.v-1]:'')+'</div><div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
-    }).join('') : '<div class="dia-empty">Тут з\'являться попередні записи, щойно ти збережеш перший.</div>';
+      return '<div class="dia-entry" data-diaopen="'+k+'"><div class="de-date">'+diaFmtDate(k)+(m?' · '+diaEsc(diaMoodWord(m.v)):'')+'</div><div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
+    }).join('') : '<div class="dia-empty">Тут будуть попередні дні — щойно зʼявиться перший запис.</div>';
     // календар + стрік
     if(calEl){
       calEl.innerHTML=diaCalHTML();
@@ -168,7 +239,7 @@
         });
       });
       rows.sort((x,y)=>x.e.ts-y.e.ts);
-      dbEl.innerHTML=rows.length ? '<div class="dia-list-head">Із зошитів цього дня</div><div class="dia-list">'
+      dbEl.innerHTML=rows.length ? '<div class="dia-sec">Цього дня в інших щоденниках</div><div class="dia-list dia-list-in">'
         +rows.map(r=>'<div class="dia-entry" data-diagobook="'+diaEsc(r.b.id)+'"><div class="de-date" style="color:'+safeColor(r.b.color,'#8b7cff')+'">'
           +diaEsc(r.b.emoji+' '+r.b.name)+(r.e.audio?' · 🎙 '+diaFmtDur(r.e.audio.dur||0):'')+'</div>'
           +'<div class="de-txt">'+diaEsc(r.e.text||'')+'</div></div>').join('')+'</div>' : '';
@@ -195,6 +266,7 @@
   }
   window.renderDiary=renderDiary;
   { const b=document.getElementById('diaryBack'); if(b) b.onclick=()=>show('scr-home'); }
+  { const b=document.getElementById('diaQNext'); if(b) b.onclick=()=>{ diaQShift++; const q=document.getElementById('diaQ'); if(q) q.textContent=diaQuestion(diaSelDate); }; }
   { const inp=document.getElementById('diaInput');
     if(inp) inp.oninput=()=>{
       const hint=document.getElementById('diaSaveHint'); if(hint){ hint.textContent='Зберігаю…'; hint.style.opacity='1'; }
@@ -224,6 +296,7 @@
   { const l=document.getElementById('diaList');
     if(l) l.addEventListener('click',e=>{
       const it=e.target.closest('[data-diaopen]'); if(!it) return;
+      if(!DIA_DS_RE.test(it.dataset.diaopen||'')) return;
       diaSelDate=it.dataset.diaopen; renderDiary();
       const inp=document.getElementById('diaInput'); if(inp) inp.focus();
     });
