@@ -657,14 +657,21 @@
     if(home) home.style.display=book?'none':'';
     if(view) view.style.display=book?'':'none';
     if(book){ renderDiaBook(book); return; }
-    grid.innerHTML=diaBooks.books.map(b=>{
-      const n=(diaBooks.entries[b.id]||[]).length;
-      return '<div class="dia-book" style="--bc:'+safeColor(b.color,'#8b7cff')+'" data-diabook="'+diaEsc(b.id)+'">'
-        +'<div class="db-ic">'+diaEsc(b.emoji)+'</div><div class="db-t">'+diaEsc(b.name)+'</div>'
-        +'<div class="db-n">'+n+' '+diaPlural(n,'запис','записи','записів')+'</div>'
-        +(diaFolderOf(b)?'<div class="db-f" data-i18n-skip="1">'+diaEsc(diaFolderOf(b).name)+'</div>':'')+'</div>';
-    }).join('');
+    /* полиця корінцями (редизайн 30.11.2026): висота корінця — від кількості записів (120–200 px),
+       колір — колір щоденника; назва вертикально. Останнім — «＋», що відкриває форму створення. */
+    const maxN=Math.max(1,...diaBooks.books.map(b=>{ const a=diaBooks.entries[b.id]; return Array.isArray(a)?a.length:0; }));
+    grid.innerHTML='<div class="dia-shelf" role="group" aria-label="Полиця щоденників">'+diaBooks.books.map(b=>{
+      const arr=diaBooks.entries[b.id], n=Array.isArray(arr)?arr.length:0, f=diaFolderOf(b);   // лише масив: інакше «length» міг би бути рядком із хмари
+      const h=Math.round(120+80*Math.min(1,n/maxN));
+      const lbl=b.name+', '+n+' '+diaPlural(n,'запис','записи','записів')+(f?', у папці «'+f.name+'»':'');
+      return '<button class="dia-spine" style="--bc:'+safeColor(b.color,'#8b7cff')+';height:'+h+'px" data-diabook="'+diaEsc(b.id)+'" aria-label="'+diaEsc(lbl)+'">'
+        +'<span class="ds-e" aria-hidden="true">'+diaEsc(b.emoji||'')+'</span>'
+        +'<span class="ds-t" data-i18n-skip="1">'+diaEsc(b.name)+'</span>'
+        +'<span class="ds-n">'+n+'</span>'+(f?'<span class="ds-f" aria-hidden="true"></span>':'')+'</button>';
+    }).join('')+'<button class="dia-spine add" data-diabooknew aria-label="Новий щоденник"><span aria-hidden="true">＋</span></button></div>';
     grid.querySelectorAll('[data-diabook]').forEach(el=>{ el.onclick=()=>{ diaCurBook=el.dataset.diabook; renderDiaBooks(); }; });
+    const nb=grid.querySelector('[data-diabooknew]');
+    if(nb) nb.onclick=()=>{ const f=document.getElementById('diaBookForm'); if(f){ f.style.display=''; renderDiaBooks(); const i=document.getElementById('diaBookName'); if(i) i.focus(); } };
     // пікери форми створення (поле назви не перемальовуємо, щоб не губити введене)
     const em=document.getElementById('diaBookEmojis'), co=document.getElementById('diaBookColors');
     if(em){
@@ -706,7 +713,7 @@
     }
     const l=document.getElementById('diaBookList'); if(!l) return;
     const arr=diaBookMonth?all.filter(e=>mKey(e.ts)===diaBookMonth):all;
-    l.className='dia-list dia-bk-grid';
+    l.className='dia-list dia-bk-grid dia-bk-col';
     l.innerHTML=arr.length?arr.map(e=>{
       const d=new Date(e.ts);
       const au=e.audio?'<button class="db-play" data-dbplay="'+diaEsc(e.id)+'" style="background:none;border:0;color:var(--bc);cursor:pointer;padding:0;font-size:13px;font-weight:800">▶ 🎙 '+diaFmtDur(e.audio.dur||0)+'</button>':'';

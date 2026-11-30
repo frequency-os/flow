@@ -678,12 +678,12 @@
         <div class="dia-books-grid" id="diaBooksGrid"></div>
         <button class="dia-book-new" id="diaBookNewBtn">+ Новий щоденник</button>
         <div class="dia-book-form" id="diaBookForm" style="display:none">
-          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…">
+          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…" aria-label="Назва щоденника">
           <div class="dia-book-picker" id="diaBookEmojis"></div>
           <div class="dia-book-picker" id="diaBookColors"></div>
           <button class="dia-ai-btn" id="diaBookCreate" style="margin:0">Створити щоденник</button>
         </div>
-        <div class="dia-empty" style="padding:14px 20px">Щоденник дня живе на вкладці «Запис» — тут окремі щоденники під свої теми: вдячність, ідеї, сни…</div>
+        <div class="dia-shelf-hint">Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.</div>
       </div>
       <div id="diaBookView" style="display:none">
         <!-- обкладинка щоденника (16.11.2026): колір щоденника на всю ширину, назва, лічильник -->
@@ -697,6 +697,7 @@
         </div>
         <div class="dia-bk-months" id="diaBookMonths"></div>
         <div class="dia-today">
+          <label class="sr-only" for="diaBookInput">Новий запис у щоденник</label>
           <textarea class="dia-input" id="diaBookInput" rows="3" placeholder="Новий запис…"></textarea>
           <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
             <button class="dia-ai-btn" id="diaBookAdd" style="margin:0;flex:1">Додати запис</button>

@@ -235,7 +235,9 @@
       '📚 Щоденники':'📚 Journals', '‹ Щоденники':'‹ Journals', '+ Новий щоденник':'+ New journal', 'Створити щоденник':'Create journal',
       'Додати запис':'Add entry', 'Усі':'All', 'Перший запис — у полі зверху.':'First entry goes in the field above.',
       // редизайн «Запису» (30.11.2026)
-      'інше питання':'another question',   // підписи вкладок «Запис/Огляд/Щоденники» — у 22-diary.js (diaLabels): загальні слова тут перекладали б і назви папок людини
+      'інше питання':'another question',
+      'Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.':'Your daily journal is on the “Write” tab. Here are separate journals for your own topics: gratitude, ideas, dreams. Put a journal in a folder and the folder mentor will read it.',
+      'Новий запис у щоденник':'New journal entry', 'Полиця щоденників':'Journal shelf',   // підписи вкладок «Запис/Огляд/Щоденники» — у 22-diary.js (diaLabels): загальні слова тут перекладали б і назви папок людини
       'Як минув день? Що вдалось, що зачепило…':'How was your day? What went well, what stayed with you…',
       'Розказати голосом':'Tell it by voice', 'Зберігається само':'Saves automatically', 'Попередні дні':'Earlier days',
       'Цього дня в інших щоденниках':'This day in other journals', 'Настрій дня':'Mood of the day', 'Запис за день':'Entry for the day',
