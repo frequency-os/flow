@@ -460,7 +460,91 @@
   window.diaBooksForFolder=diaBooksForFolder;
   /* Для ментора папки (11-ai-flow.js): записи зошитів цієї папки за останні days днів — від нових до старих,
      з даними «Запис → дані». Лише читання. Тексти обрізані, щоб підказка не роздувалась. */
-  window.diaMoodLabel=k=>diaMoodLabel(k);   // через стрілку: diaMoodLabel оголошено нижче (const) — беремо в момент виклику
+  window.diaMoodLabel=k=>diaMoodLabel(k);
+  /* ══════════ Аналіз папки (30.11.2026, етап 4) — ОДИН рахунок для екрана «Аналіз» і «Підсумку тижня» ══════════
+     Лише читання записів зошитів папки з даними «Запис → дані». Без ШІ, без запису в сховище.
+     days — 7 чи 28. Тема «впливає», якщо є щонайменше в 2 записах і є записи без неї: різниця середньої енергії. */
+  function diaFolderStats(fk,days){
+    days=days||28;
+    const t0=new Date(); t0.setHours(0,0,0,0);
+    const start=t0.getTime()-(days-1)*864e5;
+    const rows=[];
+    diaBooksForFolder(fk).forEach(b=>(diaBooks.entries[b.id]||[]).forEach(e=>{
+      if(!e||!(e.ts>=start)) return;
+      const d=diaCleanData(e.data); rows.push({ts:e.ts, data:d});
+    }));
+    const withD=rows.filter(r=>r.data);
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    const st={days, books:diaBooksForFolder(fk).length, n:rows.length, nd:withD.length, avg:withD.length?avg(withD.map(r=>r.data.energy)):0,
+      daily:[], effects:[], moods:{}};
+    for(let i=0;i<days;i++){
+      const a=start+i*864e5, z=a+864e5, en=withD.filter(r=>r.ts>=a&&r.ts<z).map(r=>r.data.energy);
+      st.daily.push({ts:a, v:en.length?avg(en):null});
+    }
+    // без прототипу: тема «__proto__» чи «constructor» (від моделі, людини чи з хмари) — звичайний ключ (рецензія безпеки 30.11)
+    const tags=Object.create(null);
+    withD.forEach(r=>r.data.tags.forEach(t=>{ (tags[t]=tags[t]||{n:0,days:Object.create(null)}); tags[t].n++; tags[t].days[diaFmtYmd(new Date(r.ts))]=1; }));
+    st.effects=Object.keys(tags).filter(t=>tags[t].n>=2).map(t=>{
+      const a=withD.filter(r=>r.data.tags.indexOf(t)>=0).map(r=>r.data.energy), b=withD.filter(r=>r.data.tags.indexOf(t)<0).map(r=>r.data.energy);
+      return b.length?{t, d:avg(a)-avg(b), n:tags[t].n, days:Object.keys(tags[t].days).length}:null;
+    }).filter(Boolean).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+    withD.forEach(r=>{ st.moods[r.data.mood]=(st.moods[r.data.mood]||0)+1; });
+    return st;
+  }
+  window.diaFolderStats=diaFolderStats;
+  const diaN1=x=>x.toFixed(1).replace('.',','), diaSg=x=>(x>=0?'+':'−')+diaN1(Math.abs(x));
+  window.diaN1=diaN1; window.diaSg=diaSg;
+  // графік енергії: лінія по днях (дні без записів — розрив), пунктир середнього
+  function diaChartSVG(st){
+    const W=320,H=120,P=8, n=st.daily.length, x=i=>P+(n>1?i*(W-2*P)/(n-1):0), y=v=>H-P-(v-1)/9*(H-2*P);
+    const segs=[]; let cur=[];
+    st.daily.forEach((d,i)=>{ if(d.v==null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push(x(i).toFixed(1)+','+y(d.v).toFixed(1)); });
+    if(cur.length) segs.push(cur);
+    const dots=st.daily.map((d,i)=>d.v==null?'':'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(d.v).toFixed(1)+'" r="2.6" fill="var(--dan-c)"/>').join('');
+    const ay=y(st.avg).toFixed(1);
+    return '<svg class="dan-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Енергія по днях, середня '+diaN1(st.avg)+' з 10">'
+      +'<line x1="'+P+'" y1="'+ay+'" x2="'+(W-P)+'" y2="'+ay+'" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>'
+      +segs.map(sg=>sg.length>1?'<polyline fill="none" stroke="var(--dan-c)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="'+sg.join(' ')+'"/>':'').join('')
+      +dots+'</svg>';
+  }
+  let danDays=28;
+  function diaAnalysisOpen(fk){
+    if(typeof folders!=='object'||!folders[fk]) return;
+    document.querySelectorAll('.dan-ov').forEach(x=>x.remove());
+    const ov=document.createElement('div'); ov.className='dan-ov';
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Аналіз щоденників папки');
+    document.body.appendChild(ov);
+    const close=()=>ov.remove();
+    const draw=()=>{
+      const st=diaFolderStats(fk,danDays), f=folders[fk]||{};
+      const head='<div class="dan-h"><button class="dan-back" data-dan="back" aria-label="Закрити аналіз">‹</button>'
+        +'<div class="dan-ht"><small>'+diaEsc(f.name||'')+' · аналіз</small><b>'+danDays+' '+diaPlural(danDays,'день','дні','днів')+'</b></div>'
+        +'<div class="dan-seg" role="group" aria-label="Період">'+[7,28].map(d=>'<button class="'+(d===danDays?'on':'')+'" data-dand="'+d+'" aria-pressed="'+(d===danDays)+'">'+d+' д</button>').join('')+'</div></div>';
+      let body;
+      if(st.nd<3){
+        body='<div class="dan-empty"><p>'+(st.books?('За '+danDays+' '+diaPlural(danDays,'день','дні','днів')+' у щоденниках папки '+st.nd+' '+diaPlural(st.nd,'запис','записи','записів')+' з енергією й темами — для аналізу треба хоча б 3.')
+          :'У цій папці ще нема щоденника. Додай його через «＋ → Щоденник».')+'</p>'
+          +'<p class="dan-mut">Кілька речень щодня — і Флоу сам заповнить енергію, настрій і теми.</p></div>';
+      } else {
+        const up=st.effects.slice(0,5);
+        const moods=Object.keys(st.moods).sort((a,b)=>st.moods[b]-st.moods[a]);
+        body='<div class="dan-card"><div class="dan-row"><span>Енергія по днях</span><span>сер. '+diaN1(st.avg)+'</span></div>'+diaChartSVG(st)+'</div>'
+          +'<div class="dan-sec">Що впливає</div>'
+          +(up.length?up.map(e=>'<div class="dan-eff"><div><b data-i18n-skip="1">'+diaEsc(e.t)+'</b><small>'+e.days+' '+diaPlural(e.days,'день','дні','днів')+' із '+danDays+'</small></div>'
+              +'<span class="'+(e.d>=0?'pos':'neg')+'">'+diaSg(e.d)+'</span></div>').join('')
+            :'<p class="dan-mut">Поки жодна тема не повторилась хоча б двічі — пиши далі, і зʼявиться картина.</p>')
+          +(moods.length?'<div class="dan-sec">Настрої</div><div class="dan-moods">'+moods.map(k=>'<span class="dan-mood">'+diaEsc(diaMoodLabel(k))+' · '+st.moods[k]+'</span>').join('')+'</div>':'');
+      }
+      ov.innerHTML='<div class="dan-in">'+head+body
+        +'<button class="dan-ask" data-dan="ask">Спитати ментора</button>'
+        +'<p class="dan-foot">Це збіги в твоїх записах, а не причини й не медична порада. Що більше записів — то точніше.</p></div>';
+      ov.querySelector('[data-dan="back"]').onclick=close;
+      ov.querySelector('[data-dan="ask"]').onclick=()=>{ close(); try{ if(window.aiMentorOpen) window.aiMentorOpen(fk); }catch(_){} };
+      ov.querySelectorAll('[data-dand]').forEach(b=>b.onclick=()=>{ danDays=+b.dataset.dand; draw(); });
+    };
+    draw();
+  }
+  window.diaAnalysisOpen=diaAnalysisOpen;   // через стрілку: diaMoodLabel оголошено нижче (const) — беремо в момент виклику
   window.diaFolderDigest=function(fk,days){
     const since=Date.now()-(days||28)*864e5, rows=[];
     diaBooksForFolder(fk).forEach(b=>{
@@ -602,7 +686,7 @@
     const en=Math.round(+x.energy);
     if(!(en>=1&&en<=10)) return null;
     const mood=DIA_DMOODS.some(m=>m.k===x.mood)?x.mood:'neutral';
-    const seen={}, tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ').slice(0,24))
+    const seen=Object.create(null), tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ').slice(0,24))
       .filter(t=>t&&!seen[t]&&(seen[t]=1)).slice(0,4);
     return {energy:en, mood, tags};
   }

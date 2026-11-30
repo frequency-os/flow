@@ -660,6 +660,7 @@
     host.hidden=!host.innerHTML;   // нема підпапок і чатів — без порожньої смужки під назвою
     host.querySelectorAll('[data-pgchat]').forEach(b=>b.onclick=()=>goChat(b.dataset.pgchat,{from:'page',key:fk}));
     host.querySelectorAll('[data-pgmentor]').forEach(b=>b.onclick=()=>{ try{ window.aiMentorOpen(fk); }catch(e){ console.error('pgMentor',e); } });
+    host.querySelectorAll('[data-pgdian]').forEach(b=>b.onclick=()=>{ try{ window.diaAnalysisOpen(fk); }catch(e){ console.error('pgDiaAn',e); } });
     host.querySelectorAll('[data-pgdia]').forEach(b=>b.onclick=()=>{ try{ window.goDiaryBook(b.dataset.pgdia); }catch(e){ console.error('pgDia',e); } });
     host.querySelectorAll('[data-pgsub]').forEach(b=>b.onclick=()=>pgSubOpen(fk,b.dataset.pgsub));
     const sn=host.querySelector('[data-pgsubnew]'); if(sn) sn.onclick=()=>pgSubNew(fk);
@@ -680,7 +681,7 @@
     let list=[]; try{ list=typeof window.diaBooksForFolder==='function'?window.diaBooksForFolder(fk):[]; }catch(_){}
     if(!list.length) return '';
     const rows=list.map(b=>({b,last:window.diaBookLast(b.id)})).sort((x,y)=>(y.last?y.last.ts:0)-(x.last?x.last.ts:0));
-    return `<div class="pgl-box"><div class="pgl-head"><span>📔</span>Щоденники папки · ${list.length}</div>`+rows.map(({b,last})=>
+    return `<div class="pgl-box"><div class="pgl-head"><span>📔</span>Щоденники папки · ${list.length}<button class="pgl-an" data-pgdian>Аналіз</button></div>`+rows.map(({b,last})=>
       `<button class="pgl-row" data-pgdia="${esc(b.id)}" style="--cc:${safeColor(b.color,'var(--accent)')}">
         <span class="pgl-av">${esc(b.emoji||'📖')}</span>
         <span class="pgl-body"><b data-i18n-skip="1">${esc(b.name)}</b><small data-i18n-skip="1">${last?esc(String(last.text||(last.audio?'🎙 голосовий запис':'')).slice(0,80)):'Ще без записів'}</small></span>

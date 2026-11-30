@@ -927,7 +927,7 @@
     const dg=window.aiMentorDigest?window.aiMentorDigest():{off:false,books:0,rows:[]};
     const reads=dg.off?'щоденник закрито для ШІ':dg.books?('щоденники · '+dg.rows.length+' '+pluralUk(dg.rows.length,'запис','записи','записів')+' за 28 днів'):'щоденника в папці ще нема';
     return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}<small class="ai-mbar-r">Читає: ${esc(reads)} + твій загальний контекст</small></span>`
-      +`<span class="ai-mbar-bs"><button class="ai-mbar-b" data-mweek>Підсумок тижня</button><button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></span></div>`;
+      +`<span class="ai-mbar-bs"><button class="ai-mbar-b" data-mweek>Підсумок тижня</button><button class="ai-mbar-b" data-man>Аналіз</button><button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></span></div>`;
   }
   function aiMentorEmptyHTML(){
     const f=folders[aiMentorFk]||{};
@@ -939,29 +939,21 @@
   function aiMentorBind(el){
     const r=el.querySelector('[data-mrole]'); if(r) r.onclick=()=>aiMentorRoleSheet(aiMentorFk);
     const w=el.querySelector('[data-mweek]'); if(w) w.onclick=()=>aiMentorWeekly();
+    const an=el.querySelector('[data-man]'); if(an) an.onclick=()=>{ try{ window.diaAnalysisOpen(aiMentorFk); }catch(e){ console.error('mentorAn',e); } };
     el.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.mq));
   }
   /* «Підсумок тижня» (крок 4): цифри рахуємо тут, без ШІ, з даних «Запис → дані» за 7 днів — і кладемо
      в розмову окремою карткою. Тоді Флоу пише 2–3 речення і одну зміну, спираючись на ці цифри.
      Замало записів із даними — чесно кажемо й ШІ не кличемо. Лише за натисканням людини. */
   function aiMentorWeekStats(){
-    const dg=window.aiMentorDigest?window.aiMentorDigest():{off:true,rows:[]};
+    const dg=window.aiMentorDigest?window.aiMentorDigest():{off:true};
     if(dg.off) return {off:true};
-    const since=Date.now()-7*864e5;
-    const rows=dg.rows.filter(r=>r.ts>=since), withD=rows.filter(r=>r.data);
-    const st={n:rows.length, nd:withD.length, avg:0, up:[], down:[], mood:''};
-    if(withD.length<2) return st;
-    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-    st.avg=avg(withD.map(r=>r.data.energy));
-    const tags={}; withD.forEach(r=>r.data.tags.forEach(t=>{ tags[t]=(tags[t]||0)+1; }));
-    const eff=Object.keys(tags).filter(t=>tags[t]>=2).map(t=>{
-      const a=withD.filter(r=>r.data.tags.indexOf(t)>=0).map(r=>r.data.energy), b=withD.filter(r=>r.data.tags.indexOf(t)<0).map(r=>r.data.energy);
-      return b.length?{t, d:avg(a)-avg(b)}:null; }).filter(Boolean).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
-    st.up=eff.filter(x=>x.d>=0.5).slice(0,2); st.down=eff.filter(x=>x.d<=-0.5).slice(0,2);
-    const mc={}; withD.forEach(r=>{ mc[r.data.mood]=(mc[r.data.mood]||0)+1; });
-    const top=Object.keys(mc).sort((x,y)=>mc[y]-mc[x])[0];
-    st.mood=top&&window.diaMoodLabel?window.diaMoodLabel(top):'';
-    return st;
+    const st=window.diaFolderStats?window.diaFolderStats(aiMentorFk,7):null;   // спільний рахунок з екраном «Аналіз» (22-diary.js)
+    if(!st) return {off:false, n:0, nd:0};
+    const moods=Object.keys(st.moods).sort((a,b)=>st.moods[b]-st.moods[a]);
+    return {off:false, n:st.n, nd:st.nd, avg:st.avg,
+      up:st.effects.filter(x=>x.d>=0.5).slice(0,2), down:st.effects.filter(x=>x.d<=-0.5).slice(0,2),
+      mood:moods[0]&&window.diaMoodLabel?window.diaMoodLabel(moods[0]):''};
   }
   function aiMentorWeekly(){
     if(aiBusy||!aiMentorFk) return;

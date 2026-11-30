@@ -1252,4 +1252,5 @@
   .ai-mrole .dds-save{margin:12px 10px 0;}
   .ai-mrole textarea.ai-mrole-in{min-height:76px;}
   .ai-mbar-r{display:block;font-size:12px;color:var(--muted);white-space:normal;margin-top:2px;}
-  .ai-mbar-bs{display:flex;flex-direction:column;gap:6px;flex:none;}
+  .ai-mbar{flex-wrap:wrap;}
+  .ai-mbar-bs{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;}
