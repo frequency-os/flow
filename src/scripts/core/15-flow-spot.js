@@ -207,6 +207,7 @@
       </div>`;
     document.body.appendChild(scr);
     document.body.classList.add('ai-open');
+    { const lk=document.getElementById('lkAside'); if(lk) lk.inert=true; }   // «Звʼязки» під Флоу — недосяжні для Tab і читалки (30.11.2026)
     scr.querySelector('#aiPlusBtn').onclick=e=>{ e.stopPropagation(); aiPlusSheet(); };
     scr.querySelector('#aiSend').onclick=()=>aiChatSend(document.getElementById('aiInput').value);
     scr.querySelector('#aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiChatSend(e.target.value); });
@@ -231,6 +232,7 @@
     const ms=document.getElementById('aiMemSheet'); if(ms) ms.remove();
     const s=document.getElementById('aiScr'); if(s) s.remove();
     document.body.classList.remove('ai-open');
+    { const lk=document.getElementById('lkAside'); if(lk) lk.inert=false; }
     try{ if(window.__fcJustWoke) setTimeout(flowCapRender,60); }catch(_){}
   }
   function aiDayPct(){

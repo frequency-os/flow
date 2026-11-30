@@ -124,6 +124,7 @@
     if(!wide||hid){ if(a) a.remove(); scr.classList.remove('lk-has'); return; }
     if(!a){ a=document.createElement('aside'); a.id='lkAside'; a.setAttribute('aria-label','Звʼязки папки'); scr.appendChild(a); }
     scr.classList.add('lk-has');
+    a.inert=document.body.classList.contains('ai-open');   // під панеллю Флоу — не ловить Tab і не читається вголос (30.11.2026)
     a.innerHTML=lkPanelHTML(fk); lkBind(a,fk,lkAsideSync);
     { const c=a.querySelector('[data-lkcfg]'); if(c) c.onclick=()=>lkSheet(fk); }
     { const h=a.querySelector('[data-lkhide]'); if(h) h.onclick=()=>{ try{ localStorage.setItem('lkAsideHidden','1'); }catch(_){} lkAsideSync(); }; }
