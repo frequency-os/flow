@@ -651,22 +651,27 @@
 
     <!-- ── вкладка «Огляд» ── -->
     <div id="diaPaneView" style="display:none">
+      <!-- редизайн «Огляду» (30.11.2026): головне — календар місяця, кожен день кольором настрою -->
+      <div class="dia-cal-card">
+        <div class="dia-cal-head">
+          <button class="dia-cal-nav" id="diaMPrev" aria-label="Попередній місяць">‹</button>
+          <b class="dia-cal-title" id="diaMTitle"></b>
+          <button class="dia-cal-nav" id="diaMNext" aria-label="Наступний місяць">›</button>
+        </div>
+        <div class="dia-cal-wd" id="diaMWd" aria-hidden="true"></div>
+        <div class="dia-cal-grid" id="diaMonthGrid"></div>
+        <div class="dia-cal-leg" id="diaMLegend"></div>
+        <div class="dia-month-note" id="diaMoodNote"></div>
+      </div>
       <div class="dia-week-card">
         <div class="dia-week-head">
           <div class="dia-week-title" id="diaWeekTitle"></div>
           <div class="dia-week-trend" id="diaWeekTrend"></div>
         </div>
         <div class="dia-week-bars" id="diaWeekBars"></div>
-        <div class="dia-week-days"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+        <div class="dia-week-days" id="diaWeekDays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
         <div class="dia-ai-out" id="diaWeekOut" style="display:none"></div>
-        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">🧠 Повний аналіз тижня</button>
-      </div>
-      <div class="dia-month-card">
-        <div class="dia-month-head">
-          <div class="dia-list-head" style="margin:0">Настрій за 30 днів</div>
-          <div class="dia-month-note" id="diaMoodNote"></div>
-        </div>
-        <div class="dia-month-bars" id="diaMonthBars"></div>
+        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">Повний аналіз тижня</button>
       </div>
       <div class="dia-list-head">Минулі тижні</div>
       <div class="dia-weeks-list" id="diaWeeksList"></div>

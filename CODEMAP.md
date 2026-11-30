@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 115 |
-| Рядків JS | 46230 |
+| Рядків JS | 46255 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13554 |
-| Сутностей верхнього рівня | 3628 |
+| Рядків CSS | 13598 |
+| Сутностей верхнього рівня | 3631 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
@@ -56,7 +56,7 @@
 | `src/scripts/core/19-spending.js` | 136 | 14 |
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
-| `src/scripts/core/22-diary.js` | 991 | 105 |
+| `src/scripts/core/22-diary.js` | 1016 | 108 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -145,7 +145,7 @@
 | Файл | Рядків | Селекторів |
 |---|---|---|
 | `src/styles/00-fonts.css` | 68 | 0 |
-| `src/styles/04-diary.css` | 261 | 0 |
+| `src/styles/04-diary.css` | 305 | 0 |
 | `src/styles/10-fd26.css` | 29 | 0 |
 | `src/styles/12-theme-nightfire.css` | 419 | 6 |
 | `src/styles/13-planner.css` | 82 | 0 |
@@ -1636,7 +1636,7 @@
 | `patTCheck` | функція | `src/scripts/core/21-patterns.js:21` |
 | `patLast7` | функція | `src/scripts/core/21-patterns.js:29` |
 
-### `src/scripts/core/22-diary.js` — 105 сутностей
+### `src/scripts/core/22-diary.js` — 108 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1689,62 +1689,65 @@
 | `diaWeekDss` | функція | `src/scripts/core/22-diary.js:306` |
 | `diaWeekAvg` | функція | `src/scripts/core/22-diary.js:307` |
 | `renderDiaView` | функція | `src/scripts/core/22-diary.js:308` |
-| `diaWeekAnalyze` | функція | `src/scripts/core/22-diary.js:369` |
-| `diaMoodBusy` | значення | `src/scripts/core/22-diary.js:403` |
-| `diaMoodBatch` | функція | `src/scripts/core/22-diary.js:404` |
-| `diaShelf` | функція | `src/scripts/core/22-diary.js:438` |
-| `diaBookName` | функція | `src/scripts/core/22-diary.js:444` |
-| `diaCreateBook` | функція | `src/scripts/core/22-diary.js:445` |
-| `window.__diaBooksApplyRemote` | функція | `src/scripts/core/22-diary.js:458` |
-| `diaFolderOf` | функція | `src/scripts/core/22-diary.js:498` |
-| `diaBooksForFolder` | функція | `src/scripts/core/22-diary.js:499` |
-| `diaBookSetFolder` | функція | `src/scripts/core/22-diary.js:500` |
-| `diaBookLast` | функція | `src/scripts/core/22-diary.js:507` |
-| `diaNewBookInFolder` | функція | `src/scripts/core/22-diary.js:513` |
-| `diaPickBookForFolder` | функція | `src/scripts/core/22-diary.js:524` |
-| `window.diaBooksForFolder` | значення | `src/scripts/core/22-diary.js:533` |
-| `window.diaMoodLabel` | функція | `src/scripts/core/22-diary.js:536` |
-| `diaFolderStats` | функція | `src/scripts/core/22-diary.js:540` |
-| `window.diaFolderStats` | значення | `src/scripts/core/22-diary.js:567` |
-| `diaN1` | функція | `src/scripts/core/22-diary.js:568` |
-| `window.diaN1` | значення | `src/scripts/core/22-diary.js:569` |
-| `diaChartSVG` | функція | `src/scripts/core/22-diary.js:571` |
-| `danDays` | значення | `src/scripts/core/22-diary.js:583` |
-| `diaAnalysisOpen` | функція | `src/scripts/core/22-diary.js:584` |
-| `window.diaAnalysisOpen` | значення | `src/scripts/core/22-diary.js:620` |
-| `window.diaFolderDigest` | функція | `src/scripts/core/22-diary.js:621` |
-| `window.diaBookLast` | значення | `src/scripts/core/22-diary.js:633` |
-| `window.diaNewBookInFolder` | значення | `src/scripts/core/22-diary.js:634` |
-| `window.diaPickBookForFolder` | значення | `src/scripts/core/22-diary.js:635` |
-| `diaUpsertEntry` | функція | `src/scripts/core/22-diary.js:637` |
-| `goDiaryBook` | функція | `src/scripts/core/22-diary.js:645` |
-| `window.goDiaryBook` | значення | `src/scripts/core/22-diary.js:646` |
-| `DIA_I_FOLDER` | значення | `src/scripts/core/22-diary.js:649` |
-| `DIA_BOOK_EMOJIS` | масив | `src/scripts/core/22-diary.js:650` |
-| `DIA_BOOK_COLORS` | масив | `src/scripts/core/22-diary.js:651` |
-| `diaNewEmoji` | значення | `src/scripts/core/22-diary.js:652` |
-| `renderDiaBooks` | функція | `src/scripts/core/22-diary.js:653` |
-| `diaBookMonth` | значення | `src/scripts/core/22-diary.js:686` |
-| `diaBookOpenId` | значення | `src/scripts/core/22-diary.js:687` |
-| `renderDiaBook` | функція | `src/scripts/core/22-diary.js:688` |
-| `DIA_DMOODS` | масив | `src/scripts/core/22-diary.js:749` |
-| `diaEn` | функція | `src/scripts/core/22-diary.js:753` |
-| `diaMoodLabel` | функція | `src/scripts/core/22-diary.js:754` |
-| `DIA_PARSE_TOOL` | обʼєкт | `src/scripts/core/22-diary.js:755` |
-| `diaParsing` | обʼєкт | `src/scripts/core/22-diary.js:762` |
-| `diaCleanData` | функція | `src/scripts/core/22-diary.js:764` |
-| `diaFindEntry` | функція | `src/scripts/core/22-diary.js:773` |
-| `diaRerenderBook` | функція | `src/scripts/core/22-diary.js:774` |
-| `diaParseEntry` | функція | `src/scripts/core/22-diary.js:775` |
-| `diaDataHTML` | функція | `src/scripts/core/22-diary.js:813` |
-| `diaDataSheet` | функція | `src/scripts/core/22-diary.js:826` |
-| `diaRec` | значення | `src/scripts/core/22-diary.js:912` |
-| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:913` |
-| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:914` |
-| `diaRecord` | функція | `src/scripts/core/22-diary.js:915` |
-| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:946` |
-| `diaBookRec` | значення | `src/scripts/core/22-diary.js:950` |
-| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:951` |
+| `diaMonthCur` | значення | `src/scripts/core/22-diary.js:361` |
+| `diaRenderMonth` | функція | `src/scripts/core/22-diary.js:362` |
+| `diaMonthShift` | функція | `src/scripts/core/22-diary.js:385` |
+| `diaWeekAnalyze` | функція | `src/scripts/core/22-diary.js:394` |
+| `diaMoodBusy` | значення | `src/scripts/core/22-diary.js:428` |
+| `diaMoodBatch` | функція | `src/scripts/core/22-diary.js:429` |
+| `diaShelf` | функція | `src/scripts/core/22-diary.js:463` |
+| `diaBookName` | функція | `src/scripts/core/22-diary.js:469` |
+| `diaCreateBook` | функція | `src/scripts/core/22-diary.js:470` |
+| `window.__diaBooksApplyRemote` | функція | `src/scripts/core/22-diary.js:483` |
+| `diaFolderOf` | функція | `src/scripts/core/22-diary.js:523` |
+| `diaBooksForFolder` | функція | `src/scripts/core/22-diary.js:524` |
+| `diaBookSetFolder` | функція | `src/scripts/core/22-diary.js:525` |
+| `diaBookLast` | функція | `src/scripts/core/22-diary.js:532` |
+| `diaNewBookInFolder` | функція | `src/scripts/core/22-diary.js:538` |
+| `diaPickBookForFolder` | функція | `src/scripts/core/22-diary.js:549` |
+| `window.diaBooksForFolder` | значення | `src/scripts/core/22-diary.js:558` |
+| `window.diaMoodLabel` | функція | `src/scripts/core/22-diary.js:561` |
+| `diaFolderStats` | функція | `src/scripts/core/22-diary.js:565` |
+| `window.diaFolderStats` | значення | `src/scripts/core/22-diary.js:592` |
+| `diaN1` | функція | `src/scripts/core/22-diary.js:593` |
+| `window.diaN1` | значення | `src/scripts/core/22-diary.js:594` |
+| `diaChartSVG` | функція | `src/scripts/core/22-diary.js:596` |
+| `danDays` | значення | `src/scripts/core/22-diary.js:608` |
+| `diaAnalysisOpen` | функція | `src/scripts/core/22-diary.js:609` |
+| `window.diaAnalysisOpen` | значення | `src/scripts/core/22-diary.js:645` |
+| `window.diaFolderDigest` | функція | `src/scripts/core/22-diary.js:646` |
+| `window.diaBookLast` | значення | `src/scripts/core/22-diary.js:658` |
+| `window.diaNewBookInFolder` | значення | `src/scripts/core/22-diary.js:659` |
+| `window.diaPickBookForFolder` | значення | `src/scripts/core/22-diary.js:660` |
+| `diaUpsertEntry` | функція | `src/scripts/core/22-diary.js:662` |
+| `goDiaryBook` | функція | `src/scripts/core/22-diary.js:670` |
+| `window.goDiaryBook` | значення | `src/scripts/core/22-diary.js:671` |
+| `DIA_I_FOLDER` | значення | `src/scripts/core/22-diary.js:674` |
+| `DIA_BOOK_EMOJIS` | масив | `src/scripts/core/22-diary.js:675` |
+| `DIA_BOOK_COLORS` | масив | `src/scripts/core/22-diary.js:676` |
+| `diaNewEmoji` | значення | `src/scripts/core/22-diary.js:677` |
+| `renderDiaBooks` | функція | `src/scripts/core/22-diary.js:678` |
+| `diaBookMonth` | значення | `src/scripts/core/22-diary.js:711` |
+| `diaBookOpenId` | значення | `src/scripts/core/22-diary.js:712` |
+| `renderDiaBook` | функція | `src/scripts/core/22-diary.js:713` |
+| `DIA_DMOODS` | масив | `src/scripts/core/22-diary.js:774` |
+| `diaEn` | функція | `src/scripts/core/22-diary.js:778` |
+| `diaMoodLabel` | функція | `src/scripts/core/22-diary.js:779` |
+| `DIA_PARSE_TOOL` | обʼєкт | `src/scripts/core/22-diary.js:780` |
+| `diaParsing` | обʼєкт | `src/scripts/core/22-diary.js:787` |
+| `diaCleanData` | функція | `src/scripts/core/22-diary.js:789` |
+| `diaFindEntry` | функція | `src/scripts/core/22-diary.js:798` |
+| `diaRerenderBook` | функція | `src/scripts/core/22-diary.js:799` |
+| `diaParseEntry` | функція | `src/scripts/core/22-diary.js:800` |
+| `diaDataHTML` | функція | `src/scripts/core/22-diary.js:838` |
+| `diaDataSheet` | функція | `src/scripts/core/22-diary.js:851` |
+| `diaRec` | значення | `src/scripts/core/22-diary.js:937` |
+| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:938` |
+| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:939` |
+| `diaRecord` | функція | `src/scripts/core/22-diary.js:940` |
+| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:971` |
+| `diaBookRec` | значення | `src/scripts/core/22-diary.js:975` |
+| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:976` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 

@@ -200,7 +200,7 @@
 #scr-diary .rit-cal .cd.m2 i{background:color-mix(in srgb,var(--accent) 55%,var(--muted));}
 #scr-diary .rit-cal .cd.m3 i{background:color-mix(in srgb,var(--accent) 75%,var(--muted));}
 #scr-diary .rit-cal .cd.m4 i{background:var(--accent);}
-#scr-diary .rit-cal .cd.m5 i{background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent);}
+#scr-diary .rit-cal .cd.m5 i{background:var(--accent);box-shadow:0 0 0 2px var(--text);}
 #scr-diary .rit-streak{font-size:12px;}
 #scr-diary .dia-today{padding:20px 18px 16px;border-radius:22px;}
 #scr-diary .dia-date{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
@@ -212,7 +212,7 @@
 #scr-diary .dia-mood{flex-wrap:wrap;gap:8px;margin-top:12px;}
 #scr-diary .dia-mood-b{width:auto;height:auto;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600;
   background:transparent;color:var(--text);filter:none;opacity:1;}
-#scr-diary .dia-mood-b.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+#scr-diary .dia-mood-b.on{background:var(--accent);border-color:var(--accent);color:var(--bg);}   /* var(--bg): темна тема — темний текст (5,3:1), світла — світлий (5,6:1) */
 #scr-diary .dia-mic-row{margin-top:14px;}
 #scr-diary .dia-mic-big{width:48px;height:48px;background:var(--accent);}
 #scr-diary .dia-mic-big.live{background:#e5484d;}
@@ -259,3 +259,47 @@
 #scr-diary .dia-bk-col .dia-tile .dt-t{font-family:'Lora',Georgia,serif;font-size:15px;line-height:1.55;-webkit-line-clamp:6;}
 /* кнопки в кольорі щоденника — затемнений колір, щоб білий текст читався і на жовтому (контраст ≥4.5:1) */
 #scr-diary #diaBookView .dia-ai-btn#diaBookAdd,#scr-diary #diaBookView .dia-mic-big{background:color-mix(in srgb,var(--bc) 65%,#000);}
+
+/* ══════════ Редизайн «Огляду» (30.11.2026): календар місяця — головне; тиждень і список тихіші ══════════
+   Настрій — та сама шкала, що й крапки «Запису»: відтінки --accent над карткою (різняться світлотою).
+   Свій настрій — суцільна клітинка, оцінка ШІ — пунктирна рамка. */
+#scr-diary .dia-cal-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 14px;}
+#scr-diary .dia-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+#scr-diary .dia-cal-title{font-family:'Lora',Georgia,serif;font-weight:600;font-size:22px;}
+#scr-diary .dia-cal-nav{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:20px;cursor:pointer;}
+#scr-diary .dia-cal-nav:disabled{opacity:.35;cursor:default;}
+#scr-diary .dia-cal-wd,#scr-diary .dia-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+#scr-diary .dia-cal-wd{font-size:11px;color:var(--muted);text-align:center;margin-bottom:6px;}
+#scr-diary .dmc{aspect-ratio:1/1;min-height:40px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:13px;font-weight:700;
+  background:color-mix(in srgb,var(--muted) 10%,transparent);color:var(--muted);cursor:pointer;padding:0;}
+#scr-diary .dmc.empty{background:transparent;}
+#scr-diary .dmc:disabled{opacity:.35;cursor:default;}
+#scr-diary .dmc.has{color:var(--text);border-color:var(--line);}
+#scr-diary .dmc.today{outline:2px solid var(--text);outline-offset:1px;}
+#scr-diary .dmc.m1,#scr-diary .dia-cal-leg i.m1{background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--text);}
+#scr-diary .dmc.m2,#scr-diary .dia-cal-leg i.m2{background:color-mix(in srgb,var(--accent) 35%,var(--card));color:var(--text);}
+#scr-diary .dmc.m3,#scr-diary .dia-cal-leg i.m3{background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--text);}
+/* «Добре» — чистий колір теми; «Чудово» — той самий плюс рамка кольору тексту: працює і в світлій, і в темній темі
+   (змішування з чорним губило «Чудово» на темному фоні) */
+#scr-diary .dmc.m4,#scr-diary .dia-cal-leg i.m4{background:var(--accent);color:var(--bg);}
+#scr-diary .dmc.m5,#scr-diary .dia-cal-leg i.m5{background:var(--accent);color:var(--bg);box-shadow:inset 0 0 0 2px var(--text);}
+#scr-diary .dmc.ai{border:1.5px dashed var(--text);}
+#scr-diary .dmc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#scr-diary .dia-cal-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--muted);}
+#scr-diary .dia-cal-leg span{display:flex;align-items:center;gap:5px;}
+#scr-diary .dia-cal-leg i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+#scr-diary .dia-cal-leg i.ai-k{border:1.5px dashed var(--text);background:transparent;}
+#scr-diary .dia-cal-card .dia-month-note{margin-top:8px;}
+#scr-diary .dia-week-card{background:var(--card);border-color:var(--line);}
+#scr-diary .dia-week-title{font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text);}
+#scr-diary .dia-week-trend{font-size:12px;font-weight:600;}
+#scr-diary .dwb{background:var(--accent);}
+#scr-diary .dwb.ai{background:color-mix(in srgb,var(--accent) 45%,transparent);}
+#scr-diary .dia-week-card .dia-ai-btn{background:var(--text);color:var(--bg);background-image:none;}
+#scr-diary .dia-week-row{width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);min-height:56px;}
+#scr-diary .dia-week-row.on{border-color:var(--accent);}
+#scr-diary .dwr-t{display:flex;flex-direction:column;gap:2px;color:var(--text);}
+#scr-diary .dwr-t b{font-family:'Lora',Georgia,serif;font-weight:600;font-size:16px;}
+#scr-diary .dwr-t small{font-size:12px;color:var(--muted);font-weight:600;}
+#scr-diary .dwr-ch{color:var(--muted);}
+#scr-diary .dia-cal-card{max-width:560px;}   /* на ноутбуці квадратні клітинки на всю ширину роздували календар на весь екран */

@@ -316,7 +316,8 @@
     if(trEl){
       const a=diaWeekAvg(mon), b=diaWeekAvg(diaAddDays(mon,-7));
       if(a&&b){
-        trEl.textContent=(a-b>0.3)?'настрій ↑':((b-a>0.3)?'настрій ↓':'настрій →');
+        const en=diaLangEn();
+        trEl.textContent=(a-b>0.3)?(en?'better than last week':'краще, ніж минулого тижня'):((b-a>0.3)?(en?'harder than last week':'важче, ніж минулого тижня'):(en?'like last week':'як минулого тижня'));
         trEl.style.color=(a-b>0.3)?'var(--owed)':((b-a>0.3)?'var(--owe)':'var(--muted)');
       } else trEl.textContent='';
     }
@@ -326,7 +327,7 @@
       bEl.innerHTML=diaWeekDss(mon).map(ds=>{
         const m=diaMoodOf(ds);
         const h=m?Math.round(m.v/5*100):8;
-        const tip=diaFmtDate(ds)+(m?' · '+DIA_MOODS[m.v-1]+(m.src==='ai'?' (оцінка AI)':''):' · нема запису');
+        const tip=diaFmtDate(ds)+(m?' · '+diaMoodWord(m.v)+(m.src==='ai'?' (оцінка ШІ)':''):' · нема запису');
         return '<div class="dwb '+(m?m.src:'no')+'" style="height:'+h+'%" title="'+diaEsc(tip)+'"></div>';
       }).join('');
     }
@@ -337,17 +338,8 @@
       if(saved&&saved.text){ out.style.display='block'; out.textContent=saved.text; }
       else { out.style.display='none'; out.textContent=''; }
     }
-    if(btn&&!btn.disabled) btn.textContent=(saved&&saved.text)?'🧠 Оновити аналіз тижня':'🧠 Повний аналіз тижня';
-    // настрій за 30 днів
-    const mo=document.getElementById('diaMonthBars');
-    if(mo){
-      const cells=[];
-      for(let i=29;i>=0;i--){
-        const ds=diaDs(-i); const m=diaMoodOf(ds);
-        cells.push('<div class="dwb sm '+(m?m.src:'no')+'" style="height:'+(m?Math.round(m.v/5*100):6)+'%" title="'+diaEsc(diaFmtDate(ds))+'"></div>');
-      }
-      mo.innerHTML=cells.join('');
-    }
+    if(btn&&!btn.disabled) btn.textContent=(saved&&saved.text)?'Оновити аналіз тижня':'Повний аналіз тижня';
+    diaRenderMonth();
     // минулі тижні зі записами
     const wl=document.getElementById('diaWeeksList');
     if(wl){
@@ -357,15 +349,48 @@
       const list=Object.keys(mons).sort().reverse().slice(0,10);
       wl.innerHTML=list.map(m=>{
         const n=mons[m]; const an=diaInsights.weeks&&diaInsights.weeks[m];
-        return '<div class="dia-week-row'+(m===mon?' on':'')+'" data-diaweek="'+m+'">'
-          +'<span class="dwr-ic">🧠</span>'
-          +'<span class="dwr-t">'+diaFmtRange(m)+' · '+n+' '+diaPlural(n,'запис','записи','записів')+(an?' · аналіз збережено':'')+'</span>'
-          +'<span class="dwr-ch">›</span></div>';
+        return '<button class="dia-week-row'+(m===mon?' on':'')+'" data-diaweek="'+diaEsc(m)+'">'
+          +'<span class="dwr-t"><b>'+diaFmtRange(m)+'</b><small>'+n+' '+diaPlural(n,'запис','записи','записів')+(an?' · є аналіз':'')+'</small></span>'
+          +'<span class="dwr-ch" aria-hidden="true">›</span></button>';
       }).join('');
       wl.querySelectorAll('[data-diaweek]').forEach(el=>{ el.onclick=()=>{ diaViewWeek=el.dataset.diaweek; renderDiaView(); }; });
     }
   }
-  // 🧠 аналіз одного тижня; результат зберігається назавжди у diaInsights.weeks
+  /* ── календар місяця (редизайн «Огляду», 30.11.2026): день — колір настрою; свій настрій — суцільно,
+     оцінка ШІ — пунктирна рамка. Тап по дню — відкрити його у «Записі». Лише читання. */
+  let diaMonthCur='';   // 'YYYY-MM' місяця на екрані ('' — поточний)
+  function diaRenderMonth(){
+    const g=document.getElementById('diaMonthGrid'); if(!g) return;
+    const today=plTodayStr(), ym=diaMonthCur||today.slice(0,7);
+    const y=+ym.slice(0,4), mo=+ym.slice(5,7)-1, en=diaLangEn();
+    const t=document.getElementById('diaMTitle');
+    if(t){ try{ const s=new Date(y,mo,1).toLocaleDateString(en?'en-GB':'uk-UA',{month:'long',year:'numeric'}); const c=s.replace(/\s*р\.?$/,''); t.textContent=c.charAt(0).toUpperCase()+c.slice(1); }catch(_){ t.textContent=ym; } }
+    const wd=document.getElementById('diaMWd'); if(wd) wd.innerHTML=(en?['Mo','Tu','We','Th','Fr','Sa','Su']:['пн','вт','ср','чт','пт','сб','нд']).map(x=>'<span>'+x+'</span>').join('');
+    const first=new Date(y,mo,1), lead=(first.getDay()+6)%7, days=new Date(y,mo+1,0).getDate();
+    let html=''; for(let i=0;i<lead;i++) html+='<span class="dmc empty"></span>';
+    for(let d=1; d<=days; d++){
+      const ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const m=diaMoodOf(ds), fut=ds>today;
+      const lbl=diaFmtDate(ds)+(m?', '+diaMoodWord(m.v)+(m.src==='ai'?(en?' (AI estimate)':' (оцінка ШІ)'):''):(diaHasEntry(ds)?(en?', entry':', є запис'):''));
+      html+='<button class="dmc'+(m?' m'+m.v+(m.src==='ai'?' ai':''):(diaHasEntry(ds)?' has':''))+(ds===today?' today':'')+'" data-dmc="'+ds+'"'
+        +(fut?' disabled':'')+' aria-label="'+diaEsc(lbl)+'">'+d+'</button>';
+    }
+    g.innerHTML=html;
+    g.querySelectorAll('[data-dmc]').forEach(b=>b.onclick=()=>goDiary(b.dataset.dmc));
+    const nx=document.getElementById('diaMNext'); if(nx) nx.disabled=ym>=today.slice(0,7);
+    const lg=document.getElementById('diaMLegend');
+    if(lg) lg.innerHTML=[1,2,3,4,5].map(v=>'<span><i class="m'+v+'"></i>'+diaEsc(diaMoodWord(v))+'</span>').join('')
+      +'<span><i class="ai-k"></i>'+(en?'AI estimate':'оцінка ШІ')+'</span>';
+  }
+  function diaMonthShift(k){
+    const ym=diaMonthCur||plTodayStr().slice(0,7), d=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+k, 1);
+    const n=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    if(n>plTodayStr().slice(0,7)) return;
+    diaMonthCur=n; diaRenderMonth();
+  }
+  { const p=document.getElementById('diaMPrev'); if(p) p.onclick=()=>diaMonthShift(-1);
+    const n=document.getElementById('diaMNext'); if(n) n.onclick=()=>diaMonthShift(1); }
+  // аналіз одного тижня; результат зберігається назавжди у diaInsights.weeks
   async function diaWeekAnalyze(){
     const btn=document.getElementById('diaWeekBtn');
     const out=document.getElementById('diaWeekOut');
