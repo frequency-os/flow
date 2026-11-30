@@ -123,7 +123,7 @@
   function wishPriceHTML(){
     return `<div class="wprice ${wishPrice?'':'empty'}" id="wpriceCard">
       <div class="wp-ic">💎</div>
-      <span class="tx"><b>Ціна мрії</b><small>${wishPrice?esc(wishPrice):'Яку ціну ти готовий(а) заплатити? Не курити, менше телефону…'}</small></span>
+      <span class="tx"><b>Ціна мрії</b><small>${wishPrice?esc(wishPrice):'Що ти віддаси за цю мрію? Не курити, менше телефону…'}</small></span>
       <span class="wp-edit">✎</span>
     </div>`;
   }
@@ -624,9 +624,12 @@
   // відкрити відео — пробуємо застосунок, інакше браузер
   function openWishVideo(w){
     if(!w||!w.url) return;
-    const u=w.url;
+    // адреса приходить і з хмари та бекапу — лише http(s) (safeHref, 18-debts.js):
+    // «javascript:…» у location.href виконався б усередині застосунку
+    const u=(typeof safeHref==='function')?safeHref(w.url):'';
+    if(!u){ try{ plToast('⚠️ Це посилання не відкривається — воно пошкоджене або небезпечне'); }catch(_){} return; }
     // намагаємось відкрити напряму (iOS universal links самі перехоплять застосунок, якщо він є)
-    try{ window.open(u,'_blank'); }
+    try{ window.open(u,'_blank','noopener'); }
     catch(_){ try{ location.href=u; }catch(__){} }
   }
 
@@ -1056,7 +1059,7 @@
   function ritLinksHTML(){
     const links=RIT.links.map(l=>{ const id=ytId(l.url);
       const th=id?`background-image:url('https://img.youtube.com/vi/${id}/hqdefault.jpg')`:'';
-      const dom=l.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
+      const dom=String(l.url||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
       return `<div class="vcard" data-rlk="${esc(l.id)}">
         <div class="vth ${id?'':'vempty'}" style="${th}">
           <span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="8 5 18 12 8 19" fill="currentColor" stroke="none"/></svg></span>
@@ -1140,8 +1143,11 @@
     $a('[data-rphomenu]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); ritPhotoMenu(); });
     $a('[data-rlk]').forEach(el=>el.onclick=()=>{
       const l=RIT.links.find(x=>x.id===el.dataset.rlk); if(!l) return;
+      // запасний шлях теж лише з http(s): openLink фільтрує, а голий window.open — ні
+      const u=(typeof safeHref==='function')?safeHref(l.url):'';
+      if(!u){ try{ plToast('⚠️ Це посилання не відкривається — воно пошкоджене або небезпечне'); }catch(_){} return; }
       const dd=ritDay(today); if(!dd.video){ dd.video=1; ritSaveToday(); }
-      try{ window.platform.openLink(l.url); }catch(_){ try{ window.open(l.url,'_blank'); }catch(__){} } });
+      try{ window.platform.openLink(u); }catch(_){ try{ window.open(u,'_blank','noopener'); }catch(__){} } });
     $a('[data-rlmenu]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); ritLinkMenu(el.dataset.rlmenu); });
     const dn=$q('[data-rdone]'); if(dn) dn.onclick=()=>{
       const dd=ritDay(today);
