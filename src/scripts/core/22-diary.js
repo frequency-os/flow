@@ -460,6 +460,7 @@
   window.diaBooksForFolder=diaBooksForFolder;
   /* Для ментора папки (11-ai-flow.js): записи зошитів цієї папки за останні days днів — від нових до старих,
      з даними «Запис → дані». Лише читання. Тексти обрізані, щоб підказка не роздувалась. */
+  window.diaMoodLabel=k=>diaMoodLabel(k);   // через стрілку: diaMoodLabel оголошено нижче (const) — беремо в момент виклику
   window.diaFolderDigest=function(fk,days){
     const since=Date.now()-(days||28)*864e5, rows=[];
     diaBooksForFolder(fk).forEach(b=>{

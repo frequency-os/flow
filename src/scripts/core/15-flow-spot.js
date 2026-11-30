@@ -472,6 +472,7 @@
     return `<div class="ai-kpis">${cells.join('')}</div>`;
   }
   function aiWireBody(el){
+    if(aiMentorFk) aiMentorBind(el);   // смуга ментора над розмовою: «Підсумок тижня», «Роль»
     el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
       const n=document.getElementById(c.dataset.shgo);
@@ -926,7 +927,7 @@
     const dg=window.aiMentorDigest?window.aiMentorDigest():{off:false,books:0,rows:[]};
     const reads=dg.off?'щоденник закрито для ШІ':dg.books?('щоденники · '+dg.rows.length+' '+pluralUk(dg.rows.length,'запис','записи','записів')+' за 28 днів'):'щоденника в папці ще нема';
     return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}<small class="ai-mbar-r">Читає: ${esc(reads)} + твій загальний контекст</small></span>`
-      +`<button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></div>`;
+      +`<span class="ai-mbar-bs"><button class="ai-mbar-b" data-mweek>Підсумок тижня</button><button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></span></div>`;
   }
   function aiMentorEmptyHTML(){
     const f=folders[aiMentorFk]||{};
@@ -937,8 +938,51 @@
   }
   function aiMentorBind(el){
     const r=el.querySelector('[data-mrole]'); if(r) r.onclick=()=>aiMentorRoleSheet(aiMentorFk);
+    const w=el.querySelector('[data-mweek]'); if(w) w.onclick=()=>aiMentorWeekly();
     el.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.mq));
   }
+  /* «Підсумок тижня» (крок 4): цифри рахуємо тут, без ШІ, з даних «Запис → дані» за 7 днів — і кладемо
+     в розмову окремою карткою. Тоді Флоу пише 2–3 речення і одну зміну, спираючись на ці цифри.
+     Замало записів із даними — чесно кажемо й ШІ не кличемо. Лише за натисканням людини. */
+  function aiMentorWeekStats(){
+    const dg=window.aiMentorDigest?window.aiMentorDigest():{off:true,rows:[]};
+    if(dg.off) return {off:true};
+    const since=Date.now()-7*864e5;
+    const rows=dg.rows.filter(r=>r.ts>=since), withD=rows.filter(r=>r.data);
+    const st={n:rows.length, nd:withD.length, avg:0, up:[], down:[], mood:''};
+    if(withD.length<2) return st;
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    st.avg=avg(withD.map(r=>r.data.energy));
+    const tags={}; withD.forEach(r=>r.data.tags.forEach(t=>{ tags[t]=(tags[t]||0)+1; }));
+    const eff=Object.keys(tags).filter(t=>tags[t]>=2).map(t=>{
+      const a=withD.filter(r=>r.data.tags.indexOf(t)>=0).map(r=>r.data.energy), b=withD.filter(r=>r.data.tags.indexOf(t)<0).map(r=>r.data.energy);
+      return b.length?{t, d:avg(a)-avg(b)}:null; }).filter(Boolean).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+    st.up=eff.filter(x=>x.d>=0.5).slice(0,2); st.down=eff.filter(x=>x.d<=-0.5).slice(0,2);
+    const mc={}; withD.forEach(r=>{ mc[r.data.mood]=(mc[r.data.mood]||0)+1; });
+    const top=Object.keys(mc).sort((x,y)=>mc[y]-mc[x])[0];
+    st.mood=top&&window.diaMoodLabel?window.diaMoodLabel(top):'';
+    return st;
+  }
+  function aiMentorWeekly(){
+    if(aiBusy||!aiMentorFk) return;
+    const f=folders[aiMentorFk]||{}, st=aiMentorWeekStats();
+    const n1=x=>x.toFixed(1).replace('.',','), sg=x=>(x>=0?'+':'−')+n1(Math.abs(x));
+    let txt;
+    if(st.off) txt='Щоденник закрито для ШІ (Ще → AI і приватність), тож підсумок тижня порахувати не можу.';
+    else if(st.nd<2) txt='📊 За 7 днів у «'+(f.name||'')+'» '+(st.nd===1?'лише 1 запис':'ще нема записів')+' з енергією й темами — для підсумку замало. Кілька речень щодня — і за тиждень буде картина.';
+    else {
+      txt='📊 Тиждень у «'+(f.name||'')+'»: '+st.n+' '+pluralUk(st.n,'запис','записи','записів')+', енергія в середньому '+n1(st.avg)+'/10.';
+      if(st.up.length) txt+='\nПоруч із вищою енергією: '+st.up.map(x=>x.t+' ('+sg(x.d)+')').join(', ')+'.';
+      if(st.down.length) txt+='\nПоруч із нижчою: '+st.down.map(x=>x.t+' ('+sg(x.d)+')').join(', ')+'.';
+      if(st.mood) txt+='\nНайчастіший настрій: '+st.mood+'.';
+      txt+='\nЦе збіги в записах, а не причини.';
+    }
+    aiChatMsgs.push({role:'assistant',content:txt});
+    aiChatSave(); aiRenderBody();
+    // ШІ — лише коли є що осмислювати
+    if(!st.off&&st.nd>=2) aiChatSend('Що з цього тижня випливає? 2–3 речення і одна конкретна зміна на наступний тиждень.');
+  }
+
   function aiMentorRoleSheet(fk){
     const m=window.aiMentorOf(fk); if(!m) return;
     let pick=m.role||'';
