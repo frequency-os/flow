@@ -846,10 +846,14 @@
         if(rO)pushOp(function(){undoMove(rO);},function(){redoMove(rO);});
       }
     }
-    /* «Вгору / Вниз» (19.11.2026): на одне місце серед сусідів, з «Скасувати» */
-    else if(act==='up'||act==='down'){
-      var mA=loc.arr,mB=loc.block,i0=loc.idx,j0=act==='up'?i0-1:i0+1;
-      if(j0<0||j0>=mA.length){ closeBmenu(); try{ plToast(act==='up'?'Блок уже нагорі':'Блок уже внизу'); }catch(_){} return; }
+    /* «Вгору / Вниз» (19.11.2026): на одне місце серед сусідів, з «Скасувати».
+       «На початок / В кінець» (01.12.2026): одразу першим чи останнім серед тих самих сусідів —
+       підблок у перемикачі йде на початок перемикача, а не всієї сторінки */
+    else if(act==='up'||act==='down'||act==='top'||act==='bottom'){
+      var mA=loc.arr,mB=loc.block,i0=loc.idx;
+      var j0=act==='up'?i0-1:act==='down'?i0+1:act==='top'?0:mA.length-1;
+      var toUp=act==='up'||act==='top';
+      if(j0<0||j0>=mA.length||j0===i0){ closeBmenu(); try{ plToast(toUp?'Блок уже нагорі':'Блок уже внизу'); }catch(_){} return; }
       mA.splice(i0,1); mA.splice(j0,0,mB);
       pushOp(function(){var k=mA.indexOf(mB); if(k>-1){mA.splice(k,1); mA.splice(Math.min(i0,mA.length),0,mB);}},
              function(){var k=mA.indexOf(mB); if(k>-1){mA.splice(k,1); mA.splice(Math.min(j0,mA.length),0,mB);}});

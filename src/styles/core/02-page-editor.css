@@ -513,6 +513,8 @@
   .pg-slash.show,.pg-bmenu.show{opacity:1;pointer-events:auto;}
   .pg-slash.show,.pg-bmenu.show{transform:translateY(0);}
   .pg-slash{max-height:52vh;display:flex;flex-direction:column;overflow:hidden;}
+  /* меню блока з рядками переносу (01.12.2026) вище за екран iPhone SE — не вилазить під острівець, а гортається */
+  .pg-bmenu{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;}
   /* якірний режим (всі екрани): поплавок прямо під блоком, який додаєш */
   .pg-slash.anch{left:auto;right:auto;bottom:auto;border-radius:20px;
     transform:translateY(10px) scale(.98);transform-origin:top left;}
