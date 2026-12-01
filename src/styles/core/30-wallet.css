@@ -241,3 +241,20 @@
   .wl-books button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .wl-acc-solo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;} .wl-acc-solo .wl-acc-add.solo{margin:0;flex-direction:column;align-items:flex-start;gap:2px;}
   .wl-acc-acts:has(button:nth-child(3)){grid-template-columns:1fr 1fr 1fr;}
+  /* «Компактний» (01.12.2026): шапка «Книга ▾» + маленький перемикач; чипи рахунків і валют; три кнопки */
+  .wl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .wl-hbook{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;min-height:44px;min-width:0;font-size:22px;font-weight:800;color:var(--text);}
+  .wl-hbook svg{flex:none;color:var(--muted);}
+  .wl-hmode{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line);flex:none;}
+  .wl-hmode button{all:unset;cursor:pointer;min-height:36px;min-width:36px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted);}
+  .wl-hmode button.on{background:var(--accent);color:#fff;}
+  .wl-hbook:focus-visible,.wl-hmode button:focus-visible,.wl-chip2:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .wl-chips2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px;}
+  .wl-chips2::-webkit-scrollbar{display:none;}
+  .wl-chip2{all:unset;cursor:pointer;flex:none;box-sizing:border-box;min-height:52px;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;color:var(--text);}
+  .wl-chip2 small{font-size:12px;color:var(--muted);} .wl-chip2 b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .wl-chip2.save{background:color-mix(in srgb,#f5b400 14%,var(--card));border-color:color-mix(in srgb,#f5b400 35%,var(--line));}
+  .wl-chip2.add{min-width:52px;align-items:center;border-style:dashed;color:var(--accent);font-size:20px;font-weight:800;}
+  .wl-acts.wl-c-acts{grid-template-columns:2fr 1.3fr .8fr;}
+  .wl-acts.wl-c-acts button{min-height:50px;font-size:15px;}
+  .wl-card>.wl-cur~small{padding-right:64px;}   /* підпис не заходить під кнопку валюти (01.12.2026) */
