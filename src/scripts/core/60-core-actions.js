@@ -63,6 +63,8 @@
           if(v.folderKey) op.folderKey=v.folderKey;
           if(v.src) op.src=v.src;
           if(by==='flow') op._src='ai';
+          // дохід закриває відкритий рядок «Зарплата»/ту саму назву в Плані — інакше прогноз додає суму вдруге (47-rules.js)
+          if(type==='in'&&typeof rlPlanBindIncome==='function') rlPlanBindIncome(op);
           finOps.push(op); saveFinOps(); caFresh();
           try{ flowReact(type==='in'?'income':'spend',{amount:v.amount}); }catch(_){}
           try{ if(typeof rlOnOp==='function') rlOnOp(op); }catch(err){ console.error('rlOnOp',err); }   // правила: скарбничка / зарплата / бюджет

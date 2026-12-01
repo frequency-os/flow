@@ -267,9 +267,20 @@
     const p=rlPlan(ym,false)||{in:[],out:[]}; let free=0; try{ free=walletBalance(); }catch(_){}
     // лише головна валюта: рядки в € не змішуємо з гривнями
     const left=(rows)=>rows.filter(r=>!rlRowCur(r)).reduce((s,r)=>s+Math.max(0,(+r.amt||0)-rlPlanFact(ym,r.id)),0);
-    const recLeft=rlRecurring().filter(r=>r.lastYM!==ym).reduce((s,r)=>s+(+r.amount||0),0);
+    // регулярні без дня не списуються самі й ніколи не отримують lastYM — віднімались би з прогнозу щомісяця назавжди (13.10.2026)
+    const recLeft=rlRecurring().filter(r=>r.lastYM!==ym&&(typeof recDayOf!=='function'||recDayOf(r))).reduce((s,r)=>s+(+r.amount||0),0);
     let wk=0; try{ if(typeof wkExpectedMain==='function') wk=wkExpectedMain(ym); }catch(_){}   // очікувана зарплата з Роботи (51-money-reset.js)
     return Math.round(free+left(p.in)+wk-left(p.out)-recLeft);
+  }
+  /* дохід, записаний вручну, закриває відкритий рядок «Доходів» Плану (13.10.2026): та сама назва або обидва — «зарплата/зп/salary».
+     Без цього рядок «Зарплата» висів відкритим, і прогноз додавав ту саму суму вдруге. Лише головна валюта, лише рядок без фактів. */
+  const RL_SAL_RE=/зарплат|(^|[^а-яіїєґ])зп([^а-яіїєґ]|$)|salary/i;
+  function rlPlanBindIncome(op){
+    try{ if(!op||op.type!=='in'||op.planId||op.cur||op._tr) return;
+      const ym=String(op.date||'').slice(0,7), p=rlPlan(ym,false); if(!p) return;
+      const norm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' '), lab=norm(op.label);
+      const row=p.in.find(r=>!rlRowCur(r)&&!rlPlanFact(ym,r.id)&&(norm(r.t)===lab||(RL_SAL_RE.test(String(r.t||''))&&RL_SAL_RE.test(String(op.label||'')))));
+      if(row) op.planId=row.id; }catch(_){}
   }
   // ще не закриті рядки плану (дохід і витрати), від найближчого дня
   function rlPlanOpen(ym){

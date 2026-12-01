@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 44678 |
+| Рядків JS | 44691 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13289 |
-| Сутностей верхнього рівня | 3616 |
+| Сутностей верхнього рівня | 3618 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
@@ -75,7 +75,7 @@
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 143 | 21 |
 | `src/scripts/core/46-wallet.js` | 509 | 43 |
-| `src/scripts/core/47-rules.js` | 351 | 29 |
+| `src/scripts/core/47-rules.js` | 362 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 985 | 105 |
 | `src/scripts/core/49-calendar.js` | 339 | 39 |
@@ -91,7 +91,7 @@
 | `src/scripts/core/57-core.js` | 163 | 17 |
 | `src/scripts/core/57-my-plan.js` | 486 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 180 | 14 |
+| `src/scripts/core/60-core-actions.js` | 182 | 14 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 241 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -2554,7 +2554,7 @@
 | `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:466` |
 | `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:467` |
 
-### `src/scripts/core/47-rules.js` — 29 сутностей
+### `src/scripts/core/47-rules.js` — 31 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2582,11 +2582,13 @@
 | `rlPrevYm` | функція | `src/scripts/core/47-rules.js:263` |
 | `rlRecurring` | функція | `src/scripts/core/47-rules.js:265` |
 | `rlForecast` | функція | `src/scripts/core/47-rules.js:266` |
-| `rlPlanOpen` | функція | `src/scripts/core/47-rules.js:275` |
-| `rlPlanHTML` | функція | `src/scripts/core/47-rules.js:280` |
-| `rlPlanBind` | функція | `src/scripts/core/47-rules.js:300` |
-| `rlPlanEdit` | функція | `src/scripts/core/47-rules.js:309` |
-| `rlPlanRowMenu` | функція | `src/scripts/core/47-rules.js:330` |
+| `RL_SAL_RE` | значення | `src/scripts/core/47-rules.js:277` |
+| `rlPlanBindIncome` | функція | `src/scripts/core/47-rules.js:278` |
+| `rlPlanOpen` | функція | `src/scripts/core/47-rules.js:286` |
+| `rlPlanHTML` | функція | `src/scripts/core/47-rules.js:291` |
+| `rlPlanBind` | функція | `src/scripts/core/47-rules.js:311` |
+| `rlPlanEdit` | функція | `src/scripts/core/47-rules.js:320` |
+| `rlPlanRowMenu` | функція | `src/scripts/core/47-rules.js:341` |
 
 ### `src/scripts/core/48-hero.js` — 41 сутностей
 
@@ -3197,10 +3199,10 @@
 | `caFresh` | функція | `src/scripts/core/60-core-actions.js:38` |
 | `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:41` |
 | `caMoney` | функція | `src/scripts/core/60-core-actions.js:42` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:149` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:151` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:153` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:176` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:151` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:153` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:155` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:178` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
