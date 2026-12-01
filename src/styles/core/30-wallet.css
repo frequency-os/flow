@@ -232,3 +232,12 @@
   .wl-acc-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
   .wl-acc-acts button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:grid;place-items:center;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--text);}
   .wl-acc:focus-visible,.wl-acc-acts button:focus-visible,.wl-acc-add.solo:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* Книги (01.12.2026) */
+  .wl-books{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px;}
+  .wl-books::-webkit-scrollbar{display:none;}
+  .wl-books button{all:unset;cursor:pointer;flex:none;min-height:40px;padding:0 14px;display:grid;place-items:center;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--muted);}
+  .wl-books button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .wl-books button.add{border-style:dashed;color:var(--accent);min-width:44px;padding:0;}
+  .wl-books button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .wl-acc-solo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;} .wl-acc-solo .wl-acc-add.solo{margin:0;flex-direction:column;align-items:flex-start;gap:2px;}
+  .wl-acc-acts:has(button:nth-child(3)){grid-template-columns:1fr 1fr 1fr;}

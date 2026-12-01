@@ -87,7 +87,7 @@
   const ACCKEY='fin_accounts';
   let accounts=[];
   function accClean(d){ return (Array.isArray(d)?d:[]).filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&/^[\w-]{1,40}$/.test(a.id))
-    .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; return x; }).slice(0,40); }
+    .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return x; }).slice(0,40); }
   function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
   // основний завжди перший (його назву можна змінити — тоді він лежить у списку з id 'main')
   /* «Видалити» = сховати (hidden): id живий, тож гроші, переказані на нього з іншого пристрою за ці 2 хв, не зіллються в «Картку»
@@ -102,6 +102,27 @@
     return out;
   }
   function accById(id){ return accList().find(a=>a.id===id)||null; }
+  /* ════ Книги (крок 3, 01.12.2026, рішення «В»: книга = група рахунків) ════
+     Ключ fin_books — назви книг; рахунок знає свою книгу полем book (без нього — «Особисте»). Гроші книги — операції її
+     рахунків. Конверти, План, регулярні, ліміт місяця й записи в інших валютах — у «Особистому» (поки спільні).
+     Відкрита книга — вигляд пристрою (localStorage wl_book). Журнал, віджети й решта застосунку бачать усе разом, як і було. */
+  const BOOKKEY='fin_books';
+  let books=[];
+  function bookClean(d){ return (Array.isArray(d)?d:[]).filter(b=>b&&typeof b==='object'&&typeof b.id==='string'&&/^[\w-]{1,40}$/.test(b.id))
+    .map(b=>{ const x={id:b.id, name:String(b.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Книга'}; if(b.hidden) x.hidden=true; return x; }).slice(0,60); }   // сховані теж лічаться — запас, щоб нова книга не відрізалась
+  function saveBooks(){ try{ const p=window.storage.set(BOOKKEY,JSON.stringify(books),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
+  function bookList(){ const p=books.find(b=>b.id==='personal'); return [p||{id:'personal', name:'Особисте'}].concat(books.filter(b=>b.id!=='personal'&&!b.hidden)); }
+  function booksOn(){ return bookList().length>1; }
+  function bookOf(a){ const b=a&&a.book; return b&&b!=='personal'&&books.some(x=>x.id===b&&!x.hidden)?b:'personal'; }   // невідома чи схована книга — «Особисте»
+  function bookActive(){ let v=''; try{ v=localStorage.getItem('wl_book')||''; }catch(_){} return bookList().some(b=>b.id===v)?v:'personal'; }
+  function bookAccIds(b){ return accList().filter(a=>bookOf(a)===b).map(a=>a.id); }
+  // запис належить книзі: головна валюта — за рахунком; інші валюти й рухи конвертів — «Особисте»
+  function opInBook(o,b){ if(!booksOn()) return true; if(!o) return false;
+    if(!opMain(o)||o.envId||o.envSpend) return b==='personal';
+    return bookOf(accById(accOf(o))||{})===b; }
+  function bookBalance(b){ return walletOps().filter(o=>opInBook(o,b)).reduce((s,o)=>s+(o.type==='in'?+o.amount||0:-(+o.amount||0)),0); }
+  function bookSpendable(b){ let s=0; accList().forEach(a=>{ if(bookOf(a)===b&&a.kind!=='save') s+=accBalance(a.id); }); return s; }
+  function bookFirstAcc(b){ const L=accList().filter(a=>bookOf(a)===b&&a.kind!=='save'); return (L[0]||accList().find(a=>bookOf(a)===b)||{id:'main'}).id; }
   function accBalance(id){ return walletOps().filter(o=>accOf(o)===id).reduce((s,o)=>s+(o.type==='in'?+o.amount||0:-(+o.amount||0)),0); }
   // «вільні на витрати»: усе в головній валюті, крім рахунків-накопичень
   function walletSpendable(){ let b=walletBalance(); accList().forEach(a=>{ if(a.kind==='save') b-=accBalance(a.id); }); return b; }
