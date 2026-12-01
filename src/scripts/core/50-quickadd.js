@@ -48,7 +48,8 @@
 
   // ── інструкція: як підключити Apple Pay через Команди ──
   function qaGuide(){
-    const base=location.origin+location.pathname;
+    // у Mac-застосунку адреса сторінки — app://…, яку iPhone не відкриє: Командам потрібна адреса сайту (13.10.2026)
+    const base=(window.FLOW_NATIVE||!/^https?:$/.test(location.protocol))?'https://frequency-os.github.io/flow/':location.origin+location.pathname;
     jnOverlay(`<div class="jn-ed-h"><b>💳 Apple Pay → Frequency</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">Після кожної оплати карткою з Гаманця Apple iPhone сам відкриє Frequency із сумою й магазином — лишиться тапнути «Записати».</small>
       <ol class="qa-steps">

@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 44676 |
+| Рядків JS | 44678 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13289 |
 | Сутностей верхнього рівня | 3616 |
@@ -79,8 +79,8 @@
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 985 | 105 |
 | `src/scripts/core/49-calendar.js` | 339 | 39 |
-| `src/scripts/core/49-finlit.js` | 150 | 18 |
-| `src/scripts/core/50-quickadd.js` | 65 | 5 |
+| `src/scripts/core/49-finlit.js` | 151 | 18 |
+| `src/scripts/core/50-quickadd.js` | 66 | 5 |
 | `src/scripts/core/51-money-reset.js` | 147 | 16 |
 | `src/scripts/core/52-fresh-start.js` | 214 | 29 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
@@ -2796,20 +2796,20 @@
 | `flMonthAgg` | функція | `src/scripts/core/49-finlit.js:20` |
 | `flPrevYm` | функція | `src/scripts/core/49-finlit.js:21` |
 | `flSavedIn` | функція | `src/scripts/core/49-finlit.js:23` |
-| `flAvgSpend` | функція | `src/scripts/core/49-finlit.js:26` |
-| `flOnIncome` | функція | `src/scripts/core/49-finlit.js:29` |
-| `flBigSum` | функція | `src/scripts/core/49-finlit.js:52` |
-| `flH24` | функція | `src/scripts/core/49-finlit.js:67` |
-| `flReviewHTML` | функція | `src/scripts/core/49-finlit.js:85` |
-| `flReviewBind` | функція | `src/scripts/core/49-finlit.js:97` |
-| `FL_NEEDS` | значення | `src/scripts/core/49-finlit.js:102` |
-| `FL_SAVE` | значення | `src/scripts/core/49-finlit.js:103` |
-| `fl503020` | функція | `src/scripts/core/49-finlit.js:104` |
-| `flApply503020` | функція | `src/scripts/core/49-finlit.js:113` |
-| `FL_LESSONS` | масив | `src/scripts/core/49-finlit.js:119` |
-| `flCushionHTML` | функція | `src/scripts/core/49-finlit.js:127` |
-| `flSchoolHTML` | функція | `src/scripts/core/49-finlit.js:135` |
-| `flSchoolBind` | функція | `src/scripts/core/49-finlit.js:140` |
+| `flAvgSpend` | функція | `src/scripts/core/49-finlit.js:27` |
+| `flOnIncome` | функція | `src/scripts/core/49-finlit.js:30` |
+| `flBigSum` | функція | `src/scripts/core/49-finlit.js:53` |
+| `flH24` | функція | `src/scripts/core/49-finlit.js:68` |
+| `flReviewHTML` | функція | `src/scripts/core/49-finlit.js:86` |
+| `flReviewBind` | функція | `src/scripts/core/49-finlit.js:98` |
+| `FL_NEEDS` | значення | `src/scripts/core/49-finlit.js:103` |
+| `FL_SAVE` | значення | `src/scripts/core/49-finlit.js:104` |
+| `fl503020` | функція | `src/scripts/core/49-finlit.js:105` |
+| `flApply503020` | функція | `src/scripts/core/49-finlit.js:114` |
+| `FL_LESSONS` | масив | `src/scripts/core/49-finlit.js:120` |
+| `flCushionHTML` | функція | `src/scripts/core/49-finlit.js:128` |
+| `flSchoolHTML` | функція | `src/scripts/core/49-finlit.js:136` |
+| `flSchoolBind` | функція | `src/scripts/core/49-finlit.js:141` |
 
 ### `src/scripts/core/50-quickadd.js` — 5 сутностей
 

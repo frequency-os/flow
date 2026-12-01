@@ -427,7 +427,7 @@
         actionSheet({title:'Почати фінанси з нуля?', sub:'Зникне: '+parts.join(', ')+'. Місії, Журнал, папки, борги й години Роботи лишаються. Скасувати не можна — спершу збережи бекап. На інших пристроях спершу онови Frequency й нічого там не записуй, доки вони не підтягнуть зміни — інакше старі записи можуть повернутися.',
           items:[
             {ic:'down', label:'Спершу бекап у файл', sub:'збереже всі дані, потім натисни ще раз', onClick:()=>{ try{ Promise.resolve(exportRun(false)).catch(e=>{ console.error('export',e); try{ plToast('Бекап не вдався — не стирай, спробуй ще раз'); }catch(_){} }); }catch(e){ console.error('export',e); try{ plToast('Бекап не вдався — не стирай'); }catch(_){} } }},
-            {ic:'trash', label:'Стерти гроші й почати з нуля', danger:true, onClick:()=>confirmSheet({title:'Точно стерти всі гроші?', sub:'Гаманець стане ₴0, конверти зникнуть. Це остаточно.', okLabel:'Стерти назавжди', onOk:()=>{
+            {ic:'trash', label:'Стерти гроші й почати з нуля', danger:true, onClick:()=>confirmSheet({title:'Точно стерти всі гроші?', sub:'Гаманець стане '+money(0)+', конверти зникнуть. Це остаточно.', okLabel:'Стерти назавжди', onOk:()=>{
               Promise.resolve(finResetAll()).then(ok=>{ if(ok){ try{ plToast('🧹 Фінанси з нуля — додай стартовий залишок у Гаманці'); }catch(_){} try{ renderAccount(); }catch(_){} } }); }})}
           ]});
       }; }

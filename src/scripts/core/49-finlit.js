@@ -21,7 +21,8 @@
   function flPrevYm(ym){ const y=+ym.slice(0,4), m=+ym.slice(5,7); return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'); }
   // відкладено за місяць: поповнення конвертів і скарбничок головної валюти (рух «У конверт» = out з envId без envSpend)
   function flSavedIn(ym){ return (finOps||[]).filter(o=>o&&opMain(o)&&o.type==='out'&&o.envId&&!o.envSpend&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0)
-    -(finOps||[]).filter(o=>o&&opMain(o)&&o.type==='in'&&o._tr&&(o.envBack||o.envId)&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0); }
+    // «Приз забрано» (pzClaim) — не відміна відкладання: гроші витрачено на ціль, «відклав» за місяць не падає (13.10.2026)
+    -(finOps||[]).filter(o=>o&&opMain(o)&&o.type==='in'&&o._tr&&!o.pzClaim&&(o.envBack||o.envId)&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0); }
   // середні витрати за 3 повні минулі місяці (є дані — рахуємо лише їх)
   function flAvgSpend(){ let ym=wlYm(), s=0, n=0; for(let i=0;i<3;i++){ ym=flPrevYm(ym); const a=flMonthAgg(ym); if(a.out>0){ s+=a.out; n++; } } return n?Math.round(s/n):0; }
 
