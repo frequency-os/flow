@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46564 |
+| Рядків JS | 46579 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
-| Сутностей верхнього рівня | 3768 |
+| Сутностей верхнього рівня | 3771 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -43,7 +43,7 @@
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 563 | 70 |
-| `src/scripts/core/12-ai-agent.js` | 2497 | 115 |
+| `src/scripts/core/12-ai-agent.js` | 2506 | 116 |
 | `src/scripts/core/13-pets.js` | 234 | 16 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/15-flow-spot.js` | 1970 | 102 |
@@ -53,7 +53,7 @@
 | `src/scripts/core/19-spending.js` | 136 | 14 |
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
-| `src/scripts/core/22-diary.js` | 1016 | 108 |
+| `src/scripts/core/22-diary.js` | 1019 | 109 |
 | `src/scripts/core/22a-blocks.js` | 188 | 8 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
@@ -75,7 +75,7 @@
 | `src/scripts/core/43-month.js` | 299 | 42 |
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 143 | 21 |
-| `src/scripts/core/46-wallet.js` | 1080 | 89 |
+| `src/scripts/core/46-wallet.js` | 1083 | 90 |
 | `src/scripts/core/47-rules.js` | 363 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 996 | 107 |
@@ -1156,7 +1156,7 @@
 | `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:483` |
 | `aiCall` | функція | `src/scripts/core/11-ai-flow.js:506` |
 
-### `src/scripts/core/12-ai-agent.js` — 115 сутностей
+### `src/scripts/core/12-ai-agent.js` — 116 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1243,38 +1243,39 @@
 | `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:1799` |
 | `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:1804` |
 | `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:1815` |
-| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:1830` |
-| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:1906` |
-| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:1916` |
-| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:1917` |
-| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:1918` |
-| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:1922` |
-| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:1940` |
-| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:1950` |
-| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:1951` |
-| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:1956` |
-| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2037` |
-| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2045` |
-| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2065` |
-| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2109` |
-| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2113` |
-| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2144` |
-| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2149` |
-| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2159` |
-| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2160` |
-| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2170` |
-| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2171` |
-| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2173` |
-| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2185` |
-| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2199` |
-| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2206` |
-| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2213` |
-| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2233` |
-| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2241` |
-| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2259` |
-| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2282` |
-| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2372` |
-| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2388` |
+| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:1833` |
+| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:1839` |
+| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:1915` |
+| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:1925` |
+| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:1926` |
+| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:1927` |
+| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:1931` |
+| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:1949` |
+| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:1959` |
+| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:1960` |
+| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:1965` |
+| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2046` |
+| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2054` |
+| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2074` |
+| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2118` |
+| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2122` |
+| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2153` |
+| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2158` |
+| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2168` |
+| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2169` |
+| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2179` |
+| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2180` |
+| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2182` |
+| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2194` |
+| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2208` |
+| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2215` |
+| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2222` |
+| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2242` |
+| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2250` |
+| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2268` |
+| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2291` |
+| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2381` |
+| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2397` |
 
 ### `src/scripts/core/13-pets.js` — 16 сутностей
 
@@ -1672,7 +1673,7 @@
 | `patTCheck` | функція | `src/scripts/core/21-patterns.js:21` |
 | `patLast7` | функція | `src/scripts/core/21-patterns.js:29` |
 
-### `src/scripts/core/22-diary.js` — 108 сутностей
+### `src/scripts/core/22-diary.js` — 109 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1774,16 +1775,17 @@
 | `diaCleanData` | функція | `src/scripts/core/22-diary.js:789` |
 | `diaFindEntry` | функція | `src/scripts/core/22-diary.js:798` |
 | `diaRerenderBook` | функція | `src/scripts/core/22-diary.js:799` |
-| `diaParseEntry` | функція | `src/scripts/core/22-diary.js:800` |
-| `diaDataHTML` | функція | `src/scripts/core/22-diary.js:838` |
-| `diaDataSheet` | функція | `src/scripts/core/22-diary.js:851` |
-| `diaRec` | значення | `src/scripts/core/22-diary.js:937` |
-| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:938` |
-| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:939` |
-| `diaRecord` | функція | `src/scripts/core/22-diary.js:940` |
-| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:971` |
-| `diaBookRec` | значення | `src/scripts/core/22-diary.js:975` |
-| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:976` |
+| `DIA_PARSE_MODEL` | значення | `src/scripts/core/22-diary.js:801` |
+| `diaParseEntry` | функція | `src/scripts/core/22-diary.js:802` |
+| `diaDataHTML` | функція | `src/scripts/core/22-diary.js:841` |
+| `diaDataSheet` | функція | `src/scripts/core/22-diary.js:854` |
+| `diaRec` | значення | `src/scripts/core/22-diary.js:940` |
+| `diaFmtDur` | функція | `src/scripts/core/22-diary.js:941` |
+| `diaPlayAudio` | функція | `src/scripts/core/22-diary.js:942` |
+| `diaRecord` | функція | `src/scripts/core/22-diary.js:943` |
+| `window.diaRecord` | значення | `src/scripts/core/22-diary.js:974` |
+| `diaBookRec` | значення | `src/scripts/core/22-diary.js:978` |
+| `diaBookRecord` | функція | `src/scripts/core/22-diary.js:979` |
 
 ### `src/scripts/core/22a-blocks.js` — 8 сутностей
 
@@ -2591,7 +2593,7 @@
 | `yrAddLevel` | функція | `src/scripts/core/45-year.js:104` |
 | `yrBind` | функція | `src/scripts/core/45-year.js:115` |
 
-### `src/scripts/core/46-wallet.js` — 89 сутностей
+### `src/scripts/core/46-wallet.js` — 90 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2636,54 +2638,55 @@
 | `wlOwner` | функція | `src/scripts/core/46-wallet.js:389` |
 | `wlInsGet` | функція | `src/scripts/core/46-wallet.js:390` |
 | `WL_INS_TOOL` | обʼєкт | `src/scripts/core/46-wallet.js:397` |
-| `wlInsRun` | функція | `src/scripts/core/46-wallet.js:402` |
-| `wlMentorHTML` | функція | `src/scripts/core/46-wallet.js:428` |
-| `wlMentorBind` | функція | `src/scripts/core/46-wallet.js:448` |
-| `wlBind` | функція | `src/scripts/core/46-wallet.js:460` |
-| `WL_SRC` | обʼєкт | `src/scripts/core/46-wallet.js:493` |
-| `wlSrc` | функція | `src/scripts/core/46-wallet.js:494` |
-| `wlFolderName` | функція | `src/scripts/core/46-wallet.js:495` |
-| `wlOpSheet` | функція | `src/scripts/core/46-wallet.js:497` |
-| `wlCommit` | функція | `src/scripts/core/46-wallet.js:552` |
-| `wlEnvEmptyOffer` | функція | `src/scripts/core/46-wallet.js:587` |
-| `wlOpMenu` | функція | `src/scripts/core/46-wallet.js:611` |
-| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:643` |
-| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:665` |
-| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:673` |
-| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:686` |
-| `wlCurList` | функція | `src/scripts/core/46-wallet.js:708` |
-| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:713` |
-| `wlPrefs` | функція | `src/scripts/core/46-wallet.js:718` |
-| `wlPrefSave` | функція | `src/scripts/core/46-wallet.js:726` |
-| `wlRemindDue` | функція | `src/scripts/core/46-wallet.js:731` |
-| `wlRemindHTML` | функція | `src/scripts/core/46-wallet.js:739` |
-| `wlRemindQuiet` | функція | `src/scripts/core/46-wallet.js:743` |
-| `wlRemTimer` | значення | `src/scripts/core/46-wallet.js:748` |
-| `wlRemindArm` | функція | `src/scripts/core/46-wallet.js:749` |
-| `wlRemindFire` | функція | `src/scripts/core/46-wallet.js:756` |
-| `wlDefAcc` | функція | `src/scripts/core/46-wallet.js:767` |
-| `wlPayWin` | функція | `src/scripts/core/46-wallet.js:769` |
-| `curBalance` | функція | `src/scripts/core/46-wallet.js:778` |
-| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:779` |
-| `bookTrusted` | функція | `src/scripts/core/46-wallet.js:783` |
-| `wlBookDetailHTML` | функція | `src/scripts/core/46-wallet.js:784` |
-| `wlBookAdd` | функція | `src/scripts/core/46-wallet.js:794` |
-| `wlBookSheet` | функція | `src/scripts/core/46-wallet.js:807` |
-| `wlAccAdd` | функція | `src/scripts/core/46-wallet.js:821` |
-| `wlAccSheet` | функція | `src/scripts/core/46-wallet.js:836` |
-| `wlGoalPace` | функція | `src/scripts/core/46-wallet.js:888` |
-| `wlXferSheet` | функція | `src/scripts/core/46-wallet.js:892` |
-| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:913` |
-| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:924` |
-| `wlExchange` | функція | `src/scripts/core/46-wallet.js:941` |
-| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:987` |
-| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:995` |
-| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:997` |
-| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:999` |
-| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:1000` |
-| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:1046` |
-| `wlHistory` | функція | `src/scripts/core/46-wallet.js:1048` |
-| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:1071` |
+| `WL_INS_MODEL` | значення | `src/scripts/core/46-wallet.js:402` |
+| `wlInsRun` | функція | `src/scripts/core/46-wallet.js:404` |
+| `wlMentorHTML` | функція | `src/scripts/core/46-wallet.js:431` |
+| `wlMentorBind` | функція | `src/scripts/core/46-wallet.js:451` |
+| `wlBind` | функція | `src/scripts/core/46-wallet.js:463` |
+| `WL_SRC` | обʼєкт | `src/scripts/core/46-wallet.js:496` |
+| `wlSrc` | функція | `src/scripts/core/46-wallet.js:497` |
+| `wlFolderName` | функція | `src/scripts/core/46-wallet.js:498` |
+| `wlOpSheet` | функція | `src/scripts/core/46-wallet.js:500` |
+| `wlCommit` | функція | `src/scripts/core/46-wallet.js:555` |
+| `wlEnvEmptyOffer` | функція | `src/scripts/core/46-wallet.js:590` |
+| `wlOpMenu` | функція | `src/scripts/core/46-wallet.js:614` |
+| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:646` |
+| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:668` |
+| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:676` |
+| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:689` |
+| `wlCurList` | функція | `src/scripts/core/46-wallet.js:711` |
+| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:716` |
+| `wlPrefs` | функція | `src/scripts/core/46-wallet.js:721` |
+| `wlPrefSave` | функція | `src/scripts/core/46-wallet.js:729` |
+| `wlRemindDue` | функція | `src/scripts/core/46-wallet.js:734` |
+| `wlRemindHTML` | функція | `src/scripts/core/46-wallet.js:742` |
+| `wlRemindQuiet` | функція | `src/scripts/core/46-wallet.js:746` |
+| `wlRemTimer` | значення | `src/scripts/core/46-wallet.js:751` |
+| `wlRemindArm` | функція | `src/scripts/core/46-wallet.js:752` |
+| `wlRemindFire` | функція | `src/scripts/core/46-wallet.js:759` |
+| `wlDefAcc` | функція | `src/scripts/core/46-wallet.js:770` |
+| `wlPayWin` | функція | `src/scripts/core/46-wallet.js:772` |
+| `curBalance` | функція | `src/scripts/core/46-wallet.js:781` |
+| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:782` |
+| `bookTrusted` | функція | `src/scripts/core/46-wallet.js:786` |
+| `wlBookDetailHTML` | функція | `src/scripts/core/46-wallet.js:787` |
+| `wlBookAdd` | функція | `src/scripts/core/46-wallet.js:797` |
+| `wlBookSheet` | функція | `src/scripts/core/46-wallet.js:810` |
+| `wlAccAdd` | функція | `src/scripts/core/46-wallet.js:824` |
+| `wlAccSheet` | функція | `src/scripts/core/46-wallet.js:839` |
+| `wlGoalPace` | функція | `src/scripts/core/46-wallet.js:891` |
+| `wlXferSheet` | функція | `src/scripts/core/46-wallet.js:895` |
+| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:916` |
+| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:927` |
+| `wlExchange` | функція | `src/scripts/core/46-wallet.js:944` |
+| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:990` |
+| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:998` |
+| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:1000` |
+| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:1002` |
+| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:1003` |
+| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:1049` |
+| `wlHistory` | функція | `src/scripts/core/46-wallet.js:1051` |
+| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:1074` |
 
 ### `src/scripts/core/47-rules.js` — 31 сутностей
 

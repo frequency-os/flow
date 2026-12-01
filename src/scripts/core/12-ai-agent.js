@@ -1821,11 +1821,20 @@
       const mn=String(model);
       const m=/haiku-5-5/.test(mn)?'h55':(/sonnet-5-5/.test(mn)?'s55':(/haiku/.test(mn)?'h':(/opus/.test(mn)?'o':(/sonnet-5/.test(mn)?'s5':'s'))));
       const e=d[ds][m]=d[ds][m]||{i:0,o:0,cr:0,cw:0,n:0};
-      e.i+=u.i||0; e.o+=u.o||0; e.cr+=u.cr||0; e.cw+=u.cw||0; e.n++;
+      // лише скінченні невідʼємні числа: зламаний воркер з usage:"abc" склеював рядок і ламав dev_cost (рецензія 02.12.2026)
+      const num=x=>Math.max(0,Math.min(1e9,+x||0));
+      e.i+=num(u.i); e.o+=num(u.o); e.cr+=num(u.cr); e.cw+=num(u.cw); e.n++;
       const ks=Object.keys(d).sort(); while(ks.length>62){ delete d[ks.shift()]; }
       localStorage.setItem(k,JSON.stringify(d));
     }catch(_){}
   }
+  /* Для запитів повз aiCallRaw (Щоденник, Наставник Гаманця — 02.12.2026): облік витрат
+     однаковий для всіх, інакше dev_cost не бачив фонових розборів. */
+  function aiUsageFromReply(model,data){
+    const u=data&&data.usage; if(!u) return;
+    aiUsageAdd(model,{i:u.input_tokens||0,o:u.output_tokens||0,cr:u.cache_read_input_tokens||0,cw:u.cache_creation_input_tokens||0});
+  }
+  try{ window.aiUsageFromReply=aiUsageFromReply; }catch(_){}
   try{ window.__flowAiRaw=aiCallRaw; }catch(_){}
   async function aiCallRaw(payload,onDelta,ai,endpoint=aiEndpoint()){   // ai — {bg, uses} для воріт згоди (aiFetch)
     const g=aiIdleGuard();   // 11-ai-flow.js: 60 с без даних → обрив і зрозумілий текст (AI-8)
