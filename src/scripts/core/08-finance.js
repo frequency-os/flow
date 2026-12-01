@@ -342,7 +342,8 @@
   /* ============ АНАЛІТИКА · ріст і спад ============ */
   // без огляду на валюту — для балансів інших валют і віджетів папки з валютою
   function _isExpAny(o){ return o.type==='out' && !o._tr && !(o.envId && !o.envSpend); }
-  function _isIncAny(o){ return o.type==='in' && !o._tr; }
+  // стартовий залишок (start_…) — не дохід: його не рахують ні підсумки місяця, ні Флоу (13.10.2026); баланс — окремо, walletBalance
+  function _isIncAny(o){ return o.type==='in' && !o._tr && !String(o.id||'').startsWith('start_'); }
   function _isRealExpense(o){ return _isExpAny(o) && opMain(o); }
   function _isRealIncome(o){ return _isIncAny(o) && opMain(o); }
   // одне правило з Гаманцем (46-wallet.js wlAgg/wlMonthOps): стартовий залишок — не дохід місяця
@@ -521,8 +522,13 @@
           const dd=parseInt((dv||'').replace(/\D/g,''),10);
           const rec={ id:'rec_'+Date.now(), name, emoji:(emojiVal!==undefined?emojiVal:'🔁'), amount, period:'month' };
           if(dd>=1&&dd<=31) rec.day=dd;
-          recurring.push(rec);
-          saveRecurring(); try{ recAutoPost(); }catch(_){} renderFinance();
+          // день цього місяця вже минув — автосписання записало б витрату заднім числом, хоча людина могла вже заплатити й записати
+          const now=new Date(), ym=ymLocal(now), passed=rec.day&&rec.day<=now.getDate();
+          const done=paid=>{ if(paid) rec.lastYM=ym; recurring.push(rec); saveRecurring(); try{ recAutoPost(); }catch(_){} renderFinance(); };
+          if(!passed) return done(false);
+          actionSheet({title:'Цього місяця вже сплачено?', sub:(name||'Платіж')+' · '+money(amount)+' · '+rec.day+' числа вже минуло', items:[
+            {ic:'refresh', label:'Так, уже сплачено', sub:'списання почнеться з наступного місяця', onClick:()=>done(true)},
+            {ic:'plus', label:'Ні — записати витрату зараз', sub:'датою '+rec.day+' числа', onClick:()=>done(false)}]});
         }});
       }});
     }});
@@ -635,7 +641,7 @@
           .concat([{ ic:'❓', label:'Питати щоразу', onClick:()=>{ delete e.cardId; saveEnvelopes(); renderEnvSheet(); } }])
       });
     }; }
-    s.querySelector('#e2Goal').onclick=()=>inputModal({title:'Ціль конверта ('+curSym()+')', value:String(e.goal||0), onOk:(v)=>{ const n=parseInt((v||'').replace(/\D/g,'')); if(!isNaN(n)){ e.goal=n; saveEnvelopes(); renderEnvSheet(); renderFinance(); } }});
+    s.querySelector('#e2Goal').onclick=()=>inputModal({title:'Ціль конверта ('+curSym(envCur(e))+')', value:String(e.goal||0), onOk:(v)=>{ const n=parseInt((v||'').replace(/\D/g,'')); if(!isNaN(n)){ e.goal=n; saveEnvelopes(); renderEnvSheet(); renderFinance(); } }});
     s.querySelector('#e2Del').onclick=()=>{
       // 10.10.2026: гроші в конверті вже списані з балансу (рух «У конверт») — без повернення вони б зникли.
       // Повертаємо залишок у вільні переказом (_tr: не дохід), як скарбничка призу, і лише тоді видаляємо.

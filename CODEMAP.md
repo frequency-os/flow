@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 44691 |
+| Рядків JS | 44697 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13289 |
 | Сутностей верхнього рівня | 3618 |
@@ -39,7 +39,7 @@
 | `src/scripts/core/05-spaces.js` | 694 | 60 |
 | `src/scripts/core/06-wishes.js` | 1746 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
-| `src/scripts/core/08-finance.js` | 655 | 84 |
+| `src/scripts/core/08-finance.js` | 661 | 84 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 319 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 531 | 66 |
@@ -941,28 +941,28 @@
 | `workCardId` | значення | `src/scripts/core/08-finance.js:339` |
 | `workCard` | функція | `src/scripts/core/08-finance.js:340` |
 | `_isExpAny` | функція | `src/scripts/core/08-finance.js:344` |
-| `_isIncAny` | функція | `src/scripts/core/08-finance.js:345` |
-| `_isRealExpense` | функція | `src/scripts/core/08-finance.js:346` |
-| `_isRealIncome` | функція | `src/scripts/core/08-finance.js:347` |
-| `monthAgg` | функція | `src/scripts/core/08-finance.js:349` |
-| `finView` | значення | `src/scripts/core/08-finance.js:354` |
-| `finBalance` | функція | `src/scripts/core/08-finance.js:355` |
-| `renderFinance` | функція | `src/scripts/core/08-finance.js:357` |
-| `MON_UA` | масив | `src/scripts/core/08-finance.js:367` |
-| `renderFinDash` | функція | `src/scripts/core/08-finance.js:373` |
-| `bindFinDash` | функція | `src/scripts/core/08-finance.js:424` |
-| `renderEnvScreen` | функція | `src/scripts/core/08-finance.js:452` |
-| `addFinOp` | функція | `src/scripts/core/08-finance.js:498` |
-| `addFinOpCard` | функція | `src/scripts/core/08-finance.js:504` |
-| `newRecurring` | функція | `src/scripts/core/08-finance.js:515` |
-| `newEnvelope` | функція | `src/scripts/core/08-finance.js:531` |
-| `envOpenId` | значення | `src/scripts/core/08-finance.js:549` |
-| `openEnvSheet` | функція | `src/scripts/core/08-finance.js:550` |
-| `closeEnvSheet` | функція | `src/scripts/core/08-finance.js:555` |
-| `finProjects` | масив | `src/scripts/core/08-finance.js:563` |
-| `FINPROJKEY` | значення | `src/scripts/core/08-finance.js:564` |
-| `saveFinProjects` | функція | `src/scripts/core/08-finance.js:565` |
-| `renderEnvSheet` | функція | `src/scripts/core/08-finance.js:569` |
+| `_isIncAny` | функція | `src/scripts/core/08-finance.js:346` |
+| `_isRealExpense` | функція | `src/scripts/core/08-finance.js:347` |
+| `_isRealIncome` | функція | `src/scripts/core/08-finance.js:348` |
+| `monthAgg` | функція | `src/scripts/core/08-finance.js:350` |
+| `finView` | значення | `src/scripts/core/08-finance.js:355` |
+| `finBalance` | функція | `src/scripts/core/08-finance.js:356` |
+| `renderFinance` | функція | `src/scripts/core/08-finance.js:358` |
+| `MON_UA` | масив | `src/scripts/core/08-finance.js:368` |
+| `renderFinDash` | функція | `src/scripts/core/08-finance.js:374` |
+| `bindFinDash` | функція | `src/scripts/core/08-finance.js:425` |
+| `renderEnvScreen` | функція | `src/scripts/core/08-finance.js:453` |
+| `addFinOp` | функція | `src/scripts/core/08-finance.js:499` |
+| `addFinOpCard` | функція | `src/scripts/core/08-finance.js:505` |
+| `newRecurring` | функція | `src/scripts/core/08-finance.js:516` |
+| `newEnvelope` | функція | `src/scripts/core/08-finance.js:537` |
+| `envOpenId` | значення | `src/scripts/core/08-finance.js:555` |
+| `openEnvSheet` | функція | `src/scripts/core/08-finance.js:556` |
+| `closeEnvSheet` | функція | `src/scripts/core/08-finance.js:561` |
+| `finProjects` | масив | `src/scripts/core/08-finance.js:569` |
+| `FINPROJKEY` | значення | `src/scripts/core/08-finance.js:570` |
+| `saveFinProjects` | функція | `src/scripts/core/08-finance.js:571` |
+| `renderEnvSheet` | функція | `src/scripts/core/08-finance.js:575` |
 
 ### `src/scripts/core/09-goals.js` — 31 сутностей
 
