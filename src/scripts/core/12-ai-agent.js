@@ -391,7 +391,7 @@
       return (M[inp.action]||'🎯 працюю з цілями')+'…';
     }
     if(name==='finance'){
-      const M={add_expense:'💸 записую витрату',add_income:'💰 записую дохід',env_deposit:'📩 відкладаю в конверт',env_spend:'📤 списую з конверта',env_create:'✉️ створюю конверт',debt_add:'🤝 записую борг',debt_pay:'🤝 фіксую погашення',debt_edit:'✏️ правлю борг',debt_delete:'🗑 видаляю борг',debt_list:'🤝 дивлюсь борги',del_last:'↩️ прибираю запис'};
+      const M={op_edit:'✏️ виправляю запис',add_expense:'💸 записую витрату',add_income:'💰 записую дохід',env_deposit:'📩 відкладаю в конверт',env_spend:'📤 списую з конверта',env_create:'✉️ створюю конверт',debt_add:'🤝 записую борг',debt_pay:'🤝 фіксую погашення',debt_edit:'✏️ правлю борг',debt_delete:'🗑 видаляю борг',debt_list:'🤝 дивлюсь борги',del_last:'↩️ прибираю запис'};
       return (M[inp.action]||'💶 працюю з фінансами')+'…';
     }
     if(name==='patterns') return '🧠 працюю з патернами…';
@@ -559,9 +559,9 @@
         }, required:['type','goal'] } }
       }, required:['items'] } },
     { name:'finance',
-      description:'Весь блок Гроші: add_expense (витрата), add_income (дохід), env_deposit/env_spend (конверти), env_create (новий конверт), debt_add (записати борг), debt_pay (погасити борг повністю/частково), debt_edit (виправити борг: імʼя та/або залишок), debt_delete (видалити борг повністю, з історією), debt_list (хто кому винен), del_last (видалити останній AI-запис витрати/доходу — для виправлень). Грошові записи людина підтверджує шторкою — просто викликай; якщо скасувала, не повторюй.',
+      description:'Весь блок Гроші: add_expense (витрата), add_income (дохід), env_deposit/env_spend (конверти), env_create (новий конверт), debt_add (записати борг), debt_pay (погасити борг повністю/частково), debt_edit (виправити борг: імʼя та/або залишок), debt_delete (видалити борг повністю, з історією), debt_list (хто кому винен), del_last (видалити останній AI-запис витрати/доходу — для виправлень), op_edit (виправити ОДИН наявний запис: знайти за label — частиною назви, + amount і date, якщо однакових кілька; змінити new_envelope — категорію (наявний конверт або «Інше»), new_amount, new_label, new_date; у записі з конверта — лише назву й дату; кілька збігів — отримаєш список і маєш уточнити в людини). Грошові записи людина підтверджує шторкою — просто викликай; якщо скасувала, не повторюй.',
       input_schema:{ type:'object', properties:{
-        action:{ type:'string', enum:['add_expense','add_income','env_deposit','env_spend','env_create','debt_add','debt_pay','debt_edit','debt_delete','debt_list','del_last'] },
+        action:{ type:'string', enum:['add_expense','add_income','env_deposit','env_spend','env_create','debt_add','debt_pay','debt_edit','debt_delete','debt_list','del_last','op_edit'] },
         amount:{ type:'number', description:'сума (не потрібна для debt_list/del_last; для debt_edit — правильний ЗАЛИШОК боргу; для debt_delete — опційна звірка залишку)' },
         label:{ type:'string', description:'на що / звідки / коментар' },
         envelope:{ type:'string', description:'назва конверта: фрагмент наявного (env_deposit/env_spend) або назва нового (env_create)' },
@@ -569,7 +569,12 @@
         who:{ type:'string', description:'імʼя людини для debt_add/debt_pay/debt_edit/debt_delete (фрагмент наявного імені)' },
         new_who:{ type:'string', description:'нове імʼя для debt_edit, опційно' },
         direction:{ type:'string', enum:['owe','owed'], description:'debt_add: owe = я винен, owed = мені винні' },
-        cur:{ type:'string', enum:['UAH','USD','EUR','PLN'], description:'валюта боргу, дефолт EUR' }
+        cur:{ type:'string', enum:['UAH','USD','EUR','PLN'], description:'валюта боргу, дефолт EUR' },
+        date:{ type:'string', description:'op_edit: дата запису, який шукаємо (РРРР-ММ-ДД), опційно — щоб відрізнити однакові' },
+        new_envelope:{ type:'string', description:'op_edit: нова категорія — назва наявного конверта витрат або «Інше»' },
+        new_amount:{ type:'number', description:'op_edit: правильна сума' },
+        new_label:{ type:'string', description:'op_edit: нова назва запису' },
+        new_date:{ type:'string', description:'op_edit: правильна дата РРРР-ММ-ДД (не в майбутньому)' }
       }, required:['action'] } },
     { name:'patterns',
       description:'Патерни (цикли заміни звичок): list (активні цикли), mark_new (спрацював НОВИЙ патерн — перемога), mark_old (зрив у старий). name — фрагмент опису.',
@@ -605,7 +610,7 @@
 
   const AI_AGENT_ADDON='\n\nАГЕНТНИЙ РЕЖИМ: у тебе є інструменти get_data, planner, folder_plan, folder_tasks, goals, year_plan, finance, patterns, memory, folders, diary. '
     +'ПЛАН РОКУ (людина просить розписати рік, цілі по кварталах і тижнях, «Мій рік», «Мої цілі») — ОДНИМ викликом year_plan зі списком items (до 30): людина бачить усі пункти з галочками і застосовує обрані; це одна зміна для ліміту. Гроші year_plan лише ПЛАНУЄ (сума-мета), не переказує. Після виклику чесно перекажи, що застосовано, а що людина зняла. '
-    +'Дії з блоками планера — ЛИШЕ інструмент planner. «Нагадай мені о X про Y» — теж planner: на наявний блок action=remind, для нового — create з полем remind (короткий блок на той час). Кроки/цілі — інструмент goals. ВЕСЬ блок Гроші — інструмент finance: витрати, доходи, конверти (env_deposit/env_spend/env_create), борги (debt_add/debt_pay/debt_edit/debt_delete/debt_list) і виправлення (del_last). Помилково записаний борг можна виправити (debt_edit: імʼя/залишок) або видалити (debt_delete). Ніколи не кажи, що не можеш редагувати борги чи конверти — можеш, викликом finance. '
+    +'Дії з блоками планера — ЛИШЕ інструмент planner. «Нагадай мені о X про Y» — теж planner: на наявний блок action=remind, для нового — create з полем remind (короткий блок на той час). Кроки/цілі — інструмент goals. ВЕСЬ блок Гроші — інструмент finance: витрати, доходи, конверти (env_deposit/env_spend/env_create), борги (debt_add/debt_pay/debt_edit/debt_delete/debt_list) і виправлення (del_last — останній AI-запис; op_edit — будь-який наявний запис: категорія, сума, назва, дата; завжди через шторку). Помилково записаний борг можна виправити (debt_edit: імʼя/залишок) або видалити (debt_delete). Ніколи не кажи, що не можеш редагувати борги чи конверти — можеш, викликом finance. '
     +'Цикли заміни звичок — інструмент patterns (перемога=mark_new, зрив=mark_old, без осуду). '
     +'Довготривалі факти про людину — інструмент memory (save/forget); запис людина підтверджує шторкою. '
     +'Папки й проєкти на головному екрані — інструмент folders (create/rename/set_role/delete). Віджетів у папку він не кладе — не обіцяй їх. '
@@ -1207,6 +1212,95 @@
   function aiFinConfirm(sub){
     return aiToolConfirm(sub,{title:'💶 Frequency хоче записати у Фінанси'});
   }
+  /* op_edit (01.12.2026, етап 2б Гаманця, рішення «А»): виправити ОДИН наявний запис. Шукаємо справжні операції за
+     частиною назви (+ сума, + дата); кілька — віддаємо моделі список, нічого не змінюючи. Звичайний запис: категорія
+     (конверт-мітка), сума, назва, дата. Запис із конверта (envId): лише назва й дата — гроші конвертів не рухаємо.
+     Шторка «було → стане» з реальними значеннями; «Повернути» — рядок у aiLog з undo.finEdit. */
+  async function flowToolOpEdit(inp){
+    if((typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted())||(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady('envelopes'))))
+      return '⚠️ Гаманець ще звіряється з хмарою — нічого не змінено, спробуй за хвилину';
+    const frag=String(inp.label||'').toLowerCase().trim();
+    if(!frag) return '⚠️ вкажи label — частину назви запису, який виправляємо';
+    const fAmt=Math.round((+inp.amount||0)*100)/100, fDate=/^\d{4}-\d{2}-\d{2}$/.test(String(inp.date||''))?String(inp.date):'';
+    // записи боргу й Роботи правляться у своєму розділі (як і в UI, wlLinkedNote) — інакше Гаманець розійдеться з боргом чи зміною
+    const ok=o=>o&&(o.type==='in'||o.type==='out')&&!o._tr&&!o._xid&&!String(o.id||'').startsWith('start_')&&!(o.envId&&!o.envSpend)&&!o._autoSal&&!o._salPart&&!o._debtId&&!(typeof wlLinkedNote==='function'&&wlLinkedNote(o));
+    const cand=(finOps||[]).filter(o=>ok(o)&&String(o.label||'').toLowerCase().includes(frag)
+      &&(!(fAmt>0)||Math.abs((+o.amount||0)-fAmt)<0.01)&&(!fDate||o.date===fDate));
+    const sym=o=>money(+o.amount||0,o.cur||'');
+    const desc=o=>String(o.date||'')+' · «'+String(o.label||'').slice(0,60)+'» · '+(o.type==='in'?'+':'−')+sym(o)+' · категорія «'+(o.env?String(o.env).slice(0,30):'Інше')+'»'+(o.envId?' (з конверта)':'');
+    if(!cand.length) return '⚠️ запис не знайдено — нічого не змінено. Уточни в людини назву, суму чи дату';
+    if(cand.length>1) return '⚠️ під опис підходить кілька записів — нічого не змінено, уточни в людини, який саме:\n'
+      +aiQuoteData(cand.slice(-8).reverse().map(desc).join('\n'));
+    const o=cand[0], fromEnv=!!o.envId;
+    const chg=[], set={};
+    // категорія — лише звичайний запис; «Інше» = без мітки; конверт — наявний конверт витрат тієї ж валюти
+    if(inp.new_envelope!=null&&String(inp.new_envelope).trim()){
+      if(fromEnv) return '⚠️ це витрата з конверта '+aiQuoteData(String(o.env||''))+' — категорію такого запису людина змінює руками в самому конверті (гроші конвертів наставник не рухає). Нічого не змінено';
+      const want=String(inp.new_envelope).trim().toLowerCase();
+      let nv='';
+      if(!/^(інше|other)$/.test(want)){
+        const es=(typeof wlSpendEnvs==='function'?wlSpendEnvs():(envelopes||[])).filter(e=>e&&(envCur(e)||mainCur())===(o.cur||mainCur()));
+        const hit=es.filter(e=>String(e.name||'').toLowerCase()===want); const part=hit.length?hit:es.filter(e=>String(e.name||'').toLowerCase().includes(want));
+        if(!part.length) return '⚠️ такої категорії нема серед конвертів — нічого не змінено. Є (або «Інше»):\n'+aiQuoteData(es.map(e=>e.name).join(', ')||'жодного');
+        if(part.length>1) return '⚠️ під цю назву підходить кілька конвертів — уточни, нічого не змінено:\n'+aiQuoteData(part.map(e=>e.name).join(', '));
+        nv=String(part[0].name||'').slice(0,60);
+      }
+      if(nv!==String(o.env||'')){ set.env=nv; chg.push('категорія «'+(o.env||'Інше')+'» → «'+(nv||'Інше')+'»'); }
+    }
+    const na=Math.round((+inp.new_amount||0)*100)/100;
+    if(na>0){
+      if(fromEnv) return '⚠️ це витрата з конверта — суму такого запису людина змінює руками в самому конверті. Нічого не змінено';
+      if(na>100000) return '⚠️ неправдоподібна сума, уточни в людини — нічого не змінено';
+      if(o._fx) return '⚠️ цей запис перераховано з іншої валюти за курсом — суму людина змінює руками в Гаманці. Нічого не змінено';
+      if(Math.abs(na-(+o.amount||0))>0.005){ set.amount=na; chg.push('сума '+sym(o)+' → '+money(na,o.cur||'')); }
+    }
+    const nl=String(inp.new_label||'').trim().slice(0,80);
+    if(nl&&nl!==String(o.label||'')){ set.label=nl; chg.push('назва «'+String(o.label||'').slice(0,60)+'» → «'+nl+'»'); }
+    const nd=String(inp.new_date||'');
+    if(nd){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)||nd>ymdLocal()||nd<'2020-01-01') return '⚠️ дата має бути РРРР-ММ-ДД, не в майбутньому — нічого не змінено';
+      if(nd!==o.date){ set.date=nd; chg.push('дата '+o.date+' → '+nd); }
+    }
+    if(!chg.length) return 'нічого міняти — запис уже такий:\n'+aiQuoteData(desc(o));
+    const okc=await aiToolConfirm('Запис «'+String(o.label||'').slice(0,60)+'» · '+(o.type==='in'?'+':'−')+sym(o)+' · '+jnDateTxt(String(o.date||''))+':\n'+chg.join('\n'),
+      {title:'💶 Frequency хоче виправити запис у Фінансах', okLabel:'Виправити'});
+    if(!okc) return 'людина скасувала — нічого не змінено, не повторюй';
+    const live=(finOps||[]).find(x=>x===o); if(!live) return '⚠️ запис зник, поки людина читала шторку — нічого не змінено';
+    const before={}; Object.keys(set).forEach(k=>{ before[k]=o[k]===undefined?null:o[k]; });
+    Object.keys(set).forEach(k=>{ if(k==='env'&&!set.env) delete o.env; else o[k]=set[k]; });
+    // рух конверта — назва й дата там теж (історія конверта не розійдеться з Гаманцем)
+    let eBefore=null;
+    if(fromEnv&&(set.label!=null||set.date!=null)){
+      const e=(envelopes||[]).find(x=>x&&String(x.id)===String(o.envId)), eop=e&&Array.isArray(e.ops)?e.ops.find(x=>x&&x.finOpId===o.id):null;
+      if(eop){ eBefore={envId:e.id, eopId:eop.id, label:eop.label, date:eop.date};
+        // у Гаманці «Кава · Лате», а в історії конверта «Кава» — просто «Лате» (envAddOp): префікс конверта не дублюємо
+        if(set.label!=null){ const pre=String(e.name||'')+' · '; eop.label=set.label.startsWith(pre)?set.label.slice(pre.length).trim()||set.label:set.label; }
+        if(set.date!=null) eop.date=set.date; saveEnvelopes(); }
+    }
+    saveFinOps();
+    try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
+    aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{finEdit:[{id:o.id, before, after:Object.assign({},set), env:eBefore}]}});
+    aiChatSave();
+    try{ plToast('🤖 запис виправлено: '+String(o.label||'').slice(0,40)); }catch(_){}
+    return 'запис виправлено, тепер:\n'+aiQuoteData(desc(o));
+  }
+  // «Повернути» для op_edit: лише якщо запис досі такий, яким його зробив Флоу (людина могла змінити його потім)
+  function aiUndoFinEdit(list){
+    if(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady('envelopes'))){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return false; }
+    let n=0, kept=0;
+    (list||[]).forEach(x=>{
+      const o=(finOps||[]).find(f=>f&&f.id===x.id); if(!o){ kept++; return; }
+      const same=Object.keys(x.after||{}).every(k=>k==='env'&&!x.after.env?!o.env:o[k]===x.after[k]);
+      if(!same){ kept++; return; }
+      Object.keys(x.before||{}).forEach(k=>{ if(x.before[k]==null) delete o[k]; else o[k]=x.before[k]; });
+      if(x.env){ const e=(envelopes||[]).find(v=>v&&String(v.id)===String(x.env.envId)), eop=e&&Array.isArray(e.ops)?e.ops.find(v=>v&&v.id===x.env.eopId):null;
+        if(eop){ eop.label=x.env.label; eop.date=x.env.date; saveEnvelopes(); } }
+      n++;
+    });
+    if(n){ saveFinOps(); try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
+    if(kept) plToast('Запис уже змінено після Флоу — його не чіпаю');
+    return n>0;   // нічого не відкочено — рядок лишається в журналі, без «Пакет відкочено»
+  }
   async function flowToolFinance(inp){
     const a=inp.action, label=String(inp.label||'').slice(0,60);
     const amt=Math.round((+inp.amount||0)*100)/100;
@@ -1276,6 +1370,7 @@
         return 'борг виправлено: '+x.i.name+', залишок тепер '+balance(x.i)+' '+cs;
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
+    if(a==='op_edit') return await flowToolOpEdit(inp);
     /* ── грошові дії ── */
     if(!(amt>0)) return '⚠️ сума має бути > 0';
     if(amt>100000) return '⚠️ неправдоподібна сума, уточни в людини';
@@ -2190,6 +2285,7 @@
       }catch(e){ console.error('aiUndoDel',e); }
     });
     if(L.undo&&L.undo.yplan){ try{ ypBatchUndo(L.undo.yplan); }catch(e){ console.error('aiUndoYearPlan',e); } }   // пакет «Мій рік» (66-year-planner.js)
+    if(L.undo&&L.undo.finEdit){ try{ if(aiUndoFinEdit(L.undo.finEdit)===false) return; }catch(e){ console.error('aiUndoFinEdit',e); } }   // op_edit — запис у Фінансах
     (L.undo&&L.undo.pages||[]).forEach(x=>{
       try{
         if(typeof boards==='object'&&Array.isArray(boards[x.fk])){
