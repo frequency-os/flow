@@ -835,7 +835,7 @@
     const w=s.k==='done'?ypWishOf(g):null, proof=w&&w.proofImg?safeImg(w.proofImg):'', src=proof||ph;
     const fp=proof?'':jnMissionFocus(g);   // фото-доказ — інший знімок, для нього точки нема
     const role=jnRole(g)==='main'&&s.k!=='done'?`<span class="yw-tag">${ypT('головна','main')}</span>`:'';
-    const meta=s.k==='done'?'':[s.k==='pause'?ypT('пауза','paused'):'', s.k==='none'?'':pct+'%', ypDaysTxt(g)].filter(Boolean).join(' · ');
+    const meta=s.k==='done'?'':[s.k==='pause'?ypT('пауза','paused'):'', (s.k==='none'&&!pct)?'':pct+'%', ypDaysTxt(g)]   /* без кроків, але зі старим числом — показати його: те саме, що йде в «разом» (goalPct) */.filter(Boolean).join(' · ');
     return `<div class="yw-card${big?' big':''}${src?' ph':''} st-${s.k}" style="--c:${c};${src?`background-image:url('${esc(src)}');${fp}`:''}">
       <button class="yw-hit" data-ypwall="${esc(g.id)}" aria-label="${esc(String(g.name||ypT('Ціль','Goal'))+' — '+ypStatusTxt(s))}"></button>
       ${role}${s.k==='done'?'<span class="yw-ok" aria-hidden="true">✓</span>':''}
@@ -1000,7 +1000,7 @@
     return `<div class="ypp-sw" data-ypsw>${acts}<div class="ypp-row st-${s.k}">
       <button class="yw-hit" data-ypwall="${esc(g.id)}" aria-label="${esc(String(g.name||'')+' — '+ypStatusTxt(s))}"></button>
       ${ph?`<img src="${esc(ph)}" alt="" style="${jnMissionFocus(g,'obj')}">`:`<span class="ypp-dot" style="--c:${safeColor(g.color,'#5b8def')}"></span>`}
-      <span class="ypp-rb"><span class="ypp-rh"><b>${esc(String(g.name||''))}</b><em>${s.k==='none'?'—':pct+'%'}</em></span>
+      <span class="ypp-rb"><span class="ypp-rh"><b>${esc(String(g.name||''))}</b><em>${(s.k==='none'&&!pct)?'—':pct+'%'}</em></span>
         <small class="yw-s">${esc(ypStatusTxt(s))}</small>${ypQBar(g)}
         ${nx?`<small class="ypp-next">${ypT('далі: ','next: ')}${esc(nx)}</small>`:''}</span>
       ${d!==null&&d>=0?`<span class="ypp-days"><b>${d}</b><small>${mrEn()?(d===1?'day':'days'):pluralUk(d,'день','дні','днів')}</small></span>`:''}
