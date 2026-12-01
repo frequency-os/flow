@@ -126,6 +126,7 @@
     'envelopes','debts','fin_ops','fin_recurring',
     'fin_accounts',   // рахунки Гаманця: «Картка», «Готівка», «Скарбничка» (08-finance.js; 01.12.2026). НЕ income_cards: стара ensureCards його перезаписує
     'fin_books',      // книги Гаманця = групи рахунків: «Особисте», «Агенція» (08-finance.js; 01.12.2026)
+    'wl_prefs',       // налаштування Гаманця: до зарплати, «не чіпати», швидкі суми, рахунок витрати (46-wallet.js, prefSet; 01.12.2026)
     'fin_projects',   // проєкти Кабінету «Фінанси» (08-finance.js); блок «Проєкт» — вікно в них
     'world_game',     // стан гри «Мій світ» (38-world.js gameLoad/gameSave; misto.html пише лише його, цілком)
     'main_cur',       // головна валюта акаунта (08-finance.js setMainCur, prefSet; 09.10.2026)

@@ -87,7 +87,9 @@
   const ACCKEY='fin_accounts';
   let accounts=[];
   function accClean(d){ return (Array.isArray(d)?d:[]).filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&/^[\w-]{1,40}$/.test(a.id))
-    .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return x; }).slice(0,40); }
+    .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; if(a.nochip) x.nochip=true;
+      if(a.goal&&typeof a.goal==='object'&&+a.goal.amt>0&&+a.goal.amt<1e9) x.goal={amt:Math.round(+a.goal.amt), name:String(a.goal.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)};   // ціль накопичення (налаштування 01.12)
+      if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return x; }).slice(0,40); }
   function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
   // основний завжди перший (його назву можна змінити — тоді він лежить у списку з id 'main')
   /* «Видалити» = сховати (hidden): id живий, тож гроші, переказані на нього з іншого пристрою за ці 2 хв, не зіллються в «Картку»

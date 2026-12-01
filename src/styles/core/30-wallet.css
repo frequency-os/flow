@@ -258,3 +258,33 @@
   .wl-acts.wl-c-acts{grid-template-columns:2fr 1.3fr .8fr;}
   .wl-acts.wl-c-acts button{min-height:50px;font-size:15px;}
   .wl-card>.wl-cur~small{padding-right:64px;}   /* підпис не заходить під кнопку валюти (01.12.2026) */
+
+  /* ⚙ Налаштування Гаманця і швидкий запис (01.12.2026) */
+  .wl-hbook span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .wl-hset{all:unset;cursor:pointer;flex:none;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--text);}
+  .wl-hset:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .wl-head .wl-hmode{margin-left:auto;}
+  .wl-quick{margin:10px 0 4px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;}
+  .wl-quick-h{font-size:13px;font-weight:800;color:var(--muted);}
+  .wl-q-sums{display:flex;gap:6px;}
+  .wl-q-sums button{all:unset;cursor:pointer;flex:1;box-sizing:border-box;min-height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
+  .wl-s-form .wl-q-sums{margin:8px 0 2px;}
+  .wl-q-freq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);}
+  .wl-q-freq button{all:unset;cursor:pointer;box-sizing:border-box;min-height:32px;padding:0 10px;display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;}
+  .wl-q-sums button:focus-visible,.wl-q-freq button:focus-visible,.wl-set-r:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .wl-set-h{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .wl-set-g{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 14px;margin-top:8px;}
+  .wl-set-h+.wl-set-g{margin-top:0;}
+  .wl-set-r{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:48px;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);font-size:15px;color:var(--text);}
+  .wl-set-r:last-child{border-bottom:0;}
+  .wl-set-r small{display:block;margin-top:2px;font-size:12px;color:var(--muted);}
+  .wl-set-r i{font-style:normal;color:var(--muted);font-size:14px;text-align:right;flex:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .wl-set-r i b{margin-left:6px;font-weight:600;}
+  /* шапка з ⚙ на телефоні: назва книги, режими й ⚙ мають влізти в 375 px */
+  @media (max-width:430px){
+    .wl-head{gap:6px;}
+    .wl-hbook{font-size:19px;gap:2px;}
+    .wl-hbook svg{width:16px;height:16px;}
+    .wl-hmode button{padding:0 6px;font-size:12px;min-width:32px;}
+    .wl-hset{width:38px;height:38px;}
+  }
