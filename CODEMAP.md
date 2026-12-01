@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 45039 |
+| Рядків JS | 45170 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13344 |
-| Сутностей верхнього рівня | 3648 |
+| Рядків CSS | 13364 |
+| Сутностей верхнього рівня | 3655 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
@@ -109,11 +109,11 @@
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/page-editor/01-palette.js` | 217 | 18 |
-| `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
+| `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1272 | 63 |
 | `src/scripts/page-editor/04-table.js` | 228 | 26 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
-| `src/scripts/page-editor/08-w-projects-hub.js` | 803 | 47 |
+| `src/scripts/page-editor/08-w-projects-hub.js` | 858 | 48 |
 | `src/scripts/page-editor/08b-rich-text.js` | 618 | 102 |
 | `src/scripts/page-editor/09-open-page.js` | 33 | 1 |
 | `src/scripts/page-editor/10-mic.js` | 201 | 13 |
@@ -154,7 +154,7 @@
 | `src/styles/22-more-screen.css` | 203 | 0 |
 | `src/styles/23-doc-readable.css` | 102 | 4 |
 | `src/styles/core/01-tokens-base.css` | 421 | 11 |
-| `src/styles/core/02-page-editor.css` | 1443 | 9 |
+| `src/styles/core/02-page-editor.css` | 1463 | 9 |
 | `src/styles/core/03-folders-projects.css` | 711 | 0 |
 | `src/styles/core/04-menus.css` | 94 | 0 |
 | `src/styles/core/05-values-wishes.css` | 205 | 0 |
@@ -3720,7 +3720,7 @@
 | `snapshotArr` | функція | `src/scripts/page-editor/01-palette.js:216` |
 | `restoreArr` | функція | `src/scripts/page-editor/01-palette.js:217` |
 
-### `src/scripts/page-editor/02-block-styles.js` — 62 сутностей
+### `src/scripts/page-editor/02-block-styles.js` — 68 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3753,39 +3753,45 @@
 | `dbColType` | функція | `src/scripts/page-editor/02-block-styles.js:232` |
 | `dbFmtNum` | функція | `src/scripts/page-editor/02-block-styles.js:233` |
 | `PG_GONE` | обʼєкт | `src/scripts/page-editor/02-block-styles.js:237` |
-| `inner` | функція | `src/scripts/page-editor/02-block-styles.js:240` |
-| `dbEnsure` | функція | `src/scripts/page-editor/02-block-styles.js:499` |
-| `dbHTML` | функція | `src/scripts/page-editor/02-block-styles.js:516` |
-| `pgSgBusy` | значення | `src/scripts/page-editor/02-block-styles.js:566` |
-| `pgSgPlace` | функція | `src/scripts/page-editor/02-block-styles.js:567` |
-| `PGLAST` | значення | `src/scripts/page-editor/02-block-styles.js:575` |
-| `pgLastGet` | функція | `src/scripts/page-editor/02-block-styles.js:576` |
-| `pgLastSet` | функція | `src/scripts/page-editor/02-block-styles.js:577` |
-| `PGRECENT` | значення | `src/scripts/page-editor/02-block-styles.js:579` |
-| `pgRecentGet` | функція | `src/scripts/page-editor/02-block-styles.js:580` |
-| `pgRecentAdd` | функція | `src/scripts/page-editor/02-block-styles.js:581` |
-| `renderList` | функція | `src/scripts/page-editor/02-block-styles.js:582` |
-| `renderBoardBlock` | функція | `src/scripts/page-editor/02-block-styles.js:602` |
-| `renderRowBlock` | функція | `src/scripts/page-editor/02-block-styles.js:637` |
-| `renumber` | функція | `src/scripts/page-editor/02-block-styles.js:654` |
-| `pgPath` | масив | `src/scripts/page-editor/02-block-styles.js:656` |
-| `pgResolve` | функція | `src/scripts/page-editor/02-block-styles.js:657` |
-| `pgHeaStrip` | функція | `src/scripts/page-editor/02-block-styles.js:667` |
-| `render` | функція | `src/scripts/page-editor/02-block-styles.js:683` |
-| `fillWidgetHosts` | функція | `src/scripts/page-editor/02-block-styles.js:719` |
-| `window.__pgWidgetsSync` | функція | `src/scripts/page-editor/02-block-styles.js:731` |
-| `caretEnd` | функція | `src/scripts/page-editor/02-block-styles.js:737` |
-| `slashCtx` | значення | `src/scripts/page-editor/02-block-styles.js:740` |
-| `slash` | значення | `src/scripts/page-editor/02-block-styles.js:818` |
-| `srail` | значення | `src/scripts/page-editor/02-block-styles.js:820` |
-| `pgsCat` | значення | `src/scripts/page-editor/02-block-styles.js:821` |
-| `pgsGotOk` | функція | `src/scripts/page-editor/02-block-styles.js:823` |
-| `pgsMatch` | функція | `src/scripts/page-editor/02-block-styles.js:824` |
-| `pgsHiddenN` | функція | `src/scripts/page-editor/02-block-styles.js:831` |
-| `pgsShopOpen` | функція | `src/scripts/page-editor/02-block-styles.js:833` |
-| `pgsFiltered` | функція | `src/scripts/page-editor/02-block-styles.js:834` |
-| `buildRail` | функція | `src/scripts/page-editor/02-block-styles.js:839` |
-| `buildSlash` | функція | `src/scripts/page-editor/02-block-styles.js:853` |
+| `PG_LEGACY` | обʼєкт | `src/scripts/page-editor/02-block-styles.js:245` |
+| `pgT` | функція | `src/scripts/page-editor/02-block-styles.js:246` |
+| `pgLgText` | функція | `src/scripts/page-editor/02-block-styles.js:247` |
+| `pgLegacyBlocks` | функція | `src/scripts/page-editor/02-block-styles.js:250` |
+| `pgLegacyHTML` | функція | `src/scripts/page-editor/02-block-styles.js:273` |
+| `pgBookHTML` | функція | `src/scripts/page-editor/02-block-styles.js:294` |
+| `inner` | функція | `src/scripts/page-editor/02-block-styles.js:305` |
+| `dbEnsure` | функція | `src/scripts/page-editor/02-block-styles.js:575` |
+| `dbHTML` | функція | `src/scripts/page-editor/02-block-styles.js:592` |
+| `pgSgBusy` | значення | `src/scripts/page-editor/02-block-styles.js:642` |
+| `pgSgPlace` | функція | `src/scripts/page-editor/02-block-styles.js:643` |
+| `PGLAST` | значення | `src/scripts/page-editor/02-block-styles.js:651` |
+| `pgLastGet` | функція | `src/scripts/page-editor/02-block-styles.js:652` |
+| `pgLastSet` | функція | `src/scripts/page-editor/02-block-styles.js:653` |
+| `PGRECENT` | значення | `src/scripts/page-editor/02-block-styles.js:655` |
+| `pgRecentGet` | функція | `src/scripts/page-editor/02-block-styles.js:656` |
+| `pgRecentAdd` | функція | `src/scripts/page-editor/02-block-styles.js:657` |
+| `renderList` | функція | `src/scripts/page-editor/02-block-styles.js:658` |
+| `renderBoardBlock` | функція | `src/scripts/page-editor/02-block-styles.js:678` |
+| `renderRowBlock` | функція | `src/scripts/page-editor/02-block-styles.js:713` |
+| `renumber` | функція | `src/scripts/page-editor/02-block-styles.js:730` |
+| `pgPath` | масив | `src/scripts/page-editor/02-block-styles.js:732` |
+| `pgResolve` | функція | `src/scripts/page-editor/02-block-styles.js:733` |
+| `pgHeaStrip` | функція | `src/scripts/page-editor/02-block-styles.js:743` |
+| `render` | функція | `src/scripts/page-editor/02-block-styles.js:759` |
+| `fillWidgetHosts` | функція | `src/scripts/page-editor/02-block-styles.js:795` |
+| `window.__pgWidgetsSync` | функція | `src/scripts/page-editor/02-block-styles.js:807` |
+| `caretEnd` | функція | `src/scripts/page-editor/02-block-styles.js:813` |
+| `slashCtx` | значення | `src/scripts/page-editor/02-block-styles.js:816` |
+| `slash` | значення | `src/scripts/page-editor/02-block-styles.js:894` |
+| `srail` | значення | `src/scripts/page-editor/02-block-styles.js:896` |
+| `pgsCat` | значення | `src/scripts/page-editor/02-block-styles.js:897` |
+| `pgsGotOk` | функція | `src/scripts/page-editor/02-block-styles.js:899` |
+| `pgsMatch` | функція | `src/scripts/page-editor/02-block-styles.js:900` |
+| `pgsHiddenN` | функція | `src/scripts/page-editor/02-block-styles.js:907` |
+| `pgsShopOpen` | функція | `src/scripts/page-editor/02-block-styles.js:909` |
+| `pgsFiltered` | функція | `src/scripts/page-editor/02-block-styles.js:910` |
+| `buildRail` | функція | `src/scripts/page-editor/02-block-styles.js:915` |
+| `buildSlash` | функція | `src/scripts/page-editor/02-block-styles.js:929` |
 
 ### `src/scripts/page-editor/03-premium-pack.js` — 63 сутностей
 
@@ -3899,7 +3905,7 @@
 | `fdPick` | функція | `src/scripts/page-editor/05-fold.js:33` |
 | `sbHTML` | функція | `src/scripts/page-editor/05-fold.js:51` |
 
-### `src/scripts/page-editor/08-w-projects-hub.js` — 47 сутностей
+### `src/scripts/page-editor/08-w-projects-hub.js` — 48 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3912,44 +3918,45 @@
 | `openCal` | функція | `src/scripts/page-editor/08-w-projects-hub.js:52` |
 | `closeCal` | функція | `src/scripts/page-editor/08-w-projects-hub.js:60` |
 | `buildCal` | функція | `src/scripts/page-editor/08-w-projects-hub.js:61` |
-| `PG_PREVIEW_EP` | значення | `src/scripts/page-editor/08-w-projects-hub.js:359` |
-| `pgPvBusy` | обʼєкт | `src/scripts/page-editor/08-w-projects-hub.js:360` |
-| `PG_ONCE_URL` | значення | `src/scripts/page-editor/08-w-projects-hub.js:362` |
-| `pgPvMark` | функція | `src/scripts/page-editor/08-w-projects-hub.js:363` |
-| `pgShrinkData` | функція | `src/scripts/page-editor/08-w-projects-hub.js:369` |
-| `pgPreview` | функція | `src/scripts/page-editor/08-w-projects-hub.js:382` |
-| `pgPickPhoto` | функція | `src/scripts/page-editor/08-w-projects-hub.js:423` |
-| `PGPH_SIZES` | масив | `src/scripts/page-editor/08-w-projects-hub.js:448` |
-| `pgSzBox` | значення | `src/scripts/page-editor/08-w-projects-hub.js:449` |
-| `pgSzBuild` | функція | `src/scripts/page-editor/08-w-projects-hub.js:450` |
-| `pgSzSync` | функція | `src/scripts/page-editor/08-w-projects-hub.js:478` |
-| `pgSzClose` | функція | `src/scripts/page-editor/08-w-projects-hub.js:485` |
-| `pgPhotoSizeSheet` | функція | `src/scripts/page-editor/08-w-projects-hub.js:486` |
-| `pgPhotoMenu` | функція | `src/scripts/page-editor/08-w-projects-hub.js:489` |
-| `pgRz` | значення | `src/scripts/page-editor/08-w-projects-hub.js:510` |
-| `COVKEY` | значення | `src/scripts/page-editor/08-w-projects-hub.js:532` |
-| `covers` | обʼєкт | `src/scripts/page-editor/08-w-projects-hub.js:533` |
-| `covIsData` | функція | `src/scripts/page-editor/08-w-projects-hub.js:568` |
-| `covStore` | функція | `src/scripts/page-editor/08-w-projects-hub.js:569` |
-| `covDropImg` | функція | `src/scripts/page-editor/08-w-projects-hub.js:575` |
-| `covRetryT` | значення | `src/scripts/page-editor/08-w-projects-hub.js:583` |
-| `covImgUrl` | функція | `src/scripts/page-editor/08-w-projects-hub.js:584` |
-| `covSaveT` | значення | `src/scripts/page-editor/08-w-projects-hub.js:594` |
-| `saveCovers` | функція | `src/scripts/page-editor/08-w-projects-hub.js:595` |
-| `saveCoversSoon` | функція | `src/scripts/page-editor/08-w-projects-hub.js:604` |
-| `flushCovers` | функція | `src/scripts/page-editor/08-w-projects-hub.js:608` |
-| `COV_GRADS` | масив | `src/scripts/page-editor/08-w-projects-hub.js:618` |
-| `covEl` | значення | `src/scripts/page-editor/08-w-projects-hub.js:624` |
-| `covKey` | функція | `src/scripts/page-editor/08-w-projects-hub.js:644` |
-| `covMenuHTML` | функція | `src/scripts/page-editor/08-w-projects-hub.js:645` |
-| `renderCover` | функція | `src/scripts/page-editor/08-w-projects-hub.js:652` |
-| `covPickPhoto` | функція | `src/scripts/page-editor/08-w-projects-hub.js:684` |
-| `covEdBox` | значення | `src/scripts/page-editor/08-w-projects-hub.js:727` |
-| `covEdState` | функція | `src/scripts/page-editor/08-w-projects-hub.js:728` |
-| `covEdSync` | функція | `src/scripts/page-editor/08-w-projects-hub.js:734` |
-| `covEdBuild` | функція | `src/scripts/page-editor/08-w-projects-hub.js:747` |
-| `covEdOpen` | функція | `src/scripts/page-editor/08-w-projects-hub.js:801` |
-| `covEdClose` | функція | `src/scripts/page-editor/08-w-projects-hub.js:802` |
+| `pgUndoToast` | функція | `src/scripts/page-editor/08-w-projects-hub.js:99` |
+| `PG_PREVIEW_EP` | значення | `src/scripts/page-editor/08-w-projects-hub.js:414` |
+| `pgPvBusy` | обʼєкт | `src/scripts/page-editor/08-w-projects-hub.js:415` |
+| `PG_ONCE_URL` | значення | `src/scripts/page-editor/08-w-projects-hub.js:417` |
+| `pgPvMark` | функція | `src/scripts/page-editor/08-w-projects-hub.js:418` |
+| `pgShrinkData` | функція | `src/scripts/page-editor/08-w-projects-hub.js:424` |
+| `pgPreview` | функція | `src/scripts/page-editor/08-w-projects-hub.js:437` |
+| `pgPickPhoto` | функція | `src/scripts/page-editor/08-w-projects-hub.js:478` |
+| `PGPH_SIZES` | масив | `src/scripts/page-editor/08-w-projects-hub.js:503` |
+| `pgSzBox` | значення | `src/scripts/page-editor/08-w-projects-hub.js:504` |
+| `pgSzBuild` | функція | `src/scripts/page-editor/08-w-projects-hub.js:505` |
+| `pgSzSync` | функція | `src/scripts/page-editor/08-w-projects-hub.js:533` |
+| `pgSzClose` | функція | `src/scripts/page-editor/08-w-projects-hub.js:540` |
+| `pgPhotoSizeSheet` | функція | `src/scripts/page-editor/08-w-projects-hub.js:541` |
+| `pgPhotoMenu` | функція | `src/scripts/page-editor/08-w-projects-hub.js:544` |
+| `pgRz` | значення | `src/scripts/page-editor/08-w-projects-hub.js:565` |
+| `COVKEY` | значення | `src/scripts/page-editor/08-w-projects-hub.js:587` |
+| `covers` | обʼєкт | `src/scripts/page-editor/08-w-projects-hub.js:588` |
+| `covIsData` | функція | `src/scripts/page-editor/08-w-projects-hub.js:623` |
+| `covStore` | функція | `src/scripts/page-editor/08-w-projects-hub.js:624` |
+| `covDropImg` | функція | `src/scripts/page-editor/08-w-projects-hub.js:630` |
+| `covRetryT` | значення | `src/scripts/page-editor/08-w-projects-hub.js:638` |
+| `covImgUrl` | функція | `src/scripts/page-editor/08-w-projects-hub.js:639` |
+| `covSaveT` | значення | `src/scripts/page-editor/08-w-projects-hub.js:649` |
+| `saveCovers` | функція | `src/scripts/page-editor/08-w-projects-hub.js:650` |
+| `saveCoversSoon` | функція | `src/scripts/page-editor/08-w-projects-hub.js:659` |
+| `flushCovers` | функція | `src/scripts/page-editor/08-w-projects-hub.js:663` |
+| `COV_GRADS` | масив | `src/scripts/page-editor/08-w-projects-hub.js:673` |
+| `covEl` | значення | `src/scripts/page-editor/08-w-projects-hub.js:679` |
+| `covKey` | функція | `src/scripts/page-editor/08-w-projects-hub.js:699` |
+| `covMenuHTML` | функція | `src/scripts/page-editor/08-w-projects-hub.js:700` |
+| `renderCover` | функція | `src/scripts/page-editor/08-w-projects-hub.js:707` |
+| `covPickPhoto` | функція | `src/scripts/page-editor/08-w-projects-hub.js:739` |
+| `covEdBox` | значення | `src/scripts/page-editor/08-w-projects-hub.js:782` |
+| `covEdState` | функція | `src/scripts/page-editor/08-w-projects-hub.js:783` |
+| `covEdSync` | функція | `src/scripts/page-editor/08-w-projects-hub.js:789` |
+| `covEdBuild` | функція | `src/scripts/page-editor/08-w-projects-hub.js:802` |
+| `covEdOpen` | функція | `src/scripts/page-editor/08-w-projects-hub.js:856` |
+| `covEdClose` | функція | `src/scripts/page-editor/08-w-projects-hub.js:857` |
 
 ### `src/scripts/page-editor/08b-rich-text.js` — 102 сутностей
 

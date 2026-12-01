@@ -94,6 +94,14 @@
       closeCal(); return;
     }
   });
+  /* тост «… · Повернути» для дій зі старими блоками: «Повернути» скасовує саме цю дію,
+     лише якщо після неї нічого іншого не робили (інакше — підказка про ↶, щоб не скасувати чуже) */
+  function pgUndoToast(msg){
+    var my=undoStack[undoStack.length-1];
+    try{ if(window.flowUndoToast) window.flowUndoToast(msg,function(){
+      if(undoStack[undoStack.length-1]===my) doUndo(); else plToastSafe(pgT('Після цього вже були зміни — скористайся ↶ угорі','There were changes since — use ↶ at the top'));
+    },7000); else plToastSafe(msg); }catch(_){}
+  }
   editor.addEventListener('click',function(e){
     /* ── плашка старого блока (прибрані типи, 10.10.2026): «Прибрати» — видалити блок із документа ── */
     var orm=e.target.closest&&e.target.closest('[data-pgoldrm]');
@@ -103,6 +111,53 @@
         pushOp(function(){orArr.splice(Math.min(orIdx,orArr.length),0,orBlk);},
                function(){var i=orArr.indexOf(orBlk);if(i>-1)orArr.splice(i,1);});
         save();render();}
+      return;}
+    /* ── старий список/чекліст/мікс-блок: «Оновити до нових блоків» (нічна зміна 01.12.2026) ──
+       один старий блок → кілька сучасних на тому ж місці; «Скасувати» повертає саме той старий обʼєкт */
+    var lgu=e.target.closest&&e.target.closest('[data-pglegacy]');
+    if(lgu){var llg=locate(lgu.dataset.pglegacy), lgN=llg&&PG_LEGACY[llg.block.type]?pgLegacyBlocks(llg.block):null;
+      if(lgN){var lgA=llg.arr,lgI=llg.idx,lgO=llg.block;
+        /* відбиток саме нових блоків (без перенесених children): якщо людина їх уже правила, «Скасувати» не мовчки затирає правку */
+        var lgOwn=lgN.filter(function(x){ return !(Array.isArray(lgO.children)&&lgO.children.indexOf(x)>-1); });
+        var lgSig=function(){ return JSON.stringify(lgOwn.map(function(x){ return [x.type,x.text||'',!!x.done,x.url||'',x.title||'']; })); }, lgS0=lgSig();
+        lgA.splice.apply(lgA,[lgI,1].concat(lgN));
+        pushOp(function(){
+                 if(lgSig()!==lgS0){ plToastSafe(pgT('Нові блоки вже змінено — скасування затерло б правку','The new blocks were edited — undo would erase that')); return false; }
+                 var at=-1; lgN.forEach(function(x){ var i=lgA.indexOf(x); if(i>-1&&(at<0||i<at)) at=i; });
+                 if(at<0) return false;   /* дошку підмінено (хмара) — нічого не вставляємо, щоб не задвоїти */
+                 lgN.forEach(function(x){ var i=lgA.indexOf(x); if(i>-1) lgA.splice(i,1); });
+                 lgA.splice(Math.min(at,lgA.length),0,lgO); },
+               function(){ var i=lgA.indexOf(lgO); if(i<0) return false; lgA.splice.apply(lgA,[i,1].concat(lgN)); });
+        save();render(); pgUndoToast(pgT('Блок оновлено','Block upgraded'));}
+      return;}
+    /* ── стара «Книга»: відкрити читалку або обрати файл (25-reader.js) ── */
+    var bko=e.target.closest&&e.target.closest('[data-pgbook]');
+    if(bko){var lbk=locate(bko.dataset.pgbook);
+      if(lbk&&typeof openReader==='function'&&typeof pickBookFile==='function'){ if(lbk.block.bookId) openReader(lbk.block.id); else pickBookFile(lbk.block.id); }
+      return;}
+    /* ── «План на день / місяць» → «Час папки» (рецензія даних 01.12: без знімка всього рівня й без очищення обʼєкта) ──
+       старий обʼєкт лишається цілим у замиканні; скасування шукає НОВЕ за посиланням і ставить на його місце старе.
+       Три випадки — як у pgDataInsert (03-premium-pack.js): у дошці віджетів / є дошка на сторінці / нова дошка на місці */
+    var plu=e.target.closest&&e.target.closest('[data-pgplanup]');
+    if(plu){var lpl=locate(plu.dataset.pgplanup);
+      if(lpl&&(lpl.block.type==='wplanday'||lpl.block.type==='wplanmonth')&&typeof wdInit==='function'){
+        var plA=lpl.arr, plI=lpl.idx, plO=lpl.block, plPar=lpl.parent, plW=wdInit({id:uid()},'dtime'), plBoard=null, plNew=null, plUndo, plRedo;
+        if(plPar&&plPar.type==='board'){                                   /* (а) старий блок — у дошці: віджет стає на його місце */
+          plA.splice(plI,1,plW);
+          plUndo=function(){ var i=plA.indexOf(plW); if(i<0) return false; plA.splice(i,1,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1,plW); };
+        } else if((plBoard=pgFindWboard(pgResolve().arr))){                /* (б) на сторінці вже є дошка віджетів: віджет — туди, старий рядок — геть */
+          plBoard.children.push(plW); plA.splice(plI,1);
+          plUndo=function(){ var j=plBoard.children.indexOf(plW); if(j<0) return false; plBoard.children.splice(j,1); plA.splice(Math.min(plI,plA.length),0,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1); plBoard.children.push(plW); };
+        } else {                                                            /* (в) нова дошка на місці старого блока */
+          plNew={id:uid(),type:'board',wboard:true,children:[plW]}; plA.splice(plI,1,plNew);
+          plUndo=function(){ var i=plA.indexOf(plNew); if(i<0) return false; plA.splice(i,1,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1,plNew); };
+        }
+        pushOp(plUndo,plRedo); save(); render();
+        pgUndoToast(pgT('Замінено на «Час папки»','Replaced with “Folder time”'));
+      }
       return;}
     /* ── код: копіювати ── */
     var cc=e.target.closest&&e.target.closest('[data-pgcodecopy]');

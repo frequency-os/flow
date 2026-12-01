@@ -239,6 +239,26 @@
   .pg-num{display:flex;align-items:flex-start;gap:9px;padding:3px 2px;}
   .pg-num .n{color:var(--pg-mut);font-weight:700;min-width:20px;margin-top:2px;font-size:17px;}
   .pg-num .tx{flex:1;font-size:17px;line-height:1.6;color:var(--pg-fg2);min-height:24px;}
+  /* старі блоки (нічна зміна 01.12.2026): попередній показ тими ж рядками, що й сучасні, у тихій рамці + «Оновити» */
+  .pg-legacy{border:1px dashed var(--pg-line);border-radius:14px;padding:10px 12px 12px;}
+  .pg-legacy .pglg-body{pointer-events:none;}
+  .pglg-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--pg-mut);margin-bottom:4px;}
+  .pglg-h3{font-size:17px;font-weight:700;line-height:1.4;color:var(--pg-fg);padding:4px 2px 2px;}
+  .pglg-p{font-size:17px;line-height:1.6;color:var(--pg-fg2);padding:3px 2px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .pglg-empty{color:var(--pg-mut);font-style:italic;}
+  .pglg-hr{border:0;border-top:1px solid var(--pg-line);margin:8px 0;}
+  .pglg-head .pglg-h3{padding-bottom:0;}
+  /* стара «Книга»: уся картка — кнопка, тап відкриває читалку */
+  .pg-book{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;
+    border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);font:inherit;text-align:left;cursor:pointer;}
+  .pg-book:active{transform:scale(.99);}
+  .pgbk-ic{font-size:24px;flex:none;}
+  .pgbk-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .pgbk-b b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pgbk-b small{font-size:13px;color:var(--pg-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pgbk-bar{display:block;height:4px;border-radius:2px;background:var(--pg-line);margin-top:6px;overflow:hidden;}
+  .pgbk-bar i{display:block;height:100%;background:var(--pg-acc);border-radius:2px;}
+  .pgbk-go{flex:none;font-size:13px;font-weight:700;color:var(--pg-acc);white-space:nowrap;}
   .pg-tg .tgh{display:flex;align-items:flex-start;gap:8px;padding:3px 2px;}
   .pg-tg .tga{color:var(--pg-mut);font-size:13px;margin-top:5px;transition:transform .2s;cursor:pointer;flex:none;}
   .pg-tg.open .tga{transform:rotate(90deg);}
