@@ -224,7 +224,8 @@
   }
   function aiClose(){
     let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
-    if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){} },0);   // рядок «Ментор» у папці — свіжа кількість
+    if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}   // рядок «Ментор» у папці — свіжа кількість
+      try{ if(wasMentor===AI_WALLET_FK&&typeof renderFinance==='function'&&document.getElementById('scr-finance')?.classList.contains('active')) renderFinance(); }catch(_){} },0);   // вкладка «Наставник» — свіжа розмова
     if(aiActionReview) aiActionReview.cancel();
     if(aiActionReceipt) aiActionReceipt.remove();
     aiActionReceipt=null;
@@ -914,24 +915,39 @@
     {t:'Карʼєрний коуч', d:'робота, проєкти, ріст'},
     {t:'Співрозмовник', d:'вислухати й допомогти розібратись'},
     {t:'Творчий партнер', d:'ідеї, тексти, творчість'}];
-  async function aiMentorOpen(fk){
-    if(typeof folders!=='object'||!folders[fk]) return;
+  // opt.send — одразу надіслати це питання (вкладка «Наставник» у Гаманці: поле вводу, «Зробити» на кроці)
+  async function aiMentorOpen(fk,opt){
+    const wallet=fk===AI_WALLET_FK;
+    if(!wallet&&(typeof folders!=='object'||!folders[fk])) return false;
     if(document.getElementById('aiScr')) aiClose();
     const ok=await aiMentorEnter(fk);
-    if(!ok){ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); return; }
+    if(!ok){ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); return false; }
     aiChatSheet();
+    const q=opt&&typeof opt.send==='string'?opt.send.trim().slice(0,600):'';
+    if(q){ setTimeout(()=>{ try{ aiChatSend(q); }catch(e){ console.error('mentorSend',e); } },120); return true; }
     const m=window.aiMentorOf(fk);
-    if(m&&!m.role) setTimeout(()=>aiMentorRoleSheet(fk),250);   // перший раз — одразу обрати роль
+    if(!wallet&&m&&!m.role) setTimeout(()=>aiMentorRoleSheet(fk),250);   // перший раз — одразу обрати роль (у Гаманця роль необовʼязкова)
+    return true;
   }
   window.aiMentorOpen=aiMentorOpen;
   function aiMentorBarHTML(){
     const fk=aiMentorFk, f=folders[fk]||{}, m=window.aiMentorOf(fk)||{};
+    if(fk===AI_WALLET_FK){   // наставник Гаманця: читає гроші, «Аналіз» щоденника не потрібен
+      const off=typeof aiSectionOff==='function'&&aiSectionOff('finance');
+      return `<div class="ai-mbar"><span class="ai-mbar-t">Наставник · <b>Гаманець</b>${m.role?' · <span data-i18n-skip="1">'+esc(m.role)+'</span>':''}<small class="ai-mbar-r">${off?'Фінанси закрито для ШІ (Ще → AI і приватність)':'Читає: витрати, доходи, конверти, борги, План місяця'}</small></span>`
+        +`<span class="ai-mbar-bs"><button class="ai-mbar-b" data-mweek>Підсумок тижня</button><button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></span></div>`;
+    }
     const dg=window.aiMentorDigest?window.aiMentorDigest():{off:false,books:0,rows:[]};
     const reads=dg.off?'щоденник закрито для ШІ':dg.books?('щоденники · '+dg.rows.length+' '+pluralUk(dg.rows.length,'запис','записи','записів')+' за 28 днів'):'щоденника в папці ще нема';
     return `<div class="ai-mbar" data-i18n-skip="1"><span class="ai-mbar-t">Ментор · <b>${esc(f.name||'')}</b>${m.role?' · '+esc(m.role):''}<small class="ai-mbar-r">Читає: ${esc(reads)} + твій загальний контекст</small></span>`
       +`<span class="ai-mbar-bs"><button class="ai-mbar-b" data-mweek>Підсумок тижня</button><button class="ai-mbar-b" data-man>Аналіз</button><button class="ai-mbar-b" data-mrole>${m.role?'Роль':'Обрати роль'}</button></span></div>`;
   }
   function aiMentorEmptyHTML(){
+    if(aiMentorFk===AI_WALLET_FK)
+      return `<div class="ai-mempty"><p>Я бачу твої витрати, доходи, конверти й борги. Напиши витрату («кава 75») чи спитай, що змінити.</p>`
+        +`<div class="ai-mchips"><button data-mq="Куди найбільше йдуть мої гроші цього місяця?">Куди йдуть гроші?</button>`
+        +`<button data-mq="Яку одну зміну з грошима мені зробити цього тижня?">Одна зміна на тиждень</button>`
+        +`<button data-mq="Як мені швидше закрити борги?">Як закрити борги?</button></div></div>`;
     const f=folders[aiMentorFk]||{};
     return `<div class="ai-mempty"><p>Я бачу записи папки «<span data-i18n-skip="1">${esc(f.name||'')}</span>». Спитай, що змінити, — чи просто розкажи, як справи.</p>`
       +`<div class="ai-mchips"><button data-mq="Що в мене виходить добре останнім часом?">Що виходить добре?</button>`
@@ -959,6 +975,8 @@
   }
   function aiMentorWeekly(){
     if(aiBusy||!aiMentorFk) return;
+    // Гаманець: цифри тижня вже є в контексті наставника (wlMentorDigest) — просимо підсумок
+    if(aiMentorFk===AI_WALLET_FK){ aiChatSend('Підсумок мого тижня з грошима: що видно з цифр — 2–3 речення і одна конкретна зміна на наступний тиждень.'); return; }
     const f=folders[aiMentorFk]||{}, st=aiMentorWeekStats();
     const n1=x=>x.toFixed(1).replace('.',','), sg=x=>(x>=0?'+':'−')+n1(Math.abs(x));
     let txt;
@@ -981,12 +999,12 @@
     const m=window.aiMentorOf(fk); if(!m) return;
     let pick=m.role||'';
     const own=pick&&!AI_MENTOR_ROLES.some(r=>r.t===pick);
-    chSheet(esc('Ментор папки'),
+    chSheet(esc(fk===AI_WALLET_FK?'Наставник Гаманця':'Ментор папки'),
       `<div class="ai-mrole">`
       +AI_MENTOR_ROLES.map(r=>`<button class="ch-sheet-row${pick===r.t?' on':''}" data-mr="${esc(r.t)}" aria-pressed="${pick===r.t}"><span>${esc(r.t)}<small>${esc(r.d)}</small></span></button>`).join('')
       +`<label class="ai-mrole-l" for="aiMrOwn">Своя роль</label><input id="aiMrOwn" class="ai-mrole-in" maxlength="24" placeholder="напр. Кухар-наставник" value="${own?esc(pick):''}">`
-      +`<label class="ai-mrole-l" for="aiMrKnow">Що Флоу варто знати в цій папці</label>`
-      +`<textarea id="aiMrKnow" class="ai-mrole-in" rows="3" maxlength="600" placeholder="напр. Готуюсь до напівмарафону у квітні, болить ліве коліно">${esc(m.know||'')}</textarea>`
+      +`<label class="ai-mrole-l" for="aiMrKnow">${fk===AI_WALLET_FK?'Що Флоу варто знати про твої гроші':'Що Флоу варто знати в цій папці'}</label>`
+      +`<textarea id="aiMrKnow" class="ai-mrole-in" rows="3" maxlength="600" placeholder="${fk===AI_WALLET_FK?'напр. Відкладаю на ноутбук до березня, кредитку хочу закрити першою':'напр. Готуюсь до напівмарафону у квітні, болить ліве коліно'}">${esc(m.know||'')}</textarea>`
       +`<button class="dds-save" id="aiMrSave">Готово</button></div>`,
       (ov,close)=>{
         ov.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{ pick=b.dataset.mr;

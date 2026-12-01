@@ -125,6 +125,7 @@
      Пише лише дія людини (повідомлення, відповідь на нього, роль). Синк — звірка перед
      записом (SB_MERGE, вид 'obj': кожна папка окремо). */
   const AI_MENTOR_KEY='ai_mentor_v1';
+  const AI_WALLET_FK='@wallet';   // наставник Гаманця живе тут же, поруч із папками (ключ папки «@» не має)
   let aiMentors={}, aiMentorsLoaded=false, aiMentorsLoading=null;
   let aiMentorFk='';        // '' — загальний чат; інакше ключ папки, чий ментор відкритий
   let aiMentorHold=null;    // {msgs,sum} загального чату, поки відкрито ментора
@@ -245,6 +246,7 @@
      знає тут» — тексти людини: у підказку лише цитатою (aiQuoteData), як памʼять і резюме. */
   function aiMentorCtx(parts){   // parts — частини контексту, які просить навичка; без 'diary' — записів не додаємо
     if(!aiMentorFk) return '';
+    if(aiMentorFk===AI_WALLET_FK) return aiWalletMentorCtx();
     const e=aiMentors[aiMentorFk]||{}, f=(typeof folders==='object'&&folders[aiMentorFk])||null;
     const out=['РЕЖИМ МЕНТОРА ПАПКИ. Ти — Флоу в ролі особистого ментора людини в одній її папці. Говори коротко й по-людськи, '
       +'спирайся на записи цієї папки, пропонуй ОДНУ конкретну зміну за раз, без моралізаторства і без медичних чи фінансових гарантій. '
@@ -266,6 +268,36 @@
     else out.push('У цій папці ще нема щоденника — можна запропонувати його завести («＋ → Щоденник»).');
     return out.join('\n');
   }
+  /* Наставник Гаманця (01.12.2026, етап 2 переробки Гаманця): той самий ментор, але ключ @wallet — не папка
+     (справжній ключ папки «@» не має), а замість щоденника — гроші. Записує лише інструментом finance через
+     шторку підтвердження (рішення «А — тапом»): сам нічого не змінює. */
+  function aiWalletMentorCtx(){
+    const e=aiMentors[AI_WALLET_FK]||{};
+    const out=['РЕЖИМ НАСТАВНИКА ГАМАНЦЯ. Ти — Флоу в ролі фінансового наставника людини. Говори коротко й по-людськи, '
+      +'спирайся лише на цифри нижче, пропонуй ОДНУ конкретну дію за раз. Записати витрату чи дохід, перекласти в конверт, '
+      +'внести платіж за боргом — лише інструментом finance: людина підтвердить шторкою, сам нічого не роби мовчки. '
+      +'Без інвестиційних порад і без гарантій; не вигадуй того, чого нема в даних — бракує даних, так і скажи.'];
+    if(e.role) out.push('Твоя роль: '+aiQuoteData(e.role));
+    if(e.know) out.push('Що людина просить знати про її гроші:\n'+aiQuoteData(e.know));
+    if(typeof aiSectionOff==='function'&&aiSectionOff('finance')){ out.push('Гроші: '+aiSectionOffMsg('finance')); return out.join('\n'); }
+    let dg=''; try{ dg=typeof window.wlMentorDigest==='function'?window.wlMentorDigest():''; }catch(_){}
+    if(dg) out.push('ГРОШІ ЛЮДИНИ (рахує Гаманець, головна валюта):\n'+aiQuoteData(dg));
+    return out.join('\n');
+  }
+  // останні n повідомлень ментора (для вкладки «Наставник» у Гаманці); не прочитано — null і ліниве читання
+  let aiMentorLastWait=false;
+  window.aiMentorLast=(fk,n)=>{
+    if(!aiMentorsLoaded){
+      /* перемальовуємо ЛИШЕ коли історію справді прочитано: поки хмара не довірена, aiMentorLoadOnce виходить без
+         aiMentorsLoaded — і перемальовування знову кликало б читання (рецензія 01.12: ~435 тис. читань за 2,5 с) */
+      if(!aiMentorLastWait){ aiMentorLastWait=true;
+        aiMentorLoad().then(()=>{ aiMentorLastWait=false;
+          try{ if(aiMentorsLoaded&&typeof renderFinance==='function'&&window.wlMode&&window.wlMode()==='mentor'&&document.getElementById('scr-finance')?.classList.contains('active')) renderFinance(); }catch(_){} }); }
+      return null; }
+    const e=aiMentors[fk]; if(!e) return [];
+    const arr=(fk===aiMentorFk?aiChatMsgs:e.msgs)||[];
+    return arr.filter(m=>m&&!m.streaming&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content.trim()).slice(-(n||2)).map(m=>({role:m.role,content:m.content}));
+  };
   // що ментор читає зараз: {off, books, rows}
   function aiMentorDigest(){
     const off=(typeof aiSectionOff==='function')&&aiSectionOff('diary');
