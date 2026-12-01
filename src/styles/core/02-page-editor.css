@@ -259,6 +259,8 @@
   .pgbk-bar{display:block;height:4px;border-radius:2px;background:var(--pg-line);margin-top:6px;overflow:hidden;}
   .pgbk-bar i{display:block;height:100%;background:var(--pg-acc);border-radius:2px;}
   .pgbk-go{flex:none;font-size:13px;font-weight:700;color:var(--pg-acc);white-space:nowrap;}
+  /* стара плитка дошки (Календар) усередині сторінки: її ⠿ дублював ручку редактора — переносить блок лише редактор */
+  #scr-page .pgwidget .draghandle{display:none;}
   .pg-tg .tgh{display:flex;align-items:flex-start;gap:8px;padding:3px 2px;}
   .pg-tg .tga{color:var(--pg-mut);font-size:13px;margin-top:5px;transition:transform .2s;cursor:pointer;flex:none;}
   .pg-tg.open .tga{transform:rotate(90deg);}
