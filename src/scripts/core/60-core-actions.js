@@ -42,7 +42,7 @@
     function caMoney(type){
       return {
         id: type==='in'?'money.income':'money.expense',
-        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?'},
+        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?'},
         keys:['fin_ops','envelopes'],
         check(inp){
           const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
@@ -52,7 +52,9 @@
           const folderKey=(inp.folderKey&&wlFolderName(inp.folderKey))?String(inp.folderKey):'';
           const src=(type==='in'&&inp.src&&WL_SRC[inp.src]&&inp.src!=='main')?String(inp.src):'';
           // env — дослівно як назва конверта (без trim): за нею wlMonthCats збирає категорію місяця
-          return {val:{amount, label, cur, goalId, folderKey, src, env:String(inp.env==null?'':inp.env).slice(0,60)}};
+          // рахунок (fin_accounts) — лише для головної валюти; невідомий чи основний — без поля
+          const acc=(!cur&&inp.acc&&inp.acc!=='main'&&typeof accById==='function'&&accById(String(inp.acc)))?String(inp.acc):'';
+          return {val:{amount, label, cur, goalId, folderKey, src, acc, env:String(inp.env==null?'':inp.env).slice(0,60)}};
         },
         say(v){ const m=money(v.amount,v.cur||undefined); return type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label); },
         run(v,by){
@@ -62,6 +64,7 @@
           if(v.cur) op.cur=v.cur; else if(v.goalId) op.goalId=v.goalId;
           if(v.folderKey) op.folderKey=v.folderKey;
           if(v.src) op.src=v.src;
+          if(v.acc) op.acc=v.acc;
           if(by==='flow') op._src='ai';
           // дохід закриває відкритий рядок «Зарплата»/ту саму назву в Плані — інакше прогноз додає суму вдруге (47-rules.js)
           if(type==='in'&&typeof rlPlanBindIncome==='function') rlPlanBindIncome(op);

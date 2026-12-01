@@ -265,7 +265,7 @@
   // лише платежі головної валюти: прогноз, План, календар і наставник рахують у головній (гривневі після зміни валюти — у своєму балансі)
   function rlRecurring(){ return (typeof recurring!=='undefined'&&Array.isArray(recurring)?recurring:[]).filter(r=>r&&+r.amount>0&&!(typeof recCur==='function'&&recCur(r))); }
   function rlForecast(ym){
-    const p=rlPlan(ym,false)||{in:[],out:[]}; let free=0; try{ free=walletBalance(); }catch(_){}
+    const p=rlPlan(ym,false)||{in:[],out:[]}; let free=0; try{ free=typeof walletSpendable==='function'?walletSpendable():walletBalance(); }catch(_){}   // накопичення («Скарбничка») — не на витрати
     // лише головна валюта: рядки в € не змішуємо з гривнями
     const left=(rows)=>rows.filter(r=>!rlRowCur(r)).reduce((s,r)=>s+Math.max(0,(+r.amt||0)-rlPlanFact(ym,r.id)),0);
     // регулярні без дня не списуються самі й ніколи не отримують lastYM — віднімались би з прогнозу щомісяця назавжди (13.10.2026)

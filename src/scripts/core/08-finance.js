@@ -80,6 +80,45 @@
   function opCur(o){ const c=o&&o.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }   // '' — головна валюта (для порівнянь «та сама валюта»)
   function opMain(o){ return !(o&&o.cur)||o.cur===mainCur()||!curOk(o.cur); }   // невідомий код — у головному, гроші не губляться
   function walletOps(){ return finOps.filter(o=>!o.envSpend&&opMain(o)); }
+  /* ════ Рахунки (крок 2 переробки Гаманця, 01.12.2026, рішення «Б»: рахунки в головній валюті, інші валюти — окремо) ════
+     Ключ fin_accounts (НЕ старий income_cards: ensureCards старих збірок перезаписує його одним гаманцем).
+     Операція знає свій рахунок полем acc; без поля або з невідомим рахунком — основний ('main'), гроші не губляться.
+     Вид рахунку: 'spend' — на витрати, 'save' — накопичення (не рахується в «Можна витратити»). */
+  const ACCKEY='fin_accounts';
+  let accounts=[];
+  function accClean(d){ return (Array.isArray(d)?d:[]).filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&/^[\w-]{1,40}$/.test(a.id))
+    .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; return x; }).slice(0,40); }
+  function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
+  // основний завжди перший (його назву можна змінити — тоді він лежить у списку з id 'main')
+  /* «Видалити» = сховати (hidden): id живий, тож гроші, переказані на нього з іншого пристрою за ці 2 хв, не зіллються в «Картку»
+     (рецензія 01.12). Схований із грошима знову видно. Мітка рахунку, якого цей пристрій не знає (перезаписав інший пристрій), —
+     окремий рядок «Рахунок з іншого пристрою»: лише показ, перейменування відновлює його. */
+  function accOf(o){ const id=o&&o.acc; return typeof id==='string'&&id!=='main'&&/^[\w-]{1,40}$/.test(id)?id:'main'; }
+  function accList(){
+    const m=accounts.find(a=>a.id==='main'), seen=new Set(['main']), out=[m||{id:'main', name:'Картка', kind:'spend', emoji:''}];
+    const bal={}; walletOps().forEach(o=>{ const id=accOf(o); bal[id]=(bal[id]||0)+(o.type==='in'?+o.amount||0:-(+o.amount||0)); });
+    accounts.forEach(a=>{ if(a.id==='main'||seen.has(a.id)) return; seen.add(a.id); if(!a.hidden||Math.abs(bal[a.id]||0)>0.004) out.push(a); });
+    Object.keys(bal).forEach(id=>{ if(!seen.has(id)&&Math.abs(bal[id])>0.004){ seen.add(id); out.push({id, name:'Рахунок з іншого пристрою', kind:'spend', emoji:'', ghost:true}); } });
+    return out;
+  }
+  function accById(id){ return accList().find(a=>a.id===id)||null; }
+  function accBalance(id){ return walletOps().filter(o=>accOf(o)===id).reduce((s,o)=>s+(o.type==='in'?+o.amount||0:-(+o.amount||0)),0); }
+  // «вільні на витрати»: усе в головній валюті, крім рахунків-накопичень
+  function walletSpendable(){ let b=walletBalance(); accList().forEach(a=>{ if(a.kind==='save') b-=accBalance(a.id); }); return b; }
+  function accTrusted(){ return !(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted())&&!(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady(ACCKEY))); }
+  // переказ між рахунками: пара переказів (_tr — не дохід і не витрата), _xfer звʼязує обидва
+  function accTransfer(from,to,amount){
+    if(!accTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    const a=accById(from), b=accById(to); amount=Math.round((+amount||0)*100)/100;
+    if(!a||!b||from===to) return {why:'Обери два різні рахунки'};
+    if(!(amount>0&&amount<1e9)) return {why:'Вкажи суму'};
+    const id='xf_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), date=ymdLocal();
+    const out={id:id+'o', type:'out', amount, label:'→ '+b.name, date, card:WALLET_ID, _tr:true, _xfer:id};
+    const inn={id:id+'i', type:'in', amount, label:'← '+a.name, date, card:WALLET_ID, _tr:true, _xfer:id};
+    if(from!=='main') out.acc=from; if(to!=='main') inn.acc=to;
+    finOps.push(out,inn); saveFinOps();
+    return {ok:true};
+  }
   function walletBalance(){ return walletOps().reduce((s,o)=>s+(o.type==='in'?o.amount:-o.amount),0); }
   // сумісність зі старим API карток
   function mainCard(){ ensureCards(); return cards[0]; }
@@ -542,7 +581,7 @@
       <div class="wal-row" data-wal="debts"><span class="e">🤝</span><div class="n">Нетто за боргами</div><b>${esc(debts)}</b></div>
 
       <div class="fdash-sec"><span>Останні операції</span></div>
-      ${ops.length ? ops.map(o=>`<div class="fin-op" data-finopdel="${o.id}">
+      ${ops.length ? ops.map(o=>`<div class="fin-op" data-finopdel="${esc(String(o.id))}">
         <span><svg class="fin-ico" style="color:${o.type==='in'?'var(--hab)':'var(--fin)'}"><use href="#${o.type==='in'?'fi-up':'fi-down'}"/></svg> ${esc(o.label||'Операція')}${o.env?' ✉️':''}</span>
         <b style="color:${o.type==='in'?'var(--hab)':'var(--fin)'}">${o.type==='in'?'+':'−'}${fmt(o.amount)}</b></div>`).join('')
         : `<div class="fh-empty">Ще немає операцій. Почни з кнопки «Витрата».</div>`}`;
@@ -562,7 +601,9 @@
     });
     body.querySelectorAll('[data-finopdel]').forEach(el=>el.onclick=()=>{
       confirmSheet({title:'Видалити операцію?', onOk:()=>{
-        finOps=finOps.filter(o=>String(o.id)!==String(el.dataset.finopdel));
+        // переказ між рахунками (_xfer) чи обмін (_xid) — лише парою, інакше баланс розійдеться
+        const t=finOps.find(o=>String(o.id)===String(el.dataset.finopdel));
+        finOps=finOps.filter(o=>!(o===t||(t&&t._xfer&&o._xfer===t._xfer)||(t&&t._xid&&o._xid===t._xid)));
         saveFinOps(); renderFinance();
       }});
     });
