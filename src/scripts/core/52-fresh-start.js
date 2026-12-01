@@ -26,7 +26,7 @@
     return !(window.storeKeyReady&&!(keys||['fin_ops']).every(k=>window.storeKeyReady(k)));
   }
   const fsBusy=()=>plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину');
-  function fsStartOp(){ return (finOps||[]).find(o=>o&&String(o.id||'').startsWith('start_')&&!o.cur)||null; }
+  function fsStartOp(){ return (finOps||[]).find(o=>o&&String(o.id||'').startsWith('start_')&&!opCur(o))||null; }   // стартовий залишок головної валюти (і після зміни валюти)
   // «порожньо» = нема конвертів і нема записів, крім самого стартового залишку
   function fsWalletEmpty(){ return !(envelopes||[]).length&&!(finOps||[]).some(o=>o&&!String(o.id||'').startsWith('start_')); }
   // майстер показується: почато й не закінчено — або Гаманець порожній і майстра тут ще не проходили
@@ -55,7 +55,27 @@
   }
 
   /* ── крок 1: залишок ── */
+  /* Крок 0 «У якій валюті рахуємо?» (етап 4 валют, 01.12.2026): лише поки валюту ще не вибирали явно і Гаманець
+     порожній (curLocked=false: дані прочитано, людина в акаунті). Інакше перший запис мовчки робив головною ₴. */
+  let fsCurAsked=false;   // один раз за сеанс: повне сховище не має зациклити крок
+  function fsNeedCur(){ let set=''; try{ set=localStorage.getItem('main_cur')||''; }catch(_){} return !fsCurAsked&&!set&&!curLocked(); }
+  function fsStep0(){
+    const cur=mainCur();
+    jnOverlay(`<div class="jn-ed-h"><b>Новий старт · спершу валюта</b><button data-jnx aria-label="Закрити">✕</button></div>
+      <small class="dy-fm-sub">У якій валюті рахуємо? У ній будуть усі суми Гаманця. Гроші в інших валютах можна додати потім окремим балансом.</small>
+      <div class="fs-cur" role="radiogroup" aria-label="Головна валюта">${Object.keys(CUR_LIST).map(k=>`<button role="radio" aria-checked="${k===cur}" data-fscurk="${k}"${k===cur?' class="on"':''}><span>${esc(CUR_LIST[k].s)}</span><b>${esc(CUR_LIST[k].n)}</b></button>`).join('')}</div>
+      <div class="jn-ed-foot"><button class="jn-btn" data-fscurok>Далі</button></div>`, ov=>{
+      let pick=cur;
+      ov.querySelectorAll('[data-fscurk]').forEach(b=>b.onclick=()=>{ pick=b.dataset.fscurk;
+        ov.querySelectorAll('[data-fscurk]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-checked',String(on)); }); });
+      ov.querySelector('[data-fscurok]').onclick=()=>{
+        if(curLocked()){ ov.remove(); fsStep1(); return; }   // поки людина вибирала, зʼявились записи — валюта вже зафіксована
+        fsCurAsked=true; try{ localStorage.setItem('main_cur',pick); prefSet('main_cur',pick); }catch(_){}
+        ov.remove(); try{ renderFinance(); }catch(_){} fsStep1(); };
+    });
+  }
   function fsStep1(){
+    if(fsNeedCur()) return fsStep0();
     const st=fsStartOp();
     jnOverlay(`${fsHead(1)}<small class="dy-fm-sub">Скільки грошей зараз на картці й готівкою разом? Це стартова точка — вона не рахується як дохід місяця.</small>
       ${st?`<div class="wl-start-ok">✓ Записано: ${esc(money(st.amount))}<button class="fs-edit" data-fsedit>змінити</button></div>`:`<label class="jn-f"><span>Зараз на рахунку, ${esc(curSym())}</span><input id="fsBal" type="text" inputmode="decimal" placeholder="Напр. 12000" autocomplete="off"></label>`}

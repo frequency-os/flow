@@ -77,6 +77,7 @@
   }
   /* Додаткові баланси (етап 2 валют): операція з op.cur ≠ головна живе лише у своєму балансі.
      Без cur (усі старі) — головна. Підсумки місяця, План, правила, призи, місії — лише головна валюта. */
+  function opCur(o){ const c=o&&o.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }   // '' — головна валюта (для порівнянь «та сама валюта»)
   function opMain(o){ return !(o&&o.cur)||o.cur===mainCur()||!curOk(o.cur); }   // невідомий код — у головному, гроші не губляться
   function walletOps(){ return finOps.filter(o=>!o.envSpend&&opMain(o)); }
   function walletBalance(){ return walletOps().reduce((s,o)=>s+(o.type==='in'?o.amount:-o.amount),0); }
@@ -97,6 +98,8 @@
     if(/^uk|^ru/.test(l)) return 'UAH'; if(/^pl/.test(l)) return 'PLN'; if(l==='en-gb') return 'GBP'; if(/^en/.test(l)) return 'USD'; }catch(_){} return 'EUR'; }
   function mainCur(){
     try{ const v=localStorage.getItem('main_cur'); if(v&&Object.prototype.hasOwnProperty.call(CUR_LIST,v)) return v; }catch(_){}
+    // сирого main_cur нема (новий пристрій, «Скинути»), але валюту вже міняли дорогою «Б» — головна та, на яку змінили востаннє
+    try{ let best=0, to=''; (finOps||[]).forEach(o=>{ const x=o&&typeof o._curmv==='string'&&/^([A-Z]{3})>([A-Z]{3})@(\d+)$/.exec(o._curmv); if(x&&+x[3]>best&&Object.prototype.hasOwnProperty.call(CUR_LIST,x[2])){ best=+x[3]; to=x[2]; } }); if(to) return to; }catch(_){}
     try{ if((finOps||[]).some(o=>o&&!String(o.id||'').startsWith('start_'))) return 'UAH'; }catch(_){}
     return curLocale();
   }
@@ -127,10 +130,131 @@
     try{ prefSet('main_cur',code); }catch(_){}
     try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
   }
+  /* ════ Зміна головної валюти, коли записи вже є (етап 4 валют, 01.12.2026, рішення «Б») ════
+     Суми НЕ перераховуються: усе, що було в головній валюті (₴), отримує позначку cur:'UAH' і стає окремим балансом
+     «₴ Гривня» (код уже вміє з жовтня: opMain/envCur/rlRowCur/pzCur/recCur). Те, що вже було в новій валюті, само стає головним.
+     Кожна позначка має мітку _curmv='UAH>EUR@<час>' — «Повернути» знімає рівно її. Нових ключів нема; лише дія людини після шторки.
+     Ліміт місяця й бюджети місій (плани, не гроші) не чіпаємо. */
+  const CUR_MV_KEYS=['fin_ops',ENVKEY,'fin_recurring','goals_data'];
+  function curMvTrusted(){
+    if(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted()) return false;
+    if(!window.__migReport) return false;
+    return !(window.storeKeyReady&&!CUR_MV_KEYS.every(k=>window.storeKeyReady(k)));
+  }
+  function curMvGuest(){ return !window.FLOW_NATIVE&&!(window.sbUser&&window.sbUser()); }
+  // усі обʼєкти з сумою в головній валюті: [{o, kind}] — o отримує o.cur (призи — g.reward.cur)
+  function curMvTargets(){
+    const out=[];
+    (finOps||[]).forEach(o=>{ if(o&&typeof o==='object'&&!o.cur) out.push({o,kind:'op'}); });
+    (envelopes||[]).forEach(e=>{ if(e&&typeof e==='object'&&!e.cur) out.push({o:e,kind:'env'}); });
+    (recurring||[]).forEach(r=>{ if(r&&typeof r==='object'&&!r.cur) out.push({o:r,kind:'rec'}); });
+    try{ const pl=jnHero().plan; if(pl&&typeof pl==='object'&&!Array.isArray(pl)) Object.keys(pl).forEach(ym=>{ const p=pl[ym]; if(!p||typeof p!=='object') return;
+      ['in','out'].forEach(k=>(Array.isArray(p[k])?p[k]:[]).forEach(r=>{ if(r&&typeof r==='object'&&!r.cur) out.push({o:r,kind:'plan'}); })); }); }catch(_){}
+    try{ (goalsData.goals||[]).forEach(g=>{ const rw=g&&g.reward; if(rw&&typeof rw==='object'&&!rw.cur&&!(typeof pzEnv==='function'&&pzEnv(g))) out.push({o:rw,kind:'prize'}); }); }catch(_){}
+    return out;
+  }
+  function curMvCounts(){ const c={op:0,env:0,rec:0,plan:0,prize:0}; curMvTargets().forEach(x=>c[x.kind]++); return c; }
+  function curSetMainRaw(code){
+    try{ localStorage.setItem('main_cur',code); }catch(_){}
+    try{ prefSet('main_cur',code); }catch(_){}
+  }
+  function curMvSaveAll(){ saveFinOps(); saveEnvelopes(); saveRecurring(); try{ saveGoals(); }catch(e){ console.error('curMv saveGoals',e); } }
+  function curMvRerender(){ try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
+  // дорога «Б»: повертає {n} або {why}
+  function curChangeMove(to){
+    const from=mainCur();
+    if(!curOk(to)) return {why:'Невідома валюта'};
+    if(to===from) return {n:0};                                   // ідемпотентно: та сама валюта — нічого
+    if(curMvGuest()) return {why:'Увійди в акаунт — тоді зможеш змінити валюту'};
+    if(!curMvTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    const mark=from+'>'+to+'@'+Date.now(), tg=curMvTargets();
+    tg.forEach(x=>{ x.o.cur=from; x.o._curmv=mark; });
+    curMvSaveAll();          // спершу дані: «позначено ₴ + головна ще ₴» нешкідливе, навпаки — ні
+    curSetMainRaw(to);
+    try{ const l=wlCurList(); if(!l.includes(from)) l.push(from); wlCurSave(l.filter(c=>c!==to)); }catch(_){}
+    curMvRerender();
+    return {n:tg.length, from, to};
+  }
+  // «Валюту обрано помилково»: лише значок — цифри лишаються як є
+  function curRelabel(to){
+    if(!curOk(to)||to===mainCur()) return {n:0};
+    if(curMvGuest()) return {why:'Увійди в акаунт — тоді зможеш змінити валюту'};
+    if(!curMvTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    curSetMainRaw(to); curMvRerender(); return {n:1};
+  }
+  // остання зміна «Б», яку ще можна повернути: її мітка закінчується на поточну головну валюту
+  function curMvAll(){
+    const all=[];
+    const add=(o,isRw)=>{ if(o&&typeof o._curmv==='string') all.push(o); };
+    (finOps||[]).forEach(o=>add(o)); (envelopes||[]).forEach(o=>add(o)); (recurring||[]).forEach(o=>add(o));
+    try{ const pl=jnHero().plan; if(pl&&typeof pl==='object') Object.keys(pl).forEach(ym=>{ const p=pl[ym]; if(p&&typeof p==='object') ['in','out'].forEach(k=>(Array.isArray(p[k])?p[k]:[]).forEach(r=>add(r))); }); }catch(_){}
+    try{ (goalsData.goals||[]).forEach(g=>add(g&&g.reward)); }catch(_){}
+    return all;
+  }
+  function curMvLast(){
+    const m=/^([A-Z]{3})>([A-Z]{3})@(\d+)$/; let best=null;
+    curMvAll().forEach(o=>{ const x=m.exec(o._curmv); if(x&&x[2]===mainCur()&&curOk(x[1])&&(!best||+x[3]>best.at)) best={mark:o._curmv, from:x[1], to:x[2], at:+x[3]}; });
+    return best;
+  }
+  function curMvUndo(){
+    const L=curMvLast(); if(!L) return {why:'Нема зміни валюти, яку можна повернути'};
+    if(curMvGuest()) return {why:'Увійди в акаунт'};
+    if(!curMvTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    /* дзеркальна зміна (рецензія 01.12): усе, що записано вже в новій валюті (без позначки), отримує позначку L.to —
+       інакше €50, записані після зміни, стали б ₴50. Нова мітка — тож і саме повернення можна повернути */
+    const back=L.to+'>'+L.from+'@'+Date.now(), fresh=curMvTargets();
+    let n=0;
+    curMvAll().forEach(o=>{ if(o._curmv!==L.mark) return; delete o._curmv; if(o.cur===L.from){ delete o.cur; n++; } });   // позначку, яку людина вже змінила, не чіпаємо
+    fresh.forEach(x=>{ x.o.cur=L.to; x.o._curmv=back; });
+    curMvSaveAll();
+    curSetMainRaw(L.from);
+    try{ const l=wlCurList(); if(!l.includes(L.to)) l.push(L.to); wlCurSave(l.filter(c=>c!==L.from)); }catch(_){}
+    curMvRerender();
+    return {n, from:L.from, to:L.to};
+  }
+  const curName=k=>(CUR_LIST[k]?CUR_LIST[k].s+' '+CUR_LIST[k].n:k);
+  function curListSheet(title,sub,onPick){
+    const cur=mainCur();
+    actionSheet({title, sub, items:Object.keys(CUR_LIST).filter(k=>k!==cur).map(k=>({ic:'refresh', label:CUR_LIST[k].s+'  '+CUR_LIST[k].n, onClick:()=>onPick(k)}))});
+  }
+  function curChangeFlow(){
+    const from=mainCur();
+    curListSheet('Нова головна валюта','Гроші в '+curSym(from)+' лишаться самі собою — окремим балансом «'+curName(from)+'». Нічого не перераховується.',to=>{
+      const c=curMvCounts(), parts=[];
+      if(c.op) parts.push(c.op+' '+pluralUk(c.op,'запис','записи','записів')); if(c.env) parts.push(c.env+' '+pluralUk(c.env,'конверт','конверти','конвертів'));
+      if(c.rec) parts.push(c.rec+' '+pluralUk(c.rec,'регулярний платіж','регулярні платежі','регулярних платежів')); if(c.plan) parts.push(c.plan+' '+pluralUk(c.plan,'рядок','рядки','рядків')+' Плану');
+      if(c.prize) parts.push(c.prize+' '+pluralUk(c.prize,'приз','призи','призів'));
+      actionSheet({title:curSym(from)+' → '+curSym(to)+' · '+curName(to), sub:(parts.length?parts.join(', ')+' стануть балансом «'+curName(from)+'» — суми ті самі. ':'')
+        +'Новий Гаманець у '+curSym(to)+' почнеться з того, що вже є в '+curSym(to)+'. Ліміт місяця, бюджети місій, пороги правил і цілі віджетів задай заново в новій валюті; борги й Робота лишаються у своїй валюті. Перед зміною закрий Frequency на інших пристроях. Повернути можна тут же.',
+        items:[
+          {ic:'down', label:'Спершу бекап у файл', sub:'збереже всі дані, потім натисни ще раз', onClick:()=>{ try{ Promise.resolve(exportRun(false)).catch(e=>{ console.error('export',e); plToast('Бекап не вдався — валюту не міняй'); }); }catch(e){ console.error('export',e); } }},
+          {ic:'refresh', label:'Змінити на '+curName(to), onClick:()=>{ const r=curChangeMove(to);
+            if(r.why){ plToast(r.why); return; }
+            plToast('Головна валюта — '+curName(to)+(r.n?' · '+curName(from)+' — окремим балансом':'')); }}]});
+    });
+  }
+  function curRelabelFlow(){
+    curListSheet('Валюту обрано помилково','Цифри лишаться ті самі — зміниться лише значок. Якщо гроші справді в '+curSym()+', краще «Змінити головну валюту».',to=>
+      actionSheet({title:'Лише змінити значок на '+CUR_LIST[to].s+'?', sub:'Усі суми Гаманця залишаться тими самими числами, але в '+curName(to)+'.', items:[{ic:'edit', label:'Змінити значок', onClick:()=>{
+        const r=curRelabel(to); if(r.why) plToast(r.why); else plToast('Головна валюта — '+curName(to)); }}]}));
+  }
+  function curUndoFlow(){
+    const L=curMvLast(); if(!L) return;
+    actionSheet({title:'Повернути '+curSym(L.from)+' головною?', sub:'Гроші в '+curSym(L.from)+' знову стануть головним Гаманцем, а '+curSym(L.to)+' — окремим балансом. Зміну зроблено '+jnDateTxt(ymdLocal(new Date(L.at)))+'.', items:[{ic:'refresh', label:'Повернути '+curName(L.from), onClick:()=>{
+      const r=curMvUndo(); if(r.why) plToast(r.why); else plToast('Головна валюта знову — '+curName(r.from)); }}]});
+  }
   function curPickSheet(after){
     const cur=mainCur();
     if(curLocked()){ const guest=!window.FLOW_NATIVE&&!(window.sbUser&&window.sbUser());
       const wait=!window.__migReport||(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady(ENVKEY)));
+      // записи є, дані звірено, людина в акаунті — керування валютою (етап 4): змінити («Б»), помилково (значок), повернути
+      if(!wait&&!guest&&curMvTrusted()){
+        const L=curMvLast(), items=[
+          {ic:'refresh', label:'Змінити головну валюту', sub:'гроші в '+curSym()+' лишаться окремим балансом', onClick:()=>curChangeFlow()},
+          {ic:'edit', label:'Валюту обрано помилково', sub:'лише значок — цифри ті самі', onClick:()=>curRelabelFlow()}];
+        if(L) items.push({ic:'down', label:'Повернути '+curName(L.from)+' головною', sub:'скасувати зміну '+curSym(L.from)+' → '+curSym(L.to), onClick:()=>curUndoFlow()});
+        actionSheet({title:'Головна валюта · '+curName(cur), sub:'У ній показуються Гаманець, «Можна витратити», План і наставник. Інші валюти — окремими балансами.', items});
+        return; }
       actionSheet({title:'Головна валюта · '+curSym()+' '+((CUR_LIST[cur]||{}).n||cur),
       sub:wait?'Гаманець ще звіряється з хмарою — вибрати валюту можна, коли дані завантажаться.'
         :guest&&!(finOps||[]).some(o=>o&&!String(o.id||'').startsWith('start_'))?'Увійди в акаунт — тоді вибереш головну валюту (щоб вибір не перебив валюту акаунта на інших пристроях). Зараз — '+curSym()+' за мовою пристрою.'
@@ -313,6 +437,8 @@
 
   /* ==== Clarity: регулярні платежі — день списання + автопостинг ==== */
   function recDayOf(r){ const d=parseInt(r.day,10); return (d>=1&&d<=31)?d:null; }
+  // валюта регулярного платежу (етап 4 валют, 01.12.2026): '' — головна; інакше код неголовної валюти (після зміни головної)
+  function recCur(r){ const c=r&&r.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }
   function recAutoPost(){
     if(!recurring.length) return;
     const now=new Date(), ym=ymLocal(now);
@@ -330,7 +456,9 @@
         if(m2===ym && now.getDate()<d) return;            // цього місяця день ще не настав
         const dim=new Date(Number(m2.slice(0,4)), Number(m2.slice(5,7)), 0).getDate();
         const date=m2+'-'+String(Math.min(d,dim)).padStart(2,'0'); // 31-ше у лютому → 28/29
-        finOps.push({ id:'recop_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), type:'out', amount:r.amount, label:'🔁 '+r.name, date, card:cid, _recId:r.id });
+        const rop={ id:'recop_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), type:'out', amount:r.amount, label:'🔁 '+r.name, date, card:cid, _recId:r.id };
+        if(recCur(r)) rop.cur=recCur(r);   // платіж у гривні після переходу на € — списуємо з гривневого балансу
+        finOps.push(rop);
         r.lastYM=m2; ch=true;
       });
     });
@@ -478,7 +606,7 @@
         <div class="env2 add" id="fhTplEnv">🗂<br>Зі стандартних</div>
       </div>
       <div class="fh-secl"><svg class="fin-ico"><use href="#fi-repeat"/></svg> Регулярні платежі</div>
-      ${recurring.map(r=>`<div class="fin-reg" data-regdel="${r.id}"><span><svg class="fin-ico"><use href="#fi-repeat"/></svg> ${esc(r.name)}</span><b>${money(r.amount)}/міс</b></div>`).join('')
+      ${recurring.map(r=>`<div class="fin-reg" data-regdel="${esc(String(r.id))}"><span><svg class="fin-ico"><use href="#fi-repeat"/></svg> ${esc(r.name)}</span><b>${money(r.amount,recCur(r)||undefined)}/міс</b></div>`).join('')
         || `<div class="fh-empty">Додай підписки й регулярні платежі (Netflix, оренда…).</div>`}
       <button class="newbtn" id="fhNewRec" style="border-color:#5b8def;color:#5b8def">+ Регулярний платіж</button>`;
 

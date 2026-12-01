@@ -135,7 +135,7 @@
   // ── гроші папок: операції з міткою folderKey (віджети «Доходи»/«Витрати» в папці) ──
   function wlFoldersHTML(ops){
     // ключ — папка + валюта: гроші папки в € і в ₴ — окремими рядками
-    const by={}; ops.forEach(o=>{ const f=wlFolderName(o.folderKey)?String(o.folderKey):''; if(!f) return; const c=o.cur||'', k=f+'|'+c; if(!by[k]) by[k]={f,c,inc:0,out:0,n:0};
+    const by={}; ops.forEach(o=>{ const f=wlFolderName(o.folderKey)?String(o.folderKey):''; if(!f) return; const c=opCur(o), k=f+'|'+c; if(!by[k]) by[k]={f,c,inc:0,out:0,n:0};
       if(_isIncAny(o)) by[k].inc+=+o.amount||0; else if(_isExpAny(o)) by[k].out+=+o.amount||0; by[k].n++; });
     const keys=Object.keys(by).sort((a,b)=>(by[b].inc-by[b].out)-(by[a].inc-by[a].out));
     let h=keys.length?'':`<div class="dy-empty"><b>Ще нема грошей папок</b><span>Додай у папку-проєкт віджет «Доходи» чи «Витрати» (меню «/» → Гроші) — записи з нього будуть тут.</span></div>`;

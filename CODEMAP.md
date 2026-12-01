@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 45368 |
+| Рядків JS | 45517 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13184 |
-| Сутностей верхнього рівня | 3659 |
+| Рядків CSS | 13192 |
+| Сутностей верхнього рівня | 3682 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
@@ -39,7 +39,7 @@
 | `src/scripts/core/05-spaces.js` | 694 | 60 |
 | `src/scripts/core/06-wishes.js` | 1747 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
-| `src/scripts/core/08-finance.js` | 661 | 84 |
+| `src/scripts/core/08-finance.js` | 789 | 104 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 563 | 70 |
@@ -75,14 +75,14 @@
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 143 | 21 |
 | `src/scripts/core/46-wallet.js` | 725 | 64 |
-| `src/scripts/core/47-rules.js` | 362 | 31 |
+| `src/scripts/core/47-rules.js` | 363 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 985 | 105 |
 | `src/scripts/core/49-calendar.js` | 339 | 39 |
 | `src/scripts/core/49-finlit.js` | 151 | 18 |
 | `src/scripts/core/50-quickadd.js` | 66 | 5 |
 | `src/scripts/core/51-money-reset.js` | 147 | 16 |
-| `src/scripts/core/52-fresh-start.js` | 215 | 29 |
+| `src/scripts/core/52-fresh-start.js` | 235 | 32 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 131 | 13 |
 | `src/scripts/core/54-links.js` | 294 | 31 |
@@ -177,7 +177,7 @@
 | `src/styles/core/27-month.css` | 212 | 0 |
 | `src/styles/core/28-prizes.css` | 43 | 0 |
 | `src/styles/core/29-year.css` | 82 | 0 |
-| `src/styles/core/30-wallet.css` | 214 | 0 |
+| `src/styles/core/30-wallet.css` | 222 | 0 |
 | `src/styles/core/31-rules.css` | 76 | 0 |
 | `src/styles/core/32-widgets.css` | 469 | 0 |
 | `src/styles/core/33-starter.css` | 63 | 0 |
@@ -875,7 +875,7 @@
 | `loadValues` | функція | `src/scripts/core/07-values.js:18` |
 | `todayStr` | функція | `src/scripts/core/07-values.js:21` |
 
-### `src/scripts/core/08-finance.js` — 84 сутностей
+### `src/scripts/core/08-finance.js` — 104 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -900,69 +900,89 @@
 | `cards` | масив | `src/scripts/core/08-finance.js:73` |
 | `saveCards` | функція | `src/scripts/core/08-finance.js:74` |
 | `walletCard` | функція | `src/scripts/core/08-finance.js:75` |
-| `opMain` | функція | `src/scripts/core/08-finance.js:80` |
-| `walletOps` | функція | `src/scripts/core/08-finance.js:81` |
-| `walletBalance` | функція | `src/scripts/core/08-finance.js:82` |
-| `mainCard` | функція | `src/scripts/core/08-finance.js:84` |
-| `cardById` | функція | `src/scripts/core/08-finance.js:85` |
-| `cardSym` | функція | `src/scripts/core/08-finance.js:86` |
-| `cardBalance` | функція | `src/scripts/core/08-finance.js:87` |
-| `incomeSummary` | функція | `src/scripts/core/08-finance.js:88` |
-| `CUR_LIST` | обʼєкт | `src/scripts/core/08-finance.js:95` |
-| `curLocale` | функція | `src/scripts/core/08-finance.js:96` |
-| `mainCur` | функція | `src/scripts/core/08-finance.js:98` |
-| `curOk` | функція | `src/scripts/core/08-finance.js:103` |
-| `curKey` | функція | `src/scripts/core/08-finance.js:105` |
-| `curSym` | функція | `src/scripts/core/08-finance.js:106` |
-| `money` | функція | `src/scripts/core/08-finance.js:108` |
-| `moneyK` | функція | `src/scripts/core/08-finance.js:110` |
-| `curLocked` | функція | `src/scripts/core/08-finance.js:117` |
-| `setMainCur` | функція | `src/scripts/core/08-finance.js:123` |
-| `curPickSheet` | функція | `src/scripts/core/08-finance.js:130` |
-| `FX_SYM2CODE` | обʼєкт | `src/scripts/core/08-finance.js:148` |
-| `FX_DEF` | обʼєкт | `src/scripts/core/08-finance.js:149` |
-| `FX_LAST_KEY` | значення | `src/scripts/core/08-finance.js:150` |
-| `finCurCode` | функція | `src/scripts/core/08-finance.js:151` |
-| `finUahRate` | функція | `src/scripts/core/08-finance.js:153` |
-| `finLastRate` | функція | `src/scripts/core/08-finance.js:161` |
-| `finRememberRate` | функція | `src/scripts/core/08-finance.js:167` |
-| `finAskRate` | функція | `src/scripts/core/08-finance.js:173` |
-| `finFx` | функція | `src/scripts/core/08-finance.js:184` |
-| `finOpFx` | функція | `src/scripts/core/08-finance.js:191` |
-| `ensureCards` | функція | `src/scripts/core/08-finance.js:199` |
-| `migRaw` | функція | `src/scripts/core/08-finance.js:231` |
-| `migRates` | функція | `src/scripts/core/08-finance.js:240` |
-| `migCurByCard` | функція | `src/scripts/core/08-finance.js:245` |
-| `walletSumUAH` | функція | `src/scripts/core/08-finance.js:252` |
-| `WALLET_MIG_FLAG` | значення | `src/scripts/core/08-finance.js:272` |
-| `migrateToWallet` | функція | `src/scripts/core/08-finance.js:277` |
-| `recDayOf` | функція | `src/scripts/core/08-finance.js:315` |
-| `recAutoPost` | функція | `src/scripts/core/08-finance.js:316` |
-| `workCardId` | значення | `src/scripts/core/08-finance.js:339` |
-| `workCard` | функція | `src/scripts/core/08-finance.js:340` |
-| `_isExpAny` | функція | `src/scripts/core/08-finance.js:344` |
-| `_isIncAny` | функція | `src/scripts/core/08-finance.js:346` |
-| `_isRealExpense` | функція | `src/scripts/core/08-finance.js:347` |
-| `_isRealIncome` | функція | `src/scripts/core/08-finance.js:348` |
-| `monthAgg` | функція | `src/scripts/core/08-finance.js:350` |
-| `finView` | значення | `src/scripts/core/08-finance.js:355` |
-| `finBalance` | функція | `src/scripts/core/08-finance.js:356` |
-| `renderFinance` | функція | `src/scripts/core/08-finance.js:358` |
-| `MON_UA` | масив | `src/scripts/core/08-finance.js:368` |
-| `renderFinDash` | функція | `src/scripts/core/08-finance.js:374` |
-| `bindFinDash` | функція | `src/scripts/core/08-finance.js:425` |
-| `renderEnvScreen` | функція | `src/scripts/core/08-finance.js:453` |
-| `addFinOp` | функція | `src/scripts/core/08-finance.js:499` |
-| `addFinOpCard` | функція | `src/scripts/core/08-finance.js:505` |
-| `newRecurring` | функція | `src/scripts/core/08-finance.js:516` |
-| `newEnvelope` | функція | `src/scripts/core/08-finance.js:537` |
-| `envOpenId` | значення | `src/scripts/core/08-finance.js:555` |
-| `openEnvSheet` | функція | `src/scripts/core/08-finance.js:556` |
-| `closeEnvSheet` | функція | `src/scripts/core/08-finance.js:561` |
-| `finProjects` | масив | `src/scripts/core/08-finance.js:569` |
-| `FINPROJKEY` | значення | `src/scripts/core/08-finance.js:570` |
-| `saveFinProjects` | функція | `src/scripts/core/08-finance.js:571` |
-| `renderEnvSheet` | функція | `src/scripts/core/08-finance.js:575` |
+| `opCur` | функція | `src/scripts/core/08-finance.js:80` |
+| `opMain` | функція | `src/scripts/core/08-finance.js:81` |
+| `walletOps` | функція | `src/scripts/core/08-finance.js:82` |
+| `walletBalance` | функція | `src/scripts/core/08-finance.js:83` |
+| `mainCard` | функція | `src/scripts/core/08-finance.js:85` |
+| `cardById` | функція | `src/scripts/core/08-finance.js:86` |
+| `cardSym` | функція | `src/scripts/core/08-finance.js:87` |
+| `cardBalance` | функція | `src/scripts/core/08-finance.js:88` |
+| `incomeSummary` | функція | `src/scripts/core/08-finance.js:89` |
+| `CUR_LIST` | обʼєкт | `src/scripts/core/08-finance.js:96` |
+| `curLocale` | функція | `src/scripts/core/08-finance.js:97` |
+| `mainCur` | функція | `src/scripts/core/08-finance.js:99` |
+| `curOk` | функція | `src/scripts/core/08-finance.js:106` |
+| `curKey` | функція | `src/scripts/core/08-finance.js:108` |
+| `curSym` | функція | `src/scripts/core/08-finance.js:109` |
+| `money` | функція | `src/scripts/core/08-finance.js:111` |
+| `moneyK` | функція | `src/scripts/core/08-finance.js:113` |
+| `curLocked` | функція | `src/scripts/core/08-finance.js:120` |
+| `setMainCur` | функція | `src/scripts/core/08-finance.js:126` |
+| `CUR_MV_KEYS` | масив | `src/scripts/core/08-finance.js:138` |
+| `curMvTrusted` | функція | `src/scripts/core/08-finance.js:139` |
+| `curMvGuest` | функція | `src/scripts/core/08-finance.js:144` |
+| `curMvTargets` | функція | `src/scripts/core/08-finance.js:146` |
+| `curMvCounts` | функція | `src/scripts/core/08-finance.js:156` |
+| `curSetMainRaw` | функція | `src/scripts/core/08-finance.js:157` |
+| `curMvSaveAll` | функція | `src/scripts/core/08-finance.js:161` |
+| `curMvRerender` | функція | `src/scripts/core/08-finance.js:162` |
+| `curChangeMove` | функція | `src/scripts/core/08-finance.js:164` |
+| `curRelabel` | функція | `src/scripts/core/08-finance.js:179` |
+| `curMvAll` | функція | `src/scripts/core/08-finance.js:186` |
+| `curMvLast` | функція | `src/scripts/core/08-finance.js:194` |
+| `curMvUndo` | функція | `src/scripts/core/08-finance.js:199` |
+| `curName` | функція | `src/scripts/core/08-finance.js:215` |
+| `curListSheet` | функція | `src/scripts/core/08-finance.js:216` |
+| `curChangeFlow` | функція | `src/scripts/core/08-finance.js:220` |
+| `curRelabelFlow` | функція | `src/scripts/core/08-finance.js:236` |
+| `curUndoFlow` | функція | `src/scripts/core/08-finance.js:241` |
+| `curPickSheet` | функція | `src/scripts/core/08-finance.js:246` |
+| `FX_SYM2CODE` | обʼєкт | `src/scripts/core/08-finance.js:272` |
+| `FX_DEF` | обʼєкт | `src/scripts/core/08-finance.js:273` |
+| `FX_LAST_KEY` | значення | `src/scripts/core/08-finance.js:274` |
+| `finCurCode` | функція | `src/scripts/core/08-finance.js:275` |
+| `finUahRate` | функція | `src/scripts/core/08-finance.js:277` |
+| `finLastRate` | функція | `src/scripts/core/08-finance.js:285` |
+| `finRememberRate` | функція | `src/scripts/core/08-finance.js:291` |
+| `finAskRate` | функція | `src/scripts/core/08-finance.js:297` |
+| `finFx` | функція | `src/scripts/core/08-finance.js:308` |
+| `finOpFx` | функція | `src/scripts/core/08-finance.js:315` |
+| `ensureCards` | функція | `src/scripts/core/08-finance.js:323` |
+| `migRaw` | функція | `src/scripts/core/08-finance.js:355` |
+| `migRates` | функція | `src/scripts/core/08-finance.js:364` |
+| `migCurByCard` | функція | `src/scripts/core/08-finance.js:369` |
+| `walletSumUAH` | функція | `src/scripts/core/08-finance.js:376` |
+| `WALLET_MIG_FLAG` | значення | `src/scripts/core/08-finance.js:396` |
+| `migrateToWallet` | функція | `src/scripts/core/08-finance.js:401` |
+| `recDayOf` | функція | `src/scripts/core/08-finance.js:439` |
+| `recCur` | функція | `src/scripts/core/08-finance.js:441` |
+| `recAutoPost` | функція | `src/scripts/core/08-finance.js:442` |
+| `workCardId` | значення | `src/scripts/core/08-finance.js:467` |
+| `workCard` | функція | `src/scripts/core/08-finance.js:468` |
+| `_isExpAny` | функція | `src/scripts/core/08-finance.js:472` |
+| `_isIncAny` | функція | `src/scripts/core/08-finance.js:474` |
+| `_isRealExpense` | функція | `src/scripts/core/08-finance.js:475` |
+| `_isRealIncome` | функція | `src/scripts/core/08-finance.js:476` |
+| `monthAgg` | функція | `src/scripts/core/08-finance.js:478` |
+| `finView` | значення | `src/scripts/core/08-finance.js:483` |
+| `finBalance` | функція | `src/scripts/core/08-finance.js:484` |
+| `renderFinance` | функція | `src/scripts/core/08-finance.js:486` |
+| `MON_UA` | масив | `src/scripts/core/08-finance.js:496` |
+| `renderFinDash` | функція | `src/scripts/core/08-finance.js:502` |
+| `bindFinDash` | функція | `src/scripts/core/08-finance.js:553` |
+| `renderEnvScreen` | функція | `src/scripts/core/08-finance.js:581` |
+| `addFinOp` | функція | `src/scripts/core/08-finance.js:627` |
+| `addFinOpCard` | функція | `src/scripts/core/08-finance.js:633` |
+| `newRecurring` | функція | `src/scripts/core/08-finance.js:644` |
+| `newEnvelope` | функція | `src/scripts/core/08-finance.js:665` |
+| `envOpenId` | значення | `src/scripts/core/08-finance.js:683` |
+| `openEnvSheet` | функція | `src/scripts/core/08-finance.js:684` |
+| `closeEnvSheet` | функція | `src/scripts/core/08-finance.js:689` |
+| `finProjects` | масив | `src/scripts/core/08-finance.js:697` |
+| `FINPROJKEY` | значення | `src/scripts/core/08-finance.js:698` |
+| `saveFinProjects` | функція | `src/scripts/core/08-finance.js:699` |
+| `renderEnvSheet` | функція | `src/scripts/core/08-finance.js:703` |
 
 ### `src/scripts/core/09-goals.js` — 31 сутностей
 
@@ -2610,15 +2630,15 @@
 | `rlRowCur` | функція | `src/scripts/core/47-rules.js:257` |
 | `rlPlanFact` | функція | `src/scripts/core/47-rules.js:258` |
 | `rlPrevYm` | функція | `src/scripts/core/47-rules.js:263` |
-| `rlRecurring` | функція | `src/scripts/core/47-rules.js:265` |
-| `rlForecast` | функція | `src/scripts/core/47-rules.js:266` |
-| `RL_SAL_RE` | значення | `src/scripts/core/47-rules.js:277` |
-| `rlPlanBindIncome` | функція | `src/scripts/core/47-rules.js:278` |
-| `rlPlanOpen` | функція | `src/scripts/core/47-rules.js:286` |
-| `rlPlanHTML` | функція | `src/scripts/core/47-rules.js:291` |
-| `rlPlanBind` | функція | `src/scripts/core/47-rules.js:311` |
-| `rlPlanEdit` | функція | `src/scripts/core/47-rules.js:320` |
-| `rlPlanRowMenu` | функція | `src/scripts/core/47-rules.js:341` |
+| `rlRecurring` | функція | `src/scripts/core/47-rules.js:266` |
+| `rlForecast` | функція | `src/scripts/core/47-rules.js:267` |
+| `RL_SAL_RE` | значення | `src/scripts/core/47-rules.js:278` |
+| `rlPlanBindIncome` | функція | `src/scripts/core/47-rules.js:279` |
+| `rlPlanOpen` | функція | `src/scripts/core/47-rules.js:287` |
+| `rlPlanHTML` | функція | `src/scripts/core/47-rules.js:292` |
+| `rlPlanBind` | функція | `src/scripts/core/47-rules.js:312` |
+| `rlPlanEdit` | функція | `src/scripts/core/47-rules.js:321` |
+| `rlPlanRowMenu` | функція | `src/scripts/core/47-rules.js:342` |
 
 ### `src/scripts/core/48-hero.js` — 41 сутностей
 
@@ -2874,7 +2894,7 @@
 | `finTombAdd` | функція | `src/scripts/core/51-money-reset.js:126` |
 | `finTombMarkSal` | функція | `src/scripts/core/51-money-reset.js:140` |
 
-### `src/scripts/core/52-fresh-start.js` — 29 сутностей
+### `src/scripts/core/52-fresh-start.js` — 32 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2896,17 +2916,20 @@
 | `fsGo` | функція | `src/scripts/core/52-fresh-start.js:39` |
 | `wlStartHTML` | функція | `src/scripts/core/52-fresh-start.js:42` |
 | `wlStartBind` | функція | `src/scripts/core/52-fresh-start.js:52` |
-| `fsStep1` | функція | `src/scripts/core/52-fresh-start.js:58` |
-| `fsMainEnvs` | функція | `src/scripts/core/52-fresh-start.js:81` |
-| `fsStep2` | функція | `src/scripts/core/52-fresh-start.js:82` |
-| `fsSplitPlan` | функція | `src/scripts/core/52-fresh-start.js:94` |
-| `fsSplit` | функція | `src/scripts/core/52-fresh-start.js:100` |
-| `fsStep3` | функція | `src/scripts/core/52-fresh-start.js:119` |
-| `fsPlanRows` | функція | `src/scripts/core/52-fresh-start.js:156` |
-| `fsStep4` | функція | `src/scripts/core/52-fresh-start.js:164` |
-| `fsDays` | функція | `src/scripts/core/52-fresh-start.js:197` |
-| `fsTodayHTML` | функція | `src/scripts/core/52-fresh-start.js:202` |
-| `fsTodayBind` | функція | `src/scripts/core/52-fresh-start.js:211` |
+| `fsCurAsked` | значення | `src/scripts/core/52-fresh-start.js:60` |
+| `fsNeedCur` | функція | `src/scripts/core/52-fresh-start.js:61` |
+| `fsStep0` | функція | `src/scripts/core/52-fresh-start.js:62` |
+| `fsStep1` | функція | `src/scripts/core/52-fresh-start.js:77` |
+| `fsMainEnvs` | функція | `src/scripts/core/52-fresh-start.js:101` |
+| `fsStep2` | функція | `src/scripts/core/52-fresh-start.js:102` |
+| `fsSplitPlan` | функція | `src/scripts/core/52-fresh-start.js:114` |
+| `fsSplit` | функція | `src/scripts/core/52-fresh-start.js:120` |
+| `fsStep3` | функція | `src/scripts/core/52-fresh-start.js:139` |
+| `fsPlanRows` | функція | `src/scripts/core/52-fresh-start.js:176` |
+| `fsStep4` | функція | `src/scripts/core/52-fresh-start.js:184` |
+| `fsDays` | функція | `src/scripts/core/52-fresh-start.js:217` |
+| `fsTodayHTML` | функція | `src/scripts/core/52-fresh-start.js:222` |
+| `fsTodayBind` | функція | `src/scripts/core/52-fresh-start.js:231` |
 
 ### `src/scripts/core/53-starter.js` — 22 сутностей
 

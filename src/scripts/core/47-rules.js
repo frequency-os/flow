@@ -262,7 +262,8 @@
     return (finOps||[]).filter(o=>o&&String(o.date||'').slice(0,7)===ym&&(o.planId===id||(env&&String(o.envId||'')===env&&o.type==='out'&&!o.envSpend))).reduce((s,o)=>s+(+o.amount||0),0); }
   function rlPrevYm(ym){ const y=+ym.slice(0,4), m=+ym.slice(5,7); return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'); }
   // прогноз на кінець місяця — той самий і для вкладки «План», і для віджета Гаманця (48-widgets.js)
-  function rlRecurring(){ return (typeof recurring!=='undefined'&&Array.isArray(recurring)?recurring:[]).filter(r=>r&&+r.amount>0); }
+  // лише платежі головної валюти: прогноз, План, календар і наставник рахують у головній (гривневі після зміни валюти — у своєму балансі)
+  function rlRecurring(){ return (typeof recurring!=='undefined'&&Array.isArray(recurring)?recurring:[]).filter(r=>r&&+r.amount>0&&!(typeof recCur==='function'&&recCur(r))); }
   function rlForecast(ym){
     const p=rlPlan(ym,false)||{in:[],out:[]}; let free=0; try{ free=walletBalance(); }catch(_){}
     // лише головна валюта: рядки в € не змішуємо з гривнями

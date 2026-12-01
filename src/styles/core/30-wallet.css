@@ -212,3 +212,11 @@
      ховаємо лише тут, як на «Ще» і в Каналі; наставник і є Флоу, тож нічого не губиться */
   body:has(#scr-finance.active .wl-mask) #flowCap,
   body:has(#scr-finance.active .wl-mask) #fcSay{display:none!important;}
+  /* «Новий старт · спершу валюта» (01.12.2026) */
+  .fs-cur{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px;}
+  .fs-cur button{all:unset;cursor:pointer;box-sizing:border-box;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--text);}
+  .fs-cur button span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--field,var(--bg-2));font-size:17px;font-weight:800;}
+  .fs-cur button b{font-size:16px;font-weight:700;}
+  .fs-cur button.on{border:2px solid var(--accent);}
+  .fs-cur button.on span{background:var(--accent);color:#fff;}
+  .fs-cur button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

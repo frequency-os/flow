@@ -113,7 +113,7 @@
       const head=wgSettingsHead(b,name,esc(name),name);
       if(!fk) return wgPageTile(b,fk,'c-'+kind,`${head}<b class="wg-big sm">Лише в папці</b><small>постав віджет у папку-проєкт</small>`);
       // віджет із валютою (етап 2) рахує лише свою валюту; без — головну
-      const ops=wlMonthOps(ym).filter(o=>inFolderOp(o,fk)&&(o.cur||'')===cur&&(kind==='in'?_isIncAny(o)&&wlSrc(o)===src:_isExpAny(o)));
+      const ops=wlMonthOps(ym).filter(o=>inFolderOp(o,fk)&&opCur(o)===((cur&&cur!==mainCur())?cur:'')&&(kind==='in'?_isIncAny(o)&&wlSrc(o)===src:_isExpAny(o)));
       const sum=ops.reduce((s,o)=>s+(+o.amount||0),0), goal=+b.goal>0?+b.goal:0, last=ops[ops.length-1];
       return wgPageTile(b,fk,'c-'+kind,`<button class="wg-hit" data-wga="folderops" aria-label="Записи папки"></button>
         ${head}
