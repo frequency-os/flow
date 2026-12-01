@@ -59,6 +59,8 @@
      const p=localStorage.getItem('ai_pet');
     if(petShown(p)) return p;
     return PETS_LEGACY_HIDDEN?'mia':'spark'; }catch(_){ return PETS_LEGACY_HIDDEN?'mia':'spark'; } }
+  // вибраний напарник з іншого пристрою (02.12.2026): petCur читає сирий ключ щоразу — лише перемалювати
+  try{ prefCatchup('ai_pet', ()=>{ try{ if(typeof flowCapRender==='function') flowCapRender(); }catch(_){} }); }catch(_){}
   function petPersona(){ return FLOW_PETS[petCur()].persona+' Ти залишаєшся Флоу-асистентом системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
   function petSVG(id,size){
     try{ const h=heroSVG(id,size); if(h) return h; }catch(_){ }   // герої загону — кадри з 48-hero.js
@@ -160,7 +162,7 @@
     ov.querySelector('#fxTest').onclick=()=>flowReact('celebrate',{say:true,big:true,force:true});
     fxSync();
     ov.querySelectorAll('[data-pet]').forEach(el=>el.onclick=()=>{
-      try{ prefSet('ai_pet',el.dataset.pet); }catch(_){}
+      try{ prefSet('ai_pet',el.dataset.pet); }catch(_){}   // наздоганяння з хмари — prefCatchup нижче
       window.platform&&window.platform.haptic&&window.platform.haptic('light');
       ov.remove();
       try{ flowCapRender(); }catch(_){}
