@@ -133,11 +133,8 @@
   }
 
   /* ===== ВКЛАДКА ШЛЯХ: Потік (каскад) + Містки (троси А→Б) ===== */
-  function goalPctP(gl){
-    const steps=gl.steps||[];
-    const sd=steps.filter(s=>s.done).length;
-    return steps.length?Math.round(sd/steps.length*100):(gl.progress||0);
-  }
+  // 02.12.2026: було своє правило (рахувало й авто-кроки) — тепер єдине goalPct (41-journal.js)
+  function goalPctP(gl){ return goalPct(gl); }
   function renderPath(c){
     const g=goalsData;
     if(g.pathMode!=='flow' && g.pathMode!=='bridge') g.pathMode='flow';

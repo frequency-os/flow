@@ -21,7 +21,7 @@
   function lkRows(fk){
     const rows=[], td=ymdLocal();
     let g=null; try{ g=wgFolderMission(fk); }catch(_){}
-    rows.push({k:'mission', ic:'🎯', t:'Місія', v:g?esc(String(g.name||'Місія').slice(0,40))+' · '+jnPct(g)+'%':'не привʼязано', on:!!g, act:g?'Відкрити':'＋ Привʼязати'});
+    rows.push({k:'mission', ic:'🎯', t:'Місія', v:g?esc(String(g.name||'Місія').slice(0,40))+' · '+goalPct(g)+'%':'не привʼязано', on:!!g, act:g?'Відкрити':'＋ Привʼязати'});
     let tr=null; try{ tr=g&&moOwnFolder(g.folderKey)?moTracker(g.folderKey):null; }catch(_){}
     const st=tr?moStreak(tr):0;   // та сама серія, що й у віджеті (вихідні не рвуть)
     rows.push({k:'habit', ic:'🔥', t:'Звичка', v:tr?'трекер місії · '+st+' '+pluralUk(st,'день','дні','днів')+' поспіль':g?'у папці місії ще нема трекера':'спершу привʼяжи місію', on:!!tr, act:tr?'':g?'＋ Трекер':''});
@@ -66,7 +66,7 @@
     if(!free.length){ plToast('Усі місії вже мають папку — зміни її на сторінці місії'); return; }
     jnOverlay(`<div class="jn-ed-h"><b>Привʼязати місію</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">Місія житиме в цій папці: трекер, нотатки й віджети беруть її звідси.</small>
-      <div class="wd-pick">${free.map(g=>`<button data-lkg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${jnPct(g)}%</small></button>`).join('')}</div>`, ov=>{
+      <div class="wd-pick">${free.map(g=>`<button data-lkg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${goalPct(g)}%</small></button>`).join('')}</div>`, ov=>{
       ov.querySelectorAll('[data-lkg]').forEach(b=>b.onclick=()=>{
         const g=(goalsData.goals||[]).find(x=>x&&String(x.id)===String(b.dataset.lkg)); if(!g||!moOwnFolder(fk)) return;
         if(g.folderKey){ ov.remove(); return; }   // поки шторка була відкрита, місія вже отримала папку
@@ -147,7 +147,7 @@
     // Місія
     let g=null; try{ g=wgFolderMission(fk); }catch(_){}
     let nx=null; try{ nx=g?wdNext(g):null; }catch(_){}
-    const mis=g?`<span class="lkc-mis">${wdRing(jnPct(g))}<span><b>${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'Місія').slice(0,40))}</b><small>${nx?'Далі: '+esc(nx.t.slice(0,60)):'усі кроки зроблено ✓'}</small></span></span>`:'<small class="lkc-none">Місію не привʼязано</small>';
+    const mis=g?`<span class="lkc-mis">${wdRing(goalPct(g))}<span><b>${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'Місія').slice(0,40))}</b><small>${nx?'Далі: '+esc(nx.t.slice(0,60)):'усі кроки зроблено ✓'}</small></span></span>`:'<small class="lkc-none">Місію не привʼязано</small>';
     // Календар: найближчі події папки за 30 днів
     const evs=[]; try{ for(let i=0;i<30&&evs.length<3;i++){ const d=new Date(); d.setDate(d.getDate()+i); const ds=ymdLocal(d); calEventsOn(ds,fk).forEach(e=>{ if(evs.length<3) evs.push({ds,e}); }); } }catch(_){}
     const cal=evs.length?`<span class="lkc-list">${evs.map(x=>`<span><em>${x.ds===td?'сьогодні':esc(jnDateTxt(x.ds))}</em><span>★ ${esc(String(x.e.t||'Подія').slice(0,34))}</span></span>`).join('')}</span>`:'<small class="lkc-none">Подій папки найближчим часом нема</small>';

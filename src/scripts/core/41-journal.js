@@ -64,6 +64,16 @@
     if(gl.sched&&Array.isArray(gl.sched.dows)&&gl.sched.dows.length){ const r=jnRhythm(gl); if(r.plan) return Math.round(r.done/r.plan*100); }
     return 0;
   }
+  /* ЄДИНЕ правило відсотка цілі (02.12.2026, ядро). Досі їх було чотири: старий
+     goalPctP (рахував і авто-кроки), «лише кроки» в Карті бажань, сирий gl.progress
+     у шапці «Плану на рік» і jnPct — одна ціль показувала 40% і 0% на різних екранах.
+     Є що міряти — jnPct; нема — старе ручне gl.progress (його вже ніхто не пише,
+     лишилось у давніх даних). Завжди 0…100. Ядро віддає її як Core.goalPct. */
+  function goalPct(gl){
+    if(!gl) return 0;
+    const p=jnHasMeasure(gl)?jnPct(gl):(+gl.progress||0);
+    return Math.max(0,Math.min(100,Math.round(p)||0));
+  }
   // підпис шляху місії: число мети — «260 з 1000», інакше «A2 → B2» (уже екрановано)
   function jnPathTxt(gl){
     const n=jnNum(gl); if(n) return esc(String(n.cur))+' з '+esc(String(n.to))+(gl.numSrc==='in_month'?' цього місяця':'');
@@ -179,7 +189,7 @@
     return days+' · '+(+sc.min||45)+' хв'+(typeof sc.h==='number'?' о '+jnHm(sc.h):'');
   }
   function jnMissionCard(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=jnPct(gl), lv=jnLevels(gl), next=lv.find(m=>!m.done);
+    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), next=lv.find(m=>!m.done);
     const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
     const role=jnRole(gl), st=jnStatus(gl);
     const lvTxt=[jnPathTxt(gl), next?'далі: '+esc(next.t)+(next.due?' до '+jnDateTxt(next.due):''):''].filter(Boolean).join(' · ');
@@ -220,7 +230,7 @@
     return ph?`background-image:url('${ph}');${jnMissionFocus(gl)}`:'';
   }
   function jnStory(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=jnPct(gl), ph=jnMissionPhoto(gl), off=jnStatus(gl)!=='active'||jnRole(gl)==='wait';
+    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), ph=jnMissionPhoto(gl), off=jnStatus(gl)!=='active'||jnRole(gl)==='wait';
     return `<button class="jn-st${off?' off':''}" data-jnstory="${esc(gl.id)}" style="--c:${c};--p:${pct}">
       <span class="jn-st-r"><span class="jn-st-i"${ph?` style="background-image:url('${ph}');${jnMissionFocus(gl)}"`:''}>${ph?'':safeEmoji(gl.emoji,'🎯')}</span></span>
       <small>${esc(gl.name||'Місія')}</small></button>`;
@@ -427,7 +437,7 @@
     const ov=document.createElement('div'); ov.className='jn-sv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
     document.body.appendChild(ov);
     const draw=()=>{
-      const gl=arr[i], c=safeColor(gl.color,'#3ec7b4'), pct=jnPct(gl), lv=jnLevels(gl), bg=jnBg(gl);
+      const gl=arr[i], c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), bg=jnBg(gl);
       const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
       ov.style.setProperty('--c',c);
       ov.innerHTML=`<div class="jn-sv-bg${bg?' ph':''}" style="${bg}">${bg?'':`<span class="jn-sv-big">${safeEmoji(gl.emoji,'🎯')}</span>`}</div><div class="jn-sv-veil"></div>

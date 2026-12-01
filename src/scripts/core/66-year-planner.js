@@ -25,7 +25,7 @@
   /* ── Н1 (етап 6, 22.11.2026): пігулки цілей угорі, фото-герой, плитки звʼязків, трекери, тиждень, дорога.
      Плитки читають Core.graph() (57-core.js) — ті самі числа, що бачить Ядро й Флоу. ── */
   let ypShowFree=false;                 // розгорнуто «мрії без плану» — лише памʼять екрана
-  function ypPct(g){ return Math.max(0,Math.min(100,jnPct(g)||0)); }
+  function ypPct(g){ return goalPct(g); }   // єдине правило (41-journal.js)
   function ypPill(g,on){
     const c=safeColor(g.color,'#5b8def'), ph=jnMissionPhoto(g), fin=mrFinish(g);
     return `<button class="yp-pill${on?' on':''}" data-ypg="${esc(g.id)}" aria-pressed="${on}" style="--c:${c}">

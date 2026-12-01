@@ -343,8 +343,8 @@
     if(!body) return;
     const g=goalsData;
     const doneCount=g.goals.filter(x=>x.done).length;
-    const avg = g.goals.length ? Math.round(g.goals.reduce((s,x)=>s+(x.progress||0),0)/g.goals.length) : 0;
-    document.getElementById('goalsSub').textContent = `${g.goals.length} цілей · ${doneCount} виконано · ${avg}% прогрес`;
+    const avg = g.goals.length ? Math.round(g.goals.reduce((s,x)=>s+goalPct(x),0)/g.goals.length) : 0;
+    document.getElementById('goalsSub').textContent = `${g.goals.length} ${pluralUk(g.goals.length,'ціль','цілі','цілей')} · ${doneCount} виконано · ${avg}% прогрес`;
 
     const tabs=[['goals','🎯 Цілі'],['path','🧭 Шлях'],['overview','📊 Огляд'],['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4']];
     const tabsHtml=tabs.map(([k,l])=>`<button class="gtab ${g.tab===k?'on':''}" data-gtab="${k}">${l}</button>`).join('');
@@ -524,7 +524,7 @@
     const goalsHtml=g.goals.map(gl=>{
       const steps=(gl.steps||[]).filter(s=>s&&!s.auto);   // старі «✅ День закрито» — журнал днів, не кроки
       const doneSteps=steps.filter(s=>s.done).length;
-      const pct=jnHasMeasure(gl)?jnPct(gl):(gl.progress||0);   // одне правило відсотка з Журналом (41-journal.js)
+      const pct=goalPct(gl);   // одне правило відсотка з Журналом (41-journal.js)
       const open=!!gl.open;
       const stepsHtml=steps.map(s=>`
         <div class="b-item ${s.done?'done':''}" data-step="${esc(gl.id)}|${esc(s.id)}">
@@ -572,7 +572,7 @@
     let wishStripHtml='';
     if(wishGoals.length){
       const cards=wishGoals.map(gl=>{
-        const pct=jnHasMeasure(gl)?jnPct(gl):(gl.progress||0);
+        const pct=goalPct(gl);
         return `<div class="wgs-card" data-wgoal="${esc(gl.id)}" style="background-image:url('${safeImg(gl.wishImg)}')">
           <div class="wgs-ov"></div>
           ${pct>=100?'<div class="wgs-done">✓</div>':''}

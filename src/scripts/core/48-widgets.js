@@ -389,7 +389,7 @@
     if(t==='countdown') return tmHTML(b,fk);
     if(t==='dmission'){
       const g=wdGoal(b,fk); if(!g) return wdNoGoal(b,fk);
-      const pct=jnPct(g), nx=wdNext(g), due=wdDue(g), dl=due?wdDaysLeft(due):null;
+      const pct=goalPct(g), nx=wdNext(g), due=wdDue(g), dl=due?wdDaysLeft(due):null;
       const dueTxt=due?jnDateTxt(due)+(dl<0?' · прострочено':dl===0?' · сьогодні':' · за '+dl+' '+pluralUk(dl,'день','дні','днів')):'';
       const nm=esc(String(g.name||'Місія').slice(0,60)), em=safeEmoji(g.emoji,'🎯');
       // «Головне число» (19.11.2026): % (кільце) · кроки (рівні місії) · дні до дедлайну
@@ -837,7 +837,7 @@
     if(!goals.length){ try{ goJournal({tab:'day'}); }catch(_){} return; }
     jnOverlay(`<div class="jn-ed-h"><b>Повʼязати місію</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">Віджет показуватиме цю місію. Сама місія не змінюється.</small>
-      <div class="wd-pick">${goals.map(g=>`<button data-wdg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${jnPct(g)}%</small></button>`).join('')}</div>`, ov=>{
+      <div class="wd-pick">${goals.map(g=>`<button data-wdg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${goalPct(g)}%</small></button>`).join('')}</div>`, ov=>{
       ov.querySelectorAll('[data-wdg]').forEach(x=>x.onclick=()=>{ const q=getBlock(id); if(q&&wdIs(q.type)){ q.goalId=x.dataset.wdg; saveBoard(); } ov.remove(); wdRedraw(); });
     });
   }

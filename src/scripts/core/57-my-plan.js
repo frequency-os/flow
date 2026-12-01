@@ -64,7 +64,7 @@
 
   // ── 2. Цілі плитками: фон — мрія з Карти бажань, інакше колір цілі ──
   function mrTile(g){
-    const c=safeColor(g.color,'#3ec7b4'), ph=jnMissionPhoto(g), pct=jnPct(g), fin=mrFinish(g);
+    const c=safeColor(g.color,'#3ec7b4'), ph=jnMissionPhoto(g), pct=goalPct(g), fin=mrFinish(g);
     const fk=moOwnFolder(g.folderKey)?g.folderKey:'';
     const tag=fk?String(folders[fk].name||'Папка'):(jnRole(g)==='main'?'головна':'');
     return `<button class="mr-tile${ph?' ph':''}" data-mrg="${esc(g.id)}" style="--c:${c};${ph?`background-image:url('${esc(ph)}');${jnMissionFocus(g)}`:''}">
@@ -123,7 +123,7 @@
     const lv=goals.reduce((a,g)=>a.concat(mrLvIn(g,mrQuarters()[0])),[]);
     return `<div class="mr-day" data-mrcard><small>${mrT('Мій рік · до ','My year · until ')+esc(mrUntil())}</small>
       ${L.text.trim()?`<b>«${esc(mrFirst(L.text))}»</b>`:'<b>Точку Б ще не написано</b>'}
-      ${goals.length?`<span class="mr-day-gs">${goals.slice(0,3).map(g=>`<span class="mr-day-g" style="--c:${safeColor(g.color,'#3ec7b4')}"><i aria-hidden="true"></i><span>${esc(g.name||'Ціль')}</span><em>${jnPct(g)}%</em></span>`).join('')}</span>`:''}
+      ${goals.length?`<span class="mr-day-gs">${goals.slice(0,3).map(g=>`<span class="mr-day-g" style="--c:${safeColor(g.color,'#3ec7b4')}"><i aria-hidden="true"></i><span>${esc(g.name||'Ціль')}</span><em>${goalPct(g)}%</em></span>`).join('')}</span>`:''}
       <span class="mr-day-f"><span>${lv.length?mrT('Цей квартал: ','This quarter: ')+lv.filter(m=>m.done).length+mrT(' з ',' of ')+lv.length+mrT(' кроків',' steps'):'На цей квартал кроків нема'}</span>
         <span class="mr-day-btns"><button data-mropen>Відкрити план</button>${wiz}</span></span></div>`;
   }
@@ -174,7 +174,7 @@
   function mrWishImg(w){ return safeImg(w.type==='video'?w.thumb:w.img)||''; }
 
   function mrGoalHTML(g){
-    const c=safeColor(g.color,'#3ec7b4'), ph=jnMissionPhoto(g), pct=jnPct(g);
+    const c=safeColor(g.color,'#3ec7b4'), ph=jnMissionPhoto(g), pct=goalPct(g);
     const fk=moOwnFolder(g.folderKey)?g.folderKey:'', due=mrDueDs(g), left=mrDaysLeft(due);
     const sum=mrMoneySum(g), sv=mrSaved(g), pm=mrPerMonth(g), lv=jnLevels(g), ws=mrWishesOf(g);
     const tag=[fk?String(folders[fk].name||''):'', jnRole(g)==='main'?mrT('головна ціль','main goal'):''].filter(Boolean).join(' · ');

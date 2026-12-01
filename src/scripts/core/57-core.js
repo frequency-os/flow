@@ -40,7 +40,7 @@
       const list=(goalsData.goals||[]).filter(g=>g&&jnStatus(g)!=='archive').map(g=>{
         const st=(g.steps||[]).filter(Boolean);
         return {id:String(g.id||''), name:String(g.name||''), emoji:g.emoji||'🎯', role:jnRole(g), status:jnStatus(g),
-          steps:st.length, done:st.filter(s=>s.done).length};
+          steps:st.length, done:st.filter(s=>s.done).length, pct:corePart(()=>goalPct(g))||0};
       });
       let pointB=false;
       try{ pointB=!!(ylLetter().text||'').trim(); }catch(_){}
@@ -95,7 +95,7 @@
       const goals=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive')
         .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1)||(jnStatus(a)==='active'?0:1)-(jnStatus(b)==='active'?0:1))
         .map(g=>({id:String(g.id), name:String(g.name||''), emoji:g.emoji||'', color:safeColor(g.color,''),
-          role:jnRole(g), status:jnStatus(g), pct:corePart(()=>jnPct(g))||0, links:corePart(()=>coreGoalLinks(g))}));
+          role:jnRole(g), status:jnStatus(g), pct:corePart(()=>goalPct(g))||0, links:corePart(()=>coreGoalLinks(g))}));
       return {v:CORE_VERSION, ready:coreReady('goals_data'), goals};
     }
 
@@ -112,7 +112,7 @@
         notes: corePart(coreNotes)
       };
     }
-    window.Core={ version:CORE_VERSION, snapshot, graph };
+    window.Core={ version:CORE_VERSION, snapshot, graph, goalPct:(g)=>goalPct(g) };   // goalPct — єдине правило % цілі
 
     /* ── Core.prefs (оболонка, етап 2, 28.11.2026) — один список налаштувань ──
        Не нове сховище, а ОПИС наявних налаштувань: де кожне живе, як його
