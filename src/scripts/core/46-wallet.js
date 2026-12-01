@@ -296,9 +296,10 @@
     if(!o.envId&&!o._tr&&!o._xid&&!String(o.id||'').startsWith('start_')&&!wlLinkedNote(o))
       items.unshift({ic:'edit', label:'Змінити суму й назву', onClick:()=>wlOpEdit(id)});
     // рух конверта/скарбнички видаляється лише в самому конверті — інакше суми конверта й Гаманця розійдуться
+    /* конверт уже видалено: його рухи — звичайна історія (залишок повернуто окремим переказом envBack, 08-finance.js),
+       тож не видаляємо їх і не відкриваємо конверт, якого нема — інакше баланс виріс би на гроші, яких нема (рецензія 01.12.2026) */
     const envGone=o.envId&&!(envelopes||[]).some(e=>e&&String(e.id)===String(o.envId));
-    if(envGone) items.push({ic:'trash', label:'Видалити операцію', sub:'конверт уже видалено — запис лишився сиротою', danger:true, onClick:()=>confirmSheet({title:'Видалити операцію?', sub:(o.label||'')+' · '+money(o.amount,o.cur||'')+'. Баланс зміниться на цю суму.', okLabel:'Видалити', onOk:()=>{
-      const i=finOps.indexOf(o); if(i>=0){ finOps.splice(i,1); saveFinOps(); } renderFinance(); }})});
+    if(envGone){ /* лише перегляд */ }
     else if(o.envId){ items.push({ic:'edit', label:'Відкрити конверт', sub:'рух видаляється там, щоб суми не розійшлись', onClick:()=>{ try{ openEnvSheet(o.envId); }catch(_){} }}); }
     else if(!o._tr) items.push({ic:'trash', label:'Видалити операцію', danger:true, onClick:()=>confirmSheet({title:'Видалити операцію?', sub:(o.label||'')+' · '+(o.type==='in'?'+':'−')+money(o.amount,o.cur||'')+wlLinkedNote(o), onOk:()=>{
       const i=finOps.indexOf(o); if(i>=0){ finOps.splice(i,1); saveFinOps(); } renderFinance(); }})});   // саме цей обʼєкт, не всі з таким id
@@ -540,6 +541,8 @@
   // стартовий залишок — змінити суму (помилка «120000 замість 12000» більше не лікується лише обнуленням)
   function wlStartEdit(id){
     const o=(finOps||[]).find(x=>x&&String(x.id)===String(id)); if(!o) return;
+    // fin_ops ще не звірено з хмарою — правку переміг би хмарний варіант, і сума «повернулась» би без пояснення
+    if((typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted())||(window.storeKeyReady&&!window.storeKeyReady('fin_ops'))){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return; }
     inputModal({title:'Стартовий залишок, '+curSym(o.cur||''), value:String(o.amount), placeholder:String(o.amount), onOk:v=>{
       const a=Math.round(parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))*100)/100;
       if(!(Number.isFinite(a)&&a>0&&a<1e9)){ plToast('Введи суму числом'); return; }

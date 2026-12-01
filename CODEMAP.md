@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 44737 |
+| Рядків JS | 44740 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13292 |
 | Сутностей верхнього рівня | 3621 |
@@ -74,7 +74,7 @@
 | `src/scripts/core/43-month.js` | 299 | 42 |
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 143 | 21 |
-| `src/scripts/core/46-wallet.js` | 548 | 46 |
+| `src/scripts/core/46-wallet.js` | 551 | 46 |
 | `src/scripts/core/47-rules.js` | 362 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 985 | 105 |
@@ -2536,26 +2536,26 @@
 | `wlOpSheet` | функція | `src/scripts/core/46-wallet.js:186` |
 | `wlEnvEmptyOffer` | функція | `src/scripts/core/46-wallet.js:257` |
 | `wlOpMenu` | функція | `src/scripts/core/46-wallet.js:281` |
-| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:308` |
-| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:330` |
-| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:338` |
-| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:351` |
-| `wlCurList` | функція | `src/scripts/core/46-wallet.js:373` |
-| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:378` |
-| `curBalance` | функція | `src/scripts/core/46-wallet.js:379` |
-| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:380` |
-| `wlCursHTML` | функція | `src/scripts/core/46-wallet.js:382` |
-| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:387` |
-| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:398` |
-| `wlExchange` | функція | `src/scripts/core/46-wallet.js:415` |
-| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:461` |
-| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:469` |
-| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:471` |
-| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:473` |
-| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:474` |
-| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:520` |
-| `wlHistory` | функція | `src/scripts/core/46-wallet.js:521` |
-| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:541` |
+| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:309` |
+| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:331` |
+| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:339` |
+| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:352` |
+| `wlCurList` | функція | `src/scripts/core/46-wallet.js:374` |
+| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:379` |
+| `curBalance` | функція | `src/scripts/core/46-wallet.js:380` |
+| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:381` |
+| `wlCursHTML` | функція | `src/scripts/core/46-wallet.js:383` |
+| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:388` |
+| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:399` |
+| `wlExchange` | функція | `src/scripts/core/46-wallet.js:416` |
+| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:462` |
+| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:470` |
+| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:472` |
+| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:474` |
+| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:475` |
+| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:521` |
+| `wlHistory` | функція | `src/scripts/core/46-wallet.js:522` |
+| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:542` |
 
 ### `src/scripts/core/47-rules.js` — 31 сутностей
 
