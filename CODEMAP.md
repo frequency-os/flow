@@ -16,7 +16,7 @@
 | Файлів JS | 112 |
 | Рядків JS | 45039 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13344 |
+| Рядків CSS | 13348 |
 | Сутностей верхнього рівня | 3648 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
@@ -160,7 +160,7 @@
 | `src/styles/core/05-values-wishes.css` | 205 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 596 | 0 |
-| `src/styles/core/08-work.css` | 263 | 0 |
+| `src/styles/core/08-work.css` | 265 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
 | `src/styles/core/11-spaces-desktop.css` | 221 | 0 |
@@ -173,7 +173,7 @@
 | `src/styles/core/23-ritual-steps.css` | 79 | 0 |
 | `src/styles/core/24-home-gallery.css` | 389 | 0 |
 | `src/styles/core/25-journal.css` | 316 | 0 |
-| `src/styles/core/26-day.css` | 173 | 0 |
+| `src/styles/core/26-day.css` | 175 | 0 |
 | `src/styles/core/27-month.css` | 212 | 0 |
 | `src/styles/core/28-prizes.css` | 43 | 0 |
 | `src/styles/core/29-year.css` | 82 | 0 |
