@@ -162,3 +162,25 @@
   /* історія Гаманця */
   .wl-hist-f{margin:2px 0 10px;} .wl-sec .wl-hist-s{font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;}
   .wl-start-ok .fs-edit{all:unset;cursor:pointer;margin-left:auto;min-height:44px;padding:0 4px 0 12px;display:flex;align-items:center;color:var(--accent);font-weight:800;}
+  /* «Просто · Детально» (01.12.2026): одне велике число — єдине яскраве на екрані, решта тиха */
+  .wl-seg.wl-mode{grid-template-columns:repeat(2,1fr);}
+  .wl-card.wl-can{-webkit-appearance:none;appearance:none;border:0;width:100%;box-sizing:border-box;text-align:left;font:inherit;cursor:pointer;}
+  .wl-card.wl-can>b{font-size:44px;letter-spacing:-.02em;}
+  .wl-card.wl-can:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .wl-can-s{position:relative;z-index:1;font-size:14px;font-weight:700;opacity:.95;}
+  .wl-can-h{font-size:13px;font-weight:600;opacity:.85;}
+  .wl-can-bar{position:relative;z-index:1;display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.3);margin-top:6px;overflow:hidden;}
+  .wl-can-bar i{display:block;height:100%;border-radius:4px;background:#fff;}
+  .wl-s-form{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;}
+  .wl-s-amt{font-size:13px;font-weight:700;color:var(--muted);}
+  .wl-s-in{display:flex;align-items:center;gap:8px;padding:4px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);}
+  .wl-s-in:focus-within{border-color:var(--accent);}
+  .wl-s-in input{all:unset;flex:1;min-width:0;min-height:48px;font-size:30px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
+  .wl-s-in input::-webkit-inner-spin-button,.wl-s-in input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  .wl-s-in i{font-style:normal;font-size:22px;font-weight:800;color:var(--muted);}
+  .wl-s-cats button{min-height:44px;}
+  .wl-acts.wl-s-acts{grid-template-columns:2fr 1fr;margin:2px 0 0;}
+  .wl-acts.wl-s-acts button{min-height:50px;font-size:15px;}
+  .wl-s-empty{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--muted);}
+  .wl-s-hist{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:14px;font-weight:800;color:var(--accent);}
+  .wl-s-hist:focus-visible,.wl-acts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

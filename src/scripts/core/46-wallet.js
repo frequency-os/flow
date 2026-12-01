@@ -42,12 +42,14 @@
 
   function wlRender(body){
     ensureCards();
+    if(wlMode()==='simple'){ const sb=document.getElementById('finSub'); if(sb) sb.textContent='гаманець героя · '+MO_NAMES[+wlYm().slice(5,7)-1].toLowerCase();
+      body.innerHTML=wlModeSeg()+wlSimpleHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); return; }
     const bal=walletBalance(), pz=typeof pzTotal==='function'?pzTotal():0, ym=wlYm(), ops=wlMonthOps(ym), all=wlAgg(ops);
     // баланс = вільні + усе, що лежить у конвертах головної валюти (скарбнички призів — теж конверти):
     // «Розкласти по конвертах» не має «зменшувати» гроші людини (13.10.2026); «вільно» — окремим рядком
     let envAll=0; try{ envAll=Math.max(0,envTotalSaved()); }catch(_){} const envOther=Math.max(0,Math.round((envAll-pz)*100)/100);
     const sub=document.getElementById('finSub'); if(sub) sub.textContent='гаманець героя · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase();
-    let h=`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>Баланс</small><b>${wlMoney(bal+envAll)}</b><span class="wl-sp"><span>вільно <b>${wlMoney(bal)}</b></span>${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
+    let h=wlModeSeg()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>Баланс</small><b>${wlMoney(bal+envAll)}</b><span class="wl-sp"><span>вільно <b>${wlMoney(bal)}</b></span>${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
       ${wlCursHTML()}
       <div class="wl-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlpz>🏆 Відкласти</button></div>
       <button class="wl-work" data-wlwork><span>⏱</span><b>Робота</b><small>години й зарплата</small><i aria-hidden="true">›</i></button>
@@ -153,7 +155,71 @@
       ov.querySelectorAll('[data-wlop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpMenu(b.dataset.wlop); });
     });
   }
+  /* ════ «Просто · Детально» (етап 1 переробки Гаманця, 01.12.2026) ════
+     Просто — одне число «можна витратити до кінця місяця», поле суми, категорії (конверти витрат) і «Сьогодні».
+     Детально — увесь Гаманець як був. Вибір памʼятає лише цей пристрій (вигляд, не дані — у хмару не йде). */
+  function wlT(uk,en){ try{ return (typeof flowLang==='function'&&flowLang()==='en')?en:uk; }catch(_){ return uk; } }
+  function wlMode(){ try{ return localStorage.getItem('wl_mode')==='detail'?'detail':'simple'; }catch(_){ return 'simple'; } }
+  function wlModeSeg(){
+    const m=wlMode();
+    return `<div class="wl-seg wl-mode" role="tablist" aria-label="${wlT('Вигляд Гаманця','Wallet view')}">${[['simple',wlT('Просто','Simple')],['detail',wlT('Детально','Detailed')]]
+      .map(([k,l])=>`<button role="tab" aria-selected="${k===m}" data-wlmode="${k}"${k===m?' class="on"':''}>${l}</button>`).join('')}</div>`;
+  }
+  /* «Можна витратити до кінця місяця» (рішення 01.12): свій ліміт місяця (Журнал → цілі місяця, hero.money[ym].spend) − витрати місяця;
+     без ліміту — прогноз Плану rlForecast (вільні + очікувані доходи − заплановані витрати − регулярні), той самий, що у вкладці «План» */
+  function wlCanSpend(ym){
+    const y=+ym.slice(0,4), m=+ym.slice(5,7), dim=new Date(y,m,0).getDate(), left=Math.max(1,dim-new Date().getDate()+1);
+    let lim=0; try{ const g=(jnHero().money||{})[ym]; lim=g&&+g.spend>0?+g.spend:0; }catch(_){}
+    const spent=wlAgg(wlMonthOps(ym)).out;
+    let val; if(lim) val=lim-spent; else { try{ val=typeof rlForecast==='function'?rlForecast(ym):walletBalance(); }catch(_){ val=walletBalance(); } }
+    val=Math.round((+val||0)*100)/100;
+    return {val, lim, spent, dim, left, perDay: val>0?Math.floor(val/left):0};
+  }
+  function wlSimpleHTML(){
+    const ym=wlYm(), cs=wlCanSpend(ym), today=ymdLocal(), neg=cs.val<0;
+    const until=wlT('Можна витратити до '+jnDateTxt(ym+'-'+String(cs.dim).padStart(2,'0')),'Left to spend this month');
+    const sub=neg?wlT('Понад план на '+wlMoney(-cs.val)+' — до кінця місяця краще без нових витрат','Over plan by '+wlMoney(-cs.val)+' — best to pause spending')
+      :cs.perDay>0?'≈ '+wlMoney(cs.perDay)+wlT(' на день · ще '+cs.left+' '+pluralUk(cs.left,'день','дні','днів'),' a day · '+cs.left+(cs.left===1?' day left':' days left')):'';
+    const pct=cs.lim?Math.max(0,Math.min(100,Math.round(cs.spent/cs.lim*100))):0;
+    const envs=wlSpendEnvs().filter(e=>!envCur(e)), sel=String(wlState.sCat||'');
+    const ops=wlDayOps(today).filter(o=>o&&_isRealExpense(o)).reverse(), daySum=ops.reduce((s,o)=>s+(+o.amount||0),0);
+    return `<button class="wl-card wl-can${neg?' neg':''}" data-wlcan aria-label="${esc(until+': '+(neg?'−':'')+wlMoney(Math.abs(cs.val))+'. '+wlT('Задати свій ліміт','Set your own limit'))}">
+        <small>${esc(until)}</small><b>${neg?'−':''}${wlMoney(Math.abs(cs.val))}</b>
+        ${sub?`<span class="wl-can-s">${esc(sub)}</span>`:''}
+        ${cs.lim?`<span class="wl-can-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="wl-can-s wl-can-h">${esc(wlT('витрачено '+wlMoney(cs.spent)+' з ліміту '+wlMoney(cs.lim),'spent '+wlMoney(cs.spent)+' of '+wlMoney(cs.lim)))}</span>`
+          :`<span class="wl-can-s wl-can-h">${esc(wlT('за прогнозом Плану · свій ліміт ›','from your Plan · set a limit ›'))}</span>`}
+      </button>
+      ${typeof wlStartHTML==='function'?wlStartHTML():''}
+      <div class="wl-s-form">
+        <label class="wl-s-amt" for="wlsAmt">${wlT('Сума витрати','Amount')}</label>
+        <div class="wl-s-in"><input id="wlsAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="0" autocomplete="off"><i aria-hidden="true">${esc(curSym())}</i></div>
+        ${envs.length?`<div class="wl-chips wl-s-cats" role="group" aria-label="${wlT('Категорія','Category')}">${envs.map(e=>`<button data-wlscat="${esc(e.id)}" aria-pressed="${sel===String(e.id)}"${sel===String(e.id)?' class="on"':''} style="--c:${safeColor(e.color,'#5b8def')}">${e.emoji?safeEmoji(e.emoji,'')+' ':''}${esc(String(e.name||'').slice(0,18))}</button>`).join('')}<button data-wlscat="" aria-pressed="${!sel}"${!sel?' class="on"':''}>${wlT('Інше','Other')}</button></div>`:''}
+        <div class="wl-acts wl-s-acts"><button class="pri" data-wlsgo>${wlT('− Записати витрату','− Add expense')}</button><button data-wladd="in">${wlT('＋ Дохід','＋ Income')}</button></div>
+      </div>
+      <div class="wl-sec"><span>${wlT('Сьогодні','Today')}</span>${ops.length?`<span class="wl-hist-s">−${esc(wlMoney(daySum))}</span>`:''}</div>
+      ${ops.length?`<div class="wl-ops">${ops.map(wlOpRow).join('')}</div>`:`<p class="wl-s-empty">${wlT('Запиши першу витрату — і тут буде видно, куди йде день.','Add your first expense to see where today goes.')}</p>`}
+      <button class="wl-s-hist" data-wlhist>${wlT('Уся історія ›','All history ›')}</button>`;
+  }
+  function wlSimpleBind(c){
+    { const cn=c.querySelector('[data-wlcan]'); if(cn) cn.onclick=()=>moMoneySheet(wlYm(),()=>renderFinance()); }   // свій ліміт — та сама шторка, що й «Задати цілі місяця»
+    const inp=c.querySelector('#wlsAmt'), go=c.querySelector('[data-wlsgo]');
+    c.querySelectorAll('[data-wlscat]').forEach(b=>b.onclick=()=>{ wlState.sCat=b.dataset.wlscat;
+      c.querySelectorAll('[data-wlscat]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }); });
+    // нова сума — перепитування («Перевірка суми», «24 години») наново; busy не чіпаємо, інакше запис, що ще йде, пропустив би другий тап
+    if(inp){ inp.oninput=()=>{ const f=wlState.sFlags||(wlState.sFlags={}); f.bigok=false; f.h24ok=false; };
+      inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(go) go.click(); } }; }
+    if(go) go.onclick=()=>{
+      const amount=Math.round(parseFloat(String(inp&&inp.value||'').replace(',','.'))*100)/100;
+      if(!(amount>0)){ plToast(wlT('Вкажи суму','Enter an amount')); try{ inp.focus(); }catch(_){} return; }
+      const id=String(wlState.sCat||''), env=id?(envelopes||[]).find(x=>x&&String(x.id)===id&&!envCur(x))||null:null;
+      wlCommit({type:'out', amount, typed:'', env, cur:mainCur(), flags:wlState.sFlags||(wlState.sFlags={}),
+        retry:()=>go.click(), focusAmt:()=>{ try{ inp.focus(); inp.select(); }catch(_){} }, cancel:()=>{},
+        done:()=>{ wlState.sFlags={}; if(inp) inp.value=''; renderFinance(); }});
+    };
+  }
+
   function wlBind(c){
+    c.querySelectorAll('[data-wlmode]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('wl_mode',b.dataset.wlmode); }catch(_){} renderFinance(); });
     c.querySelectorAll('[data-wladd]').forEach(b=>b.onclick=()=>wlOpSheet(b.dataset.wladd,''));
     { const cu=c.querySelector('[data-wlcur]'); if(cu) cu.onclick=()=>curPickSheet(); }
     c.querySelectorAll('[data-wlcb]').forEach(b=>b.onclick=()=>wlCurSheet(b.dataset.wlcb));
@@ -219,38 +285,48 @@
         const amount=Math.round(parseFloat(String(ov.querySelector('#wlAmt').value||'').replace(',','.'))*100)/100;
         if(!(amount>0)){ plToast('Вкажи суму'); return; }
         const env=envId?(envelopes||[]).find(x=>String(x.id)===envId&&(envCur(x)||mainCur())===cur)||null:null;
-        // «Перевірка суми» (49-finlit.js): сума в N разів більша за звичну — спершу перепитати (зайві цифри)
-        if(cur===mainCur()&&!ov.__bigok&&typeof flBigSum==='function'&&flBigSum(amount,type,()=>{ ov.__bigok=true; const b=ov.querySelector('[data-wlok]'); if(b) b.click(); },
-          ()=>{ try{ const a=ov.querySelector('#wlAmt'); a.focus(); a.select(); }catch(_){} })) return;
-        // «Правило 24 годин» (49-finlit.js): велика витрата з вільних у головній валюті — спершу пропозиція почекати
-        if(type==='out'&&!env&&cur===mainCur()&&!ov.__h24ok&&typeof flH24==='function'&&flH24(amount,String(ov.querySelector('#wlLbl').value||'').trim()||t,()=>{ ov.__h24ok=true; const b=ov.querySelector('[data-wlok]'); if(b) b.click(); },()=>ov.remove())) return;
-        const typed=String(ov.querySelector('#wlLbl').value||'').trim().slice(0,80), label=typed||(env?env.name:t);
-        // з конверта: гроші вже відкладені — витрата йде з конверта (envAddOp 'out' = envSpend, баланс удруге не списує).
-        // Якщо в конверті менше — пишемо звичайну витрату з вільних і кажемо про це (з мінусом у конверт не йдемо).
-        if(env){
-          const sv=envSaved(env);
-          if(amount<=sv+1e-9){
-            envAddOp(env,'out',amount,typed||'Витрата');   // підпис в історії: «Продукти · <що>», без «Продукти · Продукти»
-            const fo=finOps[finOps.length-1]; if(fo&&fo.envId===env.id){ if(gid&&wlGoal(gid)) fo.goalId=String(gid); if(fk&&wlFolderName(fk)) fo.folderKey=fk; saveFinOps();
-              try{ if(typeof rlOnOp==='function') rlOnOp(fo); }catch(err){ console.error('rlOnOp',err); } }   // правила (бюджет місії) — як для звичайної витрати
-            ov.remove(); renderFinance(); try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
-            plToast((env.emoji?safeEmoji(env.emoji,'✉️')+' ':'')+'−'+money(amount,cur)+' з «'+env.name+'» · лишилось '+money(envSaved(env),cur));
-            return;
-          }
-          if(sv>0) plToast('У «'+env.name+'» лише '+money(sv,cur)+' — записано як «'+env.name+'» з вільних грошей');
-        }
-        /* Запис — через реєстр дій Ядра (60-core-actions.js, 17.11.2026): той самий обʼєкт операції,
-           ті самі правила (rlOnOp), віджети й реакція, плюс перевірка «дані прочитано». Ту саму дію кличе Ядро
-           і (етап 3) Флоу. Конверт без envId — лише категорія: баланс списує як звичайну витрату. */
-        if(ov.__busy) return; ov.__busy=true;
-        window.Core.run(type==='in'?'money.income':'money.expense',
-          {amount, label, env:env?String(env.name||''):'', cur, goalId:gid, folderKey:fk, src}, {undo:false}).then(r=>{
-          ov.__busy=false; if(!r.ok) return;
-          ov.remove();
-          if(env&&envSaved(env)<=0) setTimeout(()=>{ try{ wlEnvEmptyOffer(env,cur); }catch(err){ console.error('wlEnvEmptyOffer',err); } },350);
-        }).catch(err=>{ ov.__busy=false; console.error('Core.run money',err); });   // кнопка «Записати» не має завмерти
+        wlCommit({type, amount, typed:String(ov.querySelector('#wlLbl').value||'').trim().slice(0,80), env, cur, gid, fk, src,
+          flags:ov.__wf||(ov.__wf={}),
+          retry:()=>{ const b=ov.querySelector('[data-wlok]'); if(b) b.click(); },
+          focusAmt:()=>{ try{ const a=ov.querySelector('#wlAmt'); a.focus(); a.select(); }catch(_){} },
+          cancel:()=>ov.remove(), done:()=>ov.remove()});
       };
     });
+  }
+  /* Запис доходу чи витрати — одне місце для шторки «− Витрата / ＋ Дохід» і для «Просто» (01.12.2026).
+     c: {type, amount, typed, env, cur, gid, fk, src, flags:{} (памʼять перепитувань), retry(), focusAmt(), cancel(), done()} */
+  function wlCommit(c){
+    const type=c.type, amount=c.amount, env=c.env||null, cur=c.cur||mainCur(), gid=c.gid||'', fk=c.fk||'', f=c.flags||(c.flags={});
+    const t=type==='in'?'Дохід':'Витрата', typed=String(c.typed||'').trim().slice(0,80), label=typed||(env?env.name:t);
+    const done=()=>{ try{ if(c.done) c.done(); }catch(err){ console.error('wlCommit done',err); } };
+    // «Перевірка суми» (49-finlit.js): сума в N разів більша за звичну — спершу перепитати (зайві цифри)
+    if(cur===mainCur()&&!f.bigok&&typeof flBigSum==='function'&&flBigSum(amount,type,()=>{ f.bigok=true; c.retry(); },()=>{ if(c.focusAmt) c.focusAmt(); })) return;
+    // «Правило 24 годин» (49-finlit.js): велика витрата з вільних у головній валюті — спершу пропозиція почекати
+    if(type==='out'&&!env&&cur===mainCur()&&!f.h24ok&&typeof flH24==='function'&&flH24(amount,typed||t,()=>{ f.h24ok=true; c.retry(); },()=>{ if(c.cancel) c.cancel(); })) return;
+    // з конверта: гроші вже відкладені — витрата йде з конверта (envAddOp 'out' = envSpend, баланс удруге не списує).
+    // Якщо в конверті менше — пишемо звичайну витрату з вільних і кажемо про це (з мінусом у конверт не йдемо).
+    if(env){
+      const sv=envSaved(env);
+      if(amount<=sv+1e-9){
+        envAddOp(env,'out',amount,typed||'Витрата');   // підпис в історії: «Продукти · <що>», без «Продукти · Продукти»
+        const fo=finOps[finOps.length-1]; if(fo&&fo.envId===env.id){ if(gid&&wlGoal(gid)) fo.goalId=String(gid); if(fk&&wlFolderName(fk)) fo.folderKey=fk; saveFinOps();
+          try{ if(typeof rlOnOp==='function') rlOnOp(fo); }catch(err){ console.error('rlOnOp',err); } }   // правила (бюджет місії) — як для звичайної витрати
+        done(); renderFinance(); try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
+        plToast((env.emoji?safeEmoji(env.emoji,'✉️')+' ':'')+'−'+money(amount,cur)+' з «'+env.name+'» · лишилось '+money(envSaved(env),cur));
+        return;
+      }
+      if(sv>0) plToast('У «'+env.name+'» лише '+money(sv,cur)+' — записано як «'+env.name+'» з вільних грошей');
+    }
+    /* Запис — через реєстр дій Ядра (60-core-actions.js, 17.11.2026): той самий обʼєкт операції,
+       ті самі правила (rlOnOp), віджети й реакція, плюс перевірка «дані прочитано». Ту саму дію кличе Ядро
+       і (етап 3) Флоу. Конверт без envId — лише категорія: баланс списує як звичайну витрату. */
+    if(f.busy) return; f.busy=true;
+    window.Core.run(type==='in'?'money.income':'money.expense',
+      {amount, label, env:env?String(env.name||''):'', cur, goalId:gid, folderKey:fk, src:c.src||'main'}, {undo:false}).then(r=>{
+      f.busy=false; if(!r.ok) return;
+      done();
+      if(env&&envSaved(env)<=0) setTimeout(()=>{ try{ wlEnvEmptyOffer(env,cur); }catch(err){ console.error('wlEnvEmptyOffer',err); } },350);
+    }).catch(err=>{ f.busy=false; console.error('Core.run money',err); });   // кнопка «Записати» не має завмерти
   }
   /* Витрата пройшла повз ПОРОЖНІЙ конверт (12.10.2026): запис уже з міткою категорії, а людині — раз на місяць
      пропозиція наповнити конверти, щоб ліміти працювали. «Раз на місяць» памʼятає лише цей пристрій. */
