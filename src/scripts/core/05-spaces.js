@@ -672,10 +672,9 @@
      keepDay=true — відкрити саме вибраний день Планера. */
   function goPlanner(keepDay){ try{
     if(typeof goPlan==='function'){ goPlan(keepDay); return; }   // 19.11.2026: новий екран «План» (65-plan.js)
+    // запасний шлях — Журнал; старий екран Планера (#scr-planner) видалено 30.11.2026
     if(typeof goJournal==='function'){ const pp=plData(); goJournal({tab:'day', ds:keepDay?pp.selDate:''}); return; }
-    if(!keepDay){ const pp=plData(); const td=plTodayStr();
-      if(pp.selDate!==td){ pp.selDate=td; pp.calMonth=td.slice(0,7); saveGoals(); } }
-    const c=document.getElementById('plannerBody'); if(c) renderPlanner(c); show('scr-planner'); const sb=document.getElementById('plSettingsBtn'); if(sb) sb.onclick=()=>plRangeSheet(); const ab=document.getElementById('plAiBtn'); if(ab) ab.onclick=()=>aiChatSheet(); }catch(e){ console.error('goPlanner',e); } }
+  }catch(e){ console.error('goPlanner',e); } }
   /* opts.back — куди веде «‹ …» (з «Мого року» — назад у нього); без opts — на Огляд.
      Обробник кліку передає сюди подію, тож back беремо лише як функцію. */
   let wishBackFn=null;
