@@ -1276,12 +1276,22 @@
     if(!ks.length){ chToast('Інших папок ще нема'); return; }
     chSheet('Скопіювати в папку',`<div class="ch-pick fh-list">${ks.map(k=>`<button class="ch-sheet-row" data-pick="${esc(k)}"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${esc(folders[k].name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const k=x.dataset.pick;
-        if(!boards[k]) boards[k]=[]; boards[k].push(fhCopy(b)); saveBoard(); chHaptic('medium'); chToast('Скопійовано в «'+folders[k].name+'»'); }));
+        if(!folders[k]) return;
+        /* пишемо лише в прочитану дошку (як fhAiMove): saveBoard пише ВСЮ дошку, і копія, додана до звірки з хмарою, зникла б (01.12.2026) */
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+        const cp=fhCopy(b);
+        /* фото в блоці — текст base64 (100–300 КБ кожне); кілька таких копій переповнили б ключ board на телефоні (рецензія даних 01.12) */
+        if(JSON.stringify(cp).length>FH_COPY_MAX){ chToast('Забагато фото для однієї копії — скопіюй частинами'); return; }
+        if(!Array.isArray(boards[k])) boards[k]=[]; boards[k].push(cp); saveBoard(); chHaptic('medium'); chToast('Скопійовано в «'+folders[k].name+'»'); }));
   }
+  const FH_COPY_MAX=400000;
+  /* «Копія в іншу папку…» з меню блока в «Документі» (03-premium-pack.js, bmRun) — та сама шторка, що й у вигляді «Чат» */
+  window.__fhCopyToFolder=function(fk,b){ if(b) fhPickFolder(fk,b); };
   function fhPickChat(b){
     if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
     chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const c=chatById(x.dataset.pick); if(!c) return;
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }   // як у fhPickFolder
         const bk=chatBk(c.id); if(!boards[bk]) boards[bk]=[]; const cp=fhCopy(b); cp.by='me'; boards[bk].push(cp); saveBoard();
         chHaptic('medium'); chToast('Переслано в «'+c.name+'»'); }));
   }

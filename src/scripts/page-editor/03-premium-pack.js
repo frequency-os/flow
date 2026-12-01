@@ -862,6 +862,13 @@
     else if(act==='cond'){var cid=bmId;closeBmenu();openCondSheet(cid);return;}   /* id беремо ДО closeBmenu — той обнуляє bmId */
     else if(act==='hstyle'){var hid=bmId;closeBmenu();openHeadingStyleSheet(hid);return;}
     else if(act==='layout'){var lid=bmId;closeBmenu();openLayoutSheet(lid);return;}
+    /* «Копія в іншу папку…» (01.12.2026): шторка вибору з 36-chats.js; поточну папку (і її підсторінки __sp_) не пропонуємо */
+    else if(act==='tofolder'){
+      var cBlk=loc.block, ck=''; try{ ck=String(bridge().curKey()||'').split('__sp_')[0]; }catch(_){}
+      closeBmenu();
+      if(typeof window.__fhCopyToFolder==='function') setTimeout(function(){ window.__fhCopyToFolder(ck,cBlk); },200);
+      return;
+    }
     save();closeBmenu();render();
   }
 
