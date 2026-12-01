@@ -58,10 +58,11 @@
   function fsStep1(){
     const st=fsStartOp();
     jnOverlay(`${fsHead(1)}<small class="dy-fm-sub">Скільки грошей зараз на картці й готівкою разом? Це стартова точка — вона не рахується як дохід місяця.</small>
-      ${st?`<div class="wl-start-ok">✓ Записано: ${esc(money(st.amount))}</div>`:`<label class="jn-f"><span>Зараз на рахунку, ${esc(curSym())}</span><input id="fsBal" type="text" inputmode="decimal" placeholder="Напр. 12000" autocomplete="off"></label>`}
+      ${st?`<div class="wl-start-ok">✓ Записано: ${esc(money(st.amount))}<button class="fs-edit" data-fsedit>змінити</button></div>`:`<label class="jn-f"><span>Зараз на рахунку, ${esc(curSym())}</span><input id="fsBal" type="text" inputmode="decimal" placeholder="Напр. 12000" autocomplete="off"></label>`}
       <button class="mo-set" data-fscur>＋ Є ще гроші в іншій валюті</button>
       <div class="jn-ed-foot"><button class="jn-btn" data-fsok>${st?'Далі':'Записати і далі'}</button></div>`, ov=>{
       ov.querySelector('[data-fscur]').onclick=()=>{ ov.remove(); try{ wlCurAdd(); }catch(_){} };
+      { const ed=ov.querySelector('[data-fsedit]'); if(ed) ed.onclick=()=>{ ov.remove(); try{ wlStartEdit(fsStartOp().id); }catch(_){} }; }
       ov.querySelector('[data-fsok]').onclick=()=>{
         if(!fsStartOp()){
           const a=fsNum((ov.querySelector('#fsBal')||{}).value); if(!a){ plToast('Введи суму числом, напр. 12000'); return; }

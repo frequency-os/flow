@@ -159,3 +159,6 @@
   .wl-work small{flex:1;min-width:0;font-size:13px;color:var(--muted);}
   .wl-work i{font-style:normal;font-size:20px;color:var(--muted);}
   .wl-work:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* історія Гаманця */
+  .wl-hist-f{margin:2px 0 10px;} .wl-sec .wl-hist-s{font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;}
+  .wl-start-ok .fs-edit{all:unset;cursor:pointer;margin-left:auto;min-height:44px;padding:0 4px 0 12px;display:flex;align-items:center;color:var(--accent);font-weight:800;}
