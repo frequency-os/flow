@@ -288,6 +288,8 @@
       }
     }catch(e){ console.error('aiSpeak',e); }
   }
+  // для Core.prefs (57-core.js): прочитати / поставити голос тим самим шляхом, що й кнопка
+  try{ window.aiVoiceIsOn=()=>aiVoiceOn; window.aiVoiceSet=(on)=>{ if(!!on!==aiVoiceOn) aiVoiceToggle(); }; }catch(_){}
   function aiVoiceToggle(){
     aiVoiceOn=!aiVoiceOn;
     try{ prefSet('ai_voice', aiVoiceOn?'1':'0'); }catch(_){}

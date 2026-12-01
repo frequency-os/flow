@@ -123,29 +123,45 @@
        а далі Флоу («зроби світлу тему») і лінзи Огляду.
        Додаєш налаштування в «Ще» — опиши його тут і постав рядку data-pref. */
     const PREFS=[
-      { id:'theme', title:'Тема', sec:'look', kw:['тема','світла','темна','нічна','кольори','dark','light','theme'],
+      { id:'theme', title:'Тема', sec:'look', sync:true, kw:['тема','світла','темна','нічна','кольори','dark','light','theme'],
         get:()=> (window.flowThemeIsDark&&window.flowThemeIsDark()) ? 'dark' : 'light',
         label:v=> v==='dark'?'Темна':'Світла',
         set:v=>{ if(v!=='dark'&&v!=='light') return false; window.flowThemeSetDark(v==='dark'); return true; } },
-      { id:'game', title:'Гра', sec:'look', kw:['гра','герой','режим','lite','pro','сховати гру'],
+      { id:'game', title:'Гра', sec:'look', sync:true, kw:['гра','герой','режим','lite','pro','сховати гру'],
         get:()=> window.uiMode==='lite' ? 'lite' : 'pro',
         label:v=> v==='lite'?'Сховано':'На виду',
         set:v=>{ if(v!=='lite'&&v!=='pro') return false; window.setUiMode(v); return true; } },
-      { id:'pet', title:'Показувати котика', sec:'look', kw:['котик','напарник','кіт','пет','pet'],
+      { id:'pet', title:'Показувати котика', sec:'look', sync:true, kw:['котик','напарник','кіт','пет','pet'],
         get:()=> !(typeof window.petHidden==='function' && window.petHidden()),
         label:v=> v?'Увімкнено':'Вимкнено',
         set:v=>{ if(typeof v!=='boolean') return false; window.petHiddenSet(!v); return true; } },
-      { id:'folderview', title:'Папки на Огляді', sec:'look', kw:['папки','огляд','галерея','секції','бенто','плитки','обкладинка'],
+      { id:'folderview', title:'Папки на Огляді', sec:'look', sync:true, kw:['папки','огляд','галерея','секції','бенто','плитки','обкладинка'],
         get:()=>{ try{ return localStorage.getItem('folderview')||''; }catch(_){ return ''; } },
         label:v=> ({gallery:'Галерея', sections:'Секції', bento:'Бенто', rows:'Рядки', list:'Список', mag:'Журнал'})[v]||'Галерея' },
-      { id:'lang', title:'Мова', sec:'look', kw:['мова','англійська','українська','language','english'],
+      /* мова — сирий lang_pref, у хмару САМЕ не їде (див. коментар реєстру в 01-base.js) */
+      { id:'lang', title:'Мова', sec:'look', sync:false, kw:['мова','англійська','українська','language','english'],
         get:()=> (window.flowLang&&window.flowLang())||'uk',
         label:v=> v==='en'?'English':'Українська',
-        set:v=>{ if(v!=='uk'&&v!=='en') return false; window.flowSetLang(v); return true; } }
+        set:v=>{ if(v!=='uk'&&v!=='en') return false; window.flowSetLang(v); return true; } },
+      /* 02.12.2026: три налаштування зі шторки «Твій напарник» і шапки Флоу. Синк — prefCatchup
+         у 14-react.js / 15-flow-spot.js; set() кличе ті самі функції, що й кнопки. */
+      { id:'fx', title:'Ефекти дій', sec:'pet', sync:true, kw:['ефекти','анімація','реакції','емодзі','вібрація','effects'],
+        get:()=> frMode(),
+        label:v=> ({full:'Усі', subtle:'Тихі', off:'Вимкнено'})[v]||'Усі',
+        set:v=>{ if(v!=='full'&&v!=='subtle'&&v!=='off') return false; frModeSet(v); return true; } },
+      { id:'fxsay', title:'Фрази напарника', sec:'pet', sync:true, kw:['фрази','підказки','котик говорить','репліки'],
+        get:()=> frSayOn(),
+        label:v=> v?'Увімкнено':'Вимкнено',
+        set:v=>{ if(typeof v!=='boolean') return false; frSaySet(v); return true; } },
+      { id:'voice', title:'Голос Флоу', sec:'ai', sync:true, kw:['голос','озвучка','читати вголос','tts','voice'],
+        get:()=> !!(window.aiVoiceIsOn && window.aiVoiceIsOn()),
+        label:v=> v?'Увімкнено':'Вимкнено',
+        set:v=>{ if(typeof v!=='boolean' || !window.aiVoiceSet) return false; window.aiVoiceSet(v); return true; } }
     ];
     function prefFind(id){ return PREFS.find(p=>p.id===id)||null; }
-    function prefRead(p){ try{ const v=p.get(); return {id:p.id, title:p.title, sec:p.sec, value:v, label:p.label?p.label(v):String(v), canSet:!!p.set}; }
-                          catch(err){ return {id:p.id, title:p.title, sec:p.sec, value:null, label:'—', canSet:!!p.set}; } }
+    // sync — чи їде налаштування на інші пристрої (false = лише цей пристрій)
+    function prefRead(p){ try{ const v=p.get(); return {id:p.id, title:p.title, sec:p.sec, sync:p.sync!==false, value:v, label:p.label?p.label(v):String(v), canSet:!!p.set}; }
+                          catch(err){ return {id:p.id, title:p.title, sec:p.sec, sync:p.sync!==false, value:null, label:'—', canSet:!!p.set}; } }
     window.Core.prefs={
       list: ()=> PREFS.map(prefRead),
       get:  (id)=>{ const p=prefFind(id); return p?prefRead(p):null; },
