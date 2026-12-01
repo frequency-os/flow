@@ -865,6 +865,56 @@
     save();closeBmenu();render();
   }
 
+  /* ── клавіші компʼютера для блока з курсором (01.12.2026, редактор блоків, крок 2) ──
+     Alt+↑/↓ — блок на одне місце серед сусідів; ⌘/Ctrl+D — дубль нижче, курсор переходить у дубль.
+     Ті самі дії, що в меню (bmRun) — з «Скасувати». Після render() курсор стає на те саме місце в тексті */
+  function pgCaretOff(el){
+    try{ var s=window.getSelection(); if(!s||!s.rangeCount)return -1; var r=s.getRangeAt(0);
+      if(!el.contains(r.startContainer))return -1;
+      var pre=document.createRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer,r.startOffset);
+      return pre.toString().length; }catch(_){ return -1; }
+  }
+  function pgCaretAt(el,off){
+    if(off<0){ caretEnd(el); return; }
+    el.focus();
+    try{ var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), n;
+      while((n=w.nextNode())){
+        if(off<=n.length){ var r=document.createRange(); r.setStart(n,off); r.collapse(true);
+          var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+        off-=n.length;
+      } }catch(_){}
+    caretEnd(el);
+  }
+  /* ⌘Z у тексті — це скасування набору літер (02-block-styles.js), тож перенос клавішами ним не скасувався б.
+     Поки після Alt+↑↓ / ⌘D нічого не набрано, ⌘Z скасовує саме перенос; перша ж літера повертає звичайне ⌘Z */
+  var pgKeyOp=null;
+  editor.addEventListener('input',function(){ pgKeyOp=null; });
+  editor.addEventListener('keydown',function(e){
+    var mv=e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown');
+    var dp=(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key||'').toLowerCase()==='d';
+    var un=pgKeyOp&&undoStack.length&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.code==='KeyZ';
+    if(!mv&&!dp&&!un)return;
+    var el=e.target&&e.target.closest&&e.target.closest('[data-edit]'); if(!el)return;
+    var id=el.dataset.edit; if(!locate(id))return;
+    e.preventDefault();
+    var off=pgCaretOff(el);
+    if(un){
+      e.stopPropagation();   /* не дати document-обробнику ⌘Z спрацювати вдруге */
+      var back=pgKeyOp; pgKeyOp=back.prev; doUndo();
+      var be=editor.querySelector('[data-edit="'+back.from+'"]')||editor.querySelector('[data-edit="'+id+'"]');
+      if(be)pgCaretAt(be,off);
+      return;
+    }
+    var n0=undoStack.length;
+    bmId=id; bmRun(mv?(e.key==='ArrowUp'?'up':'down'):'dup');
+    if(undoStack.length>n0) pgKeyOp={from:id,prev:pgKeyOp};   /* дія справді записалась (а не «уже нагорі») */
+    var to=id;
+    if(dp){ var lc=locate(id); if(lc&&lc.arr[lc.idx+1]) to=lc.arr[lc.idx+1].id; }
+    var ne=editor.querySelector('[data-edit="'+to+'"]'); if(!ne)return;
+    pgCaretAt(ne,off);
+    try{ (ne.closest('.pgb')||ne).scrollIntoView({block:'nearest'}); }catch(_){}
+  });
+
   // ── тема ──
   /* Тема документа йде за темою застосунку (світла → «paper», темна → «ink»), поки людина
      сама не тапне перемикач у капсулі — тоді вибір запамʼятовується. Старий ключ

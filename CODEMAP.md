@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 44971 |
+| Рядків JS | 45021 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13344 |
-| Сутностей верхнього рівня | 3643 |
+| Сутностей верхнього рівня | 3646 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
 ## Файли JS
@@ -110,7 +110,7 @@
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/page-editor/01-palette.js` | 217 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 916 | 62 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1215 | 60 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1265 | 63 |
 | `src/scripts/page-editor/04-table.js` | 228 | 26 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 803 | 47 |
@@ -3785,7 +3785,7 @@
 | `buildRail` | функція | `src/scripts/page-editor/02-block-styles.js:839` |
 | `buildSlash` | функція | `src/scripts/page-editor/02-block-styles.js:853` |
 
-### `src/scripts/page-editor/03-premium-pack.js` — 60 сутностей
+### `src/scripts/page-editor/03-premium-pack.js` — 63 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3834,21 +3834,24 @@
 | `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:801` |
 | `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:811` |
 | `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:816` |
-| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:873` |
-| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:874` |
-| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:879` |
-| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:888` |
-| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:889` |
-| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:903` |
-| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:906` |
-| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:925` |
-| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:927` |
-| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:930` |
-| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:937` |
-| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:952` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1194` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1195` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1200` |
+| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:871` |
+| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:877` |
+| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:890` |
+| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:923` |
+| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:924` |
+| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:929` |
+| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:938` |
+| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:939` |
+| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:953` |
+| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:956` |
+| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:975` |
+| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:977` |
+| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:980` |
+| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:987` |
+| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:1002` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1244` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1245` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1250` |
 
 ### `src/scripts/page-editor/04-table.js` — 26 сутностей
 
