@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-11-30-0619-b862511';
+  var BUILD='2026-12-01-0619-a5c33f0';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -11367,6 +11367,125 @@
 .dan-mut{color:var(--muted);font-size:14px;margin:0;}
 .dan-ask{min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:700;cursor:pointer;}
 .dan-foot{margin:0;font-size:12px;color:var(--muted);line-height:1.4;}
+
+/* ══════════ Редизайн «Запису» (30.11.2026): структура раунду 1 у токенах теми ══════════
+   Одна сміливість — питання дня великим серифом (Lora, лежить локально). Усе інше — тихе.
+   Кольори — лише токени; настрій — відтінки --accent (різняться й світлотою, не лише відтінком). */
+#scr-diary .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+#scr-diary .dia-ph h2{font-size:32px;letter-spacing:-.02em;}
+#scr-diary .dia-tabs{background:var(--card);}
+#scr-diary .dia-tab{font-size:14px;font-weight:700;min-height:40px;}
+#scr-diary .dia-tab.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 0 0 1px var(--line);}
+#scr-diary .rit-cal .cd.today{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
+#scr-diary .rit-cal .cd.done i{background:var(--muted);}
+#scr-diary .rit-cal .cd.miss i{background:transparent;}
+#scr-diary .rit-cal .cd.m1 i{background:color-mix(in srgb,var(--accent) 30%,var(--muted));}
+#scr-diary .rit-cal .cd.m2 i{background:color-mix(in srgb,var(--accent) 55%,var(--muted));}
+#scr-diary .rit-cal .cd.m3 i{background:color-mix(in srgb,var(--accent) 75%,var(--muted));}
+#scr-diary .rit-cal .cd.m4 i{background:var(--accent);}
+#scr-diary .rit-cal .cd.m5 i{background:var(--accent);box-shadow:0 0 0 2px var(--text);}
+#scr-diary .rit-streak{font-size:12px;}
+#scr-diary .dia-today{padding:20px 18px 16px;border-radius:22px;}
+#scr-diary .dia-date{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
+#scr-diary .dia-q{font-family:'Lora',Georgia,serif;font-size:24px;line-height:1.3;color:var(--text);margin:10px 0 2px;}
+#scr-diary .dia-qnext{background:none;border:0;padding:6px 0;min-height:32px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+#scr-diary .dia-input{background:transparent;border:0;border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:0;
+  padding:6px 0 6px 14px;margin:10px 0 4px;font-family:'Lora',Georgia,serif;font-size:17px;line-height:1.6;min-height:140px;}
+#scr-diary .dia-input:focus{border-left-color:var(--accent);}
+#scr-diary .dia-mood{flex-wrap:wrap;gap:8px;margin-top:12px;}
+#scr-diary .dia-mood-b{width:auto;height:auto;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600;
+  background:transparent;color:var(--text);filter:none;opacity:1;}
+#scr-diary .dia-mood-b.on{background:var(--accent);border-color:var(--accent);color:var(--bg);}   /* var(--bg): темна тема — темний текст (5,3:1), світла — світлий (5,6:1) */
+#scr-diary .dia-mic-row{margin-top:14px;}
+#scr-diary .dia-mic-big{width:48px;height:48px;background:var(--accent);}
+#scr-diary .dia-mic-big.live{background:#e5484d;}
+#scr-diary .dia-mic-hint{font-weight:600;}
+#scr-diary .dia-sec,#scr-diary .dia-list-head{font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text);margin:18px 2px 10px;}
+#scr-diary .dia-list-in{padding-bottom:0;}
+#scr-diary .dia-entry{padding:14px 16px;border-radius:16px;}
+#scr-diary .dia-entry .de-date{font-size:12px;font-weight:700;color:var(--muted);}
+#scr-diary .dia-entry .de-txt{font-family:'Lora',Georgia,serif;font-size:15px;line-height:1.5;color:var(--text);-webkit-line-clamp:3;}
+#scr-diary .dia-yago{border-style:dashed;}
+@media (prefers-reduced-motion: reduce){ #scr-diary .dia-mic-big.live{animation:none;} }
+
+/* ══════════ Редизайн «Щоденників» (30.11.2026): полиця корінцями + сторінка в мові «Запису» ══════════ */
+#scr-diary .dia-books-grid{display:block;margin:4px 0 14px;}
+#scr-diary .dia-shelf{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding:8px 4px 0;border-bottom:10px solid color-mix(in srgb,var(--muted) 35%,var(--card));border-radius:0 0 6px 6px;min-height:210px;box-sizing:border-box;}
+#scr-diary .dia-shelf::-webkit-scrollbar{display:none;}
+#scr-diary .dia-spine{flex:none;width:54px;border:0;border-radius:8px 8px 3px 3px;cursor:pointer;position:relative;
+  background:color-mix(in srgb,var(--bc) 65%,#000);color:#fff;font:inherit;padding:10px 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:inset -4px 0 0 rgba(0,0,0,.18);}
+#scr-diary .dia-spine:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+#scr-diary .dia-spine:active{transform:translateY(2px);}
+#scr-diary .dia-spine .ds-e{font-size:16px;line-height:1;}
+#scr-diary .dia-spine .ds-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 52px);}
+#scr-diary .dia-spine .ds-n{font-size:12px;font-weight:700;opacity:.9;}
+#scr-diary .dia-spine .ds-f{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;}
+#scr-diary .dia-spine.add{height:120px;width:44px;background:transparent;border:2px dashed var(--line);color:var(--muted);
+  box-shadow:none;justify-content:center;font-size:20px;}
+#scr-diary .dia-book-new{display:none;}
+#scr-diary .dia-shelf-hint{font-size:13px;line-height:1.45;color:var(--muted);margin:0 2px 14px;}
+#scr-diary .dia-book-form{border-radius:22px;}
+#scr-diary .dia-book-form .dia-book-name{border-left:2px solid var(--accent);font-family:'Lora',Georgia,serif;font-size:17px;min-height:0;margin:0;}
+/* сторінка щоденника */
+#scr-diary .dia-cover{border-radius:22px;padding:12px 16px 20px;box-shadow:none;}
+#scr-diary .dia-cover .dia-book-title{font-family:'Lora',Georgia,serif;font-weight:600;font-size:28px;}
+#scr-diary #diaBookView .dia-today{border-color:var(--line);}
+#scr-diary #diaBookView .dia-input{border-left-color:color-mix(in srgb,var(--bc) 60%,transparent);min-height:96px;}
+#scr-diary #diaBookView .dia-input:focus{border-left-color:var(--bc);}
+#scr-diary #diaBookView .dia-mic-big{background:var(--bc);}
+#scr-diary .dia-bk-col{grid-template-columns:minmax(0,1fr);gap:10px;}
+#scr-diary .dia-bk-col .dia-tile{padding:14px 16px;border-radius:16px;}
+#scr-diary .dia-bk-col .dia-tile .dt-d{color:var(--muted);font-weight:700;}
+#scr-diary .dia-bk-col .dia-tile .dt-t{font-family:'Lora',Georgia,serif;font-size:15px;line-height:1.55;-webkit-line-clamp:6;}
+/* кнопки в кольорі щоденника — затемнений колір, щоб білий текст читався і на жовтому (контраст ≥4.5:1) */
+#scr-diary #diaBookView .dia-ai-btn#diaBookAdd,#scr-diary #diaBookView .dia-mic-big{background:color-mix(in srgb,var(--bc) 65%,#000);}
+
+/* ══════════ Редизайн «Огляду» (30.11.2026): календар місяця — головне; тиждень і список тихіші ══════════
+   Настрій — та сама шкала, що й крапки «Запису»: відтінки --accent над карткою (різняться світлотою).
+   Свій настрій — суцільна клітинка, оцінка ШІ — пунктирна рамка. */
+#scr-diary .dia-cal-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 14px;}
+#scr-diary .dia-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+#scr-diary .dia-cal-title{font-family:'Lora',Georgia,serif;font-weight:600;font-size:22px;}
+#scr-diary .dia-cal-nav{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:20px;cursor:pointer;}
+#scr-diary .dia-cal-nav:disabled{opacity:.35;cursor:default;}
+#scr-diary .dia-cal-wd,#scr-diary .dia-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+#scr-diary .dia-cal-wd{font-size:11px;color:var(--muted);text-align:center;margin-bottom:6px;}
+#scr-diary .dmc{aspect-ratio:1/1;min-height:40px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:13px;font-weight:700;
+  background:color-mix(in srgb,var(--muted) 10%,transparent);color:var(--muted);cursor:pointer;padding:0;}
+#scr-diary .dmc.empty{background:transparent;}
+#scr-diary .dmc:disabled{opacity:.35;cursor:default;}
+#scr-diary .dmc.has{color:var(--text);border-color:var(--line);}
+#scr-diary .dmc.today{outline:2px solid var(--text);outline-offset:1px;}
+#scr-diary .dmc.m1,#scr-diary .dia-cal-leg i.m1{background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--text);}
+#scr-diary .dmc.m2,#scr-diary .dia-cal-leg i.m2{background:color-mix(in srgb,var(--accent) 35%,var(--card));color:var(--text);}
+#scr-diary .dmc.m3,#scr-diary .dia-cal-leg i.m3{background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--text);}
+/* «Добре» — чистий колір теми; «Чудово» — той самий плюс рамка кольору тексту: працює і в світлій, і в темній темі
+   (змішування з чорним губило «Чудово» на темному фоні) */
+#scr-diary .dmc.m4,#scr-diary .dia-cal-leg i.m4{background:var(--accent);color:var(--bg);}
+#scr-diary .dmc.m5,#scr-diary .dia-cal-leg i.m5{background:var(--accent);color:var(--bg);box-shadow:inset 0 0 0 2px var(--text);}
+#scr-diary .dmc.ai{border:1.5px dashed var(--text);}
+#scr-diary .dmc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#scr-diary .dia-cal-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--muted);}
+#scr-diary .dia-cal-leg span{display:flex;align-items:center;gap:5px;}
+#scr-diary .dia-cal-leg i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+#scr-diary .dia-cal-leg i.ai-k{border:1.5px dashed var(--text);background:transparent;}
+#scr-diary .dia-cal-card .dia-month-note{margin-top:8px;}
+#scr-diary .dia-week-card{background:var(--card);border-color:var(--line);}
+#scr-diary .dia-week-title{font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text);}
+#scr-diary .dia-week-trend{font-size:12px;font-weight:600;}
+#scr-diary .dwb{background:var(--accent);}
+#scr-diary .dwb.ai{background:color-mix(in srgb,var(--accent) 45%,transparent);}
+#scr-diary .dia-week-card .dia-ai-btn{background:var(--text);color:var(--bg);background-image:none;}
+#scr-diary .dia-week-row{width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);min-height:56px;}
+#scr-diary .dia-week-row.on{border-color:var(--accent);}
+#scr-diary .dwr-t{display:flex;flex-direction:column;gap:2px;color:var(--text);}
+#scr-diary .dwr-t b{font-family:'Lora',Georgia,serif;font-weight:600;font-size:16px;}
+#scr-diary .dwr-t small{font-size:12px;color:var(--muted);font-weight:600;}
+#scr-diary .dwr-ch{color:var(--muted);}
+#scr-diary .dia-cal-card{max-width:560px;}   /* на ноутбуці квадратні клітинки на всю ширину роздували календар на весь екран */
 </style>
 </head>
 <body>
@@ -11883,15 +12002,6 @@
     <div id="projectsBody"></div>
   </section>
 
-  <section class="screen" id="scr-planner">
-    <div class="top">
-      <div class="brand"><div class="logo">📅</div><div><h1>Планер</h1><span id="plannerSub">день · тиждень · місяць</span></div></div>
-      <button class="top-act" id="plAiBtn" title="AI-асистент">🤖</button>
-      <button class="top-act" id="plSettingsBtn" title="Налаштування">⚙️</button>
-    </div>
-    <div id="plannerBody"></div>
-  </section>
-
   <section class="screen" id="scr-finance">
     <button class="back" id="finBack" style="--c:var(--fin)">‹ Огляд</button>
     <div class="top">
@@ -11944,15 +12054,14 @@
   <!-- ===== SCREEN: ЩОДЕННИК ===== -->
   <section class="screen" id="scr-diary">
     <button class="back" id="diaryBack" style="--c:#7c8cff">‹ Огляд</button>
-    <div class="ph" style="--c:#7c8cff">
-      <div class="ey">Рефлексія · <b>Щоденник</b></div>
-      <h2><span class="em" style="background:color-mix(in srgb,#7c8cff 16%,transparent)">📔</span>Як пройшов день</h2>
+    <div class="ph dia-ph">
+      <h2 id="diaTitle" data-i18n-skip="1">Щоденник</h2>
     </div>
 
-    <div class="dia-tabs" id="diaTabs">
-      <button class="dia-tab on" data-diatab="write">✍️ Запис</button>
-      <button class="dia-tab" data-diatab="view">🧠 Огляд</button>
-      <button class="dia-tab" data-diatab="books">📚 Щоденники</button>
+    <div class="dia-tabs" id="diaTabs" role="tablist" data-i18n-skip="1">
+      <button class="dia-tab on" data-diatab="write" role="tab">Запис</button>
+      <button class="dia-tab" data-diatab="view" role="tab">Огляд</button>
+      <button class="dia-tab" data-diatab="books" role="tab">Щоденники</button>
     </div>
 
     <!-- ── вкладка «Запис» ── -->
@@ -11961,45 +12070,52 @@
       <div class="rit-streak" id="diaStreakLine"></div>
 
       <div class="dia-today">
-        <div class="dia-date-row">
-          <div class="dia-date" id="diaTodayDate"></div>
-          <div class="dia-mood" id="diaMoodRow"></div>
-        </div>
-        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Опиши сьогоднішній день: що зробив, що вдалось, що зачепило, як почувався..."></textarea>
+        <div class="dia-date" id="diaTodayDate"></div>
+        <div class="dia-q" id="diaQ" data-i18n-skip="1"></div>
+        <button class="dia-qnext" id="diaQNext" type="button">інше питання</button>
+        <label class="sr-only" for="diaInput">Запис за день</label>
+        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Як минув день? Що вдалось, що зачепило…"></textarea>
         <div class="dia-audio" id="diaAudioRow" style="display:none"></div>
+        <div class="dia-mood" id="diaMoodRow" role="group" aria-label="Настрій дня"></div>
         <div class="dia-mic-row">
-          <button class="dia-mic-big" id="diaMicBtn" title="Голосовий запис">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+          <button class="dia-mic-big" id="diaMicBtn" aria-label="Голосовий запис">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
           </button>
-          <div class="dia-mic-hint">Або просто натисни<br>і розкажи голосом <b class="dia-mic-tm" id="diaRecTm"></b></div>
-          <div class="dia-savehint" id="diaSaveHint">Зберігається автоматично</div>
+          <div class="dia-mic-hint">Розказати голосом <b class="dia-mic-tm" id="diaRecTm"></b></div>
+          <div class="dia-savehint" id="diaSaveHint">Зберігається само</div>
         </div>
       </div>
 
       <div id="diaDayBooks"></div>
+      <div id="diaYearAgo"></div>
 
-      <div class="dia-list-head">Попередні записи</div>
+      <div class="dia-list-head">Попередні дні</div>
       <div class="dia-list" id="diaList"></div>
     </div>
 
     <!-- ── вкладка «Огляд» ── -->
     <div id="diaPaneView" style="display:none">
+      <!-- редизайн «Огляду» (30.11.2026): головне — календар місяця, кожен день кольором настрою -->
+      <div class="dia-cal-card">
+        <div class="dia-cal-head">
+          <button class="dia-cal-nav" id="diaMPrev" aria-label="Попередній місяць">‹</button>
+          <b class="dia-cal-title" id="diaMTitle"></b>
+          <button class="dia-cal-nav" id="diaMNext" aria-label="Наступний місяць">›</button>
+        </div>
+        <div class="dia-cal-wd" id="diaMWd" aria-hidden="true"></div>
+        <div class="dia-cal-grid" id="diaMonthGrid"></div>
+        <div class="dia-cal-leg" id="diaMLegend"></div>
+        <div class="dia-month-note" id="diaMoodNote"></div>
+      </div>
       <div class="dia-week-card">
         <div class="dia-week-head">
           <div class="dia-week-title" id="diaWeekTitle"></div>
           <div class="dia-week-trend" id="diaWeekTrend"></div>
         </div>
         <div class="dia-week-bars" id="diaWeekBars"></div>
-        <div class="dia-week-days"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+        <div class="dia-week-days" id="diaWeekDays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
         <div class="dia-ai-out" id="diaWeekOut" style="display:none"></div>
-        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">🧠 Повний аналіз тижня</button>
-      </div>
-      <div class="dia-month-card">
-        <div class="dia-month-head">
-          <div class="dia-list-head" style="margin:0">Настрій за 30 днів</div>
-          <div class="dia-month-note" id="diaMoodNote"></div>
-        </div>
-        <div class="dia-month-bars" id="diaMonthBars"></div>
+        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">Повний аналіз тижня</button>
       </div>
       <div class="dia-list-head">Минулі тижні</div>
       <div class="dia-weeks-list" id="diaWeeksList"></div>
@@ -12011,12 +12127,12 @@
         <div class="dia-books-grid" id="diaBooksGrid"></div>
         <button class="dia-book-new" id="diaBookNewBtn">+ Новий щоденник</button>
         <div class="dia-book-form" id="diaBookForm" style="display:none">
-          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…">
+          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…" aria-label="Назва щоденника">
           <div class="dia-book-picker" id="diaBookEmojis"></div>
           <div class="dia-book-picker" id="diaBookColors"></div>
           <button class="dia-ai-btn" id="diaBookCreate" style="margin:0">Створити щоденник</button>
         </div>
-        <div class="dia-empty" style="padding:14px 20px">Щоденник дня живе на вкладці «Запис» — тут окремі щоденники під свої теми: вдячність, ідеї, сни…</div>
+        <div class="dia-shelf-hint">Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.</div>
       </div>
       <div id="diaBookView" style="display:none">
         <!-- обкладинка щоденника (16.11.2026): колір щоденника на всю ширину, назва, лічильник -->
@@ -12030,6 +12146,7 @@
         </div>
         <div class="dia-bk-months" id="diaBookMonths"></div>
         <div class="dia-today">
+          <label class="sr-only" for="diaBookInput">Новий запис у щоденник</label>
           <textarea class="dia-input" id="diaBookInput" rows="3" placeholder="Новий запис…"></textarea>
           <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
             <button class="dia-ai-btn" id="diaBookAdd" style="margin:0;flex:1">Додати запис</button>
@@ -12414,6 +12531,14 @@
       // Щоденник: вкладка й обкладинка щоденника (22-diary.js, 16.11.2026)
       '📚 Щоденники':'📚 Journals', '‹ Щоденники':'‹ Journals', '+ Новий щоденник':'+ New journal', 'Створити щоденник':'Create journal',
       'Додати запис':'Add entry', 'Усі':'All', 'Перший запис — у полі зверху.':'First entry goes in the field above.',
+      // редизайн «Запису» (30.11.2026)
+      'інше питання':'another question',
+      'Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.':'Your daily journal is on the “Write” tab. Here are separate journals for your own topics: gratitude, ideas, dreams. Put a journal in a folder and the folder mentor will read it.',
+      'Новий запис у щоденник':'New journal entry', 'Полиця щоденників':'Journal shelf', 'Попередній місяць':'Previous month', 'Наступний місяць':'Next month', 'Повний аналіз тижня':'Full week analysis', 'Оновити аналіз тижня':'Update week analysis', 'Минулі тижні':'Past weeks',   // підписи вкладок «Запис/Огляд/Щоденники» — у 22-diary.js (diaLabels): загальні слова тут перекладали б і назви папок людини
+      'Як минув день? Що вдалось, що зачепило…':'How was your day? What went well, what stayed with you…',
+      'Розказати голосом':'Tell it by voice', 'Зберігається само':'Saves automatically', 'Попередні дні':'Earlier days',
+      'Цього дня в інших щоденниках':'This day in other journals', 'Настрій дня':'Mood of the day', 'Запис за день':'Entry for the day',
+      'Тут будуть попередні дні — щойно зʼявиться перший запис.':'Earlier days will show up here after your first entry.',
       'Січень':'January', 'Лютий':'February', 'Березень':'March', 'Квітень':'April', 'Травень':'May', 'Червень':'June',
       'Липень':'July', 'Серпень':'August', 'Вересень':'September', 'Жовтень':'October', 'Листопад':'November', 'Грудень':'December',
       // профіль / шторка налаштувань
@@ -16499,10 +16624,9 @@
      keepDay=true — відкрити саме вибраний день Планера. */
   function goPlanner(keepDay){ try{
     if(typeof goPlan==='function'){ goPlan(keepDay); return; }   // 19.11.2026: новий екран «План» (65-plan.js)
+    // запасний шлях — Журнал; старий екран Планера (#scr-planner) видалено 30.11.2026
     if(typeof goJournal==='function'){ const pp=plData(); goJournal({tab:'day', ds:keepDay?pp.selDate:''}); return; }
-    if(!keepDay){ const pp=plData(); const td=plTodayStr();
-      if(pp.selDate!==td){ pp.selDate=td; pp.calMonth=td.slice(0,7); saveGoals(); } }
-    const c=document.getElementById('plannerBody'); if(c) renderPlanner(c); show('scr-planner'); const sb=document.getElementById('plSettingsBtn'); if(sb) sb.onclick=()=>plRangeSheet(); const ab=document.getElementById('plAiBtn'); if(ab) ab.onclick=()=>aiChatSheet(); }catch(e){ console.error('goPlanner',e); } }
+  }catch(e){ console.error('goPlanner',e); } }
   /* opts.back — куди веде «‹ …» (з «Мого року» — назад у нього); без opts — на Огляд.
      Обробник кліку передає сюди подію, тож back беремо лише як функцію. */
   let wishBackFn=null;
@@ -16645,7 +16769,7 @@
   function wishPriceHTML(){
     return `<div class="wprice ${wishPrice?'':'empty'}" id="wpriceCard">
       <div class="wp-ic">💎</div>
-      <span class="tx"><b>Ціна мрії</b><small>${wishPrice?esc(wishPrice):'Яку ціну ти готовий(а) заплатити? Не курити, менше телефону…'}</small></span>
+      <span class="tx"><b>Ціна мрії</b><small>${wishPrice?esc(wishPrice):'Що ти віддаси за цю мрію? Не курити, менше телефону…'}</small></span>
       <span class="wp-edit">✎</span>
     </div>`;
   }
@@ -17146,9 +17270,12 @@
   // відкрити відео — пробуємо застосунок, інакше браузер
   function openWishVideo(w){
     if(!w||!w.url) return;
-    const u=w.url;
+    // адреса приходить і з хмари та бекапу — лише http(s) (safeHref, 18-debts.js):
+    // «javascript:…» у location.href виконався б усередині застосунку
+    const u=(typeof safeHref==='function')?safeHref(w.url):'';
+    if(!u){ try{ plToast('⚠️ Це посилання не відкривається — воно пошкоджене або небезпечне'); }catch(_){} return; }
     // намагаємось відкрити напряму (iOS universal links самі перехоплять застосунок, якщо він є)
-    try{ window.open(u,'_blank'); }
+    try{ window.open(u,'_blank','noopener'); }
     catch(_){ try{ location.href=u; }catch(__){} }
   }
 
@@ -17578,7 +17705,7 @@
   function ritLinksHTML(){
     const links=RIT.links.map(l=>{ const id=ytId(l.url);
       const th=id?`background-image:url('https://img.youtube.com/vi/${id}/hqdefault.jpg')`:'';
-      const dom=l.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
+      const dom=String(l.url||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
       return `<div class="vcard" data-rlk="${esc(l.id)}">
         <div class="vth ${id?'':'vempty'}" style="${th}">
           <span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="8 5 18 12 8 19" fill="currentColor" stroke="none"/></svg></span>
@@ -17662,8 +17789,11 @@
     $a('[data-rphomenu]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); ritPhotoMenu(); });
     $a('[data-rlk]').forEach(el=>el.onclick=()=>{
       const l=RIT.links.find(x=>x.id===el.dataset.rlk); if(!l) return;
+      // запасний шлях теж лише з http(s): openLink фільтрує, а голий window.open — ні
+      const u=(typeof safeHref==='function')?safeHref(l.url):'';
+      if(!u){ try{ plToast('⚠️ Це посилання не відкривається — воно пошкоджене або небезпечне'); }catch(_){} return; }
       const dd=ritDay(today); if(!dd.video){ dd.video=1; ritSaveToday(); }
-      try{ window.platform.openLink(l.url); }catch(_){ try{ window.open(l.url,'_blank'); }catch(__){} } });
+      try{ window.platform.openLink(u); }catch(_){ try{ window.open(u,'_blank','noopener'); }catch(__){} } });
     $a('[data-rlmenu]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); ritLinkMenu(el.dataset.rlmenu); });
     const dn=$q('[data-rdone]'); if(dn) dn.onclick=()=>{
       const dd=ritDay(today);
@@ -19747,11 +19877,6 @@
 
   /* ===== Календар місяця: бюджет годин + сітка днів з закритими (шаблонними) блоками ===== */
   const PL_MONTH_NAMES=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-  function plShiftCalMonth(delta){
-    const p=plData(); let [y,m]=p.calMonth.split('-').map(Number);
-    m+=delta; while(m<1){ m+=12; y--; } while(m>12){ m-=12; y++; }
-    p.calMonth=y+'-'+String(m).padStart(2,'0'); saveGoals();
-  }
   // клітинки місяця, згруповані по тижнях (Пн-першим) — для табличної сітки
   function plMonthWeeks(ym){
     const [y,m]=ym.split('-').map(Number);
@@ -19763,193 +19888,6 @@
     while(flat.length%7) flat.push(null);
     const weeks=[]; for(let i=0;i<flat.length;i+=7) weeks.push(flat.slice(i,i+7));
     return weeks;
-  }
-  // колір блоку: якщо прив'язаний до цілі — колір цілі, інакше власний колір блоку
-  function plGoalColorFor(b){
-    if(b && b.link && b.link.goalId){
-      const g=(goalsData.goals||[]).find(x=>(x.id||x.name)===b.link.goalId);
-      // колір цілі йде в style="…" у кількох місцях — чистимо тут, в одному місці
-      if(g && g.color) return safeColor(g.color, PL_COL[b&&b.c] || '#5b8def');
-    }
-    return PL_COL[b&&b.c] || '#5b8def';
-  }
-  function plMonthCalHTML(){
-    const p=plData(); const ym=p.calMonth; const [y,m]=ym.split('-').map(Number);
-    const weeks=plMonthWeeks(ym); const CAP=Math.max(1, p.dayEnd-p.dayStart); const td=plTodayStr();
-    const totalsByGoal={}; let totalFree=0, totalCap=0;
-
-    // читаємо блоки дня без мутації сховища (лише для відображення)
-    function blocksForDisplay(ds){
-      const saved=Array.isArray(p.blocksByDay[ds]) ? p.blocksByDay[ds] : [];
-      const skip=p.recurSkip[ds]||[];
-      const extra=[];
-      p.recurring.forEach(tpl=>{
-        if(skip.includes(tpl.id)) return;
-        if(!plRecurMatchesDay(tpl,ds)) return;
-        if(saved.some(b=>b.fromRecur===tpl.id)) return;
-        extra.push({h:tpl.h, endH:tpl.endH, t:tpl.t, c:tpl.c, link:tpl.link, fromRecur:tpl.id});
-      });
-      return saved.concat(extra);
-    }
-
-    function cellFor(ds){
-      if(!ds) return `<td class="off"></td>`;
-      const list=blocksForDisplay(ds);
-      let used=0; const segByGoal={};
-      list.forEach(b=>{
-        const bEnd=b.endH!=null?b.endH:(b.h+(b.span||1));
-        const dur=Math.max(0, Math.min(bEnd,p.dayEnd) - Math.max(b.h,p.dayStart));
-        if(dur<=0) return;
-        used+=dur;
-        const key=(b.link&&b.link.goalId) ? b.link.goalId : (b.c||'_none');
-        const col=plGoalColorFor(b);
-        if(!segByGoal[key]) segByGoal[key]={dur:0,col};
-        segByGoal[key].dur+=dur;
-        if(!totalsByGoal[key]) totalsByGoal[key]={dur:0,col,name:(b.link&&b.link.goalName)||''};
-        totalsByGoal[key].dur+=dur;
-      });
-      used=Math.min(used,CAP); const free=Math.max(0,CAP-used);
-      totalFree+=free; totalCap+=CAP;
-      const hasLock=list.some(b=>b.fromRecur);
-      let bar=Object.values(segByGoal).map(s=>`<i style="width:${(s.dur/CAP*100).toFixed(0)}%;background:${s.col}"></i>`).join('');
-      if(free>0) bar+=`<i style="width:${(free/CAP*100).toFixed(0)}%;background:rgba(255,255,255,.06)"></i>`;
-      const dnum=+ds.slice(8,10); const isToday=ds===td, isSel=ds===p.selDate;
-      return `<td class="${isToday?'today':''}${isSel?' sel':''}" data-plcalday="${ds}">
-        <div class="pl-cal-dn">${dnum}</div>${hasLock?'<div class="pl-cal-lock">🔒</div>':''}
-        <div class="pl-cal-bar">${bar}</div></td>`;
-    }
-
-    const rowsHtml=weeks.map(week=>`<tr>${week.map(cellFor).join('')}</tr>`).join('');
-    const usedTotal=totalCap-totalFree;
-    const budgetBar=Object.values(totalsByGoal).map(s=>`<i style="width:${(totalCap?s.dur/totalCap*100:0).toFixed(1)}%;background:${s.col}"></i>`).join('')
-      + (totalFree>0?`<i style="width:${(totalCap?totalFree/totalCap*100:0).toFixed(1)}%;background:rgba(255,255,255,.06)"></i>`:'');
-    const chips=Object.keys(totalsByGoal).map(k=>{
-      const s=totalsByGoal[k]; const lbl=s.name||'Блоки';
-      return `<span class="pl-cal-chip"><i style="background:${s.col}"></i>${esc(lbl)} ${Math.round(s.dur)}г</span>`;
-    }).join('') + `<span class="pl-cal-chip"><i style="background:rgba(255,255,255,.15)"></i>Вільно ${Math.round(totalFree)}г</span>`;
-
-    return `<div class="pl-budget">
-        <div class="pl-budget-h"><h4>Бюджет · ${PL_MONTH_NAMES[m-1]}</h4>
-          <div class="pl-budget-hr"><span>${Math.round(usedTotal)} / ${Math.round(totalCap)} год</span>
-          <button class="pl-budget-gear" data-plrange title="Налаштувати години дня">⚙</button></div></div>
-        <div class="pl-budget-bar">${budgetBar}</div>
-        <div class="pl-budget-chips">${chips}</div>
-        <div class="pl-budget-sub">Робочий день: ${(p.dayStart<10?'0':'')+p.dayStart}:00–${(p.dayEnd<10?'0':'')+p.dayEnd}:00 · ${CAP} год/день · тисни ⚙</div>
-      </div>
-      <div class="pl-cal">
-        <div class="pl-cal-h">
-          <button class="pl-cal-nav" data-plcalprev>‹</button>
-          <h3>${PL_MONTH_NAMES[m-1]} ${y}</h3>
-          <button class="pl-cal-nav" data-plcalnext>›</button>
-        </div>
-        <table class="pl-cal-table">
-          <thead><tr>${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(d=>`<th>${d}</th>`).join('')}</tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div class="pl-cal-hint">Тап на день — відкриє розклад і форму додавання блоку. 🔒 — є закриті шаблонні блоки.</div>
-      </div>`;
-  }
-
-  // ---- список постійних (шаблонних) блоків місяця: перемикач + додавання ----
-  function plTemplateGoalMeta(link){
-    if(link && link.goalId){
-      const g=(goalsData.goals||[]).find(x=>(x.id||x.name)===link.goalId);
-      // емодзі й колір цілі вставляються в HTML як є — тож чистимо (ціль могла прийти з хмари чи від AI)
-      if(g) return {emoji:safeEmoji(g.emoji,'🎯'), color:safeColor(g.color,'#5b8def'), name:g.name||'Ціль'};
-    }
-    return {emoji:'⏱', color:'#5b8def', name:'Без цілі'};
-  }
-  function plDowLabel(dows){
-    const names=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
-    return (dows||[]).slice().sort((a,b)=>(a===0?7:a)-(b===0?7:b)).map(d=>names[d]).join(', ');
-  }
-  function plTemplateListHTML(){
-    const p=plData();
-    const tpls=p.recurring.filter(t=>t.repeat);
-    const rows = tpls.length ? tpls.map(t=>{
-      const meta=plTemplateGoalMeta(t.link); const on=t.active!==false;
-      let daysLbl='';
-      if(t.repeat.type==='daily') daysLbl='щодня';
-      else if(t.repeat.type==='weekdays') daysLbl='Пн–Пт';
-      else if(t.repeat.type==='weekly'){ daysLbl=plDowLabel([new Date(t.startDate+'T12:00:00').getDay()]); }
-      else if(t.repeat.type==='custom') daysLbl=plDowLabel(t.repeat.dows);
-      return `<div class="pl-tpl${on?'':' off'}">
-        <div class="pl-tpl-ic" style="background:color-mix(in srgb, ${meta.color} 22%, transparent);color:${meta.color}">${meta.emoji}</div>
-        <div class="pl-tpl-ti"><h5>${esc(t.t)}</h5><p>${plHM(t.h)}–${plHM(t.endH)} · ${esc(daysLbl)} · ціль: ${esc(meta.name)}</p></div>
-        <div class="pl-tpl-tog${on?' on':''}" data-pltpltoggle="${esc(t.id)}"><i></i></div>
-      </div>`;
-    }).join('') : `<div class="pl-empty" style="padding:18px 14px">Немає постійних блоків. Додай перший — розставиться одразу на весь місяць.</div>`;
-    return `<div class="seclbl" style="display:flex;justify-content:space-between;align-items:center">🔒 Постійні блоки місяця<span class="pl-tpl-add" data-pltpladd>+ додати шаблон</span></div>
-      <div class="pl-tpl-list">${rows}</div>`;
-  }
-  // умикач/вимикач шаблону: вимкнення не видаляє, лише прибирає ще не виконані розставлені блоки
-  function plToggleTemplate(id){
-    const p=plData();
-    const tpl=p.recurring.find(x=>x.id===id); if(!tpl) return;
-    tpl.active = !(tpl.active!==false);
-    if(!tpl.active){
-      // лише від сьогодні вперед: минулі дні — це історія (що було в плані й не зроблено), її не переписуємо
-      const td=plTodayStr();
-      Object.keys(p.blocksByDay).forEach(ds=>{
-        if(ds<td) return;
-        p.blocksByDay[ds]=p.blocksByDay[ds].filter(b=>!(b.fromRecur===tpl.id && !b.done));
-      });
-    }
-    saveGoals();
-  }
-  // окремий діалог: створити постійний блок одразу (без прив'язки до конкретного дня)
-  function plNewTemplateSheet(){
-    const p=plData(); const goals=(goalsData.goals||[]);
-    let selDows=new Set([1,2,3,4,5]);
-    const ov=document.createElement('div'); ov.className='pl-sheet-ov';
-    ov.innerHTML=`
-      <div class="pl-sheet">
-        <div class="pl-sheet-grab"></div>
-        <div class="pl-sheet-h">Новий постійний блок</div>
-        <label class="pl-sheet-l">Що робитимеш?</label>
-        <input class="pl-sheet-in" id="ntTitle" placeholder="Напр. Робота, Тренування, Зйомка...">
-        <div class="pl-sheet-row">
-          <div class="pl-sheet-col"><label class="pl-sheet-l">З</label><input type="time" step="300" class="pl-sheet-in" id="ntFrom" value="09:00"></div>
-          <div class="pl-sheet-col"><label class="pl-sheet-l">До</label><input type="time" step="300" class="pl-sheet-in" id="ntTo" value="18:00"></div>
-        </div>
-        <label class="pl-sheet-l">Дні тижня</label>
-        <div class="pl-dow-chips">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map((l,i)=>`<button type="button" class="pl-dow-chip${selDows.has(i===6?0:i+1)?' on':''}" data-dow="${i===6?0:i+1}">${l}</button>`).join('')}</div>
-        <label class="pl-sheet-l">🔗 Зв'язок з ціллю (необов'язково)</label>
-        <select class="pl-sheet-in" id="ntGoal">
-          <option value="">— без цілі —</option>
-          ${goals.map(g=>`<option value="${esc(g.id||g.name||'')}">${esc(g.emoji||'🎯')} ${esc(g.name||'Ціль')}</option>`).join('')}
-        </select>
-        <div class="pl-sheet-btns">
-          <button class="pl-sheet-cancel" id="ntCancel">Скасувати</button>
-          <button class="pl-sheet-ok" id="ntOk">Додати</button>
-        </div>
-      </div>`;
-    document.body.appendChild(ov);
-    const close=()=>ov.remove();
-    ov.addEventListener('click',(e)=>{ if(e.target===ov) close(); });
-    ov.querySelectorAll('[data-dow]').forEach(ch=>ch.onclick=()=>{
-      const dv=+ch.dataset.dow;
-      if(selDows.has(dv)){ if(selDows.size>1) selDows.delete(dv); } else selDows.add(dv);
-      ch.classList.toggle('on', selDows.has(dv));
-    });
-    ov.querySelector('#ntCancel').onclick=close;
-    ov.querySelector('#ntOk').onclick=()=>{
-      const t=ov.querySelector('#ntTitle').value.trim();
-      const from=plHMtoDec(ov.querySelector('#ntFrom').value), to=plHMtoDec(ov.querySelector('#ntTo').value);
-      if(!t){ ov.querySelector('#ntTitle').focus(); return; }
-      if(from==null||to==null||to<=from) return;
-      const gid=ov.querySelector('#ntGoal').value;
-      let link=null;
-      if(gid){ const g=goals.find(x=>(x.id||x.name)===gid); link={type:'goalstep', goalId:gid, goalName:g?g.name:''}; }
-      const cols=['val','hab','fin','skl','cyan'];
-      const col=cols[p.recurring.length%cols.length];
-      const tag=plLinkTag(link);
-      const tpl={id:'rt_'+Date.now(), t, h:from, endH:to, c:col, link, tag, folder:'', repeat:{type:'custom', dows:[...selDows]}, startDate:plTodayStr(), remindOffset:null, active:true};
-      p.recurring.push(tpl);
-      saveGoals(); close(); plRerender();
-      plToast('📅 Шаблон додано й розставлено на місяць');
-    };
-    setTimeout(()=>{ const ti=ov.querySelector('#ntTitle'); if(ti) ti.focus(); },100);
   }
   // округлення десяткової години до "ГГ:ХХ"
   function plHM(dec){ const h=Math.floor(dec+1e-6); const m=Math.round((dec-h)*60); const hh=(h<10?'0':'')+h; const mm=(m<10?'0':'')+m; return hh+':'+mm; }
@@ -20004,14 +19942,6 @@
     const body=core[name]||PL_ICONS[name]; if(!body) return '';
     const s=size||12;
     return `<svg class="pl-ico${cls?' '+cls:''}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-  }
-
-  function plRing(pct,cl){
-    const r=36,c=2*Math.PI*r,off=c*(1-pct/100);
-    return `<div class="pl-ring"><svg width="84" height="84" viewBox="0 0 84 84">
-      <circle cx="42" cy="42" r="36" fill="none" stroke="var(--card-2)" stroke-width="7"/>
-      <circle cx="42" cy="42" r="36" fill="none" stroke="${cl}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
-      </svg><div class="pl-pct">${pct}%</div></div>`;
   }
 
   /* ===== ВКЛАДКА ШЛЯХ: Потік (каскад) + Містки (троси А→Б) ===== */
@@ -20129,245 +20059,14 @@
     <button class="pth-add" data-paddgoal>+ Нова ціль-місток</button>`;
   }
 
-  // рендерить планер у активний контейнер (новий екран scr-planner або старий під-таб gTabBody)
+  // перемальовує те, що зараз показує справи: «План», Журнал або вкладку Цілей.
+  // Старий екран Планера (renderPlanner, #scr-planner) видалено 30.11.2026 — його замінив «План».
   function plRerender(){
     // новий екран «План» (65-plan.js), якщо відкритий
     if(typeof pnIsOpen==='function' && pnIsOpen()){ pnRender(); return; }
     // Планер у Журналі: перемальовуємо Журнал (вкладка сама знає, що показати)
     const js=document.getElementById('scr-journal'); if(js && js.classList.contains('active') && typeof jnRender==='function'){ jnRender(); return; }
-    const scr=document.getElementById('scr-planner');
-    if(scr && scr.classList.contains('active')){ const c=document.getElementById('plannerBody'); if(c) renderPlanner(c); return; }
-    const c=document.getElementById('gTabBody'); if(c) renderPlanner(c); else renderGoalsTab();
-  }
-
-  function renderPlanner(c){
-    const p=plData();
-    if(p.scope==='quarter') p.scope='day'; // квартал переїхав у Горизонт (Цілі)
-    const periodTasks=p.tasks.filter(t=>t.scope===p.scope);
-    const done=periodTasks.filter(t=>t.done).length;
-    const pct=periodTasks.length?Math.round(done/periodTasks.length*100):0;
-    const titles={day:'Сьогодні',week:'Цей тиждень',month:'Цей місяць'};
-    const segs=[['day','День'],['week','Тиждень'],['month','Місяць']];
-
-    let hero;
-    if(p.scope==='day'||p.scope==='week'){
-      hero='';   // «День» і «Тиждень» — 42-day.js (свої шапки)
-    } else {
-      hero=`<div class="pl-hero"><div class="pl-hero-row">${plRing(pct,'var(--accent)')}
-        <div class="pl-hero-info"><h3>${titles[p.scope]}</h3><p>Прогрес періоду · ${done}/${periodTasks.length}</p>
-        <div class="pl-hero-stats"><div class="s"><b>${pct}%</b>готово</div><div class="s"><b>${100-pct}%</b>лишилось</div></div></div></div></div>`;
-    }
-
-    let body;
-    if(p.scope==='quarter'){
-      // цілі кварталу — з реальних goalsData.goals
-      if(!goalsData.goals.length){
-        body=`<div class="pl-empty">🎯 Ще нема цілей. Додай їх у вкладці «Цілі».</div>`;
-      } else {
-        body=goalsData.goals.map(gl=>{
-          const steps=gl.steps||[]; const sd=steps.filter(s=>s.done).length;
-          const gp=steps.length?Math.round(sd/steps.length*100):(gl.progress||0);
-          const cc=safeColor(gl.color,'#5b8def');
-          return `<div class="pl-qgoal" style="--gc:${cc}"><div class="pl-qh">
-            <div class="pl-qemoji" style="background:${cc}2e">${safeEmoji(gl.emoji,'🎯')}</div>
-            <h5>${esc(gl.name)}</h5><span class="pl-qpc" style="color:${cc}">${gp}%</span></div>
-            <div class="pl-qbar"><i style="width:${gp}%;background:${cc};box-shadow:0 0 10px ${cc}"></i></div>
-            <div class="pl-qmeta"><span class="pl-chip">📋 ${sd}/${steps.length} кроків</span></div></div>`;
-        }).join('');
-      }
-      body=`<div class="seclbl">${plIco('goal',13)} Цілі кварталу</div>${body}`;
-    } else if(p.scope==='day'){
-      body=dyDayHTML();   // етап 5: матриця, «Вхідні», перенесення, підсумок і фокус з екрана прибрано — дані лишились
-    } else if(p.scope==='week'){
-      body=dyWeekHTMLFull();   // етап 6: бюджет місій + теплова карта; старі «Задачі тижня» з екрана прибрано — дані лишились
-    } else {
-      const lbl='📅 Плани місяця';
-      const items=periodTasks.length?periodTasks.map((t)=>plTaskCard(t)).join('')
-        :`<div class="pl-empty">Поки порожньо. Додай першу задачу.</div>`;
-      const calHtml=p.scope==='month'?(plTemplateListHTML()+plMonthCalHTML()):'';
-      body=`${calHtml}<div class="seclbl">${lbl}</div><div class="pl-tasklist">${items}</div>`;
-    }
-
-    const addLabel='+ Нова задача';
-    const addBtnHtml=(p.scope==='day'||p.scope==='week')?'':`<button class="pl-add" data-pladd>${addLabel}</button>`;
-    const toplvl=`<div class="pl-toplvl"><button class="on">📅 Плани</button><button data-plhor>🎯 Горизонт</button></div>`;
-
-    c.innerHTML=`
-      ${toplvl}
-      <div class="pl-seg">${segs.map(([k,l])=>`<button class="${p.scope===k?'on':''}" data-plscope="${k}">${l}</button>`).join('')}</div>
-      ${hero}
-      ${body}
-      ${addBtnHtml}`;
-
-    // bind
-    { const hb=c.querySelector('[data-plhor]'); if(hb) hb.onclick=()=>{ try{ goGoals(); }catch(e){ console.error('goHorizon',e); } }; }
-    c.querySelectorAll('[data-mxadd]').forEach(el=>el.onclick=()=>{
-      const k=el.dataset.mxadd;
-      inputModal({title:'У квадрат', placeholder:'Що тримати перед очима?', onOk:(v)=>{
-        v=(v||'').trim(); if(!v) return;
-        p.matrix[k].push({id:'m_'+Date.now(),t:v,done:false});
-        p.collapsed.mx=false; saveGoals(); plRerender();
-      }});
-    });
-    c.querySelectorAll('[data-mxdone]').forEach(el=>el.onclick=()=>{
-      const raw=el.dataset.mxdone; const sep=raw.indexOf('|');
-      const k=raw.slice(0,sep), id=raw.slice(sep+1);
-      const it=(p.matrix[k]||[]).find(x=>x.id===id);
-      if(it){ it.done=!it.done; saveGoals(); plRerender(); }
-    });
-    c.querySelectorAll('[data-mxsch]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const raw=el.dataset.mxsch; const sep=raw.indexOf('|');
-      plMxSchedule(raw.slice(0,sep), raw.slice(sep+1));
-    });
-    { const mc=c.querySelector('[data-mxclear]'); if(mc) mc.onclick=()=>{
-      ['q1','q2','q3','q4'].forEach(k=>{ p.matrix[k]=(p.matrix[k]||[]).filter(i=>!i.done); });
-      saveGoals(); plRerender();
-    }; }
-    c.querySelectorAll('[data-plgofolder]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const k=el.dataset.plgofolder;
-      if(typeof folders!=='undefined' && folders[k]){ try{ goFolder(k); }catch(err){ console.error('goFolder',err); } }
-    });
-    c.querySelectorAll('[data-plcoll]').forEach(el=>el.onclick=()=>{ const k=el.dataset.plcoll; p.collapsed[k]=!p.collapsed[k]; saveGoals(); plRerender(); });
-    { const it=c.querySelector('[data-plintask]'); if(it) it.onclick=()=>{
-      inputModal({title:'Нова задача', placeholder:'Назва задачі', onOk:(v)=>{
-        if(!v) return;
-        const cols=['val','hab','fin','skl','cyan','gold'];
-        p.tasks.push({id:'t_'+Date.now(), scope:'day', t:v, c:cols[p.tasks.length%cols.length], p:2, tag:'', done:false, open:false, subs:[]});
-        p.collapsed.inbox=false;
-        saveGoals(); plRerender();
-      }});
-    }; }
-    c.querySelectorAll('[data-plqgoal]').forEach(el=>el.onclick=()=>{ p.scope='quarter'; saveGoals(); plRerender(); });
-    { const qa=c.querySelector('[data-plqall]'); if(qa) qa.onclick=()=>{ p.scope='quarter'; saveGoals(); plRerender(); }; }
-    c.querySelectorAll('[data-plscope]').forEach(b=>b.onclick=()=>{ p.scope=b.dataset.plscope; saveGoals(); plRerender(); });
-    c.querySelectorAll('[data-plslot]').forEach(el=>el.onclick=()=>plSlotTask(el.dataset.plslot));
-    c.querySelectorAll('[data-plblkexp]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const id=el.dataset.plblkexp;
-      const key='plexp_'+id;
-      const cur=sessionStorage.getItem(key)==='1';
-      sessionStorage.setItem(key, cur?'0':'1');
-      plRerender();
-    });
-    c.querySelectorAll('[data-plsubck]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const raw=el.dataset.plsubck; const sep=raw.lastIndexOf('_');
-      const bid=raw.slice(0,sep); const si=+raw.slice(sep+1);
-      const pp=plData(); const selDs=pp.selDate||plTodayStr();
-      const list=pp.blocksByDay[selDs]||[];
-      const b=list.find(x=>x.id===bid); if(!b) return;
-      if(!Array.isArray(b.subtasks)) b.subtasks=[];
-      b.subtasks[si].done=!b.subtasks[si].done;
-      saveGoals(); plRerender();
-    });
-    c.querySelectorAll('[data-pladdsub]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const bid=el.dataset.pladdsub;
-      inputModal({title:'Підпункт блоку', placeholder:'Що зробити?', onOk:(val)=>{
-        const text=(val||'').trim();
-        if(!text) return;
-        const pp=plData(); const selDs=pp.selDate||plTodayStr();
-        // шукаємо в збережених і в матеріалізованих
-        let b=(pp.blocksByDay[selDs]||[]).find(x=>x.id===bid);
-        if(!b){ plBlocksFor(selDs); b=(pp.blocksByDay[selDs]||[]).find(x=>x.id===bid); }
-        if(!b) return;
-        if(!Array.isArray(b.subtasks)) b.subtasks=[];
-        b.subtasks.push({text,done:false});
-        sessionStorage.setItem('plexp_'+bid,'1');
-        saveGoals(); plRerender();
-      }});
-    });
-    c.querySelectorAll('[data-plday]').forEach(el=>el.onclick=()=>{ p.selDate=el.dataset.plday; saveGoals(); plRerender(); });
-    c.querySelectorAll('[data-plcalday]').forEach(el=>el.onclick=()=>{ p.selDate=el.dataset.plcalday; p.scope='day'; saveGoals(); plRerender(); });
-    c.querySelectorAll('[data-pltpltoggle]').forEach(el=>el.onclick=()=>{ plToggleTemplate(el.dataset.pltpltoggle); plRerender(); });
-    { const nt=c.querySelector('[data-pltpladd]'); if(nt) nt.onclick=()=>plNewTemplateSheet(); }
-    { const cp=c.querySelector('[data-plcalprev]'); if(cp) cp.onclick=(e)=>{ e.stopPropagation(); plShiftCalMonth(-1); plRerender(); }; }
-    { const cn=c.querySelector('[data-plcalnext]'); if(cn) cn.onclick=(e)=>{ e.stopPropagation(); plShiftCalMonth(1); plRerender(); }; }
-    c.querySelectorAll('[data-pladdh]').forEach(el=>el.onclick=()=>plAddBlockAt(+el.dataset.pladdh));
-    c.querySelectorAll('[data-plautoidx]').forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      const idx=+el.dataset.plautoidx;
-      const sugg=(plData()._autoSugg||[])[idx];
-      if(!sugg) return;
-      const ds=p.selDate||plTodayStr();
-      const list=plBlocksFor(ds);
-      const nb=Object.assign({id:'b_'+Date.now()}, sugg.block, {done:false});
-      nb.tag=plLinkTag(nb.link);
-      list.push(nb);
-      if(nb.fromTask){ const st=p.tasks.find(x=>x.id===nb.fromTask); if(st) st.slotted=true; }
-      saveGoals(); plRerender();
-      try{ window.platform.haptic('light'); }catch(_){}
-      plToast('📅 «'+sugg.t+'» додано в розклад');
-    });
-    c.querySelectorAll('[data-plcomplete]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); plCompleteBlock(el.dataset.plcomplete); });
-    c.querySelectorAll('[data-plmicro]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); plMicroBlock(el.dataset.plmicro); });
-    c.querySelectorAll('[data-plblk]').forEach(el=>el.onclick=()=>plEditBlock(el.dataset.plblk));
-    { const cd=c.querySelector('[data-plclearday]'); if(cd) cd.onclick=()=>{
-      const ds=p.selDate||plTodayStr();
-      confirmSheet({title:'Очистити розклад цього дня?', sub:'Блоки часу приберуться. Задачі повернуться в бек-лог.', okLabel:'Очистити', onOk:()=>{
-        const list=plBlocksFor(ds);
-        list.forEach(b=>{ if(b.fromTask){ const t=p.tasks.find(x=>x.id===b.fromTask); if(t) t.slotted=false; } });
-        p.blocksByDay[ds]=[];
-        saveGoals(); plRerender();
-      }});
-    }; }
-    { const rg=c.querySelector('[data-plrange]'); if(rg) rg.onclick=()=>plRangeSheet(); }
-    { const wb=c.querySelector('[data-plweek]'); if(wb) wb.onclick=()=>{ try{ plWeekReviewSheet(); }catch(e){ console.error('weekReview',e); } }; }
-    { const ex=c.querySelector('[data-plexpand]'); if(ex) ex.onclick=()=>{ p._expandHours=!p._expandHours; plRerender(); }; }
-    c.querySelectorAll('[data-plcheck]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation();
-      const t=p.tasks.find(x=>x.id===el.dataset.plcheck); if(t){ t.done=!t.done; saveGoals(); plRerender(); } });
-    c.querySelectorAll('[data-pltoggle]').forEach(el=>el.onclick=()=>{
-      const t=p.tasks.find(x=>x.id===el.dataset.pltoggle); if(t){ t.open=!t.open; saveGoals(); plRerender(); } });
-    c.querySelectorAll('[data-plsub]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation();
-      const [tid,si]=el.dataset.plsub.split('|'); const t=p.tasks.find(x=>x.id===tid);
-      if(t&&t.subs&&t.subs[+si]){ t.subs[+si].d=!t.subs[+si].d; saveGoals(); plRerender(); } });
-    c.querySelectorAll('[data-pldel]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation();
-      const i=p.tasks.findIndex(x=>x.id===el.dataset.pldel); if(i<0) return;
-      const gone=p.tasks[i];
-      p.tasks=p.tasks.filter(x=>x!==gone); saveGoals(); plRerender();
-      // «×» біля чекбокса — без підтвердження, тож 5 с на «Повернути»
-      flowUndoToast('Задачу видалено',()=>{ const q=plData(); q.tasks.splice(Math.min(i,q.tasks.length),0,gone); saveGoals(); plRerender(); }); });
-    const fb=c.querySelector('[data-plfocus]'); if(fb) fb.onclick=()=>{ try{ window.platform.haptic('medium'); }catch(_){} plStartFocus(); };
-    const ab=c.querySelector('[data-pladd]'); if(ab) ab.onclick=()=>plAdd();
-    /* ═══ Fusion bindings ═══ */
-    { const qb=c.querySelector('[data-plqago]'); const qi=c.querySelector('#plQaIn');
-      const go=()=>{ if(!qi) return; const parsed=plParseQuick(qi.value); if(!parsed) return;
-        const ds=p.selDate||plTodayStr(); const list=plBlocksFor(ds);
-        list.push({id:'b_'+Date.now(), h:parsed.h, endH:parsed.endH, t:parsed.t, c:'val', tag:'', done:false});
-        saveGoals(); plRerender();
-        try{ window.platform.haptic('light'); }catch(_){}
-        plToast('📅 «'+parsed.t+'» · '+plHM(parsed.h)+'–'+plHM(Math.min(parsed.endH,24)));
-      };
-      if(qb) qb.onclick=go;
-      if(qi) qi.onkeydown=(e)=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
-    }
-    { const nd=c.querySelector('[data-plnowdone]'); if(nd) nd.onclick=()=>plCompleteBlock(nd.dataset.plnowdone);
-      const nt=c.querySelector('[data-plnowtmr]'); if(nt) nt.onclick=()=>{
-        const td=plTodayStr(); const list=plBlocksFor(td);
-        const i=list.findIndex(b=>b.id===nt.dataset.plnowtmr); if(i<0) return;
-        const b=list.splice(i,1)[0];
-        const tm=new Date(); tm.setDate(tm.getDate()+1); const tds=ymdLocal(tm);
-        plBlocksFor(tds).push(Object.assign({},b,{id:'b_'+Date.now(),done:false,remindAt:null}));
-        saveGoals(); plRerender();
-        plToast('→ «'+b.t+'» завтра о '+plHM(b.h));
-      };
-    }
-    { const ro=c.querySelector('[data-plrook]'); if(ro) ro.onclick=()=>{
-        const td=plTodayStr(); const y=new Date(); y.setDate(y.getDate()-1); const yds=ymdLocal(y);
-        const yl=Array.isArray(p.blocksByDay[yds])?p.blocksByDay[yds]:[];
-        const undone=yl.filter(b=>!b.done && !b.fromRecur && !b.rolled);
-        const list=plBlocksFor(td);
-        undone.forEach(b=>{ b.rolled=true;
-          list.push(Object.assign({},b,{id:'b_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),done:false,rolled:false,remindAt:null})); });
-        p.rolloverDismissed=td; saveGoals(); plRerender();
-        plToast('→ Перенесено на сьогодні: '+undone.length);
-      };
-      const rn=c.querySelector('[data-plronope]'); if(rn) rn.onclick=()=>{ p.rolloverDismissed=plTodayStr(); saveGoals(); plRerender(); };
-    }
-    if(p.scope==='day') dyBind(c);
-    else if(p.scope==='week') dyWeekBind(c);
+    renderGoalsTab();   // сама нічого не робить, якщо вкладки Цілей нема
   }
 
   // ===== Живий Pomodoro =====
@@ -20429,137 +20128,6 @@
       plFocusState=null; ov.remove();
       try{ plRerender(); }catch(_){}
     };
-  }
-
-  // денне зведення: що день дав екосистемі (з завершених блоків)
-  /* ═══ Fusion: «Зараз»-картка · швидкий ввід · перекат · стрік ═══ */
-  function plNowInfo(){
-    const p=plData(); const td=plTodayStr();
-    if((p.selDate||td)!==td) return {cur:null,next:null,nowDec:0};
-    const now=new Date(); const nowDec=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
-    const blocks=plBlocksFor(td).slice().sort((a,b)=>a.h-b.h);
-    const cur=blocks.find(b=>!b.done && nowDec>=b.h && nowDec<plBlockEnd(b))||null;
-    const next=blocks.find(b=>!b.done && b.h>nowDec)||null;
-    return {cur,next,nowDec};
-  }
-  function plParseQuick(text){
-    let t=String(text||'').trim(); if(!t) return null;
-    const p=plData(); let h=null,endH=null;
-    let m=t.match(/(\d{1,2})(?::(\d{2}))?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?/);
-    if(m){ h=(+m[1])+((+m[2]||0)/60); endH=(+m[3])+((+m[4]||0)/60); t=t.replace(m[0],' '); if(endH<=h) endH+=24; }
-    else{
-      m=t.match(/(?:^|\s)(?:о|в|o)?\s*(\d{1,2}):(\d{2})/);
-      if(m){ h=(+m[1])+(+m[2])/60; t=t.replace(m[0],' '); }
-      else{ m=t.match(/(?:^|\s)(?:о|в)\s+(\d{1,2})(?!\d)/); if(m){ h=+m[1]; t=t.replace(m[0],' '); } }
-      let dur=1;
-      const dm=t.match(/(\d+)\s*хв/); const dh=t.match(/(\d+(?:[.,]\d+)?)\s*год/);
-      if(dm){ dur=Math.max(5,+dm[1])/60; t=t.replace(dm[0],' '); }
-      else if(dh){ dur=Math.max(.25,parseFloat(dh[1].replace(',','.'))); t=t.replace(dh[0],' '); }
-      if(h===null){ // перша вільна година дня
-        const ds=p.selDate||plTodayStr(); const blocks=plBlocksFor(ds).slice().sort((a,b)=>a.h-b.h);
-        h=p.dayStart;
-        for(const b of blocks){ if(h+dur<=b.h) break; h=Math.max(h,plBlockEnd(b)); }
-        if(h>=p.dayEnd) h=p.dayStart;
-      }
-      endH=h+dur;
-    }
-    h=Math.max(0,Math.min(23.98,h)); if(endH>30) endH=30; if(endH<=h) endH=h+1;
-    const name=t.replace(/\s{2,}/g,' ').trim()||'Блок';
-    return {t:name,h,endH};
-  }
-  /* ── Тижневий огляд: петля зворотного зв'язку ── */
-  function plWeekStats(days){
-    const p=plData(); const out=[];
-    for(let i=days-1;i>=0;i--){
-      const d=new Date(); d.setDate(d.getDate()-i);
-      const ds=ymdLocal(d);
-      const list=Array.isArray(p.blocksByDay[ds])?p.blocksByDay[ds]:[];
-      out.push({ ds, dow:d.getDay(), total:list.length,
-        done:list.filter(b=>b.done).length,
-        micro:list.filter(b=>b.done&&b.micro).length,
-        missTitles:list.filter(b=>!b.done).map(b=>b.t||'').filter(Boolean) });
-    }
-    return out;
-  }
-  function plWeekReviewSheet(){
-    const td=plTodayStr();
-    const wk=plWeekStats(7);
-    const doneT=wk.reduce((s,d)=>s+d.done,0), totT=wk.reduce((s,d)=>s+d.total,0);
-    const microT=wk.reduce((s,d)=>s+d.micro,0);
-    // патерни за 21 день (без сьогодні — день ще не закінчився)
-    const st21=plWeekStats(21).filter(d=>d.ds<td);
-    const byTitle={}, byDow=[0,0,0,0,0,0,0];
-    st21.forEach(d=>{ d.missTitles.forEach(t=>{ byTitle[t]=(byTitle[t]||0)+1; byDow[d.dow]++; }); });
-    const topMiss=Object.entries(byTitle).sort((a,b)=>b[1]-a[1])[0];
-    let worstDow=-1, worstN=0; byDow.forEach((n,i)=>{ if(n>worstN){ worstN=n; worstDow=i; } });
-    const DN=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
-    const DS=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
-    let insight;
-    if(topMiss && topMiss[1]>=2 && worstDow>=0){
-      insight=`<b>Патерн:</b> найчастіше зривається «${esc(topMiss[0])}» (${topMiss[1]}× за 3 тижні), найслабший день — ${DN[worstDow]}. `
-        +`Спробуй перенести цей блок на інший день, поставити раніше або зменшити до 30 хв — краще стабільно мало, ніж ідеально ніколи.`;
-    } else if(totT>0 && doneT>0 && wk.filter(d=>d.total>0&&!d.done).length===0){
-      insight=`<b>Жодного нульового дня за тиждень.</b> Система тримається${microT>0?` — ⚡ мікроблоки врятували ${microT} `+(microT===1?'день':'дні'):''}. Можна обережно піднімати планку.`;
-    } else {
-      insight=`Поки мало даних для патернів. Виконуй блоки — за тиждень тут з'явиться, що саме зривається і коли.`;
-    }
-    const cells=wk.map(d=>{
-      let cls='', ch='—';
-      if(d.done>0){ if(d.micro>0 && d.done===d.micro){ cls='m'; ch='⚡'; } else { cls='f'; ch='✓'; } }
-      else if(d.total>0){ ch='·'; }
-      if(d.ds===td && d.done===0) ch=d.total>0?'…':'—';
-      return `<div><div class="wk-cell ${cls}">${ch}</div><span>${DS[d.dow]}</span></div>`;
-    }).join('');
-    const stk=plStreak();
-    const ov=document.createElement('div'); ov.className='ai-ov'; ov.id='wkOv';
-    ov.innerHTML=`<div class="ai-sheet">
-      <h3>📈 Тиждень</h3>
-      <div class="sub">✓ день з виконаним блоком · ⚡ врятовано мікроблоком · «·» заплановано, але нуль</div>
-      <div class="wk-grid">${cells}</div>
-      <div class="wk-stats">
-        <div class="wk-stat"><b>${doneT}/${totT}</b><span>блоків виконано</span></div>
-        <div class="wk-stat"><b>🔥 ${stk}</b><span>стрік днів</span></div>
-        <div class="wk-stat"><b>⚡ ${microT}</b><span>мікро-порятунків</span></div>
-      </div>
-      <div class="wk-insight">${insight}</div>
-      <div id="wkAiOut"></div>
-      <div class="ai-actions">
-        <button class="sec" data-wkai>🤖 Огляд тренера</button>
-        <button class="ghost" data-wkclose>Закрити</button>
-      </div></div>`;
-    ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
-    document.body.appendChild(ov);
-    ov.querySelector('[data-wkclose]').onclick=()=>ov.remove();
-    ov.querySelector('[data-wkai]').onclick=()=>{
-      plWeekAI({wk, doneT, totT, microT, stk, topMiss, worstDow:worstDow>=0?DN[worstDow]:''});
-    };
-  }
-  async function plWeekAI(d){
-    const out=document.getElementById('wkAiOut'); if(!out) return;
-    out.innerHTML=`<div class="ai-load"><div class="orb"></div>Тренер дивиться твій тиждень…</div>`;
-    try{
-      const g=goalsData;
-      const sys='Ти — тренер застосунку Frequency. Дай короткий чесний огляд тижня українською: '
-        +'2-3 речення про те, що реально відбувається (без лестощів і без моралі), і ОДНУ конкретну пропозицію зміни на наступний тиждень. '
-        +'Людина рухається з Точки А в Точку Б. Відповідай простим текстом, без markdown, без списків.';
-      const usr='Точка Б: '+(g.pointB||'—')
-        +'\nТиждень: виконано '+d.doneT+' з '+d.totT+' блоків, стрік '+d.stk+' днів, мікро-порятунків '+d.microT
-        +(d.topMiss?('\nНайчастіше зривається: «'+d.topMiss[0]+'» ('+d.topMiss[1]+'× за 3 тижні)'):'')
-        +(d.worstDow?('\nНайслабший день: '+d.worstDow):'')
-        +'\nПо днях (done/total): '+d.wk.map(x=>x.ds.slice(5)+' '+x.done+'/'+x.total).join(', ');
-      const res=await aiFetch(aiEndpoint(),{ method:'POST', headers:{'content-type':'application/json'},
-        body:JSON.stringify({ system:sys, messages:[{role:'user',content:usr}] }) });
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      const data=await res.json();
-      let txt='';
-      if(Array.isArray(data.content)) txt=data.content.filter(x=>x&&x.type==='text').map(x=>x.text).join('\n');
-      out.innerHTML=`<div class="wk-insight"><b>🤖 Тренер:</b> ${esc(txt.trim()||'…')}</div>`;
-    }catch(e){
-      // відмова від AI (згода / вимкнено) — вибір людини, не помилка: без console.error і без «⚠️»
-      if(e&&e.aiOff){ out.innerHTML=`<div class="wk-insight">${esc(e.message)}</div>`; return; }
-      console.error('plWeekAI',e);
-      out.innerHTML=`<div class="wk-insight">⚠️ Не вдалось отримати огляд: ${esc(String(e.message||e))}</div>`;
-    }
   }
   /* ═══════════ ФЛОУ · повноекранний AI-екран (Сцена / Кокпіт / Канва) ═══════════
      Реюзає aiEndpoint()-проксі. Стан (памʼять, журнал, вид, автопілот) — ключ ai_chat у FLOW_KEYS. */
@@ -24069,6 +23637,7 @@
       </div>`;
     document.body.appendChild(scr);
     document.body.classList.add('ai-open');
+    { const lk=document.getElementById('lkAside'); if(lk) lk.inert=true; }   // «Звʼязки» під Флоу — недосяжні для Tab і читалки (30.11.2026)
     scr.querySelector('#aiPlusBtn').onclick=e=>{ e.stopPropagation(); aiPlusSheet(); };
     scr.querySelector('#aiSend').onclick=()=>aiChatSend(document.getElementById('aiInput').value);
     scr.querySelector('#aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiChatSend(e.target.value); });
@@ -24093,6 +23662,7 @@
     const ms=document.getElementById('aiMemSheet'); if(ms) ms.remove();
     const s=document.getElementById('aiScr'); if(s) s.remove();
     document.body.classList.remove('ai-open');
+    { const lk=document.getElementById('lkAside'); if(lk) lk.inert=false; }
     try{ if(window.__fcJustWoke) setTimeout(flowCapRender,60); }catch(_){}
   }
   function aiDayPct(){
@@ -28569,21 +28139,87 @@
     });
     return {s,best:Math.max(best,s)};
   }
+  // мова інтерфейсу — function, а не const: її кличуть і функції, що стоять вище за diaEn (порядок оголошення)
+  function diaLangEn(){ try{ return !!(window.flowLang&&window.flowLang()==='en'); }catch(_){ return false; } }
   function diaCalHTML(){
-    const DW=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+    const DW=diaLangEn()?['Su','Mo','Tu','We','Th','Fr','Sa']:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
     const cal=[];
     for(let i=-10;i<=2;i++){
       const dd=new Date(); dd.setDate(dd.getDate()+i);
       const ds=diaDs(i);
       const sel=ds===diaSelDate;
-      cal.push('<div class="cd '+(sel?'today':'')+' '+(diaHasEntry(ds)?'done':(i<0?'miss':''))+'" data-diacal="'+ds+'"'
+      // крапка під днем — колір настрою (редизайн 30.11.2026); запис без настрою — нейтральна крапка
+      const m=diaMoodOf(ds), mc=m?' m'+m.v:'';
+      cal.push('<div class="cd '+(sel?'today':'')+' '+(diaHasEntry(ds)?'done':(i<0?'miss':''))+mc+'" data-diacal="'+ds+'"'
         +(ds===diaDs(0)?' id="diaTodayCell"':'')+'><s>'+DW[dd.getDay()]+'</s><b>'+dd.getDate()+'</b><i></i></div>');
     }
     return cal.join('');
   }
+  /* ── редизайн «Запису» (30.11.2026): питання дня, настрій словами, «Рік тому» ── */
+  const DIA_MOOD_W={uk:['Важко','Так собі','Рівно','Добре','Чудово'], en:['Rough','Meh','Okay','Good','Great']};
+  const diaMoodWord=v=>(diaLangEn()?DIA_MOOD_W.en:DIA_MOOD_W.uk)[v-1]||'';
+  // питання дня: без ШІ, за датою; нейтральні до роду, парами uk/en
+  const DIA_Q=[
+    ['Що сьогодні дало тобі сили?','What gave you energy today?'],
+    ['Що сьогодні вдалося — хай навіть дрібниця?','What went well today, even something small?'],
+    ['Що зачепило сьогодні?','What stayed with you today?'],
+    ['За що хочеться подякувати цьому дню?','What are you grateful for today?'],
+    ['Що забрало найбільше сил?','What took the most energy?'],
+    ['Яка думка сьогодні поверталась найчастіше?','Which thought kept coming back today?'],
+    ['Що хочеться повторити завтра?','What would you like to repeat tomorrow?'],
+    ['Що сьогодні було зайвим?','What was unnecessary today?'],
+    ['Де сьогодні було спокійно?','Where did you feel calm today?'],
+    ['З ким сьогодні було добре?','Who did you enjoy being with today?'],
+    ['Чого сьогодні навчився день?','What did today teach you?'],
+    ['Що зробило б завтра трохи легшим?','What would make tomorrow a bit easier?'],
+    ['Який момент дня хочеться запамʼятати?','Which moment of today do you want to remember?'],
+    ['Що тіло сьогодні намагалось сказати?','What was your body telling you today?'],
+    ['Що сьогодні ти зробиш інакше наступного разу?','What would you do differently next time?'],
+    ['Що сьогодні наблизило до важливого?','What moved you closer to what matters today?'],
+    ['Від чого сьогодні хотілося сховатись?','What did you want to hide from today?'],
+    ['Що сьогодні здивувало?','What surprised you today?'],
+    ['Яка маленька радість трапилась сьогодні?','What small joy happened today?'],
+    ['Що сьогодні можна відпустити?','What can you let go of today?'],
+    ['Як ти сьогодні подбаєш про себе?','How will you take care of yourself today?'],
+    ['Що дало відчуття руху вперед?','What gave you a sense of progress?'],
+    ['Що сьогодні було складніше, ніж здавалось?','What was harder than it looked today?'],
+    ['Яке рішення сьогодні було правильним?','Which decision today was the right one?'],
+    ['Що хочеться сказати собі ввечері?','What would you like to tell yourself tonight?'],
+    ['Що сьогодні надихнуло?','What inspired you today?'],
+    ['Як змінився настрій за день?','How did your mood change during the day?'],
+    ['Що сьогодні варто відсвяткувати?','What deserves a small celebration today?'],
+    ['Чого сьогодні забракло?','What was missing today?'],
+    ['Яким був найтихіший момент дня?','What was the quietest moment of today?']];
+  let diaQShift=0;   // «інше питання» — лише в памʼяті сесії
+  function diaQuestion(ds){
+    const d=new Date(ds+'T12:00:00'); const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+    const q=DIA_Q[(doy+diaQShift)%DIA_Q.length]; return diaLangEn()?q[1]:q[0];
+  }
+  function diaDayTitle(ds){
+    try{ const t=new Date(ds+'T12:00:00').toLocaleDateString(diaLangEn()?'en-GB':'uk-UA',{weekday:'long',day:'numeric',month:'long'});
+      return t.charAt(0).toUpperCase()+t.slice(1); }catch(_){ return diaFmtDate(ds); }
+  }
+  // «Рік тому»: запис цього ж дня торік — лише читання
+  function diaYearAgoHTML(ds){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ds))) return '';
+    const p=String(ds).split('-');
+    const ys=(+p[0]-1)+'-'+p[1]+'-'+p[2];
+    const e=diaryEntries[ys]; if(!e||!e.text||!e.text.trim()) return '';
+    const m=diaMoodOf(ys);
+    return '<div class="dia-sec">'+(diaLangEn()?'A year ago':'Рік тому')+' · '+p[2]+'.'+p[1]+'.'+(+p[0]-1)+'</div>'
+      +'<div class="dia-entry dia-yago" data-diaopen="'+ys+'">'+(m?'<div class="de-date">'+diaEsc(diaMoodWord(m.v))+'</div>':'')
+      +'<div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
+  }
   // ds — необовʼязкова дата 'YYYY-MM-DD' (глобальний пошук); onclick передає Event — відсіюємо
-  function goDiary(ds){ diaSelDate=(typeof ds==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ds))?ds:plTodayStr();
-    diaViewWeek=diaMonday(diaSelDate); renderDiary(); diaShowTab('write'); show('scr-diary'); }
+  const DIA_DS_RE=/^\d{4}-\d{2}-\d{2}$/;   // ключ дня — лише дата: ключі з хмари/бекапу інакше йшли б у HTML (рецензія 30.11)
+  // підписи заголовка й вкладок за мовою (не через I18N_DICT: «Запис»/«Щоденник» там перекладали б і назви папок людини)
+  function diaLabels(){
+    const en=diaLangEn(), L=en?{t:'Journal',write:'Write',view:'Overview',books:'Journals'}:{t:'Щоденник',write:'Запис',view:'Огляд',books:'Щоденники'};
+    const h=document.getElementById('diaTitle'); if(h) h.textContent=L.t;
+    document.querySelectorAll('#diaTabs [data-diatab]').forEach(b=>{ if(L[b.dataset.diatab]) b.textContent=L[b.dataset.diatab]; });
+  }
+  function goDiary(ds){ diaSelDate=(typeof ds==='string'&&DIA_DS_RE.test(ds))?ds:plTodayStr();
+    diaViewWeek=diaMonday(diaSelDate); diaLabels(); renderDiary(); diaShowTab('write'); show('scr-diary'); }
   window.goDiary=goDiary;
   // місток для глобального пошуку: всі записи (щоденник + зошити)
   window.flowSearchDiary=function(){
@@ -28625,7 +28261,10 @@
   function diaRenderStreak(){
     const stEl=document.getElementById('diaStreakLine'); if(!stEl) return;
     const st=diaStreakCalc();
-    stEl.innerHTML='🔥 <b>стрік '+st.s+' '+diaPlural(st.s,'день','дні','днів')+'</b> · найкращий — '+st.best;
+    // серія показується, лише коли вона є: «0 днів» на порожньому екрані звучить як докір (редизайн 30.11)
+    if(st.s<2){ stEl.innerHTML=''; stEl.style.display='none'; return; }
+    stEl.style.display='';
+    stEl.innerHTML=st.s+' '+diaPlural(st.s,'день','дні','днів')+' поспіль · найдовше — '+st.best;
   }
   function renderDiary(){
     const dEl=document.getElementById('diaTodayDate');
@@ -28638,21 +28277,23 @@
     const moodEl=document.getElementById('diaMoodRow');
     if(!dEl||!inp||!listEl) return;
     const isToday = diaSelDate===plTodayStr();
-    dEl.textContent = (isToday?'Сьогодні · ':'') + diaFmtDate(diaSelDate);
+    dEl.textContent = diaDayTitle(diaSelDate);
+    const qEl=document.getElementById('diaQ'); if(qEl) qEl.textContent=diaQuestion(diaSelDate);
+    const yEl=document.getElementById('diaYearAgo'); if(yEl) yEl.innerHTML=diaYearAgoHTML(diaSelDate);
     inp.value = (diaryEntries[diaSelDate]&&diaryEntries[diaSelDate].text) || '';
     if(moodEl){
       const cur=(diaryEntries[diaSelDate]||{}).mood||0;
-      moodEl.innerHTML=DIA_MOODS.map((m,i)=>'<button class="dia-mood-b'+(cur===i+1?' on':'')+'" data-diamood="'+(i+1)+'" title="Настрій дня">'+m+'</button>').join('');
+      moodEl.innerHTML=DIA_MOODS.map((m,i)=>'<button class="dia-mood-b'+(cur===i+1?' on':'')+'" data-diamood="'+(i+1)+'" aria-pressed="'+(cur===i+1)+'">'+diaEsc(diaMoodWord(i+1))+'</button>').join('');
       moodEl.querySelectorAll('[data-diamood]').forEach(b=>{ b.onclick=()=>diaSetMood(+b.dataset.diamood); });
     }
     const days=Object.keys(diaryEntries)
-      .filter(k=>diaryEntries[k]&&diaryEntries[k].text&&diaryEntries[k].text.trim()&&k!==diaSelDate)
+      .filter(k=>DIA_DS_RE.test(k)&&diaryEntries[k]&&diaryEntries[k].text&&diaryEntries[k].text.trim()&&k!==diaSelDate)
       .sort().reverse();
     listEl.innerHTML = days.length ? days.slice(0,60).map(k=>{
       const e=diaryEntries[k];
       const m=diaMoodOf(k);
-      return '<div class="dia-entry" data-diaopen="'+k+'"><div class="de-date">'+diaFmtDate(k)+(m?' · '+DIA_MOODS[m.v-1]:'')+'</div><div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
-    }).join('') : '<div class="dia-empty">Тут з\'являться попередні записи, щойно ти збережеш перший.</div>';
+      return '<div class="dia-entry" data-diaopen="'+k+'"><div class="de-date">'+diaFmtDate(k)+(m?' · '+diaEsc(diaMoodWord(m.v)):'')+'</div><div class="de-txt" data-i18n-skip="1">'+diaEsc(e.text)+'</div></div>';
+    }).join('') : '<div class="dia-empty">Тут будуть попередні дні — щойно зʼявиться перший запис.</div>';
     // календар + стрік
     if(calEl){
       calEl.innerHTML=diaCalHTML();
@@ -28678,7 +28319,7 @@
         });
       });
       rows.sort((x,y)=>x.e.ts-y.e.ts);
-      dbEl.innerHTML=rows.length ? '<div class="dia-list-head">Із зошитів цього дня</div><div class="dia-list">'
+      dbEl.innerHTML=rows.length ? '<div class="dia-sec">Цього дня в інших щоденниках</div><div class="dia-list dia-list-in">'
         +rows.map(r=>'<div class="dia-entry" data-diagobook="'+diaEsc(r.b.id)+'"><div class="de-date" style="color:'+safeColor(r.b.color,'#8b7cff')+'">'
           +diaEsc(r.b.emoji+' '+r.b.name)+(r.e.audio?' · 🎙 '+diaFmtDur(r.e.audio.dur||0):'')+'</div>'
           +'<div class="de-txt">'+diaEsc(r.e.text||'')+'</div></div>').join('')+'</div>' : '';
@@ -28705,6 +28346,7 @@
   }
   window.renderDiary=renderDiary;
   { const b=document.getElementById('diaryBack'); if(b) b.onclick=()=>show('scr-home'); }
+  { const b=document.getElementById('diaQNext'); if(b) b.onclick=()=>{ diaQShift++; const q=document.getElementById('diaQ'); if(q) q.textContent=diaQuestion(diaSelDate); }; }
   { const inp=document.getElementById('diaInput');
     if(inp) inp.oninput=()=>{
       const hint=document.getElementById('diaSaveHint'); if(hint){ hint.textContent='Зберігаю…'; hint.style.opacity='1'; }
@@ -28734,6 +28376,7 @@
   { const l=document.getElementById('diaList');
     if(l) l.addEventListener('click',e=>{
       const it=e.target.closest('[data-diaopen]'); if(!it) return;
+      if(!DIA_DS_RE.test(it.dataset.diaopen||'')) return;
       diaSelDate=it.dataset.diaopen; renderDiary();
       const inp=document.getElementById('diaInput'); if(inp) inp.focus();
     });
@@ -28753,7 +28396,8 @@
     if(trEl){
       const a=diaWeekAvg(mon), b=diaWeekAvg(diaAddDays(mon,-7));
       if(a&&b){
-        trEl.textContent=(a-b>0.3)?'настрій ↑':((b-a>0.3)?'настрій ↓':'настрій →');
+        const en=diaLangEn();
+        trEl.textContent=(a-b>0.3)?(en?'better than last week':'краще, ніж минулого тижня'):((b-a>0.3)?(en?'harder than last week':'важче, ніж минулого тижня'):(en?'like last week':'як минулого тижня'));
         trEl.style.color=(a-b>0.3)?'var(--owed)':((b-a>0.3)?'var(--owe)':'var(--muted)');
       } else trEl.textContent='';
     }
@@ -28763,7 +28407,7 @@
       bEl.innerHTML=diaWeekDss(mon).map(ds=>{
         const m=diaMoodOf(ds);
         const h=m?Math.round(m.v/5*100):8;
-        const tip=diaFmtDate(ds)+(m?' · '+DIA_MOODS[m.v-1]+(m.src==='ai'?' (оцінка AI)':''):' · нема запису');
+        const tip=diaFmtDate(ds)+(m?' · '+diaMoodWord(m.v)+(m.src==='ai'?' (оцінка ШІ)':''):' · нема запису');
         return '<div class="dwb '+(m?m.src:'no')+'" style="height:'+h+'%" title="'+diaEsc(tip)+'"></div>';
       }).join('');
     }
@@ -28774,17 +28418,8 @@
       if(saved&&saved.text){ out.style.display='block'; out.textContent=saved.text; }
       else { out.style.display='none'; out.textContent=''; }
     }
-    if(btn&&!btn.disabled) btn.textContent=(saved&&saved.text)?'🧠 Оновити аналіз тижня':'🧠 Повний аналіз тижня';
-    // настрій за 30 днів
-    const mo=document.getElementById('diaMonthBars');
-    if(mo){
-      const cells=[];
-      for(let i=29;i>=0;i--){
-        const ds=diaDs(-i); const m=diaMoodOf(ds);
-        cells.push('<div class="dwb sm '+(m?m.src:'no')+'" style="height:'+(m?Math.round(m.v/5*100):6)+'%" title="'+diaEsc(diaFmtDate(ds))+'"></div>');
-      }
-      mo.innerHTML=cells.join('');
-    }
+    if(btn&&!btn.disabled) btn.textContent=(saved&&saved.text)?'Оновити аналіз тижня':'Повний аналіз тижня';
+    diaRenderMonth();
     // минулі тижні зі записами
     const wl=document.getElementById('diaWeeksList');
     if(wl){
@@ -28794,15 +28429,48 @@
       const list=Object.keys(mons).sort().reverse().slice(0,10);
       wl.innerHTML=list.map(m=>{
         const n=mons[m]; const an=diaInsights.weeks&&diaInsights.weeks[m];
-        return '<div class="dia-week-row'+(m===mon?' on':'')+'" data-diaweek="'+m+'">'
-          +'<span class="dwr-ic">🧠</span>'
-          +'<span class="dwr-t">'+diaFmtRange(m)+' · '+n+' '+diaPlural(n,'запис','записи','записів')+(an?' · аналіз збережено':'')+'</span>'
-          +'<span class="dwr-ch">›</span></div>';
+        return '<button class="dia-week-row'+(m===mon?' on':'')+'" data-diaweek="'+diaEsc(m)+'">'
+          +'<span class="dwr-t"><b>'+diaFmtRange(m)+'</b><small>'+n+' '+diaPlural(n,'запис','записи','записів')+(an?' · є аналіз':'')+'</small></span>'
+          +'<span class="dwr-ch" aria-hidden="true">›</span></button>';
       }).join('');
       wl.querySelectorAll('[data-diaweek]').forEach(el=>{ el.onclick=()=>{ diaViewWeek=el.dataset.diaweek; renderDiaView(); }; });
     }
   }
-  // 🧠 аналіз одного тижня; результат зберігається назавжди у diaInsights.weeks
+  /* ── календар місяця (редизайн «Огляду», 30.11.2026): день — колір настрою; свій настрій — суцільно,
+     оцінка ШІ — пунктирна рамка. Тап по дню — відкрити його у «Записі». Лише читання. */
+  let diaMonthCur='';   // 'YYYY-MM' місяця на екрані ('' — поточний)
+  function diaRenderMonth(){
+    const g=document.getElementById('diaMonthGrid'); if(!g) return;
+    const today=plTodayStr(), ym=diaMonthCur||today.slice(0,7);
+    const y=+ym.slice(0,4), mo=+ym.slice(5,7)-1, en=diaLangEn();
+    const t=document.getElementById('diaMTitle');
+    if(t){ try{ const s=new Date(y,mo,1).toLocaleDateString(en?'en-GB':'uk-UA',{month:'long',year:'numeric'}); const c=s.replace(/\s*р\.?$/,''); t.textContent=c.charAt(0).toUpperCase()+c.slice(1); }catch(_){ t.textContent=ym; } }
+    const wd=document.getElementById('diaMWd'); if(wd) wd.innerHTML=(en?['Mo','Tu','We','Th','Fr','Sa','Su']:['пн','вт','ср','чт','пт','сб','нд']).map(x=>'<span>'+x+'</span>').join('');
+    const first=new Date(y,mo,1), lead=(first.getDay()+6)%7, days=new Date(y,mo+1,0).getDate();
+    let html=''; for(let i=0;i<lead;i++) html+='<span class="dmc empty"></span>';
+    for(let d=1; d<=days; d++){
+      const ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const m=diaMoodOf(ds), fut=ds>today;
+      const lbl=diaFmtDate(ds)+(m?', '+diaMoodWord(m.v)+(m.src==='ai'?(en?' (AI estimate)':' (оцінка ШІ)'):''):(diaHasEntry(ds)?(en?', entry':', є запис'):''));
+      html+='<button class="dmc'+(m?' m'+m.v+(m.src==='ai'?' ai':''):(diaHasEntry(ds)?' has':''))+(ds===today?' today':'')+'" data-dmc="'+ds+'"'
+        +(fut?' disabled':'')+' aria-label="'+diaEsc(lbl)+'">'+d+'</button>';
+    }
+    g.innerHTML=html;
+    g.querySelectorAll('[data-dmc]').forEach(b=>b.onclick=()=>goDiary(b.dataset.dmc));
+    const nx=document.getElementById('diaMNext'); if(nx) nx.disabled=ym>=today.slice(0,7);
+    const lg=document.getElementById('diaMLegend');
+    if(lg) lg.innerHTML=[1,2,3,4,5].map(v=>'<span><i class="m'+v+'"></i>'+diaEsc(diaMoodWord(v))+'</span>').join('')
+      +'<span><i class="ai-k"></i>'+(en?'AI estimate':'оцінка ШІ')+'</span>';
+  }
+  function diaMonthShift(k){
+    const ym=diaMonthCur||plTodayStr().slice(0,7), d=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+k, 1);
+    const n=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    if(n>plTodayStr().slice(0,7)) return;
+    diaMonthCur=n; diaRenderMonth();
+  }
+  { const p=document.getElementById('diaMPrev'); if(p) p.onclick=()=>diaMonthShift(-1);
+    const n=document.getElementById('diaMNext'); if(n) n.onclick=()=>diaMonthShift(1); }
+  // аналіз одного тижня; результат зберігається назавжди у diaInsights.weeks
   async function diaWeekAnalyze(){
     const btn=document.getElementById('diaWeekBtn');
     const out=document.getElementById('diaWeekOut');
@@ -29094,14 +28762,21 @@
     if(home) home.style.display=book?'none':'';
     if(view) view.style.display=book?'':'none';
     if(book){ renderDiaBook(book); return; }
-    grid.innerHTML=diaBooks.books.map(b=>{
-      const n=(diaBooks.entries[b.id]||[]).length;
-      return '<div class="dia-book" style="--bc:'+safeColor(b.color,'#8b7cff')+'" data-diabook="'+diaEsc(b.id)+'">'
-        +'<div class="db-ic">'+diaEsc(b.emoji)+'</div><div class="db-t">'+diaEsc(b.name)+'</div>'
-        +'<div class="db-n">'+n+' '+diaPlural(n,'запис','записи','записів')+'</div>'
-        +(diaFolderOf(b)?'<div class="db-f" data-i18n-skip="1">'+diaEsc(diaFolderOf(b).name)+'</div>':'')+'</div>';
-    }).join('');
+    /* полиця корінцями (редизайн 30.11.2026): висота корінця — від кількості записів (120–200 px),
+       колір — колір щоденника; назва вертикально. Останнім — «＋», що відкриває форму створення. */
+    const maxN=Math.max(1,...diaBooks.books.map(b=>{ const a=diaBooks.entries[b.id]; return Array.isArray(a)?a.length:0; }));
+    grid.innerHTML='<div class="dia-shelf" role="group" aria-label="Полиця щоденників">'+diaBooks.books.map(b=>{
+      const arr=diaBooks.entries[b.id], n=Array.isArray(arr)?arr.length:0, f=diaFolderOf(b);   // лише масив: інакше «length» міг би бути рядком із хмари
+      const h=Math.round(120+80*Math.min(1,n/maxN));
+      const lbl=b.name+', '+n+' '+diaPlural(n,'запис','записи','записів')+(f?', у папці «'+f.name+'»':'');
+      return '<button class="dia-spine" style="--bc:'+safeColor(b.color,'#8b7cff')+';height:'+h+'px" data-diabook="'+diaEsc(b.id)+'" aria-label="'+diaEsc(lbl)+'">'
+        +'<span class="ds-e" aria-hidden="true">'+diaEsc(b.emoji||'')+'</span>'
+        +'<span class="ds-t" data-i18n-skip="1">'+diaEsc(b.name)+'</span>'
+        +'<span class="ds-n">'+n+'</span>'+(f?'<span class="ds-f" aria-hidden="true"></span>':'')+'</button>';
+    }).join('')+'<button class="dia-spine add" data-diabooknew aria-label="Новий щоденник"><span aria-hidden="true">＋</span></button></div>';
     grid.querySelectorAll('[data-diabook]').forEach(el=>{ el.onclick=()=>{ diaCurBook=el.dataset.diabook; renderDiaBooks(); }; });
+    const nb=grid.querySelector('[data-diabooknew]');
+    if(nb) nb.onclick=()=>{ const f=document.getElementById('diaBookForm'); if(f){ f.style.display=''; renderDiaBooks(); const i=document.getElementById('diaBookName'); if(i) i.focus(); } };
     // пікери форми створення (поле назви не перемальовуємо, щоб не губити введене)
     const em=document.getElementById('diaBookEmojis'), co=document.getElementById('diaBookColors');
     if(em){
@@ -29143,7 +28818,7 @@
     }
     const l=document.getElementById('diaBookList'); if(!l) return;
     const arr=diaBookMonth?all.filter(e=>mKey(e.ts)===diaBookMonth):all;
-    l.className='dia-list dia-bk-grid';
+    l.className='dia-list dia-bk-grid dia-bk-col';
     l.innerHTML=arr.length?arr.map(e=>{
       const d=new Date(e.ts);
       const au=e.audio?'<button class="db-play" data-dbplay="'+diaEsc(e.id)+'" style="background:none;border:0;color:var(--bc);cursor:pointer;padding:0;font-size:13px;font-weight:800">▶ 🎙 '+diaFmtDur(e.audio.dur||0)+'</button>':'';
@@ -41477,6 +41152,7 @@
     if(!wide||hid){ if(a) a.remove(); scr.classList.remove('lk-has'); return; }
     if(!a){ a=document.createElement('aside'); a.id='lkAside'; a.setAttribute('aria-label','Звʼязки папки'); scr.appendChild(a); }
     scr.classList.add('lk-has');
+    a.inert=document.body.classList.contains('ai-open');   // під панеллю Флоу — не ловить Tab і не читається вголос (30.11.2026)
     a.innerHTML=lkPanelHTML(fk); lkBind(a,fk,lkAsideSync);
     { const c=a.querySelector('[data-lkcfg]'); if(c) c.onclick=()=>lkSheet(fk); }
     { const h=a.querySelector('[data-lkhide]'); if(h) h.onclick=()=>{ try{ localStorage.setItem('lkAsideHidden','1'); }catch(_){} lkAsideSync(); }; }
@@ -53626,1121 +53302,7 @@ try{
 </script>
 
 
-<style id="fd26css-planner">
-/* ══ FD26 · Планер-день: E-матриця + G-кабіна ══ */
-/* ── матриця-бенто (згори) ── */
-#scr-planner .pl-mx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#scr-planner .pl-mq{position:relative;border-radius:18px;padding:12px 12px 10px;min-height:92px;overflow:hidden;
-  border:1px solid rgba(255,255,255,.08)!important;
-  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:transform .35s cubic-bezier(.22,1.36,.36,1)}
-#scr-planner .pl-mq:active{transform:scale(.97)}
-#scr-planner .pl-mq::before{content:"";position:absolute;left:0;right:0;top:0;height:2.5px;background:var(--mqc,#8b7cff)}
-#scr-planner .pl-mq.q1{--mqc:#ff6b7d}#scr-planner .pl-mq.q2{--mqc:#8b7cff}
-#scr-planner .pl-mq.q3{--mqc:#f0b429}#scr-planner .pl-mq.q4{--mqc:#6f7890}
-#scr-planner .pl-mq h5{color:var(--mqc)!important}
-/* ── вогник-now-line ── */
-#scr-planner .pl-nowline{position:relative!important;height:0!important;margin:4px 0 14px!important;border:0!important;background:none!important;overflow:visible!important}
-#scr-planner .pl-nowline::before{content:"";position:absolute;left:34px;top:-8px;width:16px;height:16px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ffd9a8,#ff9d5c 55%,#ff5c8a);
-  box-shadow:0 0 16px rgba(255,157,92,.85),0 0 40px rgba(255,92,138,.4);animation:fdFlame 2.4s ease-in-out infinite}
-#scr-planner .pl-nowline::after{content:"";position:absolute;left:48px;right:0;top:0;height:1.5px;background:linear-gradient(90deg,#ff9d5c,transparent)}
-#scr-planner .pl-nowline em{position:absolute;right:2px;top:-17px;font-size:10px;font-weight:800;color:#ff9d5c;font-style:normal;background:none!important;border:0!important;padding:0!important}
-@keyframes fdFlame{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
-/* ── гепи ── */
-#scr-planner .pl-gap{border:1.5px dashed rgba(139,124,255,.32)!important;background:rgba(139,124,255,.05)!important;
-  color:var(--accent,#8b7cff)!important;border-radius:14px!important;font-weight:800;transition:transform .2s}
-#scr-planner .pl-gap:active{transform:scale(.97)}
-/* ── нау-кард ── */
-#scr-planner .pl-nowcard.fd-nctap{cursor:pointer;transition:transform .35s cubic-bezier(.22,1.36,.36,1)}
-#scr-planner .pl-nowcard.fd-nctap:active{transform:scale(.98)}
-.fd-ncmini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.fd-ncchip{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted,#8f8aa8)}
-.fd-ncfol{background:color-mix(in srgb,var(--fc,#8b7cff) 18%,transparent);color:var(--fc,#c4a8ff)}
-.fd-nchint{margin-left:auto;color:var(--accent2,#c4a8ff);background:transparent}
-/* ── блоки стрічки: пружина ── */
-#scr-planner .pl-flowblk{transition:transform .35s cubic-bezier(.22,1.36,.36,1)}
-#scr-planner .pl-flowblk:active{transform:scale(.98)}
-/* ══ Кабіна блоку (G) ══ */
-.fd-cab{position:fixed;inset:0;z-index:250;display:none;flex-direction:column;
-  background:radial-gradient(120% 60% at 50% -8%,#0d0a1c 0%,#07060e 58%);color:var(--text,#eceaf6)}
-.fd-cab.on{display:flex;animation:fdCabIn .45s cubic-bezier(.22,1.36,.36,1)}
-@keyframes fdCabIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.fd-cab-h{display:flex;align-items:center;gap:11px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;flex:none}
-.fd-cab-back{width:38px;height:38px;border-radius:13px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:inherit;font-size:17px;font-weight:800;flex:none;cursor:pointer;font-family:inherit}
-.fd-cab-t{flex:1;min-width:0}
-.fd-cab-t b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fd-cab-t small{display:block;font-size:11px;color:var(--muted,#8f8aa8);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
-.fd-cab-b{flex:1;overflow-y:auto;padding:4px 16px calc(50px + env(safe-area-inset-bottom))}
-.fd-cab-hero{border-radius:22px;padding:15px 16px;margin-bottom:12px;position:relative;overflow:hidden;
-  background:linear-gradient(150deg,color-mix(in srgb,var(--bc,#5b8def) 26%,#141826),#12151f 62%);
-  border:1px solid color-mix(in srgb,var(--bc,#5b8def) 32%,rgba(255,255,255,.08))}
-.fd-cab-hero h3{margin:0 0 3px;font-size:20px;font-weight:800}
-.fd-cab-hero .sub{font-size:12px;color:var(--muted,#8f8aa8);font-weight:700}
-.fd-cab-hero .bar{height:6px;background:rgba(255,255,255,.09);border-radius:99px;margin-top:11px;overflow:hidden}
-.fd-cab-hero .bar i{display:block;height:100%;background:var(--bc,#5b8def);border-radius:99px;transition:width 1s}
-.fd-sec{border-radius:20px;padding:13px 14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08);
-  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
-.fd-sec .sh{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#8f8aa8);margin-bottom:9px}
-.fd-sec .sh .r{margin-left:auto;font-size:10px;color:var(--accent2,#c4a8ff)}
-.fd-fchips{display:flex;gap:7px;flex-wrap:wrap}
-.fd-fchips button{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:var(--muted,#8f8aa8);
-  border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;transition:.2s}
-.fd-fchips button.on{background:color-mix(in srgb,var(--fc,#8b7cff) 22%,transparent);
-  border-color:color-mix(in srgb,var(--fc,#8b7cff) 45%,transparent);color:var(--text,#eceaf6)}
-.fd-tdprog{height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin-bottom:10px}
-.fd-tdprog i{display:block;height:100%;background:linear-gradient(90deg,#34c77b,#2aa869);border-radius:99px;transition:width .5s}
-.fd-tdrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.055)}
-.fd-tdrow:last-of-type{border-bottom:0}
-.fd-tdrow .ck{width:25px;height:25px;border-radius:8px;border:1.8px solid rgba(255,255,255,.18);background:transparent;color:transparent;font-size:11px;display:grid;place-items:center;flex:none;cursor:pointer;transition:.35s cubic-bezier(.22,1.36,.36,1)}
-.fd-tdrow.dn .ck{background:linear-gradient(135deg,#34c77b,#2aa869);border-color:transparent;color:#06160e;transform:scale(1.08)}
-.fd-tdrow .tt{flex:1;font-size:14px;font-weight:700}
-.fd-tdrow.dn .tt{color:var(--muted,#8f8aa8);text-decoration:line-through}
-.fd-tdrow .del{width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.05);color:var(--muted,#8f8aa8);font-size:11px;flex:none;cursor:pointer}
-.fd-addrow{display:flex;gap:8px;margin-top:10px}
-.fd-addrow input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:13px;padding:11px 13px;color:var(--text,#eceaf6);font-size:14px;font-weight:600;outline:none;min-width:0;font-family:inherit}
-.fd-addrow input:focus{border-color:rgba(139,124,255,.5)}
-.fd-addrow .go{border:0;border-radius:13px;padding:0 16px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#8b7cff,#6e5df0);cursor:pointer;font-family:inherit}
-.fd-note{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px 13px;color:var(--text,#eceaf6);font-size:14px;line-height:1.55;outline:none;font-family:inherit}
-.fd-note:focus{border-color:rgba(139,124,255,.5)}
-.fd-cab-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:2px}
-.fd-cab-acts button{border:0;border-radius:14px;padding:13px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
-.fd-cab-done{background:linear-gradient(135deg,#34c77b,#2aa869);color:#06160e}
-.fd-cab-edit{background:rgba(255,255,255,.07);color:var(--text,#eceaf6);border:1px solid rgba(255,255,255,.10)!important}
-@media (prefers-reduced-motion:reduce){#scr-planner *,#scr-planner *::before,.fd-cab,.fd-cab *{animation:none!important;transition:none!important}}
-</style>
-<script id="fd26js-planner">
-(function(){
-"use strict";
-try{
-  if(window.__fdPl26) return; window.__fdPl26=true;
-  var DN=["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
-  var MN=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
-  function fdDs(){ try{ var p=plData(); return p.selDate||plTodayStr(); }catch(_){ return ''; } }
-  function fdBlockById(id){ try{ return (plBlocksFor(fdDs())||[]).find(function(b){return String(b.id)===String(id)}); }catch(_){ return null; } }
-  function fdDateLbl(){ try{ var ds=fdDs(); var o=new Date(ds+"T12:00:00");
-    return (ds===plTodayStr()?"Сьогодні · ":"")+DN[o.getDay()]+", "+o.getDate()+" "+MN[o.getMonth()]; }catch(_){ return ''; } }
 
-  /* ══ Кабіна блоку (G) ══ */
-  var fdCabId=null;
-  function fdCabinEl(){
-    var el=document.getElementById('fdCabin');
-    if(!el){ el=document.createElement('div'); el.id='fdCabin'; el.className='fd-cab'; document.body.appendChild(el); }
-    return el;
-  }
-  window.fdOpenCabin=function(bid){ try{ fdCabId=bid; fdCabinEl().classList.add('on'); fdDrawCabin(); }catch(e){ console.error('fdOpenCabin',e); } };
-  function fdCloseCabin(){ try{ var el=document.getElementById('fdCabin'); if(el) el.classList.remove('on'); fdCabId=null; plRerender(); }catch(_){} }
-  function fdDrawCabin(){
-    var b=fdBlockById(fdCabId); var el=fdCabinEl();
-    if(!b){ fdCloseCabin(); return; }
-    if(!Array.isArray(b.subtasks)) b.subtasks=[];
-    var cc=(typeof PL_COL!=='undefined'&&PL_COL[b.c])||'#5b8def';
-    var end=plBlockEnd(b), eh=Math.min(end,24);
-    var isToday=fdDs()===plTodayStr();
-    var now=new Date(); var nowDec=now.getHours()+now.getMinutes()/60;
-    var live=isToday&&nowDec>=b.h&&nowDec<eh;
-    var p=live?((nowDec-b.h)/(Math.max(.1,eh-b.h))):(b.done?1:0);
-    var dn=b.subtasks.filter(function(s){return s.done}).length;
-    var fkeys=(typeof order!=='undefined'&&Array.isArray(order))?order:Object.keys(typeof folders!=='undefined'?folders:{});
-    var chips='<button class="'+(!b.folder?'on':'')+'" style="--fc:#6f7890" data-fdfol="">— без папки</button>'+
-      fkeys.filter(function(k){return !!folders[k]}).map(function(k){ var f=folders[k];
-        return '<button class="'+(b.folder===k?'on':'')+'" style="--fc:'+safeColor(f.c,'#8b7cff')+'" data-fdfol="'+escAttr(k)+'">'+esc(f.emoji||'📁')+' '+esc(f.name||k)+'</button>';
-      }).join('');
-    var tds=b.subtasks.map(function(s,i){ var txt=s.text||s.t||'';
-      return '<div class="fd-tdrow'+(s.done?' dn':'')+'"><button class="ck" data-fdtd="'+i+'">✓</button><div class="tt" data-i18n-skip="1">'+esc(txt)+'</div><button class="del" data-fdtddel="'+i+'">✕</button></div>';
-    }).join('');
-    var prog=b.subtasks.length?'<div class="fd-tdprog"><i style="width:'+(dn/b.subtasks.length*100)+'%"></i></div>':'';
-    el.innerHTML=
-      '<div class="fd-cab-h"><button class="fd-cab-back" id="fdCabBack">‹</button>'+
-        '<div class="fd-cab-t"><b>'+esc(b.t)+'</b><small>'+fdDateLbl()+'</small></div></div>'+
-      '<div class="fd-cab-b">'+
-        '<div class="fd-cab-hero" style="--bc:'+cc+'"><h3>'+esc(b.t)+'</h3>'+
-          '<div class="sub">'+plHM(b.h)+'–'+plHM(eh)+(end>24?' (→ наст. день)':'')+(live?(' · іде зараз · '+Math.round(p*100)+'%'):(b.done?' · виконано ✓':''))+'</div>'+
-          '<div class="bar"><i style="width:'+(p*100).toFixed(1)+'%"></i></div></div>'+
-        '<div class="fd-sec"><div class="sh">📁 Папка / проєкт</div><div class="fd-fchips">'+chips+'</div></div>'+
-        '<div class="fd-sec"><div class="sh">☑ Туду блоку <span class="r">'+dn+'/'+b.subtasks.length+'</span></div>'+prog+
-          (tds||'<div style="font-size:12px;color:var(--muted,#8f8aa8);font-weight:700">Поки порожньо — додай перший крок.</div>')+
-          '<div class="fd-addrow"><input id="fdTdNew" placeholder="Новий пункт" enterkeyhint="done"><button class="go" id="fdTdGo">＋</button></div></div>'+
-        '<div class="fd-sec"><div class="sh">📝 Нотатка блоку</div><textarea class="fd-note" id="fdNote" placeholder="Все важливе про цей блок…"></textarea></div>'+
-        '<div class="fd-cab-acts">'+
-          '<button class="fd-cab-done" id="fdCabDone">'+(b.done?'↺ Не виконано':'✓ Виконано')+'</button>'+
-          '<button class="fd-cab-edit" id="fdCabEdit">⚙️ Час і налаштування</button></div>'+
-      '</div>';
-    document.getElementById('fdCabBack').onclick=fdCloseCabin;
-    el.querySelectorAll('[data-fdfol]').forEach(function(x){ x.onclick=function(){
-      var k=x.dataset.fdfol; if(k){ b.folder=k; } else { delete b.folder; }
-      saveGoals(); fdDrawCabin(); }; });
-    el.querySelectorAll('[data-fdtd]').forEach(function(x){ x.onclick=function(){
-      var s=b.subtasks[+x.dataset.fdtd]; if(s){ s.done=!s.done; saveGoals(); fdDrawCabin(); } }; });
-    el.querySelectorAll('[data-fdtddel]').forEach(function(x){ x.onclick=function(){
-      var i=+x.dataset.fdtddel, gone=b.subtasks.splice(i,1)[0]; saveGoals(); fdDrawCabin();
-      // ✕ біля чекбокса стирає одразу — даємо повернути
-      if(gone&&window.flowUndoToast) window.flowUndoToast('Підзадачу видалено',function(){
-        b.subtasks.splice(Math.min(i,b.subtasks.length),0,gone); saveGoals(); fdDrawCabin(); }); }; });
-    var tg=document.getElementById('fdTdGo'), ti=document.getElementById('fdTdNew');
-    tg.onclick=function(){ var v=(ti.value||'').trim(); if(!v) return;
-      b.subtasks.push({text:v,done:false}); saveGoals(); fdDrawCabin();
-      setTimeout(function(){ var n=document.getElementById('fdTdNew'); if(n) n.focus(); },60); };
-    ti.addEventListener('keydown',function(e){ if(e.key==='Enter') tg.click(); });
-    var nt=document.getElementById('fdNote'); nt.value=b.note||'';
-    nt.onchange=function(){ b.note=nt.value; saveGoals(); };
-    document.getElementById('fdCabDone').onclick=function(){
-      try{ if(typeof plCompleteBlock==='function'){ plCompleteBlock(b.id); } else { b.done=!b.done; saveGoals(); } }catch(_){ b.done=!b.done; saveGoals(); }
-      setTimeout(fdDrawCabin,80);
-    };
-    document.getElementById('fdCabEdit').onclick=function(){
-      var id=b.id; fdCloseCabin(); setTimeout(function(){ try{ plEditBlock(id); }catch(_){} },90);
-    };
-  }
-
-  /* ══ пост-рендер планера ══ */
-  function fdEnhance(c){
-    var p=plData(); if(p.scope!=='day') return;
-    /* 1) матриця важливого — над «Зараз» */
-    try{
-      var ml=c.querySelector('[data-plcoll="mx"]');
-      var anchor=c.querySelector('.pl-nowcard')||c.querySelector('.pl-nownext')||c.querySelector('.pl-rollover')||c.querySelector('.pl-flow');
-      if(ml&&anchor&&anchor.parentNode){
-        var mx=c.querySelector('.pl-mx'); var mclr=c.querySelector('[data-mxclear]');
-        var frag=document.createDocumentFragment();
-        frag.appendChild(ml); if(mx) frag.appendChild(mx); if(mclr) frag.appendChild(mclr);
-        anchor.parentNode.insertBefore(frag,anchor);
-      }
-    }catch(_){}
-    /* 2) тап по блоку стрічки → Кабіна */
-    c.querySelectorAll('[data-plblk]').forEach(function(el){
-      el.onclick=function(){ window.fdOpenCabin(el.dataset.plblk); };
-    });
-    /* 3) нау-кард: міні-чіпи + тап → Кабіна */
-    try{
-      var nc=c.querySelector('.pl-nowcard');
-      if(nc&&!nc.__fd){
-        var info=plNowInfo(); var b=info&&info.cur;
-        if(b){
-          nc.__fd=1;
-          if(!Array.isArray(b.subtasks)) b.subtasks=[];
-          var dn=b.subtasks.filter(function(s){return s.done}).length;
-          var chips='';
-          if(b.folder&&typeof folders!=='undefined'&&folders[b.folder]){ var f=folders[b.folder];
-            chips+='<span class="fd-ncchip fd-ncfol" style="--fc:'+safeColor(f.c,'#8b7cff')+'">'+esc(f.emoji||'📁')+' '+esc(f.name||'Папка')+'</span>'; }
-          if(b.subtasks.length) chips+='<span class="fd-ncchip">☑ '+dn+'/'+b.subtasks.length+'</span>';
-          if(b.note) chips+='<span class="fd-ncchip">📝 нотатка</span>';
-          chips+='<span class="fd-ncchip fd-nchint">відкрити ›</span>';
-          var div=document.createElement('div'); div.className='fd-ncmini'; div.innerHTML=chips;
-          nc.appendChild(div);
-          nc.classList.add('fd-nctap');
-          nc.addEventListener('click',function(e){ if(e.target.closest('button')) return; window.fdOpenCabin(b.id); });
-        }
-      }
-    }catch(_){}
-  }
-
-  var _rp=window.renderPlanner;
-  if(typeof _rp==='function'){
-    window.renderPlanner=function(c){ _rp(c); try{ fdEnhance(c); }catch(e){ console.error('fdEnhance',e); } };
-  }
-  /* якщо кабіна відкрита — жити з оновленнями (у фоні — спати) */
-  (window.visInterval||setInterval)(function(){ try{
-    var el=document.getElementById('fdCabin');
-    if(el&&el.classList.contains('on')&&fdCabId&&document.activeElement&&document.activeElement.tagName!=='TEXTAREA'&&document.activeElement.tagName!=='INPUT') fdDrawCabin();
-  }catch(_){} },60000);
-}catch(e){ console.error('fd26js-planner',e); }
-})();
-</script>
-
-
-<style id="fd26css-month">
-/* ══ Flow Design 2026 · «Nightfire Glass» · шар «Планування місяця» ══ */
-:root{
-  --fd-violet:#8b7cff; --fd-violet2:#c4a8ff;
-  --fd-ember:#ff9d5c; --fd-ember2:#ff5c8a;
-  --fd-glass-hi:rgba(255,255,255,.14);
-  --fd-glass-line:rgba(255,255,255,.08);
-  --fd-r-lg:24px; --fd-r-md:18px; --fd-r-sm:13px;
-  --fd-spring:cubic-bezier(.22,1.36,.36,1);
-  --f26-fnt:Manrope,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-}
-/* скло — тільки нічна тема, світлу не чіпаємо */
-html:not([data-theme="light"]):not(.t-light) .f26m{
-  background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
-  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
-  border-color:var(--fd-glass-line);
-  box-shadow:inset 0 1px 0 var(--fd-glass-hi),0 12px 34px rgba(0,0,0,.35);
-}
-@supports not (backdrop-filter:blur(1px)){ html:not([data-theme="light"]):not(.t-light) .f26m{background:#14121f;} }
-
-.f26m{background:var(--card);border:1px solid var(--line);border-radius:var(--fd-r-lg);
-  padding:15px;margin-bottom:14px;overflow:hidden;}
-.f26m svg{flex-shrink:0;}
-.f26m .i{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-
-/* ── шапка ── */
-.f26m-h{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;
-  transition:transform .45s var(--fd-spring);}
-.f26m-h:active{transform:scale(.985);}
-.f26m-hi{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;
-  background:rgba(139,124,255,.14);color:var(--fd-violet2);}
-.f26m-h h4{font:800 13.5px/1.2 var(--f26-fnt);letter-spacing:-.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.f26m-h .sb{font:600 10.5px/1.3 var(--f26-fnt);color:var(--muted);margin-top:3px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.f26m-pill{font:800 10.5px/1 var(--f26-fnt);color:var(--muted);padding:5px 9px;border-radius:20px;
-  background:rgba(255,255,255,.06);white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0;}
-.f26m-pill.warm{background:linear-gradient(135deg,rgba(255,157,92,.2),rgba(255,92,138,.12));color:var(--fd-ember);}
-.f26m-chev{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;
-  background:rgba(255,255,255,.06);border:1px solid var(--fd-glass-line);color:var(--muted);
-  transition:transform .45s var(--fd-spring);}
-.f26m.open>.f26m-h .f26m-chev,.pl-budget.f26m-open .f26m-chev{transform:rotate(180deg);}
-
-.f26m-fold{display:grid;grid-template-rows:0fr;opacity:0;
-  transition:grid-template-rows .45s var(--fd-spring),opacity .3s ease;}
-.f26m.open>.f26m-fold,.pl-budget.f26m-open .f26m-fold{grid-template-rows:1fr;opacity:1;}
-.f26m-fold>div{overflow:hidden;}
-.f26m-in{padding-top:15px;}
-
-/* один оркестрований момент: поява при розкритті */
-.f26m.stg .f26m-in>*{animation:f26rise .5s var(--fd-spring) both;}
-.f26m.stg .f26m-in>*:nth-child(2){animation-delay:.04s}
-.f26m.stg .f26m-in>*:nth-child(3){animation-delay:.07s}
-.f26m.stg .f26m-in>*:nth-child(4){animation-delay:.1s}
-.f26m.stg .f26m-in>*:nth-child(n+5){animation-delay:.13s}
-@keyframes f26rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-
-/* ── секційні мітки ── */
-.f26m-lbl{font:800 9.5px/1 var(--f26-fnt);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);
-  margin:17px 0 10px;display:flex;align-items:center;gap:7px;}
-.f26m-lbl::after{content:'';flex:1;height:1px;
-  background:linear-gradient(90deg,var(--fd-glass-line),transparent);}
-.f26m-lbl svg{color:var(--fd-violet);opacity:.85;}
-.f26m-in>.f26m-lbl:first-child{margin-top:0;}
-
-.f26m-bar{height:6px;border-radius:5px;background:rgba(255,255,255,.055);overflow:hidden;display:flex;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.28);}
-.f26m-bar i{display:block;height:100%;transition:width .6s var(--fd-spring);}
-.f26m-hint{font:600 10.5px/1.55 var(--f26-fnt);color:var(--muted);margin-top:12px;}
-.f26m-hint b{color:var(--fd-violet2);}
-.f26m-hint em{color:var(--fd-ember);font-style:normal;font-weight:700;}
-
-/* ── рівні ланцюга ── */
-.f26m-lv{display:flex;align-items:stretch;gap:4px;}
-.f26m-lv .n{flex:1;padding:9px 3px 8px;border-radius:14px;text-align:center;
-  background:rgba(255,255,255,.045);border:1px solid var(--fd-glass-line);cursor:pointer;
-  transition:transform .45s var(--fd-spring),background .3s ease;}
-.f26m-lv .n:active{transform:scale(.94);}
-.f26m-lv .n svg{color:var(--muted);opacity:.7;margin-bottom:3px;}
-.f26m-lv .n b{display:block;font:800 16px/1 var(--f26-fnt);font-variant-numeric:tabular-nums;letter-spacing:-.6px;}
-.f26m-lv .n span{display:block;font:800 8px/1.2 var(--f26-fnt);letter-spacing:.3px;color:var(--muted);
-  margin-top:3px;white-space:nowrap;overflow:hidden;}
-.f26m-lv .n.cur{background:rgba(139,124,255,.15);border-color:rgba(139,124,255,.28);}
-.f26m-lv .n.cur b{color:var(--fd-violet2);}
-.f26m-lv .n.cur svg{color:var(--fd-violet);opacity:1;}
-.f26m-lv .n.debt{border-color:rgba(139,124,255,.28);}
-.f26m-lv .n.debt b{color:var(--fd-violet2);}
-.f26m-lv .n.debt b::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;
-  background:var(--fd-ember);vertical-align:super;margin-left:3px;
-  box-shadow:0 0 7px rgba(255,157,92,.8);}
-.f26m-lv .a{align-self:center;color:var(--muted);opacity:.4;display:flex;}
-
-/* ── цілі ── */
-.f26m-g{display:flex;align-items:center;gap:10px;padding:9px 0;
-  border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;}
-.f26m-g:last-of-type{border-bottom:0;}
-.f26m-g.zero{opacity:.42;}
-.f26m-g .e{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;
-  font-size:13px;flex-shrink:0;}
-.f26m-g .m{flex:1;min-width:0;}
-.f26m-g h6{font:800 12px/1.2 var(--f26-fnt);margin-bottom:5px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.f26m-g .v{font:800 10.5px/1 var(--f26-fnt);color:var(--muted);
-  font-variant-numeric:tabular-nums;white-space:nowrap;}
-
-/* ── фокуси ── */
-.f26m-f{display:flex;align-items:center;gap:11px;padding:11px;border-radius:var(--fd-r-md);
-  margin-bottom:8px;background:rgba(255,255,255,.04);border:1px solid var(--fd-glass-line);
-  cursor:pointer;transition:transform .45s var(--fd-spring);}
-.f26m-f:active{transform:scale(.975);}
-.f26m-f .e{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
-  font-size:15px;flex-shrink:0;}
-.f26m-f .m{flex:1;min-width:0;}
-.f26m-f .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;}
-.f26m-f h5{font:800 12.5px/1.2 var(--f26-fnt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.f26m-f .t span{font:800 10.5px/1 var(--f26-fnt);color:var(--muted);
-  font-variant-numeric:tabular-nums;white-space:nowrap;}
-.f26m-f .f{font:600 10px/1.35 var(--f26-fnt);color:var(--muted);margin-top:6px;
-  display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
-.f26m-f .f b{color:var(--fd-violet2);font-weight:700;}
-.f26m-f .f u{text-decoration:none;color:var(--muted);opacity:.55;}
-.f26m-ghost{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;
-  border-radius:var(--fd-r-md);cursor:pointer;border:1px dashed var(--fd-glass-line);
-  background:transparent;color:var(--muted);font:700 11.5px/1 var(--f26-fnt);
-  transition:transform .45s var(--fd-spring);}
-.f26m-ghost:active{transform:scale(.975);}
-
-/* ── тижні ── */
-.f26m-w{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:var(--fd-r-sm);
-  cursor:pointer;transition:transform .45s var(--fd-spring),background .3s ease;}
-.f26m-w:active{transform:scale(.975);}
-.f26m-w.cur{background:rgba(139,124,255,.1);box-shadow:inset 0 0 0 1px rgba(139,124,255,.22);}
-.f26m-w .n{width:24px;flex-shrink:0;font:800 11.5px/1 var(--f26-fnt);color:var(--fd-violet2);}
-.f26m-w .m{flex:1;min-width:0;}
-.f26m-w .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;}
-.f26m-w .d{font:600 11px/1 var(--f26-fnt);color:var(--muted);white-space:nowrap;}
-.f26m-w .h{font:800 11px/1 var(--f26-fnt);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.f26m-w.hot .h{color:var(--fd-ember);}
-.f26m-w .ar{color:var(--muted);opacity:.45;transition:transform .45s var(--fd-spring);}
-.f26m-w.on .ar{transform:rotate(90deg);}
-.f26m-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:2px 8px 11px;}
-.f26m-wd .c{border-radius:10px;background:rgba(255,255,255,.035);padding:6px 2px 5px;text-align:center;
-  cursor:pointer;transition:transform .45s var(--fd-spring);}
-.f26m-wd .c:active{transform:scale(.9);}
-.f26m-wd .c.td{box-shadow:0 0 0 1.5px rgba(139,124,255,.7);}
-.f26m-wd .c .dd{font:800 8.5px/1 var(--f26-fnt);color:var(--muted);}
-.f26m-wd .c .nn{font:800 11px/1 var(--f26-fnt);margin:3px 0 5px;}
-.f26m-wd .c .st{display:flex;flex-direction:column;gap:1.5px;height:26px;justify-content:flex-end;}
-.f26m-wd .c .st i{display:block;border-radius:2px;min-height:2px;}
-.f26m-wd .c .hh{font:700 8px/1 var(--f26-fnt);color:var(--muted);margin-top:5px;
-  font-variant-numeric:tabular-nums;}
-
-/* ── дії: рівно один теплий CTA ── */
-.f26m-cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:12px;
-  border:0;border-radius:var(--fd-r-sm);cursor:pointer;margin-top:12px;
-  background:linear-gradient(135deg,var(--fd-ember),var(--fd-ember2));color:#1a0d14;
-  font:800 12.5px/1 var(--f26-fnt);box-shadow:0 8px 22px rgba(255,157,92,.24);
-  transition:transform .45s var(--fd-spring);}
-.f26m-cta:active{transform:scale(.97);}
-.f26m-cta.cool{background:rgba(139,124,255,.14);color:var(--fd-violet2);box-shadow:none;
-  border:1px solid rgba(139,124,255,.26);}
-.f26m-empty{padding:15px;border-radius:var(--fd-r-md);background:rgba(255,255,255,.03);
-  border:1px dashed var(--fd-glass-line);color:var(--muted);
-  font:600 11.5px/1.5 var(--f26-fnt);text-align:center;}
-
-/* ── шторка розкладання ── */
-.f26m-drow{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);}
-.f26m-drow:last-of-type{border-bottom:0;}
-.f26m-drow .tt{font:700 12.5px/1.3 var(--f26-fnt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.f26m-dsel{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
-.f26m-dsel button{padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--field);
-  color:var(--muted);font:700 10.5px/1 var(--f26-fnt);cursor:pointer;
-  transition:transform .45s var(--fd-spring);}
-.f26m-dsel button:active{transform:scale(.94);}
-.f26m-dsel button.on{background:rgba(139,124,255,.2);border-color:rgba(139,124,255,.4);color:var(--text);}
-.f26m-dsel button.on[data-c]{background:color-mix(in srgb,var(--fc,#8b7cff) 24%,transparent);
-  border-color:var(--fc,#8b7cff);}
-.f26m-fxdel{background:none;border:0;color:var(--muted);font:700 11px/1 var(--f26-fnt);
-  cursor:pointer;padding:6px;}
-
-/* ── кільце дня місяця в шапці ── */
-.f26m-ring{position:relative;width:26px;height:26px;flex-shrink:0;}
-.f26m-ring b{position:absolute;inset:0;display:grid;place-items:center;
-  font:800 8.5px/1 var(--f26-fnt);color:var(--fd-violet2);font-variant-numeric:tabular-nums;}
-
-/* ── Пульс місяця ── */
-.f26m-pace{padding:12px;border-radius:var(--fd-r-md);background:rgba(255,255,255,.035);
-  border:1px solid var(--fd-glass-line);}
-.f26m-pace .tp{display:flex;justify-content:space-between;align-items:baseline;
-  font:600 11px/1 var(--f26-fnt);color:var(--muted);margin-bottom:7px;}
-.f26m-pace .tp b{font:800 13px/1 var(--f26-fnt);color:var(--text);}
-.f26m-bar.tm{height:4px;margin-bottom:11px;}
-.f26m-bar.tm i{background:linear-gradient(90deg,var(--fd-violet),var(--fd-violet2));}
-.f26m-pc{display:flex;align-items:center;gap:8px;padding:5px 0;min-width:0;}
-.f26m-pc .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.f26m-pc .nm{flex:1;min-width:0;font:700 11.5px/1.25 var(--f26-fnt);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.f26m-pc .st{font:600 10.5px/1.3 var(--f26-fnt);color:var(--muted);white-space:nowrap;
-  font-variant-numeric:tabular-nums;}
-.f26m-pc .st b{color:var(--fd-violet2);font-weight:800;}
-.f26m-pc .st u{text-decoration:none;color:var(--fd-ember);font-weight:700;}
-
-/* ── майстер ритуалу ── */
-.f26z-dots{display:flex;gap:6px;margin:4px 0 16px;}
-.f26z-dots .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
-.f26z-dots .d i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
-  font:800 10px/1 var(--f26-fnt);color:var(--muted);background:rgba(255,255,255,.06);
-  border:1px solid var(--fd-glass-line);font-style:normal;
-  transition:transform .45s var(--fd-spring),background .3s ease;}
-.f26z-dots .d span{font:700 8.5px/1 var(--f26-fnt);color:var(--muted);letter-spacing:.2px;}
-.f26z-dots .d.on i{background:rgba(139,124,255,.24);border-color:rgba(139,124,255,.45);
-  color:var(--fd-violet2);transform:scale(1.12);}
-.f26z-dots .d.on span{color:var(--fd-violet2);}
-.f26z-dots .d.ok i{background:rgba(139,124,255,.14);color:var(--fd-violet2);border-color:transparent;}
-.f26z-big{font:800 15px/1.3 var(--f26-fnt);letter-spacing:-.3px;margin:2px 0 12px;}
-.f26z-x{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;
-  padding:5px;display:grid;place-items:center;opacity:.7;}
-.f26z-hin{width:74px;margin-left:auto;background:var(--field);border:1px solid var(--line);
-  border-radius:10px;color:var(--text);font:800 12.5px/1 var(--f26-fnt);padding:8px 10px;
-  text-align:right;font-variant-numeric:tabular-nums;}
-.f26z .f26m-cta{margin-top:9px;}
-
-/* ── шліфування ── */
-.f26m-f .e svg,.f26m-g .e svg{display:block;}
-.f26m-cta span{pointer-events:none;}
-.f26m-h>.f26m-hi{box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
-@media (prefers-reduced-motion:reduce){.f26m,.f26m *{animation:none!important;transition:none!important;}}
-</style>
-
-<script id="fd26js-month">
-(function(){
-"use strict";
-try{
-  if(window.__fd26Month) return; window.__fd26Month=true;
-
-  var DOWU=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-  var MPAL=['#e8843c','#5b8def','#8b7cff','#34c77b','#f0b429'];
-  var MAXMF=3;
-
-  /* ── іконографія: SVG-штрих 1.9 + крапкові акценти ── */
-  var ICO={
-    cal:'<rect x="3" y="4.6" width="18" height="16.4" rx="4"/><path d="M8 2.8v3.4M16 2.8v3.4M3 9.9h18"/><circle cx="8.3" cy="14.4" r="1.2" fill="currentColor" stroke="none"/><path d="M12.4 14.4h4M8.3 17.6h8.1" opacity=".55"/>',
-    target:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.7" opacity=".55"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
-    compass:'<circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6l-2.1 4.7-4.7 2.1 2.1-4.7z" fill="currentColor" stroke="none"/>',
-    week:'<rect x="3" y="4.6" width="18" height="16.4" rx="4"/><path d="M3 9.9h18M9 9.9V21M15 9.9V21"/>',
-    layers:'<path d="M12 3.2l8.3 4.5-8.3 4.5-8.3-4.5z"/><path d="M4.2 12.3l7.8 4.2 7.8-4.2" opacity=".7"/><path d="M4.2 16.5l7.8 4.2 7.8-4.2" opacity=".4"/>',
-    inbox:'<path d="M5.4 4.6h13.2a2 2 0 0 1 1.9 1.4l2 6v5a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-5l2-6a2 2 0 0 1 1.9-1.4z"/><path d="M2.7 12h5l1.5 2.8h5.6l1.5-2.8h5"/>',
-    arw:'<path d="M4.5 12h13.4"/><path d="M13.2 7.3l4.7 4.7-4.7 4.7"/>',
-    chevD:'<polyline points="6 9.2 12 15.2 18 9.2"/>',
-    chevR:'<polyline points="9.2 6 15.2 12 9.2 18"/>',
-    plus:'<path d="M12 5.4v13.2M5.4 12h13.2"/>',
-    split:'<circle cx="5.6" cy="12" r="2.1"/><path d="M7.7 12h4.1M11.8 12c2.8 0 2.8-5 5.6-5H20M11.8 12c2.8 0 2.8 5 5.6 5H20"/><polyline points="17.6 4.6 20 7 17.6 9.4"/><polyline points="17.6 14.6 20 17 17.6 19.4"/>',
-    gauge:'<path d="M4.4 15.8a7.8 7.8 0 1 1 15.2 0"/><path d="M12 15.8l3.5-4.7"/><circle cx="12" cy="15.8" r="1.3" fill="currentColor" stroke="none"/>',
-    wand:'<path d="M5.4 18.6L14.6 9.4"/><path d="M17.6 3.9l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" stroke="none"/><path d="M8.2 3.6l.55 1.35L10.1 5.5l-1.35.55L8.2 7.4l-.55-1.35L6.3 5.5l1.35-.55z" fill="currentColor" stroke="none" opacity=".8"/><path d="M18.6 12.6l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" fill="currentColor" stroke="none" opacity=".6"/>',
-    check:'<polyline points="4.6 12.6 9.8 17.8 19.4 6.8"/>',
-    trash:'<path d="M4.5 6.5h15M9.5 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7M6.3 6.5l.9 12.2a2 2 0 0 0 2 1.8h5.6a2 2 0 0 0 2-1.8l.9-12.2"/>'
-  };
-  function ic(n,sz){ sz=sz||14;
-    return '<svg class="i" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||'')+'</svg>'; }
-  function ringSm(pc,col){ var r=10, C=2*Math.PI*r;
-    return '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="transform:rotate(-90deg)">'+
-      '<circle cx="13" cy="13" r="'+r+'" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="2.6"/>'+
-      '<circle cx="13" cy="13" r="'+r+'" fill="none" stroke="'+(col||'#8b7cff')+'" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-Math.max(0,Math.min(1,pc)))).toFixed(1)+'"/></svg>'; }
-
-  function esc2(s){ try{ return esc(s); }catch(_){ return String(s==null?'':s); } }
-  function escA(s){ try{ return escAttr(s); }catch(_){ return String(s==null?'':s).replace(/"/g,'&quot;'); } }
-  function nz(n){ return Math.round(n*10)/10; }
-
-  /* ── ключ місяця та сховище фокусів: p.fd26mf['YYYY-MM'] ── */
-  function curYm(p){ return p.calMonth || plTodayStr().slice(0,7); }
-  function mfList(p,ym){
-    if(!p.fd26mf || typeof p.fd26mf!=='object') p.fd26mf={};
-    var ks=Object.keys(p.fd26mf).sort();
-    while(ks.length>8){ delete p.fd26mf[ks[0]]; ks.shift(); }   // не ростемо вічно
-    if(!Array.isArray(p.fd26mf[ym])) p.fd26mf[ym]=[];
-    return p.fd26mf[ym];
-  }
-  function goalById(id){
-    try{ return (goalsData.goals||[]).find(function(g){ return (g.id||g.name)===id; })||null; }catch(_){ return null; }
-  }
-  // колір і емодзі цілі/фокусу — з даних (хмара, AI) і йдуть у HTML як є, тож чистимо
-  function mfColor(f,i){
-    var g=f&&f.goalId?goalById(f.goalId):null;
-    return safeColor((g&&g.color)||f.color, MPAL[i%MPAL.length]);
-  }
-  function mfEmoji(f){
-    var g=f&&f.goalId?goalById(f.goalId):null;
-    return safeEmoji((g&&g.emoji)||f.emoji) || ic('target',14);
-  }
-  function prevYm(ym){ var y=+ym.slice(0,4), mo=+ym.slice(5,7)-1;
-    if(mo<1){ mo=12; y--; } return y+'-'+String(mo).padStart(2,'0'); }
-  function ritDone(p,ym){ if(!p.fd26mrit||typeof p.fd26mrit!=='object') p.fd26mrit={};
-    return p.fd26mrit[ym]||null; }
-  function mondayOf(ds){
-    var d=new Date(ds+'T12:00:00'); var dow=(d.getDay()+6)%7;
-    d.setDate(d.getDate()-dow); return ymdLocal(d);
-  }
-
-  /* ── читання блоків дня БЕЗ мутації сховища (як у plMonthCalHTML) ── */
-  function blocksRO(p,ds){
-    var saved=Array.isArray(p.blocksByDay[ds])?p.blocksByDay[ds]:[];
-    var skip=(p.recurSkip&&p.recurSkip[ds])||[];
-    var extra=[];
-    (p.recurring||[]).forEach(function(tpl){
-      if(skip.indexOf(tpl.id)>=0) return;
-      try{ if(!plRecurMatchesDay(tpl,ds)) return; }catch(_){ return; }
-      if(saved.some(function(b){ return b.fromRecur===tpl.id; })) return;
-      extra.push({h:tpl.h,endH:tpl.endH,t:tpl.t,c:tpl.c,link:tpl.link,fromRecur:tpl.id});
-    });
-    return saved.concat(extra);
-  }
-
-  /* ── зведення місяця: години по цілях, тижні, дні ── */
-  function monthStats(p,ym){
-    var yy=+ym.slice(0,4), mm=+ym.slice(5,7);
-    var dim=new Date(yy,mm,0).getDate();
-    var CAP=Math.max(1,p.dayEnd-p.dayStart);
-    var byGoal={}, totalUsed=0, totalCap=0, weeks=[], wmap={};
-    for(var d=1;d<=dim;d++){
-      var ds=ym+'-'+String(d).padStart(2,'0');
-      var list=blocksRO(p,ds), used=0, dayGoal={};
-      list.forEach(function(b){
-        var e=(b.endH!=null)?b.endH:(b.h+(b.span||1));
-        var dur=Math.max(0,Math.min(e,p.dayEnd)-Math.max(b.h,p.dayStart));
-        if(dur<=0) return;
-        used+=dur;
-        var k=(b.link&&b.link.goalId)||'_none';
-        byGoal[k]=(byGoal[k]||0)+dur;
-        dayGoal[k]=(dayGoal[k]||0)+dur;
-      });
-      used=Math.min(used,CAP);
-      totalUsed+=used; totalCap+=CAP;
-      var mon=mondayOf(ds);
-      if(!wmap[mon]){ wmap[mon]={mon:mon,days:[],used:0,cap:0,byGoal:{}}; weeks.push(wmap[mon]); }
-      var w=wmap[mon];
-      w.days.push({ds:ds,d:d,used:used,byGoal:dayGoal});
-      w.used+=used; w.cap+=CAP;
-      Object.keys(dayGoal).forEach(function(k){ w.byGoal[k]=(w.byGoal[k]||0)+dayGoal[k]; });
-    }
-    weeks.sort(function(a,b){ return a.mon<b.mon?-1:1; });
-    return {byGoal:byGoal,used:totalUsed,cap:totalCap,free:Math.max(0,totalCap-totalUsed),weeks:weeks,CAP:CAP,dim:dim};
-  }
-
-  /* ── зв'язок місяць → тиждень: створити фокус поточного тижня ── */
-  function ensureWeekFx(p,mf){
-    var wk0=mondayOf(plTodayStr());
-    if(!p.fd26fx||typeof p.fd26fx!=='object') p.fd26fx={};
-    if(!Array.isArray(p.fd26fx[wk0])) p.fd26fx[wk0]=[];
-    var arr=p.fd26fx[wk0];
-    var ex=null;
-    arr.forEach(function(f){ if(f.mfId===mf.id) ex=f; });
-    if(ex) return ex;
-    if(arr.length>=3) return null;
-    var nf={id:'fx_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
-            name:mf.name, goalId:mf.goalId||'', mfId:mf.id};
-    arr.push(nf); return nf;
-  }
-  function weekFxFor(p,mfId){
-    var wk0=mondayOf(plTodayStr());
-    var arr=(p.fd26fx&&p.fd26fx[wk0])||[];
-    var r=null; arr.forEach(function(f){ if(f.mfId===mfId) r=f; });
-    return r;
-  }
-  /* скільки задач тижня працює на цей фокус місяця */
-  function tasksForMf(p,mfId){
-    var wf=weekFxFor(p,mfId);
-    return (p.tasks||[]).filter(function(t){
-      if(t.mf26===mfId) return true;
-      return !!(wf && t.fx26===wf.id);
-    });
-  }
-
-  function toast(m){ try{ plToast(m); }catch(_){} }
-
-  /* ══════════ РЕНДЕР КАРТКИ ══════════ */
-  function cardHTML(p){
-    var ym=curYm(p), st=monthStats(p,ym), fxs=mfList(p,ym);
-    var MN=(typeof PL_MONTH_NAMES!=='undefined')?PL_MONTH_NAMES:['','','','','','','','','','','',''];
-    var mname=MN[(+ym.slice(5,7))-1]||'';
-    var goals=[];
-    try{ goals=(goalsData.goals||[]).slice(); }catch(_){}
-
-    var wkTasks=(p.tasks||[]).filter(function(t){ return t.scope==='week' && !t.done; }).length;
-    var moTasks=(p.tasks||[]).filter(function(t){ return t.scope==='month' && !t.done; });
-    var planned=fxs.reduce(function(a,f){ return a+(+f.hours||0); },0);
-
-    /* рівні */
-    var arw='<div class="a">'+ic('arw',11)+'</div>';
-    var lv='<div class="f26m-lv">'+
-      '<div class="n" data-f26m-lvl="goals">'+ic('compass',13)+'<b>'+goals.length+'</b><span>ЦІЛІ</span></div>'+arw+
-      '<div class="n cur" data-f26m-lvl="focus">'+ic('target',13)+'<b>'+fxs.length+'</b><span>ФОКУСИ</span></div>'+arw+
-      '<div class="n" data-f26m-lvl="week">'+ic('week',13)+'<b>'+wkTasks+'</b><span>ТИЖНІ</span></div>'+arw+
-      '<div class="n'+(moTasks.length?' debt':'')+'" data-f26m-lvl="dist">'+ic('inbox',13)+'<b>'+moTasks.length+'</b><span>БЕЗ ТИЖНЯ</span></div>'+
-    '</div>';
-
-    /* цілі, які живить місяць */
-    var maxG=1; goals.forEach(function(g){ var h=st.byGoal[g.id||g.name]||0; if(h>maxG) maxG=h; });
-    var goalsHtml=goals.length? goals.map(function(g){
-      var key=g.id||g.name, h=st.byGoal[key]||0, cc=safeColor(g.color,'#5b8def');
-      return '<div class="f26m-g'+(h?'':' zero')+'" data-f26m-goal="'+escA(key)+'">'+
-        '<div class="e" style="background:color-mix(in srgb,'+cc+' 20%,transparent);color:'+cc+'">'+(g.emoji?esc2(g.emoji):ic('compass',14))+'</div>'+
-        '<div class="m"><h6>'+esc2(g.name||'Ціль')+'</h6>'+
-        '<div class="f26m-bar"><i style="width:'+(h/maxG*100).toFixed(0)+'%;background:'+cc+'"></i></div></div>'+
-        '<span class="v">'+nz(h)+' год</span></div>';
-    }).join('') : '<div class="f26m-empty">Ще нема цілей. Додай їх у Горизонті — місяць почне їх живити.</div>';
-
-    /* фокуси місяця */
-    var fxHtml=fxs.map(function(f,i){
-      var cc=mfColor(f,i), g=f.goalId?goalById(f.goalId):null;
-      var fact=f.goalId?(st.byGoal[f.goalId]||0):0;
-      var plan=+f.hours||0;
-      var pc=plan?Math.min(100,fact/plan*100):0;
-      var ts=tasksForMf(p,f.id), dn=ts.filter(function(t){return t.done;}).length;
-      var wf=weekFxFor(p,f.id);
-      var meta=[];
-      meta.push(ts.length?('<b>'+ts.length+' задач</b>'+(dn?' · '+dn+' готово':'')):'<u>без задач</u>');
-      meta.push(wf?('<b>'+ic('week',10)+' у тижні</b>'):'<u>не в тижні</u>');
-      return '<div class="f26m-f" data-f26m-fx="'+escA(f.id)+'" style="box-shadow:inset 3px 0 0 '+cc+'">'+
-        '<div class="e" style="background:color-mix(in srgb,'+cc+' 20%,transparent);color:'+cc+'">'+mfEmoji(f)+'</div>'+
-        '<div class="m"><div class="t"><h5>'+esc2(f.name)+'</h5>'+
-        '<span>'+(plan?(nz(fact)+' / '+plan+' год'):(nz(fact)+' год')) +'</span></div>'+
-        '<div class="f26m-bar"><i style="width:'+pc.toFixed(0)+'%;background:'+cc+';box-shadow:0 0 8px '+cc+'55"></i></div>'+
-        '<div class="f">'+meta.join(' · ')+(g?' · '+esc2(g.name):'')+'</div></div></div>';
-    }).join('');
-    if(fxs.length<MAXMF){
-      fxHtml+='<button class="f26m-ghost" data-f26m-fxadd>'+ic('plus',13)+'Додати фокус'+(fxs.length?' ('+(MAXMF-fxs.length)+' вільно)':' місяця')+'</button>';
-    }
-    if(!fxs.length){
-      fxHtml='<div class="f26m-empty">Обери до 3 фокусів — усе інше місяця буде другорядним.</div>'+fxHtml;
-    }
-
-    /* тижні */
-    var td=plTodayStr(), curMon=mondayOf(td);
-    function paceHTML(){
-      if(!fxs.length || dayN<=0) return '';
-      var lines='', anyPlan=false;
-      fxs.forEach(function(f,i){
-        var plan=+f.hours||0; if(!plan) return; anyPlan=true;
-        var fact=f.goalId?(st.byGoal[f.goalId]||0):0;
-        var expct=plan*dayN/st.dim, delta=fact-expct;
-        var daysLeft=Math.max(1,st.dim-dayN);
-        var need=Math.max(0,(plan-fact)/daysLeft);
-        var cc=mfColor(f,i);
-        var stat = fact>=plan ? '<b>закрито</b>'
-          : (delta>=-1 ? '<b>у темпі</b> · '+nz(need)+' год/день'
-                       : '<u>відстає на '+nz(-delta)+' год</u> · треба '+nz(need)+' год/день');
-        lines+='<div class="f26m-pc"><span class="dot" style="background:'+cc+'"></span>'+
-          '<span class="nm">'+esc2(f.name)+'</span><span class="st">'+stat+'</span></div>';
-      });
-      if(!anyPlan) return '';
-      var tPc=dayN/st.dim;
-      return '<div class="f26m-lbl">'+ic('gauge',12)+'Пульс місяця</div>'+
-        '<div class="f26m-pace">'+
-        '<div class="tp"><span>День <b>'+dayN+'</b> з '+st.dim+'</span><span>минуло '+Math.round(tPc*100)+'%</span></div>'+
-        '<div class="f26m-bar tm"><i style="width:'+(tPc*100).toFixed(0)+'%"></i></div>'+
-        lines+'</div>';
-    }
-    var wksHtml=st.weeks.map(function(w,i){
-      var pc=w.cap?w.used/w.cap*100:0, hot=pc>85;
-      var segs='';
-      Object.keys(w.byGoal).forEach(function(k){
-        var g=k!=='_none'?goalById(k):null;
-        var cc=safeColor(g&&g.color,'rgba(143,138,168,.55)');
-        segs+='<i style="width:'+(w.used?(w.byGoal[k]/w.cap*100):0).toFixed(1)+'%;background:'+cc+'"></i>';
-      });
-      var d0=+w.days[0].d, d1=+w.days[w.days.length-1].d;
-      var open=(p._f26mw===w.mon);
-      var det='';
-      if(open){
-        var pad=(new Date(w.days[0].ds+'T12:00:00').getDay()+6)%7;
-        var cells='';
-        for(var q=0;q<pad;q++) cells+='<div></div>';
-        w.days.forEach(function(dd){
-          var stk='';
-          Object.keys(dd.byGoal).forEach(function(k){
-            var g2=k!=='_none'?goalById(k):null;
-            var cc2=(g2&&g2.color)||'rgba(143,138,168,.5)';
-            stk+='<i style="height:'+(dd.byGoal[k]/st.CAP*26).toFixed(1)+'px;background:'+cc2+'"></i>';
-          });
-          cells+='<div class="c'+(dd.ds===td?' td':'')+'" data-f26m-day="'+escA(dd.ds)+'">'+
-            '<div class="dd">'+DOWU[(new Date(dd.ds+'T12:00:00').getDay()+6)%7]+'</div>'+
-            '<div class="nn">'+dd.d+'</div><div class="st">'+stk+'</div>'+
-            '<div class="hh">'+(dd.used?nz(dd.used)+'г':'—')+'</div></div>';
-        });
-        det='<div class="f26m-wd">'+cells+'</div>';
-      }
-      return '<div class="f26m-w'+(w.mon===curMon?' cur':'')+(hot?' hot':'')+(open?' on':'')+'" data-f26m-wk="'+escA(w.mon)+'">'+
-        '<div class="n">Т'+(i+1)+'</div><div class="m">'+
-        '<div class="t"><span class="d">'+d0+'–'+d1+' '+(mname||'').toLowerCase()+(w.mon===curMon?' · зараз':'')+'</span>'+
-        '<span class="h">'+nz(w.used)+' / '+w.cap+' год</span></div>'+
-        '<div class="f26m-bar">'+segs+'<i style="width:'+Math.max(0,100-pc).toFixed(1)+'%;background:rgba(255,255,255,.05)"></i></div>'+
-        '</div><span class="ar">'+ic('chevR',12)+'</span></div>'+det;
-    }).join('');
-
-    var sub=mname+' '+ym.slice(0,4)+' · '+fxs.length+' фокус'+(fxs.length===1?'':(fxs.length>=2&&fxs.length<=4?'и':'ів'))+
-            ' · вільно '+Math.round(st.free)+' год';
-    var over=planned>st.free;
-    var tdYm=plTodayStr().slice(0,7), dayN=(ym<tdYm)?st.dim:(ym>tdYm?0:+plTodayStr().slice(8,10));
-    var mRing='<div class="f26m-ring" title="День '+dayN+' з '+st.dim+'">'+ringSm(dayN/st.dim)+'<b>'+dayN+'</b></div>';
-
-    return '<div class="f26m'+(p.collapsed.f26mplan?'':' open')+'" id="f26mCard">'+
-      '<div class="f26m-h" data-f26m-fold>'+
-        '<div class="f26m-hi">'+ic('cal',17)+'</div>'+
-        '<div style="flex:1;min-width:0"><h4>Планування місяця</h4><div class="sb">'+esc2(sub)+'</div></div>'+
-        mRing+'<span class="f26m-pill'+(over?' warm':'')+'">'+Math.round(st.used)+' / '+Math.round(st.cap)+'</span>'+
-        '<div class="f26m-chev">'+ic('chevD',13)+'</div>'+
-      '</div>'+
-      '<div class="f26m-fold"><div><div class="f26m-in">'+
-        lv+
-        '<div class="f26m-hint">Тап по «БЕЗ ТИЖНЯ» — розкласти задачі місяця. Порожній рівень означає розрив у ланцюгу.</div>'+
-        '<div class="f26m-lbl">'+ic('compass',12)+'Цілі, які живить місяць</div>'+goalsHtml+
-        '<div class="f26m-hint">Ціль з <b>0 год</b> цього місяця — це не ціль, а бажання.</div>'+
-        '<div class="f26m-lbl">'+ic('target',12)+'Фокус місяця · '+fxs.length+' / '+MAXMF+'</div>'+fxHtml+
-        (planned?('<div class="f26m-hint">Заплановано <b>'+planned+' год</b> із вільних <b>'+Math.round(st.free)+' год</b>.'+
-          (over?' <em>Фокуси не влазять у бюджет — зменш або звільни години.</em>':'')+'</div>'):'')+
-        paceHTML()+
-        '<div class="f26m-lbl">'+ic('layers',12)+'Розподіл по тижнях</div>'+wksHtml+
-        '<div class="f26m-hint">Тап по тижню розкриє дні. Порожня колонка — не «вільний день», а <b>непризначений ресурс</b>.</div>'+
-        (moTasks.length?'<button class="f26m-cta" data-f26m-dist>'+ic('split',14)+'Розкласти '+moTasks.length+' задач по тижнях</button>':'')+
-        '<button class="f26m-cta cool" data-f26m-rit>'+ic('wand',14)+'<span>'+(ritDone(p,ym)?'Ритуал місяця · пройдено':'Спланувати місяць · 4 кроки')+'</span></button>'+
-      '</div></div></div>'+
-    '</div>';
-  }
-
-  /* ══════════ ШТОРКА: фокус місяця ══════════ */
-  function fxSheet(p,id){
-    var ym=curYm(p), fxs=mfList(p,ym);
-    var f=id?fxs.filter(function(x){return x.id===id;})[0]:null;
-    var goals=[]; try{ goals=(goalsData.goals||[]); }catch(_){}
-    var ov=document.createElement('div'); ov.className='pl-sheet-ov';
-    ov.innerHTML='<div class="pl-sheet">'+
-      '<div class="pl-sheet-grab"></div>'+
-      '<div class="pl-sheet-h">'+(f?'Фокус місяця':'Новий фокус місяця')+'</div>'+
-      '<label class="pl-sheet-l">Що головне цього місяця?</label>'+
-      '<input class="pl-sheet-in" id="mfName" placeholder="Напр. Запустити проєкт" value="'+escA(f?f.name:'')+'">'+
-      '<label class="pl-sheet-l">🔗 Ціль (звідки береться сенс)</label>'+
-      '<select class="pl-sheet-in" id="mfGoal"><option value="">— без цілі —</option>'+
-        goals.map(function(g){ var k=g.id||g.name;
-          return '<option value="'+escA(k)+'"'+((f&&f.goalId===k)?' selected':'')+'>'+esc2(g.emoji||'🎯')+' '+esc2(g.name||'Ціль')+'</option>';
-        }).join('')+'</select>'+
-      '<label class="pl-sheet-l">Скільки годин віддаєш цього місяця</label>'+
-      '<input class="pl-sheet-in" id="mfHours" type="number" inputmode="numeric" placeholder="Напр. 40" value="'+(f&&f.hours?f.hours:'')+'">'+
-      '<div class="pl-sheet-btns">'+
-        (f?'<button class="f26m-fxdel" id="mfDel">Видалити</button>':'')+
-        '<button class="pl-sheet-cancel" id="mfCancel">Скасувати</button>'+
-        '<button class="pl-sheet-ok" id="mfOk">'+(f?'Зберегти':'Додати')+'</button>'+
-      '</div></div>';
-    document.body.appendChild(ov);
-    var close=function(){ ov.remove(); };
-    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
-    ov.querySelector('#mfCancel').onclick=close;
-    var del=ov.querySelector('#mfDel');
-    if(del) del.onclick=function(){
-      var i=fxs.map(function(x){return x.id;}).indexOf(f.id);
-      if(i>=0) fxs.splice(i,1);
-      (p.tasks||[]).forEach(function(t){ if(t.mf26===f.id) delete t.mf26; });
-      saveGoals(); close(); plRerender(); toast('Фокус прибрано');
-    };
-    ov.querySelector('#mfOk').onclick=function(){
-      var nm=(ov.querySelector('#mfName').value||'').trim();
-      if(!nm){ ov.querySelector('#mfName').focus(); return; }
-      var gid=ov.querySelector('#mfGoal').value||'';
-      var hrs=parseFloat((ov.querySelector('#mfHours').value||'').replace(',','.'))||0;
-      if(f){ f.name=nm; f.goalId=gid; f.hours=hrs; }
-      else{
-        if(fxs.length>=MAXMF){ toast('Максимум '+MAXMF+' фокуси'); close(); return; }
-        fxs.push({id:'mf_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-                  name:nm, goalId:gid, hours:hrs, color:MPAL[fxs.length%MPAL.length]});
-      }
-      saveGoals(); close(); plRerender(); toast(f?'Збережено':'🎯 Фокус місяця додано');
-    };
-    setTimeout(function(){ var i=ov.querySelector('#mfName'); if(i) i.focus(); },100);
-  }
-
-  /* ══════════ ШТОРКА: розкласти задачі по тижнях ══════════ */
-  function distSheet(p){
-    var ym=curYm(p), fxs=mfList(p,ym), st=monthStats(p,ym);
-    var tasks=(p.tasks||[]).filter(function(t){ return t.scope==='month' && !t.done; });
-    if(!tasks.length){ toast('Немає задач місяця'); return; }
-    var curMon=mondayOf(plTodayStr());
-    var pick={}; // taskId -> {fx, wk}
-    var ov=document.createElement('div'); ov.className='pl-sheet-ov';
-    var rows=tasks.map(function(t){
-      var fxb=fxs.map(function(f,i){
-        return '<button data-c data-mfpick="'+escA(t.id)+'|'+escA(f.id)+'" style="--fc:'+mfColor(f,i)+'"'+
-               (t.mf26===f.id?' class="on"':'')+'>'+mfEmoji(f)+' '+esc2(f.name)+'</button>';
-      }).join('');
-      var wkb=st.weeks.map(function(w,i){
-        return '<button data-wkpick="'+escA(t.id)+'|'+escA(w.mon)+'"'+
-               (t.wk26===w.mon?' class="on"':'')+'>Т'+(i+1)+(w.mon===curMon?' ·зараз':'')+'</button>';
-      }).join('');
-      return '<div class="f26m-drow" style="display:block">'+
-        '<div class="tt">'+esc2(t.t)+'</div>'+
-        (fxs.length?'<div class="f26m-dsel">'+fxb+'</div>':'')+
-        '<div class="f26m-dsel">'+wkb+'</div></div>';
-    }).join('');
-    ov.innerHTML='<div class="pl-sheet" style="max-height:82vh;overflow:auto">'+
-      '<div class="pl-sheet-grab"></div>'+
-      '<div class="pl-sheet-h">Розкласти по тижнях</div>'+
-      '<div style="font:600 11px/1.5 Manrope;color:var(--muted);margin-bottom:6px">Обери фокус і тиждень. Задача, кинута в поточний тиждень, одразу переїде в тижневий план.</div>'+
-      rows+
-      '<div class="pl-sheet-btns"><button class="pl-sheet-cancel" id="dsCancel">Закрити</button>'+
-      '<button class="pl-sheet-ok" id="dsOk">Застосувати</button></div></div>';
-    document.body.appendChild(ov);
-    var close=function(){ ov.remove(); };
-    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
-    ov.querySelector('#dsCancel').onclick=close;
-    ov.querySelectorAll('[data-mfpick]').forEach(function(b){
-      b.onclick=function(){
-        var pr=b.dataset.mfpick.split('|'), tid=pr[0], fid=pr[1];
-        b.parentNode.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
-        b.classList.add('on');
-        pick[tid]=pick[tid]||{}; pick[tid].fx=fid;
-      };
-    });
-    ov.querySelectorAll('[data-wkpick]').forEach(function(b){
-      b.onclick=function(){
-        var pr=b.dataset.wkpick.split('|'), tid=pr[0], mon=pr[1];
-        b.parentNode.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
-        b.classList.add('on');
-        pick[tid]=pick[tid]||{}; pick[tid].wk=mon;
-      };
-    });
-    ov.querySelector('#dsOk').onclick=function(){
-      var moved=0;
-      Object.keys(pick).forEach(function(tid){
-        var t=(p.tasks||[]).filter(function(x){return x.id===tid;})[0]; if(!t) return;
-        var sel=pick[tid];
-        if(sel.fx) t.mf26=sel.fx;
-        if(sel.wk){
-          t.wk26=sel.wk;
-          if(sel.wk===curMon){
-            t.scope='week'; moved++;
-            if(sel.fx){
-              var mf=mfList(p,ym).filter(function(x){return x.id===sel.fx;})[0];
-              if(mf){ var wf=ensureWeekFx(p,mf); if(wf) t.fx26=wf.id; }
-            }
-          }
-        }
-      });
-      saveGoals(); close(); plRerender();
-      toast(moved?('→ '+moved+' у тижневий план'):'Розкладено');
-    };
-  }
-
-
-  /* ══════════ РИТУАЛ: спланувати місяць за 4 кроки ══════════ */
-  function ritualSheet(p){
-    var ym=curYm(p), step=0;
-    var STEPS=['Озирнись','Фокуси','Години','Запуск'];
-    var ov=document.createElement('div'); ov.className='pl-sheet-ov';
-    ov.innerHTML='<div class="pl-sheet f26z" style="max-height:84vh;overflow:auto">'+
-      '<div class="pl-sheet-grab"></div>'+
-      '<div class="pl-sheet-h" style="display:flex;align-items:center;gap:8px">'+ic('wand',15)+'Планування місяця</div>'+
-      '<div class="f26z-dots" id="rzDots"></div>'+
-      '<div id="rzBody"></div>'+
-      '<div class="pl-sheet-btns">'+
-        '<button class="pl-sheet-cancel" id="rzBack">Назад</button>'+
-        '<button class="pl-sheet-ok" id="rzNext">Далі</button>'+
-      '</div></div>';
-    document.body.appendChild(ov);
-    var close=function(){ ov.remove(); };
-    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
-
-    function dots(){
-      var el=ov.querySelector('#rzDots');
-      el.innerHTML=STEPS.map(function(nm,i){
-        return '<div class="d'+(i===step?' on':(i<step?' ok':''))+'"><i>'+(i<step?ic('check',9):(i+1))+'</i><span>'+nm+'</span></div>';
-      }).join('');
-    }
-    function body(){
-      var pp=plData(), fxs=mfList(pp,ym), st=monthStats(pp,ym);
-      var el=ov.querySelector('#rzBody'), h='';
-
-      if(step===0){
-        /* озирнись: факт минулого місяця */
-        var pym=prevYm(ym), pst=monthStats(pp,pym);
-        var pairs=Object.keys(pst.byGoal).filter(function(k){return k!=='_none';})
-          .map(function(k){ var g=goalById(k); return {n:(g&&g.name)||'Без цілі', c:(g&&g.color)||'#8f8aa8', h:pst.byGoal[k]}; })
-          .sort(function(a,b){ return b.h-a.h; }).slice(0,4);
-        var mx=pairs.length?pairs[0].h:1;
-        h='<div class="f26z-big">Куди пішов минулий місяць</div>';
-        h+=pairs.length? pairs.map(function(x){
-            return '<div class="f26m-pc"><span class="dot" style="background:'+x.c+'"></span>'+
-              '<span class="nm">'+esc2(x.n)+'</span><span class="st"><b>'+nz(x.h)+' год</b></span></div>'+
-              '<div class="f26m-bar" style="margin:2px 0 8px"><i style="width:'+(x.h/mx*100).toFixed(0)+'%;background:'+x.c+'"></i></div>';
-          }).join('')
-          :'<div class="f26m-empty">Даних за минулий місяць нема — тоді просто дивимось уперед.</div>';
-        h+='<div class="f26m-hint">Чесний погляд назад — половина плану вперед. Цього місяця вільно <b>'+Math.round(st.free)+' год</b>.</div>';
-      }
-
-      if(step===1){
-        /* фокуси: список + швидке додавання з цілей */
-        h='<div class="f26z-big">Обери до '+MAXMF+' фокусів</div>';
-        h+=fxs.length? fxs.map(function(f,i){
-            var cc=mfColor(f,i);
-            return '<div class="f26m-pc"><span class="dot" style="background:'+cc+'"></span>'+
-              '<span class="nm">'+esc2(f.name)+'</span>'+
-              '<button class="f26z-x" data-rzdel="'+escA(f.id)+'">'+ic('trash',12)+'</button></div>';
-          }).join('')
-          :'<div class="f26m-empty">Поки жодного. Тапни ціль нижче або додай свій.</div>';
-        var used={}; fxs.forEach(function(f){ if(f.goalId) used[f.goalId]=1; });
-        var chips='';
-        (goalsData.goals||[]).forEach(function(g){
-          var k=g.id||g.name; if(used[k]) return;
-          chips+='<button data-c data-rzgoal="'+escA(k)+'" style="--fc:'+safeColor(g.color,'#8b7cff')+'">'+esc2(g.emoji||'')+' '+esc2(g.name||'Ціль')+'</button>';
-        });
-        if(chips) h+='<div class="pl-sheet-l" style="margin-top:14px">З твоїх цілей</div><div class="f26m-dsel">'+chips+'</div>';
-        h+='<button class="f26m-ghost" data-rzown style="margin-top:12px">'+ic('plus',13)+'Свій фокус</button>';
-        h+='<div class="f26m-hint">Три — це стеля. Дисципліна фокусу — список «ні», а не список «так».</div>';
-      }
-
-      if(step===2){
-        /* години */
-        h='<div class="f26z-big">Скільки годин на кожен</div>';
-        h+=fxs.length? fxs.map(function(f,i){
-            var cc=mfColor(f,i);
-            return '<div class="f26m-pc" style="gap:10px"><span class="dot" style="background:'+cc+'"></span>'+
-              '<span class="nm">'+esc2(f.name)+'</span>'+
-              '<input class="f26z-hin" type="number" inputmode="numeric" data-rzh="'+escA(f.id)+'" value="'+(+f.hours||'')+'" placeholder="0"></div>';
-          }).join('')
-          :'<div class="f26m-empty">Спершу додай фокуси на кроці 2.</div>';
-        var sum=fxs.reduce(function(a,f){return a+(+f.hours||0);},0);
-        h+='<div class="f26m-hint" id="rzSum">Разом <b>'+sum+' год</b> із вільних <b>'+Math.round(st.free)+'</b>. '+
-           (sum>st.free*.85?'<u>Понад 85% — не лишаєш буфера на життя.</u>':'Буфер '+Math.round(st.free-sum)+' год — здорово.')+'</div>';
-      }
-
-      if(step===3){
-        /* запуск */
-        var moT=(pp.tasks||[]).filter(function(t){return t.scope==='month'&&!t.done;}).length;
-        var inWk=0; fxs.forEach(function(f){ if(weekFxFor(pp,f.id)) inWk++; });
-        h='<div class="f26z-big">Запуск</div>'+
-          '<div class="f26m-pc"><span class="dot" style="background:#8b7cff"></span><span class="nm">Фокусів</span><span class="st"><b>'+fxs.length+'</b></span></div>'+
-          '<div class="f26m-pc"><span class="dot" style="background:#8b7cff"></span><span class="nm">Годин заплановано</span><span class="st"><b>'+fxs.reduce(function(a,f){return a+(+f.hours||0);},0)+'</b></span></div>'+
-          '<div class="f26m-pc"><span class="dot" style="background:#8b7cff"></span><span class="nm">Фокусів у поточному тижні</span><span class="st"><b>'+inWk+' / '+fxs.length+'</b></span></div>'+
-          (fxs.length?'<button class="f26m-cta cool" data-rztoweek style="margin-top:14px">'+ic('week',14)+'<span>Перенести фокуси в тиждень</span></button>':'')+
-          (moT?'<button class="f26m-cta cool" data-rzdist>'+ic('split',14)+'<span>Розкласти '+moT+' задач по тижнях</span></button>':'')+
-          '<div class="f26m-hint">Після запуску великі камені мають стояти в календарі перші — решта потім.</div>';
-      }
-
-      el.innerHTML=h;
-      dots();
-      ov.querySelector('#rzBack').style.visibility=step?'visible':'hidden';
-      ov.querySelector('#rzNext').textContent=(step===3)?'Готово':'Далі';
-
-      /* локальні біндінги кроку */
-      el.querySelectorAll('[data-rzdel]').forEach(function(b){ b.onclick=function(){
-        var i=fxs.map(function(x){return x.id;}).indexOf(b.dataset.rzdel);
-        if(i>=0){ var fid=fxs[i].id; fxs.splice(i,1);
-          (pp.tasks||[]).forEach(function(t){ if(t.mf26===fid) delete t.mf26; });
-          saveGoals(); body(); } }; });
-      el.querySelectorAll('[data-rzgoal]').forEach(function(b){ b.onclick=function(){
-        if(fxs.length>=MAXMF){ toast('Максимум '+MAXMF); return; }
-        var g=goalById(b.dataset.rzgoal); if(!g) return;
-        fxs.push({id:'mf_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-          name:g.name||'Фокус', goalId:b.dataset.rzgoal, hours:0, color:g.color||MPAL[fxs.length%MPAL.length]});
-        saveGoals(); body(); }; });
-      var own=el.querySelector('[data-rzown]');
-      if(own) own.onclick=function(){ fxSheet(pp,null); };
-      el.querySelectorAll('[data-rzh]').forEach(function(inp){ inp.onchange=function(){
-        var f=fxs.filter(function(x){return x.id===inp.dataset.rzh;})[0]; if(!f) return;
-        f.hours=parseFloat((inp.value||'').replace(',','.'))||0; saveGoals(); body(); }; });
-      var twk=el.querySelector('[data-rztoweek]');
-      if(twk) twk.onclick=function(){
-        var added=0, full=false;
-        fxs.forEach(function(f){ var wf=ensureWeekFx(pp,f); if(wf) added++; else if(!weekFxFor(pp,f.id)) full=true; });
-        saveGoals(); body();
-        toast(full?'У тижні вже 3 фокуси':('→ фокуси в тижні ('+added+')'));
-      };
-      var dst=el.querySelector('[data-rzdist]');
-      if(dst) dst.onclick=function(){ close(); distSheet(plData()); };
-    }
-
-    ov.querySelector('#rzBack').onclick=function(){ if(step>0){ step--; body(); } };
-    ov.querySelector('#rzNext').onclick=function(){
-      if(step<3){ step++; body(); return; }
-      var pp=plData(); if(!pp.fd26mrit||typeof pp.fd26mrit!=='object') pp.fd26mrit={};
-      pp.fd26mrit[ym]=plTodayStr();
-      saveGoals(); close(); plRerender(); toast('Місяць спланований');
-    };
-    body();
-  }
-
-  /* ══════════ згортання бюджету + тижневі рядки ══════════ */
-  function enhanceBudget(root,p){
-    var bd=root.querySelector('.pl-budget');
-    if(!bd || bd.dataset.f26m) return;
-    bd.dataset.f26m='1';
-    var head=bd.querySelector('.pl-budget-h'); if(!head) return;
-    var rest=[]; Array.prototype.forEach.call(bd.children,function(ch){ if(ch!==head) rest.push(ch); });
-    var fold=document.createElement('div'); fold.className='f26m-fold';
-    var box=document.createElement('div');
-    fold.appendChild(box);
-    rest.forEach(function(n){ box.appendChild(n); });
-    bd.appendChild(fold);
-    var chev=document.createElement('div'); chev.className='f26m-chev';
-    chev.innerHTML=ic('chevD',13);
-    var hr=head.querySelector('.pl-budget-hr')||head;
-    hr.appendChild(chev);
-    head.style.cursor='pointer';
-    if(!p.collapsed.f26mbud) bd.classList.add('f26m-open');
-    head.addEventListener('click',function(e){
-      if(e.target.closest('.pl-budget-gear')) return;
-      var pp=plData();
-      pp.collapsed.f26mbud=!(pp.collapsed.f26mbud===false)?false:true;
-      bd.classList.toggle('f26m-open',pp.collapsed.f26mbud===false);
-      try{ saveGoals(); }catch(_){}
-    });
-  }
-
-  /* ══════════ вставка в екран місяця ══════════ */
-  function inject(c){
-    try{
-      var p=plData();
-      if(p.collapsed.f26mplan===undefined){ p.collapsed.f26mplan=false; try{ saveGoals(); }catch(_){} }
-      if(p.collapsed.f26mbud===undefined){ p.collapsed.f26mbud=true; try{ saveGoals(); }catch(_){} }
-      if(c.querySelector('#f26mCard')) return;
-      var anchor=c.querySelector('.seclbl')||c.querySelector('.pl-budget');
-      var box=document.createElement('div');
-      box.innerHTML=cardHTML(p);
-      var node=box.firstChild;
-      if(anchor) anchor.parentNode.insertBefore(node,anchor); else c.appendChild(node);
-      enhanceBudget(c,p);
-    }catch(e){ console.error('f26m inject',e); }
-  }
-
-  /* ══════════ делеговані кліки ══════════ */
-  document.addEventListener('click',function(e){
-    try{
-      var t=e.target;
-      var fold=t.closest&&t.closest('[data-f26m-fold]');
-      if(fold){ var card=document.getElementById('f26mCard'); if(!card) return;
-        var p=plData(); p.collapsed.f26mplan=card.classList.contains('open');
-        card.classList.toggle('open');
-        if(card.classList.contains('open')){ card.classList.add('stg');
-          setTimeout(function(){ try{ card.classList.remove('stg'); }catch(_){} },700); }
-        try{ saveGoals(); }catch(_){} return; }
-
-      var lvl=t.closest&&t.closest('[data-f26m-lvl]');
-      if(lvl){
-        var k=lvl.dataset.f26mLvl;
-        if(k==='goals'){ try{ goGoals(); }catch(_){} }
-        else if(k==='focus'){ var p2=plData(); if(mfList(p2,curYm(p2)).length<MAXMF) fxSheet(p2,null); }
-        else if(k==='dist'){ distSheet(plData()); }
-        else if(k==='week'){ var p3=plData(); p3.scope='week'; saveGoals(); plRerender(); }
-        return;
-      }
-      var fx=t.closest&&t.closest('[data-f26m-fx]');
-      if(fx){ fxSheet(plData(),fx.dataset.f26mFx); return; }
-      if(t.closest&&t.closest('[data-f26m-fxadd]')){ fxSheet(plData(),null); return; }
-      if(t.closest&&t.closest('[data-f26m-dist]')){ distSheet(plData()); return; }
-      if(t.closest&&t.closest('[data-f26m-rit]')){ ritualSheet(plData()); return; }
-
-      if(t.closest&&t.closest('[data-f26m-toweek]')){
-        var p4=plData(), added=0, full=false;
-        mfList(p4,curYm(p4)).forEach(function(f){
-          var wf=ensureWeekFx(p4,f); if(wf) added++; else full=true;
-        });
-        saveGoals(); plRerender();
-        toast(full?'У тижні вже 3 фокуси':('→ фокуси в тижні ('+added+')'));
-        return;
-      }
-      var wk=t.closest&&t.closest('[data-f26m-wk]');
-      if(wk){
-        var p5=plData(); var mon=wk.dataset.f26mWk;
-        p5._f26mw=(p5._f26mw===mon)?null:mon;
-        plRerender(); return;
-      }
-      var day=t.closest&&t.closest('[data-f26m-day]');
-      if(day){
-        var p6=plData(); p6.selDate=day.dataset.f26mDay; p6.scope='day';
-        saveGoals(); plRerender(); return;
-      }
-      var gg=t.closest&&t.closest('[data-f26m-goal]');
-      if(gg){ try{ goGoals(); }catch(_){} return; }
-    }catch(err){ console.error('f26m click',err); }
-  },false);
-
-  /* ══════════ хук рендера ══════════ */
-  var _rp=window.renderPlanner;
-  if(typeof _rp==='function'){
-    window.renderPlanner=function(c){
-      _rp(c);
-      try{
-        var p=plData();
-        if(p && p.scope==='month' && window.uiMode!=='lite') inject(c);
-      }catch(e){ console.error('f26m hook',e); }
-    };
-  }
-}catch(e){ console.error('fd26js-month',e); }
-})();
-</script>
 
 <style id="fd26css-mx">
 /* ══ Flow 2026 · Матриця: повноекранне вікно (як у прототипі E) ══ */
@@ -54986,227 +53548,6 @@ html.fd26t[data-theme="light"] #scr-home .summary{background:linear-gradient(162
   #scr-home .top .logo.lg-play .lg-w,#scr-home .top .logo.lg-play .lg-sweep{animation:none;}}
 </style>
 
-<script id="fd26js-mx">
-(function(){
-"use strict";
-try{
-  if(window.__fd26Mx) return; window.__fd26Mx=true;
-
-  var QK=['q1','q2','q3','q4'];
-  var QMETA={
-    q1:{lbl:'Важл+Терм', full:'Важливо + терміново', s:'Гаси',                c:'#ff6b7d', em:'🔥'},
-    q2:{lbl:'Важливо',   full:'Важливо',             s:'Плануй',              c:'#8b7cff', em:'🎯'},
-    q3:{lbl:'Терміново', full:'Терміново',           s:'Швидко або делегуй',  c:'#f0b429', em:'⚡'},
-    q4:{lbl:'Потім',     full:'Потім',               s:'Мінімізуй',           c:'#6f7890', em:'💤'}
-  };
-  var DN=["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
-  var MN=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
-  function esc2(s){ try{ return esc(s); }catch(_){ return String(s==null?'':s); } }
-  function escA(s){ try{ return escAttr(s); }catch(_){ return String(s==null?'':s).replace(/"/g,'&quot;'); } }
-  function toast(m){ try{ plToast(m); }catch(_){} }
-  function dsel(){ try{ var p=plData(); return p.selDate||plTodayStr(); }catch(_){ return ''; } }
-  function dateLbl(){ try{ var ds=dsel(); var o=new Date(ds+"T12:00:00");
-    return (ds===plTodayStr()?"Сьогодні · ":"")+DN[o.getDay()]+", "+o.getDate()+" "+MN[o.getMonth()]; }catch(_){ return ''; } }
-  function folMeta(k){ try{ var f=(typeof folders!=='undefined')&&folders[k];
-    if(f) return {em:f.emoji||'📁', name:f.name||k}; }catch(_){} return null; }
-
-  /* ── висота клавіатури → --fdkb (щоб поле вводу не ховалось) ── */
-  if(window.visualViewport && !window.__fdKbFix){
-    window.__fdKbFix=1;
-    var vv=window.visualViewport;
-    var updKb=function(){ try{
-      var kb=Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      document.documentElement.style.setProperty('--fdkb', (kb>80?kb+(window.kbAcc?window.kbAcc(kb):0):0)+'px');   // + острівці Safari
-    }catch(_){} };
-    vv.addEventListener('resize',updKb); vv.addEventListener('scroll',updKb); updKb();
-  }
-  /* фокус у полі всередині повноекранних вікон — підкрутити його у видиму зону */
-  document.addEventListener('focusin',function(e){
-    try{
-      var t=e.target; if(!t||!t.closest) return;
-      if(!t.matches('input,textarea')) return;
-      if(!t.closest('.fdx,.fd-cab')) return;
-      setTimeout(function(){ try{ t.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} },260);
-    }catch(_){}
-  });
-
-  var curQ='q1', moreId=null, el=null;
-
-  function shell(){
-    var e=document.getElementById('fdxWin');
-    if(!e){
-      e=document.createElement('div'); e.id='fdxWin'; e.className='fdx';
-      e.innerHTML=
-        '<div class="fdx-h"><button class="fdx-back" id="fdxBack" aria-label="Назад">‹</button>'+
-          '<div class="fdx-t"><b>Матриця · що важливе</b><small id="fdxDate">—</small></div></div>'+
-        '<div class="fdx-b" id="fdxBody">'+
-          '<div class="fdx-tabs" id="fdxTabs"></div>'+
-          '<div class="fdx-add"><input id="fdxIn" placeholder="Нова задача" enterkeyhint="done" '+
-            'autocomplete="off" autocapitalize="sentences" spellcheck="true"><button class="go" id="fdxGo">＋</button></div>'+
-          '<div id="fdxList"></div>'+
-          '<div class="fdx-foot" id="fdxFoot"></div>'+
-          '<div class="fdx-hint">Тап по тексту — виконано · ⇄ — перекинути в інший квадрат · '+
-            '🕐 — блоком у розклад · довгий тап — папка та «у задачі дня». '+
-            '<b>Правило: q1 гасиш, q2 плануєш першим.</b></div>'+
-        '</div>';
-      document.body.appendChild(e);
-      e.querySelector('#fdxBack').onclick=close;
-      e.querySelector('#fdxGo').onclick=addFromInput;
-      e.querySelector('#fdxIn').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); addFromInput(); } });
-    }
-    return e;
-  }
-  function open(q){
-    curQ=QMETA[q]?q:'q1'; moreId=null;
-    el=shell(); el.classList.add('on');
-    el.querySelector('#fdxDate').textContent=dateLbl();
-    paint();
-    setTimeout(function(){ try{ var i=el.querySelector('#fdxIn'); if(i) i.focus(); }catch(_){} },260);
-  }
-  function close(){
-    try{ if(el) el.classList.remove('on'); }catch(_){}
-    moreId=null;
-    try{ document.documentElement.style.setProperty('--fdkb','0px'); }catch(_){}
-    try{ plRerender(); }catch(_){}
-  }
-  window.fdMxOpen=open;
-
-  function list(){ var p=plData(); if(!Array.isArray(p.matrix[curQ])) p.matrix[curQ]=[]; return p.matrix[curQ]; }
-  function find(id){ return list().find(function(x){ return String(x.id)===String(id); }); }
-
-  function addFromInput(){
-    if(!el) return;
-    var inp=el.querySelector('#fdxIn'); if(!inp) return;
-    var v=(inp.value||'').trim(); if(!v) return;
-    list().push({id:'m_'+Date.now(), t:v, done:false});
-    inp.value='';
-    try{ saveGoals(); }catch(_){}
-    paint();                       /* перемальовуємо тільки список — фокус і клавіатура лишаються */
-    try{ inp.focus(); }catch(_){}
-  }
-
-  /* ── малюємо тільки таби + список + футер (поле вводу не чіпаємо) ── */
-  function paint(){
-    if(!el||!el.classList.contains('on')) return;
-    var p=plData(), meta=QMETA[curQ], items=list();
-    el.style.setProperty('--tc',meta.c);
-
-    el.querySelector('#fdxTabs').innerHTML=QK.map(function(k){
-      var n=(p.matrix[k]||[]).filter(function(i){ return !i.done; }).length;
-      return '<button class="'+(k===curQ?'on':'')+'" style="--tc:'+QMETA[k].c+'" data-fdxq="'+k+'">'+
-        QMETA[k].em+' '+esc2(QMETA[k].lbl)+' · '+n+'</button>';
-    }).join('');
-
-    el.querySelector('#fdxList').innerHTML=items.length? items.map(function(it){
-      var fm=it.folder?folMeta(it.folder):null;
-      var more='';
-      if(String(moreId)===String(it.id)){
-        var mv=QK.filter(function(k){ return k!==curQ; }).map(function(k){
-          return '<button data-fdxmv="'+escA(it.id)+'|'+k+'">'+QMETA[k].em+' '+esc2(QMETA[k].lbl)+'</button>'; }).join('');
-        var fols='';
-        try{
-          if(typeof folders!=='undefined'){
-            var keys=(typeof orderedFolderKeys==='function')?orderedFolderKeys():Object.keys(folders);
-            fols=keys.filter(function(k){ return !!folders[k]; }).slice(0,6).map(function(k){
-              return '<button data-fdxfol="'+escA(it.id)+'|'+escA(k)+'">'+esc2(folders[k].emoji||'📁')+' '+esc2(folders[k].name||k)+'</button>'; }).join('');
-          }
-        }catch(_){}
-        more='<div class="fdx-more"><button data-fdxday="'+escA(it.id)+'">☀ У задачі дня</button>'+mv+fols+
-          (it.folder?'<button data-fdxfol="'+escA(it.id)+'|">📁 прибрати папку</button>':'')+
-          '<button class="del" data-fdxdel="'+escA(it.id)+'">Видалити</button></div>';
-      }
-      return '<div class="fdx-it'+(it.done?' done':'')+'" data-fdxrow="'+escA(it.id)+'">'+
-          '<button class="fdx-ck" data-fdxck="'+escA(it.id)+'">✓</button>'+
-          '<div class="fdx-tx" data-fdxck="'+escA(it.id)+'">'+esc2(it.t)+
-            (fm?'<br><span class="fol">'+fm.em+' '+esc2(fm.name)+'</span>':'')+'</div>'+
-          '<div class="fdx-act">'+
-            '<button data-fdxmv2="'+escA(it.id)+'" title="В інший квадрат">⇄</button>'+
-            '<button data-fdxsch="'+escA(it.id)+'" title="Блоком у розклад">🕐</button>'+
-            '<button data-fdxdel="'+escA(it.id)+'" title="Видалити">✕</button>'+
-          '</div></div>'+more;
-    }).join('') : '<div class="fdx-empty">Порожньо. Додай задачу — вона привʼяжеться до цього дня.</div>';
-
-    var anyDone=items.some(function(i){ return i.done; });
-    el.querySelector('#fdxFoot').innerHTML=anyDone?'<button data-fdxclr>Прибрати виконані</button>':'';
-    bind();
-  }
-
-  function bind(){
-    var q=function(s){ return el.querySelectorAll(s); };
-    q('[data-fdxq]').forEach(function(b){ b.onclick=function(){ curQ=b.dataset.fdxq; moreId=null; paint(); }; });
-    q('[data-fdxck]').forEach(function(b){ b.onclick=function(){
-      var it=find(b.dataset.fdxck); if(!it) return; it.done=!it.done;
-      try{ saveGoals(); }catch(_){} paint(); }; });
-    q('[data-fdxmv2]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation();
-      var it=find(b.dataset.fdxmv2); if(!it) return;
-      var p=plData(), nx=QK[(QK.indexOf(curQ)+1)%4];
-      p.matrix[curQ]=p.matrix[curQ].filter(function(x){ return x!==it; });
-      if(!Array.isArray(p.matrix[nx])) p.matrix[nx]=[];
-      p.matrix[nx].push(it); curQ=nx; moreId=null;
-      try{ saveGoals(); }catch(_){} paint(); toast(QMETA[nx].em+' → '+QMETA[nx].lbl); }; });
-    q('[data-fdxmv]').forEach(function(b){ b.onclick=function(){
-      var pr=b.dataset.fdxmv.split('|'), it=find(pr[0]); if(!it) return;
-      var p=plData();
-      p.matrix[curQ]=p.matrix[curQ].filter(function(x){ return x!==it; });
-      if(!Array.isArray(p.matrix[pr[1]])) p.matrix[pr[1]]=[];
-      p.matrix[pr[1]].push(it); curQ=pr[1]; moreId=null;
-      try{ saveGoals(); }catch(_){} paint(); toast(QMETA[pr[1]].em+' Перенесено'); }; });
-    q('[data-fdxsch]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation();
-      var id=b.dataset.fdxsch; close();
-      setTimeout(function(){ try{ plMxSchedule(curQ,id); }catch(e){ console.error('fdx sch',e); } },120); }; });
-    q('[data-fdxday]').forEach(function(b){ b.onclick=function(){
-      var it=find(b.dataset.fdxday); if(!it) return;
-      var p=plData(), cols=['val','hab','fin','skl','cyan','gold'];
-      p.tasks.push({id:'t_'+Date.now(), scope:'day', t:it.t, c:cols[p.tasks.length%cols.length],
-        p:(curQ==='q1'?1:(curQ==='q2'?2:3)), tag:'', done:false, open:false, subs:[]});
-      moreId=null; try{ saveGoals(); }catch(_){} paint(); toast('☀ У задачі дня'); }; });
-    q('[data-fdxfol]').forEach(function(b){ b.onclick=function(){
-      var i=b.dataset.fdxfol.indexOf('|'), it=find(b.dataset.fdxfol.slice(0,i)); if(!it) return;
-      var k=b.dataset.fdxfol.slice(i+1);
-      if(k) it.folder=k; else delete it.folder;
-      moreId=null; try{ saveGoals(); }catch(_){} paint(); }; });
-    q('[data-fdxdel]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation();
-      var it=find(b.dataset.fdxdel); if(!it) return;
-      var p=plData(), q=curQ, i=p.matrix[q].indexOf(it);
-      p.matrix[q]=p.matrix[q].filter(function(x){ return x!==it; });
-      moreId=null; try{ saveGoals(); }catch(_){} paint();
-      // ✕ біля чекбокса стирає одразу — 5 с на «Повернути»
-      if(window.flowUndoToast) window.flowUndoToast('Видалено',function(){
-        var m=plData().matrix; if(!m[q]) m[q]=[]; m[q].splice(Math.min(Math.max(i,0),m[q].length),0,it);
-        try{ saveGoals(); }catch(_){} paint(); }); }; });
-    var clr=el.querySelector('[data-fdxclr]');
-    if(clr) clr.onclick=function(){
-      var p=plData(); p.matrix[curQ]=(p.matrix[curQ]||[]).filter(function(i){ return !i.done; });
-      try{ saveGoals(); }catch(_){} paint(); };
-    /* довгий тап по рядку — додаткові дії */
-    q('[data-fdxrow]').forEach(function(row){
-      var tm=null, id=row.dataset.fdxrow;
-      var start=function(){ clearTimeout(tm); tm=setTimeout(function(){
-        moreId=(String(moreId)===String(id))?null:id; paint();
-        try{ window.platform.haptic('medium'); }catch(_){}
-      },500); };
-      var stop=function(){ clearTimeout(tm); };
-      row.addEventListener('touchstart',start,{passive:true});
-      row.addEventListener('touchend',stop); row.addEventListener('touchmove',stop);
-      row.addEventListener('mousedown',start); row.addEventListener('mouseup',stop);
-      row.addEventListener('mouseleave',stop);
-    });
-  }
-
-  /* тап по квадрату в планері відкриває вікно (крім кнопок усередині) */
-  document.addEventListener('click',function(e){
-    try{
-      var t=e.target;
-      if(t.closest&&(t.closest('[data-mxadd]')||t.closest('[data-mxdone]')||t.closest('[data-mxsch]'))) return;
-      var mq=t.closest&&t.closest('.pl-mq');
-      if(!mq) return;
-      var k=QK.filter(function(x){ return mq.classList.contains(x); })[0];
-      if(k) open(k);
-    }catch(err){ console.error('fdx open',err); }
-  },false);
-}catch(e){ console.error('fd26js-mx',e); }
-})();
-</script>
 
 <style id="fdHorizonWin">
   /* ══════════ ВЕРХ «ОБРІЙ» v3 ══════════ */
