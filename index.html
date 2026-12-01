@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-01-2114-c99db6d';
+  var BUILD='2026-12-01-2325-c72d08e';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -1161,6 +1161,8 @@
   .pg-slash.show,.pg-bmenu.show{opacity:1;pointer-events:auto;}
   .pg-slash.show,.pg-bmenu.show{transform:translateY(0);}
   .pg-slash{max-height:52vh;display:flex;flex-direction:column;overflow:hidden;}
+  /* меню блока з рядками переносу (01.12.2026) вище за екран iPhone SE — не вилазить під острівець, а гортається */
+  .pg-bmenu{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;}
   /* якірний режим (всі екрани): поплавок прямо під блоком, який додаєш */
   .pg-slash.anch{left:auto;right:auto;bottom:auto;border-radius:20px;
     transform:translateY(10px) scale(.98);transform-origin:top left;}
@@ -12609,6 +12611,10 @@
       'Зберегти':'Save', 'Скасувати':'Cancel', 'Видалити':'Delete', 'Готово':'Done',
       // коротке меню піднятого блока (03-premium-pack.js, 21.10.2026)
       'Дублювати':'Duplicate', 'Перетворити на…':'Turn into…', 'Ще…':'More…',
+      // повне меню блока: перенос (01.12.2026)
+      'Вгору':'Move up', 'Вниз':'Move down', 'На початок':'Move to top', 'В кінець':'Move to bottom',
+      'Блок уже нагорі':'Already at the top', 'Блок уже внизу':'Already at the bottom',
+      'Копія в іншу папку…':'Copy to another folder…',
       'Редагувати':'Edit', 'Додати':'Add', 'Назад':'Back', 'Закрити':'Close',
       'Так':'Yes', 'Ні':'No', 'Підтвердити':'Confirm',
       // ── дашборд ──
@@ -35105,12 +35111,22 @@
     if(!ks.length){ chToast('Інших папок ще нема'); return; }
     chSheet('Скопіювати в папку',`<div class="ch-pick fh-list">${ks.map(k=>`<button class="ch-sheet-row" data-pick="${esc(k)}"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${esc(folders[k].name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const k=x.dataset.pick;
-        if(!boards[k]) boards[k]=[]; boards[k].push(fhCopy(b)); saveBoard(); chHaptic('medium'); chToast('Скопійовано в «'+folders[k].name+'»'); }));
+        if(!folders[k]) return;
+        /* пишемо лише в прочитану дошку (як fhAiMove): saveBoard пише ВСЮ дошку, і копія, додана до звірки з хмарою, зникла б (01.12.2026) */
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+        const cp=fhCopy(b);
+        /* фото в блоці — текст base64 (100–300 КБ кожне); кілька таких копій переповнили б ключ board на телефоні (рецензія даних 01.12) */
+        if(JSON.stringify(cp).length>FH_COPY_MAX){ chToast('Забагато фото для однієї копії — скопіюй частинами'); return; }
+        if(!Array.isArray(boards[k])) boards[k]=[]; boards[k].push(cp); saveBoard(); chHaptic('medium'); chToast('Скопійовано в «'+folders[k].name+'»'); }));
   }
+  const FH_COPY_MAX=400000;
+  /* «Копія в іншу папку…» з меню блока в «Документі» (03-premium-pack.js, bmRun) — та сама шторка, що й у вигляді «Чат» */
+  window.__fhCopyToFolder=function(fk,b){ if(b) fhPickFolder(fk,b); };
   function fhPickChat(b){
     if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
     chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const c=chatById(x.dataset.pick); if(!c) return;
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }   // як у fhPickFolder
         const bk=chatBk(c.id); if(!boards[bk]) boards[bk]=[]; const cp=fhCopy(b); cp.by='me'; boards[bk].push(cp); saveBoard();
         chHaptic('medium'); chToast('Переслано в «'+c.name+'»'); }));
   }
@@ -47405,6 +47421,11 @@
 </div>
 <div class="pg-bmenu" id="pgBmenu">
   <div class="pg-sgrip"></div>
+  <div class="pg-bmi" data-pgact="up"><span class="bmic">↑</span> Вгору</div>
+  <div class="pg-bmi" data-pgact="down"><span class="bmic">↓</span> Вниз</div>
+  <div class="pg-bmi" data-pgact="top"><span class="bmic">⤒</span> На початок</div>
+  <div class="pg-bmi" data-pgact="bottom"><span class="bmic">⤓</span> В кінець</div>
+  <div class="pg-bmi" data-pgact="tofolder"><span class="bmic">↗</span> Копія в іншу папку…</div>
   <div class="pg-bmi" data-pgact="indent"><span class="bmic">→</span> Вкласти (відступ)</div>
   <div class="pg-bmi" data-pgact="outdent"><span class="bmic">←</span> Підняти рівень</div>
   <div class="pg-bmi" data-pgact="layout"><span class="bmic">▦</span> Розташування й колонки…</div>
@@ -49566,10 +49587,14 @@
         if(rO)pushOp(function(){undoMove(rO);},function(){redoMove(rO);});
       }
     }
-    /* «Вгору / Вниз» (19.11.2026): на одне місце серед сусідів, з «Скасувати» */
-    else if(act==='up'||act==='down'){
-      var mA=loc.arr,mB=loc.block,i0=loc.idx,j0=act==='up'?i0-1:i0+1;
-      if(j0<0||j0>=mA.length){ closeBmenu(); try{ plToast(act==='up'?'Блок уже нагорі':'Блок уже внизу'); }catch(_){} return; }
+    /* «Вгору / Вниз» (19.11.2026): на одне місце серед сусідів, з «Скасувати».
+       «На початок / В кінець» (01.12.2026): одразу першим чи останнім серед тих самих сусідів —
+       підблок у перемикачі йде на початок перемикача, а не всієї сторінки */
+    else if(act==='up'||act==='down'||act==='top'||act==='bottom'){
+      var mA=loc.arr,mB=loc.block,i0=loc.idx;
+      var j0=act==='up'?i0-1:act==='down'?i0+1:act==='top'?0:mA.length-1;
+      var toUp=act==='up'||act==='top';
+      if(j0<0||j0>=mA.length||j0===i0){ closeBmenu(); try{ plToast(toUp?'Блок уже нагорі':'Блок уже внизу'); }catch(_){} return; }
       mA.splice(i0,1); mA.splice(j0,0,mB);
       pushOp(function(){var k=mA.indexOf(mB); if(k>-1){mA.splice(k,1); mA.splice(Math.min(i0,mA.length),0,mB);}},
              function(){var k=mA.indexOf(mB); if(k>-1){mA.splice(k,1); mA.splice(Math.min(j0,mA.length),0,mB);}});
@@ -49578,8 +49603,65 @@
     else if(act==='cond'){var cid=bmId;closeBmenu();openCondSheet(cid);return;}   /* id беремо ДО closeBmenu — той обнуляє bmId */
     else if(act==='hstyle'){var hid=bmId;closeBmenu();openHeadingStyleSheet(hid);return;}
     else if(act==='layout'){var lid=bmId;closeBmenu();openLayoutSheet(lid);return;}
+    /* «Копія в іншу папку…» (01.12.2026): шторка вибору з 36-chats.js; поточну папку (і її підсторінки __sp_) не пропонуємо */
+    else if(act==='tofolder'){
+      var cBlk=loc.block, ck=''; try{ ck=String(bridge().curKey()||'').split('__sp_')[0]; }catch(_){}
+      closeBmenu();
+      if(typeof window.__fhCopyToFolder==='function') setTimeout(function(){ window.__fhCopyToFolder(ck,cBlk); },200);
+      return;
+    }
     save();closeBmenu();render();
   }
+
+  /* ── клавіші компʼютера для блока з курсором (01.12.2026, редактор блоків, крок 2) ──
+     Alt+↑/↓ — блок на одне місце серед сусідів; ⌘/Ctrl+D — дубль нижче, курсор переходить у дубль.
+     Ті самі дії, що в меню (bmRun) — з «Скасувати». Після render() курсор стає на те саме місце в тексті */
+  function pgCaretOff(el){
+    try{ var s=window.getSelection(); if(!s||!s.rangeCount)return -1; var r=s.getRangeAt(0);
+      if(!el.contains(r.startContainer))return -1;
+      var pre=document.createRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer,r.startOffset);
+      return pre.toString().length; }catch(_){ return -1; }
+  }
+  function pgCaretAt(el,off){
+    if(off<0){ caretEnd(el); return; }
+    el.focus();
+    try{ var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), n;
+      while((n=w.nextNode())){
+        if(off<=n.length){ var r=document.createRange(); r.setStart(n,off); r.collapse(true);
+          var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+        off-=n.length;
+      } }catch(_){}
+    caretEnd(el);
+  }
+  /* ⌘Z у тексті — це скасування набору літер (02-block-styles.js), тож перенос клавішами ним не скасувався б.
+     Поки після Alt+↑↓ / ⌘D нічого не набрано, ⌘Z скасовує саме перенос; перша ж літера повертає звичайне ⌘Z */
+  var pgKeyOp=null;
+  editor.addEventListener('input',function(){ pgKeyOp=null; });
+  editor.addEventListener('keydown',function(e){
+    var mv=e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown');
+    var dp=(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key||'').toLowerCase()==='d';
+    var un=pgKeyOp&&undoStack.length&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.code==='KeyZ';
+    if(!mv&&!dp&&!un)return;
+    var el=e.target&&e.target.closest&&e.target.closest('[data-edit]'); if(!el)return;
+    var id=el.dataset.edit; if(!locate(id))return;
+    e.preventDefault();
+    var off=pgCaretOff(el);
+    if(un){
+      e.stopPropagation();   /* не дати document-обробнику ⌘Z спрацювати вдруге */
+      var back=pgKeyOp; pgKeyOp=back.prev; doUndo();
+      var be=editor.querySelector('[data-edit="'+back.from+'"]')||editor.querySelector('[data-edit="'+id+'"]');
+      if(be)pgCaretAt(be,off);
+      return;
+    }
+    var n0=undoStack.length;
+    bmId=id; bmRun(mv?(e.key==='ArrowUp'?'up':'down'):'dup');
+    if(undoStack.length>n0) pgKeyOp={from:id,prev:pgKeyOp};   /* дія справді записалась (а не «уже нагорі») */
+    var to=id;
+    if(dp){ var lc=locate(id); if(lc&&lc.arr[lc.idx+1]) to=lc.arr[lc.idx+1].id; }
+    var ne=editor.querySelector('[data-edit="'+to+'"]'); if(!ne)return;
+    pgCaretAt(ne,off);
+    try{ (ne.closest('.pgb')||ne).scrollIntoView({block:'nearest'}); }catch(_){}
+  });
 
   // ── тема ──
   /* Тема документа йде за темою застосунку (світла → «paper», темна → «ink»), поки людина
