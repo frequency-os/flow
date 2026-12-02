@@ -123,7 +123,7 @@
   .pgst-cat.pgs-shop b{position:absolute;top:-5px;right:4px;font-size:9px;background:#ff6b9a;color:#fff;border-radius:6px;padding:0 5px;}
   .pg-sitem.pgs-more{justify-content:center;border:1.5px dashed color-mix(in srgb,var(--accent) 50%,transparent);border-radius:12px;margin-top:6px;font-weight:800;color:var(--accent);}
   /* Ще → Магазин блоків */
-  .acc-row .bs-badge{margin-left:auto;margin-right:6px;font-size:10px;font-weight:800;background:#d63a72;color:#fff;border-radius:7px;padding:2px 7px;}   /* 02.12.2026: було #ff6b9a — білий текст 2.7:1, тепер ~4.8:1 */
+  .acc-row .bs-badge{margin-left:auto;margin-right:6px;font-size:10px;font-weight:800;background:#d33670;color:#fff;border-radius:7px;padding:2px 7px;}   /* 02.12.2026: було #ff6b9a — білий текст 2.7:1, тепер 4.63:1 (норма 4.5; #d63a72 давав лише 4.46) */
   /* вкладка «Трекери» і вигляди «Трекера цілі» (22.11.2026) */
   .bs-lead{margin:4px 16px 8px;font-size:14px;line-height:1.45;color:var(--muted);}
   .bs-looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:12px 16px 4px;}
