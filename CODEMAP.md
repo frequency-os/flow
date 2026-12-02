@@ -16,7 +16,7 @@
 | Файлів JS | 112 |
 | Рядків JS | 45208 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13366 |
+| Рядків CSS | 13176 |
 | Сутностей верхнього рівня | 3656 |
 | Ключів сховища (FLOW_KEYS) | 85 |
 
@@ -144,8 +144,8 @@
 | `src/styles/00-fonts.css` | 68 | 0 |
 | `src/styles/04-diary.css` | 305 | 0 |
 | `src/styles/10-fd26.css` | 29 | 0 |
-| `src/styles/12-theme-nightfire.css` | 419 | 6 |
-| `src/styles/16-mx.css` | 242 | 2 |
+| `src/styles/12-theme-nightfire.css` | 392 | 2 |
+| `src/styles/16-mx.css` | 240 | 2 |
 | `src/styles/17-horizon.css` | 244 | 1 |
 | `src/styles/18-standalone.css` | 43 | 1 |
 | `src/styles/19-themes-flat.css` | 417 | 3 |
@@ -153,18 +153,18 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 203 | 0 |
 | `src/styles/23-doc-readable.css` | 102 | 4 |
-| `src/styles/core/01-tokens-base.css` | 421 | 11 |
+| `src/styles/core/01-tokens-base.css` | 282 | 5 |
 | `src/styles/core/02-page-editor.css` | 1465 | 9 |
-| `src/styles/core/03-folders-projects.css` | 711 | 0 |
+| `src/styles/core/03-folders-projects.css` | 710 | 0 |
 | `src/styles/core/04-menus.css` | 94 | 0 |
-| `src/styles/core/05-values-wishes.css` | 205 | 0 |
+| `src/styles/core/05-values-wishes.css` | 204 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
-| `src/styles/core/07-finance.css` | 596 | 0 |
-| `src/styles/core/08-work.css` | 263 | 0 |
+| `src/styles/core/07-finance.css` | 593 | 0 |
+| `src/styles/core/08-work.css` | 265 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
 | `src/styles/core/11-spaces-desktop.css` | 221 | 0 |
-| `src/styles/core/12-pets-more-planner.css` | 1256 | 0 |
+| `src/styles/core/12-pets-more-planner.css` | 1236 | 0 |
 | `src/styles/core/13-search-capture.css` | 84 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
 | `src/styles/core/19-chats.css` | 406 | 0 |
@@ -173,7 +173,7 @@
 | `src/styles/core/23-ritual-steps.css` | 79 | 0 |
 | `src/styles/core/24-home-gallery.css` | 389 | 0 |
 | `src/styles/core/25-journal.css` | 316 | 0 |
-| `src/styles/core/26-day.css` | 173 | 0 |
+| `src/styles/core/26-day.css` | 175 | 0 |
 | `src/styles/core/27-month.css` | 212 | 0 |
 | `src/styles/core/28-prizes.css` | 43 | 0 |
 | `src/styles/core/29-year.css` | 82 | 0 |
@@ -192,7 +192,7 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 520 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 135 | 0 |
+| `src/styles/core/45-lenses.css` | 134 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |

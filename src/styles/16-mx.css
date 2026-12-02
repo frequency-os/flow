@@ -161,14 +161,12 @@ html.home-glass #scr-home .summary.has-wish .wishbg-ov{
    селектори стояли через кому в одному правилі, і коли кнопкам
    знадобився власний колір, разом із ними його втратили назва
    та велика цифра — вони просто зникли. */
-html[data-theme="light"] #scr-home .top .brand h1,
-html[data-theme="light"] #scr-home .summary .big{color:#fff;}
-html[data-theme="light"] #scr-home .summary .herocap .hc-tab b{color:inherit;}
-html[data-theme="light"] #scr-home .summary .hint{color:rgba(255,255,255,.82);}
-html[data-theme="light"] #scr-home .summary .label{color:rgba(255,255,255,.72);}
-html[data-theme="light"] #scr-home .top .icon-btn svg{color:#efedf7;}
-html[data-theme="light"] #scr-home .summary,
-html.fd26t[data-theme="light"] #scr-home .summary{background:linear-gradient(162deg,#241f3f,#0d1017);}
+
+
+
+
+
+
 /* Копій під html.t-light тут свідомо НЕМАЄ.
    Правила вище — задум СТАРОЇ світлої теми: картка героя лишається темною,
    і текст на ній тому світлий. Нові набори роблять протилежне — рівну світлу

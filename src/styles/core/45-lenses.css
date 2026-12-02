@@ -86,8 +86,7 @@
 
   /* ── Етап 4: відповіді Флоу — текст без бульбашки, як в Apple (28.11.2026) ── */
   .aiscr .ai-msg.a,
-  html.t-light .aiscr .ai-msg.a,
-  html[data-theme="light"] .aiscr .ai-msg.a{background:transparent !important;border:0 !important;box-shadow:none !important;
+  html.t-light .aiscr .ai-msg.a{background:transparent !important;border:0 !important;box-shadow:none !important;
     backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-left:2px;padding-right:2px;max-width:100%;
     color:var(--text);font-size:var(--ts-callout);line-height:1.5;}
   .aiscr .ai-msg.a .ai-h{display:block;font-size:var(--ts-headline);margin:2px 0 2px;}

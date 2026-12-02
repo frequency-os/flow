@@ -150,6 +150,8 @@
   .dg-now{position:absolute;left:0;right:0;height:0;z-index:2;pointer-events:none;display:flex;align-items:center;}
   .dg-now span{width:46px;font-size:11px;font-weight:800;color:#ff4d6d;background:var(--bg);transform:translateY(-50%);font-variant-numeric:tabular-nums;}
   .dg-now i{flex:1;height:2px;background:#ff4d6d;border-radius:1px;}
+  /* світла тема (02.12.2026): час «зараз» #ff4d6d на світлому фоні — 2.9:1; лінія лишається яскравою */
+  html.t-light .dg-now span{color:#d6264a;}
   .dg-now i::before{content:"";position:absolute;margin:-3px 0 0 -4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;}
 
   /* ── Сітка тижня (dyWeekGridHTML) ── */
