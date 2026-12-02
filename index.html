@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-01-2325-c72d08e';
+  var BUILD='2026-12-02-0614-57548ad';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -887,6 +887,28 @@
   .pg-num{display:flex;align-items:flex-start;gap:9px;padding:3px 2px;}
   .pg-num .n{color:var(--pg-mut);font-weight:700;min-width:20px;margin-top:2px;font-size:17px;}
   .pg-num .tx{flex:1;font-size:17px;line-height:1.6;color:var(--pg-fg2);min-height:24px;}
+  /* старі блоки (нічна зміна 01.12.2026): попередній показ тими ж рядками, що й сучасні, у тихій рамці + «Оновити» */
+  .pg-legacy{border:1px dashed var(--pg-line);border-radius:14px;padding:10px 12px 12px;}
+  .pg-legacy .pglg-body{pointer-events:none;}
+  .pglg-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--pg-mut);margin-bottom:4px;}
+  .pglg-h3{font-size:17px;font-weight:700;line-height:1.4;color:var(--pg-fg);padding:4px 2px 2px;}
+  .pglg-p{font-size:17px;line-height:1.6;color:var(--pg-fg2);padding:3px 2px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .pglg-empty{color:var(--pg-mut);font-style:italic;}
+  .pglg-hr{border:0;border-top:1px solid var(--pg-line);margin:8px 0;}
+  .pglg-head .pglg-h3{padding-bottom:0;}
+  /* стара «Книга»: уся картка — кнопка, тап відкриває читалку */
+  .pg-book{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;
+    border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-fg);font:inherit;text-align:left;cursor:pointer;}
+  .pg-book:active{transform:scale(.99);}
+  .pgbk-ic{font-size:24px;flex:none;}
+  .pgbk-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .pgbk-b b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pgbk-b small{font-size:13px;color:var(--pg-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pgbk-bar{display:block;height:4px;border-radius:2px;background:var(--pg-line);margin-top:6px;overflow:hidden;}
+  .pgbk-bar i{display:block;height:100%;background:var(--pg-acc);border-radius:2px;}
+  .pgbk-go{flex:none;font-size:13px;font-weight:700;color:var(--pg-acc);white-space:nowrap;}
+  /* стара плитка дошки (Календар) усередині сторінки: її ⠿ дублював ручку редактора — переносить блок лише редактор */
+  #scr-page .pgwidget .draghandle{display:none;}
   .pg-tg .tgh{display:flex;align-items:flex-start;gap:8px;padding:3px 2px;}
   .pg-tg .tga{color:var(--pg-mut);font-size:13px;margin-top:5px;transition:transform .2s;cursor:pointer;flex:none;}
   .pg-tg.open .tga{transform:rotate(90deg);}
@@ -48062,6 +48084,71 @@
   var PG_GONE={journal:'Щоденник',decision:'Лог рішень',ptracker:'Проєкт-трекер',phub:'Проєкти',habits:'Трекер звичок',
     pbar:'Прогрес',chart:'Графік',progress:'Прогрес',kanban:'Канбан',contacts:'Контакти',caseline:'Таймлайн справи',
     wpult:'Пульт проєктів',wstack:'Фокус-стек',wpipe:'Пайплайн',wtline:'Таймлайн',wportal:'Портал'};
+  /* ══ Старі блоки сторінки (нічна зміна 01.12.2026) ══
+     check / list / numlist / bento прийшли зі старої дошки (23-board.js BLOCK_TYPES): у меню «＋» їх давно нема,
+     а сторінка показувала лише назву — пункти людини були невидимі. Тепер — попередній показ тими ж класами,
+     що й сучасні блоки, і «Оновити до нових блоків»: один старий блок → кілька сучасних (дія людини, зі «Скасувати»).
+     Нічого не перетворюється само: без дотику дані лишаються як були. */
+  var PG_LEGACY={check:['Чекліст','Checklist'],list:['Список','List'],numlist:['Нумерований','Numbered list'],bento:['Мікс-блок','Mix block']};
+  function pgT(uk,en){ try{ return (window.flowLang&&window.flowLang())==='en'?en:uk; }catch(_){ return uk; } }
+  function pgLgText(it){ return String(typeof it==='string'?it:((it&&(it.text!=null?it.text:it.label))||'')); }
+  /* що з блока вийде після «Оновити»: масив сучасних блоків (нові id). Порожні пункти пропускаємо,
+     назву, відмінну від типової, ставимо малим заголовком; вкладені блоки (children) не губимо — ідуть слідом */
+  function pgLegacyBlocks(b){
+    var out=[], t=b.type, T=String(b.title||'').trim(), def=PG_LEGACY[t]||['',''], lossy=false;
+    function add(type,text,extra){ var x={id:uid(),type:type,text:text,title:''}; if(extra) for(var k in extra) x[k]=extra[k]; out.push(x); }
+    if(T&&T!==def[0]&&T!=='Список'&&T!=='Чекліст') add('h3',T);
+    if(t==='check') (b.items||[]).forEach(function(it){ var s=pgLgText(it).trim(); if(s) add('task',s,{done:!!(it&&it.done)}); });
+    else if(t==='list') (b.items||[]).forEach(function(it){ var s=pgLgText(it).trim(); if(s) add('bullet',s); });
+    else if(t==='numlist') (b.items||[]).forEach(function(it){ var s=pgLgText(it).trim(); if(s) add('num',s); });
+    /* вкладені секції: стара дошка дозволяла «＋ секцію» до БУДЬ-якого блока (26-blocks-render.js addSectionTo),
+       тож проходимо їх для всіх чотирьох типів, не лише для мікс-блока (рецензія даних 01.12) */
+    (Array.isArray(b.sections)?b.sections:[]).forEach(function(s){
+      if(!s) return;
+      if(s.type==='text'){ var tx=String(s.text||'').trim(); if(tx) add('note',tx); }
+      else if(s.type==='check') (s.items||[]).forEach(function(it){ var c=pgLgText(it).trim(); if(c) add('task',c,{done:!!(it&&it.done)}); });
+      else if(s.type==='link'){ var u=String(s.url||'').trim(), lb=String(s.label||'').trim();
+        if(u) out.push({id:uid(),type:'link',url:u,title:lb}); else if(lb) add('note',lb); }   /* назва без адреси не губиться — стає текстом */
+      else if(s.type==='divider') out.push({id:uid(),type:'divider',title:''});
+      else lossy=true;   /* невідомий тип секції — не перетворюємо, щоб нічого не загубити */
+    });
+    if(lossy) return null;
+    (Array.isArray(b.children)?b.children:[]).forEach(function(c){ if(c) out.push(c); });
+    if(!out.length) add('note','');
+    return out;
+  }
+  function pgLegacyHTML(b,id){
+    var nb=pgLegacyBlocks(b), n=0;
+    if(!nb) return '<div class="pg-content"><div class="pg-oldw">'+esc(pgT('Старий блок','Old block'))+' «'+esc(pgT(PG_LEGACY[b.type][0],PG_LEGACY[b.type][1]))+'» '
+      +esc(pgT('має частини, які не вдасться оновити без втрат — лишаємо як є.','has parts that can’t be upgraded without loss — kept as is.'))+'</div></div>';
+    var rows=nb.map(function(x){
+      var s=esc(x.text||'');
+      if(x.type==='h3') return '<div class="pglg-h3">'+s+'</div>';
+      if(x.type==='task') return '<div class="pg-todo'+(x.done?' done':'')+'"><div class="box">'+(x.done?'✓':'')+'</div><div class="tx">'+s+'</div></div>';
+      if(x.type==='bullet') return '<div class="pg-bul"><span class="dot"></span><div class="tx">'+s+'</div></div>';
+      if(x.type==='num') return '<div class="pg-num"><span class="n">'+(++n)+'.</span><div class="tx">'+s+'</div></div>';
+      if(x.type==='link') return '<div class="pglg-p">🔗 '+esc(x.title||x.url||'')+'</div>';
+      if(x.type==='divider') return '<hr class="pglg-hr">';
+      if(x.type==='note'&&!s) return '<div class="pglg-p pglg-empty">'+esc(pgT('Порожньо','Empty'))+'</div>';
+      return '<div class="pglg-p">'+s+'</div>';
+    }).join('');
+    return '<div class="pg-content"><div class="pg-legacy">'
+      +'<div class="pglg-tag">'+esc(pgT('Старий блок','Old block'))+' · '+esc(pgT(PG_LEGACY[b.type][0],PG_LEGACY[b.type][1]))+'</div>'
+      +'<div class="pglg-body" data-i18n-skip="1">'+rows+'</div>'
+      +'<button type="button" class="pg-oldw-rm" data-pglegacy="'+id+'">'+esc(pgT('Оновити до нових блоків','Upgrade to new blocks'))+'</button>'
+      +'</div></div>';
+  }
+  function pgBookHTML(b,id){
+    var p=Math.max(0,Math.min(100,Math.round(+b.progress||0)));   /* читалка пише відсотки 0–100 (25-reader.js) */
+    var ready=!!b.bookId;
+    return '<div class="pg-content"><button type="button" class="pg-book" data-pgbook="'+id+'">'
+      +'<span class="pgbk-ic" aria-hidden="true">📖</span>'
+      +'<span class="pgbk-b"><b data-i18n-skip="1">'+esc(b.title||pgT('Книга','Book'))+'</b>'
+      +(b.author?'<small data-i18n-skip="1">'+esc(b.author)+'</small>':'')
+      +(ready?'<span class="pgbk-bar"><i style="width:'+p+'%"></i></span>':'')+'</span>'
+      +'<span class="pgbk-go">'+esc(ready?(p?pgT('Читати · ','Read · ')+p+'%':pgT('Читати','Read')):pgT('Обрати файл','Choose file'))+'</span>'
+      +'</button></div>';
+  }
   function inner(b){
     var t=b.type,id=esc(b.id);   // id з даних іде в атрибути data-*=" " — екрануємо (звичайні id від uid() не змінюються)
     /* віджети «Гроші» (core/48-widgets.js) — живі плитки; старі фінансові віджети прибрано 09.10.2026 */
@@ -48082,6 +48169,8 @@
     if(t==='quote')return '<div class="pg-content pgc-quote pg-empty" contenteditable="true" data-ph="Цитата…" data-edit="'+id+'">'+txRich(b)+'</div>';
     if(t==='glass')return '<div class="pg-content"><div class="pgc-glass"><div class="pg-empty" contenteditable="true" data-ph="Напиши щось — зʼявиться на склі…" data-edit="'+id+'">'+txRich(b)+'</div></div></div>';
     if(t==='callout')return '<div class="pg-content pgc-callout"><span class="clx">'+esc(b.emo||'💡')+'</span><div class="cltx pg-empty" contenteditable="true" data-ph="Виноска…" data-edit="'+id+'">'+txRich(b)+'</div></div>';
+    /* старий «Заголовок секції» (head) зі своєю назвою — назва над лінією; раніше лишалась лише лінія і назва пропадала з виду */
+    if(t==='head'&&String(b.title||'').trim()&&b.title!=='Нова секція')return '<div class="pg-content pg-div pglg-head"><div class="pglg-h3" data-i18n-skip="1">'+esc(b.title)+'</div><hr></div>';
     if(t==='divider'||t==='head')return '<div class="pg-content pg-div"><hr></div>';
     if(t==='code'){
       var lang=b.lang||'';
@@ -48301,6 +48390,15 @@
         +(safeHref(u)?'<a class="pglk-go" href="'+esc(safeHref(u))+'" target="_blank" rel="noopener">↗</a>':'')   /* лише http(s)/mailto (SEC-6) */
         +'</div></div>';
     }
+    /* старі списки (чекліст, список, нумерований, мікс-блок) — показуємо вміст і «Оновити до нових блоків» (01.12.2026) */
+    if(PG_LEGACY[t]) return pgLegacyHTML(b,id);
+    /* стара «Книга»: картка з прогресом, тап — читалка (25-reader.js) */
+    if(t==='book') return pgBookHTML(b,id);
+    /* «План на день / місяць» з меню прибрано — їх заміняє «Час папки»; старий блок пропонує заміну одним дотиком */
+    if((t==='wplanday'||t==='wplanmonth')&&typeof wdInit==='function') return '<div class="pg-content"><div class="pg-oldw">'
+      +esc(pgT('Старий блок','Old block'))+' «'+esc(t==='wplanday'?pgT('План на день','Day plan'):pgT('План на місяць','Month plan'))+'». '
+      +esc(pgT('Тепер його показує «Час папки» — день, тиждень і місяць.','“Folder time” now shows this — day, week and month.'))
+      +'<br><button type="button" class="pg-oldw-rm" data-pgplanup="'+id+'">'+esc(pgT('Замінити на «Час папки»','Replace with “Folder time”'))+'</button></div></div>';
     /* вже вставлені віджети/проєктні блоки показуємо чипом (у меню їх поки нема) */
     /* віджети та проєктні блоки — ЖИВІ тайли дошки прямо на сторінці */
     var PG_TILE_TYPES={calendar:1,wplanday:1,wplanmonth:1};
@@ -50401,6 +50499,14 @@
       closeCal(); return;
     }
   });
+  /* тост «… · Повернути» для дій зі старими блоками: «Повернути» скасовує саме цю дію,
+     лише якщо після неї нічого іншого не робили (інакше — підказка про ↶, щоб не скасувати чуже) */
+  function pgUndoToast(msg){
+    var my=undoStack[undoStack.length-1];
+    try{ if(window.flowUndoToast) window.flowUndoToast(msg,function(){
+      if(undoStack[undoStack.length-1]===my) doUndo(); else plToastSafe(pgT('Після цього вже були зміни — скористайся ↶ угорі','There were changes since — use ↶ at the top'));
+    },7000); else plToastSafe(msg); }catch(_){}
+  }
   editor.addEventListener('click',function(e){
     /* ── плашка старого блока (прибрані типи, 10.10.2026): «Прибрати» — видалити блок із документа ── */
     var orm=e.target.closest&&e.target.closest('[data-pgoldrm]');
@@ -50410,6 +50516,53 @@
         pushOp(function(){orArr.splice(Math.min(orIdx,orArr.length),0,orBlk);},
                function(){var i=orArr.indexOf(orBlk);if(i>-1)orArr.splice(i,1);});
         save();render();}
+      return;}
+    /* ── старий список/чекліст/мікс-блок: «Оновити до нових блоків» (нічна зміна 01.12.2026) ──
+       один старий блок → кілька сучасних на тому ж місці; «Скасувати» повертає саме той старий обʼєкт */
+    var lgu=e.target.closest&&e.target.closest('[data-pglegacy]');
+    if(lgu){var llg=locate(lgu.dataset.pglegacy), lgN=llg&&PG_LEGACY[llg.block.type]?pgLegacyBlocks(llg.block):null;
+      if(lgN){var lgA=llg.arr,lgI=llg.idx,lgO=llg.block;
+        /* відбиток саме нових блоків (без перенесених children): якщо людина їх уже правила, «Скасувати» не мовчки затирає правку */
+        var lgOwn=lgN.filter(function(x){ return !(Array.isArray(lgO.children)&&lgO.children.indexOf(x)>-1); });
+        var lgSig=function(){ return JSON.stringify(lgOwn.map(function(x){ return [x.type,x.text||'',!!x.done,x.url||'',x.title||'']; })); }, lgS0=lgSig();
+        lgA.splice.apply(lgA,[lgI,1].concat(lgN));
+        pushOp(function(){
+                 if(lgSig()!==lgS0){ plToastSafe(pgT('Нові блоки вже змінено — скасування затерло б правку','The new blocks were edited — undo would erase that')); return false; }
+                 var at=-1; lgN.forEach(function(x){ var i=lgA.indexOf(x); if(i>-1&&(at<0||i<at)) at=i; });
+                 if(at<0) return false;   /* дошку підмінено (хмара) — нічого не вставляємо, щоб не задвоїти */
+                 lgN.forEach(function(x){ var i=lgA.indexOf(x); if(i>-1) lgA.splice(i,1); });
+                 lgA.splice(Math.min(at,lgA.length),0,lgO); },
+               function(){ var i=lgA.indexOf(lgO); if(i<0) return false; lgA.splice.apply(lgA,[i,1].concat(lgN)); });
+        save();render(); pgUndoToast(pgT('Блок оновлено','Block upgraded'));}
+      return;}
+    /* ── стара «Книга»: відкрити читалку або обрати файл (25-reader.js) ── */
+    var bko=e.target.closest&&e.target.closest('[data-pgbook]');
+    if(bko){var lbk=locate(bko.dataset.pgbook);
+      if(lbk&&typeof openReader==='function'&&typeof pickBookFile==='function'){ if(lbk.block.bookId) openReader(lbk.block.id); else pickBookFile(lbk.block.id); }
+      return;}
+    /* ── «План на день / місяць» → «Час папки» (рецензія даних 01.12: без знімка всього рівня й без очищення обʼєкта) ──
+       старий обʼєкт лишається цілим у замиканні; скасування шукає НОВЕ за посиланням і ставить на його місце старе.
+       Три випадки — як у pgDataInsert (03-premium-pack.js): у дошці віджетів / є дошка на сторінці / нова дошка на місці */
+    var plu=e.target.closest&&e.target.closest('[data-pgplanup]');
+    if(plu){var lpl=locate(plu.dataset.pgplanup);
+      if(lpl&&(lpl.block.type==='wplanday'||lpl.block.type==='wplanmonth')&&typeof wdInit==='function'){
+        var plA=lpl.arr, plI=lpl.idx, plO=lpl.block, plPar=lpl.parent, plW=wdInit({id:uid()},'dtime'), plBoard=null, plNew=null, plUndo, plRedo;
+        if(plPar&&plPar.type==='board'){                                   /* (а) старий блок — у дошці: віджет стає на його місце */
+          plA.splice(plI,1,plW);
+          plUndo=function(){ var i=plA.indexOf(plW); if(i<0) return false; plA.splice(i,1,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1,plW); };
+        } else if((plBoard=pgFindWboard(pgResolve().arr))){                /* (б) на сторінці вже є дошка віджетів: віджет — туди, старий рядок — геть */
+          plBoard.children.push(plW); plA.splice(plI,1);
+          plUndo=function(){ var j=plBoard.children.indexOf(plW); if(j<0) return false; plBoard.children.splice(j,1); plA.splice(Math.min(plI,plA.length),0,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1); plBoard.children.push(plW); };
+        } else {                                                            /* (в) нова дошка на місці старого блока */
+          plNew={id:uid(),type:'board',wboard:true,children:[plW]}; plA.splice(plI,1,plNew);
+          plUndo=function(){ var i=plA.indexOf(plNew); if(i<0) return false; plA.splice(i,1,plO); };
+          plRedo=function(){ var i=plA.indexOf(plO); if(i<0) return false; plA.splice(i,1,plNew); };
+        }
+        pushOp(plUndo,plRedo); save(); render();
+        pgUndoToast(pgT('Замінено на «Час папки»','Replaced with “Folder time”'));
+      }
       return;}
     /* ── код: копіювати ── */
     var cc=e.target.closest&&e.target.closest('[data-pgcodecopy]');
