@@ -34,7 +34,7 @@
     const path=jnPathTxt(gl)?jnPathTxt(gl)+' · ':'';
     return `<button class="mo-c" data-mom="${esc(gl.id)}" style="--c:${c}">
       <span class="mo-c-t"><span class="mo-c-em">${safeEmoji(gl.emoji,'🎯')}</span>
-        <span class="mo-c-n"><b>${esc(gl.name||'Місія')}</b><small>${path}${jnPct(gl)}%${jnRole(gl)==='main'?' · головна':''}</small></span><span class="mo-c-go" aria-hidden="true">›</span></span>
+        <span class="mo-c-n"><b>${esc(gl.name||'Місія')}</b><small>${path}${goalPct(gl)}%${jnRole(gl)==='main'?' · головна':''}</small></span><span class="mo-c-go" aria-hidden="true">›</span></span>
       <span class="mo-qs">${qs.map((q,i)=>`<span class="${i===cq?'cur':''}"><i style="width:${q.n?Math.round(q.done/q.n*100):0}%"></i></span>`).join('')}</span>
       <span class="mo-ql">${MO_Q.map((q,i)=>`<span class="${i===cq?'on':''}">${q} кв</span>`).join('')}</span>
       <span class="mo-lv">${mlv.length?mlv.map(m=>`<span class="${m.done?'ok':moLate(m,ym)?'late':''}">${m.done?'✓ ':''}${esc(m.t)}${!m.done&&m.due?' · '+jnDateTxt(m.due):''}</span>`).join('')
@@ -130,7 +130,7 @@
     document.body.appendChild(ov);
     const draw=()=>{
       const g=(goalsData.goals||[]).find(x=>String(x.id)===String(gl.id)); if(!g){ ov.remove(); return; }
-      const c=safeColor(g.color,'#3ec7b4'), pct=jnPct(g), fk=moOwnFolder(g.folderKey)?g.folderKey:'';
+      const c=safeColor(g.color,'#3ec7b4'), pct=goalPct(g), fk=moOwnFolder(g.folderKey)?g.folderKey:'';
       let chats=[]; try{ if(fk&&window.chatsForFolder) chats=window.chatsForFolder(fk); }catch(_){}
       ov.style.setProperty('--c',c);
       ov.innerHTML=`<div class="mo-mp-in">

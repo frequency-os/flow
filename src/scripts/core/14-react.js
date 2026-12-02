@@ -4,6 +4,9 @@
   function frModeSet(v){ try{ prefSet('fx_mode', v); }catch(_){} }
   function frSayOn(){ try{ return localStorage.getItem('fx_say')!=='0'; }catch(_){ return true; } }
   function frSaySet(on){ try{ prefSet('fx_say', on?'1':'0'); }catch(_){} }
+  /* 02.12.2026: ефекти й фрази їхали в хмару (prefSet), але інший пристрій їх не
+     забирав — читаються щоразу з сирого ключа, тож досить його оновити. */
+  try{ prefCatchup('fx_mode', ()=>{}); prefCatchup('fx_say', ()=>{}); }catch(_){}
   const FR_PRESETS={
     income:  {emo:['💸','🤑','💰','✨','🪙'], dir:'up',   c:'#34c77b', ring:1, haptic:'medium', say:['Дзинь! Капає 🤑','Плюс у скарбничку!','Гроші йдуть — красиво!','Так тримати 💪']},
     spend:   {emo:['💸','🫰','📉','💨'],       dir:'down', c:'#ff6b6b', ring:0, haptic:'light',  say:['Полетіли…','Мінус, але під контролем','Гроші пішли гуляти 💨','Ок, записав']},
@@ -331,6 +334,8 @@
   function petHidden(){ try{ return localStorage.getItem('pet_hidden')==='1'; }catch(_){ return false; } }
   function petHiddenSet(v){ try{ prefSet('pet_hidden', v?'1':'0'); }catch(_){} flowCapRender(); }
   try{ window.petHidden=petHidden; window.petHiddenSet=petHiddenSet; }catch(_){}
+  // «Показувати котика» з іншого пристрою (02.12.2026): сирий ключ оновлено — перемалювати
+  try{ prefCatchup('pet_hidden', ()=>{ try{ flowCapRender(); }catch(_){} }); }catch(_){}
   (function(){
     let t=null;
     const sched=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=null; fcCheckOverlap(); }); };

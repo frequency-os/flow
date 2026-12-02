@@ -383,7 +383,8 @@
     if(!Array.isArray(w.wishSteps)) w.wishSteps=[];
     const steps = linkedGoal ? (linkedGoal.steps||[]) : w.wishSteps;
     const sd = steps.filter(s=>s.done).length;
-    const pct = steps.length ? Math.round(sd/steps.length*100) : (linkedGoal?(linkedGoal.progress||0):0);
+    // звʼязана ціль — те саме єдине правило, що на всіх екранах (goalPct); власні кроки мрії — як було
+    const pct = linkedGoal ? goalPct(linkedGoal) : (steps.length ? Math.round(sd/steps.length*100) : 0);
     const done = pct>=100;
 
     const stepsHtml = steps.length ? steps.map(s=>`
@@ -1593,7 +1594,7 @@
       const bg=isVid?(w.thumb?`background-image:url('${safeImg(w.thumb)}')`:`background:linear-gradient(135deg,#241b3e,#0e0a20)`):`background-image:url('${safeImg(w.img)}');${wishFocusBg(w)}`;
       const gl=w.goalId?goals.find(x=>x.id===w.goalId):null;
       let pct=null;
-      if(gl){ const st=gl.steps||[]; const sd=st.filter(s=>s.done).length; pct=st.length?Math.round(sd/st.length*100):(gl.progress||0); }
+      if(gl) pct=goalPct(gl);
       const di=wishDateInfo(w.targetDate);
       const cnt=di?(di.days>0
         ?`<div class="wdk-cnt"><b>${di.days}</b><span>${di.days%10===1&&di.days%100!==11?'день':(di.days%10>=2&&di.days%10<=4&&(di.days%100<10||di.days%100>=20)?'дні':'днів')} до дати</span></div>`
@@ -1713,7 +1714,7 @@
       if(wtheme==='ai'){
         const gl = w.goalId ? (goalsData.goals||[]).find(x=>x.id===w.goalId) : null;
         let pct=null;
-        if(gl){ const st=gl.steps||[]; const sd=st.filter(s=>s.done).length; pct=st.length?Math.round(sd/st.length*100):(gl.progress||0); }
+        if(gl) pct=goalPct(gl);
         hud=`<div class="wish-hud">
           <div class="wh-top"><span class="wh-cap">${esc(w.cap||'образ')}</span>${pct!==null?`<span class="wh-pct">${pct}%</span>`:'<span class="wh-dot"></span>'}</div>
           ${pct!==null?`<div class="wh-track"><i style="width:${pct}%"></i></div>`:''}

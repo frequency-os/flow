@@ -50,7 +50,7 @@
     h+=`<div class="yr-tbl"><div class="yr-th">Місія</div>${MO_Q.map((q,i)=>`<div class="yr-th${i===cq?' cur':''}">${q} кв${i===cq?' · зараз':''}</div>`).join('')}<div class="yr-th">Приз</div><div class="yr-th">Папка · год/тиж</div>`;
     ms.forEach(g=>{
       const c=safeColor(g.color,'#3ec7b4'), fk=typeof moOwnFolder==='function'&&moOwnFolder(g.folderKey)?g.folderKey:'';
-      h+=`<button class="yr-mn" data-yrm="${esc(g.id)}" style="--c:${c}"><span class="yr-em">${safeEmoji(g.emoji,'🎯')}</span><span><b>${esc(g.name||'Місія')}</b><small>${jnPathTxt(g)?jnPathTxt(g)+' · ':''}${jnPct(g)}%</small><i class="yr-pg"><u style="width:${jnPct(g)}%"></u></i></span></button>`;
+      h+=`<button class="yr-mn" data-yrm="${esc(g.id)}" style="--c:${c}"><span class="yr-em">${safeEmoji(g.emoji,'🎯')}</span><span><b>${esc(g.name||'Місія')}</b><small>${jnPathTxt(g)?jnPathTxt(g)+' · ':''}${goalPct(g)}%</small><i class="yr-pg"><u style="width:${goalPct(g)}%"></u></i></span></button>`;
       [0,1,2,3].forEach(q=>{ h+=`<div class="yr-cell${q===cq?' cur':''}" data-yrdrop="${esc(g.id)}|${q}" style="--c:${c}">${yrLv(g,q).map(m=>yrChip(g,m,true)).join('')}<button class="yr-add" data-yradl="${esc(g.id)}|${q}" aria-label="Додати рівень у ${MO_Q[q]} квартал">＋</button></div>`; });
       h+=`<div class="yr-cell">${yrPrize(g)}</div><div class="yr-cell yr-mute">${fk?`<button class="yr-fold" data-yrfold="${esc(fk)}">${safeEmoji(folders[fk].emoji,'📁')} ${esc(folders[fk].name||'Папка')}</button>`:'—'}<br>${g.budget&&+g.budget.hWeek?dyNum(+g.budget.hWeek)+' год':''}</div>`;
     });
@@ -77,7 +77,7 @@
     }
     h+=`</div><div class="mo-h" style="margin-top:2px"><span>${MO_Q[q]} квартал · ${lvAll.filter(m=>moQ(m.ym)===q).length} рівнів</span></div>`;
     h+=ms.length?ms.map(g=>{ const c=safeColor(g.color,'#3ec7b4'), L=yrLv(g,q);
-      return `<div class="yr-pc" style="--c:${c}"><button class="mo-c-t" data-yrm="${esc(g.id)}"><span class="mo-c-em">${safeEmoji(g.emoji,'🎯')}</span><span class="mo-c-n"><b>${esc(g.name||'Місія')}</b><small>${jnPct(g)}%${g.reward&&g.reward.t?' · '+safeEmoji(g.reward.emoji,'🎁')+' '+esc(g.reward.t):''}</small></span><span class="mo-c-go">›</span></button>
+      return `<div class="yr-pc" style="--c:${c}"><button class="mo-c-t" data-yrm="${esc(g.id)}"><span class="mo-c-em">${safeEmoji(g.emoji,'🎯')}</span><span class="mo-c-n"><b>${esc(g.name||'Місія')}</b><small>${goalPct(g)}%${g.reward&&g.reward.t?' · '+safeEmoji(g.reward.emoji,'🎁')+' '+esc(g.reward.t):''}</small></span><span class="mo-c-go">›</span></button>
         <div class="yr-pc-lv">${L.map(m=>yrChip(g,m,false)).join('')}<button class="yr-add wide" data-yradl="${esc(g.id)}|${q}">＋ рівень</button></div></div>`; }).join('')
       :`<div class="dy-empty"><b>Ще нема місій</b><span>Додай місію — і розклади її рівні по кварталах.</span></div>`;
     return h+'<div class="jn-pad"></div>';

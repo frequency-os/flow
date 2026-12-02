@@ -183,6 +183,9 @@
          purgeDisposable їх не стирав першими.
        • 'rit_auto', 'fd_*', 'pet3d*' модулі додають у FLOW_KEYS на льоту, але
          пишуть СИРИМИ — запис у реєстрі для них нічого не дає.
+       • ai_endpoint — у FLOW_KEYS (prefSet шле в хмару), але НАВМИСНО без prefCatchup
+         (02.12.2026): адреса ШІ на Mac може бути локальною для розробки, на телефоні
+         вона зламала б Флоу. Інший пристрій її не застосовує.
        • лише цей пристрій: ai_agent, ai_dev, ai_usage, ai_brief_ds, ai_week_ds,
          pet3d, pet3d_fx, pet_say_i, rit_auto, rrail_cfg, pg_wide, fd_isl, fd_wake,
          fd_tts, fd_tts_voice, fd26t, flow_dev, dev_translate_content,

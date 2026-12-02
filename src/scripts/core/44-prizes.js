@@ -15,7 +15,7 @@
   function pzUnlocked(g){
     const lv=jnLevels(g), id=g.reward.lv;
     if(id){ const m=lv.find(x=>String(x.id)===String(id)); return !!(m&&m.done); }
-    return lv.length?lv.every(m=>m.done):jnPct(g)>=100;
+    return lv.length?lv.every(m=>m.done):goalPct(g)>=100;
   }
   function pzLeftLevels(g){ const lv=jnLevels(g), id=g.reward.lv; if(id){ const m=lv.find(x=>String(x.id)===String(id)); return m&&!m.done?1:0; } return lv.filter(m=>!m.done).length; }
   function pzReady(g){ return !g.reward.claimed&&pzUnlocked(g)&&pzSaved(g)>=pzPrice(g); }

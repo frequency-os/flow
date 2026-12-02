@@ -1319,7 +1319,7 @@
     try{ const ops=wlMonthOps(wlYm()).filter(o=>inFolderOp(o,fk)).filter(opMain);   // своя мітка або місія папки (54-links.js)
       if(ops.length){ const inc=ops.filter(_isRealIncome).reduce((s,o)=>s+(+o.amount||0),0), out=ops.filter(_isRealExpense).reduce((s,o)=>s+(+o.amount||0),0); d.money=inc-out; } }catch(_){}
     try{ d.time=plBlocksDisplay(plTodayStr()).filter(b=>inFolderBlock(b,fk)&&!b.done).length; }catch(_){}
-    try{ const g=wgFolderMission(fk); if(g) d.mission={g, pct:jnPct(g)}; }catch(_){}
+    try{ const g=wgFolderMission(fk); if(g) d.mission={g, pct:goalPct(g)}; }catch(_){}
     try{ d.chats=chatsForFolder(fk).length; }catch(_){}
     return d;
   }

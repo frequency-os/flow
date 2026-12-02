@@ -245,6 +245,8 @@
   /* ── голос Флоу: озвучка відповідей через системний TTS (iOS/Android, укр. голос) ── */
   let aiVoiceOn=false;
   try{ aiVoiceOn = localStorage.getItem('ai_voice')==='1'; }catch(_){}
+  // голос з іншого пристрою (02.12.2026): значення кешоване у змінній — оновити її і шапку
+  try{ prefCatchup('ai_voice', v=>{ aiVoiceOn = v==='1'; if(!aiVoiceOn) aiSpeakStop(); try{ aiRenderHead(); }catch(_){} }); }catch(_){}
   function aiSpeakStop(){ try{ window.speechSynthesis&&speechSynthesis.cancel(); }catch(_){} }
   function aiSpeak(text){
     if(!aiVoiceOn) return;
@@ -286,6 +288,8 @@
       }
     }catch(e){ console.error('aiSpeak',e); }
   }
+  // для Core.prefs (57-core.js): прочитати / поставити голос тим самим шляхом, що й кнопка
+  try{ window.aiVoiceIsOn=()=>aiVoiceOn; window.aiVoiceSet=(on)=>{ if(!!on!==aiVoiceOn) aiVoiceToggle(); }; }catch(_){}
   function aiVoiceToggle(){
     aiVoiceOn=!aiVoiceOn;
     try{ prefSet('ai_voice', aiVoiceOn?'1':'0'); }catch(_){}
