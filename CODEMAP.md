@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46257 |
+| Рядків JS | 46224 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13306 |
 | Сутностей верхнього рівня | 3750 |
@@ -54,7 +54,7 @@
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
 | `src/scripts/core/22-diary.js` | 1016 | 108 |
-| `src/scripts/core/22a-blocks.js` | 101 | 4 |
+| `src/scripts/core/22a-blocks.js` | 104 | 4 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/page-editor/01-palette.js` | 217 | 18 |
+| `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1272 | 63 |
 | `src/scripts/page-editor/04-table.js` | 228 | 26 |
@@ -125,7 +125,7 @@
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 109 | 9 |
-| `tools/blockcheck.mjs` | 105 | 6 |
+| `tools/blockcheck.mjs` | 107 | 6 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 83 | 5 |
@@ -1781,10 +1781,10 @@
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `BLOCKS` | масив | `src/scripts/core/22a-blocks.js:29` |
-| `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:82` |
-| `blkLang` | функція | `src/scripts/core/22a-blocks.js:91` |
-| `blkDef` | функція | `src/scripts/core/22a-blocks.js:92` |
+| `BLOCKS` | масив | `src/scripts/core/22a-blocks.js:31` |
+| `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:85` |
+| `blkLang` | функція | `src/scripts/core/22a-blocks.js:94` |
+| `blkDef` | функція | `src/scripts/core/22a-blocks.js:95` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 
@@ -3799,22 +3799,22 @@
 |---|---|---|
 | `PGS_CATS` | масив | `src/scripts/page-editor/01-palette.js:5` |
 | `pgsCatOf` | функція | `src/scripts/page-editor/01-palette.js:16` |
-| `CATALOG` | масив | `src/scripts/page-editor/01-palette.js:17` |
-| `PGS_SYN` | обʼєкт | `src/scripts/page-editor/01-palette.js:63` |
-| `PGS_ICONS` | обʼєкт | `src/scripts/page-editor/01-palette.js:97` |
-| `pgsIc` | функція | `src/scripts/page-editor/01-palette.js:170` |
-| `bridge` | функція | `src/scripts/page-editor/01-palette.js:172` |
-| `editor` | значення | `src/scripts/page-editor/01-palette.js:173` |
-| `scr` | значення | `src/scripts/page-editor/01-palette.js:174` |
-| `uid` | функція | `src/scripts/page-editor/01-palette.js:175` |
-| `esc` | функція | `src/scripts/page-editor/01-palette.js:176` |
-| `txtOf` | функція | `src/scripts/page-editor/01-palette.js:179` |
-| `setTxt` | функція | `src/scripts/page-editor/01-palette.js:180` |
-| `locate` | функція | `src/scripts/page-editor/01-palette.js:182` |
-| `save` | функція | `src/scripts/page-editor/01-palette.js:190` |
-| `moveBlock` | функція | `src/scripts/page-editor/01-palette.js:194` |
-| `snapshotArr` | функція | `src/scripts/page-editor/01-palette.js:216` |
-| `restoreArr` | функція | `src/scripts/page-editor/01-palette.js:217` |
+| `CATALOG` | значення | `src/scripts/page-editor/01-palette.js:21` |
+| `PGS_SYN` | обʼєкт | `src/scripts/page-editor/01-palette.js:25` |
+| `PGS_ICONS` | обʼєкт | `src/scripts/page-editor/01-palette.js:59` |
+| `pgsIc` | функція | `src/scripts/page-editor/01-palette.js:132` |
+| `bridge` | функція | `src/scripts/page-editor/01-palette.js:134` |
+| `editor` | значення | `src/scripts/page-editor/01-palette.js:135` |
+| `scr` | значення | `src/scripts/page-editor/01-palette.js:136` |
+| `uid` | функція | `src/scripts/page-editor/01-palette.js:137` |
+| `esc` | функція | `src/scripts/page-editor/01-palette.js:138` |
+| `txtOf` | функція | `src/scripts/page-editor/01-palette.js:141` |
+| `setTxt` | функція | `src/scripts/page-editor/01-palette.js:142` |
+| `locate` | функція | `src/scripts/page-editor/01-palette.js:144` |
+| `save` | функція | `src/scripts/page-editor/01-palette.js:152` |
+| `moveBlock` | функція | `src/scripts/page-editor/01-palette.js:156` |
+| `snapshotArr` | функція | `src/scripts/page-editor/01-palette.js:178` |
+| `restoreArr` | функція | `src/scripts/page-editor/01-palette.js:179` |
 
 ### `src/scripts/page-editor/02-block-styles.js` — 68 сутностей
 
@@ -4203,12 +4203,12 @@
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `SRC` | значення | `tools/blockcheck.mjs:20` |
-| `lit` | функція | `tools/blockcheck.mjs:25` |
-| `bad` | масив | `tools/blockcheck.mjs:44` |
-| `reg` | обʼєкт | `tools/blockcheck.mjs:57` |
-| `menuKeys` | обʼєкт | `tools/blockcheck.mjs:69` |
-| `shopKeys` | обʼєкт | `tools/blockcheck.mjs:81` |
+| `SRC` | значення | `tools/blockcheck.mjs:22` |
+| `lit` | функція | `tools/blockcheck.mjs:27` |
+| `bad` | масив | `tools/blockcheck.mjs:46` |
+| `reg` | обʼєкт | `tools/blockcheck.mjs:60` |
+| `catIds` | функція | `tools/blockcheck.mjs:76` |
+| `shopKeys` | обʼєкт | `tools/blockcheck.mjs:83` |
 
 ### `tools/make-icon.js` — 5 сутностей
 

@@ -4,9 +4,11 @@
    Блоки описані в кількох місцях: реєстр, меню «＋ Блок» (CATALOG),
    Магазин блоків (BS_ITEMS) і стара дошка (BLOCK_TYPES). Досі вони тихо
    розходились: той самий блок мав різні назви й кольори, а новий блок
-   міг потрапити в меню, але не в Магазин. Цей скрипт падає, якщо:
-     • у меню є блок, якого нема в реєстрі (чи навпаки), або назва, підпис,
-       колір, значок чи розділ у меню не ті, що в реєстрі;
+   міг потрапити в меню, але не в Магазин. З етапу 2 (03.12.2026) меню
+   свого списку не має — будується з реєстру. Цей скрипт падає, якщо:
+     • меню знову отримало власний список замість реєстру;
+     • у блоку реєстру нема кольору чи значка, або його розділ не існує
+       в меню (PGS_CATS) — такий блок тихо опинився б у «Тексті»;
      • Магазин має блок без позначки shop:true у реєстрі (чи навпаки);
      • стара дошка має ключ, не описаний ні серед нових, ні серед старих;
      • старий блок «оновлюється» на блок, якого нема;
@@ -42,11 +44,12 @@ function lit(file, marker) {
 }
 
 const bad = [];
-let REG, OLD, MENU, SHOP, BOARD;
+let REG, OLD, CATS, SHOP, BOARD, PALETTE;
 try {
   REG = lit("core/22a-blocks.js", "const BLOCKS=[");
   OLD = lit("core/22a-blocks.js", "const BLOCKS_OLD={");
-  MENU = lit("page-editor/01-palette.js", "var CATALOG=[");
+  CATS = lit("page-editor/01-palette.js", "var PGS_CATS=[");
+  PALETTE = fs.readFileSync(SRC + "page-editor/01-palette.js", "utf8");
   SHOP = lit("core/62-block-store.js", "var BS_ITEMS={");
   BOARD = lit("core/23-board.js", "const BLOCK_TYPES={");
 } catch (e) {
@@ -65,17 +68,16 @@ for (const b of REG) {
   }
 }
 
-// 1. Меню = реєстр, поле в поле
-const menuKeys = new Set();
-for (const m of MENU) {
-  menuKeys.add(m.k);
-  const b = reg.get(m.k);
-  if (!b) { bad.push(`меню має «${m.k}», а реєстр — ні (допиши в core/22a-blocks.js)`); continue; }
-  const want = { t: b.uk[0], d: b.uk[1], c: b.c, ic: b.ic, cat: b.cat };
-  for (const f of Object.keys(want))
-    if (m[f] !== want[f]) bad.push(`«${m.k}»: у меню ${f}=${JSON.stringify(m[f])}, у реєстрі ${JSON.stringify(want[f])}`);
+// 1. Меню будується з реєстру, а не зі свого списку
+if (/var\s+CATALOG\s*=\s*\[/.test(PALETTE))
+  bad.push("меню (01-palette.js) знову має свій список CATALOG=[…] — бери блоки з реєстру");
+if (!/var\s+CATALOG\s*=\s*\(window\.Blocks\?window\.Blocks\.list\(\)/.test(PALETTE))
+  bad.push("меню (01-palette.js) не будує CATALOG з window.Blocks.list()");
+const catIds = new Set(CATS.map((c) => c.id));
+for (const b of reg.values()) {
+  if (!catIds.has(b.cat)) bad.push(`«${b.k}»: розділу «${b.cat}» нема в меню (PGS_CATS)`);
+  for (const f of ["c", "ic"]) if (typeof b[f] !== "string" || !b[f]) bad.push(`«${b.k}»: нема поля ${f}`);
 }
-for (const k of reg.keys()) if (!menuKeys.has(k)) bad.push(`реєстр має «${k}», а меню — ні`);
 
 // 2. Магазин = блоки реєстру з shop:true
 const shopKeys = new Set(Object.keys(SHOP));
@@ -101,5 +103,5 @@ if (bad.length) {
   if (bad.length > 25) console.log(`      …ще ${bad.length - 25}`);
   process.exit(1);
 }
-console.log(`   ✅ реєстр блоків: ${reg.size} у меню = реєстр, ${shopKeys.size} у Магазині, ` +
+console.log(`   ✅ реєстр блоків: меню будується з реєстру (${reg.size}), ${shopKeys.size} у Магазині, ` +
   `${Object.keys(OLD).length} старих ключів описано`);

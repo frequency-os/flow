@@ -1,4 +1,4 @@
-  /* ═══════════ РЕЄСТР БЛОКІВ (03.12.2026, етап 1 з 5) ═══════════
+  /* ═══════════ РЕЄСТР БЛОКІВ (03.12.2026, етапи 1–2 з 5) ═══════════
      Одне місце, де описано кожен блок сторінки папки: ключ, розділ, колір,
      значок і назва двома мовами. Досі блоки жили в трьох списках з різними
      назвами того самого:
@@ -6,14 +6,16 @@
        • BS_ITEMS  — Магазин блоків (62-block-store.js);
        • BLOCK_TYPES — блоки СТАРОЇ дошки (23-board.js), лишились у даних людей.
 
-     Етап 1: реєстр лише ОПИСУЄ — меню й Магазин ще мають свої списки, і
-     нічого на екрані не змінюється. Сторож tools/blockcheck.mjs (npm run check,
-     крок 12) падає, якщо меню чи Магазин розійшлися з реєстром.
+     Етап 1: реєстр описав усі блоки. Етап 2: меню «＋ Блок» більше не має
+     свого списку — CATALOG у 01-palette.js будується звідси (BLOCKS, у цьому
+     ж порядку: від нього залежить порядок у пошуку меню). Магазин ще має свій
+     список. Сторож tools/blockcheck.mjs (npm run check, крок 12) падає, якщо
+     Магазин чи стара дошка розійшлися з реєстром.
      Далі: 2 — меню читає звідси; 3 — Магазин читає звідси; 4 — дії ядра
      block.add / folder.create (підпапка) через Core.run; 5 — Флоу збирає папки.
 
-     Значення для меню (uk[0]/uk[1], c, ic, cat) — ДОСЛІВНО з CATALOG, щоб на
-     етапі 2 меню не змінилось ані на літеру. en — нові (у меню англійської досі
+     Значення для меню (uk[0]/uk[1], c, ic, cat) — ДОСЛІВНО зі старого CATALOG,
+     тож на етапі 2 меню не змінилось ані на літеру. en — нові (у меню англійської досі
      не було). shop:true — блок є в Магазині.
 
      РОЗБІЖНОСТІ меню ↔ Магазин, що існують уже зараз (вирішити на етапі 3):
@@ -38,7 +40,6 @@
     { k:'task',        cat:'base',   c:'#34c77b', ic:'task',     uk:['Завдання','Задача з галочкою'],                             en:['To-do','A task with a checkbox'] },
     { k:'bullet',      cat:'base',   c:'#5b8def', ic:'bullet',   uk:['Маркер','Список з крапками'],                               en:['Bullet','A bulleted list'] },
     { k:'num',         cat:'base',   c:'#9b8cff', ic:'num',      uk:['Нумерований','Список 1. 2. 3.'],                            en:['Numbered','A list 1. 2. 3.'] },
-    { k:'code',        cat:'base',   c:'#4ecdc4', ic:'code',     uk:['Код','Моноширинний + копіювати'],                           en:['Code','Monospace + copy'] },
     // ── медіа ──
     { k:'photo',       cat:'media',  c:'#ff6b9d', ic:'photo',    uk:['Фото','Картинка з пристрою'],                               en:['Photo','A picture from the device'] },
     { k:'attach',      cat:'media',  c:'#4ecdc4', ic:'clip',     uk:['Вкладення','Посилання, відео, аудіо чи файл — визначає саме'], en:['Attachment','Link, video, audio or file — detected automatically'] },
@@ -51,7 +52,7 @@
     { k:'tbl',         cat:'struct', c:'#4ecdc4', ic:'table',    shop:true, uk:['Таблиця','Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком'], en:['Table','Columns: text, number, checkbox, date, status, 🔗 Planner; day rows with a chart'] },
     { k:'board',       cat:'struct', c:'#e8843c', ic:'board',    uk:['Дошка','Сітка 12 колонок для віджетів, ресайз за кут'],     en:['Board','A 12-column grid for widgets, resize by the corner'] },
     { k:'divider',     cat:'struct', c:'#8b93a3', ic:'divider',  uk:['Роздільник','Лінія між секціями'],                          en:['Divider','A line between sections'] },
-    { k:'tabs',        cat:'struct', c:'#9b8cff', ic:'tabs',     uk:['Таби','Кілька вкладок в одному блоці'],                     en:['Tabs','Several tabs in one block'] },
+    { k:'code',        cat:'base',   c:'#4ecdc4', ic:'code',     uk:['Код','Моноширинний + копіювати'],                           en:['Code','Monospace + copy'] },   // розділ «Текст», але в загальному списку стоїть тут — як у меню (від цього порядку залежить пошук)
     // ── план і місія ──
     { k:'dtime',       cat:'plan',   c:'#5b8def', ic:'clock',    shop:true, uk:['Час папки','Блоки Планера цієї папки: день, тиждень, місяць'], en:['Folder time','This folder’s Planner blocks: day, week, month'] },
     { k:'dtasks',      cat:'plan',   c:'#34c77b', ic:'checks',   shop:true, uk:['Справи папки','Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа'], en:['Folder tasks','Today’s tasks in this folder: checkboxes, ☆, ＋ task'] },
@@ -60,10 +61,10 @@
     { k:'dhabit',      cat:'plan',   c:'#e8843c', ic:'flame',    shop:true, uk:['Трекер цілі','Позначка щодня: ланцюг, шлях, сезон, росток, кільце'], en:['Goal tracker','A daily check: chain, path, season, sprout, ring'] },
     { k:'dcount',      cat:'plan',   c:'#9b8cff', ic:'flag',     shop:true, uk:['Відлік до мети','Скільки днів до фінішу місії'],         en:['Days to goal','Days until the mission finish'] },
     { k:'countdown',   cat:'plan',   c:'#5ec8ff', ic:'countdown',shop:true, uk:['Відлік часу','До дати чи від дати: роки … секунди'],     en:['Countdown','To a date or since a date: years … seconds'] },
+    { k:'dsave',       cat:'money',  c:'#34c77b', ic:'coin',     shop:true, uk:['Скарбничка місії','Скільки зібрано на місію з цілі, ＋ ₴'], en:['Mission savings jar','How much is saved for the mission, ＋ ₴'] },   // розділ «Гроші», місце в списку — як у меню
     { k:'dcounter',    cat:'plan',   c:'#f0b429', ic:'bars',     shop:true, uk:['Лічильник місії','Будь-яке число з метою: слова, кг, сторінки'], en:['Mission counter','Any number with a target: words, kg, pages'] },
     { k:'dphoto',      cat:'plan',   c:'#ff7a9c', ic:'twin',     shop:true, uk:['Фото-прогрес','Було → стало: перше і останнє фото місії'], en:['Photo progress','Before → after: the first and latest mission photos'] },
     // ── гроші (вікна в Гаманець, 48-widgets.js) ──
-    { k:'dsave',       cat:'money',  c:'#34c77b', ic:'coin',     shop:true, uk:['Скарбничка місії','Скільки зібрано на місію з цілі, ＋ ₴'], en:['Mission savings jar','How much is saved for the mission, ＋ ₴'] },
     { k:'wgin',        cat:'money',  c:'#34c77b', ic:'inc',      shop:true, uk:['Доходи','Дохід цієї папки: тип (основний/додатковий/пасивний), ціль'], en:['Income','This folder’s income: type (main/side/passive), target'] },
     { k:'wgout',       cat:'money',  c:'#ff7a59', ic:'out',      shop:true, uk:['Витрати','Витрати цієї папки з лімітом на місяць'],      en:['Spending','This folder’s spending with a monthly limit'] },
     { k:'wgwallet',    cat:'money',  c:'#7f8cff', ic:'wallet',   shop:true, uk:['Гаманець','Баланс, прогноз місяця, кільця, − / ＋'],     en:['Wallet','Balance, month forecast, rings, − / ＋'] },
@@ -71,7 +72,9 @@
     { k:'wgenv',       cat:'money',  c:'#f0b429', ic:'envelope', shop:true, uk:['Конверти й платежі','Сума в конвертах і найближчі рядки Плану'], en:['Envelopes & bills','Money in envelopes and the next Plan rows'] },
     { k:'wgwork',      cat:'money',  c:'#5b8def', ic:'work',     shop:true, uk:['Робота','Години й зароблене за місяць, ＋ години сьогодні'], en:['Work','Hours and earnings this month, ＋ hours today'] },
     { k:'wgworkpanel', cat:'money',  c:'#5b8def', ic:'workcal',  shop:true, uk:['Робота: календар годин','Години → зарплата → конверти: календар місяця і розподіл'], en:['Work: hours calendar','Hours → salary → envelopes: the month calendar and split'] },
-    { k:'wgdebt',      cat:'money',  c:'#ff4d6d', ic:'contacts', shop:true, uk:['Борги й правила','Хто кому винен, серія, дисципліна'],    en:['Debts & rules','Who owes whom, streak, discipline'] }
+    { k:'wgdebt',      cat:'money',  c:'#ff4d6d', ic:'contacts', shop:true, uk:['Борги й правила','Хто кому винен, серія, дисципліна'],    en:['Debts & rules','Who owes whom, streak, discipline'] },
+    // ── преміум-пакет ──
+    { k:'tabs',        cat:'struct', c:'#9b8cff', ic:'tabs',     uk:['Таби','Кілька вкладок в одному блоці'],                     en:['Tabs','Several tabs in one block'] },
   ];
 
   /* Блоки СТАРОЇ дошки (BLOCK_TYPES, 23-board.js): нових таких не створюють,
