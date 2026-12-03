@@ -10,6 +10,8 @@
      • у блоку реєстру нема кольору чи значка, або його розділ не існує
        в меню (PGS_CATS) — такий блок тихо опинився б у «Тексті»;
      • Магазин має блок без позначки shop:true у реєстрі (чи навпаки);
+     • Магазин знову має власну назву (n) чи колір (c) замість реєстру
+       (етап 3, 03.12.2026) — або перестав брати їх з window.Blocks;
      • стара дошка має ключ, не описаний ні серед нових, ні серед старих;
      • старий блок «оновлюється» на блок, якого нема;
      • у блоку нема назви й підпису обома мовами.
@@ -44,13 +46,14 @@ function lit(file, marker) {
 }
 
 const bad = [];
-let REG, OLD, CATS, SHOP, BOARD, PALETTE;
+let REG, OLD, CATS, SHOP, BOARD, PALETTE, STORE;
 try {
   REG = lit("core/22a-blocks.js", "const BLOCKS=[");
   OLD = lit("core/22a-blocks.js", "const BLOCKS_OLD={");
   CATS = lit("page-editor/01-palette.js", "var PGS_CATS=[");
   PALETTE = fs.readFileSync(SRC + "page-editor/01-palette.js", "utf8");
   SHOP = lit("core/62-block-store.js", "var BS_ITEMS={");
+  STORE = fs.readFileSync(SRC + "core/62-block-store.js", "utf8");
   BOARD = lit("core/23-board.js", "const BLOCK_TYPES={");
 } catch (e) {
   console.log("   ❌ не вдалося прочитати списки блоків: " + e.message);
@@ -87,6 +90,13 @@ for (const k of shopKeys) {
   else if (!b.shop) bad.push(`«${k}» є в Магазині, але в реєстрі без shop:true`);
 }
 for (const [k, b] of reg) if (b.shop && !shopKeys.has(k)) bad.push(`«${k}» у реєстрі з shop:true, а в Магазині нема`);
+for (const [k, it] of Object.entries(SHOP)) {
+  if ("c" in it) bad.push(`Магазин: «${k}» має свій колір c — колір береться з реєстру`);
+  for (const lang of ["uk", "en"])
+    if (it[lang] && "n" in it[lang]) bad.push(`Магазин: «${k}» має свою назву ${lang}.n — назва береться з реєстру`);
+}
+if (!/window\.Blocks\.get\(k\)/.test(STORE) || !/it\.uk\.n\s*=/.test(STORE) || !/it\.c\s*=/.test(STORE))
+  bad.push("Магазин (62-block-store.js) не бере назву й колір з window.Blocks");
 
 // 3. Стара дошка: кожен ключ описано
 for (const k of Object.keys(BOARD))
@@ -103,5 +113,5 @@ if (bad.length) {
   if (bad.length > 25) console.log(`      …ще ${bad.length - 25}`);
   process.exit(1);
 }
-console.log(`   ✅ реєстр блоків: меню будується з реєстру (${reg.size}), ${shopKeys.size} у Магазині, ` +
+console.log(`   ✅ реєстр блоків: меню будується з реєстру (${reg.size}), ${shopKeys.size} у Магазині (назва й колір з реєстру), ` +
   `${Object.keys(OLD).length} старих ключів описано`);

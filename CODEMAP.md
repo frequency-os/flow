@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46224 |
+| Рядків JS | 46242 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13306 |
 | Сутностей верхнього рівня | 3750 |
@@ -54,7 +54,7 @@
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
 | `src/scripts/core/22-diary.js` | 1016 | 108 |
-| `src/scripts/core/22a-blocks.js` | 104 | 4 |
+| `src/scripts/core/22a-blocks.js` | 105 | 4 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -94,7 +94,7 @@
 | `src/scripts/core/58-moods.js` | 364 | 41 |
 | `src/scripts/core/60-core-actions.js` | 185 | 14 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
-| `src/scripts/core/62-block-store.js` | 241 | 27 |
+| `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
 | `src/scripts/core/65-plan.js` | 368 | 58 |
@@ -125,7 +125,7 @@
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 109 | 9 |
-| `tools/blockcheck.mjs` | 107 | 6 |
+| `tools/blockcheck.mjs` | 117 | 6 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 83 | 5 |
@@ -1781,10 +1781,10 @@
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `BLOCKS` | масив | `src/scripts/core/22a-blocks.js:31` |
-| `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:85` |
-| `blkLang` | функція | `src/scripts/core/22a-blocks.js:94` |
-| `blkDef` | функція | `src/scripts/core/22a-blocks.js:95` |
+| `BLOCKS` | масив | `src/scripts/core/22a-blocks.js:32` |
+| `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:86` |
+| `blkLang` | функція | `src/scripts/core/22a-blocks.js:95` |
+| `blkDef` | функція | `src/scripts/core/22a-blocks.js:96` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 
@@ -3353,30 +3353,30 @@
 | `BS_KEY` | значення | `src/scripts/core/62-block-store.js:9` |
 | `BS_SPH` | масив | `src/scripts/core/62-block-store.js:10` |
 | `BS_ITEMS` | обʼєкт | `src/scripts/core/62-block-store.js:14` |
-| `BS_REL` | обʼєкт | `src/scripts/core/62-block-store.js:79` |
-| `bsLang` | функція | `src/scripts/core/62-block-store.js:80` |
-| `bsT` | функція | `src/scripts/core/62-block-store.js:81` |
-| `bsReady` | функція | `src/scripts/core/62-block-store.js:84` |
-| `bsInStore` | функція | `src/scripts/core/62-block-store.js:85` |
-| `bsIsNew` | функція | `src/scripts/core/62-block-store.js:86` |
-| `bsRaw` | функція | `src/scripts/core/62-block-store.js:88` |
-| `bsGot` | функція | `src/scripts/core/62-block-store.js:89` |
-| `bsNewCount` | функція | `src/scripts/core/62-block-store.js:90` |
-| `bsSet` | функція | `src/scripts/core/62-block-store.js:91` |
-| `bsCatchAt` | значення | `src/scripts/core/62-block-store.js:104` |
-| `bsCatchup` | функція | `src/scripts/core/62-block-store.js:105` |
-| `bsTrusted` | функція | `src/scripts/core/62-block-store.js:109` |
-| `BS_LOOKS` | масив | `src/scripts/core/62-block-store.js:113` |
-| `bsPv` | функція | `src/scripts/core/62-block-store.js:115` |
-| `bsState` | обʼєкт | `src/scripts/core/62-block-store.js:156` |
-| `bsBtn` | функція | `src/scripts/core/62-block-store.js:157` |
-| `bsRow` | функція | `src/scripts/core/62-block-store.js:161` |
-| `bsHomeHTML` | функція | `src/scripts/core/62-block-store.js:163` |
-| `bsTrkHTML` | функція | `src/scripts/core/62-block-store.js:183` |
-| `bsPageHTML` | функція | `src/scripts/core/62-block-store.js:190` |
-| `bsRedraw` | функція | `src/scripts/core/62-block-store.js:205` |
-| `bsToast` | функція | `src/scripts/core/62-block-store.js:215` |
-| `bsOpen` | функція | `src/scripts/core/62-block-store.js:216` |
+| `BS_REL` | обʼєкт | `src/scripts/core/62-block-store.js:86` |
+| `bsLang` | функція | `src/scripts/core/62-block-store.js:87` |
+| `bsT` | функція | `src/scripts/core/62-block-store.js:88` |
+| `bsReady` | функція | `src/scripts/core/62-block-store.js:91` |
+| `bsInStore` | функція | `src/scripts/core/62-block-store.js:92` |
+| `bsIsNew` | функція | `src/scripts/core/62-block-store.js:93` |
+| `bsRaw` | функція | `src/scripts/core/62-block-store.js:95` |
+| `bsGot` | функція | `src/scripts/core/62-block-store.js:96` |
+| `bsNewCount` | функція | `src/scripts/core/62-block-store.js:97` |
+| `bsSet` | функція | `src/scripts/core/62-block-store.js:98` |
+| `bsCatchAt` | значення | `src/scripts/core/62-block-store.js:111` |
+| `bsCatchup` | функція | `src/scripts/core/62-block-store.js:112` |
+| `bsTrusted` | функція | `src/scripts/core/62-block-store.js:116` |
+| `BS_LOOKS` | масив | `src/scripts/core/62-block-store.js:120` |
+| `bsPv` | функція | `src/scripts/core/62-block-store.js:122` |
+| `bsState` | обʼєкт | `src/scripts/core/62-block-store.js:163` |
+| `bsBtn` | функція | `src/scripts/core/62-block-store.js:164` |
+| `bsRow` | функція | `src/scripts/core/62-block-store.js:168` |
+| `bsHomeHTML` | функція | `src/scripts/core/62-block-store.js:170` |
+| `bsTrkHTML` | функція | `src/scripts/core/62-block-store.js:190` |
+| `bsPageHTML` | функція | `src/scripts/core/62-block-store.js:197` |
+| `bsRedraw` | функція | `src/scripts/core/62-block-store.js:212` |
+| `bsToast` | функція | `src/scripts/core/62-block-store.js:222` |
+| `bsOpen` | функція | `src/scripts/core/62-block-store.js:223` |
 
 ### `src/scripts/core/63-widget-sheet.js` — 22 сутностей
 
@@ -4203,12 +4203,12 @@
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `SRC` | значення | `tools/blockcheck.mjs:22` |
-| `lit` | функція | `tools/blockcheck.mjs:27` |
-| `bad` | масив | `tools/blockcheck.mjs:46` |
-| `reg` | обʼєкт | `tools/blockcheck.mjs:60` |
-| `catIds` | функція | `tools/blockcheck.mjs:76` |
-| `shopKeys` | обʼєкт | `tools/blockcheck.mjs:83` |
+| `SRC` | значення | `tools/blockcheck.mjs:24` |
+| `lit` | функція | `tools/blockcheck.mjs:29` |
+| `bad` | масив | `tools/blockcheck.mjs:48` |
+| `reg` | обʼєкт | `tools/blockcheck.mjs:63` |
+| `catIds` | функція | `tools/blockcheck.mjs:79` |
+| `shopKeys` | обʼєкт | `tools/blockcheck.mjs:86` |
 
 ### `tools/make-icon.js` — 5 сутностей
 
