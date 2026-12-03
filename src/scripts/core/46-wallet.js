@@ -728,6 +728,26 @@
   // до першої звірки з хмарою не пишемо: основа могла бути старою й затерла б налаштування з іншого пристрою (рецензія 01.12)
   function wlPrefSave(patch){ if(typeof window.prefsCaught==='function'&&!window.prefsCaught()){ plToast(wlT('Гаманець ще звіряється з хмарою — спробуй за хвилину','Still syncing — try again in a minute')); return false; } try{ prefSet('wl_prefs', JSON.stringify(Object.assign(wlPrefs(),patch||{}))); }catch(_){} try{ wlRemindArm(); }catch(_){} }
   try{ prefCatchup('wl_prefs', ()=>{ try{ renderFinance(); }catch(_){} try{ wlRemindArm(); }catch(_){} }); }catch(_){}
+  /* Звірка перед записом (SB_MERGE, 03.12.2026): налаштування, які змінив лише інший пристрій, — у сирий wl_prefs
+     (звідси їх читає wlPrefs). Поле, яке тут відтоді вже правили, не чіпаємо. */
+  window.__wlPrefsApplyRemote=function(took, localH, hash, opts){
+    let p={}; try{ p=JSON.parse(localStorage.getItem('wl_prefs')||'{}')||{}; }catch(_){}
+    if(!p||typeof p!=='object'||Array.isArray(p)) p={};
+    const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), ch=[];
+    Object.keys(took||{}).forEach(k=>{
+      if(k==='__proto__'||k==='constructor'||k==='prototype') return;
+      const cur=own(p,k)?hash(p[k]):undefined;
+      if(cur!==(localH||{})[k]) return;
+      if(took[k]==null) delete p[k]; else p[k]=took[k];
+      ch.push(k);
+    });
+    if(ch.length){
+      try{ localStorage.setItem('wl_prefs', JSON.stringify(p)); }catch(_){}
+      try{ wlRemindArm(); }catch(_){}
+      if(!(opts&&opts.silent)) try{ renderFinance(); }catch(_){}
+    }
+    return ch;
+  };
   /* ════ «Нагадати записати» (03.12.2026, варіант А): лише в застосунку, без сервера ════
      Після заданого часу, якщо за день нема жодного запису: картка в Гаманці, пункт у стрічці «Фокусу» на Огляді,
      а якщо Frequency відкрито рівно тоді — системне сповіщення (коли людина його дозволила). Закритий застосунок не будимо. */

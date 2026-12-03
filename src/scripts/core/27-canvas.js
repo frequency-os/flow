@@ -494,6 +494,14 @@
     try{ const raw=__RAW[RECKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) recurring=d; }catch(_){}
     try{ const raw=__RAW[ACCKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) accounts=accClean(d); }catch(_){}   // рахунки Гаманця (08-finance.js)
     try{ const raw=__RAW[BOOKKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) books=bookClean(d); }catch(_){}   // книги Гаманця (08-finance.js)
+    // база звірки перед записом для записів і рахунків Гаманця (SB_MERGE, 03.12.2026) — так само, як для чатів
+    // (wl_prefs у __RAW нема — його базу ставить prefCatchupOne, 02-storage.js)
+    [[FINOPKEY,'__finOpsApplyRemote'],[ACCKEY,'__finAccApplyRemote']].forEach(([k,fn])=>{
+      try{
+        const r=__RAW[k], ad=(window.sbBaseAdopt && typeof r==='string') ? window.sbBaseAdopt(k, r) : false;
+        if(ad && ad.took && window[fn]) window[fn](ad.took, ad.localH, ad.hash, {silent:true});
+      }catch(_){}
+    });
     // «надгробки» обнулення фінансів: стерте на цьому чи іншому пристрої не повертається зі старої копії (51-money-reset.js)
     try{ if(typeof finTombLoad==='function') finTombLoad(__RAW['fin_tomb']); }catch(_){}
     try{ const raw=__RAW[FINPROJKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) finProjects=d.filter(p=>p&&typeof p.id==='string'); }catch(_){}

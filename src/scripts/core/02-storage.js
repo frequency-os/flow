@@ -606,7 +606,13 @@
        злиттям, що й папки. Два пристрої, що дописали в один зошит, більше не затирають одне одного. */
     const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' },
       diary_books_v1: { kind: 'diab', apply: '__diaBooksApplyRemote' },
-      ai_mentor_v1: { kind: 'obj', apply: '__mentorApplyRemote' } };   // ментор папки: кожна папка окремо (30.11.2026)
+      ai_mentor_v1: { kind: 'obj', apply: '__mentorApplyRemote' },   // ментор папки: кожна папка окремо (30.11.2026)
+      /* Гаманець (03.12.2026): кава з телефона й обід з Mac за ту саму хвилину більше не затирають одне одного.
+         hash:'plain' — відбиток із запису як він є (не normChat) і ключ елемента через sbListKeys:
+         записи без id чи з однаковим id (Date.now() в одну мілісекунду) не викидаються злиттям. */
+      fin_ops: { kind: 'arr', hash: 'plain', apply: '__finOpsApplyRemote' },
+      fin_accounts: { kind: 'arr', hash: 'plain', apply: '__finAccApplyRemote' },
+      wl_prefs: { kind: 'obj', hash: 'plain', apply: '__wlPrefsApplyRemote' } };   // кожне налаштування окремо
     const SB_BASE_P = 'flowapp___sb_base_';
     // JSON із відсортованими ключами: jsonb у хмарі порядок ключів обʼєкта не зберігає
     function sbStable(v){
@@ -645,8 +651,41 @@
       return sbHash(sbStable(y === undefined ? null : y));
     }
     function sbKind(key){ return SB_MERGE[key] ? SB_MERGE[key].kind : ''; }
-    function sbItemHash(key){ const k = sbKind(key); return k === 'arr' ? sbChatHash : k === 'diab' ? sbPlainHash : sbFolderHash; }
+    const sbIsPlain = key => !!(SB_MERGE[key] && SB_MERGE[key].hash === 'plain');
+    function sbItemHash(key){ const k = sbKind(key); return sbIsPlain(key) || k === 'diab' ? sbPlainHash : k === 'arr' ? sbChatHash : sbFolderHash; }
     const sbIdOf = x => (x && typeof x === 'object' && x.id != null) ? String(x.id) : null;
+    /* Ключі елементів списку з hash:'plain' (Гаманець) — паралельний масив: свій id; повтор id — 'id#2', 'id#3'…;
+       без id — '~' + відбиток вмісту. Жоден елемент не лишається без ключа, тож злиття нічого не викидає
+       (sbMergeList для чатів пропускав би елементи без id і другий з тим самим id). */
+    function sbListKeys(arr){
+      const seen = Object.create(null);
+      return (Array.isArray(arr) ? arr : []).map(x => {
+        const id = sbIdOf(x), k = id != null ? id : '~' + sbPlainHash(x);
+        if(seen[k]) return k + '#' + (++seen[k]);
+        seen[k] = 1; return k;
+      });
+    }
+    const sbKeysFor = key => sbIsPlain(key) ? sbListKeys : (arr => arr.map(sbIdOf));
+    /* Покласти взяте з хмари в список (памʼять модуля чи правку в черзі). K — ключі елементів, пораховані ОДИН раз
+       до будь-яких змін (рецензія 03.12.2026): якщо перераховувати після кожного видалення, повтор 'a#2' стає 'a',
+       видалення другого повтору мовчки пропускається — і стерте на іншому пристрої воскресає наступним записом.
+       Порядок: заміни на місці → видалення з кінця (індекси не зсуваються) → нові в кінець. Елемент, який тут
+       відтоді правили (відбиток ≠ localH), не чіпаємо. Повертає ключі, які застосовано. */
+    function sbApplyTookList(list, K, took, localH, H){
+      const pos = new Map(), del = [], add = [], changed = [];
+      K.forEach((k, i) => { if(k != null && !pos.has(k)) pos.set(k, i); });
+      Object.keys(took || {}).forEach(k => {
+        const i = pos.has(k) ? pos.get(k) : -1, cur = i >= 0 ? H(list[i]) : undefined;
+        if(cur !== (localH || {})[k]) return;
+        if(took[k] == null){ if(i >= 0) del.push(i); }
+        else { let v = null; try{ v = JSON.parse(JSON.stringify(took[k])); }catch(_){} if(v == null) return; if(i >= 0) list[i] = v; else add.push(v); }
+        changed.push(k);
+      });
+      del.sort((a, b) => b - a).forEach(i => list.splice(i, 1));
+      add.forEach(v => list.push(v));
+      return changed;
+    }
+    try{ window.__sbListKeys = sbListKeys; window.__sbApplyTookList = sbApplyTookList; window.__sbApplyName = k => (SB_MERGE[k] && SB_MERGE[k].apply) || ''; }catch(_){}
     /* Щоденники → плаский обʼєкт цеглинок і назад. Ключ цеглинки:
          'b:<id зошита>'                  — зошит;
          'e:' + JSON([id зошита, id запису]) — запис (JSON — бо в id може бути будь-що);
@@ -701,7 +740,7 @@
       const h = {}, H = sbItemHash(key);
       try{
         const o = JSON.parse(str);
-        if(sbKind(key) === 'arr'){ if(Array.isArray(o)) o.forEach(x => { const id = sbIdOf(x); if(id != null) h[id] = H(x); }); }
+        if(sbKind(key) === 'arr'){ if(Array.isArray(o)){ const K = sbKeysFor(key)(o); o.forEach((x, i) => { const id = K[i]; if(id != null) h[id] = H(x); }); } }
         else if(sbKind(key) === 'diab'){ const f = sbDiaFlat(o); Object.keys(f).forEach(k => { h[k] = H(f[k]); }); }
         else if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(k => { h[k] = H(o[k]); });
       }catch(_){}
@@ -780,13 +819,15 @@
     }
     /* Те саме для СПИСКУ обʼєктів з id (чати): ті самі правила, що й для папок. Порядок — мій;
        узяте з хмари стає на місце свого id, нове з хмари — в кінець (у хмарному порядку),
-       видалене там — прибирається. took/held/localH — за id. */
-    function sbMergeList(baseH, localStr, cloudStr, H){
+       видалене там — прибирається. took/held/localH — за id.
+       keysOf (Гаманець, 03.12.2026) — ключі елементів паралельним масивом (sbListKeys); без нього — id, як для чатів. */
+    function sbMergeList(baseH, localStr, cloudStr, H, keysOf){
       let L, C; try{ L = JSON.parse(localStr); C = JSON.parse(cloudStr); }catch(_){ return null; }
       if(!Array.isArray(L) || !Array.isArray(C)) return null;
+      const KF = keysOf || (a => a.map(sbIdOf)), KL = KF(L), KC = KF(C);
       const mapL = new Map(), mapC = new Map();
-      L.forEach(x => { const id = sbIdOf(x); if(id != null && !mapL.has(id)) mapL.set(id, x); });
-      C.forEach(x => { const id = sbIdOf(x); if(id != null && !mapC.has(id)) mapC.set(id, x); });
+      L.forEach((x, i) => { const id = KL[i]; if(id != null && !mapL.has(id)) mapL.set(id, x); });
+      C.forEach((x, i) => { const id = KC[i]; if(id != null && !mapC.has(id)) mapC.set(id, x); });
       const pick = new Map(), took = {}, held = {}, localH = {}; let conflicts = 0;
       new Set([...Object.keys(baseH || {}), ...mapL.keys(), ...mapC.keys()]).forEach(id => {
         const inL = mapL.has(id), inC = mapC.has(id), hb = baseH ? baseH[id] : undefined;
@@ -799,8 +840,8 @@
         else if(inC){ pick.set(id, mapC.get(id)); took[id] = mapC.get(id); }
       });
       const out = [], used = new Set();
-      L.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
-      C.forEach(x => { const id = sbIdOf(x); if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      L.forEach((x, i) => { const id = KL[i]; if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
+      C.forEach((x, i) => { const id = KC[i]; if(id == null || used.has(id) || !pick.has(id)) return; out.push(pick.get(id)); used.add(id); });
       return { value: JSON.stringify(out), took, held, localH, conflicts };
     }
     /* Щоденники: розкласти обидва боки на цеглинки, звести як папки, скласти назад.
@@ -831,11 +872,11 @@
     }
     function sbMerge(key, baseH, localStr, cloudStr){
       const k = sbKind(key);
-      return k === 'arr' ? sbMergeList(baseH, localStr, cloudStr, sbChatHash)
+      return k === 'arr' ? (sbIsPlain(key) ? sbMergeList(baseH, localStr, cloudStr, sbPlainHash, sbListKeys) : sbMergeList(baseH, localStr, cloudStr, sbChatHash))
         : k === 'diab' ? sbMergeDiary(baseH, localStr, cloudStr)
-        : sbMergeBoard(baseH, localStr, cloudStr);
+        : sbMergeBoard(baseH, localStr, cloudStr, sbIsPlain(key) ? sbPlainHash : undefined);
     }
-    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbMergeDiary = sbMergeDiary; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; }catch(_){}   // для тестів стенду
+    try{ window.__sbMergeBoard = sbMergeBoard; window.__sbMergeList = sbMergeList; window.__sbMergeDiary = sbMergeDiary; window.__sbFolderHash = sbFolderHash; window.__sbChatHash = sbChatHash; window.__sbMerge = sbMerge; window.__sbItemHashes = sbItemHashes; }catch(_){}   // для тестів стенду
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
@@ -1107,7 +1148,7 @@
        Не влізло — кажемо людині, а не мовчимо: хмарна версія папки інакше зникла б без сліду. */
     function sbKeepMerged(key, value, why){
       const ok = sbKeepHeld(key, value, why, HM_PREFIX);
-      if(!ok){ try{ if(typeof chToast === 'function') chToast((key === 'diary_books_v1' ? 'Запис щоденника' : key === 'chats_v1' ? 'Чат' : 'Папку') + ' правили на двох пристроях — версію з іншого не вдалось відкласти: мало місця'); }catch(_){} }
+      if(!ok){ try{ if(typeof chToast === 'function') chToast((key === 'diary_books_v1' ? 'Запис щоденника' : key === 'chats_v1' ? 'Чат' : sbIsPlain(key) ? 'Запис Гаманця' : 'Папку') + ' правили на двох пристроях — версію з іншого не вдалось відкласти: мало місця'); }catch(_){} }
       return ok;
     }
     /* Звести незвірену локальну копію з хмарою цього акаунта — у два кроки.
@@ -1502,12 +1543,7 @@
                 const isDia = sbKind(key) === 'diab';
                 const Q = isDia ? sbDiaFlat(Q0) : Q0;
                 if(!isDia && Array.isArray(Q)){
-                  took.forEach(id => {
-                    const i = Q.findIndex(x => sbIdOf(x) === id), cur = i >= 0 ? H(Q[i]) : undefined;
-                    if(cur !== m.localH[id]) return;
-                    if(m.took[id] === null){ if(i >= 0) Q.splice(i, 1); } else if(i >= 0) Q[i] = m.took[id]; else Q.push(m.took[id]);
-                    ch = true;
-                  });
+                  if(sbApplyTookList(Q, sbKeysFor(key)(Q), m.took, m.localH, H).length) ch = true;
                 } else took.forEach(k => {
                   const cur = Object.prototype.hasOwnProperty.call(Q, k) ? H(Q[k]) : undefined;
                   if(cur !== m.localH[k]) return;
@@ -1931,6 +1967,15 @@
              щось запише, хай іде як автозапис під запобіжниками SYNC-2 */
           const ctx = { again: !!again };
           try{ if(window.storeAuto) window.storeAuto(()=>applyFn(r.value, ctx)); else applyFn(r.value, ctx); }catch(_){}
+        }
+        /* Налаштування зі звіркою перед записом (SB_MERGE, напр. wl_prefs — 03.12.2026): памʼять (сирий localStorage)
+           тепер = це хмарне — воно й стає базою. Без бази злиття вважало б кожне відмінне поле «зміненим на обох»,
+           і чуже налаштування йшло б у резерв замість того, щоб дійти. Не хмарне (кошик/новіша локальна) — sbBaseAdopt відмовить. */
+        if(r && typeof r.value === 'string' && typeof window.sbBaseAdopt === 'function'){
+          try{
+            const ad = window.sbBaseAdopt(key, r.value), fn = window.__sbApplyName && window.__sbApplyName(key);
+            if(ad && ad.took && fn && typeof window[fn] === 'function') window[fn](ad.took, ad.localH, ad.hash);
+          }catch(_){}
         }
       }).catch(()=>{});
     }catch(_){}

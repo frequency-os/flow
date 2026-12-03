@@ -117,6 +117,11 @@ function seedCloud(uid) {
       entries: { bk_s1: [{ id: 'e_old', text: 'S12-OLD', ts: T }, { id: 'e_keep', text: 'S12-KEEP', ts: T + 1 }] } },
     // ментор папки (S13): у f_s1 уже є розмова, f_s2 — ще без ментора
     ai_mentor_v1: { f_s1: { role: 'Тренер', know: '', sum: '', at: T, msgs: [{ role: 'user', content: 'S13-OLD', applied: false, declined: false }] } },
+    // Гаманець (S14, 03.12.2026): старий запис, який A видалить, і запис, який мусить жити; рахунок і налаштування
+    fin_ops: [{ id: 'op_old', type: 'out', amount: 10, label: 'S14-OLD', date: '2026-12-01', card: 'wallet' },
+      { id: 'op_keep', type: 'in', amount: 1000, label: 'S14-KEEP', date: '2026-12-01', card: 'wallet' }],
+    fin_accounts: [{ id: 'main', name: 'Картка', kind: 'spend', emoji: '' }],
+    wl_prefs: { pay: 0, keep: 0, quick: [75, 150, 500], acc: '', remind: '', quiet: '' },
     folders_deleted_v1: { reset: 0, ids: {} },
     income_cards: [{ id: 'wallet', name: 'Гаманець', cur: 'UAH' }],
     folderview: 'gallery',
@@ -650,6 +655,48 @@ async function S13(c) {
   if (JSON.stringify(cloud.get(c.uid, 'ai_chat') || null).includes('S13-')) c.fail('S13', 'розмова ментора потрапила в загальний чат ai_chat');
 }
 
+// S14 «Гаманець на двох пристроях» (fin_ops, fin_accounts, wl_prefs — 03.12.2026): A записує каву, видаляє
+// старий запис, додає рахунок і ставить «Без витрат»; «застарілий» B записує обід і змінює «до зарплати».
+// Ключі писались цілими — без звірки той, хто писав останнім, затирав записи й налаштування іншого
+async function S14(c) {
+  c.check('S14');
+  const { A, B } = await c.boot();
+  await B.tick();
+  await A.js(`(()=>{ finOps=finOps.filter(o=>o.id!=='op_old'); finOps.push({id:'op_a',type:'out',amount:75,label:'S14-A',date:ymdLocal(),card:'wallet'}); saveFinOps();
+    accounts.push({id:'acc_s14',name:'S14-ACC',kind:'save',emoji:''}); saveAccounts(); wlPrefSave({quiet:'2099-01-01'}); return 1; })()`); await A.flush();
+  if (JSON.stringify(cloud.get(c.uid, 'fin_ops')).includes('S14-OLD')) harness('A не видалив op_old у хмарі');
+  await B.hideShow();
+  await B.js(`(()=>{ finOps.push({id:'op_b',type:'out',amount:200,label:'S14-B',date:ymdLocal(),card:'wallet'}); saveFinOps(); wlPrefSave({pay:15}); return 1; })()`); await B.flush();
+  await c.settle(); await c.settle();
+  await c.mustHave('S14', ['S14-A', 'S14-B', 'S14-KEEP'], 'fin_ops', 'finOps');
+  await c.mustLack('S14', ['S14-OLD'], 'fin_ops', 'finOps');
+  await c.mustHave('S14', ['S14-ACC'], 'fin_accounts', 'accounts');
+  const cp = cloud.get(c.uid, 'wl_prefs'), P = typeof cp === 'string' ? JSON.parse(cp) : cp;
+  if (!P || P.pay !== 15 || P.quiet !== '2099-01-01') c.fail('S14', 'налаштування в хмарі: ' + JSON.stringify(P) + ' — мали бути обидва: pay 15 і quiet');
+  for (const d of c.devs) {
+    const p = await d.js(`(()=>{ const p=wlPrefs(); return {pay:p.pay, quiet:p.quiet}; })()`);
+    if (p.pay !== 15 || p.quiet !== '2099-01-01') c.fail('S14', d.name + ': налаштування ' + JSON.stringify(p));
+  }
+}
+
+// S14b «Повтори id стерто на іншому пристрої» (рецензія 03.12.2026): два записи з тим самим id (Date.now() в одну
+// мілісекунду) видаляє A, «застарілий» B записує обід. Перерахунок ключів після кожного видалення пропускав другий
+// повтор — він лишався в памʼяті B і воскресав у хмарі наступним записом
+async function S14b(c) {
+  c.check('S14b');
+  const { A, B } = await c.boot();
+  await A.js(`(()=>{ finOps.push({id:'op_dup',type:'out',amount:1,label:'S14b-D1',date:'2026-12-02',card:'wallet'},{id:'op_dup',type:'out',amount:2,label:'S14b-D2',date:'2026-12-02',card:'wallet'}); saveFinOps(); return 1; })()`); await A.flush();
+  await c.settle();
+  await c.mustHave('S14b', ['S14b-D1', 'S14b-D2'], 'fin_ops', 'finOps');
+  await B.tick();
+  await A.js(`(()=>{ finOps=finOps.filter(o=>o.id!=='op_dup'); saveFinOps(); return 1; })()`); await A.flush();
+  await B.hideShow();
+  await B.js(`(()=>{ finOps.push({id:'op_b2',type:'out',amount:200,label:'S14b-B',date:ymdLocal(),card:'wallet'}); saveFinOps(); return 1; })()`); await B.flush();
+  await c.settle(); await c.settle();
+  await c.mustHave('S14b', ['S14b-B', 'S14-KEEP'], 'fin_ops', 'finOps');
+  await c.mustLack('S14b', ['S14b-D1', 'S14b-D2'], 'fin_ops', 'finOps');
+}
+
 // SG «сторож бази»: щойно після старту відбиток кожної незміненої папки в памʼяті = відбитку бази.
 // Інакше (нормалізація, порядок ключів jsonb) кожна папка «змінена» — злиття виродиться в «моє перемагає»
 async function SG(c) {
@@ -666,6 +713,11 @@ async function SG(c) {
     const miss=Object.keys(f).filter(k=>!(k in b.h)); return {bad, miss, n:Object.keys(b.h).length}; })()`);
   const rm = await A.js(`(async()=>{ await aiMentorLoad(); const b=JSON.parse(localStorage.getItem('flowapp___sb_base_ai_mentor_v1')||'null'); if(!b) return {nobase:1};
     const bad=Object.keys(aiMentors).filter(k=>Object.prototype.hasOwnProperty.call(b.h,k)&&window.__sbFolderHash(aiMentorSer(k))!==b.h[k]); return {bad}; })()`);
+  const rw = await A.js(`(()=>{ const b=JSON.parse(localStorage.getItem('flowapp___sb_base_fin_ops')||'null'); if(!b) return {nobase:1};
+    const K=window.__sbListKeys(finOps); const bad=K.filter((k,i)=>Object.prototype.hasOwnProperty.call(b.h,k)&&window.__sbPlainHash(finOps[i])!==b.h[k]);
+    const miss=K.filter(k=>!(k in b.h)); return {bad, miss}; })()`);
+  if (rw.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки записів Гаманця flowapp___sb_base_fin_ops');
+  else if (rw.bad.length || rw.miss.length) c.fail('SG', 'запис Гаманця ≠ бази: ' + rw.bad.concat(rw.miss).join(', '));
   if (rm.nobase) c.fail('SG', 'після читання ментора нема бази звірки flowapp___sb_base_ai_mentor_v1');
   else if (rm.bad.length) c.fail('SG', 'відбиток незміненого ментора ≠ бази: ' + rm.bad.join(', '));
   if (rd.nobase) c.fail('SG', 'після старту з хмарою нема бази звірки щоденників flowapp___sb_base_diary_books_v1');
@@ -682,7 +734,7 @@ async function SG(c) {
 const SCENARIOS = [
   ['S0', c => S0(c)], ['S1', c => S1(c)], ['S2', c => S2(c)], ['S2b', c => S2b(c)], ['S3a', c => S3(c, 'a')], ['S3b', c => S3(c, 'b')],
   ['S4', c => S4(c)], ['S5', c => S5(c)], ['S5b', c => S5b(c)], ['S6', c => S6(c)], ['S7', c => S7(c)],
-  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['S12', c => S12(c)], ['S12b', c => S12b(c)], ['S13', c => S13(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
+  ['S8', c => S8(c)], ['S9', c => S9(c, false)], ['S10', c => S10(c)], ['S11', c => S11(c)], ['S12', c => S12(c)], ['S12b', c => S12b(c)], ['S13', c => S13(c)], ['S14', c => S14(c)], ['S14b', c => S14b(c)], ['SG', c => SG(c)], ['S9s', c => S9(c, true), { info: true }],
 ];
 
 // ═══════════════════════ ЗАПУСК І ВЕРДИКТ ═══════════════════════
@@ -790,8 +842,10 @@ const TITLE = {
   S11: 'A і B правлять різні чати → обидві зміни живі (chats_v1)',
   S12b: 'A видаляє зошит, B дописує в нього → зошит повертається з новим записом, сиріт нема',
   S13: 'A і B пишуть менторам різних папок → обидві розмови живі, загальний чат не змінився (ai_mentor_v1)',
+  S14b: 'Гаманець: два записи з однаковим id стерто на A — на «застарілому» B не воскресають, обід B живий',
+  S14: 'Гаманець: кава з A й обід з B живі, видалений запис не воскресає, рахунок і обидва налаштування дійшли (fin_ops, fin_accounts, wl_prefs)',
   S12: 'A і B пишуть в один щоденник → обидва записи живі, видалений не воскресає (diary_books_v1)',
   SG: 'сторож бази: відбиток незміненої папки після старту = відбиток бази',
 };
 const BUGS = { T4: 'сам стенд', S0: 'SYNC-2 / зникання папок 24.09', S1: 'базовий синк A→B', S5b: 'надгробки folders_deleted_v1',
-  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S12: 'звірка перед записом · diary_books_v1', S12b: 'звірка перед записом · diary_books_v1 (сироти)', S13: 'звірка перед записом · ai_mentor_v1', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };
+  'S1.btn': 'SYNC-A5', S2: 'SYNC-A1', S2b: 'SYNC-A1 (етап 1: цілою папкою)', SG: 'звірка перед записом', S10: 'звірка перед записом (рецензія)', S11: 'звірка перед записом · chats_v1', S12: 'звірка перед записом · diary_books_v1', S12b: 'звірка перед записом · diary_books_v1 (сироти)', S13: 'звірка перед записом · ai_mentor_v1', S14: 'звірка перед записом · Гаманець', S14b: 'звірка перед записом · Гаманець (повтори id)', S3a: 'SYNC-A2', S3b: 'SYNC-A2', S4: 'SYNC-A1', S5: 'SYNC-A7', S6: 'SYNC-A3', S7: 'SYNC-A4 · SYNC-A1', S8: 'SYNC-A2', S9: 'SYNC-A8', S9s: 'SYNC-A8' };

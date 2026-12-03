@@ -110,6 +110,26 @@
       if(a.goal&&typeof a.goal==='object'&&+a.goal.amt>0&&+a.goal.amt<1e9) x.goal={amt:Math.round(+a.goal.amt), name:String(a.goal.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)};   // ціль накопичення (налаштування 01.12)
       if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return keepExtras(a,ACC_KNOWN,x); }).slice(0,40); }
   function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
+  /* Звірка перед записом (02-storage.js → SB_MERGE, 03.12.2026): записи й рахунки, які змінив лише ІНШИЙ пристрій
+     (додав, виправив, видалив), кладемо в памʼять — інакше наступне saveFinOps()/saveAccounts() відправило б
+     старий список і чужий запис зник би. took: {ключ: елемент | null (видалено)} за ключами sbListKeys;
+     localH — відбиток елемента, з яким щойно зводили. Елемент, який тут відтоді вже правили, не чіпаємо. */
+  function finApplyRemote(list, took, localH, hash){
+    const keys=window.__sbListKeys, apply=window.__sbApplyTookList;
+    if(typeof keys!=='function'||typeof apply!=='function'||!Array.isArray(list)) return [];
+    return apply(list, keys(list), took, localH, hash);   // ключі — один раз до змін (02-storage.js, sbApplyTookList)
+  }
+  function finRedraw(){ try{ if(typeof renderFinance==='function') renderFinance(); }catch(_){} }
+  window.__finOpsApplyRemote=function(took, localH, hash, opts){
+    const ch=finApplyRemote(finOps, took, localH, hash);
+    if(ch.length&&!(opts&&opts.silent)) finRedraw();
+    return ch;
+  };
+  window.__finAccApplyRemote=function(took, localH, hash, opts){
+    const ch=finApplyRemote(accounts, took, localH, hash);
+    if(ch.length){ accounts=accClean(accounts); if(!(opts&&opts.silent)) finRedraw(); }
+    return ch;
+  };
   // основний завжди перший (його назву можна змінити — тоді він лежить у списку з id 'main')
   /* «Видалити» = сховати (hidden): id живий, тож гроші, переказані на нього з іншого пристрою за ці 2 хв, не зіллються в «Картку»
      (рецензія 01.12). Схований із грошима знову видно. Мітка рахунку, якого цей пристрій не знає (перезаписав інший пристрій), —
