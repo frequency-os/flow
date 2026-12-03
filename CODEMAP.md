@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 112 |
-| Рядків JS | 45969 |
+| Файлів JS | 114 |
+| Рядків JS | 46175 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13297 |
-| Сутностей верхнього рівня | 3733 |
+| Сутностей верхнього рівня | 3743 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -54,6 +54,7 @@
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
 | `src/scripts/core/22-diary.js` | 1016 | 108 |
+| `src/scripts/core/22a-blocks.js` | 101 | 4 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -124,6 +125,7 @@
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 109 | 9 |
+| `tools/blockcheck.mjs` | 105 | 6 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 83 | 5 |
@@ -1774,6 +1776,15 @@
 | `window.diaRecord` | значення | `src/scripts/core/22-diary.js:971` |
 | `diaBookRec` | значення | `src/scripts/core/22-diary.js:975` |
 | `diaBookRecord` | функція | `src/scripts/core/22-diary.js:976` |
+
+### `src/scripts/core/22a-blocks.js` — 4 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `BLOCKS` | масив | `src/scripts/core/22a-blocks.js:29` |
+| `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:82` |
+| `blkLang` | функція | `src/scripts/core/22a-blocks.js:91` |
+| `blkDef` | функція | `src/scripts/core/22a-blocks.js:92` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 
@@ -4180,6 +4191,17 @@
 | `stamp` | функція | `src/web/sw.js:42` |
 | `keepIndex` | функція | `src/web/sw.js:47` |
 | `navigate` | функція | `src/web/sw.js:54` |
+
+### `tools/blockcheck.mjs` — 6 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `SRC` | значення | `tools/blockcheck.mjs:20` |
+| `lit` | функція | `tools/blockcheck.mjs:25` |
+| `bad` | масив | `tools/blockcheck.mjs:44` |
+| `reg` | обʼєкт | `tools/blockcheck.mjs:57` |
+| `menuKeys` | обʼєкт | `tools/blockcheck.mjs:69` |
+| `shopKeys` | обʼєкт | `tools/blockcheck.mjs:81` |
 
 ### `tools/make-icon.js` — 5 сутностей
 
