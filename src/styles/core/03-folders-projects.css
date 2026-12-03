@@ -304,9 +304,11 @@
   .fmi.danger{color:var(--owe);}
   /* input modal */
   .imodal{position:fixed;inset:0;z-index:1300;background:var(--scrim);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;}
-  .im-in{width:100%;max-width:480px;background:rgba(24,28,36,.98);border-top:1px solid var(--hair-2);
+  /* фон — зі змінної теми (03.12.2026): був зашитий темний колір, і у світлій темі заголовок шторки
+     (темний текст на темному) не читався */
+  .im-in{width:100%;max-width:480px;background:var(--sheet);border-top:1px solid var(--hair-2);
     border-radius:24px 24px 0 0;padding:10px 18px 24px;box-shadow:0 -14px 50px rgba(0,0,0,.5);animation:up .3s cubic-bezier(.2,.85,.25,1);}
-  .im-grip{width:40px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:6px auto 14px;}
+  .im-grip{width:40px;height:5px;border-radius:99px;background:var(--hair-2);margin:6px auto 14px;}   /* колір теми: біла смужка на світлій шторці зникала */
   .im-title{font-size:17px;font-weight:800;margin-bottom:14px;}
   .im-input{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:13px;padding:14px 15px;
     color:var(--text);font-family:inherit;font-size:16px;font-weight:600;outline:none;}
