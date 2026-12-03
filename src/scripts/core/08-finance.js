@@ -86,10 +86,29 @@
      Вид рахунку: 'spend' — на витрати, 'save' — накопичення (не рахується в «Можна витратити»). */
   const ACCKEY='fin_accounts';
   let accounts=[];
+  /* Поля, яких ця збірка не знає (03.12.2026, рецензія даних): старий Mac чи PWA при записі рахунків стирали б нові поля
+     (так зникли б goal/nochip). Тепер незнайомі поля їдуть далі як є — але лише прості й маленькі: рядок ≤200, число, так/ні,
+     або невеликий об'єкт/список (JSON ≤300); не більше 12 полів і 1000 символів на запис. Імена на кшталт __proto__, toString — ніколи. */
+  function keepExtras(src,known,dst){
+    if(!src||typeof src!=='object'||Array.isArray(src)) return dst;
+    let n=0, size=0;
+    for(const k of Object.keys(src)){
+      if(known.includes(k)||!/^[A-Za-z][\w]{0,30}$/.test(k)||k in Object.prototype||k==='prototype') continue;   // toString, valueOf… — не перекривати методи об'єкта
+      const v=src[k]; let ok=false, len=0;
+      if(typeof v==='string'){ ok=v.length<=200; len=JSON.stringify(v).length; }   // з лапками й екрануванням — як ляже в сховище
+      else if(typeof v==='number'){ ok=Number.isFinite(v); len=12; }
+      else if(typeof v==='boolean'){ ok=true; len=5; }
+      else if(v&&typeof v==='object'){ try{ const j=JSON.stringify(v); ok=j.length<=300; len=j.length; }catch(_){ ok=false; } }
+      if(!ok||n>=12||size+len>1000) continue;
+      dst[k]=v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v; n++; size+=len;
+    }
+    return dst;
+  }
+  const ACC_KNOWN=['id','name','kind','emoji','hidden','nochip','goal','book'];
   function accClean(d){ return (Array.isArray(d)?d:[]).filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&/^[\w-]{1,40}$/.test(a.id))
     .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; if(a.nochip) x.nochip=true;
       if(a.goal&&typeof a.goal==='object'&&+a.goal.amt>0&&+a.goal.amt<1e9) x.goal={amt:Math.round(+a.goal.amt), name:String(a.goal.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)};   // ціль накопичення (налаштування 01.12)
-      if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return x; }).slice(0,40); }
+      if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return keepExtras(a,ACC_KNOWN,x); }).slice(0,40); }
   function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
   // основний завжди перший (його назву можна змінити — тоді він лежить у списку з id 'main')
   /* «Видалити» = сховати (hidden): id живий, тож гроші, переказані на нього з іншого пристрою за ці 2 хв, не зіллються в «Картку»

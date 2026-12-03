@@ -707,7 +707,8 @@
   function wlPrefs(){
     let p={}; try{ p=JSON.parse(localStorage.getItem('wl_prefs')||'{}')||{}; }catch(_){}
     const pay=parseInt(p.pay,10), keep=+p.keep, q=Array.isArray(p.quick)?p.quick.map(Number).filter(n=>n>0&&n<1e7).map(n=>Math.round(n*100)/100).slice(0,4):null;
-    return {pay:pay>=1&&pay<=28?pay:0, keep:keep>0&&keep<1e9?Math.round(keep):0, quick:q&&q.length?q:[75,150,500], acc:typeof p.acc==='string'&&/^[\w-]{1,40}$/.test(p.acc)?p.acc:''};
+    // невідомі ключі (з новішої збірки) — зберігаємо, щоб запис звідси їх не стер (keepExtras, 08-finance.js)
+    return keepExtras(p,['pay','keep','quick','acc'],{pay:pay>=1&&pay<=28?pay:0, keep:keep>0&&keep<1e9?Math.round(keep):0, quick:q&&q.length?q:[75,150,500], acc:typeof p.acc==='string'&&/^[\w-]{1,40}$/.test(p.acc)?p.acc:''});
   }
   // до першої звірки з хмарою не пишемо: основа могла бути старою й затерла б налаштування з іншого пристрою (рецензія 01.12)
   function wlPrefSave(patch){ if(typeof window.prefsCaught==='function'&&!window.prefsCaught()){ plToast(wlT('Гаманець ще звіряється з хмарою — спробуй за хвилину','Still syncing — try again in a minute')); return false; } try{ prefSet('wl_prefs', JSON.stringify(Object.assign(wlPrefs(),patch||{}))); }catch(_){} }
