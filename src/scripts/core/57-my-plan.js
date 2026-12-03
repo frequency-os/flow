@@ -84,7 +84,7 @@
   }
 
   function mrHTML(){
-    if(mrDetail) return `<button class="mr-link" data-mrback>‹ Мій рік</button>`+yrHTML();
+    if(mrDetail) return `<button class="mr-link" data-mrback>‹ ${mrT('Огляд року','Year overview')}</button>`+yrHTML();
     const goals=mrActive(), now=mrQuarters()[0];
     const nowLv=goals.reduce((a,g)=>a.concat(mrLvIn(g,now)),[]);
     let h='<div class="mr">';
@@ -98,7 +98,7 @@
     h+=`<div class="mr-sec"><b>${mrT('Правила року','Rules of the year')}</b><span>${mrT('нюанси, які легко забути','things easy to forget')}</span></div>`+mrRulesHTML();   // етап 4
     return h+'</div><div class="jn-pad"></div>';
   }
-  function mrSub(){ return mrDetail?'рік · база цілей · '+yrYear():mrT('мій рік · до ','my year · until ')+mrUntil(); }
+  function mrSub(){ return mrDetail?'рік · база цілей · '+yrYear():mrT('огляд року · до ','year overview · until ')+mrUntil(); }
   function mrOpen(){ jnTab='year'; mrDetail=false; jnRender(); jnTop(); }
 
   function mrBind(c){
@@ -117,11 +117,11 @@
   function mrDayCard(){
     const L=ylLetter(), goals=mrActive(), h=jnHero(), st=+h.startStep||0;
     const wiz=h.started?'':`<button class="ghost" data-jnstart>${st>1?mrT('Покроково · крок '+st+' з 5','Step by step · step '+st+' of 5'):'Покроково з підказками'}</button>`;
-    if(!L.text.trim()&&!goals.length) return `<div class="mr-day"><small>Мій рік</small><b>Ким ти будеш через рік?</b>
+    if(!L.text.trim()&&!goals.length) return `<div class="mr-day"><small>${mrT('Огляд року','Year overview')}</small><b>Ким ти будеш через рік?</b>
       <span class="mr-day-s">Одна сторінка: точка Б, 1–3 цілі і великі кроки по чвертях року.</span>
       <span class="mr-day-btns"><button data-mropen>Розписати рік</button>${wiz}</span></div>`;
     const lv=goals.reduce((a,g)=>a.concat(mrLvIn(g,mrQuarters()[0])),[]);
-    return `<div class="mr-day" data-mrcard><small>${mrT('Мій рік · до ','My year · until ')+esc(mrUntil())}</small>
+    return `<div class="mr-day" data-mrcard><small>${mrT('Огляд року · до ','Year overview · until ')+esc(mrUntil())}</small>
       ${L.text.trim()?`<b>«${esc(mrFirst(L.text))}»</b>`:'<b>Точку Б ще не написано</b>'}
       ${goals.length?`<span class="mr-day-gs">${goals.slice(0,3).map(g=>`<span class="mr-day-g" style="--c:${safeColor(g.color,'#3ec7b4')}"><i aria-hidden="true"></i><span>${esc(g.name||'Ціль')}</span><em>${goalPct(g)}%</em></span>`).join('')}</span>`:''}
       <span class="mr-day-f"><span>${lv.length?mrT('Цей квартал: ','This quarter: ')+lv.filter(m=>m.done).length+mrT(' з ',' of ')+lv.length+mrT(' кроків',' steps'):'На цей квартал кроків нема'}</span>
@@ -180,7 +180,7 @@
     const tag=[fk?String(folders[fk].name||''):'', jnRole(g)==='main'?mrT('головна ціль','main goal'):''].filter(Boolean).join(' · ');
     const sec=(t,act,body)=>`<section class="mr-gb"><div class="mr-gb-h"><b>${t}</b>${act||''}</div>${body}</section>`;
     let h=`<div class="mr-gp-cover${ph?' ph':''}" style="--c:${c};${ph?`background-image:url('${esc(ph)}');${jnMissionFocus(g)}`:''}">
-      <div class="mr-gp-bar"><button data-gpx>‹ ${mrT('Мій рік','My year')}</button><button data-gpphoto>${ph?mrT('Змінити фото','Change photo'):mrT('＋ Фото','＋ Photo')}</button></div>
+      <div class="mr-gp-bar"><button data-gpx>‹ ${mrT('Назад','Back')}</button><button data-gpphoto>${ph?mrT('Змінити фото','Change photo'):mrT('＋ Фото','＋ Photo')}</button></div>
       <div class="mr-gp-t">${tag?`<small>${esc(tag)}</small>`:''}<b>${esc(g.name||'Ціль')}</b>
         <span>${pct}%${due?' · '+mrT('до ','by ')+esc(mrDate(due)):''}</span><i class="mr-pg"><u style="width:${pct}%"></u></i></div></div><div class="mr-gp-in">`;
     // Опис

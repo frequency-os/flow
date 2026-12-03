@@ -9,6 +9,14 @@
   .yp-top .back{margin-bottom:0;}
   .yp-head{flex:1;min-width:140px;}
   .yp-head h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--text);}
+  /* «Мої цілі» у склі (варіант 3, 03.12.2026): токени теми, щоб скло було видно і в темній, і в світлій */
+  .yp-head h1.yp-title{display:inline-flex;align-items:center;gap:8px;font-size:22px;padding:6px 8px 6px 16px;border-radius:999px;
+    background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);}
+  .yp-title:not(:has(.yp-cnt)){padding-right:16px;}
+  .yp-cnt{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;display:inline-grid;place-items:center;
+    font-size:13px;font-weight:700;letter-spacing:0;background:color-mix(in srgb,var(--text) 16%,transparent);}
+  .yp-head h1.yp-title+span{margin-top:6px;}
   .yp-head span{display:block;margin-top:2px;font-size:13px;color:var(--muted);}
   .yp-map{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:12px;
     font-size:14px;font-weight:700;color:var(--accent);background:var(--bg-2);border:1px solid var(--line);}

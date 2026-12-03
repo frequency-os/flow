@@ -274,6 +274,11 @@
     return h;
   }
 
+  // заголовок «Мої цілі» (варіант 3, 03.12.2026): скляна пігулка + кружечок із кількістю цілей — однаковий на стіні й на цілі
+  function ypTitle(n){
+    const lab=mrEn()?n+(n===1?' goal':' goals'):n+' '+pluralUk(n,'ціль','цілі','цілей');
+    return `<h1 class="yp-title">${ypT('Мої цілі','My goals')}${n?`<b class="yp-cnt" role="img" aria-label="${esc(lab)}">${n}</b>`:''}</h1>`;
+  }
   function ypHTML(){
     const goals=mrActive(), g=ypCur(goals), free=ypFreeWishes();
     const backL=(ypView==='goal'&&ypFromWall)?ypT('‹ Мої цілі','‹ My goals')
@@ -281,9 +286,9 @@
       :ypBack==='plan'?ypT('‹ План','‹ Plan')
       :(ypBack==='folder'&&moOwnFolder(ypBackFk))?'‹ '+String(folders[ypBackFk].name||ypT('Папка','Folder')).slice(0,24):ypT('‹ Огляд','‹ Overview');
     if(ypView==='wall') return ypWallHTML(backL);
-    const ng=goals.length, cnt=ng?' · '+(mrEn()?ng+(ng===1?' goal':' goals'):ng+' '+pluralUk(ng,'ціль','цілі','цілей')):'';
+    const ng=goals.length;
     let h=`<div class="yp-top"><button class="back" data-ypback>${esc(backL)}</button>
-        <div class="yp-head"><h1>${ypT('Мій рік','My year')}</h1><span>${ypT('до ','until ')}${esc(mrUntil())}${esc(cnt)}</span></div>
+        <div class="yp-head">${ypTitle(ng)}<span>${ypT('до ','until ')}${esc(mrUntil())}</span></div>
         <button class="yp-map" data-ypmap>${ypT('Усі мрії','All dreams')}</button>
         <button class="yp-flowtop" data-ypflow><span class="yp-spark sm" aria-hidden="true">✦</span>${ypT('Флоу, розпиши мій рік','Flow, plan my year')}</button></div>`;
     if(!g) return h+ypEmpty()+ypDoneShelf()+'<div class="yp-pad"></div>';
@@ -312,7 +317,7 @@
     q('[data-ypback]').forEach(b=>b.onclick=()=>{
       if(ypView==='goal'&&ypFromWall){ ypView='wall'; ypFromWall=false; ypRender(); window.scrollTo(0,0); return; }   // «‹ Мої цілі»
       if(ypBack==='journal') goJournal(); else if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
-    q('[data-ypmap]').forEach(b=>b.onclick=()=>goWishes({back:goYearPlanBack, label:ypT('‹ Мій рік','‹ My year')}));
+    q('[data-ypmap]').forEach(b=>b.onclick=()=>goWishes({back:goYearPlanBack, label:ypT('‹ Мої цілі','‹ My goals')}));
     q('[data-ypg]').forEach(b=>b.onclick=()=>{
       if(ypSel===b.dataset.ypg){ const g=cur(); if(g) mrGoalPage(g); return; }   // повторний тап — відкрити ціль
       ypSel=b.dataset.ypg; rer();
@@ -372,7 +377,7 @@
         <i class="ypm-c" aria-hidden="true"></i>${ph?`<img src="${esc(ph)}" alt="" style="${jnMissionFocus(g,'obj')}">`:'<i class="ypm-d" aria-hidden="true"></i>'}
         <span><b>${esc(String(m.t||''))}</b><small>${esc(String(g.name||''))}</small></span></button>`; }).join('');
     return (rows.length?`<div class="pn-lbl"><span>${ypT('Віхи місяця','Milestones this month')}</span><span>${done} ${ypT('з','of')} ${rows.length}</span></div><div class="pn-glass ypm">${r}</div>`:'')
-      +(pm?`<button class="pn-glass ypm-money" data-pnyp><span>${ypT('На цілі цього місяця','For goals this month')}</span><b>${esc(money(ypMonthSavedAll(ym)))} <small>${ypT('з ','of ')}${esc(money(pm))}</small></b><em>${ypT('Мій рік ›','My year ›')}</em></button>`:'');
+      +(pm?`<button class="pn-glass ypm-money" data-pnyp><span>${ypT('На цілі цього місяця','For goals this month')}</span><b>${esc(money(ypMonthSavedAll(ym)))} <small>${ypT('з ','of ')}${esc(money(pm))}</small></b><em>${ypT('Мої цілі ›','My goals ›')}</em></button>`:'');
   }
   function ypPlanYearMs(ym){
     const L=[]; mrActive().forEach(g=>jnLevels(g).filter(m=>m.ym===ym).forEach(m=>L.push({g,m})));
@@ -385,7 +390,7 @@
     if(!gs.length) return `<button class="pn-soon pn-glass" data-pnyp><b>${ypT('План року','Year plan')}</b>${ypT('Обери 1–3 мрії й зроби їх цілями — тут стануть їхні кроки по місяцях. Мій рік ›','Pick 1–3 dreams and make them goals — their monthly steps will show here. My year ›')}</button>`;
     const n=gs.length;
     return `<button class="pn-soon pn-glass ypy-f" data-pnyp><b>${esc(mrEn()?n+(n===1?' goal':' goals')+' this year':n+' '+pluralUk(n,'ціль','цілі','цілей')+' року')}</b>`
-      +`${pm?ypT('на цілі щомісяця ','for goals each month ')+esc(money(pm))+' · ':''}${ypT('Мій рік ›','My year ›')}</button>`;
+      +`${pm?ypT('на цілі щомісяця ','for goals each month ')+esc(money(pm))+' · ':''}${ypT('Мої цілі ›','My goals ›')}</button>`;
   }
   // тапи з «Плану»: чіп цілі, віха місяця, «Мій рік» — повертаємось у той самий вигляд «Плану»
   function ypPlanBind(root, rer){
@@ -492,7 +497,7 @@
       <div class="ypf-qs">${qs}</div>
       ${ypTrackers(g)}
       ${ypWeekHTML(g)}
-      <button class="mr-link" data-ypyear="${esc(fk)}">${ypT('Уся ціль у «Моєму році» ›','The whole goal in My year ›')}${esc(more)}</button>
+      <button class="mr-link" data-ypyear="${esc(fk)}">${ypT('Уся ціль у «Моїх цілях» ›','The whole goal in My goals ›')}${esc(more)}</button>
     </section>`;
   }
   function ypFolderGoalBind(box,fk,rer){
@@ -878,7 +883,7 @@
     const avg=act.length?Math.round(act.reduce((a,g)=>a+ypPct(g),0)/act.length):0;
     const pbDays=mrDaysLeft(ylDate(ylLetter()));
     let h=`<div class="yp-top"><button class="back" data-ypback>${esc(backL)}</button>
-        <div class="yp-head"><h1>${ypT('Мої цілі','My goals')}</h1><span>${ypT('до ','until ')}${esc(mrUntil())}</span></div>
+        <div class="yp-head">${ypTitle(goals.length)}<span>${ypT('до ','until ')}${esc(mrUntil())}</span></div>
         <button class="yp-map" data-ypwmap>${ypT('Колаж','Collage')}</button></div>
       <div class="yw-tabrow"><div class="yw-tabs" role="tablist" aria-label="${esc(ypT('Вигляд цілей','Goals view'))}">
         <button role="tab" data-yptab="dreams" aria-selected="${ypTab==='dreams'}">${ypT('Мрії','Dreams')}</button>
