@@ -8,11 +8,7 @@
   var TB_ST=['Заплановано','У роботі','Готово'], TB_STC={'Заплановано':'#f0a020','У роботі':'#5b8def','Готово':'#34c77b'};
   var TB_MAXC=20, TB_MAXR=500;
   function tbId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-  function tbInit(b){
-    b.type='tbl'; b.title=b.title&&String(b.title).trim()?b.title:'Таблиця'; delete b.text;
-    b.cols=[{id:tbId('c'),t:'Назва',ty:'text'},{id:tbId('c'),t:'Статус',ty:'status'},{id:tbId('c'),t:'Дата',ty:'date'}];
-    b.rows=[{id:tbId('r'),c:{}},{id:tbId('r'),c:{}},{id:tbId('r'),c:{}}];
-  }
+  /* новий блок «Таблиця» (колишній tbInit) складає майстерня — Blocks.make('tbl', …), core/22a-blocks.js */
   function tbHasTy(t){ return Object.prototype.hasOwnProperty.call(TB_TY,String(t||'')); }
   function tbOkId(x){ return x&&x.id&&String(x.id).indexOf('|')<0; }   /* '|' — роздільник у data-атрибутах */
   function tbCols(b){ return Array.isArray(b.cols)?b.cols.filter(function(c){ return tbOkId(c)&&tbHasTy(c.ty); }).slice(0,TB_MAXC):[]; }

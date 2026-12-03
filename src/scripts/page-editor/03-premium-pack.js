@@ -306,8 +306,6 @@
     var loc=locate(slashCtx);if(!loc){closeSlash();return;}
     var b=loc.block;
     if(typeof wdIs==='function'&&wdIs(k)){ pgDataInsert(k,loc); return; }   /* «Дані» — у дошку віджетів */
-    var BT=(bridge()&&bridge().blockTypes())||{};
-    function bTitle(t,fb){ return (BT[t]&&BT[t].title)||fb; }
     if(k==='subs'){   /* «Підпапки»: одна стрічка на документ; у рядку текст — лягає під ним */
       var sbBk=(bridge()&&bridge().curKey&&bridge().curKey())||'';
       if(typeof pgHasSubsBlock==='function'&&pgHasSubsBlock(sbBk)){
@@ -328,41 +326,7 @@
       pushOp(function(){ var i=fdA.indexOf(fdN); if(i>=0) fdA.splice(i,1); },function(){ if(fdA.indexOf(fdN)<0) fdA.splice(Math.min(fdI,fdA.length),0,fdN); });
       closeSlash(); save(); render(); setTimeout(function(){ fdPick(fdN.id); },150); return;
     }
-    if(k==='fold'){b.type='fold';delete b.text;}
-    else if(k==='subs'){b.type='subs';delete b.text;}
-    else if(k==='tbl'){tbInit(b);}
-    else if(k==='divider'){b.type='divider';}
-    else if(k==='db'){b.type='db';b.dbName=b.title||'Нова база';b.view='table';b.cols=[{k:'name',t:'Назва'},{k:'status',t:'Статус'},{k:'note',t:'Нотатка'}];b.rows=[{name:'Запис 1',status:'Нова',note:''}];}
-    else if(k==='callout'){b.type='callout';b.emo='💡';}
-    else if(k==='toggle'){b.type='toggle';b.open=true;b.children=b.children||[{id:uid(),type:'note',text:''}];}
-    else if(k==='win'){b.type='win';b.open=true;b.h=b.h||140;b.title=b.title||'';delete b.text;b.children=b.children||[{id:uid(),type:'note',text:''}];}
-    else if(k==='task'){b.type='task';if(b.done==null)b.done=false;}
-    else if(k==='page'){b.type='page';b.title=b.title||'';b.children=b.children||[];}
-    else if(k==='group'){b.type='group';b.title=b.title||'';b.children=b.children||[];}
-    else if(k==='photo'){b.type='photo';b.title=b.title||'Фото';}
-    else if(k==='link'){b.type='link';b.url=b.url||'';}
-    /* ── віджети: ті ж дефолти, що й на дошці ── */
-    else if(k==='countdown'){b.type='countdown';b.title=b.title||'Відлік';b.target=b.target||'';b.label=b.label||'';}
-    else if(k==='calendar'){b.type='calendar';b.title=b.title||'Календар';b.marks=b.marks||{};
-      if(!b.ym){var _d=new Date();b.ym=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0');}}
-    else if(k==='code'){b.type='code';b.text=b.text||'';b.lang=b.lang||'';}
-    else if(k==='section'){b.type='section';b.text=b.text||'';}
-    else if(k==='weekreview'){b.type='weekreview';b.title=b.title||'Огляд тижня';b.summary=b.summary||'';b.updatedAt=b.updatedAt||null;b.loading=false;}
-    else if(k==='file'){b.type='file';b.data='';b.fname='';b.fsize='';}
-    else if(k==='wplanday'||k==='wplanmonth'){
-      b.type=k;b.title=bTitle(k,'План');
-      try{var _bk=(bridge()&&bridge().curKey&&bridge().curKey())||'';var _bf=String(_bk).split('__sp_')[0];
-        if(_bf&&_bf!=='all')b.pfolder=_bf;}catch(_){}
-    }
-    /* ═══ PREMIUM PACK V1 ═══ */
-    else if(k==='prompt'){b.type='prompt';b.title=b.title||'';b.ptext=b.ptext||'';}
-    else if(k==='heatmap'){b.type='heatmap';b.title=b.title||'Звичка';b.marks=b.marks||{};}
-    else if(k==='tabs'){b.type='tabs';b.title=b.title||'';if(!Array.isArray(b.tabs)||!b.tabs.length)b.tabs=[{name:'Нотатки',text:''}];if(b.ti==null)b.ti=0;}
-    else if(k==='accord'){b.type='accord';b.title=b.title||'';if(!Array.isArray(b.secs)||!b.secs.length)b.secs=[{name:'Секція',text:'',open:1}];}
-    else if(k==='embed'){b.type='embed';b.title=b.title||'Відео';b.url=b.url||'';b.play=0;}
-    else if(k==='audio'){b.type='audio';b.title=b.title||'';b.url=b.url||'';b.name=b.name||'';}
-    else if(k==='wfocus'){b.type='wfocus';b.title=b.title||'Фокус';b.mode=b.mode||'work';if(b.end==null)b.end=0;if(b.done==null)b.done=0;b.doneD=b.doneD||'';}
-    else if(k==='ai'){
+    if(k==='ai'){
       var bid=slashCtx; closeSlash();
       pgAsk('Спитати Флоу','напр. Перетвори нотатки на план з кроками','',function(q){
         q=String(q||'').trim(); if(!q) return;
@@ -380,37 +344,19 @@
       });
       return;
     }
-    else if(k==='card'){
-      if(b.type!=='card'){
-        var srcT=b.type, bg0='plain';
-        if(srcT==='glass') bg0='glass';
-        else if(srcT==='quote'||srcT==='callout') bg0='color';
-        var kids0=(srcT==='win'&&Array.isArray(b.children))?b.children:[{id:uid(),type:'note',text:''}];
-        var h0=b.h||140, text0=(b.text!=null?b.text:''), title0=(b.title!=null?b.title:'');
-        var accent0=(srcT==='quote'), icon0=(srcT==='callout')?(b.emo||'💡'):'';
-        b.type='card'; b.bg=bg0; b.accent=accent0; b.icon=icon0; b.text=text0; b.title=title0; b.h=h0;
-        if(bg0==='plain'||bg0==='photo') b.children=kids0; else delete b.children;
-        delete b.emo;
-      } else {
-        /* вже Картка — повторний вибір «Картки» циклічно перемикає пресет (SPECblocksv2 §3.1 «Перетворити на…») */
-        var order=['plain','color','glass','photo']; var ci=order.indexOf(b.bg);
-        b.bg=order[(ci+1+order.length)%order.length];
-        if((b.bg==='plain'||b.bg==='photo')&&!Array.isArray(b.children)) b.children=[{id:uid(),type:'note',text:''}];
-      }
+    /* Склад блоку — з майстерні реєстру (Blocks.make, core/22a-blocks.js, етап 4а від 03.12.2026):
+       той самий, що бере ядро. Тут лишилось лише те, що потребує людини: питання до Флоу (вище)
+       і повторний вибір Картки чи Вкладення — він перемикає вигляд, а не створює блок. */
+    if(k==='card'&&b.type==='card'){
+      var order=['plain','color','glass','photo']; var ci=order.indexOf(b.bg);
+      b.bg=order[(ci+1+order.length)%order.length];
+      if((b.bg==='plain'||b.bg==='photo')&&!Array.isArray(b.children)) b.children=[{id:uid(),type:'note',text:''}];
     }
-    else if(k==='attach'){
-      if(b.type!=='attach'){
-        var srcT2=b.type, sub0='link';
-        if(srcT2==='file') sub0='file'; else if(srcT2==='embed') sub0='video'; else if(srcT2==='audio') sub0='audio';
-        b.type='attach'; b.sub=sub0; b.url=b.url||''; b.title=b.title||'';
-      } else {
-        var aorder=['link','video','audio','file']; var aci=aorder.indexOf(b.sub);
-        b.sub=aorder[(aci+1+aorder.length)%aorder.length];
-      }
+    else if(k==='attach'&&b.type==='attach'){
+      var aorder=['link','video','audio','file']; var aci=aorder.indexOf(b.sub);
+      b.sub=aorder[(aci+1+aorder.length)%aorder.length];
     }
-    else if(/^wg/.test(k)&&typeof wgApply==='function'&&wgApply(k,b)){}   /* віджети «Гроші» (core/48-widgets.js) */
-    else if(k==='board'){ b.type='board'; b.children=Array.isArray(b.children)?b.children:[]; }
-    else{b.type=k;}
+    else window.Blocks.make(k,b,{folderKey:(bridge()&&bridge().curKey&&bridge().curKey())||''});
     var was=slashCtx;
     if(turnSnap&&turnSnap.id===was){
       var tsBefore=turnSnap.before,tsAfter=JSON.parse(JSON.stringify(b)),tsId=was;
@@ -432,7 +378,7 @@
     if(k==='fold'&&!b.folder) setTimeout(function(){ fdPick(was); },150);   /* одразу вибрати папку */
     if(k==='subs'){ try{ renderPgLinks(); }catch(_){} }   /* блок став — запобіжна стрічка під назвою ховається */
   }
-  /* «Дані» (core/48-widgets.js → wdInit): віджет лягає в дошку віджетів — ту, в якій стоїть рядок;
+  /* «Дані» (склад — Blocks.make → wdShape, core/48-widgets.js): віджет лягає в дошку віджетів — ту, в якій стоїть рядок;
      інакше в уже наявну дошку віджетів сторінки (wboard:true); інакше рядок стає новою дошкою.
      Блок несе лише налаштування (sz/goalId/period/show) — дані модулів не копіюються. */
   function pgFindWboard(arr){
@@ -444,18 +390,19 @@
     var blank=b.type==='note'&&!String(b.text||'').trim()&&!(b.children&&b.children.length);
     if(turnSnap&&turnSnap.id===b.id) turnSnap=null;
     if(par&&par.type==='board'){                                                  /* рядок у дошці: порожній стає віджетом, з текстом — віджет лягає поруч */
-      if(blank) w=wdInit(b,k);
-      else{ w=wdInit({id:uid()},k); par.children.splice(loc.idx+1,0,w); }
+      if(blank) w=window.Blocks.make(k,b);
+      else{ w=window.Blocks.make(k,{id:uid()}); par.children.splice(loc.idx+1,0,w); }
       board=par;
     }
     else{
-      w=wdInit({id:uid()},k);
+      w=window.Blocks.make(k,{id:uid()});
       board=pgFindWboard(pgResolve().arr);
       if(board){ board.children.push(w); if(blank) loc.arr.splice(loc.idx,1); }  /* порожній рядок вставки більше не потрібен */
       else if(blank){ var keep=b.id; Object.keys(b).forEach(function(kk){delete b[kk];}); b.id=keep; b.type='board'; b.wboard=true; b.children=[w]; board=b; }
       else{ board={id:uid(),type:'board',wboard:true,children:[w]}; loc.arr.splice(loc.idx+1,0,board); }
     }
     closeSlash(); save(); render();
+    if(k==='countdown'||k==='dhabit') wdOpenNew(w.id);   /* шторка налаштувань — як робив wdInit; майстерня лише складає */
     var el=null; editor.querySelectorAll('[data-wghost]').forEach(function(x){ if(x.dataset.wghost===String(w.id)) el=x; }); var cell=el&&el.closest('.pg-bitem');
     if(cell){
       try{cell.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}

@@ -24,16 +24,22 @@
   function wgDebtNet(){ let owe=0,owed=0; try{ debtItems.forEach(i=>{ if((i.cur||'UAH')===mainCur()){ const v=balance(i); if(i.kind==='owe') owe+=v; else owed+=v; } }); }catch(_){} return {owe,owed,net:owed-owe}; }
 
   // ── вставка з меню «/» (03-premium-pack.js → applySlash) ──
-  function wgApply(k,b){
+  /* wgShape — лише склад блоку (майстерня Blocks.make, 22a-blocks.js, 03.12.2026): без шторок,
+     тож годиться і для ядра (Core.run block.add). wgApply = склад + шторка налаштувань, як було. */
+  function wgShape(k,b){
     if(k==='wgin'||k==='wgout'){
       b.type='wgmoney'; b.kind=k==='wgin'?'in':'out'; b.label=b.label||(k==='wgin'?'Доходи':'Витрати');
       if(k==='wgin'&&!b.src) b.src='extra';   // у папці-проєкті дохід зазвичай додатковий
       if(b.goal==null) b.goal=0;
-      wdOpenNew(b.id);
       return true;
     }
     if(wgIs(k)){ b.type=k; return true; }
     return false;
+  }
+  function wgApply(k,b){
+    if(!wgShape(k,b)) return false;
+    if(k==='wgin'||k==='wgout') wdOpenNew(b.id);
+    return true;
   }
 
   // ── HTML плиток ──
@@ -211,10 +217,15 @@
     },450);
   }
   // новий блок із меню «Дані»: лише налаштування, без копії даних
-  function wdInit(b,k){
+  // wdShape — лише склад (без шторки, для майстерні Blocks.make); wdInit = склад + шторка, як було
+  function wdShape(b,k){
     b.type=k; b.sz=wdSz(b); b.gw=WD_SZ[b.sz].gw; b.gh=WD_SZ[b.sz].gh;
     if(WD_META[k].per&&!b.period) b.period=(k==='dtime'||k==='dtasks')?'day':'week';
     delete b.text;
+    return b;
+  }
+  function wdInit(b,k){
+    wdShape(b,k);
     if(k==='countdown'||k==='dhabit') wdOpenNew(b.id);
     return b;
   }

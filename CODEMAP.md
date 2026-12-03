@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46242 |
+| Рядків JS | 46279 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13306 |
-| Сутностей верхнього рівня | 3750 |
+| Сутностей верхнього рівня | 3755 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -54,7 +54,7 @@
 | `src/scripts/core/20-work.js` | 604 | 56 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
 | `src/scripts/core/22-diary.js` | 1016 | 108 |
-| `src/scripts/core/22a-blocks.js` | 105 | 4 |
+| `src/scripts/core/22a-blocks.js` | 188 | 8 |
 | `src/scripts/core/23-board.js` | 323 | 30 |
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
@@ -78,7 +78,7 @@
 | `src/scripts/core/46-wallet.js` | 1080 | 89 |
 | `src/scripts/core/47-rules.js` | 363 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
-| `src/scripts/core/48-widgets.js` | 985 | 105 |
+| `src/scripts/core/48-widgets.js` | 996 | 107 |
 | `src/scripts/core/49-calendar.js` | 339 | 39 |
 | `src/scripts/core/49-finlit.js` | 151 | 18 |
 | `src/scripts/core/50-quickadd.js` | 66 | 5 |
@@ -111,8 +111,8 @@
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1272 | 63 |
-| `src/scripts/page-editor/04-table.js` | 228 | 26 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
+| `src/scripts/page-editor/04-table.js` | 224 | 25 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 858 | 48 |
 | `src/scripts/page-editor/08b-rich-text.js` | 618 | 102 |
@@ -1777,7 +1777,7 @@
 | `diaBookRec` | значення | `src/scripts/core/22-diary.js:975` |
 | `diaBookRecord` | функція | `src/scripts/core/22-diary.js:976` |
 
-### `src/scripts/core/22a-blocks.js` — 4 сутностей
+### `src/scripts/core/22a-blocks.js` — 8 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1785,6 +1785,10 @@
 | `BLOCKS_OLD` | обʼєкт | `src/scripts/core/22a-blocks.js:86` |
 | `blkLang` | функція | `src/scripts/core/22a-blocks.js:95` |
 | `blkDef` | функція | `src/scripts/core/22a-blocks.js:96` |
+| `blkId` | функція | `src/scripts/core/22a-blocks.js:110` |
+| `blkNote` | функція | `src/scripts/core/22a-blocks.js:111` |
+| `blkInBoard` | функція | `src/scripts/core/22a-blocks.js:112` |
+| `blkMake` | функція | `src/scripts/core/22a-blocks.js:113` |
 
 ### `src/scripts/core/23-board.js` — 30 сутностей
 
@@ -2755,7 +2759,7 @@
 | `heroWardItem` | функція | `src/scripts/core/48-hero.js:286` |
 | `heroWardrobe` | функція | `src/scripts/core/48-hero.js:294` |
 
-### `src/scripts/core/48-widgets.js` — 105 сутностей
+### `src/scripts/core/48-widgets.js` — 107 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2768,102 +2772,104 @@
 | `wgMoney` | функція | `src/scripts/core/48-widgets.js:22` |
 | `wgK` | функція | `src/scripts/core/48-widgets.js:23` |
 | `wgDebtNet` | функція | `src/scripts/core/48-widgets.js:24` |
-| `wgApply` | функція | `src/scripts/core/48-widgets.js:27` |
-| `wgTile` | функція | `src/scripts/core/48-widgets.js:40` |
-| `wgPageTile` | функція | `src/scripts/core/48-widgets.js:41` |
-| `wgSettingsHead` | функція | `src/scripts/core/48-widgets.js:45` |
-| `wgMoneyMission` | функція | `src/scripts/core/48-widgets.js:50` |
-| `wgHTML` | функція | `src/scripts/core/48-widgets.js:54` |
-| `wgAct` | функція | `src/scripts/core/48-widgets.js:129` |
-| `wgFill` | функція | `src/scripts/core/48-widgets.js:152` |
-| `wgFillPage` | функція | `src/scripts/core/48-widgets.js:167` |
-| `wgWalletHTML` | функція | `src/scripts/core/48-widgets.js:172` |
-| `wgHome` | функція | `src/scripts/core/48-widgets.js:174` |
-| `wgRefresh` | функція | `src/scripts/core/48-widgets.js:176` |
-| `WD_SZ` | обʼєкт | `src/scripts/core/48-widgets.js:184` |
-| `WD_META` | обʼєкт | `src/scripts/core/48-widgets.js:185` |
-| `wdCalYm` | обʼєкт | `src/scripts/core/48-widgets.js:200` |
-| `wdIs` | функція | `src/scripts/core/48-widgets.js:201` |
-| `wdSz` | функція | `src/scripts/core/48-widgets.js:203` |
-| `wdSzOld` | функція | `src/scripts/core/48-widgets.js:204` |
-| `wdPer` | функція | `src/scripts/core/48-widgets.js:205` |
-| `wdOn` | функція | `src/scripts/core/48-widgets.js:206` |
-| `wdOpenNew` | функція | `src/scripts/core/48-widgets.js:207` |
-| `wdInit` | функція | `src/scripts/core/48-widgets.js:214` |
-| `wdGoal` | функція | `src/scripts/core/48-widgets.js:222` |
-| `wdNext` | функція | `src/scripts/core/48-widgets.js:228` |
-| `wdDue` | функція | `src/scripts/core/48-widgets.js:235` |
-| `wdDaysLeft` | функція | `src/scripts/core/48-widgets.js:240` |
-| `wdFolder` | функція | `src/scripts/core/48-widgets.js:241` |
-| `wdHead` | функція | `src/scripts/core/48-widgets.js:243` |
-| `wdTile` | функція | `src/scripts/core/48-widgets.js:252` |
-| `wdRing` | функція | `src/scripts/core/48-widgets.js:257` |
-| `wdHm` | функція | `src/scripts/core/48-widgets.js:259` |
-| `wdNoGoal` | функція | `src/scripts/core/48-widgets.js:261` |
-| `wdLevels` | функція | `src/scripts/core/48-widgets.js:267` |
-| `wdHabGrid` | функція | `src/scripts/core/48-widgets.js:274` |
-| `wdWeekBars` | функція | `src/scripts/core/48-widgets.js:280` |
-| `WD_LOOKS` | масив | `src/scripts/core/48-widgets.js:287` |
-| `WD_PATH_N` | масив | `src/scripts/core/48-widgets.js:288` |
-| `wdLook` | функція | `src/scripts/core/48-widgets.js:289` |
-| `wdPathN` | функція | `src/scripts/core/48-widgets.js:290` |
-| `wdTrkCal` | функція | `src/scripts/core/48-widgets.js:296` |
-| `wdCalView` | функція | `src/scripts/core/48-widgets.js:299` |
-| `wdTrkDup` | функція | `src/scripts/core/48-widgets.js:301` |
-| `wdTrkView` | функція | `src/scripts/core/48-widgets.js:305` |
-| `wdWeekGl` | функція | `src/scripts/core/48-widgets.js:308` |
-| `wdFirstMark` | функція | `src/scripts/core/48-widgets.js:310` |
-| `wdWeekGoal` | функція | `src/scripts/core/48-widgets.js:311` |
-| `wdMarkedAll` | функція | `src/scripts/core/48-widgets.js:312` |
-| `WD_PLANT` | масив | `src/scripts/core/48-widgets.js:313` |
-| `wdPlantSvg` | функція | `src/scripts/core/48-widgets.js:314` |
-| `wdHabLook` | функція | `src/scripts/core/48-widgets.js:323` |
-| `wdCalWeek` | функція | `src/scripts/core/48-widgets.js:383` |
-| `wdHTML` | функція | `src/scripts/core/48-widgets.js:387` |
-| `wdPhotos` | функція | `src/scripts/core/48-widgets.js:571` |
-| `WD_PH_MAX` | значення | `src/scripts/core/48-widgets.js:576` |
-| `wdPhotoAdd` | функція | `src/scripts/core/48-widgets.js:578` |
-| `wdPhotoGallery` | функція | `src/scripts/core/48-widgets.js:595` |
-| `wdFinal` | функція | `src/scripts/core/48-widgets.js:618` |
-| `wdSaveGoal` | функція | `src/scripts/core/48-widgets.js:622` |
-| `wdNumTxt` | функція | `src/scripts/core/48-widgets.js:623` |
-| `wdCounters` | функція | `src/scripts/core/48-widgets.js:625` |
-| `wdCntPct` | функція | `src/scripts/core/48-widgets.js:633` |
-| `wdFreshGoal` | функція | `src/scripts/core/48-widgets.js:635` |
-| `wdCounterStep` | функція | `src/scripts/core/48-widgets.js:638` |
-| `wdCounterSheet` | функція | `src/scripts/core/48-widgets.js:651` |
-| `wdSaveGoalSheet` | функція | `src/scripts/core/48-widgets.js:701` |
-| `wdTT` | функція | `src/scripts/core/48-widgets.js:720` |
-| `wdTasksItems` | функція | `src/scripts/core/48-widgets.js:722` |
-| `wdTasksBlock` | функція | `src/scripts/core/48-widgets.js:731` |
-| `wdTasksHTML` | функція | `src/scripts/core/48-widgets.js:736` |
-| `wdTasksAct` | функція | `src/scripts/core/48-widgets.js:762` |
-| `wdTasksAddSheet` | функція | `src/scripts/core/48-widgets.js:782` |
-| `wdRedraw` | функція | `src/scripts/core/48-widgets.js:799` |
-| `wdAct` | функція | `src/scripts/core/48-widgets.js:800` |
-| `wdCfg` | функція | `src/scripts/core/48-widgets.js:833` |
-| `wdPickMission` | функція | `src/scripts/core/48-widgets.js:835` |
-| `TM_U` | масив | `src/scripts/core/48-widgets.js:855` |
-| `TM_N` | обʼєкт | `src/scripts/core/48-widgets.js:856` |
-| `TM_SH` | обʼєкт | `src/scripts/core/48-widgets.js:858` |
-| `TM_MS` | обʼєкт | `src/scripts/core/48-widgets.js:859` |
-| `TM_STY` | масив | `src/scripts/core/48-widgets.js:860` |
-| `tmCfgOf` | функція | `src/scripts/core/48-widgets.js:861` |
-| `tmAt` | функція | `src/scripts/core/48-widgets.js:868` |
-| `tmAddM` | функція | `src/scripts/core/48-widgets.js:870` |
-| `tmParts` | функція | `src/scripts/core/48-widgets.js:873` |
-| `tmState` | функція | `src/scripts/core/48-widgets.js:887` |
-| `tmDateTxt` | функція | `src/scripts/core/48-widgets.js:895` |
-| `tmPad` | функція | `src/scripts/core/48-widgets.js:896` |
-| `tmInner` | функція | `src/scripts/core/48-widgets.js:898` |
-| `tmHTML` | функція | `src/scripts/core/48-widgets.js:927` |
-| `tmTimer` | значення | `src/scripts/core/48-widgets.js:937` |
-| `tmTickAll` | функція | `src/scripts/core/48-widgets.js:938` |
-| `tmStart` | функція | `src/scripts/core/48-widgets.js:948` |
-| `tmCfg` | функція | `src/scripts/core/48-widgets.js:950` |
-| `WG_OLD` | обʼєкт | `src/scripts/core/48-widgets.js:956` |
-| `wgOldScan` | функція | `src/scripts/core/48-widgets.js:957` |
-| `wgOldCleanup` | функція | `src/scripts/core/48-widgets.js:964` |
+| `wgShape` | функція | `src/scripts/core/48-widgets.js:29` |
+| `wgApply` | функція | `src/scripts/core/48-widgets.js:39` |
+| `wgTile` | функція | `src/scripts/core/48-widgets.js:46` |
+| `wgPageTile` | функція | `src/scripts/core/48-widgets.js:47` |
+| `wgSettingsHead` | функція | `src/scripts/core/48-widgets.js:51` |
+| `wgMoneyMission` | функція | `src/scripts/core/48-widgets.js:56` |
+| `wgHTML` | функція | `src/scripts/core/48-widgets.js:60` |
+| `wgAct` | функція | `src/scripts/core/48-widgets.js:135` |
+| `wgFill` | функція | `src/scripts/core/48-widgets.js:158` |
+| `wgFillPage` | функція | `src/scripts/core/48-widgets.js:173` |
+| `wgWalletHTML` | функція | `src/scripts/core/48-widgets.js:178` |
+| `wgHome` | функція | `src/scripts/core/48-widgets.js:180` |
+| `wgRefresh` | функція | `src/scripts/core/48-widgets.js:182` |
+| `WD_SZ` | обʼєкт | `src/scripts/core/48-widgets.js:190` |
+| `WD_META` | обʼєкт | `src/scripts/core/48-widgets.js:191` |
+| `wdCalYm` | обʼєкт | `src/scripts/core/48-widgets.js:206` |
+| `wdIs` | функція | `src/scripts/core/48-widgets.js:207` |
+| `wdSz` | функція | `src/scripts/core/48-widgets.js:209` |
+| `wdSzOld` | функція | `src/scripts/core/48-widgets.js:210` |
+| `wdPer` | функція | `src/scripts/core/48-widgets.js:211` |
+| `wdOn` | функція | `src/scripts/core/48-widgets.js:212` |
+| `wdOpenNew` | функція | `src/scripts/core/48-widgets.js:213` |
+| `wdShape` | функція | `src/scripts/core/48-widgets.js:221` |
+| `wdInit` | функція | `src/scripts/core/48-widgets.js:227` |
+| `wdGoal` | функція | `src/scripts/core/48-widgets.js:233` |
+| `wdNext` | функція | `src/scripts/core/48-widgets.js:239` |
+| `wdDue` | функція | `src/scripts/core/48-widgets.js:246` |
+| `wdDaysLeft` | функція | `src/scripts/core/48-widgets.js:251` |
+| `wdFolder` | функція | `src/scripts/core/48-widgets.js:252` |
+| `wdHead` | функція | `src/scripts/core/48-widgets.js:254` |
+| `wdTile` | функція | `src/scripts/core/48-widgets.js:263` |
+| `wdRing` | функція | `src/scripts/core/48-widgets.js:268` |
+| `wdHm` | функція | `src/scripts/core/48-widgets.js:270` |
+| `wdNoGoal` | функція | `src/scripts/core/48-widgets.js:272` |
+| `wdLevels` | функція | `src/scripts/core/48-widgets.js:278` |
+| `wdHabGrid` | функція | `src/scripts/core/48-widgets.js:285` |
+| `wdWeekBars` | функція | `src/scripts/core/48-widgets.js:291` |
+| `WD_LOOKS` | масив | `src/scripts/core/48-widgets.js:298` |
+| `WD_PATH_N` | масив | `src/scripts/core/48-widgets.js:299` |
+| `wdLook` | функція | `src/scripts/core/48-widgets.js:300` |
+| `wdPathN` | функція | `src/scripts/core/48-widgets.js:301` |
+| `wdTrkCal` | функція | `src/scripts/core/48-widgets.js:307` |
+| `wdCalView` | функція | `src/scripts/core/48-widgets.js:310` |
+| `wdTrkDup` | функція | `src/scripts/core/48-widgets.js:312` |
+| `wdTrkView` | функція | `src/scripts/core/48-widgets.js:316` |
+| `wdWeekGl` | функція | `src/scripts/core/48-widgets.js:319` |
+| `wdFirstMark` | функція | `src/scripts/core/48-widgets.js:321` |
+| `wdWeekGoal` | функція | `src/scripts/core/48-widgets.js:322` |
+| `wdMarkedAll` | функція | `src/scripts/core/48-widgets.js:323` |
+| `WD_PLANT` | масив | `src/scripts/core/48-widgets.js:324` |
+| `wdPlantSvg` | функція | `src/scripts/core/48-widgets.js:325` |
+| `wdHabLook` | функція | `src/scripts/core/48-widgets.js:334` |
+| `wdCalWeek` | функція | `src/scripts/core/48-widgets.js:394` |
+| `wdHTML` | функція | `src/scripts/core/48-widgets.js:398` |
+| `wdPhotos` | функція | `src/scripts/core/48-widgets.js:582` |
+| `WD_PH_MAX` | значення | `src/scripts/core/48-widgets.js:587` |
+| `wdPhotoAdd` | функція | `src/scripts/core/48-widgets.js:589` |
+| `wdPhotoGallery` | функція | `src/scripts/core/48-widgets.js:606` |
+| `wdFinal` | функція | `src/scripts/core/48-widgets.js:629` |
+| `wdSaveGoal` | функція | `src/scripts/core/48-widgets.js:633` |
+| `wdNumTxt` | функція | `src/scripts/core/48-widgets.js:634` |
+| `wdCounters` | функція | `src/scripts/core/48-widgets.js:636` |
+| `wdCntPct` | функція | `src/scripts/core/48-widgets.js:644` |
+| `wdFreshGoal` | функція | `src/scripts/core/48-widgets.js:646` |
+| `wdCounterStep` | функція | `src/scripts/core/48-widgets.js:649` |
+| `wdCounterSheet` | функція | `src/scripts/core/48-widgets.js:662` |
+| `wdSaveGoalSheet` | функція | `src/scripts/core/48-widgets.js:712` |
+| `wdTT` | функція | `src/scripts/core/48-widgets.js:731` |
+| `wdTasksItems` | функція | `src/scripts/core/48-widgets.js:733` |
+| `wdTasksBlock` | функція | `src/scripts/core/48-widgets.js:742` |
+| `wdTasksHTML` | функція | `src/scripts/core/48-widgets.js:747` |
+| `wdTasksAct` | функція | `src/scripts/core/48-widgets.js:773` |
+| `wdTasksAddSheet` | функція | `src/scripts/core/48-widgets.js:793` |
+| `wdRedraw` | функція | `src/scripts/core/48-widgets.js:810` |
+| `wdAct` | функція | `src/scripts/core/48-widgets.js:811` |
+| `wdCfg` | функція | `src/scripts/core/48-widgets.js:844` |
+| `wdPickMission` | функція | `src/scripts/core/48-widgets.js:846` |
+| `TM_U` | масив | `src/scripts/core/48-widgets.js:866` |
+| `TM_N` | обʼєкт | `src/scripts/core/48-widgets.js:867` |
+| `TM_SH` | обʼєкт | `src/scripts/core/48-widgets.js:869` |
+| `TM_MS` | обʼєкт | `src/scripts/core/48-widgets.js:870` |
+| `TM_STY` | масив | `src/scripts/core/48-widgets.js:871` |
+| `tmCfgOf` | функція | `src/scripts/core/48-widgets.js:872` |
+| `tmAt` | функція | `src/scripts/core/48-widgets.js:879` |
+| `tmAddM` | функція | `src/scripts/core/48-widgets.js:881` |
+| `tmParts` | функція | `src/scripts/core/48-widgets.js:884` |
+| `tmState` | функція | `src/scripts/core/48-widgets.js:898` |
+| `tmDateTxt` | функція | `src/scripts/core/48-widgets.js:906` |
+| `tmPad` | функція | `src/scripts/core/48-widgets.js:907` |
+| `tmInner` | функція | `src/scripts/core/48-widgets.js:909` |
+| `tmHTML` | функція | `src/scripts/core/48-widgets.js:938` |
+| `tmTimer` | значення | `src/scripts/core/48-widgets.js:948` |
+| `tmTickAll` | функція | `src/scripts/core/48-widgets.js:949` |
+| `tmStart` | функція | `src/scripts/core/48-widgets.js:959` |
+| `tmCfg` | функція | `src/scripts/core/48-widgets.js:961` |
+| `WG_OLD` | обʼєкт | `src/scripts/core/48-widgets.js:967` |
+| `wgOldScan` | функція | `src/scripts/core/48-widgets.js:968` |
+| `wgOldCleanup` | функція | `src/scripts/core/48-widgets.js:975` |
 
 ### `src/scripts/core/49-calendar.js` — 39 сутностей
 
@@ -3910,54 +3916,54 @@
 | `dropPendingAdd` | функція | `src/scripts/page-editor/03-premium-pack.js:293` |
 | `closeSlash` | функція | `src/scripts/page-editor/03-premium-pack.js:300` |
 | `applySlash` | функція | `src/scripts/page-editor/03-premium-pack.js:302` |
-| `pgFindWboard` | функція | `src/scripts/page-editor/03-premium-pack.js:438` |
-| `pgDataInsert` | функція | `src/scripts/page-editor/03-premium-pack.js:442` |
-| `drag` | значення | `src/scripts/page-editor/03-premium-pack.js:471` |
-| `dragStale` | функція | `src/scripts/page-editor/03-premium-pack.js:479` |
-| `dstart` | функція | `src/scripts/page-editor/03-premium-pack.js:480` |
-| `dragBegin` | функція | `src/scripts/page-editor/03-premium-pack.js:489` |
-| `dragOff` | функція | `src/scripts/page-editor/03-premium-pack.js:497` |
-| `liftOn` | функція | `src/scripts/page-editor/03-premium-pack.js:503` |
-| `liftOff` | функція | `src/scripts/page-editor/03-premium-pack.js:512` |
-| `ghostMake` | функція | `src/scripts/page-editor/03-premium-pack.js:517` |
-| `ghostMove` | функція | `src/scripts/page-editor/03-premium-pack.js:527` |
-| `asRaf` | значення | `src/scripts/page-editor/03-premium-pack.js:529` |
-| `pgScroller` | функція | `src/scripts/page-editor/03-premium-pack.js:530` |
-| `asTick` | функція | `src/scripts/page-editor/03-premium-pack.js:535` |
-| `ghostKill` | функція | `src/scripts/page-editor/03-premium-pack.js:542` |
-| `clearMarks` | функція | `src/scripts/page-editor/03-premium-pack.js:543` |
-| `dmove` | функція | `src/scripts/page-editor/03-premium-pack.js:544` |
-| `dtrack` | функція | `src/scripts/page-editor/03-premium-pack.js:559` |
-| `dend` | функція | `src/scripts/page-editor/03-premium-pack.js:582` |
-| `cancelDrag` | функція | `src/scripts/page-editor/03-premium-pack.js:601` |
-| `bmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:732` |
-| `openBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:733` |
-| `lmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:782` |
-| `lmenuOpen` | функція | `src/scripts/page-editor/03-premium-pack.js:788` |
-| `lmenuHide` | функція | `src/scripts/page-editor/03-premium-pack.js:800` |
-| `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:801` |
-| `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:811` |
-| `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:816` |
-| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:878` |
-| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:884` |
-| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:897` |
-| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:930` |
-| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:931` |
-| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:936` |
-| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:945` |
-| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:946` |
-| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:960` |
-| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:963` |
-| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:982` |
-| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:984` |
-| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:987` |
-| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:994` |
-| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:1009` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1251` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1252` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1257` |
+| `pgFindWboard` | функція | `src/scripts/page-editor/03-premium-pack.js:384` |
+| `pgDataInsert` | функція | `src/scripts/page-editor/03-premium-pack.js:388` |
+| `drag` | значення | `src/scripts/page-editor/03-premium-pack.js:418` |
+| `dragStale` | функція | `src/scripts/page-editor/03-premium-pack.js:426` |
+| `dstart` | функція | `src/scripts/page-editor/03-premium-pack.js:427` |
+| `dragBegin` | функція | `src/scripts/page-editor/03-premium-pack.js:436` |
+| `dragOff` | функція | `src/scripts/page-editor/03-premium-pack.js:444` |
+| `liftOn` | функція | `src/scripts/page-editor/03-premium-pack.js:450` |
+| `liftOff` | функція | `src/scripts/page-editor/03-premium-pack.js:459` |
+| `ghostMake` | функція | `src/scripts/page-editor/03-premium-pack.js:464` |
+| `ghostMove` | функція | `src/scripts/page-editor/03-premium-pack.js:474` |
+| `asRaf` | значення | `src/scripts/page-editor/03-premium-pack.js:476` |
+| `pgScroller` | функція | `src/scripts/page-editor/03-premium-pack.js:477` |
+| `asTick` | функція | `src/scripts/page-editor/03-premium-pack.js:482` |
+| `ghostKill` | функція | `src/scripts/page-editor/03-premium-pack.js:489` |
+| `clearMarks` | функція | `src/scripts/page-editor/03-premium-pack.js:490` |
+| `dmove` | функція | `src/scripts/page-editor/03-premium-pack.js:491` |
+| `dtrack` | функція | `src/scripts/page-editor/03-premium-pack.js:506` |
+| `dend` | функція | `src/scripts/page-editor/03-premium-pack.js:529` |
+| `cancelDrag` | функція | `src/scripts/page-editor/03-premium-pack.js:548` |
+| `bmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:679` |
+| `openBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:680` |
+| `lmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:729` |
+| `lmenuOpen` | функція | `src/scripts/page-editor/03-premium-pack.js:735` |
+| `lmenuHide` | функція | `src/scripts/page-editor/03-premium-pack.js:747` |
+| `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:748` |
+| `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:758` |
+| `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:763` |
+| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:825` |
+| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:831` |
+| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:844` |
+| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:877` |
+| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:878` |
+| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:883` |
+| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:892` |
+| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:893` |
+| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:907` |
+| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:910` |
+| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:929` |
+| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:931` |
+| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:934` |
+| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:941` |
+| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:956` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1198` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1199` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1204` |
 
-### `src/scripts/page-editor/04-table.js` — 26 сутностей
+### `src/scripts/page-editor/04-table.js` — 25 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3965,28 +3971,27 @@
 | `TB_ST` | масив | `src/scripts/page-editor/04-table.js:8` |
 | `TB_MAXC` | значення | `src/scripts/page-editor/04-table.js:9` |
 | `tbId` | функція | `src/scripts/page-editor/04-table.js:10` |
-| `tbInit` | функція | `src/scripts/page-editor/04-table.js:11` |
-| `tbHasTy` | функція | `src/scripts/page-editor/04-table.js:16` |
-| `tbOkId` | функція | `src/scripts/page-editor/04-table.js:17` |
-| `tbCols` | функція | `src/scripts/page-editor/04-table.js:18` |
-| `tbRows` | функція | `src/scripts/page-editor/04-table.js:19` |
-| `tbYm` | функція | `src/scripts/page-editor/04-table.js:20` |
-| `tbDays` | функція | `src/scripts/page-editor/04-table.js:21` |
-| `tbFolder` | функція | `src/scripts/page-editor/04-table.js:22` |
-| `tbPlanMin` | функція | `src/scripts/page-editor/04-table.js:24` |
-| `tbRowDate` | функція | `src/scripts/page-editor/04-table.js:29` |
-| `tbNum` | функція | `src/scripts/page-editor/04-table.js:30` |
-| `tbFmt` | функція | `src/scripts/page-editor/04-table.js:31` |
-| `tbCellHTML` | функція | `src/scripts/page-editor/04-table.js:32` |
-| `tbHTML` | функція | `src/scripts/page-editor/04-table.js:40` |
-| `tbTitleCol` | функція | `src/scripts/page-editor/04-table.js:80` |
-| `tbBoardHTML` | функція | `src/scripts/page-editor/04-table.js:81` |
-| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:98` |
-| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:110` |
-| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:111` |
-| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:113` |
-| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:178` |
-| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:206` |
+| `tbHasTy` | функція | `src/scripts/page-editor/04-table.js:12` |
+| `tbOkId` | функція | `src/scripts/page-editor/04-table.js:13` |
+| `tbCols` | функція | `src/scripts/page-editor/04-table.js:14` |
+| `tbRows` | функція | `src/scripts/page-editor/04-table.js:15` |
+| `tbYm` | функція | `src/scripts/page-editor/04-table.js:16` |
+| `tbDays` | функція | `src/scripts/page-editor/04-table.js:17` |
+| `tbFolder` | функція | `src/scripts/page-editor/04-table.js:18` |
+| `tbPlanMin` | функція | `src/scripts/page-editor/04-table.js:20` |
+| `tbRowDate` | функція | `src/scripts/page-editor/04-table.js:25` |
+| `tbNum` | функція | `src/scripts/page-editor/04-table.js:26` |
+| `tbFmt` | функція | `src/scripts/page-editor/04-table.js:27` |
+| `tbCellHTML` | функція | `src/scripts/page-editor/04-table.js:28` |
+| `tbHTML` | функція | `src/scripts/page-editor/04-table.js:36` |
+| `tbTitleCol` | функція | `src/scripts/page-editor/04-table.js:76` |
+| `tbBoardHTML` | функція | `src/scripts/page-editor/04-table.js:77` |
+| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:94` |
+| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:106` |
+| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:107` |
+| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:109` |
+| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:174` |
+| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:202` |
 
 ### `src/scripts/page-editor/05-fold.js` — 8 сутностей
 

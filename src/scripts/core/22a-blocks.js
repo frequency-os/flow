@@ -94,12 +94,95 @@
 
   function blkLang(){ try{ return (window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){ return 'uk'; } }
   function blkDef(k){ k=String(k||''); for(let i=0;i<BLOCKS.length;i++){ if(BLOCKS[i].k===k) return BLOCKS[i]; } return null; }
+  /* ═══ МАЙСТЕРНЯ БЛОКІВ (етап 4а, 03.12.2026, рішення Ярослава — варіант А) ═══
+     Blocks.make(k, b, ctx) дописує в рядок b поля блоку k і повертає b. Лише СКЛАД:
+     нічого не показує, не зберігає й не вставляє. Склад переїхав сюди з меню
+     (applySlash, 03-premium-pack.js) дослівно — меню і дії ядра тепер беруть його звідси.
+     Що лишилось у меню, бо потребує людини на екрані: вибір папки (fdPick), шторка
+     налаштувань віджета (wdOpenNew), питання до Флоу («Флоу AI»), перемикання вигляду
+     Картки й Вкладення при повторному виборі, «одна стрічка Підпапок на сторінку».
+       b   — новий рядок {id} чи наявний: його текст, заголовок і вкладені блоки
+             зберігаються (так працює «Перетворити на…»);
+       ctx — {folderKey}: папка сторінки (для старих «План на день / місяць»).
+     null — блок без людини не створити («Флоу AI»). Невідомий ключ стає типом як є —
+     так було в меню; ядро пускає сюди лише ключі з реєстру.
+     Блоки з даними (wdIs, 48-widgets.js) лягають у дошку віджетів: Blocks.inBoard(k). */
+  const blkId=p=> p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const blkNote=()=>({id:blkId('pg'),type:'note',text:''});
+  function blkInBoard(k){ try{ return typeof wdIs==='function'&&wdIs(k); }catch(_){ return false; } }
+  function blkMake(k,b,ctx){
+    k=String(k||''); b=b||{}; ctx=ctx||{};
+    if(b.id==null) b.id=blkId('pg');
+    if(blkInBoard(k)) return wdShape(b,k);
+    if(k==='ai') return null;
+    if(k==='fold'){b.type='fold';delete b.text;}
+    else if(k==='subs'){b.type='subs';delete b.text;}
+    else if(k==='tbl'){   // було tbInit (04-table.js)
+      b.type='tbl'; b.title=b.title&&String(b.title).trim()?b.title:'Таблиця'; delete b.text;
+      b.cols=[{id:blkId('c'),t:'Назва',ty:'text'},{id:blkId('c'),t:'Статус',ty:'status'},{id:blkId('c'),t:'Дата',ty:'date'}];
+      b.rows=[{id:blkId('r'),c:{}},{id:blkId('r'),c:{}},{id:blkId('r'),c:{}}];
+    }
+    else if(k==='divider'){b.type='divider';}
+    else if(k==='db'){b.type='db';b.dbName=b.title||'Нова база';b.view='table';b.cols=[{k:'name',t:'Назва'},{k:'status',t:'Статус'},{k:'note',t:'Нотатка'}];b.rows=[{name:'Запис 1',status:'Нова',note:''}];}
+    else if(k==='callout'){b.type='callout';b.emo='💡';}
+    else if(k==='toggle'){b.type='toggle';b.open=true;b.children=b.children||[blkNote()];}
+    else if(k==='win'){b.type='win';b.open=true;b.h=b.h||140;b.title=b.title||'';delete b.text;b.children=b.children||[blkNote()];}
+    else if(k==='task'){b.type='task';if(b.done==null)b.done=false;}
+    else if(k==='page'){b.type='page';b.title=b.title||'';b.children=b.children||[];}
+    else if(k==='group'){b.type='group';b.title=b.title||'';b.children=b.children||[];}
+    else if(k==='photo'){b.type='photo';b.title=b.title||'Фото';}
+    else if(k==='link'){b.type='link';b.url=b.url||'';}
+    else if(k==='calendar'){b.type='calendar';b.title=b.title||'Календар';b.marks=b.marks||{};
+      if(!b.ym){const d=new Date();b.ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}}
+    else if(k==='code'){b.type='code';b.text=b.text||'';b.lang=b.lang||'';}
+    else if(k==='section'){b.type='section';b.text=b.text||'';}
+    else if(k==='weekreview'){b.type='weekreview';b.title=b.title||'Огляд тижня';b.summary=b.summary||'';b.updatedAt=b.updatedAt||null;b.loading=false;}
+    else if(k==='file'){b.type='file';b.data='';b.fname='';b.fsize='';}
+    else if(k==='wplanday'||k==='wplanmonth'){
+      b.type=k; b.title=(typeof BLOCK_TYPES!=='undefined'&&BLOCK_TYPES[k]&&BLOCK_TYPES[k].title)||'План';
+      const f=String(ctx.folderKey||'').split('__sp_')[0]; if(f&&f!=='all') b.pfolder=f;
+    }
+    else if(k==='prompt'){b.type='prompt';b.title=b.title||'';b.ptext=b.ptext||'';}
+    else if(k==='heatmap'){b.type='heatmap';b.title=b.title||'Звичка';b.marks=b.marks||{};}
+    else if(k==='tabs'){b.type='tabs';b.title=b.title||'';if(!Array.isArray(b.tabs)||!b.tabs.length)b.tabs=[{name:'Нотатки',text:''}];if(b.ti==null)b.ti=0;}
+    else if(k==='accord'){b.type='accord';b.title=b.title||'';if(!Array.isArray(b.secs)||!b.secs.length)b.secs=[{name:'Секція',text:'',open:1}];}
+    else if(k==='embed'){b.type='embed';b.title=b.title||'Відео';b.url=b.url||'';b.play=0;}
+    else if(k==='audio'){b.type='audio';b.title=b.title||'';b.url=b.url||'';b.name=b.name||'';}
+    else if(k==='wfocus'){b.type='wfocus';b.title=b.title||'Фокус';b.mode=b.mode||'work';if(b.end==null)b.end=0;if(b.done==null)b.done=0;b.doneD=b.doneD||'';}
+    else if(k==='card'){
+      if(b.type!=='card'){   // з інших блоків: скло → скло, цитата/виноска → колір, вікно → вкладені блоки
+        const src=b.type; let bg='plain';
+        if(src==='glass') bg='glass'; else if(src==='quote'||src==='callout') bg='color';
+        const kids=(src==='win'&&Array.isArray(b.children))?b.children:[blkNote()];
+        const h=b.h||140, text=(b.text!=null?b.text:''), title=(b.title!=null?b.title:'');
+        const accent=(src==='quote'), icon=(src==='callout')?(b.emo||'💡'):'';
+        b.type='card'; b.bg=bg; b.accent=accent; b.icon=icon; b.text=text; b.title=title; b.h=h;
+        if(bg==='plain'||bg==='photo') b.children=kids; else delete b.children;
+        delete b.emo;
+      }
+    }
+    else if(k==='attach'){
+      if(b.type!=='attach'){
+        const src=b.type; let sub='link';
+        if(src==='file') sub='file'; else if(src==='embed') sub='video'; else if(src==='audio') sub='audio';
+        b.type='attach'; b.sub=sub; b.url=b.url||''; b.title=b.title||'';
+      }
+    }
+    else if(/^wg/.test(k)&&typeof wgShape==='function'&&wgShape(k,b)){}   // гроші папки (48-widgets.js)
+    else if(k==='board'){ b.type='board'; b.children=Array.isArray(b.children)?b.children:[]; }
+    else{b.type=k;}
+    return b;
+  }
+
   try{
     window.Blocks={
       list: ()=> BLOCKS.slice(),
       get:  (k)=> blkDef(k),
       // назва й підпис мовою інтерфейсу: {n, d}
       name: (k)=>{ const b=blkDef(k); if(!b) return null; const p=b[blkLang()]||b.uk; return {n:p[0], d:p[1]}; },
-      old:  (k)=> Object.prototype.hasOwnProperty.call(BLOCKS_OLD,String(k||''))?Object.assign({k:String(k)},BLOCKS_OLD[k]):null
+      old:  (k)=> Object.prototype.hasOwnProperty.call(BLOCKS_OLD,String(k||''))?Object.assign({k:String(k)},BLOCKS_OLD[k]):null,
+      // майстерня: склад блоку (див. вище); inBoard — блок з даними, лягає в дошку віджетів
+      make: (k,b,ctx)=> blkMake(k,b,ctx),
+      inBoard: (k)=> blkInBoard(k)
     };
   }catch(_){}
