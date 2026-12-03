@@ -111,11 +111,48 @@ for (const o of ["app://frequency", "capacitor://localhost", "http://localhost:4
     r2.status + " " + p.model + " " + p.max_tokens);
   await call({ body: { model: "claude-sonnet-4-6", stream: true, max_tokens: 64000, messages: msgs } });
   const p2 = lastPayload() || {};
-  check("Sonnet зі стрімом просить 64000 → стеля 8192", p2.model === "claude-sonnet-5" && p2.max_tokens === 8192,
+  check("Sonnet зі стрімом просить 64000 → стеля 8192", p2.model === "claude-sonnet-5-5" && p2.max_tokens === 8192,
     p2.model + " " + p2.max_tokens);
   await call({ body: { model: "claude-haiku-4-5-20251001", messages: msgs } });
-  check("Haiku з датою в назві лишається Haiku (не дорожчий Sonnet)", (lastPayload() || {}).model === "claude-haiku-4-5",
+  check("Haiku з датою в назві лишається Haiku (не дорожчий Sonnet)", (lastPayload() || {}).model === "claude-haiku-5-5",
     (lastPayload() || {}).model);
+}
+/* 5а. Покоління 5.5 (03.12.2026): старі назви з телефона ведуть на нові */
+{
+  const got = {};
+  for (const m of ["claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-4-5", "claude-sonnet-5-5", "claude-haiku-5-5", "щось-невідоме"]) {
+    await call({ body: { model: m, messages: msgs } });
+    got[m] = (lastPayload() || {}).model;
+  }
+  check("Sonnet 5 / 4.6 / невідома назва → Sonnet 5.5",
+    got["claude-sonnet-5"] === "claude-sonnet-5-5" && got["claude-sonnet-4-6"] === "claude-sonnet-5-5"
+      && got["claude-sonnet-5-5"] === "claude-sonnet-5-5" && got["щось-невідоме"] === "claude-sonnet-5-5", JSON.stringify(got));
+  check("Haiku 4.5 → Haiku 5.5", got["claude-haiku-4-5"] === "claude-haiku-5-5" && got["claude-haiku-5-5"] === "claude-haiku-5-5",
+    JSON.stringify(got));
+
+  // Щоденник: Haiku, max_tokens 400, примусовий інструмент
+  await call({ body: { model: "claude-haiku-4-5", max_tokens: 400, messages: msgs,
+    tools: [{ name: "entry_data", description: "d", input_schema: { type: "object", properties: {} } }],
+    tool_choice: { type: "tool", name: "entry_data" } } });
+  const h = lastPayload() || {};
+  check("Haiku 5.5 без своєї глибини → effort 'low' (роздуми не з'їдають короткі 400 токенів)",
+    h.output_config && h.output_config.effort === "low", JSON.stringify(h.output_config));
+  check("Haiku 5.5: tool_choice доходить, без temperature/budget_tokens",
+    h.tool_choice && h.tool_choice.name === "entry_data" && !("temperature" in h) && !(h.thinking && h.thinking.budget_tokens),
+    JSON.stringify({ tc: h.tool_choice, t: h.temperature, th: h.thinking }));
+
+  await call({ body: { model: "claude-haiku-5-5", effort: "high", messages: msgs } });
+  check("своя глибина застосунку перемагає типову", ((lastPayload() || {}).output_config || {}).effort === "high",
+    JSON.stringify((lastPayload() || {}).output_config));
+
+  await call({ body: { model: "claude-sonnet-5-5", messages: msgs } });
+  const s5 = lastPayload() || {};
+  check("Sonnet 5.5: роздуми adaptive, глибину не нав'язуємо, thinking не 'disabled'",
+    s5.thinking && s5.thinking.type === "adaptive" && !s5.output_config, JSON.stringify({ th: s5.thinking, oc: s5.output_config }));
+  await call({ body: { model: "claude-sonnet-5-5", thinking: false, messages: msgs } });
+  const s6 = lastPayload() || {};
+  check("Sonnet 5.5 з thinking:false → поле просто не шлемо (а не 'disabled', що дає 400)",
+    !s6.thinking, JSON.stringify(s6.thinking));
 }
 /* 6. Невідома адреса */
 {

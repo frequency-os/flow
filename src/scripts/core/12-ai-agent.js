@@ -6,11 +6,13 @@
   const AI_AGENT_KEY='ai_agent';
   function aiAgentOn(){ try{ return (localStorage.getItem(AI_AGENT_KEY)||'1')==='1'; }catch(_){ return true; } }
   /* Моделі — ті самі назви, що в MODELS воркера (worker/flow-ai-worker.js):
-     fast — Haiku 4.5, без «думання», дешевий: розмова й читання;
-     main — Sonnet 5 з adaptive thinking: записи даних, аналіз, dev-режим.
+     fast — Haiku 5.5, дешевий: розмова й читання (воркер ставить їй глибину 'low',
+            щоб роздуми не з'їдали коротку відповідь);
+     main — Sonnet 5.5 з adaptive thinking: записи даних, аналіз, dev-режим.
+     03.12.2026: перехід 4.5/5 → 5.5. Старі назви воркер теж веде на 5.5.
      Застарілі назви (sonnet-4-6, haiku-…-20251001) воркер перекладає сам, але покладатись
      на це не варто: невідому назву він мовчки міняє на дорожчу модель (AI-11, APP-8). */
-  const AI_MODELS={fast:'claude-haiku-4-5', main:'claude-sonnet-5'};
+  const AI_MODELS={fast:'claude-haiku-5-5', main:'claude-sonnet-5-5'};
   try{ window.AI_MODELS=AI_MODELS; }catch(_){}
   /* Ціни для статистики витрат (dev_cost) — ЄДИНЕ місце, $ за 1 млн токенів.
      Джерело: platform.claude.com/docs/en/about-claude/pricing (виписано у вересні 2026,
@@ -21,6 +23,10 @@
     h:{name:'Haiku 4.5', i:1, o:5,  cr:0.10, cw:1.25},
     s:{name:'Sonnet 4.6',i:3, o:15, cr:0.30, cw:3.75},   // старі записи «s» — до переходу на Sonnet 5
     s5:{name:'Sonnet 5', i:2, o:10, cr:0.20, cw:2.50},
+    // 03.12.2026, довідник Anthropic: Haiku 5.5 — $0.10/$0.50 (запит до 100 тис. токенів;
+    // довший — $0.50/$2.50, у нас таких нема); Sonnet 5.5 — як Sonnet 5, але кеш читається по $0.10
+    h55:{name:'Haiku 5.5', i:0.10, o:0.50, cr:0.01, cw:0.125},
+    s55:{name:'Sonnet 5.5',i:2,    o:10,   cr:0.10, cw:2.50},
     o:{name:'Opus 5',    i:5, o:25, cr:0.50, cw:6.25}
   };
   let aiAgentStatus='';                       // що агент робить зараз (для бульбашки чату)
@@ -1520,8 +1526,8 @@
     return AI_MODELS.fast;
   }
   /* Мінімальний кешований префікс (токенів): коротший кеш мовчки не пише, тож брейкпоінт
-     там марний. Haiku 4.5 — 4096, Sonnet 5 — 1024 (довідник Anthropic, prompt caching). */
-  function aiCacheMin(model){ return /haiku/.test(String(model))?4096:1024; }
+     там марний. Haiku 4.5 — 4096, Sonnet 5 — 1024, покоління 5.5 — 512 (довідник Anthropic, prompt caching). */
+  function aiCacheMin(model){ const m=String(model); return /-5-5/.test(m)?512:(/haiku/.test(m)?4096:1024); }
   /* Груба оцінка токенів: кирилиця ≈2.4–3.2 символу на токен. Беремо 2.6, а не 3.2: зайвий
      брейкпоінт під мінімумом нічого не коштує (кеш просто не пишеться), а недооцінка вимикає
      кеш зовсім — з /3.2 стабільна підказка + інструменти давали 4055 < 4096, і на Haiku
@@ -1547,7 +1553,9 @@
       const k='ai_usage'; const d=JSON.parse(localStorage.getItem(k)||'{}');
       const ds=plTodayStr(); d[ds]=d[ds]||{};
       // Sonnet 5 — окремий ключ: інакше dev_cost переоцінював увесь місяць Sonnet 4.6 за цінами Sonnet 5
-      const m=/haiku/.test(String(model))?'h':(/opus/.test(String(model))?'o':(/sonnet-5/.test(String(model))?'s5':'s'));
+      // 5.5 — свої ключі: Haiku 5.5 у 10 разів дешевша за 4.5, інакше облік завищував би витрати вдесятеро
+      const mn=String(model);
+      const m=/haiku-5-5/.test(mn)?'h55':(/sonnet-5-5/.test(mn)?'s55':(/haiku/.test(mn)?'h':(/opus/.test(mn)?'o':(/sonnet-5/.test(mn)?'s5':'s'))));
       const e=d[ds][m]=d[ds][m]||{i:0,o:0,cr:0,cw:0,n:0};
       e.i+=u.i||0; e.o+=u.o||0; e.cr+=u.cr||0; e.cw+=u.cw||0; e.n++;
       const ks=Object.keys(d).sort(); while(ks.length>62){ delete d[ks.shift()]; }

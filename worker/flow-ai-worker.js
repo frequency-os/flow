@@ -21,22 +21,34 @@
 const MODEL_ALIAS = {
   // Sonnet 4.6 → Sonnet 5: новіша модель, і водночас ДЕШЕВША
   // ($2/$10 за млн замість $3/$15). Міняти застосунок не треба.
-  "claude-sonnet-4-6": "claude-sonnet-5",
+  // 03.12.2026: усе покоління 5 → 5.5. Застосунок на телефоні ще може
+  // просити старі назви — воркер сам веде їх на нові, оновлювати
+  // застосунок для цього не треба.
+  //   Sonnet 5 → Sonnet 5.5: та сама ціна ($2/$10), новіша модель.
+  //   Haiku 4.5 → Haiku 5.5: у 10 разів дешевша ($0.10/$0.50 замість $1/$5).
+  "claude-sonnet-4-6": "claude-sonnet-5-5",
+  "claude-sonnet-5":   "claude-sonnet-5-5",
   // Щотижневе зведення щоденника просить Haiku з датою в назві.
   // Без цього рядка назва «невідома» і запит мовчки йшов у дорожчий Sonnet.
-  "claude-haiku-4-5-20251001": "claude-haiku-4-5",
+  "claude-haiku-4-5-20251001": "claude-haiku-5-5",
+  "claude-haiku-4-5":          "claude-haiku-5-5",
 };
 
 const MODELS = {
   // thinking: 'adaptive' — модель сама вирішує, скільки думати.
   //           null — модель цього не вміє (старіше покоління).
   // effort   — чи приймає output_config.effort
+  // defEffort — глибина, коли застосунок свою не попросив (null — не задаємо)
   // maxOut   — стеля відповіді
-  "claude-opus-5":    { thinking: "adaptive", effort: true,  maxOut: 64000 },
-  "claude-sonnet-5":  { thinking: "adaptive", effort: true,  maxOut: 64000 },
-  "claude-haiku-4-5": { thinking: null,       effort: false, maxOut: 8192  },
+  "claude-opus-5":     { thinking: "adaptive", effort: true, defEffort: null,  maxOut: 64000 },
+  "claude-sonnet-5-5": { thinking: "adaptive", effort: true, defEffort: null,  maxOut: 64000 },
+  // Haiku 5.5, на відміну від 4.5, думає завжди, навіть не просячи.
+  // Роздуми рахуються в max_tokens — на коротких запитах (400–500) вони
+  // з'їли б саму відповідь. Тому за замовчуванням 'low': модель думає
+  // мало або зовсім ні. Примусовий інструмент (tool_choice) і так іде без роздумів.
+  "claude-haiku-5-5":  { thinking: "adaptive", effort: true, defEffort: "low", maxOut: 64000 },
 };
-const MODEL_DEFAULT = "claude-sonnet-5";
+const MODEL_DEFAULT = "claude-sonnet-5-5";
 
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 
@@ -513,6 +525,8 @@ export default {
          замовчуванням не задаємо нічого — це те саме, що 'high'. */
       if (caps.effort && EFFORTS.includes(body.effort)) {
         payload.output_config = { effort: body.effort };
+      } else if (caps.defEffort) {
+        payload.output_config = { effort: caps.defEffort };
       }
 
       if (wantStream) payload.stream = true;
