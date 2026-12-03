@@ -135,7 +135,10 @@
       },
       say(v){ return caT('sayFolder')(v.name); },
       run(v){
-        const key='f_'+Date.now();
+        // кілька папок поспіль (folder_build, 12-ai-agent.js) можуть потрапити в одну мілісекунду —
+        // тоді друга затерла б першу; зайнятий ключ отримує випадковий хвіст (як 43-month.js)
+        let key='f_'+Date.now();
+        while(folders[key]) key='f_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
         folders[key]={ key, c:FOLDER_COLORS[v.used%FOLDER_COLORS.length], emoji:v.emoji, icon:folderIconFor(v.emoji),
           name:v.name, pct:0, photo:'', flayout:'a', pinned:false, custom:true, widgets:[] };
         if(v.parent) folders[key].parent=v.parent;
@@ -164,7 +167,8 @@
        тут могло б означати «хмара ще не відповіла», і запис затер би справжню сторінку (урок 24.09). */
     const BA_MAX=12, BA_TXT=2000;
     // у яких блоків текст — їхній зміст (решта тексту не мають: таблиця, віджети, роздільник…)
-    const BA_TEXT={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,toggle:1,card:1};
+    // card сюди не входить: нова Картка показує заголовок, а не text — текст лежав би невидимим
+    const BA_TEXT={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,toggle:1};
     const baWboard=arr=>arr.find(x=>x&&x.type==='board'&&x.wboard&&Array.isArray(x.children))||null;
     const baHasSubs=arr=>JSON.stringify(arr||[]).indexOf('"type":"subs"')>=0;
     const baFresh=fk=>{
@@ -218,7 +222,8 @@
         });
         saveBoard(); baFresh(v.fk);
         const n=added.length-(wbNew?1:0)+inBoard.length;
-        return { msg:caT('doneBlocks')(n, v.fname), key:v.fk,
+        // ids — для журналу Флоу (folder_build, 12-ai-agent.js): що саме додано, щоб відкотити за id
+        return { msg:caT('doneBlocks')(n, v.fname), key:v.fk, ids:{top:added.slice(), inBoard:inBoard.slice(), n},
           undo(){
             /* прибираємо НА МІСЦІ (splice з кінця), а не новим масивом: редактор може тримати
                посилання на цей масив. Порівнюємо за id, бо undo редактора чи звірка з хмарою
@@ -261,7 +266,7 @@
         flowUndoToast(r.msg||'', ()=>{ r.undo(); notify(); }, 5000);
       }
       try{ window.platform.haptic('light'); }catch(_){}
-      return {ok:true, msg:r.msg||'', key:r.key, op:r.op};
+      return {ok:true, msg:r.msg||'', key:r.key, op:r.op, ids:r.ids};
     }
     const C=window.Core||(window.Core={});
     C.run=run;
