@@ -7,7 +7,7 @@
                    кажемо «ще звіряється». «Не прочитано» ≠ «порожньо» (урок 24.09).
        2. check  — поля перевірено й приведено до формату, який пишуть наявні екрани.
        3. by:'flow' → шторка «Так / Ні» (aiToolConfirm, 12-ai-agent.js) — без «Так» запису нема.
-       4. run    — запис НАЯВНИМИ save-функціями (saveFinOps, saveFolders, saveGoals, envAddOp):
+       4. run    — запис НАЯВНИМИ save-функціями (saveFinOps, saveFolders, saveGoals, envAddOp, saveBoard):
                    формат даних той самий, нових ключів сховища нема.
        5. undo   — «Скасувати» 5 с (flowUndoToast, 23-board.js); журнал у сховищі — етап 3 (рішення А).
      Усі записи — з дії людини (тап) або після її «Так»: автоматичних записів тут нема,
@@ -21,14 +21,18 @@
         doneIn:(m)=>'Записано +'+m, doneOut:(m)=>'Записано −'+m, doneEnv:(m,n)=>'+'+m+' у «'+n+'»', doneStep:n=>'Крок «'+n+'» зроблено',
         doneFolder:n=>'Папку «'+n+'» створено', flowTitle:'Флоу хоче зробити дію',
         sayIn:(m,l)=>'Дохід '+m+' — «'+l+'»', sayOut:(m,l)=>'Витрата '+m+' — «'+l+'»', sayEnv:(m,n)=>'Покласти '+m+' у конверт «'+n+'»',
-        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у меті «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»'},
+        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у меті «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
+        noFolder:'Папку не знайдено', noBlocks:'Нема блоків, які можна додати', manyBlocks:n=>'Забагато блоків за раз — до '+n,
+        sayBlocks:(f,L)=>'Додати в папку «'+f+'»: '+L, doneBlocks:(n,f)=>'Додано '+n+' в «'+f+'»'},
       en:{wait:'Still syncing with the cloud — try again in a minute', amount:'Enter an amount', noGoal:'Goal not found',
         noStep:'This step is already done or missing', noEnv:'Envelope not found', hasFolder:'This goal already has a folder',
         unknown:'Unknown action', cancelled:'Cancelled', in:'Income', out:'Expense', folder:n=>'Folder '+n, top:'Top-up',
         doneIn:(m)=>'Saved +'+m, doneOut:(m)=>'Saved −'+m, doneEnv:(m,n)=>'+'+m+' to “'+n+'”', doneStep:n=>'Step “'+n+'” done',
         doneFolder:n=>'Folder “'+n+'” created', flowTitle:'Flow wants to act',
         sayIn:(m,l)=>'Income '+m+' — “'+l+'”', sayOut:(m,l)=>'Expense '+m+' — “'+l+'”', sayEnv:(m,n)=>'Put '+m+' into envelope “'+n+'”',
-        sayStep:(s,g)=>'Mark step “'+s+'” done in goal “'+g+'”', sayFolder:n=>'Create folder “'+n+'”'}
+        sayStep:(s,g)=>'Mark step “'+s+'” done in goal “'+g+'”', sayFolder:n=>'Create folder “'+n+'”',
+        noFolder:'Folder not found', noBlocks:'No blocks that can be added', manyBlocks:n=>'Too many blocks at once — up to '+n,
+        sayBlocks:(f,L)=>'Add to folder “'+f+'”: '+L, doneBlocks:(n,f)=>'Added '+n+' to “'+f+'”'}
     };
     const caT=k=>CA_T[caLang()][k];
     function caReady(keys){ try{ return typeof window.storeKeyReady!=='function'||keys.every(k=>window.storeKeyReady(k)===true); }catch(_){ return false; } }
@@ -146,6 +150,87 @@
             if(v.g&&v.g.folderKey===key){ if(prev) v.g.folderKey=prev; else delete v.g.folderKey; saveGoals(); }
             folderDelete(key);   // надгробок + прибирання + запис — як видалення з меню папки
             try{ renderDashboard(); }catch(_){}
+          } };
+      }
+    };
+
+    /* ── block.add (етап 4б реєстру блоків, 03.12.2026) ──
+       Додає блоки в кінець сторінки папки: boards[ключ папки] — те, що відкриває goFolder → goSpaceFor.
+       Склад кожного блоку — з майстерні Blocks.make (22a-blocks.js), тієї самої, що в меню «＋ Блок».
+       Блоки з даними (Blocks.inBoard) — у дошку віджетів сторінки, як робить меню (pgDataInsert):
+       наявну, або одну нову. «Флоу AI» не створюється (це питання до Флоу, а не блок); стрічка
+       «Підпапки» — одна на сторінку. Запис — наявним saveBoard (звірка з хмарою S2 у 02-storage.js).
+       Готовність: папки прочитано (foldersLoaded) і ключ 'board' прочитано — інакше «порожньо»
+       тут могло б означати «хмара ще не відповіла», і запис затер би справжню сторінку (урок 24.09). */
+    const BA_MAX=12, BA_TXT=2000;
+    // у яких блоків текст — їхній зміст (решта тексту не мають: таблиця, віджети, роздільник…)
+    const BA_TEXT={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,toggle:1,card:1};
+    const baWboard=arr=>arr.find(x=>x&&x.type==='board'&&x.wboard&&Array.isArray(x.children))||null;
+    const baHasSubs=arr=>JSON.stringify(arr||[]).indexOf('"type":"subs"')>=0;
+    const baFresh=fk=>{
+      try{ if(boardKey===fk){ syncBlocks(); const pg=document.getElementById('scr-page');
+        if(pg&&pg.classList.contains('active')&&typeof window.__pgRender==='function') window.__pgRender(); } }catch(_){}
+      try{ renderDashboard(); }catch(_){}
+    };
+    ACTIONS['block.add']={
+      id:'block.add', fields:{folderKey:'id', blocks:'list≤'+BA_MAX+' of {k:Blocks key, text?:text≤'+BA_TXT+'}'}, keys:['board'],
+      ready(){ return foldersLoaded===true; },
+      check(inp){
+        const fk=typeof inp.folderKey==='string'?inp.folderKey:'';
+        if(!fk||fk==='fin'||fk==='work'||typeof folderVisible!=='function'||!folderVisible(fk)) return {why:caT('noFolder')};
+        const list=Array.isArray(inp.blocks)?inp.blocks:[];
+        if(list.length>BA_MAX) return {why:caT('manyBlocks')(BA_MAX)};
+        let subs=baHasSubs(boards[fk]);
+        const items=[];
+        list.forEach(x=>{
+          const k=String((x&&x.k)||'');
+          if(!window.Blocks||!window.Blocks.get(k)||k==='ai') return;   // лише блоки реєстру; «Флоу AI» — ні
+          if(k==='subs'){ if(subs) return; subs=true; }
+          const text=BA_TEXT[k]?String((x&&x.text)==null?'':x.text).slice(0,BA_TXT):'';
+          items.push({k, text});
+        });
+        if(!items.length) return {why:caT('noBlocks')};
+        return {val:{fk, items, fname:(folders[fk]&&folders[fk].name)||fk}};
+      },
+      say(v){
+        const L=v.items.map(it=>{ const n=window.Blocks.name(it.k); const nm=(n&&n.n)||it.k;
+          // людина бачить текст повністю до 160 знаків; довший — з позначкою, скільки ще не показано
+          if(!it.text) return nm;
+          const t=caStr(it.text,160), rest=it.text.length-t.length;
+          return nm+' «'+t+(rest>0?'… (+'+rest+')':'')+'»'; }).join(', ');
+        return caT('sayBlocks')(v.fname, L);
+      },
+      run(v){
+        // поки людина думала над шторкою, папку могли видалити
+        if(!folderVisible(v.fk)) throw new Error(caT('noFolder'));
+        // нема сторінки — створюємо порожню (як curBoard/goSpaceFor); щось дивне — не чіпаємо
+        if(boards[v.fk]==null) boards[v.fk]=[];
+        else if(!Array.isArray(boards[v.fk])) throw new Error(caT('noFolder'));
+        const arr=boards[v.fk], added=[], inBoard=[];
+        let wb=baWboard(arr), wbNew=null;
+        v.items.forEach(it=>{
+          const b=window.Blocks.make(it.k, it.text?{text:it.text}:{}, {folderKey:v.fk});
+          if(!b) return;
+          if(window.Blocks.inBoard(it.k)){
+            if(!wb){ wb=wbNew={id:'pg'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:'board', wboard:true, children:[]}; arr.push(wb); added.push(wb.id); }
+            wb.children.push(b); inBoard.push(b.id);
+          } else { arr.push(b); added.push(b.id); }
+        });
+        saveBoard(); baFresh(v.fk);
+        const n=added.length-(wbNew?1:0)+inBoard.length;
+        return { msg:caT('doneBlocks')(n, v.fname), key:v.fk,
+          undo(){
+            /* прибираємо НА МІСЦІ (splice з кінця), а не новим масивом: редактор може тримати
+               посилання на цей масив. Порівнюємо за id, бо undo редактора чи звірка з хмарою
+               кладуть копії обʼєктів. Нову дошку віджетів прибираємо, лише якщо вона порожня. */
+            const a=boards[v.fk]; if(!Array.isArray(a)) return;
+            const wbId=wbNew?wbNew.id:null;
+            a.forEach(x=>{ if(x&&x.type==='board'&&Array.isArray(x.children))
+              for(let i=x.children.length-1;i>=0;i--){ const c=x.children[i]; if(c&&inBoard.indexOf(c.id)>=0) x.children.splice(i,1); } });
+            for(let i=a.length-1;i>=0;i--){ const x=a[i]; if(!x||added.indexOf(x.id)<0) continue;
+              if(x.id===wbId&&Array.isArray(x.children)&&x.children.length) continue;
+              a.splice(i,1); }
+            saveBoard(); baFresh(v.fk);
           } };
       }
     };

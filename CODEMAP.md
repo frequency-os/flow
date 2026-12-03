@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46279 |
+| Рядків JS | 46364 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13306 |
-| Сутностей верхнього рівня | 3755 |
+| Сутностей верхнього рівня | 3760 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -92,7 +92,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 486 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 185 | 14 |
+| `src/scripts/core/60-core-actions.js` | 270 | 19 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -3313,24 +3313,29 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 14 сутностей
+### `src/scripts/core/60-core-actions.js` — 19 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `caLang` | функція | `src/scripts/core/60-core-actions.js:16` |
 | `CA_T` | обʼєкт | `src/scripts/core/60-core-actions.js:17` |
-| `caT` | функція | `src/scripts/core/60-core-actions.js:33` |
-| `caReady` | функція | `src/scripts/core/60-core-actions.js:34` |
-| `caStr` | функція | `src/scripts/core/60-core-actions.js:35` |
-| `caAmt` | функція | `src/scripts/core/60-core-actions.js:36` |
-| `caGoal` | функція | `src/scripts/core/60-core-actions.js:37` |
-| `caFresh` | функція | `src/scripts/core/60-core-actions.js:38` |
-| `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:41` |
-| `caMoney` | функція | `src/scripts/core/60-core-actions.js:42` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:154` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:156` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:158` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:181` |
+| `caT` | функція | `src/scripts/core/60-core-actions.js:37` |
+| `caReady` | функція | `src/scripts/core/60-core-actions.js:38` |
+| `caStr` | функція | `src/scripts/core/60-core-actions.js:39` |
+| `caAmt` | функція | `src/scripts/core/60-core-actions.js:40` |
+| `caGoal` | функція | `src/scripts/core/60-core-actions.js:41` |
+| `caFresh` | функція | `src/scripts/core/60-core-actions.js:42` |
+| `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:45` |
+| `caMoney` | функція | `src/scripts/core/60-core-actions.js:46` |
+| `BA_MAX` | значення | `src/scripts/core/60-core-actions.js:165` |
+| `BA_TEXT` | обʼєкт | `src/scripts/core/60-core-actions.js:167` |
+| `baWboard` | функція | `src/scripts/core/60-core-actions.js:168` |
+| `baHasSubs` | функція | `src/scripts/core/60-core-actions.js:169` |
+| `baFresh` | функція | `src/scripts/core/60-core-actions.js:170` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:239` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:241` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:243` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:266` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
