@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46175 |
+| Рядків JS | 46257 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13297 |
-| Сутностей верхнього рівня | 3743 |
+| Рядків CSS | 13306 |
+| Сутностей верхнього рівня | 3750 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -59,7 +59,7 @@
 | `src/scripts/core/24-reminders.js` | 195 | 17 |
 | `src/scripts/core/25-reader.js` | 566 | 40 |
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
-| `src/scripts/core/27-canvas.js` | 690 | 35 |
+| `src/scripts/core/27-canvas.js` | 772 | 42 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
 | `src/scripts/core/29-more-screen.js` | 656 | 31 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
@@ -155,13 +155,13 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 203 | 0 |
 | `src/styles/23-doc-readable.css` | 102 | 4 |
-| `src/styles/core/01-tokens-base.css` | 282 | 5 |
+| `src/styles/core/01-tokens-base.css` | 290 | 5 |
 | `src/styles/core/02-page-editor.css` | 1465 | 9 |
 | `src/styles/core/03-folders-projects.css` | 710 | 0 |
 | `src/styles/core/04-menus.css` | 94 | 0 |
 | `src/styles/core/05-values-wishes.css` | 204 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
-| `src/styles/core/07-finance.css` | 593 | 0 |
+| `src/styles/core/07-finance.css` | 594 | 0 |
 | `src/styles/core/08-work.css` | 265 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
@@ -1909,7 +1909,7 @@
 | `focusItem` | функція | `src/scripts/core/26-blocks-render.js:607` |
 | `bindTiles` | функція | `src/scripts/core/26-blocks-render.js:616` |
 
-### `src/scripts/core/27-canvas.js` — 35 сутностей
+### `src/scripts/core/27-canvas.js` — 42 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1937,17 +1937,24 @@
 | `kbHeight` | функція | `src/scripts/core/27-canvas.js:547` |
 | `kbSettle` | значення | `src/scripts/core/27-canvas.js:553` |
 | `syncKb` | функція | `src/scripts/core/27-canvas.js:554` |
-| `unshift` | функція | `src/scripts/core/27-canvas.js:566` |
-| `DOCKED` | значення | `src/scripts/core/27-canvas.js:573` |
-| `BARS` | значення | `src/scripts/core/27-canvas.js:576` |
-| `scroller` | функція | `src/scripts/core/27-canvas.js:578` |
-| `inFixed` | функція | `src/scripts/core/27-canvas.js:585` |
-| `caretRect` | функція | `src/scripts/core/27-canvas.js:592` |
-| `ensureVisible` | функція | `src/scripts/core/27-canvas.js:601` |
-| `typeT` | значення | `src/scripts/core/27-canvas.js:631` |
-| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:656` |
-| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:663` |
-| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:681` |
+| `unshift` | функція | `src/scripts/core/27-canvas.js:567` |
+| `DOCKED` | значення | `src/scripts/core/27-canvas.js:574` |
+| `BARS` | значення | `src/scripts/core/27-canvas.js:577` |
+| `scroller` | функція | `src/scripts/core/27-canvas.js:579` |
+| `inFixed` | функція | `src/scripts/core/27-canvas.js:586` |
+| `caretRect` | функція | `src/scripts/core/27-canvas.js:593` |
+| `ensureVisible` | функція | `src/scripts/core/27-canvas.js:602` |
+| `liftEl` | значення | `src/scripts/core/27-canvas.js:639` |
+| `liftTarget` | функція | `src/scripts/core/27-canvas.js:640` |
+| `liftDrop` | функція | `src/scripts/core/27-canvas.js:647` |
+| `kbRoot` | функція | `src/scripts/core/27-canvas.js:656` |
+| `liftApply` | функція | `src/scripts/core/27-canvas.js:667` |
+| `lift` | функція | `src/scripts/core/27-canvas.js:700` |
+| `liftWatch` | функція | `src/scripts/core/27-canvas.js:701` |
+| `typeT` | значення | `src/scripts/core/27-canvas.js:711` |
+| `VISION_FKEY` | значення | `src/scripts/core/27-canvas.js:738` |
+| `migrateFolderPhotosOnce` | функція | `src/scripts/core/27-canvas.js:745` |
+| `removeSystemSeedFoldersOnce` | функція | `src/scripts/core/27-canvas.js:763` |
 
 ### `src/scripts/core/28-vision.js` — 3 сутностей
 

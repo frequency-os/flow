@@ -163,6 +163,14 @@
     min-height:var(--tg-viewport-stable-height, 100dvh);
     padding:26px 18px calc(var(--nav-top, 62px) + 40px);
     background:radial-gradient(900px 320px at 50% -10%,var(--glow),transparent 60%),var(--bg);}
+  /* ── шторка над клавіатурою (03.12.2026) ── класи ставить 27-canvas.js (liftApply) на прибитого предка поля
+     з курсором; --kb — на скільки підняти (виміряно), --kb-vh — висота видимої частини над клавіатурою.
+     Жодна шторка сама про клавіатуру не дбає: нова шторка отримує це без жодного рядка. */
+  .kb-lift-full{padding-bottom:var(--kb,0px)!important;box-sizing:border-box!important;}
+  .kb-lift-full > :focus-within{max-height:calc(var(--kb-vh,100dvh) - 8px)!important;overflow-y:auto;}
+  /* transition лише для руху/прозорості: якби «bottom» їхав плавно, вимір щокадру перелітав би ціль */
+  .kb-lift{bottom:var(--kb,0px)!important;transition-property:transform,opacity!important;}
+  .kb-lift.kb-cap{max-height:var(--kb-vh,100dvh)!important;overflow-y:auto;}
 
   /* ---------- screens ---------- */
   .screen{display:none;animation:screenSpring .38s cubic-bezier(.34,1.4,.64,1);}

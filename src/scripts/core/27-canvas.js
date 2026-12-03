@@ -553,6 +553,7 @@
     let kbSettle=0, kbLastH=-1;
     function syncKb(){
       const h = kbHeight(), open = h > 120 && isField(document.activeElement);
+      kbRoot();
       document.body.classList.toggle('kb-open', open);
       if(h <= 120){ kbLastH=-1; unshift(); return; }
       if(Math.abs(h-kbLastH) < 40) return;   // лише зсув видимої частини, клавіатура та сама — нічого не крутимо
@@ -623,9 +624,88 @@
       }
     }
 
+    /* ---------- шторка над клавіатурою (03.12.2026) ----------
+       Поле в прибитій (position:fixed) шторці сторінкою не прокрутиш — ensureVisible тут здавалась, і поле
+       з кнопками «Скасувати / Готово» лишались під клавіатурою (шторок у CSS ~50 родин, жодна про неї не знала).
+       Тепер ОДИН механізм на всі шторки, наявні й майбутні: знаходимо прибитого предка поля з курсором
+       і, якщо він залазить під клавіатуру, ставимо йому клас (правила — 01-tokens-base.css):
+         .kb-lift-full — предок на весь екран (затемнення зі шторкою всередині або повноекранний екран):
+                         стискаємо його знизу відступом — вміст сам стає над клавіатурою;
+         .kb-lift      — сама шторка, прибита до низу: піднімаємо її (+ .kb-cap — стеля висоти, якщо вилізла за верх).
+       Наскільки — не формулою «висота клавіатури», а МІРЯЄМО, де низ шторки стоїть насправді, і доводимо
+       його до низу видимої частини: так байдуже, як саме iOS зсуває екран (той самий спосіб, що в нижньому
+       полі папки — 03-premium-pack.js, підтверджено на iPhone 30.11.2026).
+       Нижні поля папки й чату (DOCKED) піднімають себе самі — їх не чіпаємо. */
+    let liftEl=null, liftFull=false, liftTop0=0, liftQ=false, liftUntil=0, rootKb=0;
+    function liftTarget(el){
+      if(!isField(el) || el.closest(DOCKED)) return null;
+      for(let p=el.parentElement; p && p!==document.body; p=p.parentElement){
+        if(getComputedStyle(p).position==='fixed') return p;
+      }
+      return null;
+    }
+    function liftDrop(){
+      if(!liftEl) return;
+      liftEl.classList.remove('kb-lift','kb-lift-full','kb-cap');
+      liftEl.style.removeProperty('--kb'); liftEl.style.removeProperty('--kb-vh');
+      liftEl=null;
+    }
+    // запас прокрутки сторінки: останнє поле екрана теж має діставатись над клавіатуру (.phone, 07-finance.css).
+    // Ставимо одразу, не чекаючи кадру: ensureVisible прокручує сторінку за таймером і запас уже має бути.
+    // Повертає висоту клавіатури (0 — закрита).
+    function kbRoot(){
+      let h = vv ? Math.max(0, Math.round(window.innerHeight - vv.height)) : 0;
+      if(h<=120) h=0;   // той самий поріг, що в syncKb: смуга браузера — не клавіатура
+      const kb = h ? h + window.kbAcc(h) : 0;
+      if(kb!==rootKb){
+        rootKb=kb;
+        if(kb) document.documentElement.style.setProperty('--kb', kb+'px');
+        else document.documentElement.style.removeProperty('--kb');
+      }
+      return h;
+    }
+    function liftApply(){
+      liftQ=false;
+      const h = kbRoot(), acc = h ? window.kbAcc(h) : 0;
+      const t = h ? liftTarget(document.activeElement) : null;
+      if(liftEl && liftEl!==t) liftDrop();
+      if(t){
+        const ih=window.innerHeight, target=Math.round(vv.offsetTop + vv.height - acc);   // де має бути низ шторки
+        if(!liftEl){
+          const r0=t.getBoundingClientRect();
+          if(r0.bottom > target+1){   // лише те, що справді залазить під клавіатуру
+            // «на весь екран» питаємо в стилів (top і bottom = 0), а не в прямокутника: екран саме може
+            // виїжджати (Флоу: translateY 14px на вході) — і прямокутник на мить не від краю до краю
+            const cs=getComputedStyle(t);
+            liftFull = parseFloat(cs.top)<=1 && parseFloat(cs.bottom)<=1;
+            liftTop0 = r0.top;
+            liftEl=t; t.style.setProperty('--kb','0px'); t.classList.add(liftFull?'kb-lift-full':'kb-lift');
+          }
+        }
+        if(liftEl){
+          const r=liftEl.getBoundingClientRect(), cur=parseFloat(liftEl.style.getPropertyValue('--kb'))||0;
+          // на весь екран: відступ = скільки низу сховано; прибита шторка: досуваємо на різницю
+          const nb=Math.round(Math.max(0, Math.min(ih-60, liftFull ? r.bottom-target : cur+(r.bottom-target))));
+          if(Math.abs(nb-cur)>=1) liftEl.style.setProperty('--kb', nb+'px');
+          const vh=Math.round(vv.height-acc)+'px';   // вища за видиму частину шторка гортається всередині
+          if(liftEl.style.getPropertyValue('--kb-vh')!==vh) liftEl.style.setProperty('--kb-vh', vh);
+          // прибита шторка поїхала вгору й вилізла за верх видимої частини — обмежуємо висоту (лише додаємо:
+          // зняття на наступному кадрі дало б блимання). Шторку, прибиту ще й зверху, не чіпаємо — вона
+          // й так стискається, а стеля висоти сперечалась би з виміром низу
+          if(!liftFull && r.top < vv.offsetTop-1 && Math.abs(r.top-liftTop0)>1) liftEl.classList.add('kb-cap');
+        }
+      }
+      if(performance.now()<liftUntil) lift();   // клавіатура ще їде, а iPhone повідомляє про неї із запізненням
+    }
+    function lift(){ if(!vv || liftQ) return; liftQ=true; requestAnimationFrame(liftApply); }
+    function liftWatch(){ liftUntil=performance.now()+1200; lift(); }
+
     if(vv){
       vv.addEventListener('resize', syncKb);
       vv.addEventListener('scroll', syncKb);
+      vv.addEventListener('resize', lift);
+      vv.addEventListener('scroll', lift);
+      window.addEventListener('resize', lift);   // якщо iOS таки стискає саме вікно
     }
     // друкуєш, і курсор зійшов під панель (Enter у кінці документа) — підтягнути рядок; прокрутка не породжує input, тож циклу нема
     let typeT=0;
@@ -637,6 +717,7 @@
     document.addEventListener('focusin', e=>{
       if(isField(e.target)){
         document.body.classList.add('kb-open');
+        liftWatch();
         setTimeout(()=>ensureVisible(e.target), 300);
       }
     });
@@ -644,6 +725,7 @@
       // невелика затримка: фокус може перейти на інше поле
       setTimeout(()=>{
         if(!isField(document.activeElement)){ document.body.classList.remove('kb-open'); unshift(); }
+        liftWatch();   // поле в іншій шторці або клавіатура сховалась — шторку відпустити
       }, 120);
     });
   })();

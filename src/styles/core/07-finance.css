@@ -408,7 +408,8 @@
   .nav #navAI .nl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   /* ховаємо плаваючий бар, коли відкрита клавіатура — щоб не перекривав поля й кнопки */
   body.kb-open .nav{opacity:0;transform:translateX(-50%) translateY(160%);pointer-events:none;transition:transform .22s ease,opacity .22s ease;}
-  body.kb-open .phone{padding-bottom:28px;}
+  /* + висота клавіатури (--kb ставить 27-canvas.js): інакше останнє поле сторінки нема куди прокрутити над неї */
+  body.kb-open .phone{padding-bottom:calc(28px + var(--kb,0px));}
 
   /* spending */
   .hintline{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:14px;}
