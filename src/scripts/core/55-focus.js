@@ -22,6 +22,7 @@
       left:'лишилось', over:'Час вийшов. Як справа?', more5:'Ще 5 хв',
       mate:' поруч', mateRun:' поруч, поки йде таймер', ended:'⏱ Таймер «Фокусу» завершився', block:'Справа',
       feed:'Прийшло на сьогодні', soonA:'Через ', soonB:' хв — ', remAt:'нагадування · о ', remPast:'настало о ', task:'Завдання',
+      wlT:'Сьогодні ще нічого не записано', wlSub:'Гаманець · одна витрата — і день закрито', wlOut:'− Витрата', wlQuiet:'Без витрат',
       ok:'Готово', later:'Пізніше', laterToast:'🔔 Нагадаю о ', okToast:'✓ Готово',
       hintBreak:'Сесія позаду. 5 хвилин перерви: вода й трохи руху?', hintLate:'Уже пізно. Залиш одну справу на завтра — і відпочинок.',
       hintMorning:'Один маленький крок — і день уже рушив.',
@@ -34,6 +35,7 @@
       left:'left', over:'Time is up. How did it go?', more5:'5 more min',
       mate:' is with you', mateRun:' is with you while the timer runs', ended:'⏱ Focus timer is over', block:'Task',
       feed:'Came in for today', soonA:'In ', soonB:' min — ', remAt:'reminder · at ', remPast:'due since ', task:'Task',
+      wlT:'Nothing recorded today', wlSub:'Wallet · one entry and today is done', wlOut:'− Expense', wlQuiet:'No spending',
       ok:'Done', later:'Later', laterToast:'🔔 Will remind at ', okToast:'✓ Done',
       hintBreak:'Session done. 5 minutes of break: water and a little movement?', hintLate:'It is late. Leave one thing for tomorrow — and rest.',
       hintMorning:'One small step — and the day is moving.',
@@ -177,6 +179,7 @@
       out.push({id:'soon:'+(b.fromRecur||b.id)+':'+td, kind:'soon', due:true, b, t:fcT('soonA')+m+fcT('soonB')+(b.t||fcT('block')), sub:fcT('at')+jnHm(b.h)}); }); }catch(_){}
     fcBoardTasks().forEach(b=>{ const d=new Date(b.remindAt), hm=jnHm(d.getHours()+d.getMinutes()/60);
       out.push({id:'rem:'+b.id+':'+b.remindAt, kind:'rem', due:d.getTime()<=now+15*60000, b, t:b.title||fcT('task'), sub:(d.getTime()<=now?fcT('remPast'):fcT('remAt'))+hm}); });
+    try{ if(typeof wlRemindDue==='function'&&wlRemindDue()) out.push({id:'wl:'+td, kind:'wl', due:true, t:fcT('wlT'), sub:fcT('wlSub')}); }catch(_){}   // «Нагадати записати» Гаманця (03.12.2026)
     const hint=fcHint(); if(hint){ hint.due=true; try{ hint.t=FLOW_PETS[petCur()].name; }catch(_){ hint.t=''; } out.push(hint); }
     return out;
   }
@@ -211,9 +214,10 @@
     if(!items.length) return '';
     return `<div class="fc-feed"><small class="fc-feed-h">${fcT('feed')}</small>${items.map((it,i)=>{
       const lead=it.kind==='mate'?(()=>{ try{ return `<span class="fc-fi-av">${petSVG(petCur(),32)}</span>`; }catch(_){ return ''; } })()
-        :`<span class="fc-fi-ic" aria-hidden="true">${it.kind==='soon'?'⏰':'🔔'}</span>`;
+        :`<span class="fc-fi-ic" aria-hidden="true">${it.kind==='soon'?'⏰':it.kind==='wl'?'👛':'🔔'}</span>`;
       const acts=it.kind==='soon'?`<button class="fc-chip" data-fcfeed="${i}" data-act="go">▶ ${fcT('start')}</button>`
-        :it.kind==='rem'?`<button class="fc-chip" data-fcfeed="${i}" data-act="ok">✓ ${fcT('ok')}</button><button class="fc-chip" data-fcfeed="${i}" data-act="later">${fcT('later')}</button>`:'';
+        :it.kind==='rem'?`<button class="fc-chip" data-fcfeed="${i}" data-act="ok">✓ ${fcT('ok')}</button><button class="fc-chip" data-fcfeed="${i}" data-act="later">${fcT('later')}</button>`
+        :it.kind==='wl'?`<button class="fc-chip" data-fcfeed="${i}" data-act="wlout">${fcT('wlOut')}</button><button class="fc-chip" data-fcfeed="${i}" data-act="wlquiet">${fcT('wlQuiet')}</button>`:'';
       return `<div class="fc-fi${it.kind==='mate'?' mate':''}">${lead}<div class="fc-fi-b"><b>${esc(it.t||'')}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}${acts?`<div class="fc-fi-a">${acts}</div>`:''}</div></div>`;
     }).join('')}</div>`;
   }
@@ -328,6 +332,8 @@
     if(!it) return;
     try{ window.platform.haptic('light'); }catch(_){}
     if(act==='go'){ fcStart({kind:'block',b:it.b}); return; }
+    if(act==='wlout'){ fcClose(); setTimeout(()=>{ try{ wlOpSheet('out'); }catch(_){} },240); return; }   // Гаманець: шторка запису
+    if(act==='wlquiet'){ try{ wlRemindQuiet(); }catch(_){} fcRender(); return; }
     // завдання дошки: пишемо лише в прочитану дошку (інакше заглушка затре справжні завдання)
     if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true) return;
     // дошку могли перечитати з хмари, поки шторка відкрита: беремо СВІЖЕ завдання за id, а не копію з рендеру

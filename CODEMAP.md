@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 112 |
-| Рядків JS | 45913 |
+| Рядків JS | 45969 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13287 |
-| Сутностей верхнього рівня | 3727 |
+| Рядків CSS | 13297 |
+| Сутностей верхнього рівня | 3733 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -74,7 +74,7 @@
 | `src/scripts/core/43-month.js` | 299 | 42 |
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 143 | 21 |
-| `src/scripts/core/46-wallet.js` | 1030 | 83 |
+| `src/scripts/core/46-wallet.js` | 1080 | 89 |
 | `src/scripts/core/47-rules.js` | 363 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 985 | 105 |
@@ -86,7 +86,7 @@
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 131 | 13 |
 | `src/scripts/core/54-links.js` | 294 | 31 |
-| `src/scripts/core/55-focus.js` | 391 | 43 |
+| `src/scripts/core/55-focus.js` | 397 | 43 |
 | `src/scripts/core/56-run.js` | 347 | 50 |
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 486 | 50 |
@@ -177,7 +177,7 @@
 | `src/styles/core/27-month.css` | 212 | 0 |
 | `src/styles/core/28-prizes.css` | 43 | 0 |
 | `src/styles/core/29-year.css` | 82 | 0 |
-| `src/styles/core/30-wallet.css` | 317 | 0 |
+| `src/styles/core/30-wallet.css` | 327 | 0 |
 | `src/styles/core/31-rules.css` | 76 | 0 |
 | `src/styles/core/32-widgets.css` | 469 | 0 |
 | `src/styles/core/33-starter.css` | 63 | 0 |
@@ -2561,7 +2561,7 @@
 | `yrAddLevel` | функція | `src/scripts/core/45-year.js:104` |
 | `yrBind` | функція | `src/scripts/core/45-year.js:115` |
 
-### `src/scripts/core/46-wallet.js` — 83 сутностей
+### `src/scripts/core/46-wallet.js` — 89 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2593,61 +2593,67 @@
 | `wlPlusMenu` | функція | `src/scripts/core/46-wallet.js:192` |
 | `wlQuickHTML` | функція | `src/scripts/core/46-wallet.js:202` |
 | `wlSettings` | функція | `src/scripts/core/46-wallet.js:214` |
-| `wlExportCsv` | функція | `src/scripts/core/46-wallet.js:259` |
-| `wlCanSpend` | функція | `src/scripts/core/46-wallet.js:275` |
-| `wlCanTitle` | функція | `src/scripts/core/46-wallet.js:294` |
-| `wlCanHow` | функція | `src/scripts/core/46-wallet.js:296` |
-| `wlSimpleHTML` | функція | `src/scripts/core/46-wallet.js:299` |
-| `wlSimpleBind` | функція | `src/scripts/core/46-wallet.js:326` |
-| `wlMentorDigest` | функція | `src/scripts/core/46-wallet.js:350` |
-| `window.wlMentorDigest` | значення | `src/scripts/core/46-wallet.js:376` |
-| `WL_INS_KEY` | значення | `src/scripts/core/46-wallet.js:377` |
-| `wlInsBusy` | значення | `src/scripts/core/46-wallet.js:378` |
-| `wlOwner` | функція | `src/scripts/core/46-wallet.js:379` |
-| `wlInsGet` | функція | `src/scripts/core/46-wallet.js:380` |
-| `WL_INS_TOOL` | обʼєкт | `src/scripts/core/46-wallet.js:387` |
-| `wlInsRun` | функція | `src/scripts/core/46-wallet.js:392` |
-| `wlMentorHTML` | функція | `src/scripts/core/46-wallet.js:418` |
-| `wlMentorBind` | функція | `src/scripts/core/46-wallet.js:438` |
-| `wlBind` | функція | `src/scripts/core/46-wallet.js:450` |
-| `WL_SRC` | обʼєкт | `src/scripts/core/46-wallet.js:482` |
-| `wlSrc` | функція | `src/scripts/core/46-wallet.js:483` |
-| `wlFolderName` | функція | `src/scripts/core/46-wallet.js:484` |
-| `wlOpSheet` | функція | `src/scripts/core/46-wallet.js:486` |
-| `wlCommit` | функція | `src/scripts/core/46-wallet.js:541` |
-| `wlEnvEmptyOffer` | функція | `src/scripts/core/46-wallet.js:576` |
-| `wlOpMenu` | функція | `src/scripts/core/46-wallet.js:600` |
-| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:632` |
-| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:654` |
-| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:662` |
-| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:675` |
-| `wlCurList` | функція | `src/scripts/core/46-wallet.js:697` |
-| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:702` |
-| `wlPrefs` | функція | `src/scripts/core/46-wallet.js:707` |
-| `wlPrefSave` | функція | `src/scripts/core/46-wallet.js:714` |
-| `wlDefAcc` | функція | `src/scripts/core/46-wallet.js:717` |
-| `wlPayWin` | функція | `src/scripts/core/46-wallet.js:719` |
-| `curBalance` | функція | `src/scripts/core/46-wallet.js:728` |
-| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:729` |
-| `bookTrusted` | функція | `src/scripts/core/46-wallet.js:733` |
-| `wlBookDetailHTML` | функція | `src/scripts/core/46-wallet.js:734` |
-| `wlBookAdd` | функція | `src/scripts/core/46-wallet.js:744` |
-| `wlBookSheet` | функція | `src/scripts/core/46-wallet.js:757` |
-| `wlAccAdd` | функція | `src/scripts/core/46-wallet.js:771` |
-| `wlAccSheet` | функція | `src/scripts/core/46-wallet.js:786` |
-| `wlGoalPace` | функція | `src/scripts/core/46-wallet.js:838` |
-| `wlXferSheet` | функція | `src/scripts/core/46-wallet.js:842` |
-| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:863` |
-| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:874` |
-| `wlExchange` | функція | `src/scripts/core/46-wallet.js:891` |
-| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:937` |
-| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:945` |
-| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:947` |
-| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:949` |
-| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:950` |
-| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:996` |
-| `wlHistory` | функція | `src/scripts/core/46-wallet.js:998` |
-| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:1021` |
+| `wlExportCsv` | функція | `src/scripts/core/46-wallet.js:269` |
+| `wlCanSpend` | функція | `src/scripts/core/46-wallet.js:285` |
+| `wlCanTitle` | функція | `src/scripts/core/46-wallet.js:304` |
+| `wlCanHow` | функція | `src/scripts/core/46-wallet.js:306` |
+| `wlSimpleHTML` | функція | `src/scripts/core/46-wallet.js:309` |
+| `wlSimpleBind` | функція | `src/scripts/core/46-wallet.js:336` |
+| `wlMentorDigest` | функція | `src/scripts/core/46-wallet.js:360` |
+| `window.wlMentorDigest` | значення | `src/scripts/core/46-wallet.js:386` |
+| `WL_INS_KEY` | значення | `src/scripts/core/46-wallet.js:387` |
+| `wlInsBusy` | значення | `src/scripts/core/46-wallet.js:388` |
+| `wlOwner` | функція | `src/scripts/core/46-wallet.js:389` |
+| `wlInsGet` | функція | `src/scripts/core/46-wallet.js:390` |
+| `WL_INS_TOOL` | обʼєкт | `src/scripts/core/46-wallet.js:397` |
+| `wlInsRun` | функція | `src/scripts/core/46-wallet.js:402` |
+| `wlMentorHTML` | функція | `src/scripts/core/46-wallet.js:428` |
+| `wlMentorBind` | функція | `src/scripts/core/46-wallet.js:448` |
+| `wlBind` | функція | `src/scripts/core/46-wallet.js:460` |
+| `WL_SRC` | обʼєкт | `src/scripts/core/46-wallet.js:493` |
+| `wlSrc` | функція | `src/scripts/core/46-wallet.js:494` |
+| `wlFolderName` | функція | `src/scripts/core/46-wallet.js:495` |
+| `wlOpSheet` | функція | `src/scripts/core/46-wallet.js:497` |
+| `wlCommit` | функція | `src/scripts/core/46-wallet.js:552` |
+| `wlEnvEmptyOffer` | функція | `src/scripts/core/46-wallet.js:587` |
+| `wlOpMenu` | функція | `src/scripts/core/46-wallet.js:611` |
+| `wlOpEdit` | функція | `src/scripts/core/46-wallet.js:643` |
+| `wlLinkedNote` | функція | `src/scripts/core/46-wallet.js:665` |
+| `wlMissionSheet` | функція | `src/scripts/core/46-wallet.js:673` |
+| `wlQuestCheck` | функція | `src/scripts/core/46-wallet.js:686` |
+| `wlCurList` | функція | `src/scripts/core/46-wallet.js:708` |
+| `wlCurSave` | функція | `src/scripts/core/46-wallet.js:713` |
+| `wlPrefs` | функція | `src/scripts/core/46-wallet.js:718` |
+| `wlPrefSave` | функція | `src/scripts/core/46-wallet.js:726` |
+| `wlRemindDue` | функція | `src/scripts/core/46-wallet.js:731` |
+| `wlRemindHTML` | функція | `src/scripts/core/46-wallet.js:739` |
+| `wlRemindQuiet` | функція | `src/scripts/core/46-wallet.js:743` |
+| `wlRemTimer` | значення | `src/scripts/core/46-wallet.js:748` |
+| `wlRemindArm` | функція | `src/scripts/core/46-wallet.js:749` |
+| `wlRemindFire` | функція | `src/scripts/core/46-wallet.js:756` |
+| `wlDefAcc` | функція | `src/scripts/core/46-wallet.js:767` |
+| `wlPayWin` | функція | `src/scripts/core/46-wallet.js:769` |
+| `curBalance` | функція | `src/scripts/core/46-wallet.js:778` |
+| `wlTotalApprox` | функція | `src/scripts/core/46-wallet.js:779` |
+| `bookTrusted` | функція | `src/scripts/core/46-wallet.js:783` |
+| `wlBookDetailHTML` | функція | `src/scripts/core/46-wallet.js:784` |
+| `wlBookAdd` | функція | `src/scripts/core/46-wallet.js:794` |
+| `wlBookSheet` | функція | `src/scripts/core/46-wallet.js:807` |
+| `wlAccAdd` | функція | `src/scripts/core/46-wallet.js:821` |
+| `wlAccSheet` | функція | `src/scripts/core/46-wallet.js:836` |
+| `wlGoalPace` | функція | `src/scripts/core/46-wallet.js:888` |
+| `wlXferSheet` | функція | `src/scripts/core/46-wallet.js:892` |
+| `wlCurAdd` | функція | `src/scripts/core/46-wallet.js:913` |
+| `wlCurSheet` | функція | `src/scripts/core/46-wallet.js:924` |
+| `wlExchange` | функція | `src/scripts/core/46-wallet.js:941` |
+| `WL_ENV_TPL` | масив | `src/scripts/core/46-wallet.js:987` |
+| `WL_ENV_COLORS` | масив | `src/scripts/core/46-wallet.js:995` |
+| `wlSpendEnvs` | функція | `src/scripts/core/46-wallet.js:997` |
+| `wlEnvPick` | функція | `src/scripts/core/46-wallet.js:999` |
+| `wlEnvStarter` | функція | `src/scripts/core/46-wallet.js:1000` |
+| `wlHistKind` | значення | `src/scripts/core/46-wallet.js:1046` |
+| `wlHistory` | функція | `src/scripts/core/46-wallet.js:1048` |
+| `wlStartEdit` | функція | `src/scripts/core/46-wallet.js:1071` |
 
 ### `src/scripts/core/47-rules.js` — 31 сутностей
 
@@ -3064,46 +3070,46 @@
 | `FC_RUN_KEY` | значення | `src/scripts/core/55-focus.js:15` |
 | `fcLang` | функція | `src/scripts/core/55-focus.js:16` |
 | `FC_T` | обʼєкт | `src/scripts/core/55-focus.js:17` |
-| `fcT` | функція | `src/scripts/core/55-focus.js:43` |
-| `fcIdx` | значення | `src/scripts/core/55-focus.js:44` |
-| `fcReady` | функція | `src/scripts/core/55-focus.js:47` |
-| `fcRun` | функція | `src/scripts/core/55-focus.js:49` |
-| `fcRunSet` | функція | `src/scripts/core/55-focus.js:50` |
-| `fcLeft` | функція | `src/scripts/core/55-focus.js:51` |
-| `fcNowDec` | функція | `src/scripts/core/55-focus.js:52` |
-| `fcCands` | функція | `src/scripts/core/55-focus.js:55` |
-| `fcHadToday` | функція | `src/scripts/core/55-focus.js:74` |
-| `fcMakeBlock` | функція | `src/scripts/core/55-focus.js:77` |
-| `fcStepBlock` | функція | `src/scripts/core/55-focus.js:87` |
-| `fcDone` | функція | `src/scripts/core/55-focus.js:92` |
-| `fcStart` | функція | `src/scripts/core/55-focus.js:101` |
-| `fcBeep` | функція | `src/scripts/core/55-focus.js:108` |
-| `fcStartTimer` | функція | `src/scripts/core/55-focus.js:114` |
-| `fcStopTimer` | функція | `src/scripts/core/55-focus.js:120` |
-| `fcFinish` | функція | `src/scripts/core/55-focus.js:128` |
-| `fcLoop` | функція | `src/scripts/core/55-focus.js:138` |
-| `fcMMSS` | функція | `src/scripts/core/55-focus.js:149` |
-| `fcPaintTime` | функція | `src/scripts/core/55-focus.js:150` |
-| `fcBoardTasks` | функція | `src/scripts/core/55-focus.js:157` |
-| `fcHint` | функція | `src/scripts/core/55-focus.js:165` |
-| `fcFeed` | функція | `src/scripts/core/55-focus.js:173` |
-| `fcSeen` | функція | `src/scripts/core/55-focus.js:184` |
-| `fcMarkSeen` | функція | `src/scripts/core/55-focus.js:185` |
-| `fcUnseen` | функція | `src/scripts/core/55-focus.js:189` |
-| `fcBadge` | функція | `src/scripts/core/55-focus.js:194` |
-| `fcMate` | функція | `src/scripts/core/55-focus.js:205` |
-| `fcFeedHTML` | функція | `src/scripts/core/55-focus.js:210` |
-| `fcCapHTML` | функція | `src/scripts/core/55-focus.js:221` |
-| `fcGameHTML` | функція | `src/scripts/core/55-focus.js:228` |
-| `fcSaveThought` | функція | `src/scripts/core/55-focus.js:232` |
-| `fcDurHTML` | функція | `src/scripts/core/55-focus.js:246` |
-| `fcBodyHTML` | функція | `src/scripts/core/55-focus.js:249` |
-| `fcRender` | функція | `src/scripts/core/55-focus.js:290` |
-| `fcFeedAct` | функція | `src/scripts/core/55-focus.js:327` |
-| `fcClose` | функція | `src/scripts/core/55-focus.js:349` |
-| `fcKey` | функція | `src/scripts/core/55-focus.js:355` |
-| `openFocus` | функція | `src/scripts/core/55-focus.js:364` |
-| `window.openFocus` | значення | `src/scripts/core/55-focus.js:382` |
+| `fcT` | функція | `src/scripts/core/55-focus.js:45` |
+| `fcIdx` | значення | `src/scripts/core/55-focus.js:46` |
+| `fcReady` | функція | `src/scripts/core/55-focus.js:49` |
+| `fcRun` | функція | `src/scripts/core/55-focus.js:51` |
+| `fcRunSet` | функція | `src/scripts/core/55-focus.js:52` |
+| `fcLeft` | функція | `src/scripts/core/55-focus.js:53` |
+| `fcNowDec` | функція | `src/scripts/core/55-focus.js:54` |
+| `fcCands` | функція | `src/scripts/core/55-focus.js:57` |
+| `fcHadToday` | функція | `src/scripts/core/55-focus.js:76` |
+| `fcMakeBlock` | функція | `src/scripts/core/55-focus.js:79` |
+| `fcStepBlock` | функція | `src/scripts/core/55-focus.js:89` |
+| `fcDone` | функція | `src/scripts/core/55-focus.js:94` |
+| `fcStart` | функція | `src/scripts/core/55-focus.js:103` |
+| `fcBeep` | функція | `src/scripts/core/55-focus.js:110` |
+| `fcStartTimer` | функція | `src/scripts/core/55-focus.js:116` |
+| `fcStopTimer` | функція | `src/scripts/core/55-focus.js:122` |
+| `fcFinish` | функція | `src/scripts/core/55-focus.js:130` |
+| `fcLoop` | функція | `src/scripts/core/55-focus.js:140` |
+| `fcMMSS` | функція | `src/scripts/core/55-focus.js:151` |
+| `fcPaintTime` | функція | `src/scripts/core/55-focus.js:152` |
+| `fcBoardTasks` | функція | `src/scripts/core/55-focus.js:159` |
+| `fcHint` | функція | `src/scripts/core/55-focus.js:167` |
+| `fcFeed` | функція | `src/scripts/core/55-focus.js:175` |
+| `fcSeen` | функція | `src/scripts/core/55-focus.js:187` |
+| `fcMarkSeen` | функція | `src/scripts/core/55-focus.js:188` |
+| `fcUnseen` | функція | `src/scripts/core/55-focus.js:192` |
+| `fcBadge` | функція | `src/scripts/core/55-focus.js:197` |
+| `fcMate` | функція | `src/scripts/core/55-focus.js:208` |
+| `fcFeedHTML` | функція | `src/scripts/core/55-focus.js:213` |
+| `fcCapHTML` | функція | `src/scripts/core/55-focus.js:225` |
+| `fcGameHTML` | функція | `src/scripts/core/55-focus.js:232` |
+| `fcSaveThought` | функція | `src/scripts/core/55-focus.js:236` |
+| `fcDurHTML` | функція | `src/scripts/core/55-focus.js:250` |
+| `fcBodyHTML` | функція | `src/scripts/core/55-focus.js:253` |
+| `fcRender` | функція | `src/scripts/core/55-focus.js:294` |
+| `fcFeedAct` | функція | `src/scripts/core/55-focus.js:331` |
+| `fcClose` | функція | `src/scripts/core/55-focus.js:355` |
+| `fcKey` | функція | `src/scripts/core/55-focus.js:361` |
+| `openFocus` | функція | `src/scripts/core/55-focus.js:370` |
+| `window.openFocus` | значення | `src/scripts/core/55-focus.js:388` |
 
 ### `src/scripts/core/56-run.js` — 50 сутностей
 

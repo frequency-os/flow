@@ -44,7 +44,7 @@
     ensureCards();
     if(wlMode()!=='detail'){ const sb=document.getElementById('finSub'); if(sb) sb.textContent='гаманець героя · '+MO_NAMES[+wlYm().slice(5,7)-1].toLowerCase(); }
     if(wlMode()==='simple'){
-      body.innerHTML=wlModeSeg()+wlSimpleHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); return; }
+      body.innerHTML=wlModeSeg()+wlRemindHTML()+wlSimpleHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); return; }
     if(wlMode()==='mentor'){ body.innerHTML=wlModeSeg()+wlMentorHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlMentorBind(body); return; }
     // інша книга — свій компактний екран (конверти, План, віджети й інші валюти — в «Особистому»)
     if(booksOn()&&bookActive()!=='personal'){ body.innerHTML=wlModeSeg()+wlBookDetailHTML(bookActive())+'<div class="jn-pad"></div>'; wlBind(body); return; }
@@ -54,7 +54,7 @@
     let envAll=0; try{ envAll=Math.max(0,envTotalSaved()); }catch(_){} const envOther=Math.max(0,Math.round((envAll-pz)*100)/100);
     const sub=document.getElementById('finSub'); if(sub) sub.textContent='гаманець героя · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase();
     const csD=wlCanSpend(ym);
-    let h=wlModeSeg()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlCanTitle(csD))}</small><b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b><span class="wl-sp"><span>усього <b>${wlMoney(bal+envAll)}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> на день</span>`:''}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
+    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlCanTitle(csD))}</small><b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b><span class="wl-sp"><span>усього <b>${wlMoney(bal+envAll)}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> на день</span>`:''}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
       ${wlChipsHTML()}
       <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlxfer aria-label="Переказ між рахунками">⇄</button></div>${wlQuickHTML()}
       <button class="wl-work" data-wlwork><span>⏱</span><b>Робота</b><small>години й зарплата</small><i aria-hidden="true">›</i></button>
@@ -227,6 +227,7 @@
       <div class="wl-set-h">${wlT('Записи','Entries')}</div><div class="wl-set-g">
         ${row('acc',wlT('Витрата з рахунку','Spend from'),wlT('що підставляти у «− Витрата»','preselected in “− Expense”'),da?da.name:'')}
         ${row('quick',wlT('Швидкі суми','Quick amounts'),'',P.quick.join(' · '))}
+        ${row('remind',wlT('Нагадати записати','Remind to record'),wlT('якщо за день жодного запису','if nothing recorded that day'),P.remind||wlT('вимкнено','off'))}
         ${bk==='personal'||!booksOn()?row('rec',wlT('Регулярні платежі','Recurring bills'),'',String((recurring||[]).length)):''}
         ${bk==='personal'||!booksOn()?row('cur',wlT('Головна валюта','Main currency'),'',curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur())):''}
       </div>
@@ -248,6 +249,15 @@
       on('quick',()=>inputModal({title:wlT('Швидкі суми — до 4, через пробіл','Up to 4 amounts, space-separated'), value:P.quick.join(' '), placeholder:'75 150 500', onOk:v=>{
         const q=String(v||'').split(/[\s;]+|,(?=\s)/).map(x=>Math.round(parseFloat(x.replace(',','.'))*100)/100).filter(n=>n>0&&n<1e7).slice(0,4);
         if(!q.length){ plToast(wlT('Вкажи хоч одну суму','Enter at least one amount')); return; } wlPrefSave({quick:q}); after(); }}));
+      on('remind',()=>{
+        const set=v=>{ if(wlPrefSave({remind:v})===false) return;
+          if(v&&'Notification' in window&&Notification.permission==='default'){ try{ const pr=Notification.requestPermission(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(_){} }   // тап людини — можна спитати дозвіл
+          plToast(v?wlT('Нагадаю о '+v+', якщо за день не буде записів','Will remind at '+v+' if nothing is recorded'):wlT('Нагадування вимкнено','Reminder off')); after(); };
+        actionSheet({title:wlT('Нагадати записати','Remind to record'), sub:wlT('Лише в дні без жодного запису. Спрацьовує, коли Frequency відкрито; якщо закрито — картка, щойно відкриєш.','Only on days with no entries. Fires while Frequency is open; otherwise a card when you open it.'),
+          items:['20:00','21:00','22:00'].map(t=>({ic:P.remind===t?'target':'refresh', label:t+(P.remind===t?' · '+wlT('зараз','now'):''), onClick:()=>set(t)}))
+            .concat([{ic:'edit', label:wlT('Свій час…','Custom time…'), onClick:()=>inputModal({title:wlT('О котрій? Напр. 21:30','What time? E.g. 21:30'), value:P.remind||'21:00', placeholder:'21:00', onOk:v=>{
+              const t=String(v||'').trim().replace('.',':').replace(/^(\d):/,'0$1:'); if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){ plToast(wlT('Формат: 21:00','Format: 21:00')); return; } set(t); }})}])
+            .concat(P.remind?[{ic:'trash', label:wlT('Вимкнути','Turn off'), onClick:()=>set('')}]:[])}); });
       on('rec',()=>{ finView='envelopes'; renderFinance(); });
       on('cur',()=>curPickSheet(()=>renderFinance()));
       on('accs',()=>actionSheet({title:wlT('Рахунки й книги','Accounts & books'), items:accList().filter(a=>bookOf(a)===bk).map(a=>({ic:a.kind==='save'?'target':'refresh', label:a.name+' · '+wlMoney(accBalance(a.id)), sub:a.nochip?wlT('сховано з головної','hidden from main'):'', onClick:()=>wlAccSheet(a.id)}))
@@ -448,6 +458,7 @@
   }
 
   function wlBind(c){
+    c.querySelectorAll('[data-wlrem]').forEach(b=>b.onclick=()=>{ if(b.dataset.wlrem==='out') wlOpSheet('out'); else wlRemindQuiet(); });   // «Нагадати записати»
     { const bp=c.querySelector('[data-wlbookpick]'); if(bp) bp.onclick=()=>wlBookPick(); }
     { const pl=c.querySelector('[data-wlplus]'); if(pl) pl.onclick=()=>wlPlusMenu(); }
     { const st=c.querySelector('[data-wlset]'); if(st) st.onclick=()=>wlSettings(); }
@@ -708,11 +719,50 @@
     let p={}; try{ p=JSON.parse(localStorage.getItem('wl_prefs')||'{}')||{}; }catch(_){}
     const pay=parseInt(p.pay,10), keep=+p.keep, q=Array.isArray(p.quick)?p.quick.map(Number).filter(n=>n>0&&n<1e7).map(n=>Math.round(n*100)/100).slice(0,4):null;
     // невідомі ключі (з новішої збірки) — зберігаємо, щоб запис звідси їх не стер (keepExtras, 08-finance.js)
-    return keepExtras(p,['pay','keep','quick','acc'],{pay:pay>=1&&pay<=28?pay:0, keep:keep>0&&keep<1e9?Math.round(keep):0, quick:q&&q.length?q:[75,150,500], acc:typeof p.acc==='string'&&/^[\w-]{1,40}$/.test(p.acc)?p.acc:''});
+    const rm=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(p.remind||''))?p.remind:'', qt=/^\d{4}-\d{2}-\d{2}$/.test(String(p.quiet||''))?p.quiet:'';   // «Нагадати записати» (03.12.2026)
+    return keepExtras(p,['pay','keep','quick','acc','remind','quiet'],{pay:pay>=1&&pay<=28?pay:0, keep:keep>0&&keep<1e9?Math.round(keep):0, quick:q&&q.length?q:[75,150,500], acc:typeof p.acc==='string'&&/^[\w-]{1,40}$/.test(p.acc)?p.acc:'', remind:rm, quiet:qt});
   }
   // до першої звірки з хмарою не пишемо: основа могла бути старою й затерла б налаштування з іншого пристрою (рецензія 01.12)
-  function wlPrefSave(patch){ if(typeof window.prefsCaught==='function'&&!window.prefsCaught()){ plToast(wlT('Гаманець ще звіряється з хмарою — спробуй за хвилину','Still syncing — try again in a minute')); return false; } try{ prefSet('wl_prefs', JSON.stringify(Object.assign(wlPrefs(),patch||{}))); }catch(_){} }
-  try{ prefCatchup('wl_prefs', ()=>{ try{ renderFinance(); }catch(_){} }); }catch(_){}
+  function wlPrefSave(patch){ if(typeof window.prefsCaught==='function'&&!window.prefsCaught()){ plToast(wlT('Гаманець ще звіряється з хмарою — спробуй за хвилину','Still syncing — try again in a minute')); return false; } try{ prefSet('wl_prefs', JSON.stringify(Object.assign(wlPrefs(),patch||{}))); }catch(_){} try{ wlRemindArm(); }catch(_){} }
+  try{ prefCatchup('wl_prefs', ()=>{ try{ renderFinance(); }catch(_){} try{ wlRemindArm(); }catch(_){} }); }catch(_){}
+  /* ════ «Нагадати записати» (03.12.2026, варіант А): лише в застосунку, без сервера ════
+     Після заданого часу, якщо за день нема жодного запису: картка в Гаманці, пункт у стрічці «Фокусу» на Огляді,
+     а якщо Frequency відкрито рівно тоді — системне сповіщення (коли людина його дозволила). Закритий застосунок не будимо. */
+  function wlRemindDue(){
+    const P=wlPrefs(); if(!P.remind) return false;
+    if(window.storeKeyReady&&window.storeKeyReady('fin_ops')!==true) return false;   // записи ще не прочитано — не кажемо «нічого нема»
+    const td=ymdLocal(); if(P.quiet===td) return false;
+    const hm=P.remind.split(':').map(Number), now=new Date();
+    if(now.getHours()*60+now.getMinutes()<hm[0]*60+hm[1]) return false;
+    return !(finOps||[]).some(o=>o&&o.date===td&&!String(o.id||'').startsWith('start_'));
+  }
+  function wlRemindHTML(){ if(!wlRemindDue()) return '';
+    return `<div class="wl-rem" role="status"><span class="wl-rem-i" aria-hidden="true">🔔</span><div class="wl-rem-b"><b>${esc(wlT('Сьогодні ще нічого не записано','Nothing recorded today'))}</b><small>${esc(wlT('Одна витрата — і день у Гаманці закрито','One entry and today is done'))}</small>
+      <div class="wl-rem-a"><button class="pri" data-wlrem="out">${esc(wlT('− Витрата','− Expense'))}</button><button data-wlrem="quiet">${esc(wlT('Без витрат','No spending'))}</button></div></div></div>`;
+  }
+  function wlRemindQuiet(){
+    if(wlPrefSave({quiet:ymdLocal()})===false) return false;
+    plToast(wlT('Добре — сьогодні більше не нагадаю','OK — no more reminders today'));
+    try{ renderFinance(); }catch(_){} try{ fcBadge(); }catch(_){} return true;
+  }
+  let wlRemTimer=null, wlRemShownDay='';
+  function wlRemindArm(){
+    if(wlRemTimer){ clearTimeout(wlRemTimer); wlRemTimer=null; }
+    const P=wlPrefs(); if(!P.remind) return;
+    const hm=P.remind.split(':').map(Number), now=new Date(), at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),hm[0],hm[1],5);
+    if(at<=now) at.setDate(at.getDate()+1);
+    wlRemTimer=setTimeout(()=>{ wlRemTimer=null; wlRemindFire(); wlRemindArm(); }, Math.min(at-now,24*3600e3));
+  }
+  function wlRemindFire(){
+    const td=ymdLocal(); if(wlRemShownDay===td||!wlRemindDue()) return; wlRemShownDay=td;
+    try{ if(document.getElementById('scr-finance')?.classList.contains('active')) renderFinance(); }catch(_){}
+    try{ fcBadge(); }catch(_){}
+    const body=wlT('Сьогодні ще нічого не записано в Гаманці','Nothing recorded in Wallet today');
+    try{ if('Notification' in window&&Notification.permission==='granted'){
+      const plain=()=>{ try{ new Notification('Frequency',{body}); }catch(_){} };
+      if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification('Frequency',{body, tag:'wl-remind'})).catch(plain); else plain(); } }catch(_){}
+  }
+  try{ wlRemindArm(); }catch(_){}
   // рахунок витрати: з налаштувань, якщо він у цій книзі і не накопичення; інакше перший на витрати
   function wlDefAcc(bk){ const id=wlPrefs().acc, a=id&&accById(id); return a&&!a.ghost&&a.kind!=='save'&&bookOf(a)===bk?id:bookFirstAcc(bk); }
   // найближчий день зарплати (сьогоднішній — уже наступного місяця) і регулярні платежі до нього
