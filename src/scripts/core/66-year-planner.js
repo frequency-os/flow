@@ -281,7 +281,7 @@
   }
   function ypHTML(){
     const goals=mrActive(), g=ypCur(goals), free=ypFreeWishes();
-    const backL=(ypView==='goal'&&ypFromWall)?ypT('‹ Мої цілі','‹ My goals')
+    const backL=(ypView==='goal'&&ypFromWall)?ypT('‹ Усі цілі','‹ All goals')
       :ypBack==='journal'?ypT('‹ Журнал','‹ Journal')
       :ypBack==='plan'?ypT('‹ План','‹ Plan')
       :(ypBack==='folder'&&moOwnFolder(ypBackFk))?'‹ '+String(folders[ypBackFk].name||ypT('Папка','Folder')).slice(0,24):ypT('‹ Огляд','‹ Overview');
@@ -315,7 +315,7 @@
   function ypBind(root, cur, rer){
     const q=s=>root.querySelectorAll(s);
     q('[data-ypback]').forEach(b=>b.onclick=()=>{
-      if(ypView==='goal'&&ypFromWall){ ypView='wall'; ypFromWall=false; ypRender(); window.scrollTo(0,0); return; }   // «‹ Мої цілі»
+      if(ypView==='goal'&&ypFromWall){ ypView='wall'; ypFromWall=false; ypRender(); window.scrollTo(0,0); return; }   // «‹ Усі цілі»
       if(ypBack==='journal') goJournal(); else if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
     q('[data-ypmap]').forEach(b=>b.onclick=()=>goWishes({back:goYearPlanBack, label:ypT('‹ Мої цілі','‹ My goals')}));
     q('[data-ypg]').forEach(b=>b.onclick=()=>{
