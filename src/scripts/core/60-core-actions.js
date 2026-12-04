@@ -23,7 +23,12 @@
         sayIn:(m,l)=>'Дохід '+m+' — «'+l+'»', sayOut:(m,l)=>'Витрата '+m+' — «'+l+'»', sayEnv:(m,n)=>'Покласти '+m+' у конверт «'+n+'»',
         sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у меті «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
         noFolder:'Папку не знайдено', noBlocks:'Нема блоків, які можна додати', manyBlocks:n=>'Забагато блоків за раз — до '+n,
-        sayBlocks:(f,L)=>'Додати в папку «'+f+'»: '+L, doneBlocks:(n,f)=>'Додано '+n+' в «'+f+'»'},
+        sayBlocks:(f,L)=>'Додати в папку «'+f+'»: '+L, doneBlocks:(n,f)=>'Додано '+n+' в «'+f+'»',
+        goalName:'Дай цілі назву', msText:'Напиши, що це за крок', msYm:'Місяць — у форматі РРРР-ММ', msPast:'Цей місяць уже минув',
+        doneGoal:n=>'Ціль «'+n+'» створено', doneMs:t=>'Крок «'+t+'» додано',
+        // шторка Флоу говорить словами екрана: на сторінці цілі віха називається «крок»
+        sayGoal:(n,main,e)=>'Створити ціль '+e+' «'+n+'»'+(main?' — вона стане головною ціллю року':''),
+        sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»'},
       en:{wait:'Still syncing with the cloud — try again in a minute', amount:'Enter an amount', noGoal:'Goal not found',
         noStep:'This step is already done or missing', noEnv:'Envelope not found', hasFolder:'This goal already has a folder',
         unknown:'Unknown action', cancelled:'Cancelled', in:'Income', out:'Expense', folder:n=>'Folder '+n, top:'Top-up',
@@ -32,7 +37,11 @@
         sayIn:(m,l)=>'Income '+m+' — “'+l+'”', sayOut:(m,l)=>'Expense '+m+' — “'+l+'”', sayEnv:(m,n)=>'Put '+m+' into envelope “'+n+'”',
         sayStep:(s,g)=>'Mark step “'+s+'” done in goal “'+g+'”', sayFolder:n=>'Create folder “'+n+'”',
         noFolder:'Folder not found', noBlocks:'No blocks that can be added', manyBlocks:n=>'Too many blocks at once — up to '+n,
-        sayBlocks:(f,L)=>'Add to folder “'+f+'”: '+L, doneBlocks:(n,f)=>'Added '+n+' to “'+f+'”'}
+        sayBlocks:(f,L)=>'Add to folder “'+f+'”: '+L, doneBlocks:(n,f)=>'Added '+n+' to “'+f+'”',
+        goalName:'Give the goal a name', msText:'Say what the step is', msYm:'Month must be YYYY-MM', msPast:'That month has already passed',
+        doneGoal:n=>'Goal “'+n+'” created', doneMs:t=>'Step “'+t+'” added',
+        sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
+        sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”'}
     };
     const caT=k=>CA_T[caLang()][k];
     function caReady(keys){ try{ return typeof window.storeKeyReady!=='function'||keys.every(k=>window.storeKeyReady(k)===true); }catch(_){ return false; } }
@@ -113,6 +122,83 @@
         const fresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} };
         fresh();
         return { msg:caT('doneStep')(v.st.name||v.st.t||''), undo(){ v.st.done=false; saveGoals(); fresh(); } };
+      }
+    };
+
+    /* ── goal.create і milestone.add (ядро, етап 3 — «Мої цілі», 04.12.2026) ──
+       До цього ціль складали у восьми місцях, і кожне по-своєму: кнопка «＋ Нова ціль» писала роль, статус,
+       розклад і бюджет, а Флоу — лише назву й колір. Тепер склад цілі описано тут один раз, і його кличуть
+       і кнопка (57-my-plan.js, mrNewGoal), і Флоу (12-ai-agent.js, flowToolGoals). Обʼєкт — поле в поле той,
+       що писала кнопка; порядок полів теж. Віха («крок» на сторінці цілі) = {id, ym, t, done} у goal.ms.
+       Текст від Флоу (by:'flow') додатково чиститься від лапок і переносів: він іде в шторку «Так / Ні»,
+       і модель не повинна «дописати» її іншою ціллю. Нових ключів сховища нема, міграції нема. */
+    const caRnd=()=>Math.random().toString(36).slice(2,8);
+    // лапки всіх видів і невидимі керівні символи (напрям тексту, нульова ширина) → пробіл; апостроф лишається («пʼять», «п’ять»)
+    const caFlowTxt=(v,n)=>String(v==null?'':v)
+      .replace(/[\u0000-\u001F\u007F\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF«»"“”„‟‹›《》≪≫＂]+/g,' ')
+      .replace(/\s+/g,' ').trim().slice(0,n);
+    // місяць для шторки: рік видно завжди, коли він не поточний («грудень 2027», а не просто «грудень»)
+    const caMonth=ym=>{ const m=mrMonth(ym,true), y=String(ym).slice(0,4); return (y!==ymdLocal().slice(0,4)&&m.indexOf(y)<0)?m+' '+y:m; };
+    const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+      try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };
+    const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
+
+    ACTIONS['goal.create']={
+      id:'goal.create', fields:{name:'text≤80', emoji:'emoji?', color:'color?', main:'bool?'}, keys:['goals_data'],
+      check(inp,by){
+        const name=by==='flow'?caFlowTxt(inp.name,80):caStr(inp.name,80); if(!name) return {why:caT('goalName')};
+        const n=Array.isArray(goalsData.goals)?goalsData.goals.length:0;
+        // головна ціль одна: не сказали — головною стає перша (як пропонує кнопка і як робить план року пакетом)
+        const main=typeof inp.main==='boolean'?inp.main:!caHasMain();
+        const emoji=(inp.emoji!==undefined&&inp.emoji!==null&&inp.emoji!=='')?safeEmoji(inp.emoji,'🎯'):'🎯';
+        const color=safeColor(inp.color||JN_COLORS[n%JN_COLORS.length],JN_COLORS[0]);
+        return {val:{name, emoji, color, main}};
+      },
+      say(v){ return caT('sayGoal')(v.name, v.main, v.emoji); },
+      run(v,by){
+        if(!Array.isArray(goalsData.goals)) goalsData.goals=[];
+        // Флоу ніколи не знімає «головну» з наявної цілі: якщо поки висіла шторка, головна зʼявилась
+        // (синк з іншого пристрою) — нова стає побічною. Людина вибирає сама перемикачем у формі.
+        const main=by==='flow'?(v.main&&!caHasMain()):v.main;
+        const g={ id:'g_m_'+Date.now()+'_'+caRnd(), steps:[], track:{}, days:{}, open:true, ms:[],
+          name:v.name, emoji:v.emoji, color:v.color, role:main?'main':'side', status:'active', from:'', to:'',
+          sched:{dows:[], min:45, h:18, start:ymdLocal(), end:'', plan:false}, budget:{hWeek:0, money:0}, reward:null, folderKey:null };
+        if(by==='flow') g._src='ai';
+        const demoted=[];
+        if(main) goalsData.goals.forEach(x=>{ if(x&&jnRole(x)==='main'){ x.role='side'; demoted.push(x); } });
+        goalsData.goals.push(g); saveGoals(); caGoalsFresh();
+        return { msg:caT('doneGoal')(v.name), key:g.id,
+          undo(){
+            const i=(goalsData.goals||[]).indexOf(g); if(i<0) return;
+            goalsData.goals.splice(i,1);
+            // попередня головна знову головна — якщо за цей час головною не зробили іншу
+            if(!caHasMain()) demoted.forEach(x=>{ if(goalsData.goals.indexOf(x)>=0) x.role='main'; });
+            saveGoals(); caGoalsFresh();
+          } };
+      }
+    };
+
+    ACTIONS['milestone.add']={
+      id:'milestone.add', fields:{goalId:'id', t:'text≤80', ym:'YYYY-MM?'}, keys:['goals_data'],
+      check(inp,by){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const t=by==='flow'?caFlowTxt(inp.t,80):caStr(inp.t,80); if(!t) return {why:caT('msText')};
+        const cur=ymdLocal().slice(0,7), ym=(inp.ym==null||inp.ym==='')?cur:String(inp.ym).trim();
+        if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) return {why:caT('msYm')};
+        if(by==='flow'&&ym<cur) return {why:caT('msPast')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), t, ym}};
+      },
+      say(v){ return caT('sayMs')(v.t, caMonth(v.ym), v.gname); },
+      run(v,by){
+        // поки людина думала над шторкою, ціль могли видалити
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        if(!Array.isArray(g.ms)) g.ms=[];
+        const m={ id:(by==='flow'?'ms_ai_':'ms_m_')+Date.now()+'_'+caRnd(), ym:v.ym, t:v.t, done:false };
+        g.ms.push(m); saveGoals(); caGoalsFresh();
+        return { msg:caT('doneMs')(v.t), key:v.gid, ids:{ms:m.id},
+          undo(){ const q=jnGoalById(v.gid); if(!q||!Array.isArray(q.ms)) return;
+            const i=q.ms.indexOf(m); if(i<0) return;
+            q.ms.splice(i,1); saveGoals(); caGoalsFresh(); } };
       }
     };
 
@@ -251,7 +337,7 @@
       const a=ACTIONS[id]; if(!a) return {ok:false, why:caT('unknown')};
       const ready=a.ready?a.ready(inp):true;
       if(!ready||!caReady(a.keys)){ if(!opts.quiet) try{ plToast(caT('wait')); }catch(_){} return {ok:false, why:caT('wait')}; }
-      const c=a.check(inp);
+      const c=a.check(inp,by);
       if(!c||!c.val){ const why=(c&&c.why)||caT('unknown'); if(!opts.quiet) try{ plToast(why); }catch(_){} return {ok:false, why}; }
       if(by==='flow'){
         // без «Так» людини Флоу нічого не пише (етап 3 підключить сюди інструменти агента)

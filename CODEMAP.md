@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 114 |
-| Рядків JS | 46726 |
+| Рядків JS | 47111 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
-| Сутностей верхнього рівня | 3782 |
+| Сутностей верхнього рівня | 3802 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -43,7 +43,7 @@
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 563 | 70 |
-| `src/scripts/core/12-ai-agent.js` | 2506 | 116 |
+| `src/scripts/core/12-ai-agent.js` | 2514 | 116 |
 | `src/scripts/core/13-pets.js` | 234 | 16 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/15-flow-spot.js` | 1970 | 102 |
@@ -90,15 +90,15 @@
 | `src/scripts/core/55-focus.js` | 397 | 43 |
 | `src/scripts/core/56-run.js` | 347 | 50 |
 | `src/scripts/core/57-core.js` | 179 | 17 |
-| `src/scripts/core/57-my-plan.js` | 486 | 50 |
+| `src/scripts/core/57-my-plan.js` | 492 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 275 | 19 |
+| `src/scripts/core/60-core-actions.js` | 361 | 24 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
 | `src/scripts/core/65-plan.js` | 368 | 58 |
-| `src/scripts/core/66-year-planner.js` | 1232 | 138 |
+| `src/scripts/core/66-year-planner.js` | 1240 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
@@ -134,10 +134,10 @@
 | `tools/test-month.js` | 198 | 7 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
-| `worker/flow-ai-worker.js` | 595 | 20 |
+| `worker/flow-ai-worker.js` | 726 | 35 |
 | `worker/preview-worker.js` | 269 | 24 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
-| `worker/test-worker.mjs` | 188 | 11 |
+| `worker/test-worker.mjs` | 334 | 11 |
 
 ## Файли CSS
 
@@ -1222,68 +1222,68 @@
 | `aiRemindWhen` | функція | `src/scripts/core/12-ai-agent.js:851` |
 | `flowToolPlanner` | функція | `src/scripts/core/12-ai-agent.js:858` |
 | `flowToolGoals` | функція | `src/scripts/core/12-ai-agent.js:971` |
-| `aiPlanDateValid` | функція | `src/scripts/core/12-ai-agent.js:1036` |
-| `flowToolFolderPlan` | функція | `src/scripts/core/12-ai-agent.js:1039` |
-| `FB_MAXSUB` | значення | `src/scripts/core/12-ai-agent.js:1088` |
-| `FB_TEXT` | обʼєкт | `src/scripts/core/12-ai-agent.js:1089` |
-| `fbNorm` | функція | `src/scripts/core/12-ai-agent.js:1090` |
-| `aiFbBlocks` | функція | `src/scripts/core/12-ai-agent.js:1091` |
-| `aiFbDetail` | функція | `src/scripts/core/12-ai-agent.js:1100` |
-| `flowToolFolderBuild` | функція | `src/scripts/core/12-ai-agent.js:1107` |
-| `aiFolderDocReady` | функція | `src/scripts/core/12-ai-agent.js:1223` |
-| `aiFolderDocText` | функція | `src/scripts/core/12-ai-agent.js:1226` |
-| `aiFolderDocRows` | функція | `src/scripts/core/12-ai-agent.js:1236` |
-| `flowToolFolderTasks` | функція | `src/scripts/core/12-ai-agent.js:1267` |
-| `aiToolConfirm` | функція | `src/scripts/core/12-ai-agent.js:1335` |
-| `flowToolYearPlan` | функція | `src/scripts/core/12-ai-agent.js:1358` |
-| `aiFinConfirm` | функція | `src/scripts/core/12-ai-agent.js:1381` |
-| `flowToolOpEdit` | функція | `src/scripts/core/12-ai-agent.js:1388` |
-| `aiUndoFinEdit` | функція | `src/scripts/core/12-ai-agent.js:1457` |
-| `flowToolFinance` | функція | `src/scripts/core/12-ai-agent.js:1473` |
-| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:1623` |
-| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:1673` |
-| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:1694` |
-| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:1720` |
-| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:1729` |
-| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:1786` |
-| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:1787` |
-| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:1794` |
-| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:1799` |
-| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:1804` |
-| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:1815` |
-| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:1833` |
-| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:1839` |
-| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:1915` |
-| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:1925` |
-| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:1926` |
-| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:1927` |
-| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:1931` |
-| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:1949` |
-| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:1959` |
-| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:1960` |
-| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:1965` |
-| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2046` |
-| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2054` |
-| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2074` |
-| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2118` |
-| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2122` |
-| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2153` |
-| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2158` |
-| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2168` |
-| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2169` |
-| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2179` |
-| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2180` |
-| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2182` |
-| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2194` |
-| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2208` |
-| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2215` |
-| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2222` |
-| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2242` |
-| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2250` |
-| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2268` |
-| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2291` |
-| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2381` |
-| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2397` |
+| `aiPlanDateValid` | функція | `src/scripts/core/12-ai-agent.js:1044` |
+| `flowToolFolderPlan` | функція | `src/scripts/core/12-ai-agent.js:1047` |
+| `FB_MAXSUB` | значення | `src/scripts/core/12-ai-agent.js:1096` |
+| `FB_TEXT` | обʼєкт | `src/scripts/core/12-ai-agent.js:1097` |
+| `fbNorm` | функція | `src/scripts/core/12-ai-agent.js:1098` |
+| `aiFbBlocks` | функція | `src/scripts/core/12-ai-agent.js:1099` |
+| `aiFbDetail` | функція | `src/scripts/core/12-ai-agent.js:1108` |
+| `flowToolFolderBuild` | функція | `src/scripts/core/12-ai-agent.js:1115` |
+| `aiFolderDocReady` | функція | `src/scripts/core/12-ai-agent.js:1231` |
+| `aiFolderDocText` | функція | `src/scripts/core/12-ai-agent.js:1234` |
+| `aiFolderDocRows` | функція | `src/scripts/core/12-ai-agent.js:1244` |
+| `flowToolFolderTasks` | функція | `src/scripts/core/12-ai-agent.js:1275` |
+| `aiToolConfirm` | функція | `src/scripts/core/12-ai-agent.js:1343` |
+| `flowToolYearPlan` | функція | `src/scripts/core/12-ai-agent.js:1366` |
+| `aiFinConfirm` | функція | `src/scripts/core/12-ai-agent.js:1389` |
+| `flowToolOpEdit` | функція | `src/scripts/core/12-ai-agent.js:1396` |
+| `aiUndoFinEdit` | функція | `src/scripts/core/12-ai-agent.js:1465` |
+| `flowToolFinance` | функція | `src/scripts/core/12-ai-agent.js:1481` |
+| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:1631` |
+| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:1681` |
+| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:1702` |
+| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:1728` |
+| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:1737` |
+| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:1794` |
+| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:1795` |
+| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:1802` |
+| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:1807` |
+| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:1812` |
+| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:1823` |
+| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:1841` |
+| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:1847` |
+| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:1923` |
+| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:1933` |
+| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:1934` |
+| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:1935` |
+| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:1939` |
+| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:1957` |
+| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:1967` |
+| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:1968` |
+| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:1973` |
+| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2054` |
+| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2062` |
+| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2082` |
+| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2126` |
+| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2130` |
+| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2161` |
+| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2166` |
+| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2176` |
+| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2177` |
+| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2187` |
+| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2188` |
+| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2190` |
+| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2202` |
+| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2216` |
+| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2223` |
+| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2230` |
+| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2250` |
+| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2258` |
+| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2276` |
+| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2299` |
+| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2389` |
+| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2405` |
 
 ### `src/scripts/core/13-pets.js` — 16 сутностей
 
@@ -3278,14 +3278,14 @@
 | `mrMoveSheet` | функція | `src/scripts/core/57-my-plan.js:309` |
 | `mrDeposit` | функція | `src/scripts/core/57-my-plan.js:334` |
 | `mrAddStep` | функція | `src/scripts/core/57-my-plan.js:348` |
-| `mrAddPhoto` | функція | `src/scripts/core/57-my-plan.js:361` |
-| `mrLinkWish` | функція | `src/scripts/core/57-my-plan.js:386` |
-| `mrNewGoal` | функція | `src/scripts/core/57-my-plan.js:403` |
-| `mrMoneyHTML` | функція | `src/scripts/core/57-my-plan.js:444` |
-| `mrRules` | функція | `src/scripts/core/57-my-plan.js:460` |
-| `mrRulesHTML` | функція | `src/scripts/core/57-my-plan.js:461` |
-| `mrRuleEdit` | функція | `src/scripts/core/57-my-plan.js:467` |
-| `mrRuleMenu` | функція | `src/scripts/core/57-my-plan.js:479` |
+| `mrAddPhoto` | функція | `src/scripts/core/57-my-plan.js:363` |
+| `mrLinkWish` | функція | `src/scripts/core/57-my-plan.js:388` |
+| `mrNewGoal` | функція | `src/scripts/core/57-my-plan.js:405` |
+| `mrMoneyHTML` | функція | `src/scripts/core/57-my-plan.js:450` |
+| `mrRules` | функція | `src/scripts/core/57-my-plan.js:466` |
+| `mrRulesHTML` | функція | `src/scripts/core/57-my-plan.js:467` |
+| `mrRuleEdit` | функція | `src/scripts/core/57-my-plan.js:473` |
+| `mrRuleMenu` | функція | `src/scripts/core/57-my-plan.js:485` |
 
 ### `src/scripts/core/58-moods.js` — 41 сутностей
 
@@ -3333,29 +3333,34 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 19 сутностей
+### `src/scripts/core/60-core-actions.js` — 24 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `caLang` | функція | `src/scripts/core/60-core-actions.js:16` |
 | `CA_T` | обʼєкт | `src/scripts/core/60-core-actions.js:17` |
-| `caT` | функція | `src/scripts/core/60-core-actions.js:37` |
-| `caReady` | функція | `src/scripts/core/60-core-actions.js:38` |
-| `caStr` | функція | `src/scripts/core/60-core-actions.js:39` |
-| `caAmt` | функція | `src/scripts/core/60-core-actions.js:40` |
-| `caGoal` | функція | `src/scripts/core/60-core-actions.js:41` |
-| `caFresh` | функція | `src/scripts/core/60-core-actions.js:42` |
-| `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:45` |
-| `caMoney` | функція | `src/scripts/core/60-core-actions.js:46` |
-| `BA_MAX` | значення | `src/scripts/core/60-core-actions.js:168` |
-| `BA_TEXT` | обʼєкт | `src/scripts/core/60-core-actions.js:171` |
-| `baWboard` | функція | `src/scripts/core/60-core-actions.js:172` |
-| `baHasSubs` | функція | `src/scripts/core/60-core-actions.js:173` |
-| `baFresh` | функція | `src/scripts/core/60-core-actions.js:174` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:244` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:246` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:248` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:271` |
+| `caT` | функція | `src/scripts/core/60-core-actions.js:46` |
+| `caReady` | функція | `src/scripts/core/60-core-actions.js:47` |
+| `caStr` | функція | `src/scripts/core/60-core-actions.js:48` |
+| `caAmt` | функція | `src/scripts/core/60-core-actions.js:49` |
+| `caGoal` | функція | `src/scripts/core/60-core-actions.js:50` |
+| `caFresh` | функція | `src/scripts/core/60-core-actions.js:51` |
+| `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:54` |
+| `caMoney` | функція | `src/scripts/core/60-core-actions.js:55` |
+| `caRnd` | функція | `src/scripts/core/60-core-actions.js:135` |
+| `caFlowTxt` | функція | `src/scripts/core/60-core-actions.js:137` |
+| `caMonth` | функція | `src/scripts/core/60-core-actions.js:141` |
+| `caGoalsFresh` | функція | `src/scripts/core/60-core-actions.js:142` |
+| `caHasMain` | функція | `src/scripts/core/60-core-actions.js:144` |
+| `BA_MAX` | значення | `src/scripts/core/60-core-actions.js:254` |
+| `BA_TEXT` | обʼєкт | `src/scripts/core/60-core-actions.js:257` |
+| `baWboard` | функція | `src/scripts/core/60-core-actions.js:258` |
+| `baHasSubs` | функція | `src/scripts/core/60-core-actions.js:259` |
+| `baFresh` | функція | `src/scripts/core/60-core-actions.js:260` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:330` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:332` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:334` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:357` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -3617,58 +3622,58 @@
 | `ypBatchSheet` | функція | `src/scripts/core/66-year-planner.js:635` |
 | `ypBatchApply` | функція | `src/scripts/core/66-year-planner.js:665` |
 | `ypBatchUndo` | функція | `src/scripts/core/66-year-planner.js:718` |
-| `ypView` | значення | `src/scripts/core/66-year-planner.js:751` |
-| `ypFromWall` | значення | `src/scripts/core/66-year-planner.js:752` |
-| `ypWallF` | значення | `src/scripts/core/66-year-planner.js:753` |
-| `ypTab` | функція | `src/scripts/core/66-year-planner.js:756` |
-| `ypSetTab` | функція | `src/scripts/core/66-year-planner.js:757` |
-| `YP_SENS` | масив | `src/scripts/core/66-year-planner.js:760` |
-| `ypPrefs` | функція | `src/scripts/core/66-year-planner.js:761` |
-| `ypSetPref` | функція | `src/scripts/core/66-year-planner.js:765` |
-| `ypStartDs` | функція | `src/scripts/core/66-year-planner.js:772` |
-| `ypPrevYm` | функція | `src/scripts/core/66-year-planner.js:778` |
-| `ypStatus` | функція | `src/scripts/core/66-year-planner.js:783` |
-| `ypStatusTxt` | функція | `src/scripts/core/66-year-planner.js:814` |
-| `ypStatusRow` | функція | `src/scripts/core/66-year-planner.js:818` |
-| `ypDaysTxt` | функція | `src/scripts/core/66-year-planner.js:822` |
-| `ypNearestGoal` | функція | `src/scripts/core/66-year-planner.js:828` |
-| `window.ypNearest` | функція | `src/scripts/core/66-year-planner.js:833` |
-| `ypDoneGoals` | функція | `src/scripts/core/66-year-planner.js:834` |
-| `ypWallCard` | функція | `src/scripts/core/66-year-planner.js:838` |
-| `ypWallWeek` | функція | `src/scripts/core/66-year-planner.js:855` |
-| `ypWallMoney` | функція | `src/scripts/core/66-year-planner.js:864` |
-| `ypWallLine` | функція | `src/scripts/core/66-year-planner.js:871` |
-| `ypWallHTML` | функція | `src/scripts/core/66-year-planner.js:880` |
-| `ypWallBind` | функція | `src/scripts/core/66-year-planner.js:914` |
-| `ypTodayTasks` | функція | `src/scripts/core/66-year-planner.js:949` |
-| `ypPathToday` | функція | `src/scripts/core/66-year-planner.js:955` |
-| `ypPathBehind` | функція | `src/scripts/core/66-year-planner.js:965` |
-| `ypNext` | функція | `src/scripts/core/66-year-planner.js:972` |
-| `ypChips` | функція | `src/scripts/core/66-year-planner.js:977` |
-| `ypPathHero` | функція | `src/scripts/core/66-year-planner.js:984` |
-| `ypQBar` | функція | `src/scripts/core/66-year-planner.js:996` |
-| `ypPathRow` | функція | `src/scripts/core/66-year-planner.js:1000` |
-| `ypPathHTML` | функція | `src/scripts/core/66-year-planner.js:1015` |
-| `ypQuickStep` | функція | `src/scripts/core/66-year-planner.js:1029` |
-| `ypSwipeBind` | функція | `src/scripts/core/66-year-planner.js:1039` |
-| `ypAddTodayStep` | функція | `src/scripts/core/66-year-planner.js:1058` |
-| `ypFlowCatchAll` | функція | `src/scripts/core/66-year-planner.js:1067` |
-| `ypPop` | функція | `src/scripts/core/66-year-planner.js:1078` |
-| `ypSettings` | функція | `src/scripts/core/66-year-planner.js:1100` |
-| `ypMenu` | функція | `src/scripts/core/66-year-planner.js:1120` |
-| `ypTry` | функція | `src/scripts/core/66-year-planner.js:1129` |
-| `ypMoveMsPlan` | функція | `src/scripts/core/66-year-planner.js:1131` |
-| `ypMoveMsSet` | функція | `src/scripts/core/66-year-planner.js:1136` |
-| `ypFinishPlan` | функція | `src/scripts/core/66-year-planner.js:1138` |
-| `ypUndoToast` | функція | `src/scripts/core/66-year-planner.js:1149` |
-| `ypAfter` | функція | `src/scripts/core/66-year-planner.js:1158` |
-| `ypCatch` | функція | `src/scripts/core/66-year-planner.js:1163` |
-| `ypDateTxt` | функція | `src/scripts/core/66-year-planner.js:1206` |
-| `ypFlowCatch` | функція | `src/scripts/core/66-year-planner.js:1210` |
-| `ypRefresh` | функція | `src/scripts/core/66-year-planner.js:1220` |
-| `goYearPlanBack` | функція | `src/scripts/core/66-year-planner.js:1221` |
-| `goYearPlan` | функція | `src/scripts/core/66-year-planner.js:1222` |
-| `window.goYearPlan` | значення | `src/scripts/core/66-year-planner.js:1231` |
+| `ypView` | значення | `src/scripts/core/66-year-planner.js:759` |
+| `ypFromWall` | значення | `src/scripts/core/66-year-planner.js:760` |
+| `ypWallF` | значення | `src/scripts/core/66-year-planner.js:761` |
+| `ypTab` | функція | `src/scripts/core/66-year-planner.js:764` |
+| `ypSetTab` | функція | `src/scripts/core/66-year-planner.js:765` |
+| `YP_SENS` | масив | `src/scripts/core/66-year-planner.js:768` |
+| `ypPrefs` | функція | `src/scripts/core/66-year-planner.js:769` |
+| `ypSetPref` | функція | `src/scripts/core/66-year-planner.js:773` |
+| `ypStartDs` | функція | `src/scripts/core/66-year-planner.js:780` |
+| `ypPrevYm` | функція | `src/scripts/core/66-year-planner.js:786` |
+| `ypStatus` | функція | `src/scripts/core/66-year-planner.js:791` |
+| `ypStatusTxt` | функція | `src/scripts/core/66-year-planner.js:822` |
+| `ypStatusRow` | функція | `src/scripts/core/66-year-planner.js:826` |
+| `ypDaysTxt` | функція | `src/scripts/core/66-year-planner.js:830` |
+| `ypNearestGoal` | функція | `src/scripts/core/66-year-planner.js:836` |
+| `window.ypNearest` | функція | `src/scripts/core/66-year-planner.js:841` |
+| `ypDoneGoals` | функція | `src/scripts/core/66-year-planner.js:842` |
+| `ypWallCard` | функція | `src/scripts/core/66-year-planner.js:846` |
+| `ypWallWeek` | функція | `src/scripts/core/66-year-planner.js:863` |
+| `ypWallMoney` | функція | `src/scripts/core/66-year-planner.js:872` |
+| `ypWallLine` | функція | `src/scripts/core/66-year-planner.js:879` |
+| `ypWallHTML` | функція | `src/scripts/core/66-year-planner.js:888` |
+| `ypWallBind` | функція | `src/scripts/core/66-year-planner.js:922` |
+| `ypTodayTasks` | функція | `src/scripts/core/66-year-planner.js:957` |
+| `ypPathToday` | функція | `src/scripts/core/66-year-planner.js:963` |
+| `ypPathBehind` | функція | `src/scripts/core/66-year-planner.js:973` |
+| `ypNext` | функція | `src/scripts/core/66-year-planner.js:980` |
+| `ypChips` | функція | `src/scripts/core/66-year-planner.js:985` |
+| `ypPathHero` | функція | `src/scripts/core/66-year-planner.js:992` |
+| `ypQBar` | функція | `src/scripts/core/66-year-planner.js:1004` |
+| `ypPathRow` | функція | `src/scripts/core/66-year-planner.js:1008` |
+| `ypPathHTML` | функція | `src/scripts/core/66-year-planner.js:1023` |
+| `ypQuickStep` | функція | `src/scripts/core/66-year-planner.js:1037` |
+| `ypSwipeBind` | функція | `src/scripts/core/66-year-planner.js:1047` |
+| `ypAddTodayStep` | функція | `src/scripts/core/66-year-planner.js:1066` |
+| `ypFlowCatchAll` | функція | `src/scripts/core/66-year-planner.js:1075` |
+| `ypPop` | функція | `src/scripts/core/66-year-planner.js:1086` |
+| `ypSettings` | функція | `src/scripts/core/66-year-planner.js:1108` |
+| `ypMenu` | функція | `src/scripts/core/66-year-planner.js:1128` |
+| `ypTry` | функція | `src/scripts/core/66-year-planner.js:1137` |
+| `ypMoveMsPlan` | функція | `src/scripts/core/66-year-planner.js:1139` |
+| `ypMoveMsSet` | функція | `src/scripts/core/66-year-planner.js:1144` |
+| `ypFinishPlan` | функція | `src/scripts/core/66-year-planner.js:1146` |
+| `ypUndoToast` | функція | `src/scripts/core/66-year-planner.js:1157` |
+| `ypAfter` | функція | `src/scripts/core/66-year-planner.js:1166` |
+| `ypCatch` | функція | `src/scripts/core/66-year-planner.js:1171` |
+| `ypDateTxt` | функція | `src/scripts/core/66-year-planner.js:1214` |
+| `ypFlowCatch` | функція | `src/scripts/core/66-year-planner.js:1218` |
+| `ypRefresh` | функція | `src/scripts/core/66-year-planner.js:1228` |
+| `goYearPlanBack` | функція | `src/scripts/core/66-year-planner.js:1229` |
+| `goYearPlan` | функція | `src/scripts/core/66-year-planner.js:1230` |
+| `window.goYearPlan` | значення | `src/scripts/core/66-year-planner.js:1239` |
 
 ### `src/scripts/core/67-work-panel.js` — 9 сутностей
 
@@ -4463,30 +4468,45 @@
 | `TITLE` | обʼєкт | `tools/test-sync.js:824` |
 | `BUGS` | обʼєкт | `tools/test-sync.js:850` |
 
-### `worker/flow-ai-worker.js` — 20 сутностей
+### `worker/flow-ai-worker.js` — 35 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `MODEL_ALIAS` | обʼєкт | `worker/flow-ai-worker.js:21` |
-| `MODELS` | обʼєкт | `worker/flow-ai-worker.js:37` |
-| `MODEL_DEFAULT` | значення | `worker/flow-ai-worker.js:51` |
-| `EFFORTS` | масив | `worker/flow-ai-worker.js:53` |
-| `OPUS_MODELS` | масив | `worker/flow-ai-worker.js:59` |
-| `MAX_TOKENS_CAP` | значення | `worker/flow-ai-worker.js:64` |
-| `ORIGINS_DEFAULT` | масив | `worker/flow-ai-worker.js:86` |
-| `originAllowed` | функція | `worker/flow-ai-worker.js:94` |
-| `RATE_WINDOW_MS` | значення | `worker/flow-ai-worker.js:112` |
-| `RATE_PER_MIN_DEFAULT` | значення | `worker/flow-ai-worker.js:113` |
-| `rateHits` | обʼєкт | `worker/flow-ai-worker.js:114` |
-| `rateWait` | функція | `worker/flow-ai-worker.js:116` |
-| `AUTH_TTL_MS` | значення | `worker/flow-ai-worker.js:139` |
-| `authSeen` | обʼєкт | `worker/flow-ai-worker.js:140` |
-| `authProblem` | функція | `worker/flow-ai-worker.js:142` |
-| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:176` |
-| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:178` |
-| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:182` |
-| `base64FromBytes` | функція | `worker/flow-ai-worker.js:583` |
-| `xmlEsc` | функція | `worker/flow-ai-worker.js:592` |
+| `MODEL_ALIAS` | обʼєкт | `worker/flow-ai-worker.js:22` |
+| `MODELS` | обʼєкт | `worker/flow-ai-worker.js:38` |
+| `MODEL_DEFAULT` | значення | `worker/flow-ai-worker.js:52` |
+| `EFFORTS` | масив | `worker/flow-ai-worker.js:54` |
+| `OPUS_MODELS` | масив | `worker/flow-ai-worker.js:60` |
+| `MAX_TOKENS_CAP` | значення | `worker/flow-ai-worker.js:65` |
+| `ORIGINS_DEFAULT` | масив | `worker/flow-ai-worker.js:87` |
+| `originAllowed` | функція | `worker/flow-ai-worker.js:95` |
+| `RATE_WINDOW_MS` | значення | `worker/flow-ai-worker.js:113` |
+| `RATE_PER_MIN_DEFAULT` | значення | `worker/flow-ai-worker.js:114` |
+| `rateHits` | обʼєкт | `worker/flow-ai-worker.js:115` |
+| `ipKey` | функція | `worker/flow-ai-worker.js:121` |
+| `rateWait` | функція | `worker/flow-ai-worker.js:134` |
+| `AUTH_TTL_MS` | значення | `worker/flow-ai-worker.js:157` |
+| `authSeen` | обʼєкт | `worker/flow-ai-worker.js:158` |
+| `authProblem` | функція | `worker/flow-ai-worker.js:160` |
+| `GUEST_WINDOW_MS` | значення | `worker/flow-ai-worker.js:213` |
+| `GUEST_PER_DAY_MAX` | значення | `worker/flow-ai-worker.js:214` |
+| `GUEST_CAP` | обʼєкт | `worker/flow-ai-worker.js:215` |
+| `GUEST_ALL_PER_DAY` | значення | `worker/flow-ai-worker.js:216` |
+| `GUEST_BODY_MAX` | значення | `worker/flow-ai-worker.js:217` |
+| `GUEST_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:218` |
+| `GUEST_IPS_MAX` | значення | `worker/flow-ai-worker.js:219` |
+| `GUEST_OVER_TEXT` | значення | `worker/flow-ai-worker.js:220` |
+| `guestHits` | обʼєкт | `worker/flow-ai-worker.js:221` |
+| `guestAll` | обʼєкт | `worker/flow-ai-worker.js:222` |
+| `guestSwept` | значення | `worker/flow-ai-worker.js:223` |
+| `guestPerDay` | функція | `worker/flow-ai-worker.js:225` |
+| `guestOver` | функція | `worker/flow-ai-worker.js:233` |
+| `isNewUserMessage` | функція | `worker/flow-ai-worker.js:260` |
+| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:274` |
+| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:276` |
+| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:280` |
+| `base64FromBytes` | функція | `worker/flow-ai-worker.js:714` |
+| `xmlEsc` | функція | `worker/flow-ai-worker.js:723` |
 
 ### `worker/preview-worker.js` — 24 сутностей
 

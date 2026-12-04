@@ -553,12 +553,12 @@
         tasks:{type:'array',minItems:1,maxItems:5,items:{type:'string',maxLength:120}}
       },required:['action','folder']} },
     { name:'goals',
-      description:'Цілі: add_step (додати крок до цілі), check_step (відмітити крок виконаним), create_goal (нова ціль), add_milestone (віха місяця в «Дорозі року»: t — текст, ym — місяць РРРР-ММ, порожньо — поточний), check_milestone (відмітити віху зробленою: t — фрагмент віхи). goal і t — фрагменти назв. Лист із точки Б не змінюєш.',
+      description:'Цілі: add_step (додати крок до цілі), check_step (відмітити крок виконаним), create_goal (нова ціль; якщо головної цілі року ще нема — нова стає головною), add_milestone (віха місяця в «Дорозі року»: t — текст, ym — місяць РРРР-ММ, порожньо — поточний), check_milestone (відмітити віху зробленою: t — фрагмент віхи). goal і t — фрагменти назв. Лист із точки Б не змінюєш.',
       input_schema:{ type:'object', properties:{
         action:{ type:'string', enum:['add_step','check_step','create_goal','add_milestone','check_milestone'] },
         ym:{ type:'string', description:'місяць віхи РРРР-ММ для add_milestone; порожньо — поточний' },
         goal:{ type:'string', description:'фрагмент назви цілі (add_step/check_step) або назва нової цілі (create_goal)' },
-        t:{ type:'string', description:'текст кроку (add_step) або фрагмент наявного кроку (check_step)' },
+        t:{ type:'string', description:'текст кроку (add_step), текст віхи (add_milestone) або фрагмент наявного кроку чи віхи (check_step, check_milestone)' },
         emoji:{ type:'string', description:'емодзі для create_goal' }
       }, required:['action','goal'] } },
     { name:'year_plan',
@@ -996,14 +996,20 @@
       const t=String(inp.t||'').replace(/[\r\n«»"]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80); if(!t) return '⚠️ потрібен t (текст віхи)';
       const cur=ymdLocal().slice(0,7), ym=String(inp.ym||cur).trim();
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)||ym<cur) return '⚠️ ym має бути РРРР-ММ, не раніше '+cur+'. Нічого не змінено';
-      const ok=await aiToolConfirm('Додати віху «'+t+'» на '+ylMonName(ym)+' до цілі «'+(gl.name||'')+'»',{title:'🎯 Frequency хоче змінити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      if(!Array.isArray(gl.ms)) gl.ms=[];
-      gl.ms.push({ id:'ms_ai_'+Date.now()+'_'+Math.random().toString(36).slice(2,8), ym, t, done:false });
-      saveGoals(); try{ renderGoals(); }catch(_){}
-      try{ plToast('🤖 нова віха: '+t); }catch(_){}
+      /* запис — дією ядра milestone.add (60-core-actions.js, 04.12.2026): та сама, що й «Новий крок» на сторінці цілі.
+         Шторку «Так / Ні» показує ядро (by:'flow'); у журнал — відкат за id віхи (ypBatchUndo, 66-year-planner.js). */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const gid=String(gl.id||gl.name);
+      const r=await window.Core.run('milestone.add',{goalId:gid, t, ym},{by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const msId=r.ids&&r.ids.ms; if(!msId) return '⚠️ не вдалося. Нічого не змінено';
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{ms:[{gid, id:msId}]}}});
+      aiChatSave();
+      // моделі й тосту — фактично записаний текст (ядро чистить його суворіше, ніж рядок вище)
+      const made=((jnGoalById(gid)||{}).ms||[]).find(x=>x&&x.id===msId), mt=(made&&made.t)||t;
+      try{ plToast('🤖 нова віха: '+mt); }catch(_){}
       const end=ylDate(ylLetter()).slice(0,7);
-      return 'віху «'+t+'» додано на '+ym+(ym>end?' (це пізніше за дату листа '+end+')':'');
+      return 'віху «'+mt+'» додано на '+ym+(ym>end?' (це пізніше за дату листа '+end+')':'');
     }
     if(a==='check_milestone'){
       const gl=aiFindGoal(inp.goal); if(!gl) return '⚠️ ціль не знайдена: '+(inp.goal||'');
@@ -1018,18 +1024,20 @@
       return 'віху «'+m.t+'» відмічено ✓'+(ylLit(gl)&&gl.sentence?' — речення листа «'+String(gl.sentence).slice(0,80)+'» проявилось':'');
     }
     if(a==='create_goal'){
-      const nm=String(inp.goal||'').trim().slice(0,60); if(!nm) return '⚠️ порожня назва';
-      if(!Array.isArray(goalsData.goals)) goalsData.goals=[];
-      if(goalsData.goals.some(g=>String(g.name||'').toLowerCase()===nm.toLowerCase())) return '⚠️ така ціль уже є';
-      const ok=await aiToolConfirm('Нова ціль «'+nm+'»',{title:'🎯 Frequency хоче створити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      const colors=['#5b8def','#34c77b','#e8843c','#c77dff','#f0b429','#4ecdc4'];
-      goalsData.goals.push({ id:'g_'+Date.now(), name:nm, emoji:safeEmoji(inp.emoji,'⭐'),
-        color:colors[goalsData.goals.length%colors.length], steps:[], track:{}, days:{},
-        folderKey:null, open:true });
-      saveGoals(); try{ renderGoals(); }catch(_){}
-      try{ plToast('🤖 нова ціль: '+nm); }catch(_){}
-      return 'ціль «'+nm+'» створено';
+      // без переносів і лапок — текст моделі не повинен «дописувати» шторку (як у віхи вище)
+      const nm=String(inp.goal||'').replace(/[\r\n«»"“”]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60); if(!nm) return '⚠️ порожня назва';
+      if((goalsData.goals||[]).some(g=>g&&String(g.name||'').toLowerCase()===nm.toLowerCase())) return '⚠️ така ціль уже є';
+      /* запис — дією ядра goal.create (60-core-actions.js, 04.12.2026): ціль складається так само, як від кнопки
+         «＋ Нова ціль» (роль, статус, розклад, бюджет), а не лише з назви й кольору. Шторку показує ядро;
+         у журнал — відкат за id (ypBatchUndo: ціль, якою вже користуються, лишається). */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const r=await window.Core.run('goal.create',{name:nm, emoji:inp.emoji},{by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const g=jnGoalById(r.key), gn=(g&&g.name)||nm;   // фактично записана назва
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{goals:[r.key]}}});
+      aiChatSave();
+      try{ plToast('🤖 нова ціль: '+gn); }catch(_){}
+      return 'ціль «'+gn+'» створено'+(g&&jnRole(g)==='main'?' — вона стала головною ціллю року, бо головної ще не було':'');
     }
     return '⚠️ невідома дія';
   }

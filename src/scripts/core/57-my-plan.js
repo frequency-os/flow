@@ -349,11 +349,13 @@
     inputModal({title:mrT('Новий крок','New step'), placeholder:mrT('Напр. Пробний тест B2','E.g. Mock exam'), onOk:v=>{
       v=String(v||'').trim().slice(0,80); if(!v) return;
       const cur=ymdLocal().slice(0,7);
-      actionSheet({title:mrT('Коли?','When?'), sub:v, items:mrQuarters().map((qq,i)=>({ic:'calendar', label:MR_QN[qq.q]+' '+qq.y+(i===0?mrT(' · зараз',' · now'):''), onClick:()=>{
-        const q=jnGoalById(g.id); if(!q) return;
-        if(!Array.isArray(q.ms)) q.ms=[];
-        q.ms.push({id:'ms_m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), ym:i===0?cur:qq.y+'-'+String(qq.q*3+1).padStart(2,'0'), t:v, done:false});
-        saveGoals(); after(); plToast(mrT('＋ крок «','＋ step «')+v+'»');
+      actionSheet({title:mrT('Коли?','When?'), sub:v, items:mrQuarters().map((qq,i)=>({ic:'calendar', label:MR_QN[qq.q]+' '+qq.y+(i===0?mrT(' · зараз',' · now'):''), onClick:async()=>{
+        // крок додає ядро (milestone.add, 60-core-actions.js) — той самий код, що й у Флоу
+        let r=null;
+        try{ r=await window.Core.run('milestone.add',{goalId:g.id, t:v, ym:i===0?cur:qq.y+'-'+String(qq.q*3+1).padStart(2,'0')},{by:'human', undo:false}); }
+        catch(err){ console.error('mrAddStep',err); }
+        if(!r||!r.ok) return;
+        after(); plToast(mrT('＋ крок «','＋ step «')+v+'»');
       }}))});
     }});
   }
@@ -417,16 +419,20 @@
       ov.querySelectorAll('[data-mrc]').forEach(b=>b.onclick=()=>{ color=b.dataset.mrc; paint(); });
       ov.querySelector('[data-mrmain]').onclick=()=>{ main=!main; paint(); };
       ov.querySelector('[data-mrfull]').onclick=()=>{ ov.remove(); jnEditor(null); };
-      const create=()=>{
+      // ціль складає ядро (goal.create, 60-core-actions.js) — той самий код, що й у Флоу; тут лишились форма й перехід
+      let busy=false;
+      const create=async()=>{
+        if(busy) return;
         const name=String(inp.value||'').trim().slice(0,80);
         if(!name){ inp.focus(); plToast(mrT('Дай цілі назву','Give the goal a name')); return; }
-        const g={ id:'g_m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), steps:[], track:{}, days:{}, open:true, ms:[],
-          name, emoji:'🎯', color:safeColor(color,JN_COLORS[0]), role:main?'main':'side', status:'active', from:'', to:'',
-          sched:{dows:[], min:45, h:18, start:ymdLocal(), end:'', plan:false}, budget:{hWeek:0, money:0}, reward:null, folderKey:null };
-        if(!Array.isArray(goalsData.goals)) goalsData.goals=[];
-        if(main) goalsData.goals.forEach(x=>{ if(x&&jnRole(x)==='main') x.role='side'; });   // головна одна — як у редакторі місії
-        goalsData.goals.push(g);
-        saveGoals(); ov.remove(); jnRender(); try{ renderGoals(); }catch(_){}
+        busy=true;
+        let r=null;
+        try{ r=await window.Core.run('goal.create',{name, color, main},{by:'human', undo:false}); }
+        catch(err){ console.error('mrNewGoal',err); }
+        busy=false;
+        const g=r&&r.ok?jnGoalById(r.key):null;
+        if(!g) return;   // чому ні — уже сказав тост ядра («ще звіряється» тощо); форма лишається відкритою
+        ov.remove();
         try{ if(typeof ypRefresh==='function'){ ypSel=String(g.id); ypRefresh(); } }catch(_){}   // нова ціль — одразу вибрана в «Моєму році»
         plToast(mrT('Ціль додано','Goal added'));
         mrGoalPage(g);

@@ -719,7 +719,8 @@
     if(!u) return;
     const tids=new Set((u.tasks||[]).map(String));
     if(tids.size){ const p=plData(); p.tasks=(p.tasks||[]).filter(t=>!(t&&tids.has(String(t.id)))); }
-    (u.ms||[]).forEach(x=>{ const g=jnGoalById(x.gid); if(g&&Array.isArray(g.ms)) g.ms=g.ms.filter(m=>!(m&&String(m.id)===String(x.id))); });
+    (u.ms||[]).forEach(x=>{ if(!x||!x.id) return;   // рядок журналу без id віхи нічого не прибирає (інакше зникли б усі старі віхи без id)
+      const g=jnGoalById(x.gid); if(g&&Array.isArray(g.ms)) g.ms=g.ms.filter(m=>!(m&&String(m.id)===String(x.id))); });
     // сума — назад до попередньої; решту money (envId конверта, що міг зʼявитись після пакета) не чіпаємо
     let envTouched=false;
     (u.money||[]).slice().reverse().forEach(x=>{
@@ -735,8 +736,15 @@
       const g=jnGoalById(id); if(!g) return;
       // ціль, якою людина вже користується (гроші в конверті, свої кроки, відмітки трекера, розклад у планері), — лишаємо
       const used=o=>!!o&&typeof o==='object'&&Object.keys(o).length>0;
+      // порожній список дня — не користування: його дописує сам показ старого екрана цілей (dgListFor, 09-goals.js),
+      // і через нього «Повернути» лишало щойно створену ціль (04.12.2026)
+      const usedDays=o=>!!o&&typeof o==='object'&&Object.keys(o).some(k=>Array.isArray(o[k])?o[k].length>0:!!o[k]);
+      // з 04.12.2026 «Повернути» діє й на ціль від create_goal, тож рахуємо все, що людина могла додати потім:
+      // суму-мету, свій фініш, привʼязану папку, справи «Плану» з цією ціллю (пакетні суми, фініші й справи вже відкочено вище)
+      let hasTasks=false; try{ hasTasks=(plData().tasks||[]).some(t=>t&&String(t.goalId||'')===String(g.id)); }catch(_){}
       const kept=(typeof mrSaved==='function'&&mrSaved(g)>0)||(g.ms||[]).length>0||(g.steps||[]).length>0
-        ||used(g.track)||used(g.days)||!!(g.sched&&g.sched.plan);
+        ||used(g.track)||usedDays(g.days)||!!(g.sched&&g.sched.plan)
+        ||!!(g.money&&typeof g.money==='object'&&+g.money.sum>0)||!!g.due||!!(g.folderKey&&folders[g.folderKey])||hasTasks;
       if(kept){ try{ plToast(ypT('Ціль «','Goal “')+(g.name||'')+ypT('» вже має гроші чи кроки — лишаю','” already has money or steps — kept')); }catch(_){} return; }
       try{ mrUnlinkWishes(g); }catch(_){}
       goalsData.goals=(goalsData.goals||[]).filter(x=>x!==g);
