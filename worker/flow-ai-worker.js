@@ -11,6 +11,7 @@
 
    Оновлено 25.09.2026: замок (Origin, ліміт, Opus, вхід Supabase) і
    правильна системна підказка агента. Подробиці — у worker/README.md.
+   04.12.2026: пробний режим для гостей (вмикає змінна GUEST_PER_DAY).
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Моделі ──────────────────────────────────────────────────────
@@ -113,6 +114,23 @@ const RATE_WINDOW_MS = 60000;
 const RATE_PER_MIN_DEFAULT = 30;
 const rateHits = new Map();
 
+/* Ключ лічильника за адресою. IPv4 — як є. IPv6 — лише перша половина
+   (мережа /64): одному дому чи серверу провайдер дає цілу таку мережу,
+   тобто мільярди адрес. Якби рахували кожну окремо, скрипт міняв би
+   адресу на кожен запит і жодного ліміту не помічав. */
+function ipKey(ip) {
+  ip = String(ip || "?").trim().toLowerCase();
+  if (!ip.includes(":")) return ip;
+  // «::ffff:1.2.3.4» — це IPv4, загорнута в IPv6: рахуємо як звичайну IPv4
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const full = tail === undefined ? h : h.concat(Array(Math.max(0, 8 - h.length - t.length)).fill("0"), t);
+  return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
 function rateWait(ip, kind, env) {
   const limit = +env.RATE_PER_MIN || RATE_PER_MIN_DEFAULT;
   const now = Date.now();
@@ -165,6 +183,86 @@ async function authProblem(request, env) {
   return null;
 }
 
+/* ── Пробний режим для гостей ─────────────────────────────────
+   Діє лише разом із вимогою входу (SUPABASE_URL + SUPABASE_ANON) і
+   лише коли явно задано GUEST_PER_DAY (ціле число 1…100). Нема змінної,
+   «0», порожньо чи нісенітниця — пробного нема: без токена одразу 401.
+   Задано ALLOWED_USERS («лише ці люди») — гостей не пускаємо зовсім.
+
+   Гість — той, хто не прислав токена сесії. Йому дозволено кілька
+   повідомлень на добу; далі — 401 «увійди, щоб продовжити». Так нова
+   людина встигає спробувати Флоу, а скрипт із підробленим Origin
+   отримує крихти, а не 30 запитів на хвилину.
+
+   Рахуємо на кожну адресу (див. ipKey) за 24 години:
+     msgs  — повідомлення людини (стеля N);
+     reqs  — усі запити розмови (стеля N×4: хід агента — це кілька
+             запитів; саме ця стеля чесна, бо «проміжний крок» скрипт
+             підробить, а запит — ні);
+     voice — голосові запити (стеля N).
+   І одну спільну стелю на всіх гостей разом (GUEST_ALL_PER_DAY), щоб
+   сума не залежала від кількості адрес.
+
+   Гостю, крім того: Opus закритий завжди, глибину роботи (effort) не
+   обирає, тіло запиту — не більше GUEST_BODY_MAX (щоб не слав книжку
+   на вхід моделі за наш рахунок).
+
+   Чесно: лічильники живуть у пам'яті воркера, як і ліміт частоти. Копій
+   воркера кілька, кожна рахує сама, після перезапуску — з нуля. Тобто
+   «10» означає «приблизно 10». Потрібна точність — сховище KV.      */
+const GUEST_WINDOW_MS = 24 * 3600000;
+const GUEST_PER_DAY_MAX = 100;
+const GUEST_CAP = { msgs: 1, reqs: 4, voice: 1 }; // множники до N
+const GUEST_ALL_PER_DAY = 500;       // запитів на добу від усіх гостей разом
+const GUEST_BODY_MAX = 200000;       // символів у тілі запиту розмови (звичайний хід агента — 40–80 тис.)
+const GUEST_AUDIO_MAX = 1500000;     // байтів аудіо для розпізнавання (~1,5 хв)
+const GUEST_IPS_MAX = 20000;         // більше адрес за добу не пам'ятаємо — новим гостям відмова
+const GUEST_OVER_TEXT = "Пробні повідомлення на сьогодні скінчились — увійди в застосунок (Ще → Акаунт), щоб продовжити";
+const guestHits = new Map();
+let guestAll = { t0: 0, n: 0 };
+let guestSwept = 0;
+
+function guestPerDay(env) {
+  if (env.ALLOWED_USERS) return 0;
+  const raw = String(env.GUEST_PER_DAY === undefined || env.GUEST_PER_DAY === null ? "" : env.GUEST_PER_DAY).trim();
+  if (!/^\d{1,6}$/.test(raw)) return 0; // лише ціле число; решта — закрито, а не відкрито
+  return Math.min(+raw, GUEST_PER_DAY_MAX);
+}
+
+/* Рахує одну дію гостя. Повертає true, якщо стелю перейдено. */
+function guestOver(ip, what, perDay) {
+  const now = Date.now();
+  // прибирання прострочених — не частіше ніж раз на хвилину
+  if (guestHits.size > 5000 && now - guestSwept >= 60000) {
+    guestSwept = now;
+    for (const [k, v] of guestHits) if (now - v.t0 >= GUEST_WINDOW_MS) guestHits.delete(k);
+  }
+  let e = guestHits.get(ip);
+  if (!e || now - e.t0 >= GUEST_WINDOW_MS) {
+    if (!e && guestHits.size >= GUEST_IPS_MAX) return true; // пам'ять повна — закрито, а не відкрито
+    e = { t0: now, msgs: 0, reqs: 0, voice: 0 };
+    guestHits.set(ip, e);
+  }
+  e[what]++;
+  if (e[what] > perDay * GUEST_CAP[what]) return true;
+  // спільна стеля: кожен запит гостя (розмова чи голос), повідомлення окремо не рахуємо
+  if (what !== "msgs") {
+    if (now - guestAll.t0 >= GUEST_WINDOW_MS) guestAll = { t0: now, n: 0 };
+    if (++guestAll.n > GUEST_ALL_PER_DAY) return true;
+  }
+  return false;
+}
+
+/* Нове повідомлення людини чи проміжний крок агента? Крок агента —
+   це коли останнім у розмові йдуть САМІ результати інструментів
+   (tool_result). Домішаний текст — уже нове повідомлення. Питання
+   можна сховати й у самому результаті, тому справжня стеля — reqs. */
+function isNewUserMessage(messages) {
+  const last = Array.isArray(messages) && messages.length ? messages[messages.length - 1] : null;
+  if (!last || last.role !== "user" || !Array.isArray(last.content)) return true;
+  return !(last.content.length && last.content.every((b) => b && b.type === "tool_result"));
+}
+
 /* ── Голос ────────────────────────────────────────────────────── */
 /* Голос ElevenLabs за замовчуванням. Замінюється змінною
    ELEVENLABS_VOICE_ID, якщо вона задана. */
@@ -211,14 +309,29 @@ export default {
     const kind = path === "/" ? "chat" : (path === "/transcribe" || path === "/tts") ? "voice" : "";
     if (!kind) return json({ error: "Невідома адреса воркера: " + path }, 404);
 
-    const wait = rateWait(request.headers.get("cf-connecting-ip") || "?", kind, env);
+    const ip = ipKey(request.headers.get("cf-connecting-ip"));
+    const wait = rateWait(ip, kind, env);
     if (wait) {
       return json({ error: "Забагато запитів. Спробуй за " + wait + " с" }, 429, { "Retry-After": String(wait) });
     }
 
+    /* Вхід. Є токен — перевіряємо його (чужий чи старий → 401, пробного
+       за таке не даємо). Нема токена — це гість: пускаємо в межах пробної
+       порції, якщо вона ввімкнена; інакше — «увійди». code — щоб застосунок
+       колись показав власну шторку з кнопкою «Увійти», а не лише текст. */
+    let guestN = 0;
     if (env.SUPABASE_URL && env.SUPABASE_ANON) {
-      const bad = await authProblem(request, env);
-      if (bad) return json({ error: bad.error }, bad.status);
+      const hasToken = /^Bearer\s+\S+/i.test(request.headers.get("authorization") || "");
+      const perDay = hasToken ? 0 : guestPerDay(env);
+      if (perDay) {
+        guestN = perDay;
+        if (guestOver(ip, kind === "voice" ? "voice" : "reqs", perDay)) {
+          return json({ error: GUEST_OVER_TEXT, code: "guest_limit" }, 401);
+        }
+      } else {
+        const bad = await authProblem(request, env);
+        if (bad) return json({ error: bad.error }, bad.status);
+      }
     }
 
     /* ── Старий пароль FLOW_SECRET ─────────────────────────────────
@@ -250,6 +363,9 @@ export default {
           bytes = new Uint8Array(buf);
         }
         if (!bytes || bytes.length < 800) return json({ text: "", error: "Порожнє аудіо" }, 400);
+        if (guestN && bytes.length > GUEST_AUDIO_MAX) {
+          return json({ text: "", error: "Запис задовгий для пробного режиму — увійди в застосунок (Ще → Акаунт)", code: "guest_limit" }, 413);
+        }
         const b64in = base64FromBytes(bytes);
         let out;
         try {
@@ -445,14 +561,29 @@ export default {
         return json({ error: "На воркері не заданий ANTHROPIC_API_KEY" }, 500);
       }
 
-      const body = await request.json();
+      let body;
+      if (guestN) {
+        const raw = await request.text();
+        if (raw.length > GUEST_BODY_MAX) {
+          return json({ error: "Запит завеликий для пробного режиму — увійди в застосунок (Ще → Акаунт)", code: "guest_limit" }, 413);
+        }
+        body = JSON.parse(raw);
+      } else {
+        body = await request.json();
+      }
       const wantStream = !!body.stream;
+
+      /* Гість: нове повідомлення людини з'їдає одне пробне. Проміжні
+         кроки агента (відповіді інструментів) — ні, їх стримує reqs. */
+      if (guestN && isNewUserMessage(body.messages) && guestOver(ip, "msgs", guestN)) {
+        return json({ error: GUEST_OVER_TEXT, code: "guest_limit" }, 401);
+      }
 
       /* Модель: підміняємо застарілу назву, перевіряємо дозвіл */
       let model = String(body.model || "");
       if (MODEL_ALIAS[model]) model = MODEL_ALIAS[model];
       if (!MODELS[model]) model = MODEL_DEFAULT;
-      if (OPUS_MODELS.includes(model) && String(env.ALLOW_OPUS || "") !== "1") {
+      if (OPUS_MODELS.includes(model) && (guestN || String(env.ALLOW_OPUS || "") !== "1")) {
         return json({ error: "Opus на цьому воркері вимкнений (відкрити — змінна ALLOW_OPUS=1)", model }, 403);
       }
       const caps = MODELS[model];
@@ -523,7 +654,7 @@ export default {
 
       /* Глибина роботи. Застосунок може попросити свою; за
          замовчуванням не задаємо нічого — це те саме, що 'high'. */
-      if (caps.effort && EFFORTS.includes(body.effort)) {
+      if (!guestN && caps.effort && EFFORTS.includes(body.effort)) {
         payload.output_config = { effort: body.effort };
       } else if (caps.defEffort) {
         payload.output_config = { effort: caps.defEffort };

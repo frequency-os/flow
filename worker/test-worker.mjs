@@ -174,7 +174,7 @@ for (const o of ["app://frequency", "capacitor://localhost", "http://localhost:4
   check("без SUPABASE_* токен не потрібен (як було)", r0.status === 200, r0.status);
   const env = { SUPABASE_URL: "https://proj.supabase.co", SUPABASE_ANON: "anon" };
   const a = await call({ env, body: { messages: msgs } });
-  check("з SUPABASE_*: без токена → 401", a.status === 401 && toAnthropic().length === 0, a.status);
+  check("з SUPABASE_*: без токена → 401 (пробний режим сам не вмикається)", a.status === 401 && toAnthropic().length === 0, a.status);
   const b = await call({ env, headers: { authorization: "Bearer bad" }, body: { messages: msgs } });
   check("з SUPABASE_*: чужий/старий токен → 401", b.status === 401 && toAnthropic().length === 0, b.status);
   const c = await call({ env, headers: { authorization: "Bearer good" }, body: { messages: msgs } });
@@ -182,6 +182,152 @@ for (const o of ["app://frequency", "capacitor://localhost", "http://localhost:4
   check("з SUPABASE_*: живий токен → 200, питали саме /auth/v1/user", c.status === 200 && !!asked, c.status);
   const d = await call({ env: { ...env, ALLOWED_USERS: "other@example.com" }, headers: { authorization: "Bearer good2" }, body: { messages: msgs } });
   check("ALLOWED_USERS без цієї людини → не пускаємо", d.status === 401 || d.status === 403, d.status);
+}
+/* 9. Пробний режим для гостей (04.12.2026) */
+{
+  const login = { SUPABASE_URL: "https://proj.supabase.co", SUPABASE_ANON: "anon" };
+  const env = { ...login, GUEST_PER_DAY: "10" };
+  // RATE_PER_MIN піднято там, де інакше раніше спрацює хвилинний ліміт 30, а перевіряємо добовий
+  const envFast = { ...env, RATE_PER_MIN: "1000" };
+  const env3 = { ...login, GUEST_PER_DAY: "3" };
+  const toolStep = [
+    { role: "user", content: "додай задачу" },
+    { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "task_add", input: {} }] },
+    { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: "ok" }] },
+  ];
+
+  // 10 повідомлень проходять, 11-те — «увійди»
+  const codes = [];
+  let last;
+  for (let i = 0; i < 11; i++) { last = await call({ env, ip: "7.7.7.1", body: { messages: msgs } }); codes.push(last.status); }
+  const lastJson = await last.json();
+  check("гість: 10 повідомлень на добу проходять, 11-те → 401 і в Anthropic нічого",
+    codes.slice(0, 10).every((c) => c === 200) && codes[10] === 401 && toAnthropic().length === 0, codes.join(" "));
+  check("гість понад стелю: текст «увійди» і code guest_limit",
+    /увійди/.test(lastJson.error || "") && lastJson.code === "guest_limit", JSON.stringify(lastJson));
+  check("відмова гостю має ті самі CORS-заголовки (застосунок зможе прочитати текст)",
+    last.headers.get("access-control-allow-origin") === GH, last.headers.get("access-control-allow-origin"));
+
+  // інша адреса — свій лічильник
+  const other = await call({ env, ip: "7.7.7.2", body: { messages: msgs } });
+  check("гість з іншої IP має свою порцію", other.status === 200, other.status);
+
+  // хто увійшов — без пробної стелі (з тієї самої IP, де гість уже вичерпав)
+  let okAll = true;
+  for (let i = 0; i < 12; i++) {
+    const r = await call({ env, ip: "7.7.7.1", headers: { authorization: "Bearer good" }, body: { messages: msgs } });
+    if (r.status !== 200) okAll = false;
+  }
+  check("хто увійшов — без пробної стелі, навіть з IP, де гість вичерпав", okAll, okAll);
+
+  // поганий токен у будь-якому написанні пробного не отримує
+  const badForms = ["Bearer bad", "bearer bad", "BEARER bad", "Bearer  bad", "Bearer null"];
+  const badGot = [];
+  for (const f of badForms) {
+    const r = await call({ env, ip: "7.7.7.3", headers: { authorization: f }, body: { messages: msgs } });
+    badGot.push(r.status + ((await r.json()).code === "guest_limit" ? "!" : "") + (toAnthropic().length ? "+" : ""));
+  }
+  check("поганий токен (5 написань) → 401 «сесія застаріла», а не пробний режим",
+    badGot.every((x) => x === "401"), badGot.join(" "));
+
+  // проміжні кроки агента не з'їдають пробні повідомлення
+  for (let i = 0; i < 9; i++) await call({ env, ip: "7.7.7.4", body: { messages: msgs } });           // 9 повідомлень
+  for (let i = 0; i < 12; i++) await call({ env, ip: "7.7.7.4", body: { messages: toolStep } });       // 12 кроків агента
+  const tenth = await call({ env, ip: "7.7.7.4", body: { messages: msgs } });
+  const eleventh = await call({ env, ip: "7.7.7.4", body: { messages: msgs } });
+  check("кроки агента (tool_result) не з'їдають пробні: 10-те повідомлення проходить, 11-те ні",
+    tenth.status === 200 && eleventh.status === 401, tenth.status + "/" + eleventh.status);
+
+  // …але й нескінченно вдавати «кроки агента» не вийде: стеля 40 запитів
+  const steps = [];
+  for (let i = 0; i < 41; i++) steps.push((await call({ env: envFast, ip: "7.7.7.5", body: { messages: toolStep } })).status);
+  check("гість: 40 запитів-«кроків» проходять, 41-й → 401 (скрипт не обійде лічильник)",
+    steps.slice(0, 40).every((c) => c === 200) && steps[40] === 401, steps.filter((c) => c !== 200).length + " відмов, остання " + steps[40]);
+
+  // «крок агента» з домішаним текстом — це вже повідомлення
+  const mixed = [...toolStep.slice(0, 2), { role: "user", content: [
+    { type: "tool_result", tool_use_id: "t1", content: "ok" }, { type: "text", text: "а тепер напиши мені роман" }] }];
+  const mx = [];
+  for (let i = 0; i < 4; i++) mx.push((await call({ env: env3, ip: "7.7.7.11", body: { messages: mixed } })).status);
+  check("tool_result + домішаний текст рахується як повідомлення (3 проходять, 4-те ні)", mx.join(" ") === "200 200 200 401", mx.join(" "));
+
+  // кількість — лише явним цілим числом; усе інше закрито
+  const c3 = [];
+  for (let i = 0; i < 4; i++) c3.push((await call({ env: env3, ip: "7.7.7.6", body: { messages: msgs } })).status);
+  check("GUEST_PER_DAY=3 → три проходять, четверте ні", c3.join(" ") === "200 200 200 401", c3.join(" "));
+  const shut = [];
+  for (const v of ["0", "", " ", "-1", "абищо", "Infinity", "1e9", "0x10", "1.9", "10abc"]) {
+    shut.push((await call({ env: { ...login, GUEST_PER_DAY: v }, ip: "7.7.7.7", body: { messages: msgs } })).status);
+  }
+  check("GUEST_PER_DAY = 0, порожньо, від'ємне, Infinity, 1e9, 0x10, 1.9, нісенітниця → пробного нема (10 з 10 — 401)",
+    shut.every((c) => c === 401), shut.join(" "));
+  const big = [];
+  for (let i = 0; i < 101; i++) big.push((await call({ env: { ...login, GUEST_PER_DAY: "999999", RATE_PER_MIN: "1000" }, ip: "7.7.7.12", body: { messages: msgs } })).status);
+  check("GUEST_PER_DAY=999999 обрізається до 100 (100 проходять, 101-ше ні)",
+    big.slice(0, 100).every((c) => c === 200) && big[100] === 401, big.filter((c) => c !== 200).length + " відмов, остання " + big[100]);
+
+  // «лише ці люди» — гостей не пускаємо зовсім
+  const closed = await call({ env: { ...env, ALLOWED_USERS: "me@example.com" }, ip: "7.7.7.8", body: { messages: msgs } });
+  check("ALLOWED_USERS задано → гостю одразу 401", closed.status === 401 && toAnthropic().length === 0, closed.status);
+
+  // гостю — без Opus, без своєї глибини, без велетенського запиту
+  const opus = await call({ env: { ...env, ALLOW_OPUS: "1" }, ip: "7.7.7.13", body: { model: "claude-opus-5", messages: msgs } });
+  check("гостю Opus закритий, навіть коли ALLOW_OPUS=1", opus.status === 403 && toAnthropic().length === 0, opus.status);
+  await call({ env, ip: "7.7.7.13", body: { model: "claude-sonnet-5-5", effort: "max", messages: msgs } });
+  check("гість не обирає глибину роботи (effort: max не доходить до моделі)", !(lastPayload() || {}).output_config,
+    JSON.stringify((lastPayload() || {}).output_config));
+  const huge = await call({ env, ip: "7.7.7.13", body: { messages: [{ role: "user", content: "я".repeat(210000) }] } });
+  check("гість: тіло понад 200 тис. символів → 413, в Anthropic нічого", huge.status === 413 && toAnthropic().length === 0, huge.status);
+  const hugeIn = await call({ env, ip: "7.7.7.13", headers: { authorization: "Bearer good" }, body: { messages: [{ role: "user", content: "я".repeat(210000) }] } });
+  check("хто увійшов — великий запит проходить як раніше", hugeIn.status === 200, hugeIn.status);
+
+  // голос гостя: 10 на добу, спільно для /tts і /transcribe, шляхи з зайвими рисками — той самий лічильник
+  const v = [];
+  const vPaths = ["/tts", "//tts", "/tts/", "/transcribe", "/tts", "/tts", "/transcribe", "/tts", "/tts", "/tts", "/tts"];
+  for (const pn of vPaths) v.push((await call({ env, ip: "7.7.7.9", pathName: pn, body: { text: "" } })).status);
+  check("голос гостя: 10 запитів доходять до обробки, 11-й → 401",
+    v.slice(0, 10).every((c) => c !== 401) && v[10] === 401, v.join(" "));
+
+  // адреси
+  const v6 = [];
+  for (let i = 0; i < 4; i++) v6.push((await call({ env: env3, ip: "2001:db8:aa:bb::" + (i + 1), body: { messages: msgs } })).status);
+  const v6other = await call({ env: env3, ip: "2001:db8:aa:cc:1:2:3:4", body: { messages: msgs } });
+  check("IPv6: чотири різні адреси однієї мережі /64 — це один гість (3 проходять, 4-та ні), інша мережа — окремий",
+    v6.join(" ") === "200 200 200 401" && v6other.status === 200, v6.join(" ") + " | " + v6other.status);
+  const m4 = [];
+  for (const ip of ["::ffff:5.5.5.1", "::ffff:5.5.5.1", "::ffff:5.5.5.1", "5.5.5.1", "::ffff:5.5.5.2"]) {
+    m4.push((await call({ env: env3, ip, body: { messages: msgs } })).status);
+  }
+  check("IPv4, загорнута в IPv6 (::ffff:a.b.c.d), рахується як та сама IPv4; сусідня адреса — окремо",
+    m4.join(" ") === "200 200 200 401 200", m4.join(" "));
+
+  // доба минула — порція нова
+  const realNow = Date.now;
+  const d1 = [];
+  for (let i = 0; i < 4; i++) d1.push((await call({ env: env3, ip: "7.7.7.14", body: { messages: msgs } })).status);
+  Date.now = () => realNow() + 24 * 3600000 - 1000;
+  const before = (await call({ env: env3, ip: "7.7.7.14", body: { messages: msgs } })).status;
+  Date.now = () => realNow() + 24 * 3600000 + 1000;
+  const after = (await call({ env: env3, ip: "7.7.7.14", body: { messages: msgs } })).status;
+  Date.now = realNow;
+  check("через 23:59:59 ще 401, через 24:00:01 — нова порція", d1.join(" ") === "200 200 200 401" && before === 401 && after === 200,
+    d1.join(" ") + " | " + before + " | " + after);
+
+  // спільна стеля на всіх гостей разом: 500 запитів на добу, скільки б адрес не було
+  let hitAt = -1;
+  for (let i = 0; i < 520 && hitAt < 0; i++) {
+    const r = await call({ env: envFast, ip: "8.8." + (i >> 8) + "." + (i & 255), body: { messages: msgs } });
+    if (r.status === 401) hitAt = i;
+  }
+  const freshAfter = await call({ env: envFast, ip: "8.9.9.9", body: { messages: msgs } });
+  const inAfter = await call({ env: envFast, ip: "8.9.9.9", headers: { authorization: "Bearer good" }, body: { messages: msgs } });
+  check("спільна стеля гостей: з нових адрес рано чи пізно 401 (до 500 запитів разом), новий гість теж 401, хто увійшов — 200",
+    hitAt >= 0 && freshAfter.status === 401 && inAfter.status === 200, "відмова на запиті №" + hitAt + ", новий гість " + freshAfter.status + ", увійшов " + inAfter.status);
+
+  // без SUPABASE_* пробного режиму нема взагалі — усе як після кроку 1
+  let free = true;
+  for (let i = 0; i < 12; i++) if ((await call({ env: { GUEST_PER_DAY: "1" }, ip: "7.7.7.10", body: { messages: msgs } })).status !== 200) free = false;
+  check("без SUPABASE_* лічильник гостей не діє (12 запитів проходять)", free, free);
 }
 
 console.log(fails ? "\n❌ Не пройшло перевірок: " + fails : "\n✅ Воркер: усі перевірки пройдено");
