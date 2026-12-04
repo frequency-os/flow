@@ -331,7 +331,8 @@
   .im-noemoji:hover{color:var(--text);}
   .im-btns{display:flex;gap:10px;margin-top:20px;}
   .im-cancel,.im-ok{flex:1;border:none;border-radius:13px;padding:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;}
-  .im-cancel{background:var(--field);color:var(--muted);border:1px solid var(--line);}
+  /* колір тексту — основний (03.12.2026): сірий --muted на сірій кнопці давав 4,19:1 у світлій темі, нижче порога 4,5 */
+  .im-cancel{background:var(--field);color:var(--text);border:1px solid var(--line);}
   .im-ok{background:linear-gradient(135deg,#6a7dff,#a06bff);color:#fff;}
 
   /* ═══════════════════════════════════════════════════════════════════

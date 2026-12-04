@@ -108,9 +108,11 @@
   .pg-lmenu{--pg-fg2:#dfe3ea;--pg-line:rgba(255,255,255,.1);--pg-field:rgba(255,255,255,.07);--pg-danger:#ff6b6b;
     position:fixed;z-index:230;min-width:200px;display:flex;flex-direction:column;padding:4px;
     background:rgba(20,23,32,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;
-    box-shadow:0 18px 44px -14px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(-4px);}
-  @media (prefers-reduced-motion:no-preference){.pg-lmenu{transition:opacity .14s,transform .14s;}}
-  .pg-lmenu.show{opacity:1;pointer-events:auto;transform:none;}
+    box-shadow:0 18px 44px -14px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(-4px);visibility:hidden;}
+  /* visibility (03.12.2026): закрите меню не ловить Tab і VoiceOver — див. пояснення біля .pg-slash.show */
+  @media (prefers-reduced-motion:no-preference){.pg-lmenu{transition:opacity .14s,transform .14s,visibility 0s linear .14s;}
+    .pg-lmenu.show{transition:opacity .14s,transform .14s,visibility 0s;}}
+  .pg-lmenu.show{opacity:1;pointer-events:auto;transform:none;visibility:visible;}
   .pg-lmenu.pg-paper{--pg-fg2:#33302b;--pg-line:#e2ddd4;--pg-field:#f2f0eb;--pg-danger:#c62828;
     background:rgba(255,255,255,.98);border-color:rgba(28,26,23,.12);box-shadow:0 18px 44px -14px rgba(28,26,23,.35);}
   .pg-lmi{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;padding:0 14px;
@@ -529,10 +531,14 @@
     -webkit-backdrop-filter:blur(42px) saturate(1.85);backdrop-filter:blur(42px) saturate(1.85);
     border:1px solid rgba(255,255,255,.18);border-radius:24px;
     box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 22px 54px -18px rgba(0,0,0,.6);
-    transform:translateY(calc(100% + 40px));transition:transform .28s cubic-bezier(.22,1,.34,1),opacity .2s;
-    opacity:0;pointer-events:none;}
+    transform:translateY(calc(100% + 40px));transition:transform .28s cubic-bezier(.22,1,.34,1),opacity .2s,visibility 0s linear .28s;
+    opacity:0;pointer-events:none;visibility:hidden;}
   /* схована панель не ловить тапи (як на широкому екрані): навіть якщо лишиться над нижньою панеллю */
-  .pg-slash.show,.pg-bmenu.show{opacity:1;pointer-events:auto;}
+  /* закрите меню ще й visibility:hidden (03.12.2026): opacity:0 ховає лише від очей, а Tab і VoiceOver на кожному
+     екрані потрапляли в невидиме «Пошук блоку…» і кнопки «Вгору / Видалити». Перемикається стрибком: на відкритті
+     одразу (інакше курсор не стане в пошук), на закритті — після анімації, щоб меню встигло з'їхати */
+  .pg-slash.show,.pg-bmenu.show{opacity:1;pointer-events:auto;visibility:visible;
+    transition:transform .28s cubic-bezier(.22,1,.34,1),opacity .2s,visibility 0s;}
   .pg-slash.show,.pg-bmenu.show{transform:translateY(0);}
   .pg-slash{max-height:52vh;display:flex;flex-direction:column;overflow:hidden;}
   /* меню блока з рядками переносу (01.12.2026) вище за екран iPhone SE — не вилазить під острівець, а гортається */
@@ -869,8 +875,9 @@
     .pg-slash{left:50%;right:auto;bottom:auto;top:14vh;width:640px;max-width:92vw;max-height:62vh;
       border-radius:22px;
       transform:translateX(-50%) translateY(14px) scale(.98);opacity:0;pointer-events:none;
-      transition:transform .26s cubic-bezier(.25,1.1,.35,1),opacity .2s;}
-    .pg-slash.show{transform:translateX(-50%) translateY(0) scale(1);opacity:1;pointer-events:auto;}
+      transition:transform .26s cubic-bezier(.25,1.1,.35,1),opacity .2s,visibility 0s linear .26s;}
+    .pg-slash.show{transform:translateX(-50%) translateY(0) scale(1);opacity:1;pointer-events:auto;
+      transition:transform .26s cubic-bezier(.25,1.1,.35,1),opacity .2s,visibility 0s;}
     .pg-slash .pg-sgrip{display:none;}
     /* якірний режим: вужча панель категорій, без прев'ю */
     .pg-slash.anch .pgst-rail{width:150px;}
@@ -1307,10 +1314,12 @@
   .pg-rbar{position:fixed;left:8px;right:8px;z-index:240;display:flex;align-items:center;gap:2px;padding:5px;border-radius:16px;overflow-x:auto;scrollbar-width:none;
     color:#eef0f4;background:rgba(28,26,40,.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
     box-shadow:0 10px 28px -10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1);
-    opacity:0;pointer-events:none;transform:translateY(8px);}
+    opacity:0;pointer-events:none;transform:translateY(8px);visibility:hidden;}
   .pg-rbar::-webkit-scrollbar{display:none;}
-  @media (prefers-reduced-motion:no-preference){.pg-rbar{transition:opacity .16s,transform .16s;}}
-  .pg-rbar.on{opacity:1;pointer-events:auto;transform:none;}
+  /* visibility (03.12.2026): схована панель не ловить Tab і VoiceOver — див. пояснення біля .pg-slash.show */
+  @media (prefers-reduced-motion:no-preference){.pg-rbar{transition:opacity .16s,transform .16s,visibility 0s linear .16s;}
+    .pg-rbar.on{transition:opacity .16s,transform .16s,visibility 0s;}}
+  .pg-rbar.on{opacity:1;pointer-events:auto;transform:none;visibility:visible;}
   .pg-rbar.bub{right:auto;width:max-content;max-width:calc(100vw - 16px);}
   .pg-rbar.pg-paper{color:#1d1a24;background:rgba(252,251,255,.82);box-shadow:0 10px 28px -10px rgba(28,26,23,.35),inset 0 0 0 1px rgba(0,0,0,.07);}
   .pg-rbar button{flex:none;min-width:40px;height:40px;border:0;border-radius:11px;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;
