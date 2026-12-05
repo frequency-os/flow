@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-06-0042-1f84e01';
+  var BUILD='2026-12-06-0049-94adf93';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -11203,10 +11203,19 @@
   .aiscr .ai-tracerow .ai-trx b{color:var(--text);font-weight:600;}
   .aiscr .ai-tracerow.open .tr-full{flex-basis:100%;}
   .aiscr .ai-tracerow .tr-st{color:var(--muted);font-size:13px;}
-  .aiscr .ai-tchip{min-height:32px;display:inline-flex;align-items:center;gap:4px;padding:0 11px;border-radius:16px;
-    border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer;}
-  .aiscr .ai-tchip:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
-  .aiscr .ai-tchip:disabled{cursor:default;}
+  /* живі картки розділів (варіант А): сітка 2 в ряд, на тій самій лівій лінії, не ширше тексту */
+  .aiscr .ai-shcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:min(var(--ai-read),440px);margin:2px 0 0 var(--ai-pad);}
+  .aiscr .ai-shcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:44px;padding:10px 12px;border-radius:14px;
+    border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:left;}
+  .aiscr button.ai-shcard{cursor:pointer;}
+  .aiscr button.ai-shcard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
+  .aiscr button.ai-shcard:active{transform:scale(.98);}
+  .ai-shcard .sc-l{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .ai-shcard .sc-v{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums;}
+  .ai-shcard .sc-v.neg{color:#d9534f;}
+  .ai-shcard .sc-bar{display:block;width:100%;height:5px;border-radius:3px;background:var(--card-2,var(--line));overflow:hidden;margin:2px 0;}
+  .ai-shcard .sc-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);}
+  .ai-shcard .sc-s{font-size:12px;color:var(--muted);}
   /* «↧ В папку»: текст кнопки — на лінії тексту відповіді (фон при наведенні виступає вліво, а не зсуває слово) */
   .aiscr .ai-msgact{margin-left:calc(var(--ai-pad) - 10px);}
   /* шапка: Спарк — заголовок, а не поле вводу */
@@ -25759,21 +25768,60 @@
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')
       +`</div>`;
   }
-  /* рядок сліду (06.12.2026, розбір вирівнювання): «⚡ 2 кроки» + чипи розділів, які Флоу переглянув.
-     Раніше під відповіддю була ще полиця «Флоу переглянув» з двома темними мініатюрами (>100px) — вона
-     повторювала цей рядок, тож тепер розділи живуть тут чипами: тап — перейти в розділ, тап по «⚡» — розгорнути кроки */
+  /* рядок сліду: «⚡ 2 кроки», тап — розгорнути кроки */
   function aiTraceRowHTML(tr){
-    const chips=(tr.shelf||[]).slice(0,3).map(x=>{ const go=AI_SHELF_GO[x.k];
-      return `<button type="button" class="ai-tchip"${go?` data-shgo="${go}"`:' disabled'}>${esc(x.e||'📄')} ${esc(x.name)}</button>`; }).join('');
-    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>${chips}
+    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>
       <div class="tr-full">${tr.steps.map(s=>`<div class="tr-st"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')}</div></div>`;
   }
-  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',folders:'navProjects'};
+  /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
+     і лічильників «день / стрік» — по картці на розділ, який Флоу прочитав, з його справжніми цифрами.
+     live=false (старі відповіді) — лише назва й що прочитано тоді: теперішні цифри під давньою відповіддю брехали б ── */
+  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@journal',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
+  function aiShelfMainGoal(){
+    const gs=((goalsData||{}).goals||[]).filter(g=>g&&(!g.status||g.status==='active'));
+    if(!gs.length) return null;
+    const pc=g=>{ try{ return goalPct(g); }catch(_){ return 0; } };
+    const open=gs.filter(g=>pc(g)<100);
+    const g=(open.length?open:gs).slice().sort((a,b)=>pc(b)-pc(a))[0];
+    return {name:String(g.name||'Ціль'), pct:pc(g), n:gs.length};
+  }
+  function aiShelfCardData(x,live){
+    const c={main:x.meta||'переглянуто', bar:null, sub:''};
+    if(!live) return c;
+    try{
+      if(x.k==='day'){
+        const d=aiDayPct(), st=plStreak();
+        c.main=d.tot?`${d.done} з ${aiPlz(d.tot,'кроку','кроків','кроків')}`:'План порожній';
+        c.bar=d.tot?d.pct:0;
+        c.sub=st?`🔥 серія ${aiPlz(st,'день','дні','днів')}`:'серія ще не почалась';
+      } else if(x.k==='goals'||x.k==='journal'){
+        const g=aiShelfMainGoal();
+        if(g){ c.main=`${g.name} · ${g.pct}%`; c.bar=g.pct; c.sub=g.n>1?`ще ${aiPlz(g.n-1,'ціль','цілі','цілей')}`:'головна ціль'; }
+      } else if(x.k==='fin'&&typeof aiFinMonthNet==='function'){
+        const n=aiFinMonthNet();
+        if(n!==null){ c.main=(n>0?'+':'')+fmt(n); c.sub='за місяць'; c.neg=n<0; }
+      }
+    }catch(_){}
+    return c;
+  }
+  function aiShelfCardsHTML(tr,live){
+    if(!tr.shelf||!tr.shelf.length) return '';
+    return `<div class="ai-shcards">`+tr.shelf.slice(0,4).map(x=>{
+      const go=AI_SHELF_GO[x.k], c=aiShelfCardData(x,live), tag=go?'button':'div';
+      return `<${tag}${go?` type="button" data-shgo="${go}" aria-label="Відкрити: ${esc(x.name)}"`:''} class="ai-shcard">
+        <span class="sc-l">${esc(x.e||'📄')} ${esc(x.name)}</span>
+        <b class="sc-v${c.neg?' neg':''}" data-i18n-skip="1">${esc(c.main)}</b>
+        ${c.bar!==null?`<span class="sc-bar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,+c.bar||0))}%"></i></span>`:''}
+        ${c.sub?`<span class="sc-s">${esc(c.sub)}</span>`:''}</${tag}>`;
+    }).join('')+`</div>`;
+  }
   function aiWireBody(el){
     if(aiMentorFk) aiMentorBind(el);   // смуга ментора над розмовою: «Підсумок тижня», «Роль»
     el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{ const r=b.closest('.ai-tracerow'); r.classList.toggle('open'); b.setAttribute('aria-expanded',r.classList.contains('open')); });
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
-      const n=document.getElementById(c.dataset.shgo);
+      const go=c.dataset.shgo;
+      if(go==='@journal'){ aiClose(); if(typeof goJournal==='function') goJournal(); return; }
+      const n=document.getElementById(go);
       aiClose(); if(n) n.click();
     });
     el.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>aiUndo(+b.dataset.undo));
@@ -26208,6 +26256,11 @@
       const m=aiChatMsgs[i];
       if(m.role==='assistant'&&!m.streaming&&!m.folderPrivate&&aiOpsCount(aiParseBlocks(m.content))){ lastOpsIdx=i; break; }
     }
+    // живі цифри — лише в картках найсвіжішого сліду: для старих вони б показували теперішнє, а не тодішнє
+    let lastTraceIdx=-1;
+    for(let i=aiChatMsgs.length-1;i>=0;i--){
+      if(aiChatMsgs[i].role==='assistant'&&aiChatMsgs[i].trace){ lastTraceIdx=i; break; }
+    }
     // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
     html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
@@ -26224,6 +26277,7 @@
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
+      if(m.trace) s+=aiShelfCardsHTML(m.trace, mi===lastTraceIdx);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
       if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
@@ -46167,7 +46221,11 @@
         sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
         sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»',
         // етап 3 запису конектора (05.12.2026): зміни наявних блоків і папок
-        badKey:'Свій ключ папки — f_c_ і латинські літери чи цифри (до 36)', keyTaken:'Такий ключ папки вже зайнятий', badBlockId:'id блоку — pg і латинські літери чи цифри (до 40), і ще не зайнятий ніде у Frequency',
+        badKey:'Свій ключ папки — f_c_ і латинські літери чи цифри (до 36)',
+        manyCols:'У таблиці вже 20 колонок — більше не можна', lastCol:'Останню колонку не прибирають — прибери таблицю',
+        colTypeKeep:(c,ty)=>'Колонку «'+c+'» не перевести в «'+ty+'»: є значення, що не підходять — спершу зміни їх',
+        sayTblRename:(o,n)=>'Перейменувати таблицю «'+o+'» на «'+n+'»', sayColAdd:(n,f)=>'Додати колонку «'+n+'» у таблицю в «'+f+'»',
+        sayColSet:(o,n,ty)=>'Колонка «'+o+'» → «'+n+'»'+(ty?' (тип '+ty+')':''), sayColDel:(n,f,k)=>'Прибрати колонку «'+n+'» у «'+f+'»'+(k?' разом із '+k+' значеннями':''), keyTaken:'Такий ключ папки вже зайнятий', badBlockId:'id блоку — pg і латинські літери чи цифри (до 40), і ще не зайнятий ніде у Frequency',
         badBlockField:(k,f)=>'Блок «'+k+'»: поле «'+f+'» не підходить',
         noBlock:'Блок не знайдено — можливо, його вже змінили чи прибрали', noText:'У цього блоку нема тексту, який можна замінити',
         notTask:'Це не задача — відмітити не можна', notTable:'Це не таблиця', daysTable:'Таблиця днів поки змінюється лише вручну',
@@ -46198,7 +46256,11 @@
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
         sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
         sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”',
-        badKey:'Own folder key — f_c_ and Latin letters or digits (up to 36)', keyTaken:'This folder key is taken', badBlockId:'Block id — pg and Latin letters or digits (up to 40), not used anywhere in Frequency yet',
+        badKey:'Own folder key — f_c_ and Latin letters or digits (up to 36)',
+        manyCols:'The table already has 20 columns', lastCol:'The last column cannot be removed — remove the table',
+        colTypeKeep:(c,ty)=>'Column “'+c+'” cannot become “'+ty+'”: some values do not fit — change them first',
+        sayTblRename:(o,n)=>'Rename table “'+o+'” to “'+n+'”', sayColAdd:(n,f)=>'Add column “'+n+'” to the table in “'+f+'”',
+        sayColSet:(o,n,ty)=>'Column “'+o+'” → “'+n+'”'+(ty?' (type '+ty+')':''), sayColDel:(n,f,k)=>'Remove column “'+n+'” in “'+f+'”'+(k?' with '+k+' values':''), keyTaken:'This folder key is taken', badBlockId:'Block id — pg and Latin letters or digits (up to 40), not used anywhere in Frequency yet',
         badBlockField:(k,f)=>'Block “'+k+'”: field “'+f+'” does not fit',
         noBlock:'Block not found — it may have been changed or removed', noText:'This block has no text to replace',
         notTask:'This is not a task — it cannot be checked', notTable:'This is not a table', daysTable:'Day tables can only be changed by hand for now',
@@ -46839,6 +46901,85 @@
           undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.rows)||x.b.rows.some(r=>r&&r.id===v.rowId)) return;
             x.b.rows.splice(Math.min(i,x.b.rows.length),0,keep); ceSave(v.fk); } };
       }
+    };
+
+    /* Колонки таблиці й назва (етап Б, 06.12.2026). Тип колонки змінюємо, лише якщо всі наявні значення
+       підходять новому типу (інакше відмова з поясненням — нічого не губимо). Колонку прибираємо разом
+       зі значеннями; «Скасувати» повертає і колонку, і значення. Межа — 20 колонок (TB_MAXC, 04-table.js). */
+    const TB_TYS=['text','num','check','date','status'];
+    ACTIONS['table.rename']={
+      id:'table.rename', fields:{folderKey:'id', blockId:'id', title:'text≤80'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const title=caStr(inp.title,80); if(!title) return {why:caT('badBlockField')('tbl','title')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), title, old:String(t.h.b.title||'')}}; },
+      say(v){ return caT('sayTblRename')(v.old,v.title); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const prev=h.b.title; h.b.title=v.title; ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk, undo(){ const x=ceFind(v.fk,v.bid); if(x){ x.b.title=prev; ceSave(v.fk); } } }; }
+    };
+    ACTIONS['table.col_add']={
+      id:'table.col_add', fields:{folderKey:'id', blockId:'id', t:'text≤40', ty:'text|num|check|date|status?', at:'int?'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        if(t.h.b.cols.length>=20) return {why:caT('manyCols')};
+        const name=caStr(inp.t,40); if(!name) return {why:caT('badBlockField')('tbl','t')};
+        const ty=inp.ty==null||inp.ty===''?'text':inp.ty; if(TB_TYS.indexOf(ty)<0) return {why:caT('badBlockField')('tbl','ty')};
+        const at=Number.isInteger(inp.at)&&inp.at>=0?inp.at:null;
+        return {val:{fk:t.fk, bid:String(t.h.b.id), name, ty, at}}; },
+      say(v){ return caT('sayColAdd')(v.name, ceFName(v.fk)); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const col={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), t:v.name, ty:v.ty};
+        h.b.cols.splice(v.at==null?h.b.cols.length:Math.min(v.at,h.b.cols.length),0,col); ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.cols)) return; const i=x.b.cols.findIndex(c=>c&&c.id===col.id);
+            if(i>=0){ x.b.cols.splice(i,1); (x.b.rows||[]).forEach(r=>{ if(r&&r.c) delete r.c[col.id]; }); ceSave(v.fk); } } }; }
+    };
+    ACTIONS['table.col_set']={
+      id:'table.col_set', fields:{folderKey:'id', blockId:'id', col:'int', t:'text≤40?', ty:'text|num|check|date|status?'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const col=Number.isInteger(inp.col)?t.h.b.cols[inp.col]:null; if(!col) return {why:caT('noCell')};
+        const name=inp.t==null||inp.t===''?null:caStr(inp.t,40);
+        const ty=inp.ty==null||inp.ty===''?null:inp.ty;
+        if(!name&&!ty) return {why:caT('badBlockField')('tbl','t / ty')};
+        if(ty&&TB_TYS.indexOf(ty)<0) return {why:caT('badBlockField')('tbl','ty')};
+        if(ty&&ty!==col.ty){
+          /* Лише БЕЗ ВТРАТ (рецензент даних 06.12.2026): «0501234567» як число втратив би нуль, «1,50» → 1.5.
+             Число — лише якщо запис числа дає той самий текст; галочка — лише з так/ні; дата й статус — точно.
+             Таблиця, що була таблицею днів (b.days), — не чіпаємо: там свої значення. */
+          if(t.h.b.days&&typeof t.h.b.days==='object'&&Object.keys(t.h.b.days).length) return {why:caT('colTypeKeep')(col.t||'', ty)};
+          for(const r of t.rows){ const v=r&&r.c?r.c[col.id]:undefined; if(v===undefined||v===''||v===null) continue;
+            const src=v===true?'так':v===false?'ні':String(v).trim();
+            const c=ceCell({t:col.t,ty}, src); if(c.why) return {why:caT('colTypeKeep')(col.t||'', ty)};
+            if(ty!=='check'&&String(c.val)!==src) return {why:caT('colTypeKeep')(col.t||'', ty)}; }
+        }
+        return {val:{fk:t.fk, bid:String(t.h.b.id), colId:col.id, name, ty, old:col.t||''}}; },
+      say(v){ return caT('sayColSet')(v.old, v.name||v.old, v.ty); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const col=(h.b.cols||[]).find(c=>c&&c.id===v.colId); if(!col) throw new Error(caT('noCell'));
+        const prev={t:col.t, ty:col.ty}, vals=Object.create(null);   // без прототипу: рядок з id «__proto__» теж повернеться
+        if(v.ty&&v.ty!==col.ty) (h.b.rows||[]).forEach(r=>{ if(!r||!r.c||!ceOwn(r.c,v.colId)) return; const old=r.c[v.colId];
+          if(old===undefined||old===''||old===null) return; vals[r.id]=old;
+          const c=ceCell({t:col.t,ty:v.ty}, old===true?'так':old===false?'ні':String(old).trim()); if(!c.why) r.c[v.colId]=c.val; });
+        if(v.name) col.t=v.name; if(v.ty) col.ty=v.ty; ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); const c=x&&(x.b.cols||[]).find(q=>q&&q.id===v.colId); if(!c) return;
+            c.t=prev.t; c.ty=prev.ty; (x.b.rows||[]).forEach(r=>{ if(r&&r.c&&ceOwn(vals,r.id)) r.c[v.colId]=vals[r.id]; }); ceSave(v.fk); } }; }
+    };
+    ACTIONS['table.col_remove']={
+      id:'table.col_remove', fields:{folderKey:'id', blockId:'id', col:'int'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const col=Number.isInteger(inp.col)?t.h.b.cols[inp.col]:null; if(!col) return {why:caT('noCell')};
+        if(t.h.b.cols.length<=1) return {why:caT('lastCol')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), colId:col.id, name:col.t||'', filled:0}}; },
+      say(v){ return caT('sayColDel')(v.name, ceFName(v.fk), v.filled); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const i=(h.b.cols||[]).findIndex(c=>c&&c.id===v.colId); if(i<0) throw new Error(caT('noCell'));
+        /* як ручне «Видалити колонку» (04-table.js): прибираємо лише опис колонки; значення лишаються
+           в рядках невидимими, b.chart не чіпаємо — «Повернути» просто повертає колонку на місце */
+        const [col]=h.b.cols.splice(i,1);
+        ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.cols)||x.b.cols.some(c=>c&&c.id===v.colId)) return;
+            x.b.cols.splice(Math.min(i,x.b.cols.length),0,col); ceSave(v.fk); } }; }
     };
 
     /* Папки. Перейменування — як «Перейменувати» в меню папки. Перемістити й прибрати — дії з
@@ -50928,6 +51069,10 @@
       'table.set':{folderKey:ID, blockId:ID, row:'int', col:'int', text:'text≤500'},
       'table.row_add':{folderKey:ID, blockId:ID, cells:'cells', at:'int?'},
       'table.row_remove':{folderKey:ID, blockId:ID, row:'int'},
+      'table.rename':{folderKey:ID, blockId:ID, title:'text≤80'},
+      'table.col_add':{folderKey:ID, blockId:ID, t:'text≤40', ty:'colty?', at:'int?'},
+      'table.col_set':{folderKey:ID, blockId:ID, col:'int', t:'text≤40?', ty:'colty?'},
+      'table.col_remove':{folderKey:ID, blockId:ID, col:'int'},
       'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?'},
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
@@ -50951,6 +51096,7 @@
       if(t==='emoji') return typeof v==='string'&&v.length<=16&&!/[\u0000- <>&"'`\\A-Za-z0-9]/.test(v)?'':'не емодзі';
       if(t==='ym') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)?'':'не місяць';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
+      if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
