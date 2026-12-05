@@ -155,6 +155,11 @@
         const key=tdFolderFind(fm[1]);
         if(key) return {reply:'Ось «'+String(folders[key].name||'')+'».', fcard:key};
       }
+      /* «що по цілях», «як мої цілі», «прогрес» → картка цілей у чаті (новий вигляд, 05.12.2026).
+         Як і картка папки: лише показ. Читає Core.snapshot() тут, на пристрої; у ШІ нічого не йде
+         і нічого не пишеться. «Покажи цілі» / «мої цілі» лишаються за лінзою «Курс» (правило вище). */
+      if(/^(що|як)(\s+там)?(\s+(по|з|із))?(\s+мо(їх|їм|їми|ї))?\s+ціл(і|ях|ям|ями|ей)$|^прогрес(\s+(по\s+)?ціл(ей|ях|ям))?$|^(how are my goals|goals? progress)$/.test(q))
+        return {reply: tdEn()?'Here are your goals.':'Ось твої цілі.', gcard:1};
       const th=q.match(/^((зроби|увімкни|постав)\s+)?(світл|темн)\S*\s+тем\S*$/);
       if(th && window.Core && window.Core.prefs){
         const want=th[3]==='світл'?'light':'dark';
@@ -193,6 +198,34 @@
         `<button class="td-fc-open" data-td-folder="${esc(key)}">Відкрити папку</button></div>`;
     }
     window.tdFolderCardHTML=tdFolderCardHTML;
+
+    /* ── Картка цілей у чаті (новий вигляд, 05.12.2026) ──
+       Дані — з Core.snapshot().goals (57-core.js): ті самі цифри, що бачать інші екрани.
+       Розділ ще не прочитано зі сховища → «звіряється», а не нулі («не знаю» ≠ «порожньо»).
+       Головна ціль року — першою; показуємо до пʼяти, решту — рядком «і ще N». */
+    function tdEn(){ try{ return (window.flowLang&&window.flowLang())==='en'; }catch(_){ return false; } }
+    function tdGoalsCardHTML(){
+      const en=tdEn();
+      let g=null; try{ g=(window.Core.snapshot()||{}).goals||null; }catch(_){ g=null; }
+      if(!g||!g.ready) return `<div class="td-fcard td-gcard"><div class="td-fc-empty">${en?'Goals are still syncing — try again in a minute.':'Цілі ще звіряються — спробуй за хвилину.'}</div></div>`;
+      const all=(g.list||[]).slice().sort((a,b)=>(b.role==='main'?1:0)-(a.role==='main'?1:0));
+      const list=all.slice(0,5), more=all.length-list.length;
+      const pctOf=x=>Math.max(0,Math.min(100,Math.round(+x.pct||0)));
+      const rows=list.map(x=>`<div class="td-gc-row"><span class="td-gc-e" aria-hidden="true">${esc(String(x.emoji||'🎯'))}</span>`+
+        `<div class="td-gc-m"><div class="td-gc-t"><b>${esc(String(x.name||''))}</b><span>${pctOf(x)}%</span></div>`+
+        `<div class="td-gc-bar"><i style="width:${pctOf(x)}%"></i></div></div></div>`).join('');
+      return `<div class="td-fcard td-gcard">`+
+        `<div class="td-fc-head"><b>${en?'My goals':'Мої цілі'}</b><span>${all.length?(en?'Active: ':'Активних: ')+all.length:''}</span></div>`+
+        (all.length
+          ? `<div class="td-gc-list">${rows}</div>`+(more>0?`<div class="td-gc-more">${en?'and '+more+' more':'і ще '+more}</div>`:'')
+          : `<div class="td-fc-empty">${en?'No goals yet. Start with one.':'Цілей ще нема. Почни з однієї.'}</div>`)+
+        `<button class="td-fc-open" data-td-goals="1">${all.length?(en?'Open goals':'Відкрити цілі'):(en?'Create a goal':'Створити ціль')}</button></div>`;
+    }
+    window.tdGoalsCardHTML=tdGoalsCardHTML;
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-goals]'); if(!b) return;
+      try{ if(typeof aiClose==='function') aiClose(); if(typeof goGoals==='function') goGoals(); }catch(err){ console.error('td goals',err); }
+    });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-folder]'); if(!b) return;
       const k=b.getAttribute('data-td-folder');

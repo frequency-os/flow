@@ -908,6 +908,7 @@
       let s=m.trace?aiTraceRowHTML(m.trace):'';
       s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
+      if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
@@ -1092,6 +1093,7 @@
       const hit=window.tdIntent(q);
       if(hit){
         const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
+        if(hit.gcard) am.gcard=1;   // картка цілей — так само: у сховище не йде (aiMsgSer її не зберігає)
         aiChatMsgs.push({role:'user',content:q}, am);
         aiChatSave(); aiRenderBody();
         try{ window.platform.haptic('light'); }catch(_){}
