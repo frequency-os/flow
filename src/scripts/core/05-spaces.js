@@ -445,7 +445,7 @@
   const themeResolve=v=>(v && THEME_LEGACY[v]) || v;
   // [значок, назва, колір шапки платформи, id SVG-іконки або '' для емодзі]
   const THEME_META={
-    'fq-light':    ['', 'Світла',  '#f2f2f7','i-sun'],
+    'fq-light':    ['', 'Світла',  '#ffffff','i-sun'],
     'fq-dark':     ['', 'Темна',   '#000000','i-moon'],
   };
   const THEME_KEYS=Object.keys(THEME_META);
