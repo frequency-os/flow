@@ -845,8 +845,39 @@
     });
     el.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.chip));
     el.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>aiTplStart(+b.dataset.tpl));
+    // саме повідомлення беремо зараз, при малюванні: між показом і тапом історія могла стиснутись і номери зсунутись (рецензія безпеки)
+    el.querySelectorAll('[data-tofold]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.tofold]; b.onclick=()=>aiToFolderPick(msg); });
     const hs=el.querySelector('#aiHamStagePet');
     if(hs){ hs.onclick=()=>aiHamWakeFrom(hs); aiHamRotStart(); }
+  }
+  /* ── «↧ В папку» (набір Б, 06.12.2026) ──
+     Текст відповіді — простим текстом (без **, #) у записи «Нотатка», по абзацах до 2000 знаків, не більше 12.
+     Пише ядро: Core.run('block.add') від імені людини — без шторки, але з «Скасувати» (60-core-actions.js). */
+  function aiNoteChunks(content){
+    // [текст](адреса) → «текст (адреса)»: у нотатці адресу видно, посилання не маскується під своє (рецензія безпеки)
+    const t=aiStreamText(content).replace(/\[([^\]\n]{1,200})\]\((\S{1,500}?)\)/g,'$1 ($2)').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/^\s*[-*]\s+/gm,'• ').replace(/\n{3,}/g,'\n\n').trim();
+    const out=[]; let cur='';
+    t.split(/\n\n/).forEach(p=>{
+      while(p.length>2000){ if(cur){ out.push(cur); cur=''; } out.push(p.slice(0,2000)); p=p.slice(2000); }
+      if((cur?cur.length+2:0)+p.length>2000){ out.push(cur); cur=p; } else cur=cur?cur+'\n\n'+p:p;
+    });
+    if(cur) out.push(cur);
+    return out.filter(Boolean).slice(0,12);
+  }
+  function aiToFolderPick(m){
+    if(!m||m.role!=='assistant'||m.folderPrivate) return;
+    if(!(window.Core&&typeof window.Core.run==='function')){ plToast('Не вийшло — спробуй ще раз'); return; }
+    let keys=[]; try{ keys=orderedFolderKeys().filter(k=>k!=='fin'&&k!=='work'&&folders[k]&&folderVisible(k)); }catch(_){}
+    if(aiMentorFk&&keys.includes(aiMentorFk)) keys=[aiMentorFk].concat(keys.filter(k=>k!==aiMentorFk));   // чат папки — його папка першою
+    if(!keys.length){ plToast('Ще нема папок — створи першу на Огляді'); return; }
+    actionSheet({ title:'Зберегти відповідь у папку', sub:'ляже записом у кінець папки', items:keys.slice(0,30).map(k=>({
+      ic:esc((folders[k].emoji||'📁').trim()||'📁'), label:folders[k].name||'Папка', sub:k===aiMentorFk?'цей чат':'',
+      onClick:async()=>{
+        const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
+        if(!blocks.length) return;
+        const r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human'});
+        if(r&&r.ok) try{ window.platform.haptic('success'); }catch(_){}
+      }}))});
   }
   /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
   const AI_TPL=[
@@ -1255,6 +1286,8 @@
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
+      // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
+      if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-act"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
       if(m.trace){ s+=aiShelfHTML(m.trace); if(mi===lastTraceIdx) s+=aiTraceKpisHTML(m.trace); }
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;

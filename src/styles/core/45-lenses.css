@@ -144,6 +144,12 @@
   .ai-tpls button{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:20px;border:1px solid var(--line);
     background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
   .ai-tpls button:active{transform:scale(.97);}
+  /* «↩ Повернути» мав z-index 270 і ховався під вікном Спарка (420) — після дії з розмови його не було видно (06.12.2026) */
+  body.ai-open .undo-toast{z-index:440;bottom:calc(84px + env(safe-area-inset-bottom));}
+  .ai-act{display:flex;gap:6px;margin:-10px 0 0;}
+  .ai-act button{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+  .ai-act button:hover{background:var(--card);color:var(--text);}
+  @media (hover:hover){ .aiscr .ai-act button{opacity:.75;} .aiscr .ai-act button:hover,.aiscr .ai-act button:focus-visible{opacity:1;} }
   .ai-cont-note{margin:8px auto 4px;max-width:520px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);
     color:var(--muted);font-size:14px;line-height:1.45;text-align:center;}
   mark.aic-hl{background:color-mix(in srgb,#f5c542 55%,transparent);color:inherit;border-radius:3px;padding:0 1px;}
