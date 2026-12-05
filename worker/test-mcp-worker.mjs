@@ -206,7 +206,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("4 інструменти: 3 «лише читання» + frequency_do", tools.length === 4 && tools.filter((t) => t.name !== "frequency_do").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
+check("5 інструментів: 4 «лише читання» + frequency_do", tools.length === 5 && tools.filter((t) => t.name !== "frequency_do").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -283,6 +283,19 @@ cloudStatus = 503;
 r = await tool(T, "frequency_sections");
 check("база лежить → помилка інструмента, а не «порожньо»", r.status === 200 && r.isError && /не відповіла/.test(r.toolText), r.toolText);
 cloudStatus = 200;
+
+console.log("\n── Довідник блоків ──");
+r = await tool(T, "frequency_blocks");
+{ let d = null; try { d = JSON.parse(r.toolText); } catch (_) {}
+  check("довідник: 39 блоків реєстру, з назвою й будовою", !r.isError && d && d.blocks.length === 39 && d.blocks.every((b) => b.k && b.name && b.what && b.fields), r.toolText.slice(0, 120));
+  check("довідник пояснює нетекстові: таблиця, борги, час папки", d && /cols/.test(d.blocks.find((b) => b.k === "tbl").fields) && /Гаманець/.test(d.blocks.find((b) => b.k === "wgdebt").fields) && d.blocks.find((b) => b.k === "dtime").widget === true);
+  check("довідник знає старі блоки з даних", d && d.old.some((o) => o.k === "check" && o.upgrade_to === "task"));
+  check("довідник у хмару не ходить", toCloud().length === 0); }
+r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "ai" }] } }] });
+check("block.add «Флоу AI» — відмова (створює лише людина)", r.isError && /вид блоку/.test(r.toolText), r.toolText.slice(0, 120));
+r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "nosuch" }] } }] });
+check("block.add невідомого виду — відмова", r.isError && /nosuch нема/.test(r.toolText), r.toolText.slice(0, 120));
+DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_inbox");
 
 console.log("\n── Скринька доручень (frequency_do) ──");
 const inboxOf = (u) => (DATA[u] || []).find((r) => r.key === "mcp_inbox");
