@@ -78,7 +78,8 @@ async function rest(token, method, query, body, prefer = 'return=representation'
 const denied = (res) => !res.ok || res.rows.length === 0;
 
 // ── Згода й пропуск: ті самі кроки, що робить Claude разом зі сторінкою згоди ──
-async function authorize(scope = 'email') {
+// Просимо рівно те, що просить справжній Claude (видно в журналі Supabase): email і offline_access.
+async function authorize(scope = 'email offline_access') {
   const verifier = b64u(randomBytes(32));
   const challenge = b64u(createHash('sha256').update(verifier).digest());
   const q = new URLSearchParams({ response_type: 'code', client_id: CLIENT, redirect_uri: BACK, scope,

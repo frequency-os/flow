@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 118 |
-| Рядків JS | 48454 |
+| Рядків JS | 48457 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
 | Сутностей верхнього рівня | 3922 |
@@ -121,7 +121,7 @@
 | `src/vendor/jszip.min.js` _(мініфікований вендор)_ | 13 | — |
 | `src/vendor/pdf.min.js` _(мініфікований вендор)_ | 22 | — |
 | `src/vendor/supabase.min.js` _(мініфікований вендор)_ | 11 | — |
-| `src/web/consent.js` | 366 | 41 |
+| `src/web/consent.js` | 368 | 41 |
 | `src/web/hero-assets.js` _(мініфікований вендор)_ | 51 | — |
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
@@ -133,7 +133,7 @@
 | `tools/sync-fake-cloud.js` | 250 | 24 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
-| `tools/test-oauth-lock.mjs` | 303 | 24 |
+| `tools/test-oauth-lock.mjs` | 304 | 24 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
@@ -4234,41 +4234,41 @@
 | `KEEP_MS` | значення | `src/web/consent.js:25` |
 | `ID_RE` | значення | `src/web/consent.js:26` |
 | `BACK_OK` | масив | `src/web/consent.js:29` |
-| `SCOPE_OK` | масив | `src/web/consent.js:35` |
-| `ARM_MS` | значення | `src/web/consent.js:36` |
-| `PAGE` | значення | `src/web/consent.js:39` |
-| `TEXT` | обʼєкт | `src/web/consent.js:41` |
-| `read` | функція | `src/web/consent.js:126` |
-| `write` | функція | `src/web/consent.js:127` |
-| `lang` | значення | `src/web/consent.js:130` |
-| `T` | значення | `src/web/consent.js:132` |
-| `card` | значення | `src/web/consent.js:139` |
-| `el` | функція | `src/web/consent.js:141` |
-| `paint` | функція | `src/web/consent.js:147` |
-| `button` | функція | `src/web/consent.js:153` |
-| `list` | функція | `src/web/consent.js:159` |
-| `message` | функція | `src/web/consent.js:164` |
-| `requestId` | функція | `src/web/consent.js:172` |
-| `forget` | функція | `src/web/consent.js:182` |
-| `aid` | значення | `src/web/consent.js:184` |
-| `sb` | значення | `src/web/consent.js:185` |
-| `busy` | значення | `src/web/consent.js:186` |
-| `cloud` | функція | `src/web/consent.js:191` |
-| `armed` | значення | `src/web/consent.js:201` |
-| `arm` | функція | `src/web/consent.js:202` |
-| `rearm` | функція | `src/web/consent.js:207` |
-| `appName` | функція | `src/web/consent.js:212` |
-| `safeUrl` | функція | `src/web/consent.js:219` |
-| `showStrange` | функція | `src/web/consent.js:226` |
-| `leave` | функція | `src/web/consent.js:227` |
-| `showEmpty` | функція | `src/web/consent.js:238` |
-| `showCloudError` | функція | `src/web/consent.js:243` |
-| `showGone` | функція | `src/web/consent.js:244` |
-| `showSignIn` | функція | `src/web/consent.js:246` |
-| `account` | функція | `src/web/consent.js:267` |
-| `showConsent` | функція | `src/web/consent.js:273` |
-| `showAgain` | функція | `src/web/consent.js:319` |
-| `start` | функція | `src/web/consent.js:327` |
+| `SCOPE_OK` | масив | `src/web/consent.js:37` |
+| `ARM_MS` | значення | `src/web/consent.js:38` |
+| `PAGE` | значення | `src/web/consent.js:41` |
+| `TEXT` | обʼєкт | `src/web/consent.js:43` |
+| `read` | функція | `src/web/consent.js:128` |
+| `write` | функція | `src/web/consent.js:129` |
+| `lang` | значення | `src/web/consent.js:132` |
+| `T` | значення | `src/web/consent.js:134` |
+| `card` | значення | `src/web/consent.js:141` |
+| `el` | функція | `src/web/consent.js:143` |
+| `paint` | функція | `src/web/consent.js:149` |
+| `button` | функція | `src/web/consent.js:155` |
+| `list` | функція | `src/web/consent.js:161` |
+| `message` | функція | `src/web/consent.js:166` |
+| `requestId` | функція | `src/web/consent.js:174` |
+| `forget` | функція | `src/web/consent.js:184` |
+| `aid` | значення | `src/web/consent.js:186` |
+| `sb` | значення | `src/web/consent.js:187` |
+| `busy` | значення | `src/web/consent.js:188` |
+| `cloud` | функція | `src/web/consent.js:193` |
+| `armed` | значення | `src/web/consent.js:203` |
+| `arm` | функція | `src/web/consent.js:204` |
+| `rearm` | функція | `src/web/consent.js:209` |
+| `appName` | функція | `src/web/consent.js:214` |
+| `safeUrl` | функція | `src/web/consent.js:221` |
+| `showStrange` | функція | `src/web/consent.js:228` |
+| `leave` | функція | `src/web/consent.js:229` |
+| `showEmpty` | функція | `src/web/consent.js:240` |
+| `showCloudError` | функція | `src/web/consent.js:245` |
+| `showGone` | функція | `src/web/consent.js:246` |
+| `showSignIn` | функція | `src/web/consent.js:248` |
+| `account` | функція | `src/web/consent.js:269` |
+| `showConsent` | функція | `src/web/consent.js:275` |
+| `showAgain` | функція | `src/web/consent.js:321` |
+| `start` | функція | `src/web/consent.js:329` |
 
 ### `src/web/sw.js` — 9 сутностей
 
@@ -4460,10 +4460,10 @@
 | `signIn` | функція | `tools/test-oauth-lock.mjs:65` |
 | `rest` | функція | `tools/test-oauth-lock.mjs:70` |
 | `denied` | функція | `tools/test-oauth-lock.mjs:78` |
-| `authorize` | функція | `tools/test-oauth-lock.mjs:81` |
-| `tokenFor` | функція | `tools/test-oauth-lock.mjs:91` |
-| `KEY` | значення | `tools/test-oauth-lock.mjs:110` |
-| `mine` | значення | `tools/test-oauth-lock.mjs:116` |
+| `authorize` | функція | `tools/test-oauth-lock.mjs:82` |
+| `tokenFor` | функція | `tools/test-oauth-lock.mjs:92` |
+| `KEY` | значення | `tools/test-oauth-lock.mjs:111` |
+| `mine` | значення | `tools/test-oauth-lock.mjs:117` |
 
 ### `tools/test-rls.mjs` — 16 сутностей
 
