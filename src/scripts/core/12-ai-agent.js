@@ -982,13 +982,18 @@
       const frag=String(inp.t||'').toLowerCase().trim();
       const st=(gl.steps||[]).find(s=>s&&!s.done&&String(s.name||s.t||'').toLowerCase().includes(frag)&&frag);
       if(!st) return '⚠️ невиконаний крок «'+(inp.t||'')+'» не знайдено. Кроки: '+(gl.steps||[]).filter(s=>s&&!s.done).map(s=>s.name||s.t).slice(0,5).join('; ');
-      // закриття кроку міняє прогрес цілі — як і done у планері, лише після шторки (SEC-4)
-      const ok=await aiToolConfirm('Відмітити виконаним крок «'+(st.name||st.t)+'» у цілі «'+(gl.name||'')+'»',{title:'🎯 Frequency хоче змінити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      st.done=true; saveGoals();
-      try{ renderGoals(); }catch(_){}
-      try{ plToast('🤖 крок виконано: '+(st.name||st.t)); }catch(_){}
-      return 'крок «'+(st.name||st.t)+'» відмічено ✓';
+      /* запис — дією ядра step.done (60-core-actions.js, 05.12.2026). Закриття кроку міняє прогрес цілі,
+         тож лише після шторки «Так / Ні» (SEC-4) — її показує ядро (by:'flow'). У журнал — відкат за id кроку. */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const gid=String(gl.id||gl.name), nm=String(st.name||st.t||'');
+      const r=await window.Core.run('step.done',(st.id!=null&&st.id!=='')?{goalId:gid, stepId:st.id, expect:nm}:{goalId:gid, at:gl.steps.indexOf(st), expect:nm},
+        {by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const sid=r.ids&&r.ids.step;
+      if(sid){ aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{goalDone:{steps:[{gid, sid}]}}}); aiChatSave(); }
+      // у відкритому вікні ШІ те саме каже рядок «Що зроблено» під відповіддю — тост лише поза ним (віконце звірка)
+      if(!document.getElementById('aiScr')) try{ plToast('🤖 '+(r.msg||nm)); }catch(_){}
+      return 'крок «'+nm+'» відмічено ✓';
     }
     if(a==='add_milestone'){
       const gl=aiFindGoal(inp.goal); if(!gl) return '⚠️ ціль не знайдена: '+(inp.goal||'')+'. Цілі: '+(goalsData.goals||[]).map(g=>g.name).slice(0,8).join('; ');
@@ -1003,7 +1008,7 @@
       const r=await window.Core.run('milestone.add',{goalId:gid, t, ym},{by:'flow', undo:false, quiet:true});
       if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
       const msId=r.ids&&r.ids.ms; if(!msId) return '⚠️ не вдалося. Нічого не змінено';
-      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{ms:[{gid, id:msId}]}}});
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{yplan:{ms:[{gid, id:msId}]}}});
       aiChatSave();
       // моделі й тосту — фактично записаний текст (ядро чистить його суворіше, ніж рядок вище)
       const made=((jnGoalById(gid)||{}).ms||[]).find(x=>x&&x.id===msId), mt=(made&&made.t)||t;
@@ -1017,11 +1022,19 @@
       const open=ylGoalMs(gl).filter(m=>!m.done);
       const m=frag ? open.find(x=>String(x.t||'').toLowerCase().includes(frag)) : null;
       if(!m) return '⚠️ невиконану віху «'+(inp.t||'')+'» не знайдено. Відкриті віхи: '+(open.slice(0,6).map(x=>x.ym+' '+x.t).join('; ')||'нема');
-      const ok=await aiToolConfirm('Відмітити зробленою віху «'+m.t+'» ('+ylMonName(m.ym)+') у цілі «'+(gl.name||'')+'»',{title:'🎯 Frequency хоче змінити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      jnMsSetDone(m,true); saveGoals(); try{ renderGoals(); }catch(_){}   // разом із датою «взято» (41-journal.js) — для «+N днів» у Році
-      try{ plToast('🤖 віху зроблено: '+m.t); }catch(_){}
-      return 'віху «'+m.t+'» відмічено ✓'+(ylLit(gl)&&gl.sentence?' — речення листа «'+String(gl.sentence).slice(0,80)+'» проявилось':'');
+      /* запис — дією ядра milestone.done (60-core-actions.js, 05.12.2026): та сама галочка, що на сторінці цілі
+         (разом із датою «взято» — для «+N днів» у Році). Шторку показує ядро; у журнал — відкат за id віхи. */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const gid=String(gl.id||gl.name), mt=String(m.t||'');
+      const r=await window.Core.run('milestone.done',(m.id!=null&&m.id!=='')?{goalId:gid, msId:m.id, expect:mt}:{goalId:gid, at:gl.ms.indexOf(m), expect:mt},
+        {by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const msId=r.ids&&r.ids.ms;
+      if(msId){ aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{goalDone:{ms:[{gid, id:msId, at:(r.ids.doneAt||'')}]}}}); aiChatSave(); }
+      // на екрані цілі віха називається «крок» — тост каже так само; у відкритому вікні ШІ його замінює рядок «Що зроблено»
+      if(!document.getElementById('aiScr')) try{ plToast('🤖 '+(r.msg||mt)); }catch(_){}
+      const g2=jnGoalById(gid)||gl;   // після шторки цілі могли перечитатись — речення листа беремо зі свіжої
+      return 'віху «'+mt+'» відмічено ✓'+(ylLit(g2)&&g2.sentence?' — речення листа «'+String(g2.sentence).slice(0,80)+'» проявилось':'');
     }
     if(a==='create_goal'){
       // без переносів і лапок — текст моделі не повинен «дописувати» шторку (як у віхи вище)
@@ -1034,7 +1047,7 @@
       const r=await window.Core.run('goal.create',{name:nm, emoji:inp.emoji},{by:'flow', undo:false, quiet:true});
       if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
       const g=jnGoalById(r.key), gn=(g&&g.name)||nm;   // фактично записана назва
-      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{goals:[r.key]}}});
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{yplan:{goals:[r.key]}}});
       aiChatSave();
       try{ plToast('🤖 нова ціль: '+gn); }catch(_){}
       return 'ціль «'+gn+'» створено'+(g&&jnRole(g)==='main'?' — вона стала головною ціллю року, бо головної ще не було':'');
@@ -2402,8 +2415,24 @@
     }
     return r;
   }
+  // відмітки «зроблено» від Флоу (step.done / milestone.done, 60-core-actions.js) — зняти за id; зберігає aiUndo
+  function aiUndoGoalDone(u){
+    (u.steps||[]).forEach(x=>{ if(!x||!x.sid) return;
+      const g=jnGoalById(x.gid), st=g&&(g.steps||[]).find(v=>v&&v.id!=null&&String(v.id)===String(x.sid));
+      if(st&&st.done) st.done=false; });
+    (u.ms||[]).forEach(x=>{ if(!x||!x.id) return;
+      const g=jnGoalById(x.gid), m=g&&(g.ms||[]).find(v=>v&&v.id!=null&&String(v.id)===String(x.id));
+      // людина могла зняти галочку й поставити знову іншого дня — це вже її відмітка, її не чіпаємо
+      if(m&&m.done&&(!x.at||String(m.doneAt||'')===String(x.at))) jnMsSetDone(m,false); });
+    try{ renderGoals(); }catch(_){}
+    try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){}
+  }
   async function aiUndo(ts){
     const L=aiLog.find(l=>l.ts===ts); if(!L) return;
+    // цілі ще не прочитано зі сховища — а будь-який відкат у кінці пише saveGoals(): стара копія лягла б поверх справжньої
+    // (рецензія безпеки 05.12.2026: перевірка спільна для всіх видів запису журналу, не лише для відміток кроків)
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('goals_data')!==true){
+      plToast(flowLang()==='en'?'Still syncing with the cloud. Try again in a minute.':'Дані ще звіряються зі сховищем. Спробуй за хвилину.'); return; }
     if(L.undo?.folderTasks?.length){
       if(!aiFolderDocReady()){
         plToast('Папки ще звіряються зі сховищем. Спробуй пізніше.'); return;
@@ -2476,6 +2505,7 @@
       }catch(e){ console.error('aiUndoDel',e); }
     });
     if(L.undo&&L.undo.yplan){ try{ ypBatchUndo(L.undo.yplan); }catch(e){ console.error('aiUndoYearPlan',e); } }   // пакет «Мій рік» (66-year-planner.js)
+    if(L.undo&&L.undo.goalDone){ try{ aiUndoGoalDone(L.undo.goalDone); }catch(e){ console.error('aiUndoGoalDone',e); } }
     if(L.undo&&L.undo.finEdit){ try{ if(aiUndoFinEdit(L.undo.finEdit)===false) return; }catch(e){ console.error('aiUndoFinEdit',e); } }   // op_edit — запис у Фінансах
     /* folder_build: блоки, додані в НАЯВНІ папки, — за id і на місці (splice), зокрема з дошки віджетів;
        папки, створені тим самим пакетом, видаляє гілка undo.folders вище */

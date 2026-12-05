@@ -445,11 +445,22 @@
     const v=document.getElementById('aiViews'); if(!v) return;
     v.innerHTML=''; v.style.display='none';
   }
-  function aiLogHTML(){
+  /* Журнал змін Флоу — «Що зроблено» з кнопкою «Скасувати» (05.12.2026).
+     Зміни ПОТОЧНОГО ходу (після останнього повідомлення людини) стоять під відповіддю — fresh;
+     старіші — рядком над розмовою. aiTurnTs живе лише в памʼяті: після перезавантаження все — «старіші».
+     what — підпис дії від ядра (Core.run → msg); приходить зі сховища, тож лише через esc(). */
+  let aiTurnTs=0;
+  function aiLogHTML(fresh){
     if(!aiLog.length) return '';
-    const fmtT=ts=>{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-    return `<div class="ai-chlog">${aiLog.slice(0,6).map(l=>
-      `<span class="ai-chp">✎ <b>${[l.nb,l.ns,l.nf,l.nop,l.np,l.nt].reduce((s,x)=>s+(+x||0),0)}</b> · ${fmtT(l.ts)} <em data-undo="${l.ts}">↩</em></span>`).join('')}</div>`;
+    const en=flowLang()==='en';
+    const list=aiLog.filter(l=>l&&(!!(aiTurnTs&&+l.ts>=aiTurnTs))===!!fresh).slice(0,6);
+    if(!list.length) return '';
+    const fmtT=ts=>{ const d=new Date(+ts||0); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+    return `<div class="ai-chlog${fresh?' fresh':''}" role="group" aria-label="${en?'What was done':'Що зроблено'}">${list.map(l=>{
+      const n=[l.nb,l.ns,l.nf,l.nop,l.np,l.nt].reduce((s,x)=>s+(+x||0),0);
+      const what=(typeof l.what==='string'&&l.what.trim())?l.what.trim().slice(0,90):(en?'Changes: ':'Змін: ')+n;
+      return `<span class="ai-chp" data-i18n-skip="1"><span class="ai-chw">${esc(what)}</span><span class="ai-cht">${fmtT(l.ts)}</span><button type="button" class="ai-chu" data-undo="${+l.ts||0}">${en?'Undo':'Скасувати'}</button></span>`;
+    }).join('')}</div>`;
   }
   /* ── міні-таймлайн дня 6:00–24:00: наявне · нове · перенесене ── */
   function aiTlHTML(pr){
@@ -958,7 +969,7 @@
       if(m.trace){ s+=aiShelfHTML(m.trace); if(mi===lastTraceIdx) s+=aiTraceKpisHTML(m.trace); }
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
-    }).join('')}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
+    }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
     el.innerHTML=html;
     aiWireBody(el);
     try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
@@ -1152,6 +1163,7 @@
     const att=aiAttach.splice(0,aiAttach.length); aiAttachRender();
     const shown=(sk?(sk.rest||AI_SKILLS[sk.key].q):q)||'Прочитай вкладення і скажи головне';
     const histShown=att.length?shown+' 📎 '+att.map(a=>a.name||'файл').join(', '):shown;
+    aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
     aiChatMsgs.push({role:'user',content:histShown});
     aiBusy=true;
     const scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy');

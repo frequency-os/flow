@@ -803,7 +803,7 @@
   .ai-shc small{font-size:9px;font-weight:700;color:#9aa0c8;display:block;margin-top:1px}
   .ai-kpi.r b{color:#ff9d7d}
   /* «＋» меню */
-  .ai-plusb{color:#c3cbff !important}
+  .ai-plusb{color:#c3cbff}
   .ai-plus{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;margin:0 2px 6px;border-radius:18px;
     background:rgba(20,22,44,.94);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(20px);animation:actin .22s ease}
   .ai-plus button{display:flex;align-items:center;gap:10px;border:none;background:rgba(255,255,255,.04);color:#e7eaff;

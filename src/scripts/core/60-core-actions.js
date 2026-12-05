@@ -15,20 +15,21 @@
   (function(){
     const caLang=()=>{ try{ return (window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){ return 'uk'; } };
     const CA_T={
-      uk:{wait:'Дані ще звіряються з хмарою — спробуй за хвилину', amount:'Вкажи суму', noGoal:'Мету не знайдено',
+      uk:{wait:'Дані ще звіряються з хмарою — спробуй за хвилину', amount:'Вкажи суму', noGoal:'Ціль не знайдено',
         noStep:'Цей крок уже зроблено або його нема', noEnv:'Конверт не знайдено', hasFolder:'У мети вже є папка',
         unknown:'Невідома дія', cancelled:'Скасовано', in:'Дохід', out:'Витрата', folder:n=>'Папка '+n, top:'Поповнення',
         doneIn:(m)=>'Записано +'+m, doneOut:(m)=>'Записано −'+m, doneEnv:(m,n)=>'+'+m+' у «'+n+'»', doneStep:n=>'Крок «'+n+'» зроблено',
         doneFolder:n=>'Папку «'+n+'» створено', flowTitle:'Флоу хоче зробити дію',
         sayIn:(m,l)=>'Дохід '+m+' — «'+l+'»', sayOut:(m,l)=>'Витрата '+m+' — «'+l+'»', sayEnv:(m,n)=>'Покласти '+m+' у конверт «'+n+'»',
-        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у меті «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
+        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у цілі «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
         noFolder:'Папку не знайдено', noBlocks:'Нема блоків, які можна додати', manyBlocks:n=>'Забагато блоків за раз — до '+n,
         sayBlocks:(f,L)=>'Додати в папку «'+f+'»: '+L, doneBlocks:(n,f)=>'Додано '+n+' в «'+f+'»',
         goalName:'Дай цілі назву', msText:'Напиши, що це за крок', msYm:'Місяць — у форматі РРРР-ММ', msPast:'Цей місяць уже минув',
         doneGoal:n=>'Ціль «'+n+'» створено', doneMs:t=>'Крок «'+t+'» додано',
         // шторка Флоу говорить словами екрана: на сторінці цілі віха називається «крок»
         sayGoal:(n,main,e)=>'Створити ціль '+e+' «'+n+'»'+(main?' — вона стане головною ціллю року':''),
-        sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»'},
+        sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
+        sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»'},
       en:{wait:'Still syncing with the cloud — try again in a minute', amount:'Enter an amount', noGoal:'Goal not found',
         noStep:'This step is already done or missing', noEnv:'Envelope not found', hasFolder:'This goal already has a folder',
         unknown:'Unknown action', cancelled:'Cancelled', in:'Income', out:'Expense', folder:n=>'Folder '+n, top:'Top-up',
@@ -41,13 +42,23 @@
         goalName:'Give the goal a name', msText:'Say what the step is', msYm:'Month must be YYYY-MM', msPast:'That month has already passed',
         doneGoal:n=>'Goal “'+n+'” created', doneMs:t=>'Step “'+t+'” added',
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
-        sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”'}
+        sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
+        sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”'}
     };
     const caT=k=>CA_T[caLang()][k];
     function caReady(keys){ try{ return typeof window.storeKeyReady!=='function'||keys.every(k=>window.storeKeyReady(k)===true); }catch(_){ return false; } }
     const caStr=(v,n)=>String(v==null?'':v).replace(/[\r\n]+/g,' ').trim().slice(0,n);
     const caAmt=v=>Math.round(parseFloat(String(v==null?'':v).replace(',','.'))*100)/100;
     const caGoal=id=>id?(goalsData.goals||[]).find(g=>g&&String(g.id)===String(id))||null:null;
+    /* Крок цілі (steps) і віха (ms) шукаємо за id. У записів зі старих версій id могло не бути — тоді дію
+       кличуть із місцем у списку (at), а run перед записом дає запису id, щоб «Повернути» знайшло саме його. */
+    const caPick=(arr,id,at)=>{
+      if(!Array.isArray(arr)) return null;
+      if(id!=null&&id!=='') return arr.find(x=>x&&typeof x==='object'&&x.id!=null&&String(x.id)===String(id))||null;
+      const i=(at==null||at==='')?-1:+at;
+      return (Number.isInteger(i)&&i>=0&&arr[i]&&typeof arr[i]==='object'&&(arr[i].id==null||arr[i].id===''))?arr[i]:null;
+    };
+    const caOne=v=>String(v==null?'':v).replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim();   // у шторку — одним рядком
     const caFresh=()=>{ try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} };
 
     /* ── дії ── поля описані й тут (fields), щоб на етапі 3 з них вийшов опис інструмента для Флоу */
@@ -109,19 +120,31 @@
       }
     };
 
+    /* step.done (переписано 05.12.2026, коли на неї перейшов Флоу — check_step, 12-ai-agent.js).
+       check запамʼятовує id, а не сам обʼєкт: поки висить шторка «Так / Ні», цілі можуть перечитатись
+       із хмари, і старий обʼєкт уже не той, що піде в сховище. run шукає крок заново і звіряє текст. */
     ACTIONS['step.done']={
-      id:'step.done', fields:{goalId:'id', stepId:'id'}, keys:['goals_data'],
+      id:'step.done', fields:{goalId:'id', stepId:'id?', at:'int?', expect:'text?'}, keys:['goals_data'],
       check(inp){
-        const g=caGoal(inp.goalId); if(!g) return {why:caT('noGoal')};
-        const st=(g.steps||[]).find(s=>s&&String(s.id)===String(inp.stepId)&&!s.done); if(!st) return {why:caT('noStep')};
-        return {val:{g, st}};
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const st=caPick(g.steps,inp.stepId,inp.at); if(!st||st.done) return {why:caT('noStep')};
+        // expect — текст, який бачив той, хто кличе: два записи з однаковим id (старі дані) не дадуть відмітити «сусіда»
+        if(inp.expect!=null&&String(st.name||st.t||'')!==String(inp.expect)) return {why:caT('noStep')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), sid:(st.id==null?'':String(st.id)),
+          at:g.steps.indexOf(st), name:String(st.name||st.t||'')}};
       },
-      say(v){ return caT('sayStep')(v.st.name||v.st.t||'',v.g.name||''); },
+      say(v){ return caT('sayStep')(caFlowTxt(v.name,120),caFlowTxt(v.gname,80)); },   // крок міг колись створити сам Флоу — у шторку без лапок і невидимих символів
       run(v){
-        v.st.done=true; saveGoals();
-        const fresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} };
-        fresh();
-        return { msg:caT('doneStep')(v.st.name||v.st.t||''), undo(){ v.st.done=false; saveGoals(); fresh(); } };
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const st=caPick(g.steps,v.sid,v.at);
+        if(!st||st.done||String(st.name||st.t||'')!==v.name) throw new Error(caT('noStep'));
+        if(st.id==null||st.id==='') st.id='st_'+Date.now()+'_'+caRnd();
+        const sid=String(st.id);
+        st.done=true; saveGoals(); caGoalsFresh();
+        return { msg:caT('doneStep')(caOne(v.name)), key:v.gid, ids:{step:sid},
+          undo(){ if(!caReady(['goals_data'])) return;   // цілі саме перечитуються — стару копію не пишемо
+            const q=jnGoalById(v.gid), x=q?caPick(q.steps,sid):null; if(!x||!x.done) return;
+            x.done=false; saveGoals(); caGoalsFresh(); } };
       }
     };
 
@@ -199,6 +222,34 @@
           undo(){ const q=jnGoalById(v.gid); if(!q||!Array.isArray(q.ms)) return;
             const i=q.ms.indexOf(m); if(i<0) return;
             q.ms.splice(i,1); saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
+    /* milestone.done (05.12.2026): «крок цілі зроблено» — те саме, що галочка на сторінці цілі
+       (jnMsSetDone, 41-journal.js: разом із датою «взято», за нею «Рік» рахує «+N днів»).
+       До цього Флоу (check_milestone) писав це сам, повз ядро, і зняти відмітку можна було лише руками. */
+    ACTIONS['milestone.done']={
+      id:'milestone.done', fields:{goalId:'id', msId:'id?', at:'int?', expect:'text?'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const m=caPick(g.ms,inp.msId,inp.at);
+        if(!m||m.done||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m.ym||'')) return {why:caT('noStep')};
+        if(inp.expect!=null&&String(m.t||'')!==String(inp.expect)) return {why:caT('noStep')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), mid:(m.id==null?'':String(m.id)),
+          at:g.ms.indexOf(m), t:String(m.t||''), ym:String(m.ym)}};
+      },
+      say(v){ return caT('sayMsDone')(caFlowTxt(v.t,120), caMonth(v.ym), caFlowTxt(v.gname,80)); },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const m=caPick(g.ms,v.mid,v.at);
+        if(!m||m.done||String(m.t||'')!==v.t) throw new Error(caT('noStep'));
+        if(m.id==null||m.id==='') m.id='ms_'+Date.now()+'_'+caRnd();
+        const mid=String(m.id);
+        jnMsSetDone(m,true); saveGoals(); caGoalsFresh();
+        return { msg:caT('doneStep')(caOne(v.t)), key:v.gid, ids:{ms:mid, doneAt:String(m.doneAt||'')},
+          undo(){ if(!caReady(['goals_data'])) return;
+            const q=jnGoalById(v.gid), x=q?caPick(q.ms,mid):null; if(!x||!x.done) return;
+            jnMsSetDone(x,false); saveGoals(); caGoalsFresh(); } };
       }
     };
 
