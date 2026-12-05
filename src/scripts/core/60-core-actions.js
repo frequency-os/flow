@@ -29,7 +29,23 @@
         // шторка Флоу говорить словами екрана: на сторінці цілі віха називається «крок»
         sayGoal:(n,main,e)=>'Створити ціль '+e+' «'+n+'»'+(main?' — вона стане головною ціллю року':''),
         sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
-        sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»'},
+        sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»',
+        // етап 3 запису конектора (05.12.2026): зміни наявних блоків і папок
+        noBlock:'Блок не знайдено — можливо, його вже змінили чи прибрали', noText:'У цього блоку нема тексту, який можна замінити',
+        notTask:'Це не задача — відмітити не можна', notTable:'Це не таблиця', daysTable:'Таблиця днів поки змінюється лише вручну',
+        noCell:'Такої клітинки нема', noRow:'Такого рядка нема', badParent:'Папку не можна вкласти саму в себе чи в свою підпапку',
+        builtin:'Вбудовану папку не можна прибрати', claudeTitle:'Claude хоче зробити дію',
+        doneEdit:f=>'Текст змінено в «'+f+'»', doneDone:(d,t)=>(d?'Зроблено: «':'Знято відмітку: «')+t+'»', doneRemove:f=>'Блок прибрано з «'+f+'»',
+        doneMove:f=>'Блок переміщено в «'+f+'»', doneCell:f=>'Таблицю змінено в «'+f+'»', doneRowAdd:f=>'Рядок додано в «'+f+'»',
+        doneRowDel:f=>'Рядок прибрано в «'+f+'»', doneRename:n=>'Папка тепер «'+n+'»', doneFMove:n=>'Папку «'+n+'» переміщено',
+        doneFRemove:n=>'Папку «'+n+'» прибрано',
+        sayEdit:(f,t)=>'Замінити текст блоку в «'+f+'» на «'+t+'»', sayDone:(d,t,f)=>(d?'Відмітити зробленим «':'Зняти відмітку з «')+t+'» у «'+f+'»',
+        sayRemove:(t,f)=>'Прибрати блок «'+t+'» з «'+f+'»', sayMove:(t,f)=>'Перемістити блок «'+t+'» в «'+f+'»',
+        sayCell:(f,t)=>'Змінити таблицю в «'+f+'»: «'+t+'»', sayRowAdd:f=>'Додати рядок у таблицю в «'+f+'»', sayRowDel:f=>'Прибрати рядок таблиці в «'+f+'»',
+        sayRename:(o,n)=>'Перейменувати папку «'+o+'» на «'+n+'»', sayFMove:(n,p)=>'Перемістити папку «'+n+'» '+(p?'в «'+p+'»':'на верхній рівень'),
+        sayFRemove:(n,k)=>'Прибрати папку «'+n+'» і все, що на її сторінці'+(k?' (її підпапки — '+k+' — піднімуться на рівень вище)':''),
+        badCell:(ty,ok)=>'Це значення не підходить колонці «'+ty+'»'+(ok?' — можна: '+ok:''), planCol:'Колонка «з Планера» рахується сама',
+        sayRemoveKids:(t,f,n)=>'Прибрати блок «'+t+'» разом із '+n+' вкладеними з «'+f+'»'},
       en:{wait:'Still syncing with the cloud — try again in a minute', amount:'Enter an amount', noGoal:'Goal not found',
         noStep:'This step is already done or missing', noEnv:'Envelope not found', hasFolder:'This goal already has a folder',
         unknown:'Unknown action', cancelled:'Cancelled', in:'Income', out:'Expense', folder:n=>'Folder '+n, top:'Top-up',
@@ -43,7 +59,22 @@
         doneGoal:n=>'Goal “'+n+'” created', doneMs:t=>'Step “'+t+'” added',
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
         sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
-        sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”'}
+        sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”',
+        noBlock:'Block not found — it may have been changed or removed', noText:'This block has no text to replace',
+        notTask:'This is not a task — it cannot be checked', notTable:'This is not a table', daysTable:'Day tables can only be changed by hand for now',
+        noCell:'No such cell', noRow:'No such row', badParent:'A folder cannot go inside itself or its subfolder',
+        builtin:'A built-in folder cannot be removed', claudeTitle:'Claude wants to act',
+        doneEdit:f=>'Text changed in “'+f+'”', doneDone:(d,t)=>(d?'Done: “':'Unchecked: “')+t+'”', doneRemove:f=>'Block removed from “'+f+'”',
+        doneMove:f=>'Block moved to “'+f+'”', doneCell:f=>'Table changed in “'+f+'”', doneRowAdd:f=>'Row added in “'+f+'”',
+        doneRowDel:f=>'Row removed in “'+f+'”', doneRename:n=>'Folder is now “'+n+'”', doneFMove:n=>'Folder “'+n+'” moved',
+        doneFRemove:n=>'Folder “'+n+'” removed',
+        sayEdit:(f,t)=>'Replace block text in “'+f+'” with “'+t+'”', sayDone:(d,t,f)=>(d?'Mark done “':'Uncheck “')+t+'” in “'+f+'”',
+        sayRemove:(t,f)=>'Remove block “'+t+'” from “'+f+'”', sayMove:(t,f)=>'Move block “'+t+'” to “'+f+'”',
+        sayCell:(f,t)=>'Change the table in “'+f+'”: “'+t+'”', sayRowAdd:f=>'Add a row to the table in “'+f+'”', sayRowDel:f=>'Remove a table row in “'+f+'”',
+        sayRename:(o,n)=>'Rename folder “'+o+'” to “'+n+'”', sayFMove:(n,p)=>'Move folder “'+n+'” '+(p?'into “'+p+'”':'to the top level'),
+        sayFRemove:(n,k)=>'Remove folder “'+n+'” and everything on its page'+(k?' (its '+k+' subfolders move one level up)':''),
+        badCell:(ty,ok)=>'This value does not fit the “'+ty+'” column'+(ok?' — allowed: '+ok:''), planCol:'The “from Planner” column fills itself',
+        sayRemoveKids:(t,f,n)=>'Remove block “'+t+'” with '+n+' nested blocks from “'+f+'”'}
     };
     const caT=k=>CA_T[caLang()][k];
     function caReady(keys){ try{ return typeof window.storeKeyReady!=='function'||keys.every(k=>window.storeKeyReady(k)===true); }catch(_){ return false; } }
@@ -310,7 +341,9 @@
     const baHasSubs=arr=>JSON.stringify(arr||[]).indexOf('"type":"subs"')>=0;
     const baFresh=fk=>{
       try{ if(boardKey===fk){ syncBlocks(); const pg=document.getElementById('scr-page');
-        if(pg&&pg.classList.contains('active')&&typeof window.__pgRender==='function') window.__pgRender(); } }catch(_){}
+        if(pg&&pg.classList.contains('active')&&typeof window.__pgRender==='function') window.__pgRender();
+        // шапка папки (лічильник завдань «0/1», записи, фото — 36-chats.js) малюється окремо від сторінки
+        if(pg&&pg.classList.contains('active')&&typeof fhRender==='function') fhRender(); } }catch(_){}
       try{ renderDashboard(); }catch(_){}
     };
     ACTIONS['block.add']={
@@ -377,6 +410,275 @@
       }
     };
 
+
+    /* ══ Етап 3 запису конектора Claude (05.12.2026): зміни НАЯВНИХ блоків і папок ══
+       Ті самі правила, що в block.add: готовність (папки прочитано) — інакше «не знайшов
+       блок» могло б означати «ще не прочитано»; запис — наявними saveBoard / saveFolders;
+       кожна дія повертає undo («Скасувати»). Блок шукаємо за id на всій сторінці папки,
+       разом із вкладеними (сторінка, тогл, картка, дошка віджетів) — і порівнюємо як
+       рядки: у старих блоків id — дробові числа (Date.now()+Math.random()).
+       Шукаємо лише у ВЛАСНИХ полях (Object.hasOwn) — id з конектора не може бути
+       «__proto__» і не дістане службових властивостей. */
+    const CE_TXT={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,toggle:1,callout:1,quote:1,section:1,card:1};
+    const ceOwn=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,String(k));
+    const ceFolder=fk=>(typeof fk==='string'&&fk&&fk!=='fin'&&fk!=='work'&&ceOwn(folders,fk)&&typeof folderVisible==='function'&&folderVisible(fk))?fk:'';
+    const ceFName=fk=>(ceOwn(folders,fk)&&folders[fk].name)||fk;
+    // знайти блок: {arr — масив, де він лежить, i — місце, b — сам блок, pid — id батька (null — верх сторінки)}
+    function ceFind(fk, bid){
+      const want=String(bid==null?'':bid); if(!want) return null;
+      const top=ceOwn(boards,fk)?boards[fk]:null; if(!Array.isArray(top)) return null;
+      let hit=null;
+      (function walk(arr,pid,depth){
+        if(hit||depth>8) return;
+        for(let i=0;i<arr.length&&!hit;i++){ const b=arr[i]; if(!b||typeof b!=='object') continue;
+          // блок без id не «знаходиться» за рядком «undefined»/«null»
+          if(b.id!=null&&b.id!==''&&String(b.id)===want){ hit={arr, i, b, pid}; return; }
+          if(Array.isArray(b.children)) walk(b.children, b.id, depth+1); }
+      })(top,null,0);
+      return hit;
+    }
+    // масив батька за його id (після звірки з хмарою обʼєкти могли замінитись — шукаємо наново)
+    function ceArr(fk,pid){
+      if(pid==null) return ceOwn(boards,fk)&&Array.isArray(boards[fk])?boards[fk]:null;
+      const h=ceFind(fk,pid); return h&&Array.isArray(h.b.children)?h.b.children:null;
+    }
+    const ceLabel=b=>{ const t=caStr(b&&(b.text!=null&&b.text!==''?b.text:(b.title||'')),60);
+      if(t) return t; const n=window.Blocks&&window.Blocks.name?window.Blocks.name(b&&b.type):null; return (n&&n.n)||String(b&&b.type||'блок'); };
+    const ceReady=()=>foldersLoaded===true;
+    const ceSave=fk=>{ saveBoard(); baFresh(fk); };
+
+    ACTIONS['block.edit']={
+      id:'block.edit', fields:{folderKey:'id', blockId:'id', text:'text≤4000'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const h=ceFind(fk,inp.blockId); if(!h) return {why:caT('noBlock')};
+        if(!CE_TXT[h.b.type]) return {why:caT('noText')};
+        return {val:{fk, bid:String(h.b.id), text:String(inp.text==null?'':inp.text).slice(0,4000), old:ceLabel(h.b)}};
+      },
+      say(v){ return caT('sayEdit')(ceFName(v.fk), caStr(v.text,160)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h) throw new Error(caT('noBlock'));
+        /* Багатий текст (жирний, маркер…) блок малює з b.html (26-blocks-render.js), а не з text —
+           тож замінюючи текст, прибираємо й html, інакше зміни не було б видно, а редактор
+           переписав би text назад зі старого html. «Скасувати» повертає обидва. */
+        const prev=h.b.text, prevH=h.b.html; h.b.text=v.text; delete h.b.html; ceSave(v.fk);
+        return { msg:caT('doneEdit')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x) return; if(prev===undefined) delete x.b.text; else x.b.text=prev;
+            if(prevH!==undefined) x.b.html=prevH; ceSave(v.fk); } };
+      }
+    };
+
+    ACTIONS['block.done']={
+      id:'block.done', fields:{folderKey:'id', blockId:'id', done:'bool'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const h=ceFind(fk,inp.blockId); if(!h) return {why:caT('noBlock')};
+        if(h.b.type!=='task') return {why:caT('notTask')};
+        return {val:{fk, bid:String(h.b.id), done:inp.done===true, t:ceLabel(h.b)}};
+      },
+      say(v){ return caT('sayDone')(v.done, v.t, ceFName(v.fk)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h) throw new Error(caT('noBlock'));
+        const prev=h.b.done; h.b.done=v.done; ceSave(v.fk);
+        return { msg:caT('doneDone')(v.done, v.t), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x) return; x.b.done=prev; ceSave(v.fk); } };
+      }
+    };
+
+    ACTIONS['block.remove']={
+      id:'block.remove', fields:{folderKey:'id', blockId:'id'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const h=ceFind(fk,inp.blockId); if(!h) return {why:caT('noBlock')};
+        let kids=0; (function cnt(a){ (a||[]).forEach(x=>{ if(x&&typeof x==='object'){ kids++; cnt(x.children); } }); })(h.b.children);
+        return {val:{fk, bid:String(h.b.id), t:ceLabel(h.b), kids}};
+      },
+      say(v){ return v.kids?caT('sayRemoveKids')(v.t, ceFName(v.fk), v.kids):caT('sayRemove')(v.t, ceFName(v.fk)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h) throw new Error(caT('noBlock'));
+        const keep=JSON.parse(JSON.stringify(h.b)), pid=h.pid, at=h.i;
+        h.arr.splice(h.i,1); ceSave(v.fk);
+        return { msg:caT('doneRemove')(ceFName(v.fk)), key:v.fk,
+          undo(){ if(ceFind(v.fk,v.bid)) return; const a=ceArr(v.fk,pid); if(!a) return;
+            a.splice(Math.min(at,a.length),0,keep); ceSave(v.fk); } };
+      }
+    };
+
+    ACTIONS['block.move']={
+      id:'block.move', fields:{folderKey:'id', blockId:'id', to:'int?', toFolder:'id?'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const h=ceFind(fk,inp.blockId); if(!h) return {why:caT('noBlock')};
+        const tf=inp.toFolder==null||inp.toFolder===''?fk:ceFolder(inp.toFolder); if(!tf) return {why:caT('noFolder')};
+        const to=Number.isInteger(inp.to)&&inp.to>=0?inp.to:null;
+        return {val:{fk, tf, bid:String(h.b.id), to, t:ceLabel(h.b)}};
+      },
+      say(v){ return caT('sayMove')(v.t, ceFName(v.tf)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h) throw new Error(caT('noBlock'));
+        const pid=h.pid, at=h.i;
+        if(!ceOwn(boards,v.tf)||boards[v.tf]==null) boards[v.tf]=[];
+        const dst=boards[v.tf]; if(!Array.isArray(dst)) throw new Error(caT('noFolder'));
+        const [b]=h.arr.splice(h.i,1);
+        dst.splice(v.to==null?dst.length:Math.min(v.to,dst.length),0,b);
+        ceSave(v.fk); if(v.tf!==v.fk) baFresh(v.tf);
+        return { msg:caT('doneMove')(ceFName(v.tf)), key:v.tf,
+          undo(){ const x=ceFind(v.tf,v.bid); if(!x) return; const src=ceArr(v.fk,pid); if(!src) return;
+            const [y]=x.arr.splice(x.i,1); src.splice(Math.min(at,src.length),0,y); ceSave(v.fk); if(v.tf!==v.fk) baFresh(v.tf); } };
+      }
+    };
+
+    /* Таблиця (tbl, 04-table.js): b.cols=[{id,t,ty}], b.rows=[{id,c:{colId:значення}}].
+       Значення приводимо до типу колонки так само, як його пише сама таблиця. */
+    const TB_STATUS=['Заплановано','У роботі','Готово'];
+    /* Значення, яке не підходить колонці, — ВІДМОВА з поясненням, а не порожня клітинка:
+       інакше «Done» у колонці статусу мовчки стер би наявне «У роботі» (рецензент даних 05.12.2026).
+       Порожній текст — явне «очистити клітинку». */
+    function ceCell(col,text){
+      const t=String(text==null?'':text).slice(0,500).trim();
+      const ty=(col&&col.t)||'';
+      if(col.ty==='plan') return {why:caT('planCol')};
+      if(t==='') return {val:''};
+      if(col.ty==='num'){ const n=parseFloat(t.replace(',','.').replace(/\s/g,'')); return /^-?[\d\s]+([.,]\d+)?$/.test(t)&&Number.isFinite(n)?{val:n}:{why:caT('badCell')(ty,'число')}; }
+      if(col.ty==='check'){ if(/^(1|true|так|yes|✓|✔|✅|x)$/i.test(t)) return {val:true}; if(/^(0|false|ні|no|—|-)$/i.test(t)) return {val:false};
+        return {why:caT('badCell')(ty,'так / ні')}; }
+      if(col.ty==='status') return TB_STATUS.indexOf(t)>=0?{val:t}:{why:caT('badCell')(ty,TB_STATUS.join(' / '))};
+      if(col.ty==='date') return /^\d{4}-\d{2}-\d{2}$/.test(t)?{val:t}:{why:caT('badCell')(ty,'РРРР-ММ-ДД')};
+      return {val:t};
+    }
+    function ceTable(inp){
+      const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+      const h=ceFind(fk,inp.blockId); if(!h) return {why:caT('noBlock')};
+      if(h.b.type!=='tbl'||!Array.isArray(h.b.cols)) return {why:caT('notTable')};
+      if(h.b.mode==='days') return {why:caT('daysTable')};
+      return {fk, h, rows:Array.isArray(h.b.rows)?h.b.rows:[]};
+    }
+    ACTIONS['table.set']={
+      id:'table.set', fields:{folderKey:'id', blockId:'id', row:'int (-1 = назва колонки)', col:'int', text:'text≤500'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const t=ceTable(inp); if(t.why) return t;
+        const {fk,h,rows}=t, row=inp.row, col=inp.col;
+        if(!Number.isInteger(col)||col<0||col>=h.b.cols.length||!Number.isInteger(row)||row<-1||row>=rows.length) return {why:caT('noCell')};
+        const text=String(inp.text==null?'':inp.text);
+        if(row>=0){ const c=ceCell(h.b.cols[col],text); if(c.why) return {why:c.why}; }   // кривий тип — відмова ДО запису
+        return {val:{fk, bid:String(h.b.id), row, colId:h.b.cols[col].id, rowId:row>=0?rows[row].id:null, text}};
+      },
+      say(v){ return caT('sayCell')(ceFName(v.fk), caStr(v.text,120)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const col=(h.b.cols||[]).find(c=>c&&c.id===v.colId); if(!col) throw new Error(caT('noCell'));
+        let undo;
+        if(v.row<0){ const prev=col.t; col.t=caStr(v.text,60)||col.t;
+          undo=()=>{ const x=ceFind(v.fk,v.bid); const c=x&&(x.b.cols||[]).find(c=>c&&c.id===v.colId); if(c){ c.t=prev; ceSave(v.fk); } }; }
+        else { const r=(h.b.rows||[]).find(r=>r&&r.id===v.rowId); if(!r) throw new Error(caT('noRow'));
+          if(!r.c||typeof r.c!=='object') r.c={};
+          const cv=ceCell(col,v.text); if(cv.why) throw new Error(cv.why);
+          const had=ceOwn(r.c,v.colId), prev=r.c[v.colId]; r.c[v.colId]=cv.val;
+          undo=()=>{ const x=ceFind(v.fk,v.bid); const rr=x&&(x.b.rows||[]).find(q=>q&&q.id===v.rowId); if(!rr||!rr.c) return;
+            if(had) rr.c[v.colId]=prev; else delete rr.c[v.colId]; ceSave(v.fk); }; }
+        ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk, undo };
+      }
+    };
+    ACTIONS['table.row_add']={
+      id:'table.row_add', fields:{folderKey:'id', blockId:'id', cells:'list≤20 of text≤500', at:'int?'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const t=ceTable(inp); if(t.why) return t;
+        if(t.rows.length>=500) return {why:caT('noRow')};   // межа самої таблиці (TB_MAXR, 04-table.js)
+        const cells=Array.isArray(inp.cells)?inp.cells.slice(0,20).map(x=>String(x==null?'':x)):[];
+        for(let i=0;i<cells.length&&i<t.h.b.cols.length;i++){ const col=t.h.b.cols[i];
+          if(cells[i]!==''&&col.ty!=='plan'){ const c=ceCell(col,cells[i]); if(c.why) return {why:c.why}; } }
+        const at=Number.isInteger(inp.at)&&inp.at>=0?inp.at:null;
+        return {val:{fk:t.fk, bid:String(t.h.b.id), cells, at}};
+      },
+      say(v){ return caT('sayRowAdd')(ceFName(v.fk))+': '+caStr(v.cells.join(' · '),160); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        if(!Array.isArray(h.b.rows)) h.b.rows=[];
+        const row={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), c:{}};
+        (h.b.cols||[]).forEach((col,i)=>{ if(col&&col.ty!=='plan'&&i<v.cells.length&&v.cells[i]!==''){ const c=ceCell(col,v.cells[i]); if(!c.why) row.c[col.id]=c.val; } });
+        h.b.rows.splice(v.at==null?h.b.rows.length:Math.min(v.at,h.b.rows.length),0,row); ceSave(v.fk);
+        return { msg:caT('doneRowAdd')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.rows)) return; const i=x.b.rows.findIndex(r=>r&&r.id===row.id);
+            if(i>=0){ x.b.rows.splice(i,1); ceSave(v.fk); } } };
+      }
+    };
+    ACTIONS['table.row_remove']={
+      id:'table.row_remove', fields:{folderKey:'id', blockId:'id', row:'int'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const t=ceTable(inp); if(t.why) return t;
+        if(!Number.isInteger(inp.row)||inp.row<0||inp.row>=t.rows.length) return {why:caT('noRow')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), rowId:t.rows[inp.row].id}};
+      },
+      say(v){ return caT('sayRowDel')(ceFName(v.fk)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const i=(h.b.rows||[]).findIndex(r=>r&&r.id===v.rowId); if(i<0) throw new Error(caT('noRow'));
+        const [keep]=h.b.rows.splice(i,1); ceSave(v.fk);
+        return { msg:caT('doneRowDel')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.rows)||x.b.rows.some(r=>r&&r.id===v.rowId)) return;
+            x.b.rows.splice(Math.min(i,x.b.rows.length),0,keep); ceSave(v.fk); } };
+      }
+    };
+
+    /* Папки. Перейменування — як «Перейменувати» в меню папки. Перемістити й прибрати — дії з
+       ask:true: якщо їх доручив Claude, run() ще раз питає людину шторкою (рішення Ярослава
+       05.12.2026: «усе як я, тільки папки погоджувати зі мною»). Прибирання — тим самим
+       folderDeleteLater, що й меню: папка зникає одразу, а стирається за 5,6 с — «Скасувати» встигає. */
+    ACTIONS['folder.rename']={
+      id:'folder.rename', fields:{folderKey:'id', name:'text≤60', emoji:'emoji?'}, keys:['folders_cfg','folders_order'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const name=caStr(inp.name,60); if(!name) return {why:caT('noFolder')};
+        const emoji=inp.emoji!==undefined&&inp.emoji!==''?safeEmoji(caStr(inp.emoji,16),folders[fk].emoji||'📁'):null;
+        return {val:{fk, name, emoji, old:folders[fk].name||fk}};
+      },
+      say(v){ return caT('sayRename')(v.old, v.name); },
+      run(v){
+        const f=folders[v.fk]; if(!f) throw new Error(caT('noFolder'));
+        const prev={name:f.name, emoji:f.emoji, icon:f.icon};
+        f.name=v.name; if(v.emoji){ f.emoji=v.emoji; f.icon=folderIconFor(v.emoji); }
+        saveFolders(); try{ renderDashboard(); }catch(_){}
+        return { msg:caT('doneRename')(v.name), key:v.fk,
+          undo(){ const g=folders[v.fk]; if(!g) return; g.name=prev.name; g.emoji=prev.emoji; g.icon=prev.icon; saveFolders(); try{ renderDashboard(); }catch(_){} } };
+      }
+    };
+    const ceKids=fk=>Object.keys(folders).filter(k=>folders[k]&&folders[k].parent===fk);
+    function ceUnder(root,k){ const seen={}; let x=k; while(x&&!seen[x]){ if(x===root) return true; seen[x]=1; x=ceOwn(folders,x)?folders[x].parent:''; } return false; }
+    ACTIONS['folder.move']={
+      id:'folder.move', ask:true, fields:{folderKey:'id', parent:'id?'}, keys:['folders_cfg','folders_order'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const par=inp.parent==null||inp.parent===''?'':ceFolder(inp.parent);
+        if(inp.parent&&!par) return {why:caT('noFolder')};
+        if(par&&ceUnder(fk,par)) return {why:caT('badParent')};
+        return {val:{fk, par, name:folders[fk].name||fk, pname:par?(folders[par].name||par):''}};
+      },
+      say(v){ return caT('sayFMove')(v.name, v.pname); },
+      run(v){
+        const f=folders[v.fk]; if(!f) throw new Error(caT('noFolder'));
+        if(v.par&&(!ceFolder(v.par)||ceUnder(v.fk,v.par))) throw new Error(caT('badParent'));
+        const prev=f.parent;
+        if(v.par) f.parent=v.par; else delete f.parent;
+        saveFolders(); try{ renderDashboard(); }catch(_){}
+        return { msg:caT('doneFMove')(v.name), key:v.fk,
+          undo(){ const g=folders[v.fk]; if(!g) return; if(prev) g.parent=prev; else delete g.parent; saveFolders(); try{ renderDashboard(); }catch(_){} } };
+      }
+    };
+    ACTIONS['folder.remove']={
+      id:'folder.remove', ask:true, fields:{folderKey:'id'}, keys:['folders_cfg','folders_order','board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        if(!folders[fk].custom) return {why:caT('builtin')};
+        return {val:{fk, name:folders[fk].name||fk, kids:ceKids(fk).length}};
+      },
+      say(v){ return caT('sayFRemove')(v.name, v.kids); },
+      run(v){
+        if(!folderDeleteLater(v.fk, 5600)) throw new Error(caT('noFolder'));
+        return { msg:caT('doneFRemove')(v.name), key:v.fk, undo(){ folderDeleteCancel(v.fk); } };
+      }
+    };
+
     /* ── один шлях для всіх ── */
     const listeners=[];
     // і подія на document (як flowsync): файли з меншим номером не можуть кликати Core.onChange при старті
@@ -384,15 +686,17 @@
       try{ document.dispatchEvent(new CustomEvent('flowcorechange')); }catch(_){} };
     async function run(id, inp, opts){
       opts=opts||{}; inp=inp||{};
-      const by=opts.by==='flow'?'flow':'human';
-      const a=ACTIONS[id]; if(!a) return {ok:false, why:caT('unknown')};
+      // claude — доручення з конектора (скринька mcp_inbox, етап 4): людина вже погодила їх у розмові з Claude,
+      // тож шторка — лише для дій з ask:true (папки: прибрати / перемістити)
+      const by=opts.by==='flow'?'flow':opts.by==='claude'?'claude':'human';
+      const a=Object.prototype.hasOwnProperty.call(ACTIONS,id)?ACTIONS[id]:null; if(!a) return {ok:false, why:caT('unknown')};
       const ready=a.ready?a.ready(inp):true;
       if(!ready||!caReady(a.keys)){ if(!opts.quiet) try{ plToast(caT('wait')); }catch(_){} return {ok:false, why:caT('wait')}; }
       const c=a.check(inp,by);
       if(!c||!c.val){ const why=(c&&c.why)||caT('unknown'); if(!opts.quiet) try{ plToast(why); }catch(_){} return {ok:false, why}; }
-      if(by==='flow'){
+      if(by==='flow'||(by==='claude'&&a.ask)){
         // без «Так» людини Флоу нічого не пише (етап 3 підключить сюди інструменти агента)
-        let ok=false; try{ ok=await aiToolConfirm(a.say(c.val),{title:caT('flowTitle')}); }catch(_){ ok=false; }
+        let ok=false; try{ ok=await aiToolConfirm(a.say(c.val),{title:caT(by==='claude'?'claudeTitle':'flowTitle')}); }catch(_){ ok=false; }
         if(!ok) return {ok:false, why:caT('cancelled'), cancelled:true};
         if(!(a.ready?a.ready(inp):true)||!caReady(a.keys)) return {ok:false, why:caT('wait')};   // поки людина думала — дані могли перечитатись
       }
@@ -407,6 +711,6 @@
     }
     const C=window.Core||(window.Core={});
     C.run=run;
-    C.actions={ list:()=>Object.keys(ACTIONS), get:id=>ACTIONS[id]?{id, fields:ACTIONS[id].fields, keys:ACTIONS[id].keys.slice()}:null };
+    C.actions={ list:()=>Object.keys(ACTIONS), get:id=>Object.prototype.hasOwnProperty.call(ACTIONS,id)?{id, fields:ACTIONS[id].fields, keys:ACTIONS[id].keys.slice(), ask:!!ACTIONS[id].ask}:null };
     C.onChange=fn=>{ if(typeof fn==='function') listeners.push(fn); };
   })();
