@@ -238,11 +238,12 @@
 
   /* ── повноекранний UI ── */
   function aiChatSheet(){
-    setTimeout(()=>{ try{ if(aiMentorFk) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
+    setTimeout(()=>{ try{ if(aiMentorFk||aiThreadId) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
     if(document.getElementById('aiScr')) return;
     const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr';
     scr.innerHTML=`
       <div class="ai-aurora"></div>
+      <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
       <div class="ai-head" id="aiHead"></div>
       <div class="ai-body" id="aiChatBody"></div>
       <div class="ai-dock">
@@ -267,11 +268,14 @@
     });
     scr.querySelector('#aiMic').onclick=()=>aiMicToggle();
     scr.querySelector('#aiInput').placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
-    aiRenderHead(); aiRenderViews(); aiRenderBody();
-    aiChatLoad().then(()=>{ aiRenderHead(); aiRenderViews(); aiRenderBody(); });
+    aiRenderHead(); aiRenderViews(); aiRenderBody(); aiChatsRender();
+    aiChatLoad().then(()=>{ aiRenderHead(); aiRenderViews(); aiRenderBody(); aiChatsRender(); });
+    // список чатів: власні чати і чати папок читаються ліниво — лише коли сховище відповіло
+    Promise.all([aiThreadsLoad(), aiMentorLoad()]).then(()=>aiChatsRender()).catch(()=>{});
     window.__aiHamAct=null; // нове заняття в гамачку при кожному відкритті
   }
   function aiClose(){
+    try{ aiThreadExit(); }catch(e){ console.error('aiThreadExit',e); }   // чат зі списку — назад у сховище, загальна — на місце
     let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
     if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}   // рядок «Ментор» у папці — свіжа кількість
       try{ if(wasMentor===AI_WALLET_FK&&typeof renderFinance==='function'&&document.getElementById('scr-finance')?.classList.contains('active')) renderFinance(); }catch(_){} },0);   // вкладка «Наставник» — свіжа розмова
@@ -284,6 +288,104 @@
     document.body.classList.remove('ai-open');
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=false; }
     try{ if(window.__fcJustWoke) setTimeout(flowCapRender,60); }catch(_){}
+  }
+  /* ══════════ СПИСОК ЧАТІВ (05.12.2026, крок 5) ══════════
+     Ноутбук (≥1024) — колонка зліва, завжди видна; телефон — ☰ у шапці, шторка знизу.
+     Пункти: «＋ Новий чат» · пошук · 📌 закріплені (першим — «Загальний») · чати · чати папок (ментори). */
+  let aiChatsQ='';
+  function aiConvTitle(){
+    if(aiThreadId){ const e=aiThreads[aiThreadId]; return (e&&e.name)||'Новий чат'; }
+    if(aiMentorFk) return aiMentorFk===AI_WALLET_FK?'Гаманець':((folders[aiMentorFk]&&folders[aiMentorFk].name)||'Папка');
+    return 'Загальний';
+  }
+  function aiChatsToggle(open){
+    const a=document.getElementById('aiChats'); if(!a) return;
+    a.classList.toggle('open',!!open);
+    if(open){ aiChatsRender(); setTimeout(()=>{ const b=a.querySelector('.aic-new'); if(b) b.focus(); },50); }
+  }
+  // перемкнути розмову: 'g' загальна · 't:<id>' чат · 'm:<папка>' ментор
+  async function aiChatsOpen(key){
+    if(aiBusy){ try{ plToast('Зачекай — Спарк ще відповідає'); }catch(_){} return; }
+    if(key===(aiConvKey()||'g')){ aiChatsToggle(false); return; }
+    let ok=true;
+    if(key==='g'){ aiThreadExit(); aiMentorExit(); }
+    else if(key.startsWith('t:')) ok=await aiThreadEnter(key.slice(2));
+    else if(key.startsWith('m:')){ aiThreadExit(); ok=await aiMentorEnter(key.slice(2)); }
+    if(!ok){ try{ plToast('Звіряюсь із хмарою — спробуй за мить'); }catch(_){} return; }
+    aiChatsAfterSwitch();
+  }
+  function aiChatsAfterSwitch(){
+    aiChatsToggle(false);
+    try{ aiRenderHead(); aiRenderViews(); aiRenderBody(); }catch(e){ console.error('aiChatsSwitch',e); }
+    aiChatsRender();
+    try{ window.platform.haptic('select'); }catch(_){}
+    if(window.innerWidth>=1024){ const i=document.getElementById('aiInput'); if(i) i.focus(); }
+  }
+  async function aiChatsNew(){
+    const id=await aiThreadNew();
+    if(id==='max'){ try{ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); }catch(_){} return; }
+    if(!id){ try{ plToast(aiBusy?'Зачекай — Спарк ще відповідає':'Звіряюсь із хмарою — спробуй за мить'); }catch(_){} return; }
+    aiChatsAfterSwitch();
+  }
+  function aiChatsRow(key,ic,name,sub,on,menu){
+    return `<div class="aic-row${on?' on':''}" role="listitem"><button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}">
+        <span class="aic-ic" aria-hidden="true">${ic}</span><span class="aic-n" data-i18n-skip="1">${esc(name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>
+        ${menu?`<button type="button" class="aic-more" data-aicm="${esc(key)}" aria-label="Меню чату «${esc(name)}»"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`:''}</div>`;
+  }
+  function aiChatsAgo(t){
+    if(!t) return ''; const d=Math.floor((Date.now()-t)/864e5);
+    if(d<=0) return 'сьогодні'; if(d===1) return 'вчора'; if(d<7) return d+' дн'; return new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
+  }
+  const AIC_IC={
+    pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 16v5"/></svg>',
+    chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4.5 5.5h15v10H9.5l-5 4z"/></svg>',
+    folder:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',
+    home:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg>'
+  };
+  function aiChatsRender(){
+    const a=document.getElementById('aiChats'); if(!a) return;
+    const q=aiChatsQ.trim().toLowerCase(), hit=(...t)=>!q||t.some(x=>String(x||'').toLowerCase().includes(q));
+    const cur=aiConvKey()||'g';
+    const list=aiThreadList().filter(t=>!(t.fresh&&t.id!==aiThreadId)).filter(t=>hit(t.name,t.text));
+    const pins=list.filter(t=>t.pin).sort((x,y)=>y.at-x.at), rest=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at);
+    let ments=[];
+    try{ ments=Object.keys(aiMentors).filter(fk=>(fk===AI_WALLET_FK||folders[fk])&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
+      .map(fk=>({fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка')})).filter(m=>hit(m.name)); }catch(_){}
+    let h=`<div class="aic-sheet" role="dialog" aria-label="Чати"><div class="aic-grip" aria-hidden="true"></div>
+      <div class="aic-top"><button type="button" class="aic-new"><span aria-hidden="true">＋</span> Новий чат</button>
+        <button type="button" class="aic-x" aria-label="Закрити список чатів"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <label class="aic-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="aicQ" placeholder="Пошук у чатах" aria-label="Пошук у чатах" value="${esc(aiChatsQ)}" autocomplete="off"></label>
+      <div class="aic-list" role="list">`;
+    const general=hit('Загальний')?aiChatsRow('g',AIC_IC.home,'Загальний','',cur==='g',false):'';
+    h+=`<div class="aic-gl">Закріплені</div>`+general+pins.map(t=>aiChatsRow('t:'+t.id,AIC_IC.pin,t.name,aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
+    if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,AIC_IC.chat,t.name,aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
+    if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,'',cur==='m:'+m.fk,false)).join('');
+    if(q&&!general&&!pins.length&&!rest.length&&!ments.length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
+    h+=`</div></div>`;
+    a.innerHTML=h;
+    a.onclick=e=>{ if(e.target===a) aiChatsToggle(false); };   // тап повз шторку (телефон)
+    a.querySelector('.aic-new').onclick=aiChatsNew;
+    a.querySelector('.aic-x').onclick=()=>aiChatsToggle(false);
+    const qi=a.querySelector('#aicQ');
+    qi.oninput=()=>{ aiChatsQ=qi.value; const pos=qi.selectionStart; aiChatsRender(); const n=document.getElementById('aicQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } };
+    a.querySelectorAll('[data-aic]').forEach(b=>{ b.onclick=()=>aiChatsOpen(b.dataset.aic);
+      if(b.dataset.aic.startsWith('t:')) b.oncontextmenu=e=>{ e.preventDefault(); aiChatsMenu(b.dataset.aic.slice(2)); }; });
+    a.querySelectorAll('[data-aicm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); aiChatsMenu(b.dataset.aicm.slice(2)); });
+  }
+  window.aiChatsRender=aiChatsRender;
+  function aiChatsMenu(id){
+    const e=aiThreads[id]; if(!e) return;
+    const nm=e.name||'Новий чат';
+    actionSheet({ title:nm, items:[
+      {ic:'edit', label:'Перейменувати', onClick:()=>inputModal({ title:'Назва чату', value:e.name||'', placeholder:'Напр. План на грудень',
+        onOk:v=>{ if(aiThreadRename(id,v)){ aiChatsRender(); aiRenderHead(); } }})},
+      {ic:AIC_IC.pin, label:e.pin?'Відкріпити':'Закріпити', sub:e.pin?'':'буде вгорі списку', onClick:()=>{ if(aiThreadPin(id)) aiChatsRender(); }},
+      {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
+        title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять Спарка про тебе лишиться.', okLabel:'Видалити чат',
+        onOk:()=>{ const was=id===aiThreadId; if(aiThreadDelete(id)){ if(was){ try{ aiRenderHead(); aiRenderViews(); aiRenderBody(); }catch(_){} } aiChatsRender(); try{ plToast('Чат видалено'); }catch(_){} }
+          else { try{ plToast('Зачекай — Спарк ще відповідає'); }catch(_){} } } })}
+    ]});
   }
   function aiDayPct(){
     const l=plBlocksFor(plTodayStr())||[];
@@ -352,14 +454,16 @@
     const en=(typeof flowLang==='function'&&flowLang()==='en');
     h.innerHTML=`
       <button class="ai-back" id="aiBack" title="${en?'Back':'Назад'}" aria-label="${en?'Back':'Назад'}">${AI_SVG.back}</button>
+      <button class="ai-back ai-chatsb" id="aiChatsBtn" title="${en?'Chats':'Чати'}" aria-label="${en?'Chats':'Чати'} · ${esc(aiConvTitle())}" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}</span>`:`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}`}</small></div>
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
+    h.querySelector('#aiChatsBtn').onclick=()=>aiChatsToggle(true);
     (function(){
       const cap=h.querySelector('#aiCapPet'); if(!cap) return;
       let lp=false, tm=null;
@@ -383,7 +487,10 @@
       };
     })();
     h.querySelectorAll('#aiTrust i').forEach(t=>{
-      t.onclick=()=>{ aiAuto=t.dataset.a==='1'; aiChatSave(); aiRenderHead(); };
+      /* вузький екран (05.12.2026, кнопка ☰ чатів): видно лише поточний режим — тап по ньому перемикає на інший */
+      t.onclick=()=>{ const other=t.parentElement.querySelector('i:not([data-a="'+t.dataset.a+'"])');
+        const compact=t.classList.contains('on')&&other&&getComputedStyle(other).display==='none';
+        aiAuto=compact?!aiAuto:t.dataset.a==='1'; aiChatSave(); aiRenderHead(); };
       t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.onclick(); } };   // перемикач досяжний з клавіатури
     });
     h.querySelector('#aiMore').onclick=e=>{ e.stopPropagation(); aiMoreSheet(); };
@@ -394,7 +501,7 @@
      телефоні лишалось 8 px із 43. Тепер у шапці головне, решта — тут, словами. */
   function aiClearAsk(){
     confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
-      aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
+      aiChatMsgs=[]; if(!aiMentorFk&&!aiThreadId) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
     }});
   }
   function aiMoreSheet(){
@@ -1127,14 +1234,14 @@
     if(!aiAllowed()) return;   // фонове стискання: після «Не зараз» не питаємо згоду вдруге
     aiSumBusy=true;
     // для ЯКОЇ історії стискаємо: поки модель думала, людина могла закрити ментора чи відкрити його (рецензія даних 30.11)
-    const tgt=(typeof aiMentorFk==='string')?aiMentorFk:'', arrRef=aiChatMsgs;
+    const tgt=aiConvKey(), arrRef=aiChatMsgs;
     try{
       const old=aiChatMsgs.slice(0,aiChatMsgs.length-16).filter(m=>!m.folderPrivate);
       const dlg=old.map(m=>(m.role==='user'?'Я: ':'Флоу: ')+aiStreamText(m.content).slice(0,300)).join('\n');
       const s=await aiCall('Стисни діалог у резюме до 500 символів українською: факти про людину, рішення, домовленості, незакриті теми. Без води, без markdown. Якщо є попереднє резюме — обʼєднай.',
         [{role:'user',content:(aiSum?'ПОПЕРЕДНЄ РЕЗЮМЕ: '+aiSum+'\n\n':'')+'ДІАЛОГ:\n'+dlg}], null, {bg:true});
       // історія вже інша (перемкнулись між загальним і ментором чи її переписали) — резюме відкидаємо, стиснемо наступного разу
-      if(s&&aiMentorFk===tgt&&aiChatMsgs===arrRef){ aiSum=s.slice(0,1600); aiChatMsgs=aiChatMsgs.slice(-16); aiChatSave(); }
+      if(s&&aiConvKey()===tgt&&aiChatMsgs===arrRef){ aiSum=s.slice(0,1600); aiChatMsgs=aiChatMsgs.slice(-16); aiChatSave(); }
     }catch(e){ if(!(e&&e.aiOff)) console.error('aiSum',e); }
     aiSumBusy=false;
   }

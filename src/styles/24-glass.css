@@ -91,6 +91,9 @@ html.t-flat .aiscr .ai-trust{border-color:var(--line);background:var(--card);bor
 html.t-flat .aiscr .ai-trust i{font-size:var(--ts-caption1);padding:0 10px;min-height:36px;
   display:inline-flex;align-items:center;color:var(--muted);border-radius:11px;}
 html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+/* телефон: у шапці додалась ☰ чатів (05.12.2026) — «Питати/Авто» показує лише поточний режим, тап перемикає;
+   так імʼя помічника не стискається. Обробник — 15-flow-spot.js (aiRenderHead) */
+@media (max-width:520px){ html.t-flat .aiscr .ai-trust i:not(.on), .aiscr .ai-trust i:not(.on){display:none;} }
 
 /* розмова */
 html.t-flat .aiscr .ai-msg{font-size:var(--ts-subhead);font-weight:500;}

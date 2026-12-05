@@ -650,6 +650,7 @@
     const SB_MERGE = { board: { kind: 'obj', apply: '__boardApplyRemote' }, chats_v1: { kind: 'arr', apply: '__chatsApplyRemote' },
       diary_books_v1: { kind: 'diab', apply: '__diaBooksApplyRemote' },
       ai_mentor_v1: { kind: 'obj', apply: '__mentorApplyRemote' },   // ментор папки: кожна папка окремо (30.11.2026)
+      ai_threads_v1: { kind: 'obj', apply: '__threadsApplyRemote' },  // чати Спарка: кожен чат окремо (05.12.2026)
       /* Гаманець (03.12.2026): кава з телефона й обід з Mac за ту саму хвилину більше не затирають одне одного.
          hash:'plain' — відбиток із запису як він є (не normChat) і ключ елемента через sbListKeys:
          записи без id чи з однаковим id (Date.now() в одну мілісекунду) не викидаються злиттям. */

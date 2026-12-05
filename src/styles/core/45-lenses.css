@@ -111,6 +111,39 @@
     .aiscr .ai-head{padding-left:max(12px,calc((100% - 1000px)/2));padding-right:max(12px,calc((100% - 1000px)/2));}
   }
 
+  /* ── Чати Спарка (15-flow-spot.js aiChatsRender, 05.12.2026): телефон — шторка знизу по ☰, ноутбук — колонка зліва ── */
+  .aiscr .ai-chats{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;background:var(--scrim,rgba(8,10,16,.5));}
+  .aiscr .ai-chats.open{display:flex;}
+  .aic-sheet{width:100%;max-height:82%;display:flex;flex-direction:column;gap:8px;padding:8px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0;background:var(--sheet,var(--bg));color:var(--text);border-top:1px solid var(--line);animation:aicUp .22s var(--ease-out,ease-out);}
+  @keyframes aicUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .aic-grip{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px;flex:none;}
+  .aic-top{display:flex;gap:8px;align-items:center;flex:none;}
+  .aic-new{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--text);color:var(--bg);font:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+  .aic-new:active{transform:scale(.98);}
+  .aic-x{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;}
+  .aic-search{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--muted);flex:none;}
+  .aic-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;outline:none;}
+  .aic-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;min-height:0;}
+  .aic-gl{font-size:12px;font-weight:700;color:var(--muted);margin:10px 8px 4px;}
+  .aic-row{display:flex;align-items:center;border-radius:12px;}
+  .aic-row.on{background:var(--card);}
+  .aic-open{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer;border-radius:12px;}
+  .aic-row:not(.on) .aic-open:hover{background:color-mix(in srgb,var(--text) 5%,transparent);}
+  .aic-ic{display:grid;place-items:center;color:var(--muted);flex:none;}
+  .aic-row.on .aic-ic{color:var(--accent);}
+  .aic-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .aic-row.on .aic-n{font-weight:700;}
+  .aic-open small{flex:none;font-size:12px;color:var(--muted);}
+  .aic-more{width:40px;height:44px;flex:none;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:10px;}
+  .aic-empty{margin:12px 8px;font-size:14px;color:var(--muted);}
+  @media (min-width:1024px){
+    .aiscr{padding-left:272px;}
+    .aiscr .ai-chats,.aiscr .ai-chats.open{display:block;inset:0 auto 0 0;width:272px;background:transparent;border-right:1px solid var(--line);}
+    .aiscr .aic-sheet{height:100%;max-height:none;border:0;border-radius:0;background:transparent;animation:none;padding:calc(12px + env(safe-area-inset-top)) 12px 14px;}
+    .aiscr .aic-grip,.aiscr .aic-x,.aiscr .ai-chatsb{display:none;}
+  }
+
   /* «＋ В календар телефону» у шторці блоку Планера (28.11.2026) */
   .pl-sheet-cal{display:block;width:100%;min-height:44px;margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;
     background:var(--card-2);color:var(--text);font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}

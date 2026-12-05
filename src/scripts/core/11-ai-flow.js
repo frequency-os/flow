@@ -94,6 +94,16 @@
     window.storage.set('ai_chat', str);
   }
   function aiChatSave(){
+    if(aiThreadId){
+      aiThreadAutoName(aiThreadId);
+      aiThreadSave();   // відкрито чат зі списку — його історія йде в ai_threads_v1
+      // журнал змін, «Авто» і вигляд — у ai_chat, і лише коли їх справді змінили (як у ментора)
+      const sig=aiSharedSig();
+      if(aiChatLoaded&&aiThreadHold&&sig!==aiThreadSharedSig){
+        try{ aiChatWriteGeneral(aiThreadHold.msgs,aiThreadHold.sum); aiThreadSharedSig=sig; }catch(e){ console.error('aiChatSave',e); }
+      }
+      return;
+    }
     if(aiMentorFk){
       aiMentorSave();   // відкрито ментора папки — його історія йде в ai_mentor_v1
       /* а журнал «Повернути», «Авто» і вигляд живуть у ai_chat. Пишемо його ЛИШЕ коли людина в менторі
@@ -113,6 +123,7 @@
     }catch(e){ console.error('aiChatSave',e); }
     // ментора закрили, поки Флоу ще відповідав: його хід дописався вже тут — зберегти й історію ментора
     if(aiMentorDirty){ aiMentorSave(); if(!aiBusy) aiMentorDirty=false; }
+    if(aiThreadDirty){ aiThreadSave(); if(!aiBusy) aiThreadDirty=false; }
   }
 
   /* ══════════ МЕНТОР ПАПКИ (30.11.2026, «Щоденник у папці», етап 3, варіант Б) ══════════
@@ -197,6 +208,7 @@
     if(!aiChatLoaded||!aiMentorsLoaded) return false;   // хмара ще не відповіла — нічого не відкриваємо
     if(aiBusy) return false;
     if(aiMentorFk===fk) return true;
+    if(aiThreadId) aiThreadExit();   // з чату зі списку — спершу повернути загальну історію на місце
     if(aiMentorFk) aiMentorExit();
     if(!aiMentors[fk]) aiMentors[fk]={role:'',know:'',sum:'',at:Date.now(),msgs:[]};   // на диск піде лише з першою дією людини
     aiMentorHold={msgs:aiChatMsgs, sum:aiSum};
@@ -238,6 +250,162 @@
   };
   window.aiMentorEnter=aiMentorEnter; window.aiMentorExit=aiMentorExit;
   window.aiMentorSetRole=aiMentorSetRole;
+
+  /* ══════════ ЧАТИ СПАРКА (05.12.2026, новий вигляд, крок 5, варіант 1) ══════════
+     Окремі розмови поруч із «Загальним» (ai_chat) і чатами папок (ментор). Ключ ai_threads_v1:
+       { <id чату>: { name, pin, at, sum, msgs:[як у ai_chat] } }
+     Устрій той самий, що в ментора: поки чат відкритий, aiChatMsgs/aiSum ВКАЗУЮТЬ на його історію,
+     а загальна лежить у aiThreadHold і повертається при виході. Памʼять про людину й журнал змін — спільні.
+     МІГРАЦІЇ НЕМА: загальна розмова лишається в ai_chat і в списку стоїть першою як «Загальний».
+     Читання — лише довірене; новий чат іде на диск лише з першою дією людини (повідомлення, назва, 📌).
+     Синк — звірка перед записом (SB_MERGE, вид 'obj'): кожен чат окремо, як папки в ментора. */
+  const AI_THREADS_KEY='ai_threads_v1', AI_THREADS_MAX=20;   // 20 × 30 повідомлень — щоб ключ не забрав памʼять пристрою (рецензія даних 05.12)
+  let aiThreads={}, aiThreadsLoaded=false, aiThreadsLoading=null, aiThreadsLastStr='';
+  let aiThreadId='';        // '' — не чат зі списку (загальний або ментор); інакше id відкритого чату
+  let aiThreadHold=null;    // {msgs,sum} загального чату, поки відкрито інший
+  let aiThreadDirty=false;  // хід дописується після виходу з чату — зберегти, щойно допишеться
+  let aiThreadSharedSig='';
+  const aiThreadForget={};
+  // «constructor» теж підходить під шаблон — службові імена обʼєкта id чату не бувають (рецензія безпеки 05.12)
+  const aiThreadIdOk=id=>typeof id==='string'&&/^c[a-z0-9]{4,24}$/.test(id)&&!(id in Object.prototype);
+  function aiThreadClean(x){
+    if(!x||typeof x!=='object'||Array.isArray(x)) return null;
+    const m=aiMentorClean({msgs:x.msgs,sum:x.sum,at:x.at});   // повідомлення — ті самі правила, що в ментора
+    return {name:aiMentorStr(x.name,60), pin:x.pin?1:0, at:+x.at||0, sum:m.sum, msgs:m.msgs};
+  }
+  function aiThreadSer(id){
+    const e=aiThreads[id]; if(!e) return null;
+    const live=id===aiThreadId;
+    const arr=(live?aiChatMsgs:e.msgs)||[];
+    return {name:aiMentorStr(e.name,60), pin:e.pin?1:0, at:+e.at||0, sum:aiMentorStr(live?aiSum:e.sum,1600),
+      msgs:arr.filter(m=>m&&!m.streaming).slice(-30).map(aiMsgSer)};
+  }
+  function aiThreadsLoad(){
+    if(aiThreadsLoaded) return Promise.resolve();
+    if(!aiThreadsLoading) aiThreadsLoading=aiThreadsLoadOnce().finally(()=>{ aiThreadsLoading=null; });
+    return aiThreadsLoading;
+  }
+  async function aiThreadsLoadOnce(){
+    const trusted=(typeof window.sbDataTrusted==='function')?window.sbDataTrusted():true;   // довіра — ДО читання
+    let raw=null, got=false;
+    try{ const r=await window.storage.get(AI_THREADS_KEY); got=r&&r.value!=null; raw=got?r.value:null; }catch(_){}
+    if(!(got||trusted)) return;          // сховище ще мовчить: не прочитано — і нічого не пишемо
+    let j=null; try{ j=raw?JSON.parse(raw):null; }catch(_){ j=null; }
+    const out={};
+    if(j&&typeof j==='object'&&!Array.isArray(j)) Object.keys(j).forEach(id=>{ if(!aiThreadIdOk(id)) return; const c=aiThreadClean(j[id]); if(c) out[id]=c; });
+    /* доливаємо з памʼяті ЛИШЕ нові порожні (fresh — на диск ще не йшли). Решту бере прочитане: чат, видалений
+       на іншому пристрої, інакше повертався б з памʼяті й наступним записом — у хмару (рецензія даних 05.12) */
+    Object.keys(aiThreads).forEach(id=>{ if(!out[id]&&aiThreads[id].fresh) out[id]=aiThreads[id]; });
+    aiThreads=out; aiThreadsLoaded=true;
+    aiThreadsLastStr=(typeof raw==='string')?raw:'';
+    try{
+      const ad=(window.sbBaseAdopt&&typeof raw==='string')?window.sbBaseAdopt(AI_THREADS_KEY,raw):false;
+      if(ad&&ad.took) window.__threadsApplyRemote(ad.took,ad.localH,ad.hash);
+    }catch(_){}
+  }
+  // пишемо лише чати, у яких людина щось зробила (fresh — новий, ще без дії: на диск не йде)
+  function aiThreadSave(){
+    if(!aiThreadsLoaded) return;         // до довіреного читання — ніколи
+    try{
+      if(aiThreadId&&aiThreads[aiThreadId]){
+        aiChatMsgs=aiChatMsgs.slice(-30);
+        const e=aiThreads[aiThreadId]; e.msgs=aiChatMsgs; e.sum=aiSum;
+        // «коли востаннє писали» — для порядку в списку; лише коли розмова справді змінилась
+        const sg=aiThreadSig(aiChatMsgs);
+        if(e._sg!==sg){ e.at=Date.now(); e._sg=sg; }
+        if(e.fresh&&aiChatMsgs.some(m=>m&&m.role==='user')) delete e.fresh;
+      }
+      const o={}; Object.keys(aiThreads).forEach(id=>{ if(aiThreads[id].fresh) return; const v=aiThreadSer(id); if(v) o[id]=v; });
+      Object.keys(aiThreadForget).forEach(id=>{ try{ if(window.sbBaseForget) window.sbBaseForget(AI_THREADS_KEY,id); }catch(_){} delete aiThreadForget[id]; });
+      const str=JSON.stringify(o);
+      if(str===aiThreadsLastStr) return;   // те саме вдруге не пишемо (як aiChatLastStr)
+      aiThreadsLastStr=str;
+      window.storage.set(AI_THREADS_KEY, str);
+    }catch(e){ console.error('aiThreadSave',e); }
+  }
+  // назва з першого повідомлення: «Допоможи скласти план на грудень» → так і лишається, до 40 знаків
+  function aiThreadAutoName(id){
+    const e=aiThreads[id]; if(!e||e.name) return;
+    const u=(e.msgs||[]).find(m=>m&&m.role==='user'); if(!u) return;
+    const t=String(u.content||'').replace(/\s+/g,' ').trim();
+    if(t) e.name=t.length>40?t.slice(0,39).trimEnd()+'…':t;
+  }
+  function aiThreadSig(arr){ const l=arr&&arr[arr.length-1]; return (arr?arr.length:0)+':'+String(l&&l.content||'').length; }
+  async function aiThreadEnter(id){
+    if(!aiThreadIdOk(id)||aiBusy) return false;
+    if(aiThreadsLoaded&&!aiThreadId&&!aiThreadDirty) aiThreadsLoaded=false;   // свіже читання: інший пристрій міг дописати
+    await aiChatLoad(); await aiThreadsLoad();
+    if(!aiChatLoaded||!aiThreadsLoaded||aiBusy||!aiThreads[id]) return false;
+    if(aiThreadId===id) return true;
+    if(aiMentorFk) aiMentorExit();
+    if(aiThreadId) aiThreadExit();
+    aiThreadHold={msgs:aiChatMsgs, sum:aiSum};
+    aiThreadSharedSig=aiSharedSig();
+    aiChatMsgs=aiThreads[id].msgs; aiSum=aiThreads[id].sum||'';
+    aiThreads[id]._sg=aiThreadSig(aiChatMsgs);   // відбиток на вході: «at» міняється лише від нових повідомлень
+    aiThreadId=id;
+    return true;
+  }
+  function aiThreadExit(){
+    if(!aiThreadId) return;
+    const e=aiThreads[aiThreadId];
+    if(e){ e.msgs=aiChatMsgs; e.sum=aiSum; }
+    if(aiBusy) aiThreadDirty=true;
+    if(aiThreadHold){ aiChatMsgs=aiThreadHold.msgs; aiSum=aiThreadHold.sum; }
+    aiThreadHold=null; aiThreadId='';
+  }
+  // «＋ Новий чат»: лише в памʼяті, доки людина не напише (fresh). Повертає id або '' (не прочитано / ліміт)
+  async function aiThreadNew(){
+    if(aiBusy) return '';
+    await aiChatLoad(); await aiThreadsLoad();
+    if(!aiChatLoaded||!aiThreadsLoaded) return '';
+    // вже є порожній новий — відкриваємо його, а не плодимо порожні
+    const empty=Object.keys(aiThreads).find(id=>aiThreads[id].fresh&&!(aiThreads[id].msgs||[]).length);
+    if(empty) return (await aiThreadEnter(empty))?empty:'';
+    if(Object.keys(aiThreads).filter(id=>!aiThreads[id].fresh).length>=AI_THREADS_MAX) return 'max';
+    const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    aiThreads[id]={name:'',pin:0,at:Date.now(),sum:'',msgs:[],fresh:true};
+    return (await aiThreadEnter(id))?id:'';
+  }
+  // назва, 📌, видалення — дії людини: пишемо одразу
+  function aiThreadRename(id,name){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    e.name=aiMentorStr(String(name||'').trim(),60); e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+  }
+  function aiThreadPin(id){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    e.pin=e.pin?0:1; delete e.fresh; aiThreadSave(); return true;
+  }
+  function aiThreadDelete(id){
+    if(!aiThreads[id]||!aiThreadsLoaded||(aiBusy&&id===aiThreadId)) return false;
+    if(id===aiThreadId){ aiThreadHold&&(aiChatMsgs=aiThreadHold.msgs, aiSum=aiThreadHold.sum); aiThreadHold=null; aiThreadId=''; }
+    delete aiThreads[id]; aiThreadSave(); return true;
+  }
+  // для списку: [{id,name,pin,at,n,text}] — text лише для пошуку
+  function aiThreadList(){
+    return Object.keys(aiThreads).map(id=>{ const e=aiThreads[id], arr=(id===aiThreadId?aiChatMsgs:e.msgs)||[];
+      const last=arr.length?arr[arr.length-1]:null;
+      return {id, name:e.name||'Новий чат', pin:!!e.pin, fresh:!!e.fresh, at:Math.max(+e.at||0, last&&last.at||0), n:arr.length,
+        text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; });
+  }
+  window.__threadsApplyRemote=function(took, localH, hash, opts){
+    const changed=[];
+    Object.keys(took||{}).forEach(id=>{
+      if(!aiThreadIdOk(id)) return;
+      const cur=aiThreads[id]?hash(aiThreadSer(id)):undefined;
+      if(cur!==(localH||{})[id]) return;
+      if(id===aiThreadId&&aiBusy){ aiThreadForget[id]=1; return; }
+      if(took[id]==null){
+        delete aiThreads[id];
+        if(id===aiThreadId){ if(aiThreadHold){ aiChatMsgs=aiThreadHold.msgs; aiSum=aiThreadHold.sum; } aiThreadHold=null; aiThreadId=''; }
+      } else { const c=aiThreadClean(took[id]); if(!c) return; aiThreads[id]=c; if(id===aiThreadId){ aiChatMsgs=c.msgs; aiSum=c.sum; c._sg=aiThreadSig(c.msgs); } }
+      changed.push(id);
+    });
+    if(changed.length&&!(opts&&opts.silent)){ try{ if(document.getElementById('aiScr')){ aiRenderHead(); aiRenderBody(); if(window.aiChatsRender) window.aiChatsRender(); } }catch(_){} }
+    return changed;
+  };
+  // яка розмова зараз відкрита: '' загальна · 'm:<папка>' ментор · 't:<id>' чат
+  function aiConvKey(){ return aiMentorFk?'m:'+aiMentorFk:(aiThreadId?'t:'+aiThreadId:''); }
   window.aiMentorOf=fk=>{ const e=aiMentors[fk]; return e?{role:e.role,know:e.know,n:(fk===aiMentorFk?aiChatMsgs:e.msgs).length}:null; };
   window.aiMentorFolder=()=>aiMentorFk;
   // підгляд для папки (рядок «Ментор» у документі): лише читання, без запису
