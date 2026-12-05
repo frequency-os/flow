@@ -140,20 +140,32 @@
     function tdIntent(raw){
       const q=String(raw||'').trim().toLowerCase().replace(/[!?.…]+$/,'');
       if(!q||q.length>40||q[0]==='/') return null;
-      let lens=null;
-      if(/^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^мій день$/.test(q)) lens='day';
-      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(результати|підсумки|баланс)$|^мій баланс$/.test(q)) lens='res';
-      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
-      if(lens){
-        tdManual=lens; tdOpen=true; tdSoon();
-        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.'};
-      }
+      /* Картка папки стоїть ПЕРШОЮ: своя папка «Гроші», «Фінанси» чи «День» важить більше за загальну картку
+         («покажи гроші» → папка, якщо така є; рецензія 05.12.2026). */
       /* «що в Ремонті», «покажи папку Ремонт» → картка папки в чаті (K1 з полотна, 29.11.2026).
          Лише показ: читає дошку папки тут, на пристрої; нічого не шле в ШІ й нічого не пише. */
       const fm=q.match(/^(?:що\s+(?:в|у)|покажи(?:\s+папку)?|відкрий\s+папку)\s+(?:папці\s+)?«?(.+?)»?$/);
       if(fm){
         const key=tdFolderFind(fm[1]);
         if(key) return {reply:'Ось «'+String(folders[key].name||'')+'».', fcard:key};
+      }
+      /* «мій день», «що в мене сьогодні», «план на сьогодні», «що далі» → картка дня просто у відповіді
+         (05.12.2026). Раніше це відкривало лінзу «День» нагорі, а в довгій розмові верх далеко. */
+      if(/^(що|шо)(\s+(в|у)\s+мене)?(\s+(на|по))?\s+(сьогодні|план(у|і)?(\s+на\s+сьогодні)?)$|^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^(what'?s (on )?today|my day)$/.test(q))
+        return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
+      // «план на сьогодні», «план дня» — двозначні: коли план є, показуємо його; коли день порожній — це прохання СКЛАСТИ план, його читає ШІ
+      if(/^план\s+(на\s+)?(сьогодні|дня|день)$|^(today'?s plan|plan for today)$/.test(q) && tdDayItems().length)
+        return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
+      /* «що по грошах», «скільки грошей», «мій гаманець», «скільки витрачено» → картка гаманця (05.12.2026).
+         «Баланс» лишається за лінзою (там баланс життя, а не рахунку). */
+      if(/^(що|як)(\s+там)?\s+(по|з|із)\s+(грошах|грошима|фінансах|фінансами|гаманцю|гаманцем)$|^скільки(\s+(в|у)\s+мене)?\s+(грошей|коштів)$|^скільки\s+(я\s+)?витра(тив|тила|тили|чено|т)(\s+(за|цього)\s+(місяць|місяця))?$|^((покажи|відкрий)\s+)?(мій\s+)?(гаманець|гроші|фінанси)$|^(витрати|доходи)(\s+за\s+місяць)?$|^(wallet|my wallet|my money|how much money( do i have)?)$/.test(q))
+        return {reply: tdEn()?'Here is your wallet.':'Ось твій гаманець.', wcard:1};
+      let lens=null;
+      if(/^((покажи|відкрий)\s+)?(мої\s+)?(результати|підсумки|баланс)$|^мій баланс$/.test(q)) lens='res';
+      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
+      if(lens){
+        tdManual=lens; tdOpen=true; tdSoon();
+        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.', top:1};   // top — чат прокрутити до лінзи (15-flow-spot.js)
       }
       /* «що по цілях», «як мої цілі», «прогрес» → картка цілей у чаті (новий вигляд, 05.12.2026).
          Як і картка папки: лише показ. Читає Core.snapshot() тут, на пристрої; у ШІ нічого не йде
@@ -211,7 +223,7 @@
       const all=(g.list||[]).slice().sort((a,b)=>(b.role==='main'?1:0)-(a.role==='main'?1:0));
       const list=all.slice(0,5), more=all.length-list.length;
       const pctOf=x=>Math.max(0,Math.min(100,Math.round(+x.pct||0)));
-      const rows=list.map(x=>`<div class="td-gc-row"><span class="td-gc-e" aria-hidden="true">${esc(String(x.emoji||'🎯'))}</span>`+
+      const rows=list.map(x=>`<div class="td-gc-row"><span class="td-gc-e" aria-hidden="true">${esc(typeof safeEmoji==='function'?safeEmoji(x.emoji,'🎯'):'🎯')}</span>`+
         `<div class="td-gc-m"><div class="td-gc-t"><b>${esc(String(x.name||''))}</b><span>${pctOf(x)}%</span></div>`+
         `<div class="td-gc-bar"><i style="width:${pctOf(x)}%"></i></div></div></div>`).join('');
       return `<div class="td-fcard td-gcard">`+
@@ -222,6 +234,75 @@
         `<button class="td-fc-open" data-td-goals="1">${all.length?(en?'Open goals':'Відкрити цілі'):(en?'Create a goal':'Створити ціль')}</button></div>`;
     }
     window.tdGoalsCardHTML=tdGoalsCardHTML;
+
+    /* ── Картка дня й картка гаманця в чаті (новий вигляд, 05.12.2026) ──
+       Той самий спосіб, що картка цілей: правило перед ШІ, лише показ, усе рахується тут, на пристрої —
+       у ШІ не йде нічого й нічого не пишеться. Картка живе в памʼяті сесії (aiMsgSer її не зберігає).
+       День: блоки Планера на сьогодні (jnDayBlocks — як лінза «День») + справи без часу за правилом
+       Плану (pnTaskOn, 65-plan.js). Спершу те, що попереду, потім зроблене; до пʼяти рядків.
+       Гаманець: Core.snapshot().money — ті самі суми, що на екрані Гаманця (wlAgg / walletBalance). */
+    function tdWaitCard(cls,uk,en){ return `<div class="td-fcard ${cls}"><div class="td-fc-empty">${tdEn()?en:uk}</div></div>`; }
+    // усе, що в людини на сьогодні: блоки за часом, далі справи без часу (лише читання)
+    function tdDayItems(){
+      const now=tdNowH(), ds=ymdLocal();
+      const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
+      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
+      return blocks.map(b=>({time:tdHM(b.h), t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
+        .concat(tasks.map(t=>({time:'', t:String(t.t||''), done:!!t.done, live:false})));
+    }
+    function tdDayCardHTML(){
+      const en=tdEn();
+      let d=null; try{ d=(window.Core.snapshot()||{}).day||null; }catch(_){ d=null; }
+      if(!d||!d.ready) return tdWaitCard('td-dcard','План ще звіряється — спробуй за хвилину.','The plan is still syncing — try again in a minute.');
+      const items=tdDayItems();
+      const total=items.length, done=items.filter(x=>x.done).length, pct=total?Math.round(done/total*100):0;
+      const show=items.filter(x=>!x.done).concat(items.filter(x=>x.done)).slice(0,5), more=total-show.length;
+      const cut=s=>s.length>80?s.slice(0,79)+'…':s;
+      const rows=show.map(x=>`<div class="td-fc-row${x.done?' done':''}"><span class="td-fc-dot"></span>`+
+        `<span class="td-dc-time">${x.time?esc(x.time):'·'}</span><span class="td-dc-t">${esc(cut(x.t))}</span>`+
+        (x.live?`<span class="td-dc-now">${en?'now':'зараз'}</span>`:'')+`</div>`).join('');
+      const dt=new Date();
+      return `<div class="td-fcard td-dcard">`+
+        `<div class="td-fc-head"><b>${en?'Today':'Сьогодні'}</b><span>${total?(en?done+' of '+total:done+' з '+total)+' · '+pct+'%':esc(en?dt.toLocaleDateString('en',{weekday:'long'}):TD_DAYS[dt.getDay()])}</span></div>`+
+        `<div class="td-fc-bar"><i style="width:${pct}%"></i></div>`+
+        (total
+          ? `<div class="td-fc-list">${rows}</div>`+(more>0?`<div class="td-gc-more">${en?'and '+more+' more':'і ще '+more}</div>`:'')
+          : `<div class="td-fc-empty">${en?'The day is free.':'День вільний.'}</div>`)+
+        `<button class="td-fc-open" data-td-open="planner">${total?(en?'Open Planner':'Відкрити Планер'):(en?'Plan the day':'Спланувати день')}</button></div>`;
+    }
+    window.tdDayCardHTML=tdDayCardHTML;
+
+    function tdWalletCardHTML(){
+      const en=tdEn();
+      let m=null; try{ m=(window.Core.snapshot()||{}).money||null; }catch(_){ m=null; }
+      if(!m||!m.ready) return tdWaitCard('td-wcard','Гаманець ще звіряється — спробуй за хвилину.','The wallet is still syncing — try again in a minute.');
+      const fm=v=>{ try{ return money(v, m.cur); }catch(_){ return String(Math.round(+v||0)); } };
+      const mo=m.month||{}, inc=+mo.inc||0, out=+mo.out||0, net=+mo.net||0, db=m.debts||{};
+      let mon=''; try{ mon=new Date().toLocaleDateString(en?'en':'uk-UA',{month:'long'}); }catch(_){ mon=''; }
+      const row=(l,v,neg)=>`<div class="td-fc-row td-wc-row"><span>${l}</span><b${neg?' class="neg"':''}>${esc(v)}</b></div>`;
+      return `<div class="td-fcard td-wcard">`+
+        `<div class="td-fc-head"><b>${en?'Wallet':'Гаманець'}</b><span>${esc(mon)}</span></div>`+
+        `<div class="td-wc-big${(+m.balance||0)<0?' neg':''}">${esc(fm(m.balance))}</div>`+
+        `<div class="td-wc-cap">${en?'in the wallet now':'у Гаманці зараз'}</div>`+
+        `<div class="td-fc-list">`+
+          row(en?'Income this month':'Дохід за місяць', (inc>0?'+':'')+fm(inc))+
+          row(en?'Spent this month':'Витрати за місяць', fm(-out))+
+          row(en?'Difference':'Різниця', (net>0?'+':'')+fm(net), net<0)+
+          (+db.owe>0?row(en?'You owe':'Твої борги', fm(-db.owe), true):'')+
+          (+db.owed>0?row(en?'Owed to you':'Тобі винні', '+'+fm(db.owed)):'')+
+        `</div>`+
+        `<button class="td-fc-open" data-td-open="wallet">${en?'Open Wallet':'Відкрити Гаманець'}</button></div>`;
+    }
+    window.tdWalletCardHTML=tdWalletCardHTML;
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-open]'); if(!b) return;
+      const k=b.getAttribute('data-td-open');
+      try{
+        if(typeof aiClose==='function') aiClose();
+        if(k==='planner'&&typeof goPlanner==='function') goPlanner();
+        else if(k==='wallet'&&typeof goFinance==='function') goFinance();
+      }catch(err){ console.error('td open '+k,err); }
+    });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-goals]'); if(!b) return;
       try{ if(typeof aiClose==='function') aiClose(); if(typeof goGoals==='function') goGoals(); }catch(err){ console.error('td goals',err); }

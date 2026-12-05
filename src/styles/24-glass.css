@@ -148,6 +148,24 @@ html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-i
 .td-gc-more{padding:2px 14px 6px;font-size:var(--ts-footnote);color:var(--muted);}
 .td-gcard .td-fc-empty{color:var(--muted);}
 
+/* ══════════ КАРТКА ДНЯ Й КАРТКА ГАМАНЦЯ У ВІДПОВІДІ (71-lenses.js) ══════════
+   Каркас той самий (.td-fcard). У дні єдине яскраве — смужка «зроблено»; у гаманці — сума. */
+.td-dcard .td-fc-bar i{background:var(--accent-fill,var(--accent));}
+.td-dc-time{flex:none;min-width:42px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
+.td-dc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.td-dc-now{flex:none;font-size:var(--ts-caption1);font-weight:700;color:var(--accent);}
+.td-fc-row.done .td-dc-t{color:var(--muted);text-decoration:line-through;}
+.td-fc-row.done .td-fc-dot{background:var(--muted);}
+.td-dcard .td-fc-empty,.td-wcard .td-fc-empty{color:var(--muted);}
+.td-wc-big{padding:0 14px;font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.td-wc-big.neg{color:var(--owe);}
+.td-wc-cap{padding:2px 14px 6px;font-size:var(--ts-footnote);color:var(--muted);}
+.td-wc-row{justify-content:space-between;}
+.td-wc-row b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;}
+.td-wc-row b.neg{color:var(--owe);}
+/* кнопка картки — під палець (було 40 px) */
+html.t-flat .td-fc-open{min-height:44px;}
+
 /* ══════════ ВІКОНЦЕ ЗВІРКА (Флоу-Спот) ══════════
    Відкривається тапом по звірку в кутку. Мало власне темне скло з бузковими
    підписами — у білій темі імʼя «Спарк» було темним на темному. Тепер це

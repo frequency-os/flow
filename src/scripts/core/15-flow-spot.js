@@ -124,8 +124,16 @@
           if(document.getElementById('aiScr')) aiClose();
           return aiMentorEnter(fk).then(ok=>{
             if(!ok){ try{ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }
+            // поки читалось сховище, людина могла піти з папки чи відкрити загальний чат іншою кнопкою —
+            // тоді ментора вимикаємо: інакше на екрані був би один чат, а повідомлення йшли б в інший
+            let nowFk=''; try{ nowFk=String(window.__flowPageBridge.curKey()||'').split('__sp_')[0]; }catch(_){}
+            // curKey() памʼятає останню папку й після виходу з неї, тож ще звіряємо сам екран (spotCtx)
+            let onPage=false; try{ const c=spotCtx(); onPage=!!c&&c.key==='page'; }catch(_){}
+            if(!onPage||nowFk!==fk||document.getElementById('aiScr')){ try{ aiMentorExit(); }catch(_){} return false; }
             aiChatSheet(); return true;
-          });
+          }).catch(e=>{ console.error('spotOpenFull',e);
+            try{ plToast(flowLang()==='en'?'Could not open the folder chat. Try again.':'Не вдалося відкрити чат папки. Спробуй ще раз.'); }catch(_){}
+            return false; });
         }
       }
       aiChatSheet();
@@ -963,6 +971,8 @@
       s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
+      if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
+      if(m.wcard&&typeof window.tdWalletCardHTML==='function') s+=window.tdWalletCardHTML(); // картка гаманця
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
@@ -1148,8 +1158,12 @@
       if(hit){
         const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
         if(hit.gcard) am.gcard=1;   // картка цілей — так само: у сховище не йде (aiMsgSer її не зберігає)
+        if(hit.dcard) am.dcard=1;   // картка дня
+        if(hit.wcard) am.wcard=1;   // картка гаманця
         aiChatMsgs.push({role:'user',content:q}, am);
         aiChatSave(); aiRenderBody();
+        // лінза відкрилась НАГОРІ розмови — показати її, а не кінець чату
+        if(hit.top){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
         try{ window.platform.haptic('light'); }catch(_){}
         return;
       }
