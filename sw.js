@@ -6,7 +6,7 @@
    · решта файлів (vendor/, іконки, маніфест) — з кешу цієї версії, мережа лише
      якщо файла там ще нема. Вони міняються тільки разом із версією.
    Версію підставляє збірка — новий білд = новий кеш, старі чистяться. */
-const VERSION = '2026-12-04-1725-53e61eb';
+const VERSION = '2026-12-05-1837-92dc11d';
 const CACHE = 'frequency-' + VERSION;
 // Сторінка кешується ОДИН раз, під цим ключем. Раніше './' і './index.html'
 // лежали двома копіями по 2.8 МБ, хоча це той самий файл.
@@ -99,6 +99,11 @@ self.addEventListener('fetch', e => {
     if (!/\/(index\.html)?$/.test(url.pathname)) return;
     e.respondWith(navigate(e)); return;
   }
+  // Скрипт сторінки згоди (consent.html) — теж повз воркер. Сама сторінка
+  // приходить з мережі, тож і її скрипт має бути того ж випуску: з кешу після
+  // публікації людина отримала б нову сторінку зі СТАРИМ скриптом — саме тоді,
+  // коли вирішує, чи давати доступ.
+  if (/\/consent\.js$/.test(url.pathname)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req);
     if (hit) return hit;

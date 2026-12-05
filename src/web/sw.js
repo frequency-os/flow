@@ -99,6 +99,11 @@ self.addEventListener('fetch', e => {
     if (!/\/(index\.html)?$/.test(url.pathname)) return;
     e.respondWith(navigate(e)); return;
   }
+  // Скрипт сторінки згоди (consent.html) — теж повз воркер. Сама сторінка
+  // приходить з мережі, тож і її скрипт має бути того ж випуску: з кешу після
+  // публікації людина отримала б нову сторінку зі СТАРИМ скриптом — саме тоді,
+  // коли вирішує, чи давати доступ.
+  if (/\/consent\.js$/.test(url.pathname)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req);
     if (hit) return hit;

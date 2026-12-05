@@ -157,10 +157,30 @@ function rateWait(ip, kind, env) {
 const AUTH_TTL_MS = 5 * 60000;
 const authSeen = new Map();
 
+/* Пропуск СТОРОННЬОГО застосунку (конектор Claude, вхід через сторінку згоди) має
+   позначку client_id; пропуск звичайного входу у Frequency її не має (звірено живою
+   пробою 05.12.2026, tools/test-oauth-lock.mjs). Supabase на /auth/v1/user відповідає
+   «200» обом, тож без цієї перевірки сторонній застосунок отримав би повний доступ до AI
+   (як людина, що увійшла: усі моделі, 30 запитів на хвилину) і обходив би ALLOWED_USERS. Підпис тут не перевіряємо, і це безпечно: позначка лише ЗАЧИНЯЄ
+   двері. Хто її допише — закриє їх собі; хто зітре — зламає підпис, і Supabase
+   нижче відповість «сесія застаріла». */
+function isThirdPartyToken(tok) {
+  try {
+    const parts = String(tok).split(".");
+    if (parts.length !== 3) return false;
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)));
+    return !!claims && typeof claims === "object" && claims.client_id !== undefined && claims.client_id !== null;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function authProblem(request, env) {
   const m = /^Bearer\s+(\S+)/i.exec(request.headers.get("authorization") || "");
   if (!m) return { status: 401, error: "Щоб користуватись AI, увійди в застосунок (Ще → Акаунт)" };
   const tok = m[1];
+  if (isThirdPartyToken(tok)) return { status: 403, error: "AI відкритий лише із самого Frequency, а не для підключених застосунків" };
   const now = Date.now();
   if ((authSeen.get(tok) || 0) > now) return null;
   let r;

@@ -182,6 +182,18 @@ for (const o of ["app://frequency", "capacitor://localhost", "http://localhost:4
   check("з SUPABASE_*: живий токен → 200, питали саме /auth/v1/user", c.status === 200 && !!asked, c.status);
   const d = await call({ env: { ...env, ALLOWED_USERS: "other@example.com" }, headers: { authorization: "Bearer good2" }, body: { messages: msgs } });
   check("ALLOWED_USERS без цієї людини → не пускаємо", d.status === 401 || d.status === 403, d.status);
+  // Пропуск стороннього застосунку (конектор Claude): Supabase каже йому «200» (у цьому тесті — бо починається
+  // з «good»), але в ньому є позначка client_id — воркер має відмовити сам, не питаючи ні Supabase, ні Anthropic.
+  const jwt = (claims) => "good." + Buffer.from(JSON.stringify(claims)).toString("base64url") + ".sig";
+  sent = [];
+  const e = await call({ env, headers: { authorization: "Bearer " + jwt({ sub: "u1", role: "authenticated", client_id: "c92dbbe5-test" }) }, body: { messages: msgs } });
+  check("пропуск стороннього застосунку (є client_id) → 403, AI не чіпаємо", e.status === 403 && toAnthropic().length === 0 && sent.length === 0, `${e.status}, запитів назовні ${sent.length}`);
+  const f = await call({ env, headers: { authorization: "Bearer " + jwt({ sub: "u1", role: "authenticated", user_metadata: { name: "Ім'я кирилицею" } }) }, body: { messages: msgs } });
+  check("пропуск звичайного входу (без client_id) → 200, як раніше", f.status === 200 && toAnthropic().length === 1, f.status);
+  const e2 = await call({ env, headers: { authorization: "Bearer " + jwt({ sub: "u1", client_id: "c92dbbe5-test", user_metadata: { name: "Ім'я кирилицею 🙂" } }) }, body: { messages: msgs } });
+  check("client_id разом із кирилицею в імені — так само 403 (розбір не ламається)", e2.status === 403, e2.status);
+  const g = await call({ env, headers: { authorization: "Bearer " + jwt({ sub: "u1", client_id: "" }) }, body: { messages: msgs } });
+  check("порожній client_id — теж чужий застосунок → 403", g.status === 403, g.status);
 }
 /* 9. Пробний режим для гостей (04.12.2026) */
 {

@@ -330,6 +330,53 @@ Haiku 5.5 (у 10 разів дешевша). Старі назви воркер 
 
 Перевірка коду без Cloudflare: `node worker/test-preview-worker.mjs`.
 
+## Окремий воркер-конектор Claude: `frequency-mcp-worker.js` (05.12.2026)
+
+Через нього застосунок Claude читає з Frequency цілі й план — **лише читає**.
+Окремий від головного воркера: секретів у ньому нема, ключа Anthropic він не знає.
+Адреса: `https://frequency-mcp.life-yaroslav-kril.workers.dev` (воркер `frequency-mcp`),
+конектор у Claude підключається до `…/mcp`.
+
+Викладено 05.12.2026. Три змінні (звичайні, не «Secret»; без будь-якої — воркер зачинений, 500):
+
+- `SUPABASE_URL`, `SUPABASE_ANON` — ті самі, що в `src/scripts/core/02-storage.js`;
+- `ALLOWED_CLIENTS` — номер (client_id) запису «Claude» з Supabase →
+  Authentication → OAuth Apps. Пробний застосунок сюди **не** додавати.
+
+Що тримає безпеку (воркер — лише двері, межа — у базі):
+
+1. замок у базі `tools/sql/02-oauth-lock.sql` — пропуск стороннього застосунку
+   нічого не пише й читає лише `goals_data`;
+2. сторінка згоди `src/web/consent.js` — повертає людину лише на claude.ai / claude.com
+   і **відхиляє право `openid`** (з ним Supabase видає `id_token`, яким можна
+   змінити акаунт — знайдено живою пробою 05.12.2026);
+3. у Supabase вимкнено «Allow Dynamic OAuth Apps».
+
+Перевірки:
+
+```bash
+node worker/test-mcp-worker.mjs                    # код воркера, без мережі
+node tools/test-oauth-lock.mjs <client_id проби>   # жива проба замка справжнім пропуском
+```
+
+Друга має бути зелена **перед** кожною зміною: новий розділ у замку, нова версія
+воркера, новий застосунок у списку.
+
+**Граблі викладення:** код у редактор Cloudflare вставляється лише руками
+(Cmd+A, Cmd+V у рамці редактора). У буфер класти так, інакше кирилиця стане
+кракозябрами:
+
+```bash
+LC_ALL=en_US.UTF-8 pbcopy < worker/frequency-mcp-worker.js
+```
+
+Після викладення — перевірити ззовні: `…/.well-known/oauth-protected-resource`
+має віддати JSON зі `scopes_supported: ["email"]`, а `POST …/mcp` без пропуску —
+401 із текстом «Потрібен вхід» (якщо текст нечитабельний — зіпсоване кодування).
+
+Обмеження частоти на адресі `workers.dev` поставити не можна; денна квота
+запитів спільна з головним воркером.
+
 ## Перевірити, що працює
 
 **Без Cloudflare, на Mac** (нічого не коштує, в Anthropic нічого не йде):
