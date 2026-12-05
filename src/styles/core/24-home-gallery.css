@@ -77,7 +77,37 @@
 .htp-t.on small,.htp-t.on .htab-ic{color:var(--accent);}
 .htp-add{border-style:dashed;background:transparent;color:var(--muted);justify-content:center;align-items:center;}
 .htp-add span{font-size:20px;line-height:1;}
-.htp-hint{grid-column:1/-1;margin:2px 4px 0;font-size:12px;color:var(--muted);}
+.htp-hint{margin:2px 4px 0;font-size:12px;color:var(--muted);}
+/* закріплення й «Упорядкувати» (36-chats.js, 05.12.2026) */
+.htp-t{position:relative;}
+.htp-pin{position:absolute;top:8px;right:9px;font-size:11px;line-height:1;}
+#homeTabs .htab-pin{font-size:11px;line-height:1;margin-right:-2px;}
+.htp-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.htp-arr{flex:none;min-height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--card);color:var(--text);
+  font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);}
+.htp-arr:active{transform:scale(.96);}
+.uta-sub{margin:-4px 4px 12px;font-size:13px;color:var(--muted);line-height:1.4;}
+.uta-list{list-style:none;margin:0 0 8px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);}
+.uta-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;border-radius:12px;background:transparent;
+  transition:background .15s,box-shadow .15s;}
+.uta-row b{flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.uta-row small{flex:none;font-size:12px;color:var(--muted);}
+.uta-row .uta-start{color:var(--accent);font-weight:700;}
+.uta-row.dragging{position:relative;z-index:2;background:var(--card);box-shadow:0 8px 24px -6px var(--shadow);transition:none;}
+.uta-fixed{opacity:.6;}
+.uta-e{width:24px;text-align:center;font-size:17px;line-height:1;flex:none;}
+.uta-grip{width:44px;height:44px;margin:0 -6px 0 -4px;flex:none;display:grid;place-items:center;border:0;padding:0;background:transparent;
+  color:var(--muted);cursor:grab;touch-action:none;}
+.uta-grip svg{width:20px;height:20px;}
+.uta-grip.off{cursor:default;}
+.uta-pin{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;padding:0;border-radius:50%;background:transparent;
+  color:var(--muted);cursor:pointer;}
+.uta-pin svg{width:19px;height:19px;}
+.uta-pin.on{color:var(--accent);}
+.uta-pin.on svg{fill:currentColor;}
+.uta-empty{margin:4px;font-size:13px;color:var(--muted);}
+.uta-done{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:var(--text);color:var(--bg);
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
 @media (min-width:700px){ .htdrop{flex:0 1 320px;} .htpanel{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:720px;} }
 
 /* широкий екран: капсула за вмістом, ⚙ праворуч — а не дві вкладки на 900px */

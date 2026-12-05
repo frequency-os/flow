@@ -14,11 +14,11 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 118 |
-| Рядків JS | 48922 |
+| Рядків JS | 49072 |
 | Файлів CSS | 58 |
-| Рядків CSS | 13544 |
-| Сутностей верхнього рівня | 3954 |
-| Ключів сховища (FLOW_KEYS) | 88 |
+| Рядків CSS | 13574 |
+| Сутностей верхнього рівня | 3970 |
+| Ключів сховища (FLOW_KEYS) | 90 |
 
 ## Файли JS
 
@@ -32,7 +32,7 @@
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 855 | 0 |
-| `src/scripts/core/01-base.js` | 478 | 39 |
+| `src/scripts/core/01-base.js` | 479 | 39 |
 | `src/scripts/core/02-storage.js` | 2765 | 220 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
@@ -66,7 +66,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 709 | 65 |
-| `src/scripts/core/36-chats.js` | 1375 | 155 |
+| `src/scripts/core/36-chats.js` | 1524 | 171 |
 | `src/scripts/core/37-ai-privacy.js` | 204 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
@@ -178,7 +178,7 @@
 | `src/styles/core/21-spheres.css` | 81 | 0 |
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 79 | 0 |
-| `src/styles/core/24-home-gallery.css` | 389 | 0 |
+| `src/styles/core/24-home-gallery.css` | 419 | 0 |
 | `src/styles/core/25-journal.css` | 316 | 0 |
 | `src/styles/core/26-day.css` | 175 | 0 |
 | `src/styles/core/27-month.css` | 212 | 0 |
@@ -206,7 +206,7 @@
 | `src/styles/core/49-rit-history.css` | 44 | 0 |
 | `src/styles/core/50-capsule.css` | 30 | 0 |
 
-## Ключі сховища — FLOW_KEYS (88)
+## Ключі сховища — FLOW_KEYS (90)
 
 `src/scripts/core/01-base.js`
 
@@ -226,19 +226,19 @@
 
 `fx_cfg` · `fx_mode` · `fx_say` · `goals_data` · `hero_look` · `home_glass_on`
 
-`home_tabs_del` · `home_tabs_v1` · `homeov` · `hometab` · `homewidgets` · `htabs_view`
+`home_tabs_del` · `home_tabs_v1` · `homeov` · `hometab` · `hometab_start` · `homewidgets`
 
-`i18n_content_cache` · `income_cards` · `lang_pref` · `main_cur` · `patterns_chains` · `patterns_score`
+`htab_chats_off` · `htabs_view` · `i18n_content_cache` · `income_cards` · `lang_pref` · `main_cur`
 
-`patterns_transform` · `pet_hidden` · `pet_pos` · `pet_sleep` · `readerCfg` · `ritual_board`
+`patterns_chains` · `patterns_score` · `patterns_transform` · `pet_hidden` · `pet_pos` · `pet_sleep`
 
-`sidebarcol` · `spacecanvas` · `spacecanvaszoom` · `spacefull` · `spaces_map_v2` · `spaceview`
+`readerCfg` · `ritual_board` · `sidebarcol` · `spacecanvas` · `spacecanvaszoom` · `spacefull`
 
-`spacewide` · `spend` · `switcher_style` · `ui_mode` · `upgrade_profile_v1` · `values_state`
+`spaces_map_v2` · `spaceview` · `spacewide` · `spend` · `switcher_style` · `ui_mode`
 
-`vision_v1` · `wish_active_days_v1` · `wish_price` · `wishes_board` · `wl_prefs` · `work_blocks`
+`upgrade_profile_v1` · `values_state` · `vision_v1` · `wish_active_days_v1` · `wish_price` · `wishes_board`
 
-`work_cfg` · `work_extras` · `work_sessions` · `world_game`
+`wl_prefs` · `work_blocks` · `work_cfg` · `work_extras` · `work_sessions` · `world_game`
 
 ## Сутності по файлах
 
@@ -336,31 +336,31 @@
 | `safeColor` | функція | `src/scripts/core/01-base.js:106` |
 | `window.safeColor` | значення | `src/scripts/core/01-base.js:111` |
 | `window.FLOW_KEYS` | масив | `src/scripts/core/01-base.js:120` |
-| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:197` |
-| `getLang` | функція | `src/scripts/core/01-base.js:215` |
-| `setLang` | функція | `src/scripts/core/01-base.js:216` |
-| `window.__flowLang` | значення | `src/scripts/core/01-base.js:217` |
-| `window.flowLang` | значення | `src/scripts/core/01-base.js:218` |
-| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:219` |
-| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:224` |
-| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:324` |
-| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:352` |
-| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:367` |
-| `translateNode` | функція | `src/scripts/core/01-base.js:370` |
-| `i18nApply` | функція | `src/scripts/core/01-base.js:393` |
-| `window.i18nApply` | значення | `src/scripts/core/01-base.js:397` |
-| `i18nBlocked` | функція | `src/scripts/core/01-base.js:401` |
-| `raf` | значення | `src/scripts/core/01-base.js:411` |
-| `flush` | функція | `src/scripts/core/01-base.js:412` |
-| `mo` | функція | `src/scripts/core/01-base.js:419` |
-| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:440` |
-| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:443` |
-| `hash` | функція | `src/scripts/core/01-base.js:444` |
-| `cacheGet` | функція | `src/scripts/core/01-base.js:445` |
-| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:450` |
-| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:466` |
-| `push` | функція | `src/scripts/core/01-base.js:467` |
-| `window.flowErrors` | функція | `src/scripts/core/01-base.js:476` |
+| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:198` |
+| `getLang` | функція | `src/scripts/core/01-base.js:216` |
+| `setLang` | функція | `src/scripts/core/01-base.js:217` |
+| `window.__flowLang` | значення | `src/scripts/core/01-base.js:218` |
+| `window.flowLang` | значення | `src/scripts/core/01-base.js:219` |
+| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:220` |
+| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:225` |
+| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:325` |
+| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:353` |
+| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:368` |
+| `translateNode` | функція | `src/scripts/core/01-base.js:371` |
+| `i18nApply` | функція | `src/scripts/core/01-base.js:394` |
+| `window.i18nApply` | значення | `src/scripts/core/01-base.js:398` |
+| `i18nBlocked` | функція | `src/scripts/core/01-base.js:402` |
+| `raf` | значення | `src/scripts/core/01-base.js:412` |
+| `flush` | функція | `src/scripts/core/01-base.js:413` |
+| `mo` | функція | `src/scripts/core/01-base.js:420` |
+| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:441` |
+| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:444` |
+| `hash` | функція | `src/scripts/core/01-base.js:445` |
+| `cacheGet` | функція | `src/scripts/core/01-base.js:446` |
+| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:451` |
+| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:467` |
+| `push` | функція | `src/scripts/core/01-base.js:468` |
+| `window.flowErrors` | функція | `src/scripts/core/01-base.js:477` |
 
 ### `src/scripts/core/02-storage.js` — 220 сутностей
 
@@ -2141,7 +2141,7 @@
 | `chVoice` | функція | `src/scripts/core/35-channel.js:664` |
 | `chSheet` | функція | `src/scripts/core/35-channel.js:695` |
 
-### `src/scripts/core/36-chats.js` — 155 сутностей
+### `src/scripts/core/36-chats.js` — 171 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2157,149 +2157,165 @@
 | `utIdOk` | функція | `src/scripts/core/36-chats.js:30` |
 | `UTDEL_KEY` | значення | `src/scripts/core/36-chats.js:34` |
 | `parseUTabs` | функція | `src/scripts/core/36-chats.js:35` |
-| `parseUTDel` | функція | `src/scripts/core/36-chats.js:41` |
-| `utMerge` | функція | `src/scripts/core/36-chats.js:49` |
-| `applyUTabsRaw` | функція | `src/scripts/core/36-chats.js:60` |
-| `utKeepLocal` | функція | `src/scripts/core/36-chats.js:67` |
-| `utSaving` | значення | `src/scripts/core/36-chats.js:71` |
-| `saveUTabs` | функція | `src/scripts/core/36-chats.js:72` |
-| `utById` | функція | `src/scripts/core/36-chats.js:84` |
-| `itemTab` | функція | `src/scripts/core/36-chats.js:86` |
-| `folderTabOf` | функція | `src/scripts/core/36-chats.js:88` |
-| `HTAB_KEY` | значення | `src/scripts/core/36-chats.js:96` |
-| `HTABS` | масив | `src/scripts/core/36-chats.js:97` |
-| `htabOk` | функція | `src/scripts/core/36-chats.js:98` |
-| `homeTab` | значення | `src/scripts/core/36-chats.js:99` |
-| `utCatchAt` | значення | `src/scripts/core/36-chats.js:105` |
-| `utCatchup` | функція | `src/scripts/core/36-chats.js:106` |
-| `utTrusted` | функція | `src/scripts/core/36-chats.js:112` |
-| `homeUserTab` | функція | `src/scripts/core/36-chats.js:117` |
-| `homeKeysForTab` | функція | `src/scripts/core/36-chats.js:119` |
-| `homeChatsForTab` | функція | `src/scripts/core/36-chats.js:120` |
-| `homeFolderCount` | функція | `src/scripts/core/36-chats.js:121` |
-| `chatBk` | функція | `src/scripts/core/36-chats.js:123` |
-| `chatById` | функція | `src/scripts/core/36-chats.js:124` |
-| `chatsForFolder` | функція | `src/scripts/core/36-chats.js:125` |
-| `chatFolders` | функція | `src/scripts/core/36-chats.js:127` |
-| `chatUid` | функція | `src/scripts/core/36-chats.js:128` |
-| `normChat` | функція | `src/scripts/core/36-chats.js:129` |
-| `saveChats` | функція | `src/scripts/core/36-chats.js:135` |
-| `applyChatsRaw` | функція | `src/scripts/core/36-chats.js:138` |
-| `window.__chatsApplyRemote` | функція | `src/scripts/core/36-chats.js:147` |
-| `chatCreate` | функція | `src/scripts/core/36-chats.js:165` |
-| `createChat` | функція | `src/scripts/core/36-chats.js:178` |
-| `chatRename` | функція | `src/scripts/core/36-chats.js:187` |
-| `chatDelete` | функція | `src/scripts/core/36-chats.js:196` |
-| `chatsRefresh` | функція | `src/scripts/core/36-chats.js:210` |
-| `ensureInboxChat` | функція | `src/scripts/core/36-chats.js:217` |
-| `chatsMigrateInboxOnce` | функція | `src/scripts/core/36-chats.js:233` |
-| `chatLinkFolder` | функція | `src/scripts/core/36-chats.js:265` |
-| `chatUnlinkFolder` | функція | `src/scripts/core/36-chats.js:275` |
-| `linkableFolders` | функція | `src/scripts/core/36-chats.js:280` |
-| `chatAddSheet` | функція | `src/scripts/core/36-chats.js:286` |
-| `newFolderForChat` | функція | `src/scripts/core/36-chats.js:301` |
-| `pickFolderForChat` | функція | `src/scripts/core/36-chats.js:313` |
-| `setHomeTab` | функція | `src/scripts/core/36-chats.js:324` |
-| `HTV_KEY` | значення | `src/scripts/core/36-chats.js:334` |
-| `htvOk` | функція | `src/scripts/core/36-chats.js:335` |
-| `htabsView` | значення | `src/scripts/core/36-chats.js:336` |
-| `setHtabsView` | функція | `src/scripts/core/36-chats.js:339` |
-| `htInfo` | функція | `src/scripts/core/36-chats.js:340` |
-| `renderHtDrop` | функція | `src/scripts/core/36-chats.js:348` |
-| `toggleHtDrop` | функція | `src/scripts/core/36-chats.js:371` |
-| `renderUserTabs` | функція | `src/scripts/core/36-chats.js:381` |
-| `bindUserTab` | функція | `src/scripts/core/36-chats.js:399` |
-| `newUserTab` | функція | `src/scripts/core/36-chats.js:406` |
-| `userTabMenu` | функція | `src/scripts/core/36-chats.js:420` |
-| `deleteUserTab` | функція | `src/scripts/core/36-chats.js:435` |
-| `userTabAddSheet` | функція | `src/scripts/core/36-chats.js:454` |
-| `tabPickRows` | функція | `src/scripts/core/36-chats.js:472` |
-| `tabLabel` | функція | `src/scripts/core/36-chats.js:477` |
-| `moveFolderToTab` | функція | `src/scripts/core/36-chats.js:479` |
-| `moveChatToTab` | функція | `src/scripts/core/36-chats.js:493` |
-| `chatTabSheet` | функція | `src/scripts/core/36-chats.js:503` |
-| `chatsHomeSync` | функція | `src/scripts/core/36-chats.js:512` |
-| `chatLast` | функція | `src/scripts/core/36-chats.js:543` |
-| `chatPreview` | функція | `src/scripts/core/36-chats.js:549` |
-| `chatTimeLabel` | функція | `src/scripts/core/36-chats.js:558` |
-| `renderChatList` | функція | `src/scripts/core/36-chats.js:565` |
-| `chatMenu` | функція | `src/scripts/core/36-chats.js:594` |
-| `openChatSettings` | функція | `src/scripts/core/36-chats.js:598` |
-| `window.openChatSettings` | значення | `src/scripts/core/36-chats.js:643` |
-| `pgFolderKey` | функція | `src/scripts/core/36-chats.js:646` |
-| `renderPgLinks` | функція | `src/scripts/core/36-chats.js:647` |
-| `pgMentorHTML` | функція | `src/scripts/core/36-chats.js:673` |
-| `pgDiaHTML` | функція | `src/scripts/core/36-chats.js:680` |
-| `pgSubStripHTML` | функція | `src/scripts/core/36-chats.js:693` |
-| `pgHasSubsBlock` | функція | `src/scripts/core/36-chats.js:706` |
-| `pgSubHTML` | функція | `src/scripts/core/36-chats.js:709` |
-| `pgSubOpen` | функція | `src/scripts/core/36-chats.js:715` |
-| `pgSubNew` | функція | `src/scripts/core/36-chats.js:716` |
-| `FH_I` | обʼєкт | `src/scripts/core/36-chats.js:723` |
-| `fhBridge` | функція | `src/scripts/core/36-chats.js:727` |
-| `fhWalk` | функція | `src/scripts/core/36-chats.js:728` |
-| `fhStats` | функція | `src/scripts/core/36-chats.js:730` |
-| `fhTx` | функція | `src/scripts/core/36-chats.js:741` |
-| `fhRichTx` | функція | `src/scripts/core/36-chats.js:743` |
-| `fhPlain` | функція | `src/scripts/core/36-chats.js:745` |
-| `fhLabel` | функція | `src/scripts/core/36-chats.js:746` |
-| `fhCoverStyle` | функція | `src/scripts/core/36-chats.js:752` |
-| `fhAvatar` | функція | `src/scripts/core/36-chats.js:768` |
-| `fhChipsHTML` | функція | `src/scripts/core/36-chats.js:773` |
-| `fhTitleHome` | функція | `src/scripts/core/36-chats.js:782` |
-| `fhRender` | функція | `src/scripts/core/36-chats.js:786` |
-| `FH_NOTE` | обʼєкт | `src/scripts/core/36-chats.js:826` |
-| `FH_FILT` | обʼєкт | `src/scripts/core/36-chats.js:827` |
-| `fhFilt` | обʼєкт | `src/scripts/core/36-chats.js:828` |
-| `fhFiltKey` | функція | `src/scripts/core/36-chats.js:829` |
-| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:830` |
-| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:841` |
-| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:849` |
-| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:874` |
-| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:875` |
-| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:876` |
-| `fhAiBind` | функція | `src/scripts/core/36-chats.js:890` |
-| `fhAiRun` | функція | `src/scripts/core/36-chats.js:898` |
-| `fhAiMove` | функція | `src/scripts/core/36-chats.js:930` |
-| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:953` |
-| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:977` |
-| `fhMelt` | функція | `src/scripts/core/36-chats.js:978` |
-| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:990` |
-| `fhT` | значення | `src/scripts/core/36-chats.js:994` |
-| `fhSoon` | функція | `src/scripts/core/36-chats.js:995` |
-| `fhFlash` | функція | `src/scripts/core/36-chats.js:999` |
-| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1003` |
-| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1040` |
-| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1056` |
-| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1072` |
-| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1084` |
-| `fhView` | функція | `src/scripts/core/36-chats.js:1129` |
-| `fhSetView` | функція | `src/scripts/core/36-chats.js:1130` |
-| `fhFind` | функція | `src/scripts/core/36-chats.js:1138` |
-| `fhCommit` | функція | `src/scripts/core/36-chats.js:1145` |
-| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1148` |
-| `fhRich` | функція | `src/scripts/core/36-chats.js:1149` |
-| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1152` |
-| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1159` |
-| `fhPeek` | значення | `src/scripts/core/36-chats.js:1179` |
-| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1180` |
-| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1181` |
-| `fhBubble` | функція | `src/scripts/core/36-chats.js:1186` |
-| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1199` |
-| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1209` |
-| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1215` |
-| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1216` |
-| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1250` |
-| `fhCopy` | функція | `src/scripts/core/36-chats.js:1272` |
-| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1274` |
-| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1287` |
-| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1289` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1290` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1299` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1317` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1326` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1341` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1351` |
+| `parseUTDel` | функція | `src/scripts/core/36-chats.js:45` |
+| `utMerge` | функція | `src/scripts/core/36-chats.js:53` |
+| `utSorted` | функція | `src/scripts/core/36-chats.js:66` |
+| `utApplyOrder` | функція | `src/scripts/core/36-chats.js:72` |
+| `utTogglePin` | функція | `src/scripts/core/36-chats.js:81` |
+| `utCanMove` | функція | `src/scripts/core/36-chats.js:89` |
+| `utMove` | функція | `src/scripts/core/36-chats.js:93` |
+| `applyUTabsRaw` | функція | `src/scripts/core/36-chats.js:99` |
+| `utKeepLocal` | функція | `src/scripts/core/36-chats.js:106` |
+| `utSaving` | значення | `src/scripts/core/36-chats.js:110` |
+| `saveUTabs` | функція | `src/scripts/core/36-chats.js:111` |
+| `utById` | функція | `src/scripts/core/36-chats.js:123` |
+| `itemTab` | функція | `src/scripts/core/36-chats.js:125` |
+| `folderTabOf` | функція | `src/scripts/core/36-chats.js:127` |
+| `HTAB_KEY` | значення | `src/scripts/core/36-chats.js:135` |
+| `HTABS` | масив | `src/scripts/core/36-chats.js:136` |
+| `HCHOFF_KEY` | значення | `src/scripts/core/36-chats.js:138` |
+| `chatsTabOff` | значення | `src/scripts/core/36-chats.js:139` |
+| `htabOk` | функція | `src/scripts/core/36-chats.js:141` |
+| `HSTART_KEY` | значення | `src/scripts/core/36-chats.js:143` |
+| `homeStart` | значення | `src/scripts/core/36-chats.js:144` |
+| `homeTab` | значення | `src/scripts/core/36-chats.js:146` |
+| `setChatsTabOff` | функція | `src/scripts/core/36-chats.js:153` |
+| `setHomeStart` | функція | `src/scripts/core/36-chats.js:158` |
+| `utCatchAt` | значення | `src/scripts/core/36-chats.js:164` |
+| `utCatchup` | функція | `src/scripts/core/36-chats.js:165` |
+| `utTrusted` | функція | `src/scripts/core/36-chats.js:171` |
+| `homeUserTab` | функція | `src/scripts/core/36-chats.js:176` |
+| `homeKeysForTab` | функція | `src/scripts/core/36-chats.js:178` |
+| `homeChatsForTab` | функція | `src/scripts/core/36-chats.js:179` |
+| `homeFolderCount` | функція | `src/scripts/core/36-chats.js:180` |
+| `chatBk` | функція | `src/scripts/core/36-chats.js:182` |
+| `chatById` | функція | `src/scripts/core/36-chats.js:183` |
+| `chatsForFolder` | функція | `src/scripts/core/36-chats.js:184` |
+| `chatFolders` | функція | `src/scripts/core/36-chats.js:186` |
+| `chatUid` | функція | `src/scripts/core/36-chats.js:187` |
+| `normChat` | функція | `src/scripts/core/36-chats.js:188` |
+| `saveChats` | функція | `src/scripts/core/36-chats.js:194` |
+| `applyChatsRaw` | функція | `src/scripts/core/36-chats.js:197` |
+| `window.__chatsApplyRemote` | функція | `src/scripts/core/36-chats.js:206` |
+| `chatCreate` | функція | `src/scripts/core/36-chats.js:224` |
+| `createChat` | функція | `src/scripts/core/36-chats.js:237` |
+| `chatRename` | функція | `src/scripts/core/36-chats.js:246` |
+| `chatDelete` | функція | `src/scripts/core/36-chats.js:255` |
+| `chatsRefresh` | функція | `src/scripts/core/36-chats.js:269` |
+| `ensureInboxChat` | функція | `src/scripts/core/36-chats.js:276` |
+| `chatsMigrateInboxOnce` | функція | `src/scripts/core/36-chats.js:292` |
+| `chatLinkFolder` | функція | `src/scripts/core/36-chats.js:324` |
+| `chatUnlinkFolder` | функція | `src/scripts/core/36-chats.js:334` |
+| `linkableFolders` | функція | `src/scripts/core/36-chats.js:339` |
+| `chatAddSheet` | функція | `src/scripts/core/36-chats.js:345` |
+| `newFolderForChat` | функція | `src/scripts/core/36-chats.js:360` |
+| `pickFolderForChat` | функція | `src/scripts/core/36-chats.js:372` |
+| `setHomeTab` | функція | `src/scripts/core/36-chats.js:383` |
+| `HTV_KEY` | значення | `src/scripts/core/36-chats.js:393` |
+| `htvOk` | функція | `src/scripts/core/36-chats.js:394` |
+| `htabsView` | значення | `src/scripts/core/36-chats.js:395` |
+| `setHtabsView` | функція | `src/scripts/core/36-chats.js:398` |
+| `htInfo` | функція | `src/scripts/core/36-chats.js:399` |
+| `htOrderIds` | функція | `src/scripts/core/36-chats.js:408` |
+| `renderHtDrop` | функція | `src/scripts/core/36-chats.js:412` |
+| `toggleHtDrop` | функція | `src/scripts/core/36-chats.js:435` |
+| `renderUserTabs` | функція | `src/scripts/core/36-chats.js:445` |
+| `bindUserTab` | функція | `src/scripts/core/36-chats.js:465` |
+| `newUserTab` | функція | `src/scripts/core/36-chats.js:472` |
+| `userTabMenu` | функція | `src/scripts/core/36-chats.js:486` |
+| `UT_SVG` | функція | `src/scripts/core/36-chats.js:506` |
+| `UT_IC` | обʼєкт | `src/scripts/core/36-chats.js:507` |
+| `userTabsArrange` | функція | `src/scripts/core/36-chats.js:517` |
+| `utDragBind` | функція | `src/scripts/core/36-chats.js:558` |
+| `deleteUserTab` | функція | `src/scripts/core/36-chats.js:583` |
+| `userTabAddSheet` | функція | `src/scripts/core/36-chats.js:603` |
+| `tabPickRows` | функція | `src/scripts/core/36-chats.js:621` |
+| `tabLabel` | функція | `src/scripts/core/36-chats.js:626` |
+| `moveFolderToTab` | функція | `src/scripts/core/36-chats.js:628` |
+| `moveChatToTab` | функція | `src/scripts/core/36-chats.js:642` |
+| `chatTabSheet` | функція | `src/scripts/core/36-chats.js:652` |
+| `chatsHomeSync` | функція | `src/scripts/core/36-chats.js:661` |
+| `chatLast` | функція | `src/scripts/core/36-chats.js:692` |
+| `chatPreview` | функція | `src/scripts/core/36-chats.js:698` |
+| `chatTimeLabel` | функція | `src/scripts/core/36-chats.js:707` |
+| `renderChatList` | функція | `src/scripts/core/36-chats.js:714` |
+| `chatMenu` | функція | `src/scripts/core/36-chats.js:743` |
+| `openChatSettings` | функція | `src/scripts/core/36-chats.js:747` |
+| `window.openChatSettings` | значення | `src/scripts/core/36-chats.js:792` |
+| `pgFolderKey` | функція | `src/scripts/core/36-chats.js:795` |
+| `renderPgLinks` | функція | `src/scripts/core/36-chats.js:796` |
+| `pgMentorHTML` | функція | `src/scripts/core/36-chats.js:822` |
+| `pgDiaHTML` | функція | `src/scripts/core/36-chats.js:829` |
+| `pgSubStripHTML` | функція | `src/scripts/core/36-chats.js:842` |
+| `pgHasSubsBlock` | функція | `src/scripts/core/36-chats.js:855` |
+| `pgSubHTML` | функція | `src/scripts/core/36-chats.js:858` |
+| `pgSubOpen` | функція | `src/scripts/core/36-chats.js:864` |
+| `pgSubNew` | функція | `src/scripts/core/36-chats.js:865` |
+| `FH_I` | обʼєкт | `src/scripts/core/36-chats.js:872` |
+| `fhBridge` | функція | `src/scripts/core/36-chats.js:876` |
+| `fhWalk` | функція | `src/scripts/core/36-chats.js:877` |
+| `fhStats` | функція | `src/scripts/core/36-chats.js:879` |
+| `fhTx` | функція | `src/scripts/core/36-chats.js:890` |
+| `fhRichTx` | функція | `src/scripts/core/36-chats.js:892` |
+| `fhPlain` | функція | `src/scripts/core/36-chats.js:894` |
+| `fhLabel` | функція | `src/scripts/core/36-chats.js:895` |
+| `fhCoverStyle` | функція | `src/scripts/core/36-chats.js:901` |
+| `fhAvatar` | функція | `src/scripts/core/36-chats.js:917` |
+| `fhChipsHTML` | функція | `src/scripts/core/36-chats.js:922` |
+| `fhTitleHome` | функція | `src/scripts/core/36-chats.js:931` |
+| `fhRender` | функція | `src/scripts/core/36-chats.js:935` |
+| `FH_NOTE` | обʼєкт | `src/scripts/core/36-chats.js:975` |
+| `FH_FILT` | обʼєкт | `src/scripts/core/36-chats.js:976` |
+| `fhFilt` | обʼєкт | `src/scripts/core/36-chats.js:977` |
+| `fhFiltKey` | функція | `src/scripts/core/36-chats.js:978` |
+| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:979` |
+| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:990` |
+| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:998` |
+| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:1023` |
+| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:1024` |
+| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:1025` |
+| `fhAiBind` | функція | `src/scripts/core/36-chats.js:1039` |
+| `fhAiRun` | функція | `src/scripts/core/36-chats.js:1047` |
+| `fhAiMove` | функція | `src/scripts/core/36-chats.js:1079` |
+| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:1102` |
+| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:1126` |
+| `fhMelt` | функція | `src/scripts/core/36-chats.js:1127` |
+| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:1139` |
+| `fhT` | значення | `src/scripts/core/36-chats.js:1143` |
+| `fhSoon` | функція | `src/scripts/core/36-chats.js:1144` |
+| `fhFlash` | функція | `src/scripts/core/36-chats.js:1148` |
+| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1152` |
+| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1189` |
+| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1205` |
+| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1221` |
+| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1233` |
+| `fhView` | функція | `src/scripts/core/36-chats.js:1278` |
+| `fhSetView` | функція | `src/scripts/core/36-chats.js:1279` |
+| `fhFind` | функція | `src/scripts/core/36-chats.js:1287` |
+| `fhCommit` | функція | `src/scripts/core/36-chats.js:1294` |
+| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1297` |
+| `fhRich` | функція | `src/scripts/core/36-chats.js:1298` |
+| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1301` |
+| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1308` |
+| `fhPeek` | значення | `src/scripts/core/36-chats.js:1328` |
+| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1329` |
+| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1330` |
+| `fhBubble` | функція | `src/scripts/core/36-chats.js:1335` |
+| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1348` |
+| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1358` |
+| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1364` |
+| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1365` |
+| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1399` |
+| `fhCopy` | функція | `src/scripts/core/36-chats.js:1421` |
+| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1423` |
+| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1436` |
+| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1438` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1439` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1448` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1466` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1475` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1490` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1500` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 20 сутностей
 

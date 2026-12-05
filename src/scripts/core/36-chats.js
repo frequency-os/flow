@@ -24,7 +24,7 @@
      вона показується в загальних «Папках»/«Чатах». Пишеться лише з дії людини. */
   const UTABS_KEY='home_tabs_v1';
   const UTAB_MAX=8;
-  let userTabs=[];                 // [{id,name,emoji,at}] — at: час останньої зміни (створення чи перейменування)
+  let userTabs=[];                 // [{id,name,emoji,at,pos?,pin?}] — at: час останньої зміни (створення, перейменування, місце, 📌)
   let utDel={};                    // надгробки видалених вкладок {id: час}, щоб злиття їх не воскрешало
   const UTAB_TOMB_MS=60*864e5;     // надгробки старші за 60 днів прибираємо
   const utIdOk=id=>typeof id==='string' && /^t[a-z0-9]{1,23}$/.test(id);
@@ -36,7 +36,11 @@
     let p=null; try{ p=raw?JSON.parse(raw):null; }catch(e){ console.error('home tabs parse',e); return null; }
     if(!Array.isArray(p)) return null;
     return p.filter(t=>t&&utIdOk(t.id))
-      .map(t=>({id:t.id, name:String(t.name||'Вкладка').slice(0,40), emoji:String(t.emoji||'').slice(0,16), at:Math.max(0,+t.at||0)}));
+      .map(t=>{ const o={id:t.id, name:String(t.name||'Вкладка').slice(0,40), emoji:String(t.emoji||'').slice(0,16), at:Math.max(0,+t.at||0)};
+        // місце й 📌 (05.12.2026): необовʼязкові поля — стара версія їх просто не бачить
+        if(t.pos!=null && isFinite(+t.pos)) o.pos=+t.pos;
+        if(t.pin) o.pin=1;
+        return o; });
   }
   function parseUTDel(raw){
     let p=null; try{ p=raw?JSON.parse(raw):null; }catch(_){ return null; }
@@ -55,7 +59,42 @@
     a.tabs.concat(b.tabs).forEach(t=>{ if(seen[t.id]||del[t.id]) return; seen[t.id]=1;
       const o=byId[t.id]; out.push(o&&o.at>t.at?o:t); });
     // ліміт після злиття не ріжемо: інакше вкладки з іншого пристрою зникли б мовчки; UTAB_MAX стримує лише створення
-    return {tabs:out, del};
+    return {tabs:utSorted(out), del};
+  }
+  /* порядок (05.12.2026): закріплені 📌 — спершу, далі за місцем pos; без pos (стара версія, нові з іншого боку) — у кінці,
+     у порядку, в якому прийшли. Сортування за полями, а не «чий список перший», — тож на iPhone і Mac порядок однаковий */
+  function utSorted(list){
+    return list.map((t,i)=>({t,i})).sort((a,b)=>
+      ((b.t.pin?1:0)-(a.t.pin?1:0)) || ((a.t.pos!=null?a.t.pos:1e9)-(b.t.pos!=null?b.t.pos:1e9)) || (a.i-b.i)).map(x=>x.t);
+  }
+  /* новий порядок від людини: ids — усі свої вкладки зліва направо. Кому змінилось місце чи 📌 — свіжий at,
+     щоб при злитті з іншим пристроєм перемогла саме ця зміна */
+  function utApplyOrder(ids, pinOf){
+    if(!utTrusted()) return false;
+    const now=Date.now(), list=ids.map(id=>utById(id)).filter(Boolean);
+    userTabs.forEach(t=>{ if(!list.includes(t)) list.push(t); });
+    list.forEach((t,i)=>{ const pin=pinOf&&(t.id in pinOf)?(pinOf[t.id]?1:0):(t.pin?1:0);
+      if(t.pos!==i || (t.pin?1:0)!==pin){ t.pos=i; if(pin) t.pin=1; else delete t.pin; t.at=now; } });
+    userTabs=utSorted(list); saveUTabs(); return true;
+  }
+  // 📌: закріплена стає останньою серед закріплених, відкріплена — першою серед звичайних
+  function utTogglePin(id){
+    const t=utById(id); if(!t) return;
+    const pin=!t.pin, pins=userTabs.filter(x=>x.pin&&x!==t), rest=userTabs.filter(x=>!x.pin&&x!==t);
+    const ids=pins.concat([t],rest).map(x=>x.id);
+    if(utApplyOrder(ids, {[id]:pin})){ try{ window.platform.haptic('medium'); }catch(_){}
+      chToast(pin?'📌 «'+t.name+'» — тепер перша, перед «Папками»':'«'+t.name+'» відкріплено'); }
+  }
+  // ‹ / ›: крок у межах своєї групи (закріплені не перескакують до звичайних і навпаки)
+  function utCanMove(id, dir){
+    const i=userTabs.findIndex(t=>t.id===id), j=i+dir, t=userTabs[i], n=userTabs[j];
+    return i>=0 && !!n && (n.pin?1:0)===(t.pin?1:0);
+  }
+  function utMove(id, dir){
+    if(!utCanMove(id,dir)) return;
+    const ids=userTabs.map(t=>t.id), i=ids.indexOf(id);
+    ids.splice(i,1); ids.splice(i+dir,0,id);
+    utApplyOrder(ids);
   }
   function applyUTabsRaw(raw, rawDel){
     const tabs=parseUTabs(raw), del=parseUTDel(rawDel);
@@ -95,11 +134,31 @@
      «Сфери» прибрано з Огляду 21.11.2026 (самі папки-сфери лишились звичайними папками) */
   const HTAB_KEY='hometab';
   const HTABS=['folders','chats'];
-  const htabOk=v=>HTABS.includes(v)||!!utById(v);
+  /* «Сховати Чати» (05.12.2026): '1' — вкладки «Чати» нема ні в капсулі, ні в шторці. Самі чати нікуди не діваються */
+  const HCHOFF_KEY='htab_chats_off';
+  let chatsTabOff=false;
+  try{ chatsTabOff=localStorage.getItem(HCHOFF_KEY)==='1'; }catch(_){}
+  const htabOk=v=>(v==='folders')||(v==='chats'&&!chatsTabOff)||!!utById(v);
+  /* «Відкривати при запуску» (05.12.2026): id своєї вкладки — з неї стартує Огляд; '' — як було (остання відкрита) */
+  const HSTART_KEY='hometab_start';
+  let homeStart='';
+  try{ const v=localStorage.getItem(HSTART_KEY)||''; if(utById(v)) homeStart=v; }catch(_){}
   let homeTab='folders';
   try{ const v=localStorage.getItem(HTAB_KEY); if(htabOk(v)) homeTab=v; }catch(_){}
+  if(homeStart) homeTab=homeStart;
   // {once:true}: вкладка Огляду — своя для пристрою, після входу з хмари не перечитується
-  prefCatchup(HTAB_KEY, v=>{ homeTab = htabOk(v) ? v : 'folders'; }, {once:true});
+  prefCatchup(HTAB_KEY, v=>{ homeTab = homeStart || (htabOk(v) ? v : 'folders'); }, {once:true});
+  prefCatchup(HCHOFF_KEY, v=>{ chatsTabOff=v==='1'; try{ renderDashboard(); }catch(_){} });
+  prefCatchup(HSTART_KEY, v=>{ homeStart=utIdOk(v)?v:''; }, {once:true});
+  function setChatsTabOff(off){
+    chatsTabOff=!!off; try{ prefSet(HCHOFF_KEY, off?'1':'0'); }catch(_){}
+    if(off&&homeTab==='chats') homeTab='folders';
+    try{ renderDashboard(); }catch(_){}
+  }
+  function setHomeStart(id){
+    homeStart=utById(id)?id:''; try{ prefSet(HSTART_KEY, homeStart); }catch(_){}
+    const t=utById(homeStart); chToast(t?'Застосунок відкриватиметься з «'+t.name+'»':'Відкриватиметься остання вкладка');
+  }
   /* на холодному старті сесії ще нема — prefCatchup бачить лише локальне; доганяємо хмару, коли сесія зʼявилась
      і після звірок (як 62-block-store.js), інакше новий пристрій не побачив би вкладок з іншого */
   let utCatchAt=0;
@@ -345,6 +404,11 @@
     const t=utById(id); if(!t) return null;
     return {ic:t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:ic('folders'), name:t.name, n:homeFolderCount(id)+chats.filter(c=>itemTab(c)===id).length, user:true};
   }
+  // порядок у рядку: 📌 свої → «Папки» → «Чати» (якщо не сховані) → решта своїх
+  function htOrderIds(){
+    const pins=userTabs.filter(t=>t.pin).map(t=>t.id), rest=userTabs.filter(t=>!t.pin).map(t=>t.id);
+    return pins.concat(['folders'], chatsTabOff?[]:['chats'], rest);
+  }
   function renderHtDrop(){
     const tabs=document.getElementById('homeTabs'), btn=document.getElementById('htDropBtn'), pan=document.getElementById('htPanel');
     if(!tabs||!btn||!pan) return;
@@ -358,11 +422,11 @@
     btn.setAttribute('aria-label','Вкладка: '+cur.name+(htDropOpen?' — сховати вибір':' — вибрати іншу'));
     pan.hidden=!htDropOpen;
     if(!htDropOpen){ pan.innerHTML=''; return; }
-    const ids=['folders','chats'].concat(userTabs.map(t=>t.id));
-    pan.innerHTML=ids.map(id=>{ const x=htInfo(id), on=id===homeTab;
-        return `<button type="button" class="htp-t${on?' on':''}" data-htp="${esc(id)}" aria-pressed="${on}">${x.ic}<b data-i18n-skip="1">${esc(x.name)}</b><small>${x.n}</small></button>`; }).join('')
+    pan.innerHTML=htOrderIds().map(id=>{ const x=htInfo(id), on=id===homeTab, t=utById(id);
+        return `<button type="button" class="htp-t${on?' on':''}" data-htp="${esc(id)}" aria-pressed="${on}">${t&&t.pin?'<span class="htp-pin" aria-label="закріплено">📌</span>':''}${x.ic}<b data-i18n-skip="1">${esc(x.name)}</b><small>${x.n}</small></button>`; }).join('')
       +(userTabs.length<UTAB_MAX?`<button type="button" class="htp-t htp-add" data-htpnew="1"><span aria-hidden="true">＋</span><b>Вкладка</b></button>`:'')
-      +(userTabs.length?`<p class="htp-hint">Утримай свою вкладку — перейменувати чи видалити</p>`:'');
+      +`<div class="htp-foot">${userTabs.length?'<p class="htp-hint">Утримай свою вкладку — меню</p>':'<span></span>'}<button type="button" class="htp-arr" data-htparr="1">Упорядкувати</button></div>`;
+    const ar=pan.querySelector('[data-htparr]'); if(ar) ar.onclick=()=>{ htDropOpen=false; renderHtDrop(); userTabsArrange(); };
     pan.querySelectorAll('[data-htp]').forEach(b=>{ const id=b.dataset.htp;
       const pick=()=>{ htDropOpen=false; if(id===homeTab) renderDashboard(); else setHomeTab(id); };
       if(utById(id)) bindUserTab(b,id,pick); else b.onclick=pick; });
@@ -381,15 +445,17 @@
   function renderUserTabs(){
     const tabs=document.getElementById('homeTabs'); if(!tabs) return;
     tabs.querySelectorAll('[data-utab]').forEach(b=>b.remove());
-    const plus=document.getElementById('utNewBtn');
+    const plus=document.getElementById('utNewBtn'), first=tabs.querySelector('[data-htab="folders"]');
+    const ch=tabs.querySelector('[data-htab="chats"]'); if(ch) ch.hidden=chatsTabOff;
     userTabs.forEach(t=>{
       const n=homeFolderCount(t.id)+chats.filter(c=>itemTab(c)===t.id).length;
       const b=document.createElement('button');
       b.className='htab htab-u'; b.dataset.htab=t.id; b.dataset.utab=t.id;
       b.setAttribute('data-i18n-skip','1');
-      b.innerHTML=(t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:'')+esc(t.name)+`<span class="count">${n}</span>`;
+      b.innerHTML=(t.pin?'<span class="htab-pin" aria-label="закріплено">📌</span>':'')+(t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:'')+esc(t.name)+`<span class="count">${n}</span>`;
       bindUserTab(b, t.id);
-      tabs.insertBefore(b, plus||null);
+      // 📌 — перед «Папками», решта — між «Чатами» і «＋»
+      tabs.insertBefore(b, (t.pin&&first)?first:(plus||null));
     });
     if(plus) plus.hidden=userTabs.length>=UTAB_MAX;
     tabs.classList.toggle('has-ut', userTabs.length>0);   // компактна капсула на телефоні (24-home-gallery.css)
@@ -419,8 +485,14 @@
   }
   function userTabMenu(id){
     const t=utById(id); if(!t) return;
-    actionSheet({ title:(t.emoji?t.emoji+' ':'')+t.name, items:[
+    const items=[
       {ic:'plus', label:'Додати сюди', sub:'папку, групу папок чи чат', onClick:()=>userTabAddSheet(id)},
+      {ic:UT_IC.pin, label:t.pin?'Відкріпити':'Закріпити', sub:t.pin?'повернеться після «Чатів»':'стане першою, перед «Папками»', onClick:()=>utTogglePin(id)}];
+    if(utCanMove(id,-1)) items.push({ic:UT_IC.left, label:'Посунути ліворуч', onClick:()=>utMove(id,-1)});
+    if(utCanMove(id,1)) items.push({ic:UT_IC.right, label:'Посунути праворуч', onClick:()=>utMove(id,1)});
+    items.push(
+      {ic:UT_IC.home, label:homeStart===id?'Не відкривати при запуску':'Відкривати при запуску', sub:homeStart===id?'стартуватиме остання відкрита':'застосунок стартує з цієї вкладки', onClick:()=>setHomeStart(homeStart===id?'':id)},
+      {ic:UT_IC.sort, label:'Упорядкувати вкладки', sub:'перетягнути, закріпити, сховати «Чати»', onClick:()=>userTabsArrange()},
       {ic:'edit', label:'Перейменувати', onClick:()=>inputModal({ title:'Перейменувати вкладку', value:t.name, placeholder:'Назва вкладки',
         emoji:true, emojiVal:t.emoji||'', onOk:(name,em)=>{
           if(!utTrusted()) return;
@@ -428,8 +500,84 @@
           if(em!==undefined) t.emoji=((em||'').trim()).slice(0,16);
           t.at=Date.now();   // новіша зміна перемагає при злитті
           saveUTabs(); renderDashboard(); }})},
-      {ic:'trash', label:'Видалити вкладку', sub:'папки й чати повернуться в «Папки» і «Чати»', danger:true, onClick:()=>deleteUserTab(id)}
-    ]});
+      {ic:'trash', label:'Видалити вкладку', sub:'папки й чати повернуться в «Папки» і «Чати»', danger:true, onClick:()=>deleteUserTab(id)});
+    actionSheet({ title:(t.emoji?t.emoji+' ':'')+t.name, items });
+  }
+  const UT_SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const UT_IC={
+    pin:UT_SVG('<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 16v5"/>'),
+    left:UT_SVG('<path d="m14 6-6 6 6 6"/>'),
+    right:UT_SVG('<path d="m10 6 6 6-6 6"/>'),
+    home:UT_SVG('<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/>'),
+    sort:UT_SVG('<path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3"/>'),
+    grip:UT_SVG('<circle cx="9" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="17" r="1" fill="currentColor"/><circle cx="15" cy="17" r="1" fill="currentColor"/>')
+  };
+  /* «Упорядкувати вкладки» (05.12.2026): список своїх вкладок — тягни за ⠿, 📌 закріплює, перемикач ховає «Чати».
+     Перетягування міняє лише порядок у шторці; записуємо один раз — коли палець відпустив */
+  function userTabsArrange(){
+    const rowsHtml=()=>{
+      const pins=userTabs.filter(t=>t.pin), rest=userTabs.filter(t=>!t.pin);
+      const row=t=>`<li class="uta-row${t.pin?' pin':''}" data-uta="${esc(t.id)}">
+          <button type="button" class="uta-grip" aria-label="Перетягнути «${esc(t.name)}»">${UT_IC.grip}</button>
+          <span class="uta-e" aria-hidden="true">${t.emoji?esc(t.emoji):'▢'}</span>
+          <b data-i18n-skip="1">${esc(t.name)}</b>
+          ${homeStart===t.id?'<small class="uta-start">при запуску</small>':''}
+          <button type="button" class="uta-pin${t.pin?' on':''}" data-utapin="${esc(t.id)}" aria-pressed="${t.pin?'true':'false'}" aria-label="${t.pin?'Відкріпити':'Закріпити'} «${esc(t.name)}»">${UT_IC.pin}</button>
+        </li>`;
+      const fixed=(ic,name)=>`<li class="uta-row uta-fixed"><span class="uta-grip off" aria-hidden="true"></span><span class="uta-e" aria-hidden="true">${ic}</span><b>${name}</b><small>завжди тут</small></li>`;
+      return (pins.length?`<ul class="uta-list" data-utagrp="pin">${pins.map(row).join('')}</ul>`:'')
+        +`<ul class="uta-list">${fixed('▤','Папки')}${chatsTabOff?'':fixed('💬','Чати')}</ul>`
+        +(rest.length?`<ul class="uta-list" data-utagrp="rest">${rest.map(row).join('')}</ul>`:'')
+        +(userTabs.length?'':'<p class="uta-empty">Своїх вкладок ще нема — створи першу через ＋ у рядку вкладок.</p>');
+    };
+    const m=fgSheet(`<div class="fmenu-grip"></div>
+      <div class="fmenu-title">Упорядкувати вкладки</div>
+      <p class="uta-sub">Тягни за ⠿, щоб переставити. 📌 — вкладка стане перед «Папками».</p>
+      <div class="uta-body"></div>
+      ${fmSwRow('chatsoff','chat','Показувати «Чати»','сховаєш — чати лишаться, лише вкладки не буде',!chatsTabOff)}
+      <button type="button" class="uta-done">Готово</button>`,
+    m=>{
+      const body=m.querySelector('.uta-body');
+      const paint=()=>{ body.innerHTML=rowsHtml(); bindRows(); };
+      const bindRows=()=>{
+        body.querySelectorAll('[data-utapin]').forEach(b=>b.onclick=()=>{ utTogglePin(b.dataset.utapin); paint(); });
+        body.querySelectorAll('.uta-row[data-uta] .uta-grip').forEach(g=>utDragBind(g, ()=>{
+          const ids=[...body.querySelectorAll('.uta-row[data-uta]')].map(r=>r.dataset.uta);
+          if(ids.join()!==userTabs.map(t=>t.id).join()){ utApplyOrder(ids); try{ window.platform.haptic('success'); }catch(_){} }
+          paint(); }));
+      };
+      paint();
+      const sw=m.querySelector('[data-act="chatsoff"]');
+      sw.onclick=()=>{ setChatsTabOff(!chatsTabOff); fmSwSet(sw,!chatsTabOff); paint(); };
+      m.querySelector('.uta-done').onclick=()=>closeFolderMenu();
+    });
+    return m;
+  }
+  /* перетягування рядка за ⠿ у межах свого списку (📌 окремо від звичайних): pointer-події, тож і палець, і миша.
+     Рядок їде за пальцем; щойно перетнув середину сусіда — міняються місцями в DOM. onDrop — коли відпустив */
+  function utDragBind(grip, onDrop){
+    grip.onpointerdown=e=>{
+      const row=grip.closest('.uta-row'), list=row&&row.parentElement; if(!row||!list) return;
+      e.preventDefault();
+      let lastY=e.clientY, shift=0;
+      row.classList.add('dragging');
+      try{ window.platform.haptic('select'); }catch(_){}
+      const id=e.pointerId;
+      const move=ev=>{ if(ev.pointerId!==id) return;
+        shift+=ev.clientY-lastY; lastY=ev.clientY;
+        row.style.transform=`translateY(${shift}px)`;
+        const prev=row.previousElementSibling, next=row.nextElementSibling;
+        if(next && shift>next.offsetHeight/2){ const h=next.offsetHeight; list.insertBefore(next,row); shift-=h; row.style.transform=`translateY(${shift}px)`; try{ window.platform.haptic('select'); }catch(_){} }
+        else if(prev && shift<-prev.offsetHeight/2){ const h=prev.offsetHeight; list.insertBefore(row,prev); shift+=h; row.style.transform=`translateY(${shift}px)`; try{ window.platform.haptic('select'); }catch(_){} }
+      };
+      // слухаємо все вікно: «відпустив» може прийти не на ручку (палець з'їхав, захоплення не спрацювало)
+      const up=ev=>{ if(ev&&ev.pointerId!==id) return;
+        window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+        row.classList.remove('dragging'); row.style.transform='';
+        onDrop();
+      };
+      window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+    };
   }
   // видалення вкладки нічого не видаляє: знімаємо мітку — і все повертається в загальні списки
   function deleteUserTab(id){
@@ -446,6 +594,7 @@
         if(fk.length) saveFolders();
         if(ck.length) saveChats();
         userTabs=userTabs.filter(x=>x.id!==id); utDel[id]=Date.now(); saveUTabs();   // надгробок: злиття не поверне
+        if(homeStart===id) setHomeStart('');
         homeTab=''; setHomeTab('folders');
         chToast('Вкладку видалено');
       }});
