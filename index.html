@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-04-1725-53e61eb';
+  var BUILD='2026-12-05-1137-2000c1f';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -13352,10 +13352,53 @@
       sbInitPromise = (async()=>{
         const lib = await loadSupabaseLib();
         if(!lib){ window.__sbReady = true; sbReadyEvt(); return null; }
-        sb = lib.createClient(SB_URL, SB_KEY);
+        /* ВХІД ЛИШЕ З «КВИТАНЦІЄЮ» (PKCE, 05.12.2026). Досі клієнт створювався без опцій:
+           бібліотека типово (implicit) брала будь-який справжній пропуск із хвоста адреси
+           (#access_token=…) і клала його ПОВЕРХ наявної сесії. Посилання з чужим пропуском
+           мовчки перемикало людину на чужий акаунт; у гостя записи одразу їхали в чужу
+           хмару (відтворено на тестових акаунтах). З flowType:'pkce' після Google приходить
+           одноразовий код (?code=…), який міняється на пропуск лише разом із секретом, що
+           його ця сама вкладка загадала перед входом, — чуже посилання марне.
+           Уже збережені сесії режим не чіпає.
+           Пропуск в адресі тепер завжди чужий (або зі старої закладки). Сесію він уже не
+           змінить — його відкидає сама бібліотека; тут лише прибираємо його ДО створення
+           клієнта, щоб не висів в адресному рядку й історії. Розбираємо адресу так само,
+           як бібліотека (хвіст і запит, назви розкодовані), а не шукаємо буквальний рядок.
+           Хвости з помилкою (#error=…) лишаємо — їх показує DIAG нижче. */
+        try{
+          const AUTH_KEYS = ['access_token','refresh_token','provider_token','provider_refresh_token'];
+          const hp = new URLSearchParams(location.hash.replace(/^#+[\/?]*/, ''));
+          const sp = new URLSearchParams(location.search);
+          const inHash = AUTH_KEYS.some(k=>hp.has(k)), inQuery = AUTH_KEYS.some(k=>sp.has(k));
+          if(inHash || inQuery){
+            AUTH_KEYS.forEach(k=>sp.delete(k));
+            const qs = sp.toString();
+            history.replaceState(history.state, '', location.pathname + (qs ? '?'+qs : '') + (inHash ? '' : location.hash));
+            try{ console.warn('[Flow auth] пропуск в адресі відкинуто — вхід лише через кнопку «Увійти»'); }catch(_){}
+          }
+        }catch(_){}
+        sb = lib.createClient(SB_URL, SB_KEY, { auth:{ flowType:'pkce' } });
         try{
           const { data } = await sb.auth.getSession();
           sbSetUser(data && data.session ? data.session.user : null);
+        }catch(_){}
+        /* Код входу досі в адресі — бібліотека прибирає його сама лише після вдалого
+           обміну. Отже вхід не завершився: секрету для цього коду в цьому сховищі нема
+           (вхід починали в іншому браузері чи посилання чуже) або код застарів.
+           Прибираємо код — інакше сторінка перезавантажується щоразу при поверненні з кешу
+           (pageshow нижче) — і кажемо про це, якщо людина так і лишилась без входу:
+           раніше це виглядало як «натиснув Увійти — нічого не сталось». */
+        try{
+          const sp = new URLSearchParams(location.search);
+          if(sp.has('code')){
+            sp.delete('code'); sp.delete('sb_flow_id');
+            const qs = sp.toString();
+            history.replaceState(history.state, '', location.pathname + (qs ? '?'+qs : '') + location.hash);
+            try{ console.warn('[Flow auth] код входу в адресі не обміняно — прибрано'); }catch(_){}
+            if(!sbUserCache && !sbForeign) setTimeout(()=>{ try{
+              if(typeof window.__flowToast==='function') window.__flowToast('Вхід не завершено: його починали в іншому браузері або він застарів. Натисни «Увійти» ще раз.');
+            }catch(_){} }, 900);
+          }
         }catch(_){}
         window.__sbReady = true; sbReadyEvt();
         try{ if(typeof window.renderAccount==='function') window.renderAccount(); }catch(_){}
@@ -14080,10 +14123,15 @@
       }
     };
     /* ── Повернення з входу в застосунку (Mac/Windows) ──
-       У браузері supabase-js сам ловить токени з адреси після переходу.
-       У застосунку переходу немає: посилання приходить ззовні, тому
-       розбираємо його руками і кладемо сесію самі. Далі — те саме, що
-       робиться після звичайного входу: перечитуємо дані вже з хмари. */
+       У браузері supabase-js сам ловить код з адреси після переходу.
+       У застосунку переходу немає: посилання приходить ззовні
+       (frequency://auth?code=…), тому розбираємо його руками.
+       PKCE (05.12.2026): приймаємо ЛИШЕ одноразовий код — він міняється на
+       сесію тільки разом із секретом, який цей застосунок загадав, коли людина
+       натисла «Увійти». Раніше тут приймались готові пропуски (#access_token=…):
+       будь-яке посилання frequency://auth з чужим пропуском мовчки перемикало
+       застосунок на чужий акаунт. Далі — те саме, що робиться після звичайного
+       входу: перечитуємо дані вже з хмари. */
     (function(){
       const DESK = window.flowDesktop || null;
       if(!DESK || typeof DESK.onAuthCallback !== 'function') return;
@@ -14097,26 +14145,40 @@
 
       DESK.onAuthCallback(async function(cbUrl){
         try{
-          const frag = String(cbUrl||'').split('#')[1] || '';
-          const q = new URLSearchParams(frag);
-          const access_token  = q.get('access_token');
-          const refresh_token = q.get('refresh_token');
-          if(!access_token || !refresh_token){
-            const err = q.get('error_description') || q.get('error');
+          // frequency://auth?code=…  — код у запиті (до «#»); помилка буває і в запиті, і у хвості
+          const raw = String(cbUrl||'');
+          const cut = raw.indexOf('#');
+          const head = cut>-1 ? raw.slice(0, cut) : raw;
+          const qm = head.indexOf('?');
+          const q = new URLSearchParams(qm>-1 ? head.slice(qm+1) : '');
+          const h = new URLSearchParams(cut>-1 ? raw.slice(cut+1) : '');
+          const code = q.get('code');
+          if(!code){
+            const err = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
             if(err){
-              try{ console.warn('[Flow auth] Google повернув помилку:', err); }catch(_){}
-              say('Вхід не вдався: ' + decodeURIComponent(String(err).replace(/\+/g,' ')));
+              // текст приходить із посилання (його може скласти хто завгодно) — показуємо коротко
+              const short = String(err).slice(0, 120);
+              try{ console.warn('[Flow auth] Google повернув помилку:', short); }catch(_){}
+              say('Вхід не вдався: ' + short);
+            } else if(h.get('access_token') || q.get('access_token')){
+              // готовий пропуск у посиланні — це не відповідь на наш вхід: не приймаємо, сесію не чіпаємо
+              try{ console.warn('[Flow auth] посилання з готовим пропуском відкинуто — сесію не змінено'); }catch(_){}
+              say('Це посилання входу не від цього застосунку — вхід не змінено.');
             } else {
-              say('Вхід не вдався: Supabase не повернув ключі. Перевір, чи додано frequency://auth у Redirect URLs.');
+              say('Вхід не вдався: Supabase не повернув код. Перевір, чи додано frequency://auth у Redirect URLs.');
             }
             return;
           }
           const client = await sbInit();
           if(!client){ say('Вхід не вдався: не завантажилась бібліотека Supabase.'); return; }
-          const { data, error } = await client.auth.setSession({ access_token, refresh_token });
+          // без секрету, загаданого цим застосунком при «Увійти», бібліотека код не обміняє
+          const { data, error } = await client.auth.exchangeCodeForSession(code);
           if(error){
-            try{ console.warn('[Flow auth] сесію не прийнято:', error.message); }catch(_){}
-            say('Вхід не вдався: ' + error.message);
+            try{ console.warn('[Flow auth] код входу не прийнято:', error.message); }catch(_){}
+            // нема зв'язку — це не «чужий вхід»: кажемо як є, щоб людина не шукала причину не там
+            const offline = error.name === 'AuthRetryableFetchError' || (typeof navigator !== 'undefined' && navigator.onLine === false);
+            say(offline ? 'Вхід не вдався: нема зв\'язку з хмарою. Перевір інтернет і натисни «Увійти» ще раз.'
+                        : 'Вхід не вдався: цей вхід починали не тут або він застарів. Натисни «Увійти» ще раз.');
             return;
           }
           sbSetUser(data && data.session ? data.session.user : null);
