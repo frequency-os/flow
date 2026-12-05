@@ -435,7 +435,7 @@
   function aiChatsRow(key,ic,name,sub,on,menu,drag){
     const unread=key.startsWith('t:')&&aiThreadUnread.has(key.slice(2))&&!on;
     return `<div class="aic-row${on?' on':''}" role="listitem" data-aicrow="${esc(key)}">${drag?`<button type="button" class="aic-drag" aria-label="Перетягнути «${esc(name)}»" title="Перетягнути">⠿</button>`:''}<button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}" title="${esc(name)}">
-        <span class="aic-ic" aria-hidden="true">${ic}</span><span class="aic-n" data-i18n-skip="1">${esc(name)}</span>${unread?'<span class="aic-dot" aria-label="нова відповідь"></span>':''}${sub?`<small>${esc(sub)}</small>`:''}</button>
+        <span class="aic-ic" aria-hidden="true">${ic}</span><span class="aic-tx"><span class="aic-n" data-i18n-skip="1">${esc(name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</span>${unread?'<span class="aic-dot" aria-label="нова відповідь"></span>':''}</button>
         ${menu?`<button type="button" class="aic-more" data-aicm="${esc(key)}" aria-label="Меню чату «${esc(name)}»"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`:''}</div>`;
   }
   function aiChatsAgo(t){
@@ -676,9 +676,9 @@
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>${en?'online':'онлайн'}${d.tot?`<span class="ai-st-x"> · ${en?'today':'сьогодні'} ${d.done}/${d.tot}</span>`:''}${stk?`<span class="ai-st-x"> · 🔥 ${stk}</span>`:''}`}`}</small></div>
       </div>
-      <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
+      <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><span class="ai-trust-l" aria-hidden="true">${en?'Changes':'Зміни'}</span><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>
       <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
@@ -711,7 +711,10 @@
       /* вузький екран (05.12.2026, кнопка ☰ чатів): видно лише поточний режим — тап по ньому перемикає на інший */
       t.onclick=()=>{ const other=t.parentElement.querySelector('i:not([data-a="'+t.dataset.a+'"])');
         const compact=t.classList.contains('on')&&other&&getComputedStyle(other).display==='none';
-        aiAuto=compact?!aiAuto:t.dataset.a==='1'; aiChatSave(); aiRenderHead(); };
+        const was=aiAuto; aiAuto=compact?!aiAuto:t.dataset.a==='1'; aiChatSave(); aiRenderHead();
+        // на телефоні title не видно — кажемо словами, що змінилось
+        if(was!==aiAuto) try{ const en=(typeof flowLang==='function'&&flowLang()==='en');
+          plToast(aiAuto?(en?'Auto: Spark makes changes right away':'Авто: Спарк робить зміни одразу'):(en?'Ask: Spark shows changes and waits for your yes':'Питати: Спарк покаже зміни й чекатиме твого «так»')); }catch(_){} };
       t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.onclick(); } };   // перемикач досяжний з клавіатури
     });
     h.querySelector('#aiMore').onclick=e=>{ e.stopPropagation(); aiMoreSheet(); };
@@ -872,40 +875,19 @@
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')
       +`</div>`;
   }
+  /* рядок сліду (06.12.2026, розбір вирівнювання): «⚡ 2 кроки» + чипи розділів, які Флоу переглянув.
+     Раніше під відповіддю була ще полиця «Флоу переглянув» з двома темними мініатюрами (>100px) — вона
+     повторювала цей рядок, тож тепер розділи живуть тут чипами: тап — перейти в розділ, тап по «⚡» — розгорнути кроки */
   function aiTraceRowHTML(tr){
-    const names=(tr.shelf||[]).map(x=>x.name).slice(0,3).join(' · ');
-    return `<div class="ai-tracerow" data-trx="1">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b>${names?' · '+esc(names):''}
+    const chips=(tr.shelf||[]).slice(0,3).map(x=>{ const go=AI_SHELF_GO[x.k];
+      return `<button type="button" class="ai-tchip"${go?` data-shgo="${go}"`:' disabled'}>${esc(x.e||'📄')} ${esc(x.name)}</button>`; }).join('');
+    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>${chips}
       <div class="tr-full">${tr.steps.map(s=>`<div class="tr-st"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')}</div></div>`;
   }
   const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',folders:'navProjects'};
-  function aiShelfHTML(tr){
-    if(!tr.shelf||!tr.shelf.length) return '';
-    return `<div class="ai-sect">Флоу переглянув</div><div class="ai-shelf">`
-      +tr.shelf.map(x=>{
-        const go=AI_SHELF_GO[x.k];
-        return `<div class="ai-shc sh-${esc(x.k)}"${go?` data-shgo="${go}"`:''}>
-          <div class="th"><i class="l1"></i><i class="l2"></i><i class="bk"></i><span>${esc(x.e||'📄')}</span></div>
-          <b>${esc(x.name)}</b><small>${esc(x.meta||'розділ')}</small></div>`;
-      }).join('')+`</div>`;
-  }
-  function aiTraceKpisHTML(tr){
-    if(!tr.kpi||(!tr.kpi.day&&!tr.kpi.fin)) return '';
-    const cells=[];
-    if(tr.kpi.day){
-      const d=aiDayPct();
-      cells.push(`<div class="ai-kpi g"><b>${d.tot?d.pct+'%':'—'}</b><small>день</small></div>`);
-      cells.push(`<div class="ai-kpi"><b>${plStreak()}</b><small>стрік</small></div>`);
-    }
-    if(tr.kpi.fin){
-      const n=aiFinMonthNet();
-      if(n!==null) cells.push(`<div class="ai-kpi${n<0?' r':''}"><b>${(n>0?'+':'')+fmt(n)}</b><small>місяць</small></div>`);
-    }
-    if(!cells.length) return '';
-    return `<div class="ai-kpis">${cells.join('')}</div>`;
-  }
   function aiWireBody(el){
     if(aiMentorFk) aiMentorBind(el);   // смуга ментора над розмовою: «Підсумок тижня», «Роль»
-    el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+    el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{ const r=b.closest('.ai-tracerow'); r.classList.toggle('open'); b.setAttribute('aria-expanded',r.classList.contains('open')); });
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
       const n=document.getElementById(c.dataset.shgo);
       aiClose(); if(n) n.click();
@@ -1342,11 +1324,6 @@
       const m=aiChatMsgs[i];
       if(m.role==='assistant'&&!m.streaming&&!m.folderPrivate&&aiOpsCount(aiParseBlocks(m.content))){ lastOpsIdx=i; break; }
     }
-    // цифри малюємо лише під найсвіжішим слідом: для старих вони б показували теперішнє, а не тодішнє
-    let lastTraceIdx=-1;
-    for(let i=aiChatMsgs.length-1;i>=0;i--){
-      if(aiChatMsgs[i].role==='assistant'&&aiChatMsgs[i].trace){ lastTraceIdx=i; break; }
-    }
     // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
     html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
@@ -1364,8 +1341,7 @@
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
-      if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-act"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
-      if(m.trace){ s+=aiShelfHTML(m.trace); if(mi===lastTraceIdx) s+=aiTraceKpisHTML(m.trace); }
+      if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
     }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
