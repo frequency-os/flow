@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-05-1900-5b1e19e';
+  var BUILD='2026-12-05-1912-90e6db6';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -5727,7 +5727,7 @@
   .ai-shc small{font-size:9px;font-weight:700;color:#9aa0c8;display:block;margin-top:1px}
   .ai-kpi.r b{color:#ff9d7d}
   /* «＋» меню */
-  .ai-plusb{color:#c3cbff !important}
+  .ai-plusb{color:#c3cbff}
   .ai-plus{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;margin:0 2px 6px;border-radius:18px;
     background:rgba(20,22,44,.94);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(20px);animation:actin .22s ease}
   .ai-plus button{display:flex;align-items:center;gap:10px;border:none;background:rgba(255,255,255,.04);color:#e7eaff;
@@ -11640,7 +11640,7 @@
   </div>
   <nav class="dsb-nav">
     <button class="dsb-i on" data-dnav="home" title="Огляд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.5V19a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19v-8.5"/><path d="M10 20.5v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/></svg><span>Огляд</span></button>
-    <button class="dsb-i" data-dnav="ai" title="Флоу"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/><path d="M18.7 2.6c.33 1.95 1.2 2.82 3.15 3.15.28.05.28.45 0 .5-1.95.33-2.82 1.2-3.15 3.15-.05.28-.45.28-.5 0-.33-1.95-1.2-2.82-3.15-3.15-.28-.05-.28-.45 0-.5 1.95-.33 2.82-1.2 3.15-3.15.05-.28.45-.28.5 0z"/></svg><span>Флоу</span></button>
+    <button class="dsb-i" data-dnav="ai" title="AI Core"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/><path d="M18.7 2.6c.33 1.95 1.2 2.82 3.15 3.15.28.05.28.45 0 .5-1.95.33-2.82 1.2-3.15 3.15-.05.28-.45.28-.5 0-.33-1.95-1.2-2.82-3.15-3.15-.28-.05-.28-.45 0-.5 1.95-.33 2.82-1.2 3.15-3.15.05-.28.45-.28.5 0z"/></svg><span>AI Core</span></button>
     <button class="dsb-i" data-dnav="folders" title="Папки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h3.2a1.5 1.5 0 0 1 1.2.6l1 1.3a1.5 1.5 0 0 0 1.2.6H18.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg><span>Папки</span></button>
     <button class="dsb-i" data-dnav="planner" title="Планер" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg><span>Планер</span></button>
     <button class="dsb-i" data-dnav="journal" title="Планер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg><span>Планер</span></button>
@@ -12344,7 +12344,7 @@
   <a class="on" id="navHome" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.5V19a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19v-8.5"/><path d="M10 20.5v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/></svg></span>Огляд</a>
   <a id="navJournal" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg></span>Планер</a>
   <a id="navPlanner" role="button" tabindex="0" hidden><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg></span>Планер</a>
-  <a id="navAI" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/><path d="M18.7 2.6c.33 1.95 1.2 2.82 3.15 3.15.28.05.28.45 0 .5-1.95.33-2.82 1.2-3.15 3.15-.05.28-.45.28-.5 0-.33-1.95-1.2-2.82-3.15-3.15-.28-.05-.28-.45 0-.5 1.95-.33 2.82-1.2 3.15-3.15.05-.28.45-.28.5 0z"/></svg></span><span class="nl">AI</span></a>
+  <a id="navAI" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/><path d="M18.7 2.6c.33 1.95 1.2 2.82 3.15 3.15.28.05.28.45 0 .5-1.95.33-2.82 1.2-3.15 3.15-.05.28-.45.28-.5 0-.33-1.95-1.2-2.82-3.15-3.15-.28-.05-.28-.45 0-.5 1.95-.33 2.82-1.2 3.15-3.15.05-.28.45-.28.5 0z"/></svg></span><span class="nl">AI Core</span></a>
   <a id="navFinance" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>Гаманець</a>
   <a id="navMore" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>Ще</a>
 </nav>
@@ -16572,7 +16572,7 @@
   const themeResolve=v=>(v && THEME_LEGACY[v]) || v;
   // [значок, назва, колір шапки платформи, id SVG-іконки або '' для емодзі]
   const THEME_META={
-    'fq-light':    ['', 'Світла',  '#f2f2f7','i-sun'],
+    'fq-light':    ['', 'Світла',  '#ffffff','i-sun'],
     'fq-dark':     ['', 'Темна',   '#000000','i-moon'],
   };
   const THEME_KEYS=Object.keys(THEME_META);
@@ -22086,13 +22086,18 @@
       const frag=String(inp.t||'').toLowerCase().trim();
       const st=(gl.steps||[]).find(s=>s&&!s.done&&String(s.name||s.t||'').toLowerCase().includes(frag)&&frag);
       if(!st) return '⚠️ невиконаний крок «'+(inp.t||'')+'» не знайдено. Кроки: '+(gl.steps||[]).filter(s=>s&&!s.done).map(s=>s.name||s.t).slice(0,5).join('; ');
-      // закриття кроку міняє прогрес цілі — як і done у планері, лише після шторки (SEC-4)
-      const ok=await aiToolConfirm('Відмітити виконаним крок «'+(st.name||st.t)+'» у цілі «'+(gl.name||'')+'»',{title:'🎯 Frequency хоче змінити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      st.done=true; saveGoals();
-      try{ renderGoals(); }catch(_){}
-      try{ plToast('🤖 крок виконано: '+(st.name||st.t)); }catch(_){}
-      return 'крок «'+(st.name||st.t)+'» відмічено ✓';
+      /* запис — дією ядра step.done (60-core-actions.js, 05.12.2026). Закриття кроку міняє прогрес цілі,
+         тож лише після шторки «Так / Ні» (SEC-4) — її показує ядро (by:'flow'). У журнал — відкат за id кроку. */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const gid=String(gl.id||gl.name), nm=String(st.name||st.t||'');
+      const r=await window.Core.run('step.done',(st.id!=null&&st.id!=='')?{goalId:gid, stepId:st.id, expect:nm}:{goalId:gid, at:gl.steps.indexOf(st), expect:nm},
+        {by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const sid=r.ids&&r.ids.step;
+      if(sid){ aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{goalDone:{steps:[{gid, sid}]}}}); aiChatSave(); }
+      // у відкритому вікні ШІ те саме каже рядок «Що зроблено» під відповіддю — тост лише поза ним (віконце звірка)
+      if(!document.getElementById('aiScr')) try{ plToast('🤖 '+(r.msg||nm)); }catch(_){}
+      return 'крок «'+nm+'» відмічено ✓';
     }
     if(a==='add_milestone'){
       const gl=aiFindGoal(inp.goal); if(!gl) return '⚠️ ціль не знайдена: '+(inp.goal||'')+'. Цілі: '+(goalsData.goals||[]).map(g=>g.name).slice(0,8).join('; ');
@@ -22107,7 +22112,7 @@
       const r=await window.Core.run('milestone.add',{goalId:gid, t, ym},{by:'flow', undo:false, quiet:true});
       if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
       const msId=r.ids&&r.ids.ms; if(!msId) return '⚠️ не вдалося. Нічого не змінено';
-      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{ms:[{gid, id:msId}]}}});
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{yplan:{ms:[{gid, id:msId}]}}});
       aiChatSave();
       // моделі й тосту — фактично записаний текст (ядро чистить його суворіше, ніж рядок вище)
       const made=((jnGoalById(gid)||{}).ms||[]).find(x=>x&&x.id===msId), mt=(made&&made.t)||t;
@@ -22121,11 +22126,19 @@
       const open=ylGoalMs(gl).filter(m=>!m.done);
       const m=frag ? open.find(x=>String(x.t||'').toLowerCase().includes(frag)) : null;
       if(!m) return '⚠️ невиконану віху «'+(inp.t||'')+'» не знайдено. Відкриті віхи: '+(open.slice(0,6).map(x=>x.ym+' '+x.t).join('; ')||'нема');
-      const ok=await aiToolConfirm('Відмітити зробленою віху «'+m.t+'» ('+ylMonName(m.ym)+') у цілі «'+(gl.name||'')+'»',{title:'🎯 Frequency хоче змінити ціль'});
-      if(!ok) return 'людина скасувала — не повторюй';
-      jnMsSetDone(m,true); saveGoals(); try{ renderGoals(); }catch(_){}   // разом із датою «взято» (41-journal.js) — для «+N днів» у Році
-      try{ plToast('🤖 віху зроблено: '+m.t); }catch(_){}
-      return 'віху «'+m.t+'» відмічено ✓'+(ylLit(gl)&&gl.sentence?' — речення листа «'+String(gl.sentence).slice(0,80)+'» проявилось':'');
+      /* запис — дією ядра milestone.done (60-core-actions.js, 05.12.2026): та сама галочка, що на сторінці цілі
+         (разом із датою «взято» — для «+N днів» у Році). Шторку показує ядро; у журнал — відкат за id віхи. */
+      if(!window.Core||typeof window.Core.run!=='function') return '⚠️ дія недоступна. Нічого не змінено.';
+      const gid=String(gl.id||gl.name), mt=String(m.t||'');
+      const r=await window.Core.run('milestone.done',(m.id!=null&&m.id!=='')?{goalId:gid, msId:m.id, expect:mt}:{goalId:gid, at:gl.ms.indexOf(m), expect:mt},
+        {by:'flow', undo:false, quiet:true});
+      if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
+      const msId=r.ids&&r.ids.ms;
+      if(msId){ aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{goalDone:{ms:[{gid, id:msId, at:(r.ids.doneAt||'')}]}}}); aiChatSave(); }
+      // на екрані цілі віха називається «крок» — тост каже так само; у відкритому вікні ШІ його замінює рядок «Що зроблено»
+      if(!document.getElementById('aiScr')) try{ plToast('🤖 '+(r.msg||mt)); }catch(_){}
+      const g2=jnGoalById(gid)||gl;   // після шторки цілі могли перечитатись — речення листа беремо зі свіжої
+      return 'віху «'+mt+'» відмічено ✓'+(ylLit(g2)&&g2.sentence?' — речення листа «'+String(g2.sentence).slice(0,80)+'» проявилось':'');
     }
     if(a==='create_goal'){
       // без переносів і лапок — текст моделі не повинен «дописувати» шторку (як у віхи вище)
@@ -22138,7 +22151,7 @@
       const r=await window.Core.run('goal.create',{name:nm, emoji:inp.emoji},{by:'flow', undo:false, quiet:true});
       if(!r.ok) return r.cancelled?'людина скасувала — не повторюй':'⚠️ '+(r.why||'не вдалося')+'. Нічого не змінено';
       const g=jnGoalById(r.key), gn=(g&&g.name)||nm;   // фактично записана назва
-      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{yplan:{goals:[r.key]}}});
+      aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{yplan:{goals:[r.key]}}});
       aiChatSave();
       try{ plToast('🤖 нова ціль: '+gn); }catch(_){}
       return 'ціль «'+gn+'» створено'+(g&&jnRole(g)==='main'?' — вона стала головною ціллю року, бо головної ще не було':'');
@@ -23506,8 +23519,24 @@
     }
     return r;
   }
+  // відмітки «зроблено» від Флоу (step.done / milestone.done, 60-core-actions.js) — зняти за id; зберігає aiUndo
+  function aiUndoGoalDone(u){
+    (u.steps||[]).forEach(x=>{ if(!x||!x.sid) return;
+      const g=jnGoalById(x.gid), st=g&&(g.steps||[]).find(v=>v&&v.id!=null&&String(v.id)===String(x.sid));
+      if(st&&st.done) st.done=false; });
+    (u.ms||[]).forEach(x=>{ if(!x||!x.id) return;
+      const g=jnGoalById(x.gid), m=g&&(g.ms||[]).find(v=>v&&v.id!=null&&String(v.id)===String(x.id));
+      // людина могла зняти галочку й поставити знову іншого дня — це вже її відмітка, її не чіпаємо
+      if(m&&m.done&&(!x.at||String(m.doneAt||'')===String(x.at))) jnMsSetDone(m,false); });
+    try{ renderGoals(); }catch(_){}
+    try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){}
+  }
   async function aiUndo(ts){
     const L=aiLog.find(l=>l.ts===ts); if(!L) return;
+    // цілі ще не прочитано зі сховища — а будь-який відкат у кінці пише saveGoals(): стара копія лягла б поверх справжньої
+    // (рецензія безпеки 05.12.2026: перевірка спільна для всіх видів запису журналу, не лише для відміток кроків)
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('goals_data')!==true){
+      plToast(flowLang()==='en'?'Still syncing with the cloud. Try again in a minute.':'Дані ще звіряються зі сховищем. Спробуй за хвилину.'); return; }
     if(L.undo?.folderTasks?.length){
       if(!aiFolderDocReady()){
         plToast('Папки ще звіряються зі сховищем. Спробуй пізніше.'); return;
@@ -23580,6 +23609,7 @@
       }catch(e){ console.error('aiUndoDel',e); }
     });
     if(L.undo&&L.undo.yplan){ try{ ypBatchUndo(L.undo.yplan); }catch(e){ console.error('aiUndoYearPlan',e); } }   // пакет «Мій рік» (66-year-planner.js)
+    if(L.undo&&L.undo.goalDone){ try{ aiUndoGoalDone(L.undo.goalDone); }catch(e){ console.error('aiUndoGoalDone',e); } }
     if(L.undo&&L.undo.finEdit){ try{ if(aiUndoFinEdit(L.undo.finEdit)===false) return; }catch(e){ console.error('aiUndoFinEdit',e); } }   // op_edit — запис у Фінансах
     /* folder_build: блоки, додані в НАЯВНІ папки, — за id і на місці (splice), зокрема з дошки віджетів;
        папки, створені тим самим пакетом, видаляє гілка undo.folders вище */
@@ -24266,23 +24296,73 @@
     let el=document.getElementById('flowSpot');
     if(el) return el;
     el=document.createElement('div'); el.id='flowSpot';
+    /* Спрощене віконце (новий вигляд, 05.12.2026). Ярослав: «забитий всім і нічого не понятно… треба,
+       щоб він розумів, що він у цій папці, щоб можна було спілкуватись, додати файли, розказати чи написати».
+       Тому тут лишилось: хто (тап — змінити помічника) і що він бачить · весь чат · закрити;
+       унизу — «+» (файл чи фото), поле, один мікрофон, надіслати. «Сон» переїхав у меню «⋯» вікна ШІ,
+       «виклик голосом» — туди ж (кнопку з 42-voice-island.js ховає 24-glass.css). */
+    const en=(window.flowLang&&window.flowLang())==='en';
+    const T=(uk,e)=>en?e:uk;
     el.innerHTML=`<div class="fs-head">
-        <div class="fs-pet" id="fsPet"></div><span class="fs-nm" id="fsNm"></span><span class="fs-x" id="fsPick" title="Змінити персонажа" style="margin-left:2px;width:22px;height:22px">›</span>
-        <span class="fs-ctx" id="fsCtx"></span><span class="fs-x" id="fsSleep" title="Спати">💤</span><span class="fs-x" id="fsX" style="margin-left:8px">✕</span></div>
+        <button class="fs-who" id="fsPick" title="${T('Змінити помічника','Change helper')}" aria-label="${T('Змінити помічника','Change helper')}"><span class="fs-pet" id="fsPet"></span><span class="fs-wt"><span class="fs-nm" id="fsNm"></span><span class="fs-ctx" id="fsCtx"></span></span></button>
+        <button class="fs-x" id="fsFull" title="${T('Відкрити весь чат','Open full chat')}" aria-label="${T('Відкрити весь чат','Open full chat')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>
+        <button class="fs-x" id="fsX" title="${T('Закрити','Close')}" aria-label="${T('Закрити','Close')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="fs-body" id="fsBody"></div>
       <div class="fs-chips" id="fsChips"></div>
       <div class="fs-in">
-        <button class="fs-mic" id="fsMic">🎙</button>
-        <input id="fsInput" placeholder="Скажи, що зробити…" autocomplete="off">
-        <button class="fs-send" id="fsSend">↑</button></div>`;
+        <button class="fs-add" id="fsAdd" title="${T('Додати файл або фото','Add a file or photo')}" aria-label="${T('Додати файл або фото','Add a file or photo')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input id="fsInput" placeholder="${T('Напиши або скажи…','Type or say…')}" autocomplete="off">
+        <button class="fs-mic" id="fsMic" title="${T('Говорити','Speak')}" aria-label="${T('Говорити','Speak')}">${AI_SVG.mic}</button>
+        <button class="fs-send" id="fsSend" title="${T('Надіслати','Send')}" aria-label="${T('Надіслати','Send')}">↑</button></div>`;
     document.body.appendChild(el);
     el.querySelector('#fsX').onclick=()=>flowSpotClose();
     el.querySelector('#fsPick').onclick=()=>{ flowSpotClose(); setTimeout(()=>{ if(window.petPickerSheet) window.petPickerSheet(); },120); };
-    el.querySelector('#fsSleep').onclick=()=>{ flowSpotClose(); setTimeout(()=>petSleepNow(),150); };
+    el.querySelector('#fsFull').onclick=()=>{ const c=spotCtx(); flowSpotClose(); setTimeout(()=>spotOpenFull(c),120); };
+    // файли й фото вміє весь чат («+» там: фото, документ, промти) — тому «+» веде туди й одразу відкриває вибір
+    el.querySelector('#fsAdd').onclick=()=>{ const c=spotCtx(); flowSpotClose();
+      setTimeout(()=>Promise.resolve(spotOpenFull(c)).then(()=>setTimeout(()=>{ try{ if(document.getElementById('aiScr')&&!document.getElementById('aiPlus')) aiPlusSheet(); }catch(e){ console.error('spot plus',e); } },350)),120); };
     el.querySelector('#fsSend').onclick=()=>flowSpotSend(el.querySelector('#fsInput').value);
     el.querySelector('#fsInput').addEventListener('keydown',e=>{ if(e.key==='Enter') flowSpotSend(e.target.value); });
     el.querySelector('#fsMic').onclick=()=>spotMicToggle();
     return el;
+  }
+  // рядок під іменем: простими словами, що помічник зараз бачить
+  function spotCtxLine(ctx){
+    const en=(window.flowLang&&window.flowLang())==='en';
+    if(ctx.key==='page'){
+      let nm=''; try{ nm=window.__flowPageBridge.folderName()||''; }catch(_){}
+      return nm?(en?'Sees folder “'+nm+'”':'Бачить папку «'+nm+'»'):(en?'Sees this page':'Бачить цю сторінку');
+    }
+    const names={fin:['Гаманець','Wallet'], plan:['Планер','Planner'], goals:['Цілі','Goals'], projects:['Проєкти','Projects'], home:['Огляд','Home']};
+    const n=names[ctx.key]||names.home;
+    return en?'Sees: '+n[1]:'Бачить: '+n[0];
+  }
+  /* «Весь чат» з віконця: у папці — чат САМЕ ЦІЄЇ папки (ментор, окрема історія, 11-ai-flow.js),
+     на інших екранах — загальний чат. */
+  function spotOpenFull(ctx){
+    try{
+      if(ctx&&ctx.key==='page'){
+        let fk=''; try{ fk=String(window.__flowPageBridge.curKey()||'').split('__sp_')[0]; }catch(_){}
+        if(fk&&typeof folders==='object'&&folders[fk]){
+          // не через aiMentorOpen: той першого разу одразу питає «роль ментора» — зайвий крок, коли людина
+          // просто хоче поговорити про папку. Роль лишається у смузі ментора зверху розмови.
+          if(document.getElementById('aiScr')) aiClose();
+          return aiMentorEnter(fk).then(ok=>{
+            if(!ok){ try{ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }
+            // поки читалось сховище, людина могла піти з папки чи відкрити загальний чат іншою кнопкою —
+            // тоді ментора вимикаємо: інакше на екрані був би один чат, а повідомлення йшли б в інший
+            let nowFk=''; try{ nowFk=String(window.__flowPageBridge.curKey()||'').split('__sp_')[0]; }catch(_){}
+            // curKey() памʼятає останню папку й після виходу з неї, тож ще звіряємо сам екран (spotCtx)
+            let onPage=false; try{ const c=spotCtx(); onPage=!!c&&c.key==='page'; }catch(_){}
+            if(!onPage||nowFk!==fk||document.getElementById('aiScr')){ try{ aiMentorExit(); }catch(_){} return false; }
+            aiChatSheet(); return true;
+          }).catch(e=>{ console.error('spotOpenFull',e);
+            try{ plToast(flowLang()==='en'?'Could not open the folder chat. Try again.':'Не вдалося відкрити чат папки. Спробуй ще раз.'); }catch(_){}
+            return false; });
+        }
+      }
+      aiChatSheet();
+    }catch(e){ console.error('spotOpenFull',e); }
   }
   function flowSpotToggle(){ document.body.classList.contains('spot-open')?flowSpotClose():flowSpotOpen(); }
   function flowSpotOpen(){
@@ -24290,12 +24370,11 @@
     const el=flowSpotEl(); const p=FLOW_PETS[petCur()]; const ctx=spotCtx();
     el.querySelector('#fsPet').innerHTML=petSVG(petCur(),32);
     el.querySelector('#fsNm').textContent=p.name;
-    el.querySelector('#fsCtx').textContent=ctx.label;
-    el.style.borderColor=p.glow+'66';
-    // без відмінків: «Скажи »+ім'я+«у» давало «Міау», «Ліраy» (аудит СДВГ, 12.10.2026)
-    el.querySelector('#fsInput').placeholder=((window.flowLang&&window.flowLang())==='en')?p.name+' is listening — what to do…':p.name+' слухає — що зробити…';
+    el.querySelector('#fsCtx').textContent=spotCtxLine(ctx);   // словами: «Бачить папку «Ремонт»»
+    // без імені в полі: «Скажи »+ім'я+«у» давало «Міау», «Ліраy» (аудит СДВГ, 12.10.2026); тепер просто «Напиши або скажи…»
+    el.querySelector('#fsInput').placeholder=((window.flowLang&&window.flowLang())==='en')?'Type or say…':'Напиши або скажи…';
     const ch=el.querySelector('#fsChips');
-    ch.innerHTML=spotChips(ctx.key).map(c=>`<span class="fs-chip">${c}</span>`).join('');
+    ch.innerHTML=spotChips(ctx.key).slice(0,2).map(c=>`<span class="fs-chip">${c}</span>`).join('');   // дві підказки, не три
     ch.querySelectorAll('.fs-chip').forEach(c=>c.onclick=()=>flowSpotSend(c.textContent));
     document.body.classList.add('spot-open');
     setTimeout(()=>{ try{ el.querySelector('#fsInput').focus(); }catch(_){} },250);
@@ -24394,10 +24473,10 @@
       <div class="ai-dock">
         <div class="ai-views" id="aiViews"></div>
         <div class="ai-in">
-          <button class="ai-mic ai-plusb" id="aiPlusBtn">${aiIco('plus',17)}</button>
+          <button class="ai-mic ai-plusb" id="aiPlusBtn" title="Додати: промти, памʼять, фото, документ" aria-label="Додати: промти, памʼять, фото, документ">${aiIco('plus',17)}</button>
           <input id="aiInput" placeholder="Напиши Флоу…" autocomplete="off">
-          <button class="ai-mic" id="aiMic">${AI_SVG.mic}</button>
-          <button class="ai-send" id="aiSend">${AI_SVG.send}</button>
+          <button class="ai-mic" id="aiMic" title="Диктувати" aria-label="Диктувати">${AI_SVG.mic}</button>
+          <button class="ai-send" id="aiSend" title="Надіслати" aria-label="Надіслати">${AI_SVG.send}</button>
         </div>
       </div>`;
     document.body.appendChild(scr);
@@ -24495,19 +24574,17 @@
   function aiRenderHead(){
     const h=document.getElementById('aiHead'); if(!h) return;
     const d=aiDayPct(); const stk=plStreak();
+    const en=(typeof flowLang==='function'&&flowLang()==='en');
     h.innerHTML=`
-      <button class="ai-back" id="aiBack">${AI_SVG.back}</button>
+      <button class="ai-back" id="aiBack" title="${en?'Back':'Назад'}" aria-label="${en?'Back':'Назад'}">${AI_SVG.back}</button>
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`<span class="ai-dot"></span>онлайн · ${d.done}/${d.tot} · 🔥${stk}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}</small></div>
       </div>
-      <button class="ai-clear" id="aiMemBtn" title="Памʼять Флоу" style="${aiMem.length?'color:#a08bff;':''}">${aiIco('chip',16)}${aiMem.length?'<sup>'+aiMem.length+'</sup>':''}</button>
-      <button class="ai-clear" id="aiVoice" title="Голос Флоу" style="${aiVoiceOn?'color:#a08bff;':''}">${aiIco(aiVoiceOn?'spk':'spkoff',16)}</button>
-      <div class="ai-trust" id="aiTrust"><i class="${aiAuto?'':'on'}" data-a="0">Питати</i><i class="${aiAuto?'on':''}" data-a="1">Авто</i></div>
-      <button class="ai-clear" id="aiClear" title="Очистити памʼять">${AI_SVG.trash}</button>`;
+      <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
+      <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
-    h.querySelector('#aiVoice').onclick=aiVoiceToggle;
     (function(){
       const cap=h.querySelector('#aiCapPet'); if(!cap) return;
       let lp=false, tm=null;
@@ -24530,13 +24607,48 @@
         if(petSleeping()){ aiWakeInChat(); } else petPickerSheet();
       };
     })();
-    h.querySelectorAll('#aiTrust i').forEach(t=>t.onclick=()=>{ aiAuto=t.dataset.a==='1'; aiChatSave(); aiRenderHead(); });
-    h.querySelector('#aiMemBtn').onclick=aiMemSheet;
-    h.querySelector('#aiClear').onclick=()=>{
-      confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
-        aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
-      }});
-    };
+    h.querySelectorAll('#aiTrust i').forEach(t=>{
+      t.onclick=()=>{ aiAuto=t.dataset.a==='1'; aiChatSave(); aiRenderHead(); };
+      t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.onclick(); } };   // перемикач досяжний з клавіатури
+    });
+    h.querySelector('#aiMore').onclick=e=>{ e.stopPropagation(); aiMoreSheet(); };
+  }
+  /* ── «⋯» меню чату (новий вигляд, пакет 1.4, 05.12.2026) ──
+     Памʼять, озвучення, голосовий режим і очищення історії раніше стояли в шапці іконками
+     без підписів, а кошик — поруч з основними кнопками. Через них імені помічника на
+     телефоні лишалось 8 px із 43. Тепер у шапці головне, решта — тут, словами. */
+  function aiClearAsk(){
+    confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
+      aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
+    }});
+  }
+  function aiMoreSheet(){
+    const old=document.getElementById('aiMoreMenu'); if(old){ old.remove(); return; }
+    const en=(typeof flowLang==='function'&&flowLang()==='en');
+    const wake=document.getElementById('fdvWakeAi');          // кнопка «виклик голосом» з 42-voice-island.js (у рядку вводу схована)
+    const wakeOn=!!(wake&&wake.classList.contains('on'));
+    const onOff=v=>v?(en?'on':'увімкнено'):(en?'off':'вимкнено');
+    const s=document.createElement('div'); s.id='aiMoreMenu'; s.className='ai-plus ai-more'; s.setAttribute('role','menu');
+    s.innerHTML=`
+      <button data-m="mem" role="menuitem"><span class="ic t2">${aiIco('chip',17)}</span><div>${en?'Memory':'Памʼять'}<small>${aiMem.length} ${en?'facts':'фактів'}</small></div></button>
+      <button data-m="voice" role="menuitem"><span class="ic t3">${aiIco(aiVoiceOn?'spk':'spkoff',17)}</span><div>${en?'Read answers aloud':'Озвучувати відповіді'}<small>${onOff(aiVoiceOn)}</small></div></button>
+      ${wake?`<button data-m="call" role="menuitem"><span class="ic t1">${aiIco('orb',17)}</span><div>${en?'Voice call':'Виклик голосом'}<small>${onOff(wakeOn)}</small></div></button>`:''}
+      ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
+      <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
+    const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore'))) close(); };
+    function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); }
+    s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      close();
+      const m=b.dataset.m;
+      if(m==='mem') aiMemSheet();
+      else if(m==='voice') aiVoiceToggle();
+      else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+      else if(m==='sleep'){ aiClose(); setTimeout(()=>{ try{ petSleepNow(); }catch(e){ console.error('sleep',e); } },150); }   // раніше — кнопка 💤 у віконці звірка
+      else aiClearAsk();
+    });
+    const scr=document.getElementById('aiScr'); if(!scr) return;
+    scr.appendChild(s);
+    document.addEventListener('click',onDoc,{capture:true});
   }
   /* ── 🧠 памʼять: перегляд і видалення фактів ── */
   function aiMemSheet(){
@@ -24566,11 +24678,22 @@
     const v=document.getElementById('aiViews'); if(!v) return;
     v.innerHTML=''; v.style.display='none';
   }
-  function aiLogHTML(){
+  /* Журнал змін Флоу — «Що зроблено» з кнопкою «Скасувати» (05.12.2026).
+     Зміни ПОТОЧНОГО ходу (після останнього повідомлення людини) стоять під відповіддю — fresh;
+     старіші — рядком над розмовою. aiTurnTs живе лише в памʼяті: після перезавантаження все — «старіші».
+     what — підпис дії від ядра (Core.run → msg); приходить зі сховища, тож лише через esc(). */
+  let aiTurnTs=0;
+  function aiLogHTML(fresh){
     if(!aiLog.length) return '';
-    const fmtT=ts=>{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-    return `<div class="ai-chlog">${aiLog.slice(0,6).map(l=>
-      `<span class="ai-chp">✎ <b>${[l.nb,l.ns,l.nf,l.nop,l.np,l.nt].reduce((s,x)=>s+(+x||0),0)}</b> · ${fmtT(l.ts)} <em data-undo="${l.ts}">↩</em></span>`).join('')}</div>`;
+    const en=flowLang()==='en';
+    const list=aiLog.filter(l=>l&&(!!(aiTurnTs&&+l.ts>=aiTurnTs))===!!fresh).slice(0,6);
+    if(!list.length) return '';
+    const fmtT=ts=>{ const d=new Date(+ts||0); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+    return `<div class="ai-chlog${fresh?' fresh':''}" role="group" aria-label="${en?'What was done':'Що зроблено'}">${list.map(l=>{
+      const n=[l.nb,l.ns,l.nf,l.nop,l.np,l.nt].reduce((s,x)=>s+(+x||0),0);
+      const what=(typeof l.what==='string'&&l.what.trim())?l.what.trim().slice(0,90):(en?'Changes: ':'Змін: ')+n;
+      return `<span class="ai-chp" data-i18n-skip="1"><span class="ai-chw">${esc(what)}</span><span class="ai-cht">${fmtT(l.ts)}</span><button type="button" class="ai-chu" data-undo="${+l.ts||0}">${en?'Undo':'Скасувати'}</button></span>`;
+    }).join('')}</div>`;
   }
   /* ── міні-таймлайн дня 6:00–24:00: наявне · нове · перенесене ── */
   function aiTlHTML(pr){
@@ -25072,13 +25195,16 @@
       let s=m.trace?aiTraceRowHTML(m.trace):'';
       s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
+      if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
+      if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
+      if(m.wcard&&typeof window.tdWalletCardHTML==='function') s+=window.tdWalletCardHTML(); // картка гаманця
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
       if(m.trace){ s+=aiShelfHTML(m.trace); if(mi===lastTraceIdx) s+=aiTraceKpisHTML(m.trace); }
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
-    }).join('')}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
+    }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
     el.innerHTML=html;
     aiWireBody(el);
     try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
@@ -25256,8 +25382,13 @@
       const hit=window.tdIntent(q);
       if(hit){
         const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
+        if(hit.gcard) am.gcard=1;   // картка цілей — так само: у сховище не йде (aiMsgSer її не зберігає)
+        if(hit.dcard) am.dcard=1;   // картка дня
+        if(hit.wcard) am.wcard=1;   // картка гаманця
         aiChatMsgs.push({role:'user',content:q}, am);
         aiChatSave(); aiRenderBody();
+        // лінза відкрилась НАГОРІ розмови — показати її, а не кінець чату
+        if(hit.top){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
         try{ window.platform.haptic('light'); }catch(_){}
         return;
       }
@@ -25271,6 +25402,7 @@
     const att=aiAttach.splice(0,aiAttach.length); aiAttachRender();
     const shown=(sk?(sk.rest||AI_SKILLS[sk.key].q):q)||'Прочитай вкладення і скажи головне';
     const histShown=att.length?shown+' 📎 '+att.map(a=>a.name||'файл').join(', '):shown;
+    aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
     aiChatMsgs.push({role:'user',content:histShown});
     aiBusy=true;
     const scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy');
@@ -44846,20 +44978,21 @@
   (function(){
     const caLang=()=>{ try{ return (window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){ return 'uk'; } };
     const CA_T={
-      uk:{wait:'Дані ще звіряються з хмарою — спробуй за хвилину', amount:'Вкажи суму', noGoal:'Мету не знайдено',
+      uk:{wait:'Дані ще звіряються з хмарою — спробуй за хвилину', amount:'Вкажи суму', noGoal:'Ціль не знайдено',
         noStep:'Цей крок уже зроблено або його нема', noEnv:'Конверт не знайдено', hasFolder:'У мети вже є папка',
         unknown:'Невідома дія', cancelled:'Скасовано', in:'Дохід', out:'Витрата', folder:n=>'Папка '+n, top:'Поповнення',
         doneIn:(m)=>'Записано +'+m, doneOut:(m)=>'Записано −'+m, doneEnv:(m,n)=>'+'+m+' у «'+n+'»', doneStep:n=>'Крок «'+n+'» зроблено',
         doneFolder:n=>'Папку «'+n+'» створено', flowTitle:'Флоу хоче зробити дію',
         sayIn:(m,l)=>'Дохід '+m+' — «'+l+'»', sayOut:(m,l)=>'Витрата '+m+' — «'+l+'»', sayEnv:(m,n)=>'Покласти '+m+' у конверт «'+n+'»',
-        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у меті «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
+        sayStep:(s,g)=>'Відмітити зробленим крок «'+s+'» у цілі «'+g+'»', sayFolder:n=>'Створити папку «'+n+'»',
         noFolder:'Папку не знайдено', noBlocks:'Нема блоків, які можна додати', manyBlocks:n=>'Забагато блоків за раз — до '+n,
         sayBlocks:(f,L)=>'Додати в папку «'+f+'»: '+L, doneBlocks:(n,f)=>'Додано '+n+' в «'+f+'»',
         goalName:'Дай цілі назву', msText:'Напиши, що це за крок', msYm:'Місяць — у форматі РРРР-ММ', msPast:'Цей місяць уже минув',
         doneGoal:n=>'Ціль «'+n+'» створено', doneMs:t=>'Крок «'+t+'» додано',
         // шторка Флоу говорить словами екрана: на сторінці цілі віха називається «крок»
         sayGoal:(n,main,e)=>'Створити ціль '+e+' «'+n+'»'+(main?' — вона стане головною ціллю року':''),
-        sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»'},
+        sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
+        sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»'},
       en:{wait:'Still syncing with the cloud — try again in a minute', amount:'Enter an amount', noGoal:'Goal not found',
         noStep:'This step is already done or missing', noEnv:'Envelope not found', hasFolder:'This goal already has a folder',
         unknown:'Unknown action', cancelled:'Cancelled', in:'Income', out:'Expense', folder:n=>'Folder '+n, top:'Top-up',
@@ -44872,13 +45005,23 @@
         goalName:'Give the goal a name', msText:'Say what the step is', msYm:'Month must be YYYY-MM', msPast:'That month has already passed',
         doneGoal:n=>'Goal “'+n+'” created', doneMs:t=>'Step “'+t+'” added',
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
-        sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”'}
+        sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
+        sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”'}
     };
     const caT=k=>CA_T[caLang()][k];
     function caReady(keys){ try{ return typeof window.storeKeyReady!=='function'||keys.every(k=>window.storeKeyReady(k)===true); }catch(_){ return false; } }
     const caStr=(v,n)=>String(v==null?'':v).replace(/[\r\n]+/g,' ').trim().slice(0,n);
     const caAmt=v=>Math.round(parseFloat(String(v==null?'':v).replace(',','.'))*100)/100;
     const caGoal=id=>id?(goalsData.goals||[]).find(g=>g&&String(g.id)===String(id))||null:null;
+    /* Крок цілі (steps) і віха (ms) шукаємо за id. У записів зі старих версій id могло не бути — тоді дію
+       кличуть із місцем у списку (at), а run перед записом дає запису id, щоб «Повернути» знайшло саме його. */
+    const caPick=(arr,id,at)=>{
+      if(!Array.isArray(arr)) return null;
+      if(id!=null&&id!=='') return arr.find(x=>x&&typeof x==='object'&&x.id!=null&&String(x.id)===String(id))||null;
+      const i=(at==null||at==='')?-1:+at;
+      return (Number.isInteger(i)&&i>=0&&arr[i]&&typeof arr[i]==='object'&&(arr[i].id==null||arr[i].id===''))?arr[i]:null;
+    };
+    const caOne=v=>String(v==null?'':v).replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim();   // у шторку — одним рядком
     const caFresh=()=>{ try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} };
 
     /* ── дії ── поля описані й тут (fields), щоб на етапі 3 з них вийшов опис інструмента для Флоу */
@@ -44940,19 +45083,31 @@
       }
     };
 
+    /* step.done (переписано 05.12.2026, коли на неї перейшов Флоу — check_step, 12-ai-agent.js).
+       check запамʼятовує id, а не сам обʼєкт: поки висить шторка «Так / Ні», цілі можуть перечитатись
+       із хмари, і старий обʼєкт уже не той, що піде в сховище. run шукає крок заново і звіряє текст. */
     ACTIONS['step.done']={
-      id:'step.done', fields:{goalId:'id', stepId:'id'}, keys:['goals_data'],
+      id:'step.done', fields:{goalId:'id', stepId:'id?', at:'int?', expect:'text?'}, keys:['goals_data'],
       check(inp){
-        const g=caGoal(inp.goalId); if(!g) return {why:caT('noGoal')};
-        const st=(g.steps||[]).find(s=>s&&String(s.id)===String(inp.stepId)&&!s.done); if(!st) return {why:caT('noStep')};
-        return {val:{g, st}};
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const st=caPick(g.steps,inp.stepId,inp.at); if(!st||st.done) return {why:caT('noStep')};
+        // expect — текст, який бачив той, хто кличе: два записи з однаковим id (старі дані) не дадуть відмітити «сусіда»
+        if(inp.expect!=null&&String(st.name||st.t||'')!==String(inp.expect)) return {why:caT('noStep')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), sid:(st.id==null?'':String(st.id)),
+          at:g.steps.indexOf(st), name:String(st.name||st.t||'')}};
       },
-      say(v){ return caT('sayStep')(v.st.name||v.st.t||'',v.g.name||''); },
+      say(v){ return caT('sayStep')(caFlowTxt(v.name,120),caFlowTxt(v.gname,80)); },   // крок міг колись створити сам Флоу — у шторку без лапок і невидимих символів
       run(v){
-        v.st.done=true; saveGoals();
-        const fresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} };
-        fresh();
-        return { msg:caT('doneStep')(v.st.name||v.st.t||''), undo(){ v.st.done=false; saveGoals(); fresh(); } };
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const st=caPick(g.steps,v.sid,v.at);
+        if(!st||st.done||String(st.name||st.t||'')!==v.name) throw new Error(caT('noStep'));
+        if(st.id==null||st.id==='') st.id='st_'+Date.now()+'_'+caRnd();
+        const sid=String(st.id);
+        st.done=true; saveGoals(); caGoalsFresh();
+        return { msg:caT('doneStep')(caOne(v.name)), key:v.gid, ids:{step:sid},
+          undo(){ if(!caReady(['goals_data'])) return;   // цілі саме перечитуються — стару копію не пишемо
+            const q=jnGoalById(v.gid), x=q?caPick(q.steps,sid):null; if(!x||!x.done) return;
+            x.done=false; saveGoals(); caGoalsFresh(); } };
       }
     };
 
@@ -45030,6 +45185,34 @@
           undo(){ const q=jnGoalById(v.gid); if(!q||!Array.isArray(q.ms)) return;
             const i=q.ms.indexOf(m); if(i<0) return;
             q.ms.splice(i,1); saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
+    /* milestone.done (05.12.2026): «крок цілі зроблено» — те саме, що галочка на сторінці цілі
+       (jnMsSetDone, 41-journal.js: разом із датою «взято», за нею «Рік» рахує «+N днів»).
+       До цього Флоу (check_milestone) писав це сам, повз ядро, і зняти відмітку можна було лише руками. */
+    ACTIONS['milestone.done']={
+      id:'milestone.done', fields:{goalId:'id', msId:'id?', at:'int?', expect:'text?'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const m=caPick(g.ms,inp.msId,inp.at);
+        if(!m||m.done||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m.ym||'')) return {why:caT('noStep')};
+        if(inp.expect!=null&&String(m.t||'')!==String(inp.expect)) return {why:caT('noStep')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), mid:(m.id==null?'':String(m.id)),
+          at:g.ms.indexOf(m), t:String(m.t||''), ym:String(m.ym)}};
+      },
+      say(v){ return caT('sayMsDone')(caFlowTxt(v.t,120), caMonth(v.ym), caFlowTxt(v.gname,80)); },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const m=caPick(g.ms,v.mid,v.at);
+        if(!m||m.done||String(m.t||'')!==v.t) throw new Error(caT('noStep'));
+        if(m.id==null||m.id==='') m.id='ms_'+Date.now()+'_'+caRnd();
+        const mid=String(m.id);
+        jnMsSetDone(m,true); saveGoals(); caGoalsFresh();
+        return { msg:caT('doneStep')(caOne(v.t)), key:v.gid, ids:{ms:mid, doneAt:String(m.doneAt||'')},
+          undo(){ if(!caReady(['goals_data'])) return;
+            const q=jnGoalById(v.gid), x=q?caPick(q.ms,mid):null; if(!x||!x.done) return;
+            jnMsSetDone(x,false); saveGoals(); caGoalsFresh(); } };
       }
     };
 
@@ -48362,14 +48545,8 @@
     function tdIntent(raw){
       const q=String(raw||'').trim().toLowerCase().replace(/[!?.…]+$/,'');
       if(!q||q.length>40||q[0]==='/') return null;
-      let lens=null;
-      if(/^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^мій день$/.test(q)) lens='day';
-      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(результати|підсумки|баланс)$|^мій баланс$/.test(q)) lens='res';
-      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
-      if(lens){
-        tdManual=lens; tdOpen=true; tdSoon();
-        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.'};
-      }
+      /* Картка папки стоїть ПЕРШОЮ: своя папка «Гроші», «Фінанси» чи «День» важить більше за загальну картку
+         («покажи гроші» → папка, якщо така є; рецензія 05.12.2026). */
       /* «що в Ремонті», «покажи папку Ремонт» → картка папки в чаті (K1 з полотна, 29.11.2026).
          Лише показ: читає дошку папки тут, на пристрої; нічого не шле в ШІ й нічого не пише. */
       const fm=q.match(/^(?:що\s+(?:в|у)|покажи(?:\s+папку)?|відкрий\s+папку)\s+(?:папці\s+)?«?(.+?)»?$/);
@@ -48377,6 +48554,29 @@
         const key=tdFolderFind(fm[1]);
         if(key) return {reply:'Ось «'+String(folders[key].name||'')+'».', fcard:key};
       }
+      /* «мій день», «що в мене сьогодні», «план на сьогодні», «що далі» → картка дня просто у відповіді
+         (05.12.2026). Раніше це відкривало лінзу «День» нагорі, а в довгій розмові верх далеко. */
+      if(/^(що|шо)(\s+(в|у)\s+мене)?(\s+(на|по))?\s+(сьогодні|план(у|і)?(\s+на\s+сьогодні)?)$|^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^(what'?s (on )?today|my day)$/.test(q))
+        return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
+      // «план на сьогодні», «план дня» — двозначні: коли план є, показуємо його; коли день порожній — це прохання СКЛАСТИ план, його читає ШІ
+      if(/^план\s+(на\s+)?(сьогодні|дня|день)$|^(today'?s plan|plan for today)$/.test(q) && tdDayItems().length)
+        return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
+      /* «що по грошах», «скільки грошей», «мій гаманець», «скільки витрачено» → картка гаманця (05.12.2026).
+         «Баланс» лишається за лінзою (там баланс життя, а не рахунку). */
+      if(/^(що|як)(\s+там)?\s+(по|з|із)\s+(грошах|грошима|фінансах|фінансами|гаманцю|гаманцем)$|^скільки(\s+(в|у)\s+мене)?\s+(грошей|коштів)$|^скільки\s+(я\s+)?витра(тив|тила|тили|чено|т)(\s+(за|цього)\s+(місяць|місяця))?$|^((покажи|відкрий)\s+)?(мій\s+)?(гаманець|гроші|фінанси)$|^(витрати|доходи)(\s+за\s+місяць)?$|^(wallet|my wallet|my money|how much money( do i have)?)$/.test(q))
+        return {reply: tdEn()?'Here is your wallet.':'Ось твій гаманець.', wcard:1};
+      let lens=null;
+      if(/^((покажи|відкрий)\s+)?(мої\s+)?(результати|підсумки|баланс)$|^мій баланс$/.test(q)) lens='res';
+      else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
+      if(lens){
+        tdManual=lens; tdOpen=true; tdSoon();
+        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.', top:1};   // top — чат прокрутити до лінзи (15-flow-spot.js)
+      }
+      /* «що по цілях», «як мої цілі», «прогрес» → картка цілей у чаті (новий вигляд, 05.12.2026).
+         Як і картка папки: лише показ. Читає Core.snapshot() тут, на пристрої; у ШІ нічого не йде
+         і нічого не пишеться. «Покажи цілі» / «мої цілі» лишаються за лінзою «Курс» (правило вище). */
+      if(/^(що|як)(\s+там)?(\s+(по|з|із))?(\s+мо(їх|їм|їми|ї))?\s+ціл(і|ях|ям|ями|ей)$|^прогрес(\s+(по\s+)?ціл(ей|ях|ям))?$|^(how are my goals|goals? progress)$/.test(q))
+        return {reply: tdEn()?'Here are your goals.':'Ось твої цілі.', gcard:1};
       const th=q.match(/^((зроби|увімкни|постав)\s+)?(світл|темн)\S*\s+тем\S*$/);
       if(th && window.Core && window.Core.prefs){
         const want=th[3]==='світл'?'light':'dark';
@@ -48415,6 +48615,103 @@
         `<button class="td-fc-open" data-td-folder="${esc(key)}">Відкрити папку</button></div>`;
     }
     window.tdFolderCardHTML=tdFolderCardHTML;
+
+    /* ── Картка цілей у чаті (новий вигляд, 05.12.2026) ──
+       Дані — з Core.snapshot().goals (57-core.js): ті самі цифри, що бачать інші екрани.
+       Розділ ще не прочитано зі сховища → «звіряється», а не нулі («не знаю» ≠ «порожньо»).
+       Головна ціль року — першою; показуємо до пʼяти, решту — рядком «і ще N». */
+    function tdEn(){ try{ return (window.flowLang&&window.flowLang())==='en'; }catch(_){ return false; } }
+    function tdGoalsCardHTML(){
+      const en=tdEn();
+      let g=null; try{ g=(window.Core.snapshot()||{}).goals||null; }catch(_){ g=null; }
+      if(!g||!g.ready) return `<div class="td-fcard td-gcard"><div class="td-fc-empty">${en?'Goals are still syncing — try again in a minute.':'Цілі ще звіряються — спробуй за хвилину.'}</div></div>`;
+      const all=(g.list||[]).slice().sort((a,b)=>(b.role==='main'?1:0)-(a.role==='main'?1:0));
+      const list=all.slice(0,5), more=all.length-list.length;
+      const pctOf=x=>Math.max(0,Math.min(100,Math.round(+x.pct||0)));
+      const rows=list.map(x=>`<div class="td-gc-row"><span class="td-gc-e" aria-hidden="true">${esc(typeof safeEmoji==='function'?safeEmoji(x.emoji,'🎯'):'🎯')}</span>`+
+        `<div class="td-gc-m"><div class="td-gc-t"><b>${esc(String(x.name||''))}</b><span>${pctOf(x)}%</span></div>`+
+        `<div class="td-gc-bar"><i style="width:${pctOf(x)}%"></i></div></div></div>`).join('');
+      return `<div class="td-fcard td-gcard">`+
+        `<div class="td-fc-head"><b>${en?'My goals':'Мої цілі'}</b><span>${all.length?(en?'Active: ':'Активних: ')+all.length:''}</span></div>`+
+        (all.length
+          ? `<div class="td-gc-list">${rows}</div>`+(more>0?`<div class="td-gc-more">${en?'and '+more+' more':'і ще '+more}</div>`:'')
+          : `<div class="td-fc-empty">${en?'No goals yet. Start with one.':'Цілей ще нема. Почни з однієї.'}</div>`)+
+        `<button class="td-fc-open" data-td-goals="1">${all.length?(en?'Open goals':'Відкрити цілі'):(en?'Create a goal':'Створити ціль')}</button></div>`;
+    }
+    window.tdGoalsCardHTML=tdGoalsCardHTML;
+
+    /* ── Картка дня й картка гаманця в чаті (новий вигляд, 05.12.2026) ──
+       Той самий спосіб, що картка цілей: правило перед ШІ, лише показ, усе рахується тут, на пристрої —
+       у ШІ не йде нічого й нічого не пишеться. Картка живе в памʼяті сесії (aiMsgSer її не зберігає).
+       День: блоки Планера на сьогодні (jnDayBlocks — як лінза «День») + справи без часу за правилом
+       Плану (pnTaskOn, 65-plan.js). Спершу те, що попереду, потім зроблене; до пʼяти рядків.
+       Гаманець: Core.snapshot().money — ті самі суми, що на екрані Гаманця (wlAgg / walletBalance). */
+    function tdWaitCard(cls,uk,en){ return `<div class="td-fcard ${cls}"><div class="td-fc-empty">${tdEn()?en:uk}</div></div>`; }
+    // усе, що в людини на сьогодні: блоки за часом, далі справи без часу (лише читання)
+    function tdDayItems(){
+      const now=tdNowH(), ds=ymdLocal();
+      const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
+      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
+      return blocks.map(b=>({time:tdHM(b.h), t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
+        .concat(tasks.map(t=>({time:'', t:String(t.t||''), done:!!t.done, live:false})));
+    }
+    function tdDayCardHTML(){
+      const en=tdEn();
+      let d=null; try{ d=(window.Core.snapshot()||{}).day||null; }catch(_){ d=null; }
+      if(!d||!d.ready) return tdWaitCard('td-dcard','План ще звіряється — спробуй за хвилину.','The plan is still syncing — try again in a minute.');
+      const items=tdDayItems();
+      const total=items.length, done=items.filter(x=>x.done).length, pct=total?Math.round(done/total*100):0;
+      const show=items.filter(x=>!x.done).concat(items.filter(x=>x.done)).slice(0,5), more=total-show.length;
+      const cut=s=>s.length>80?s.slice(0,79)+'…':s;
+      const rows=show.map(x=>`<div class="td-fc-row${x.done?' done':''}"><span class="td-fc-dot"></span>`+
+        `<span class="td-dc-time">${x.time?esc(x.time):'·'}</span><span class="td-dc-t">${esc(cut(x.t))}</span>`+
+        (x.live?`<span class="td-dc-now">${en?'now':'зараз'}</span>`:'')+`</div>`).join('');
+      const dt=new Date();
+      return `<div class="td-fcard td-dcard">`+
+        `<div class="td-fc-head"><b>${en?'Today':'Сьогодні'}</b><span>${total?(en?done+' of '+total:done+' з '+total)+' · '+pct+'%':esc(en?dt.toLocaleDateString('en',{weekday:'long'}):TD_DAYS[dt.getDay()])}</span></div>`+
+        `<div class="td-fc-bar"><i style="width:${pct}%"></i></div>`+
+        (total
+          ? `<div class="td-fc-list">${rows}</div>`+(more>0?`<div class="td-gc-more">${en?'and '+more+' more':'і ще '+more}</div>`:'')
+          : `<div class="td-fc-empty">${en?'The day is free.':'День вільний.'}</div>`)+
+        `<button class="td-fc-open" data-td-open="planner">${total?(en?'Open Planner':'Відкрити Планер'):(en?'Plan the day':'Спланувати день')}</button></div>`;
+    }
+    window.tdDayCardHTML=tdDayCardHTML;
+
+    function tdWalletCardHTML(){
+      const en=tdEn();
+      let m=null; try{ m=(window.Core.snapshot()||{}).money||null; }catch(_){ m=null; }
+      if(!m||!m.ready) return tdWaitCard('td-wcard','Гаманець ще звіряється — спробуй за хвилину.','The wallet is still syncing — try again in a minute.');
+      const fm=v=>{ try{ return money(v, m.cur); }catch(_){ return String(Math.round(+v||0)); } };
+      const mo=m.month||{}, inc=+mo.inc||0, out=+mo.out||0, net=+mo.net||0, db=m.debts||{};
+      let mon=''; try{ mon=new Date().toLocaleDateString(en?'en':'uk-UA',{month:'long'}); }catch(_){ mon=''; }
+      const row=(l,v,neg)=>`<div class="td-fc-row td-wc-row"><span>${l}</span><b${neg?' class="neg"':''}>${esc(v)}</b></div>`;
+      return `<div class="td-fcard td-wcard">`+
+        `<div class="td-fc-head"><b>${en?'Wallet':'Гаманець'}</b><span>${esc(mon)}</span></div>`+
+        `<div class="td-wc-big${(+m.balance||0)<0?' neg':''}">${esc(fm(m.balance))}</div>`+
+        `<div class="td-wc-cap">${en?'in the wallet now':'у Гаманці зараз'}</div>`+
+        `<div class="td-fc-list">`+
+          row(en?'Income this month':'Дохід за місяць', (inc>0?'+':'')+fm(inc))+
+          row(en?'Spent this month':'Витрати за місяць', fm(-out))+
+          row(en?'Difference':'Різниця', (net>0?'+':'')+fm(net), net<0)+
+          (+db.owe>0?row(en?'You owe':'Твої борги', fm(-db.owe), true):'')+
+          (+db.owed>0?row(en?'Owed to you':'Тобі винні', '+'+fm(db.owed)):'')+
+        `</div>`+
+        `<button class="td-fc-open" data-td-open="wallet">${en?'Open Wallet':'Відкрити Гаманець'}</button></div>`;
+    }
+    window.tdWalletCardHTML=tdWalletCardHTML;
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-open]'); if(!b) return;
+      const k=b.getAttribute('data-td-open');
+      try{
+        if(typeof aiClose==='function') aiClose();
+        if(k==='planner'&&typeof goPlanner==='function') goPlanner();
+        else if(k==='wallet'&&typeof goFinance==='function') goFinance();
+      }catch(err){ console.error('td open '+k,err); }
+    });
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-goals]'); if(!b) return;
+      try{ if(typeof aiClose==='function') aiClose(); if(typeof goGoals==='function') goGoals(); }catch(err){ console.error('td goals',err); }
+    });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-folder]'); if(!b) return;
       const k=b.getAttribute('data-td-folder');
@@ -56858,6 +57155,233 @@ body:has(#scr-more.active) #fcSay{display:none!important;}
   /* під аркушем лишався нижній відступ оболонки (124 px під панель) кольором тла — це і був шов;
      у самого аркуша вже є 200 px знизу, тож панель нічого не перекриває */
   body:has(#scr-page.active) .phone{padding-bottom:0 !important;}
+</style>
+<style id="glass">/* ════════ НОВИЙ ВИГЛЯД · чиста біла й чорна теми (05.12.2026) ════════
+   Пакет 1.1: значення кольорів. Ярослав спершу обрав пастельне «рідке скло»,
+   а побачивши його в застосунку, сказав: «лишити темну і білу, просто
+   покращити… сучасну темну, як в Instagram». Тому тут — нейтральні сірі без
+   жодного відтінку: біла тема справді біла, темна — справді чорна, а колір
+   на екрані лишається один — акцент (кнопки, активний пункт меню).
+
+   Файл підключається ОСТАННІМ (src/index.html), тому тут не треба воювати
+   за специфічність: той самий селектор, що й у 01-tokens-base.css, — і
+   перемагає цей. Старі файли стилів не правимо.
+
+   Правило скла (щоб телефон не гальмував): напівпрозорими лишаються тільки
+   великі поверхні оболонки (нижня панель, шторки). Картки — щільні.
+
+   Наступні пакети: 1.2 каркас (меню, нижня панель), 1.3 Огляд,
+   1.4 вікно ШІ, далі вікна по одному. План — work/plan-novyi-vyhliad.md. */
+
+/* ── біла тема: білий фон, світло-сірі картки ──────────────────────────── */
+html.t-flat[data-theme="fq-light"]{
+  --bg:#ffffff; --bg-2:#ffffff; --card:#f4f4f5; --card-2:#eaeaec; --field:#e9e9eb;
+  --text:#0f0f10; --muted:#66666b; --line:#e4e4e7;
+  --accent:#5b54e0; --accent-fill:#5b54e0;
+  --hair:rgba(0,0,0,.05);
+  --hair-2:rgba(0,0,0,.12);
+  --glass:rgba(255,255,255,.72);
+  --sheet:#ffffff;
+  --shadow:rgba(0,0,0,.10);
+  --emoji-plate:#ffffff;
+  --nav-bg:rgba(255,255,255,.78);
+  --nav-line:#e4e4e7;
+  --nav-ink:#66666b;
+  --nav-ink-on:#5b54e0;
+  --ico:#66666b;
+  --ico-on:#5b54e0;
+  --folder-fill:#f4f4f5;
+  --folder-line:#e4e4e7;
+  --sel:rgba(91,84,224,.10);
+}
+
+/* ── темна тема: чорний фон, графітові картки ──────────────────────────
+   Акцент тут світліший: ним пишеться й текст, а #5b54e0 на чорному має
+   контраст лише 3,6 (треба від 4,5); #8c86ff дає 6,9. */
+html.t-flat[data-theme="fq-dark"]{
+  --bg:#000000; --bg-2:#0a0a0a; --card:#161616; --card-2:#232323; --field:#1c1c1c;
+  --text:#f5f5f5; --muted:#a3a3a3; --line:#262626;
+  --accent:#8c86ff; --accent-fill:#5b54e0;
+  --hair:rgba(255,255,255,.05);
+  --hair-2:rgba(255,255,255,.12);
+  --glass:rgba(22,22,22,.72);
+  --sheet:#161616;
+  --nav-bg:rgba(18,18,18,.78);
+  --nav-line:#262626;
+  --nav-ink:#a3a3a3;
+  --nav-ink-on:#8c86ff;
+  --ico:#a3a3a3;
+  --ico-on:#8c86ff;
+  --folder-fill:#161616;
+  --folder-line:#262626;
+  --sel:rgba(140,134,255,.16);
+}
+
+/* ── банер «Карта бажань» без домішки акценту ──────────────────────────
+   «Глибина» (20-depth.css) підмішувала в банер 7–13 % акценту — виходив
+   бузковий відтінок. У чистих темах банер — та сама нейтральна картка. */
+html.t-flat,
+html.t-flat.t-light{
+  --dp-hero:var(--card);
+  --dp-hero-line:var(--line);
+}
+
+/* ══════════ ВІКНО ШІ (пакет 1.4) ══════════
+   Раніше вікно мало власні кольори, вписані прямо в правила (синьо-бузкові
+   градієнти), і не слухалось теми. Тут воно переходить на спільні значення.
+   --accent-fill — колір ЗАЛИВКИ під білий текст: однаковий в обох темах,
+   бо світлий акцент темної теми (#8c86ff) під білими літерами дав би 2,9. */
+html.t-flat .aiscr{background:var(--bg);color:var(--text);}
+html.t-flat .aiscr::before{background:none;}
+html.t-flat .aiscr .ai-aurora{display:none;}
+html.t-flat .aiscr .ai-glass{background:var(--card);border-color:var(--line);box-shadow:none;}
+
+/* шапка: один ряд, кнопки 44×44 (палець), імʼя не стискається до нуля */
+html.t-flat .aiscr .ai-back,
+html.t-flat .aiscr .ai-clear{width:44px;height:44px;border-radius:14px;color:var(--text);
+  background:var(--card);border:1px solid var(--line);box-shadow:none;}
+html.t-flat .aiscr .ai-cap{min-height:44px;}
+html.t-flat .aiscr .ai-ht b{font-size:var(--ts-subhead);color:var(--text);}
+html.t-flat .aiscr .ai-ht small{font-size:var(--ts-caption2);color:var(--muted);}
+/* на телефоні в шапці лишається «онлайн»; справи дня й серія видно нижче, у «Мій день» */
+@media (max-width:1023px){ html.t-flat .aiscr .ai-ht small .ai-st-x{display:none;} }
+html.t-flat .aiscr .ai-trust{border-color:var(--line);background:var(--card);border-radius:14px;padding:3px;}
+html.t-flat .aiscr .ai-trust i{font-size:var(--ts-caption1);padding:0 10px;min-height:36px;
+  display:inline-flex;align-items:center;color:var(--muted);border-radius:11px;}
+html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+
+/* розмова */
+html.t-flat .aiscr .ai-msg{font-size:var(--ts-subhead);font-weight:500;}
+html.t-flat .aiscr .ai-msg.u{background:var(--accent-fill);box-shadow:none;}
+html.t-flat .aiscr .ai-msg.a{background:var(--card);border-color:var(--line);color:var(--text);
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+/* смужка «День · Баланс · Курс» у розмові: була липка й розмивала повідомлення під собою,
+   а розгорнута — накривала пів чату. Тепер це звичайний перший блок розмови:
+   їде вгору разом із нею і нічого не накриває. */
+html.t-flat .aiscr .td-flow-bar{position:static;padding:0 0 4px;background:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;}
+/* кнопки-підказки: був контраст 1,44 — виглядали вимкненими */
+html.t-flat .aiscr .ai-chips button{border-color:var(--line);background:var(--card);color:var(--text);
+  font-size:var(--ts-footnote);min-height:36px;}
+
+/* рядок вводу; поле 16px — щоб iPhone не наближав сторінку при фокусі */
+html.t-flat .aiscr .ai-in input{background:var(--card);border-color:var(--line);color:var(--text);
+  font-size:16px;-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.t-flat .aiscr .ai-in input::placeholder{color:var(--muted);}
+html.t-flat .aiscr .ai-mic{background:var(--card);border-color:var(--line);color:var(--text);}
+html.t-flat .aiscr .ai-mic.ai-plusb{color:var(--text);}
+html.t-flat .aiscr .ai-send{background:var(--accent-fill);box-shadow:none;}
+/* чат папки (ментор): кнопки смуги й підказки мали білі напівпрозорі рамки — на білому їх не було видно */
+html.t-flat .aiscr .ai-mbar-b,
+html.t-flat .aiscr .ai-mchips button{background:var(--card);border-color:var(--line);color:var(--text);}
+/* друга голосова кнопка («виклик голосом») переїхала в меню «⋯» */
+html.t-flat .aiscr .ai-in #fdvWakeAi{display:none;}
+
+/* випадні меню: «+» у рядку вводу і «⋯» у шапці */
+html.t-flat .aiscr .ai-plus{background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 32px var(--shadow);}
+html.t-flat .aiscr .ai-plus button{background:var(--card);color:var(--text);min-height:52px;}
+html.t-flat .aiscr .ai-plus small{color:var(--muted);}
+html.t-flat .aiscr .ai-plus .ic{background:var(--card-2);border-color:var(--line);color:var(--text);}
+html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 64px);right:12px;
+  width:min(300px,calc(100% - 24px));grid-template-columns:1fr;margin:0;}
+
+/* ноутбук: вікно стоїть ПОРУЧ із вмістом, а не поверх нього.
+   body.ai-open ставить 15-flow-spot.js, поки вікно відкрите. */
+@media (min-width:1024px){
+  html.t-flat .aiscr{box-shadow:none;border-left:1px solid var(--line);}
+  html.t-flat body.ai-open .phone{margin-right:min(440px,38vw);}
+}
+
+/* ══════════ КАРТКА ЦІЛЕЙ У ВІДПОВІДІ (71-lenses.js, tdGoalsCardHTML) ══════════
+   Каркас — від картки папки (.td-fcard, 45-lenses.css); тут лише рядки цілей. */
+.td-gc-list{padding:6px 14px 2px;}
+.td-gc-row{display:flex;align-items:center;gap:12px;min-height:52px;}
+.td-gc-e{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card-2);font-size:18px;}
+.td-gc-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.td-gc-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--ts-subhead);}
+.td-gc-t b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.td-gc-t span{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
+.td-gc-bar{height:6px;border-radius:3px;background:var(--card-2);overflow:hidden;}
+.td-gc-bar i{display:block;height:100%;border-radius:3px;background:var(--accent-fill,var(--accent));}
+.td-gc-more{padding:2px 14px 6px;font-size:var(--ts-footnote);color:var(--muted);}
+.td-gcard .td-fc-empty{color:var(--muted);}
+
+/* ══════════ КАРТКА ДНЯ Й КАРТКА ГАМАНЦЯ У ВІДПОВІДІ (71-lenses.js) ══════════
+   Каркас той самий (.td-fcard). У дні єдине яскраве — смужка «зроблено»; у гаманці — сума. */
+.td-dcard .td-fc-bar i{background:var(--accent-fill,var(--accent));}
+.td-dc-time{flex:none;min-width:42px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
+.td-dc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.td-dc-now{flex:none;font-size:var(--ts-caption1);font-weight:700;color:var(--accent);}
+.td-fc-row.done .td-dc-t{color:var(--muted);text-decoration:line-through;}
+.td-fc-row.done .td-fc-dot{background:var(--muted);}
+.td-dcard .td-fc-empty,.td-wcard .td-fc-empty{color:var(--muted);}
+.td-wc-big{padding:0 14px;font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.td-wc-big.neg{color:var(--owe);}
+.td-wc-cap{padding:2px 14px 6px;font-size:var(--ts-footnote);color:var(--muted);}
+.td-wc-row{justify-content:space-between;}
+.td-wc-row b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;}
+.td-wc-row b.neg{color:var(--owe);}
+/* кнопка картки — під палець (було 40 px) */
+html.t-flat .td-fc-open{min-height:44px;}
+
+/* ══════════ ВІКОНЦЕ ЗВІРКА (Флоу-Спот) ══════════
+   Відкривається тапом по звірку в кутку. Мало власне темне скло з бузковими
+   підписами — у білій темі імʼя «Спарк» було темним на темному. Тепер це
+   звичайна щільна картка теми; кнопки 44×44, поле 16px.
+   Саме віконце лишається (воно знає, на якому ти екрані, і вміє правити
+   сторінку папки) — зливати його з вікном ШІ будемо окремим кроком. */
+html.t-flat #flowSpot{background:var(--sheet);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 12px 36px var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none;}
+/* шапка: хто й що бачить (тап — змінити помічника) · весь чат · закрити */
+html.t-flat #flowSpot .fs-head{gap:8px;margin-bottom:10px;}
+html.t-flat #flowSpot .fs-who{all:unset;box-sizing:border-box;flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:14px;}
+html.t-flat #flowSpot .fs-who:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html.t-flat #flowSpot .fs-pet{display:block;width:36px;height:36px;}
+html.t-flat #flowSpot .fs-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+html.t-flat #flowSpot .fs-nm{font-size:var(--ts-callout);font-weight:700;color:var(--text);}
+html.t-flat #flowSpot .fs-ctx{display:block;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--muted);
+  font-size:var(--ts-footnote);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.t-flat #flowSpot .fs-x{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  cursor:pointer;background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* рядок вводу: «+» · поле · один мікрофон · надіслати; «виклик голосом» — у меню «⋯» вікна ШІ */
+html.t-flat #flowSpot .fs-add{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  cursor:pointer;background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html.t-flat #flowSpot #fdvWakeFs{display:none;}
+html.t-flat #flowSpot .fs-chips:empty{display:none;}
+html.t-flat #flowSpot .fs-msg{background:var(--card);border-color:var(--line);font-size:var(--ts-subhead);}
+html.t-flat #flowSpot .fs-msg.u{background:var(--accent-fill);color:#fff;}
+html.t-flat.t-light #flowSpot .fs-done{color:#1f7a45;}
+html.t-flat #flowSpot .fs-bar{background:var(--line);}
+html.t-flat #flowSpot .fs-chip{background:var(--card);color:var(--text);border:1px solid var(--line);
+  font-size:var(--ts-footnote);padding:8px 12px;}
+html.t-flat #flowSpot .fs-in input{height:44px;background:var(--card);color:var(--text);border-color:var(--line);font-size:16px;}
+html.t-flat #flowSpot .fs-in input::placeholder{color:var(--muted);}
+html.t-flat #flowSpot .fs-mic,
+html.t-flat #flowSpot .fs-send{width:44px;height:44px;border-radius:14px;}
+html.t-flat #flowSpot .fs-mic{background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-send{background:var(--accent-fill);}
+
+/* системне «Зменшити прозорість»: напівпрозорі поверхні стають щільними */
+/* ══════════ «ЩО ЗРОБЛЕНО» — журнал змін Флоу (15-flow-spot.js, aiLogHTML) ══════════
+   Рядок каже словами, що змінилось, і дає це скасувати. Зміни поточного ходу (.fresh) стоять
+   під відповіддю на всю ширину; старіші — стрічкою над розмовою. Кнопка — 44 px під палець. */
+html.t-flat .ai-chlog{gap:8px;padding:2px 0}
+html.t-flat .ai-chlog.fresh{flex-direction:column;overflow:visible;margin-top:4px}
+html.t-flat .ai-chp{min-height:44px;max-width:100%;padding:0 4px 0 12px;gap:8px;
+  font-size:13px;font-weight:600;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px}
+html.t-flat .ai-chw{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.t-flat .ai-chlog.fresh .ai-chw{flex:1;white-space:normal;padding:8px 0}
+html.t-flat .ai-cht{flex-shrink:0;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+html.t-flat .ai-chu{flex-shrink:0;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:12px;
+  background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+html.t-flat .ai-chu:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+@media (prefers-reduced-transparency: reduce){
+  html.t-flat[data-theme="fq-light"]{--glass:#ffffff;--nav-bg:#ffffff;}
+  html.t-flat[data-theme="fq-dark"]{--glass:#161616;--nav-bg:#121212;}
+}
 </style>
 </body>
 </html>
