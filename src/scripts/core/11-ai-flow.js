@@ -123,7 +123,9 @@
     }catch(e){ console.error('aiChatSave',e); }
     // ментора закрили, поки Флоу ще відповідав: його хід дописався вже тут — зберегти й історію ментора
     if(aiMentorDirty){ aiMentorSave(); if(!aiBusy) aiMentorDirty=false; }
-    if(aiThreadDirty){ aiThreadSave(); if(!aiBusy) aiThreadDirty=false; }
+    if(aiThreadDirty){ aiThreadSave(); if(!aiBusy){ aiThreadDirty=false;
+      if(aiThreadDirtyId&&aiThreadDirtyId!==aiThreadId&&aiThreads[aiThreadDirtyId]){ aiThreadUnread.add(aiThreadDirtyId); try{ if(window.aiChatsRender) window.aiChatsRender(); }catch(_){} }
+      aiThreadDirtyId=''; } }
   }
 
   /* ══════════ МЕНТОР ПАПКИ (30.11.2026, «Щоденник у папці», етап 3, варіант Б) ══════════
@@ -264,6 +266,10 @@
   let aiThreadId='';        // '' — не чат зі списку (загальний або ментор); інакше id відкритого чату
   let aiThreadHold=null;    // {msgs,sum} загального чату, поки відкрито інший
   let aiThreadDirty=false;  // хід дописується після виходу з чату — зберегти, щойно допишеться
+  let aiThreadDirtyId='';   // ЯКИЙ чат дописується — щоб позначити його «непрочитаним»
+  /* «непрочитане» (набір В, 06.12.2026): лише в памʼяті цього пристрою, без ключа сховища.
+     Ставиться, коли Спарк дописав відповідь у чат, з якого людина вже пішла, або інший пристрій додав повідомлення. */
+  const aiThreadUnread=new Set();
   let aiThreadSharedSig='';
   const aiThreadForget={};
   // «constructor» теж підходить під шаблон — службові імена обʼєкта id чату не бувають (рецензія безпеки 05.12)
@@ -277,6 +283,7 @@
     if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c)) o.c=x.c;
     if(typeof x.from==='string'&&x.from.trim()) o.from=x.from.trim().slice(0,60);   // «продовження чату …» (набір Б)
     const ln=aiThreadLinkClean(x.link); if(ln) o.link=ln;                               // привʼязка до папки чи цілі (набір Б)
+    if(x.arch) o.arch=1;                                                                 // в архіві (набір В)
     return o;
   }
   // {t:'f'|'g', id} — папка чи ціль; id лише з безпечних символів
@@ -295,6 +302,7 @@
     if(e.c&&/^#[0-9a-f]{6}$/i.test(e.c)) o.c=e.c;
     if(e.from) o.from=String(e.from).slice(0,60);
     const ln=aiThreadLinkClean(e.link); if(ln) o.link=ln;
+    if(e.arch) o.arch=1;
     return o;
   }
   function aiThreadsLoad(){
@@ -360,14 +368,14 @@
     aiThreadSharedSig=aiSharedSig();
     aiChatMsgs=aiThreads[id].msgs; aiSum=aiThreads[id].sum||'';
     aiThreads[id]._sg=aiThreadSig(aiChatMsgs);   // відбиток на вході: «at» міняється лише від нових повідомлень
-    aiThreadId=id;
+    aiThreadId=id; aiThreadUnread.delete(id);
     return true;
   }
   function aiThreadExit(){
     if(!aiThreadId) return;
     const e=aiThreads[aiThreadId];
     if(e){ e.msgs=aiChatMsgs; e.sum=aiSum; }
-    if(aiBusy) aiThreadDirty=true;
+    if(aiBusy){ aiThreadDirty=true; aiThreadDirtyId=aiThreadId; }
     if(aiThreadHold){ aiChatMsgs=aiThreadHold.msgs; aiSum=aiThreadHold.sum; }
     aiThreadHold=null; aiThreadId='';
   }
@@ -456,6 +464,12 @@
     if(cc) e.c=cc; else delete e.c;
     e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
   }
+  function aiThreadArchive(id,on){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    if(!!e.arch===!!on) return false;
+    if(on){ e.arch=1; e.pin=0; } else delete e.arch;   // в архіві не буває закріплених
+    e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+  }
   function aiThreadPin(id){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
     e.pin=e.pin?0:1; delete e.fresh; aiThreadSave(); return true;
@@ -470,7 +484,7 @@
     return Object.keys(aiThreads).map(id=>{ const e=aiThreads[id], arr=(id===aiThreadId?aiChatMsgs:e.msgs)||[];
       const last=arr.length?arr[arr.length-1]:null;
       return {id, name:e.name||'Новий чат', pin:!!e.pin, fresh:!!e.fresh, at:Math.max(+e.at||0, last&&last.at||0), n:arr.length,
-        emoji:e.emoji||'', c:e.c||'',
+        emoji:e.emoji||'', c:e.c||'', arch:!!e.arch, unread:aiThreadUnread.has(id),
         text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; });
   }
   window.__threadsApplyRemote=function(took, localH, hash, opts){
@@ -483,7 +497,10 @@
       if(took[id]==null){
         delete aiThreads[id];
         if(id===aiThreadId){ if(aiThreadHold){ aiChatMsgs=aiThreadHold.msgs; aiSum=aiThreadHold.sum; } aiThreadHold=null; aiThreadId=''; }
-      } else { const c=aiThreadClean(took[id]); if(!c) return; aiThreads[id]=c; if(id===aiThreadId){ aiChatMsgs=c.msgs; aiSum=c.sum; c._sg=aiThreadSig(c.msgs); } }
+      } else { const c=aiThreadClean(took[id]); if(!c) return;
+        const had=aiThreads[id]?(aiThreads[id].msgs||[]).length:0;
+        aiThreads[id]=c; if(id===aiThreadId){ aiChatMsgs=c.msgs; aiSum=c.sum; c._sg=aiThreadSig(c.msgs); }
+        else if(c.msgs.length>had) aiThreadUnread.add(id); }
       changed.push(id);
     });
     if(changed.length&&!(opts&&opts.silent)){ try{ if(document.getElementById('aiScr')){ aiRenderHead(); aiRenderBody(); if(window.aiChatsRender) window.aiChatsRender(); } }catch(_){} }

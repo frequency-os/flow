@@ -136,6 +136,9 @@
   .aic-row.on .aic-n{font-weight:700;}
   .aic-open small{flex:none;font-size:12px;color:var(--muted);}
   .aic-more{width:40px;height:44px;flex:none;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:10px;}
+  .aic-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;}
+  .aic-arch{display:block;width:100%;text-align:left;border:0;background:transparent;cursor:pointer;min-height:36px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);padding:0 8px;margin-top:10px;}
+  .aiscr.aicol-ic .ai-chats:not(.open) .aic-arch{display:none;}
   .aic-empty{margin:12px 8px;font-size:14px;color:var(--muted);}
   /* значок чату з емодзі, шаблони, підсвітка знайденого (набір А, 05.12.2026) */
   .aic-em{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:14px;line-height:1;
