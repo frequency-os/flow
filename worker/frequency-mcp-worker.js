@@ -46,7 +46,8 @@ const JWKS_RETRY_MS = 5 * 1000;      // Supabase не віддав ключі �
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /* ── Інструменти ─────────────────────────────────────────────────────
-   Обидва лише читають (readOnlyHint) і не мають доступу ні до чого,
+   З 05.12.2026 база відкриває конектору всі розділи, крім фото
+   (tools/sql/02-oauth-lock.sql). Обидва лише читають (readOnlyHint) і не мають доступу ні до чого,
    крім Frequency (openWorldHint:false). Які саме розділи відкриті —
    вирішує база, а не цей список: воркер просить, база віддає дозволене. */
 const TOOLS = [
@@ -63,9 +64,11 @@ const TOOLS = [
     name: "frequency_read",
     title: "Прочитати розділ Frequency",
     description:
-      "Вміст одного розділу Frequency у форматі JSON. Наприклад goals_data — цілі й місії користувача " +
-      "(з кроками, бюджетами й винагородами) та план і задачі по днях. Назви розділів дає " +
-      "frequency_sections. Лише читання.",
+      "Вміст одного розділу Frequency у форматі JSON. Головні розділи: goals_data — цілі й місії " +
+      "(кроки, бюджети, винагороди), план і задачі по днях; board — папки та їхні блоки (нотатки, " +
+      "списки, трекери); chats_v1 — чати; diary_entries_v1 і diary_books_v1 — щоденник; " +
+      "fin_ops, fin_accounts, envelopes, debts — Гаманець; wishes_board і vision_v1 — карта бажань; " +
+      "work_sessions — робочі години. Повний перелік дає frequency_sections. Лише читання.",
     inputSchema: {
       type: "object",
       properties: { key: { type: "string", description: "Назва розділу, наприклад goals_data" } },
@@ -225,7 +228,7 @@ async function handleRpc(msg, ctx) {
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
         instructions:
-          "Конектор до застосунку Frequency (цілі, місії, план і задачі користувача). Лише читання: " +
+          "Конектор до застосунку Frequency: цілі й план, папки, щоденник, Гаманець, чати користувача. Лише читання: " +
           "змінити чи додати щось у Frequency через нього не можна — чесно скажи про це, якщо попросять.",
       });
     }

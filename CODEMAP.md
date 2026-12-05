@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 118 |
-| Рядків JS | 48754 |
+| Рядків JS | 48769 |
 | Файлів CSS | 58 |
 | Рядків CSS | 13544 |
-| Сутностей верхнього рівня | 3939 |
+| Сутностей верхнього рівня | 3940 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -133,11 +133,11 @@
 | `tools/sync-fake-cloud.js` | 250 | 24 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
-| `tools/test-oauth-lock.mjs` | 304 | 24 |
+| `tools/test-oauth-lock.mjs` | 316 | 25 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` | 328 | 23 |
+| `worker/frequency-mcp-worker.js` | 331 | 23 |
 | `worker/preview-worker.js` | 269 | 24 |
 | `worker/test-mcp-worker.mjs` | 247 | 31 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
@@ -4454,7 +4454,7 @@
 | `errors` | масив | `tools/test-month.js:25` |
 | `pageMain` | функція | `tools/test-month.js:32` |
 
-### `tools/test-oauth-lock.mjs` — 24 сутностей
+### `tools/test-oauth-lock.mjs` — 25 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4480,8 +4480,9 @@
 | `denied` | функція | `tools/test-oauth-lock.mjs:78` |
 | `authorize` | функція | `tools/test-oauth-lock.mjs:82` |
 | `tokenFor` | функція | `tools/test-oauth-lock.mjs:92` |
-| `KEY` | значення | `tools/test-oauth-lock.mjs:111` |
-| `mine` | значення | `tools/test-oauth-lock.mjs:117` |
+| `KEY` | значення | `tools/test-oauth-lock.mjs:113` |
+| `OPEN` | значення | `tools/test-oauth-lock.mjs:114` |
+| `mine` | значення | `tools/test-oauth-lock.mjs:120` |
 
 ### `tools/test-rls.mjs` — 16 сутностей
 
@@ -4619,20 +4620,20 @@
 | `JWKS_FORCE_MIN_MS` | значення | `worker/frequency-mcp-worker.js:44` |
 | `JWKS_RETRY_MS` | значення | `worker/frequency-mcp-worker.js:45` |
 | `UUID_RE` | значення | `worker/frequency-mcp-worker.js:46` |
-| `TOOLS` | масив | `worker/frequency-mcp-worker.js:52` |
-| `json` | значення | `worker/frequency-mcp-worker.js:79` |
-| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:85` |
-| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:91` |
-| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:98` |
-| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:99` |
-| `verifyToken` | функція | `worker/frequency-mcp-worker.js:127` |
-| `cloudGet` | функція | `worker/frequency-mcp-worker.js:172` |
-| `toolText` | функція | `worker/frequency-mcp-worker.js:183` |
-| `callTool` | функція | `worker/frequency-mcp-worker.js:185` |
-| `rpcResult` | функція | `worker/frequency-mcp-worker.js:211` |
-| `rpcError` | функція | `worker/frequency-mcp-worker.js:212` |
-| `handleRpc` | функція | `worker/frequency-mcp-worker.js:214` |
-| `readBody` | функція | `worker/frequency-mcp-worker.js:250` |
+| `TOOLS` | масив | `worker/frequency-mcp-worker.js:53` |
+| `json` | значення | `worker/frequency-mcp-worker.js:82` |
+| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:88` |
+| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:94` |
+| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:101` |
+| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:102` |
+| `verifyToken` | функція | `worker/frequency-mcp-worker.js:130` |
+| `cloudGet` | функція | `worker/frequency-mcp-worker.js:175` |
+| `toolText` | функція | `worker/frequency-mcp-worker.js:186` |
+| `callTool` | функція | `worker/frequency-mcp-worker.js:188` |
+| `rpcResult` | функція | `worker/frequency-mcp-worker.js:214` |
+| `rpcError` | функція | `worker/frequency-mcp-worker.js:215` |
+| `handleRpc` | функція | `worker/frequency-mcp-worker.js:217` |
+| `readBody` | функція | `worker/frequency-mcp-worker.js:253` |
 
 ### `worker/preview-worker.js` — 24 сутностей
 

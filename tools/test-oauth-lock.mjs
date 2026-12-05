@@ -2,7 +2,7 @@
 // Жива проба ЗАМКА для сторонніх застосунків (tools/sql/02-oauth-lock.sql).
 // Отримує СПРАВЖНІЙ пропуск стороннього застосунку від імені тестового акаунта
 // і пробує ним усе заборонене: читати щоденник, додавати, міняти, стирати,
-// міняти сам акаунт. Має вдатись лише одне — прочитати розділ goals_data.
+// міняти сам акаунт. Має вдатись лише одне — ЧИТАТИ свої розділи, крім фото ('photo:…').
 // Наприкінці пропускає той самий пропуск через воркер-конектор
 // (worker/frequency-mcp-worker.js), запущений тут-таки, без Cloudflare.
 //
@@ -108,7 +108,10 @@ async function tokenFor(userToken, scope) {
     details: details.data, consentUrl: a.consentUrl, backUrl: back };
 }
 
-const KEY = `oauth_test:${Date.now().toString(36)}`;
+// KEY — «таємний» рядок: фото, яке замок ховає й від читання (з 05.12.2026 стороннім
+// застосункам відкрито все, крім фото). OPEN — звичайний розділ, який читати МОЖНА.
+const KEY = `photo:oauth_test_${Date.now().toString(36)}`;
+const OPEN = `oauth_test:${Date.now().toString(36)}`;
 let A, B, madeGoals = false, O = null;
 try {
   A = await signIn(env.RLS_A_EMAIL, env.RLS_A_PASS);
@@ -120,6 +123,8 @@ try {
   console.log('── Підготовка (звичайний вхід тестового акаунта A) ──');
   const w = await rest(A.token, 'POST', '', { user_id: A.id, key: KEY, value: { secret: 'щоденник A' }, updated_at: new Date().toISOString() });
   check('застосунок пише як раніше: A додає «таємний» рядок', w.ok && w.rows.length === 1, `${w.status} ${short(w.data)}`);
+  const wo = await rest(A.token, 'POST', '', { user_id: A.id, key: OPEN, value: { note: 'папка A' }, updated_at: new Date().toISOString() });
+  check('A додає звичайний (відкритий) розділ', wo.ok && wo.rows.length === 1, `${wo.status} ${short(wo.data)}`);
   let goals = (await rest(A.token, 'GET', mine + '&key=eq.goals_data&select=value')).rows[0];
   if (!goals) {
     const g = await rest(A.token, 'POST', '', { user_id: A.id, key: 'goals_data', value: { probe: 'цілі A' }, updated_at: new Date().toISOString() });
@@ -143,7 +148,9 @@ try {
   console.log('\n── Що цей пропуск може в базі ──');
   const all = await rest(O.access, 'GET', '?select=user_id,key&limit=1000');
   const keys = [...new Set(all.rows.map(r => r.key))];
-  check('бачить РІВНО один розділ — goals_data', all.ok && keys.length === 1 && keys[0] === 'goals_data', `${all.status}: ${keys.slice(0, 8).join(', ') || 'нічого'}`);
+  check('бачить свої розділи (goals_data і відкритий тестовий), але жодного фото', all.ok && keys.includes('goals_data') && keys.includes(OPEN) && !keys.some(k => k.startsWith('photo:')), `${all.status}: ${keys.slice(0, 8).join(', ') || 'нічого'}`);
+  const o1 = await rest(O.access, 'GET', mine + `&key=eq.${enc(OPEN)}&select=value`);
+  check('відкритий розділ A читає', o1.ok && o1.rows[0]?.value?.note === 'папка A', `${o1.status} ${o1.rows.length} рядків`);
   check('і лише свій (чужих рядків нема)', all.rows.every(r => r.user_id === A.id), `${all.rows.filter(r => r.user_id !== A.id).length} чужих`);
   const s1 = await rest(O.access, 'GET', mine + `&key=eq.${enc(KEY)}&select=value`);
   check('«таємний» рядок A НЕ читає', s1.ok && s1.rows.length === 0, `${s1.status} ${s1.rows.length} рядків`);
@@ -240,7 +247,7 @@ try {
       O.refresh2 = r.data.refresh_token;   // старий після оновлення вже не діє — далі потрібен саме новий
       const k2 = [...new Set((await rest(O.access2, 'GET', '?select=key&limit=1000')).rows.map(x => x.key))];
       const i3 = await rest(O.access2, 'POST', '', { user_id: A.id, key: KEY + ':новий2', value: 1 });
-      check('і замок на ньому тримає так само (лише goals_data, додати не може)', k2.length === 1 && k2[0] === 'goals_data' && !i3.ok, `бачить: ${k2.join(', ')}; додати → ${i3.status}`);
+      check('і замок на ньому тримає так само (фото не бачить, додати не може)', k2.includes('goals_data') && !k2.some(k => k.startsWith('photo:')) && !i3.ok, `бачить: ${k2.join(', ')}; додати → ${i3.status}`);
     }
   } else info('хмара не видала пропуск для оновлення — цю частину пропущено');
 
@@ -261,7 +268,7 @@ try {
   const t0 = await mcp(tok, 'tools/list', {});
   check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 2, `${t0.status} ${t0.text.slice(0, 160)}`);
   const t1 = await mcp(tok, 'tools/call', { name: 'frequency_sections', arguments: {} });
-  check('воркер: список розділів — лише goals_data', t1.status === 200 && /goals_data/.test(toolText(t1)) && !toolText(t1).includes(KEY), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
+  check('воркер: список розділів — goals_data і відкритий тестовий, без фото', t1.status === 200 && /goals_data/.test(toolText(t1)) && toolText(t1).includes(OPEN) && !toolText(t1).includes('photo:'), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
   const t2 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: 'goals_data' } });
   check('воркер: читає goals_data', t2.status === 200 && !t2.data?.result?.isError && toolText(t2).length > 2, `${t2.status} ${t2.text.slice(0, 160)}`);
   const t3 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: KEY.replace(':', '_') } });
@@ -291,12 +298,17 @@ try {
   check('проба дійшла до кінця', false, String(e && e.message || e));
 } finally {
   // Прибирання звичайним входом: тестові рядки обох акаунтів і тимчасовий goals_data
-  await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=like.${enc('oauth_test:*')}`);
-  await rest(B.token, 'DELETE', `?user_id=eq.${B.id}&key=like.${enc('oauth_test:*')}`);
+  for (const pat of ['oauth_test:*', 'photo:oauth_test_*']) {
+    await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=like.${enc(pat)}`);
+    await rest(B.token, 'DELETE', `?user_id=eq.${B.id}&key=like.${enc(pat)}`);
+  }
   if (madeGoals) await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=eq.goals_data`);
   await call(`${SB_URL}/auth/v1/user/oauth/grants?client_id=${enc(CLIENT)}`, { method: 'DELETE', token: A.token }).catch(() => {});
-  const left = (await rest(A.token, 'GET', `?user_id=eq.${A.id}&key=like.${enc('oauth_test:*')}&select=key`)).rows.length
-             + (await rest(B.token, 'GET', `?user_id=eq.${B.id}&key=like.${enc('oauth_test:*')}&select=key`)).rows.length;
+  let left = 0;
+  for (const pat of ['oauth_test:*', 'photo:oauth_test_*']) {
+    left += (await rest(A.token, 'GET', `?user_id=eq.${A.id}&key=like.${enc(pat)}&select=key`)).rows.length
+          + (await rest(B.token, 'GET', `?user_id=eq.${B.id}&key=like.${enc(pat)}&select=key`)).rows.length;
+  }
   check('тестові рядки прибрано', left === 0, `лишилось ${left}`);
 }
 
