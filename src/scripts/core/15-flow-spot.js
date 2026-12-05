@@ -875,21 +875,60 @@
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')
       +`</div>`;
   }
-  /* рядок сліду (06.12.2026, розбір вирівнювання): «⚡ 2 кроки» + чипи розділів, які Флоу переглянув.
-     Раніше під відповіддю була ще полиця «Флоу переглянув» з двома темними мініатюрами (>100px) — вона
-     повторювала цей рядок, тож тепер розділи живуть тут чипами: тап — перейти в розділ, тап по «⚡» — розгорнути кроки */
+  /* рядок сліду: «⚡ 2 кроки», тап — розгорнути кроки */
   function aiTraceRowHTML(tr){
-    const chips=(tr.shelf||[]).slice(0,3).map(x=>{ const go=AI_SHELF_GO[x.k];
-      return `<button type="button" class="ai-tchip"${go?` data-shgo="${go}"`:' disabled'}>${esc(x.e||'📄')} ${esc(x.name)}</button>`; }).join('');
-    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>${chips}
+    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>
       <div class="tr-full">${tr.steps.map(s=>`<div class="tr-st"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')}</div></div>`;
   }
-  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',folders:'navProjects'};
+  /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
+     і лічильників «день / стрік» — по картці на розділ, який Флоу прочитав, з його справжніми цифрами.
+     live=false (старі відповіді) — лише назва й що прочитано тоді: теперішні цифри під давньою відповіддю брехали б ── */
+  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@journal',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
+  function aiShelfMainGoal(){
+    const gs=((goalsData||{}).goals||[]).filter(g=>g&&(!g.status||g.status==='active'));
+    if(!gs.length) return null;
+    const pc=g=>{ try{ return goalPct(g); }catch(_){ return 0; } };
+    const open=gs.filter(g=>pc(g)<100);
+    const g=(open.length?open:gs).slice().sort((a,b)=>pc(b)-pc(a))[0];
+    return {name:String(g.name||'Ціль'), pct:pc(g), n:gs.length};
+  }
+  function aiShelfCardData(x,live){
+    const c={main:x.meta||'переглянуто', bar:null, sub:''};
+    if(!live) return c;
+    try{
+      if(x.k==='day'){
+        const d=aiDayPct(), st=plStreak();
+        c.main=d.tot?`${d.done} з ${aiPlz(d.tot,'кроку','кроків','кроків')}`:'План порожній';
+        c.bar=d.tot?d.pct:0;
+        c.sub=st?`🔥 серія ${aiPlz(st,'день','дні','днів')}`:'серія ще не почалась';
+      } else if(x.k==='goals'||x.k==='journal'){
+        const g=aiShelfMainGoal();
+        if(g){ c.main=`${g.name} · ${g.pct}%`; c.bar=g.pct; c.sub=g.n>1?`ще ${aiPlz(g.n-1,'ціль','цілі','цілей')}`:'головна ціль'; }
+      } else if(x.k==='fin'&&typeof aiFinMonthNet==='function'){
+        const n=aiFinMonthNet();
+        if(n!==null){ c.main=(n>0?'+':'')+fmt(n); c.sub='за місяць'; c.neg=n<0; }
+      }
+    }catch(_){}
+    return c;
+  }
+  function aiShelfCardsHTML(tr,live){
+    if(!tr.shelf||!tr.shelf.length) return '';
+    return `<div class="ai-shcards">`+tr.shelf.slice(0,4).map(x=>{
+      const go=AI_SHELF_GO[x.k], c=aiShelfCardData(x,live), tag=go?'button':'div';
+      return `<${tag}${go?` type="button" data-shgo="${go}" aria-label="Відкрити: ${esc(x.name)}"`:''} class="ai-shcard">
+        <span class="sc-l">${esc(x.e||'📄')} ${esc(x.name)}</span>
+        <b class="sc-v${c.neg?' neg':''}" data-i18n-skip="1">${esc(c.main)}</b>
+        ${c.bar!==null?`<span class="sc-bar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,+c.bar||0))}%"></i></span>`:''}
+        ${c.sub?`<span class="sc-s">${esc(c.sub)}</span>`:''}</${tag}>`;
+    }).join('')+`</div>`;
+  }
   function aiWireBody(el){
     if(aiMentorFk) aiMentorBind(el);   // смуга ментора над розмовою: «Підсумок тижня», «Роль»
     el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{ const r=b.closest('.ai-tracerow'); r.classList.toggle('open'); b.setAttribute('aria-expanded',r.classList.contains('open')); });
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
-      const n=document.getElementById(c.dataset.shgo);
+      const go=c.dataset.shgo;
+      if(go==='@journal'){ aiClose(); if(typeof goJournal==='function') goJournal(); return; }
+      const n=document.getElementById(go);
       aiClose(); if(n) n.click();
     });
     el.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>aiUndo(+b.dataset.undo));
@@ -1324,6 +1363,11 @@
       const m=aiChatMsgs[i];
       if(m.role==='assistant'&&!m.streaming&&!m.folderPrivate&&aiOpsCount(aiParseBlocks(m.content))){ lastOpsIdx=i; break; }
     }
+    // живі цифри — лише в картках найсвіжішого сліду: для старих вони б показували теперішнє, а не тодішнє
+    let lastTraceIdx=-1;
+    for(let i=aiChatMsgs.length-1;i>=0;i--){
+      if(aiChatMsgs[i].role==='assistant'&&aiChatMsgs[i].trace){ lastTraceIdx=i; break; }
+    }
     // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
     html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
@@ -1340,6 +1384,7 @@
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
+      if(m.trace) s+=aiShelfCardsHTML(m.trace, mi===lastTraceIdx);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
       if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
