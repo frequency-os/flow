@@ -14,11 +14,11 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 120 |
-| Рядків JS | 50357 |
+| Рядків JS | 50530 |
 | Файлів CSS | 58 |
-| Рядків CSS | 13604 |
-| Сутностей верхнього рівня | 4038 |
-| Ключів сховища (FLOW_KEYS) | 91 |
+| Рядків CSS | 13653 |
+| Сутностей верхнього рівня | 4059 |
+| Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
 
@@ -32,7 +32,7 @@
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 855 | 0 |
-| `src/scripts/core/01-base.js` | 480 | 39 |
+| `src/scripts/core/01-base.js` | 481 | 39 |
 | `src/scripts/core/02-storage.js` | 2771 | 221 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
@@ -42,11 +42,11 @@
 | `src/scripts/core/08-finance.js` | 892 | 134 |
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
-| `src/scripts/core/11-ai-flow.js` | 731 | 94 |
+| `src/scripts/core/11-ai-flow.js` | 750 | 95 |
 | `src/scripts/core/12-ai-agent.js` | 2544 | 117 |
 | `src/scripts/core/13-pets.js` | 234 | 16 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
-| `src/scripts/core/15-flow-spot.js` | 2179 | 119 |
+| `src/scripts/core/15-flow-spot.js` | 2332 | 139 |
 | `src/scripts/core/16-dashboard.js` | 1641 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -161,7 +161,7 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 203 | 0 |
 | `src/styles/23-doc-readable.css` | 102 | 4 |
-| `src/styles/24-glass.css` | 224 | 3 |
+| `src/styles/24-glass.css` | 226 | 3 |
 | `src/styles/core/01-tokens-base.css` | 290 | 5 |
 | `src/styles/core/02-page-editor.css` | 1474 | 9 |
 | `src/styles/core/03-folders-projects.css` | 713 | 0 |
@@ -201,48 +201,48 @@
 | `src/styles/core/42-plan.css` | 196 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 166 | 0 |
+| `src/styles/core/45-lenses.css` | 213 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
 | `src/styles/core/49-rit-history.css` | 44 | 0 |
 | `src/styles/core/50-capsule.css` | 30 | 0 |
 
-## Ключі сховища — FLOW_KEYS (91)
+## Ключі сховища — FLOW_KEYS (94)
 
 `src/scripts/core/01-base.js`
 
-`0` · `active_space_map_v2` · `ai_chat` · `ai_endpoint` · `ai_memory` · `ai_mentor_v1`
+`0` · `active_space_map_v2` · `ai_chat` · `ai_chats_col` · `ai_endpoint` · `ai_memory`
 
-`ai_pet` · `ai_privacy_v1` · `ai_prompts` · `ai_threads_v1` · `ai_voice` · `blocks_got`
+`ai_mentor_v1` · `ai_pet` · `ai_privacy_v1` · `ai_prompts` · `ai_threads_v1` · `ai_voice`
 
-`blockusage` · `board` · `chats_v1` · `collage_board` · `custom_avatar_v1` · `customboards`
+`ai_win_mode` · `ai_win_w` · `blocks_got` · `blockusage` · `board` · `chats_v1`
 
-`debts` · `diary_books_v1` · `diary_entries_v1` · `diary_insights_v1` · `envelopes` · `fin_accounts`
+`collage_board` · `custom_avatar_v1` · `customboards` · `debts` · `diary_books_v1` · `diary_entries_v1`
 
-`fin_books` · `fin_curs` · `fin_fs` · `fin_ops` · `fin_projects` · `fin_recurring`
+`diary_insights_v1` · `envelopes` · `fin_accounts` · `fin_books` · `fin_curs` · `fin_fs`
 
-`fin_tomb` · `flowPgCovers` · `flowcardskin` · `flowprotheme` · `flowtheme` · `folder_widgets`
+`fin_ops` · `fin_projects` · `fin_recurring` · `fin_tomb` · `flowPgCovers` · `flowcardskin`
 
-`folderopts` · `folders_cfg` · `folders_deleted_v1` · `folders_order` · `folderview` · `forcedesktop`
+`flowprotheme` · `flowtheme` · `folder_widgets` · `folderopts` · `folders_cfg` · `folders_deleted_v1`
 
-`forcemobile` · `fx_cfg` · `fx_mode` · `fx_say` · `goals_data` · `hero_look`
+`folders_order` · `folderview` · `forcedesktop` · `forcemobile` · `fx_cfg` · `fx_mode`
 
-`home_glass_on` · `home_tabs_del` · `home_tabs_v1` · `homeov` · `hometab` · `hometab_start`
+`fx_say` · `goals_data` · `hero_look` · `home_glass_on` · `home_tabs_del` · `home_tabs_v1`
 
-`homewidgets` · `htab_chats_off` · `htabs_view` · `i18n_content_cache` · `income_cards` · `lang_pref`
+`homeov` · `hometab` · `hometab_start` · `homewidgets` · `htab_chats_off` · `htabs_view`
 
-`main_cur` · `patterns_chains` · `patterns_score` · `patterns_transform` · `pet_hidden` · `pet_pos`
+`i18n_content_cache` · `income_cards` · `lang_pref` · `main_cur` · `patterns_chains` · `patterns_score`
 
-`pet_sleep` · `readerCfg` · `ritual_board` · `sidebarcol` · `spacecanvas` · `spacecanvaszoom`
+`patterns_transform` · `pet_hidden` · `pet_pos` · `pet_sleep` · `readerCfg` · `ritual_board`
 
-`spacefull` · `spaces_map_v2` · `spaceview` · `spacewide` · `spend` · `switcher_style`
+`sidebarcol` · `spacecanvas` · `spacecanvaszoom` · `spacefull` · `spaces_map_v2` · `spaceview`
 
-`ui_mode` · `upgrade_profile_v1` · `values_state` · `vision_v1` · `wish_active_days_v1` · `wish_price`
+`spacewide` · `spend` · `switcher_style` · `ui_mode` · `upgrade_profile_v1` · `values_state`
 
-`wishes_board` · `wl_prefs` · `work_blocks` · `work_cfg` · `work_extras` · `work_sessions`
+`vision_v1` · `wish_active_days_v1` · `wish_price` · `wishes_board` · `wl_prefs` · `work_blocks`
 
-`world_game`
+`work_cfg` · `work_extras` · `work_sessions` · `world_game`
 
 ## Сутності по файлах
 
@@ -340,31 +340,31 @@
 | `safeColor` | функція | `src/scripts/core/01-base.js:106` |
 | `window.safeColor` | значення | `src/scripts/core/01-base.js:111` |
 | `window.FLOW_KEYS` | масив | `src/scripts/core/01-base.js:120` |
-| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:199` |
-| `getLang` | функція | `src/scripts/core/01-base.js:217` |
-| `setLang` | функція | `src/scripts/core/01-base.js:218` |
-| `window.__flowLang` | значення | `src/scripts/core/01-base.js:219` |
-| `window.flowLang` | значення | `src/scripts/core/01-base.js:220` |
-| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:221` |
-| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:226` |
-| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:326` |
-| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:354` |
-| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:369` |
-| `translateNode` | функція | `src/scripts/core/01-base.js:372` |
-| `i18nApply` | функція | `src/scripts/core/01-base.js:395` |
-| `window.i18nApply` | значення | `src/scripts/core/01-base.js:399` |
-| `i18nBlocked` | функція | `src/scripts/core/01-base.js:403` |
-| `raf` | значення | `src/scripts/core/01-base.js:413` |
-| `flush` | функція | `src/scripts/core/01-base.js:414` |
-| `mo` | функція | `src/scripts/core/01-base.js:421` |
-| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:442` |
-| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:445` |
-| `hash` | функція | `src/scripts/core/01-base.js:446` |
-| `cacheGet` | функція | `src/scripts/core/01-base.js:447` |
-| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:452` |
-| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:468` |
-| `push` | функція | `src/scripts/core/01-base.js:469` |
-| `window.flowErrors` | функція | `src/scripts/core/01-base.js:478` |
+| `window.FLOW_RAW_KEYS` | масив | `src/scripts/core/01-base.js:200` |
+| `getLang` | функція | `src/scripts/core/01-base.js:218` |
+| `setLang` | функція | `src/scripts/core/01-base.js:219` |
+| `window.__flowLang` | значення | `src/scripts/core/01-base.js:220` |
+| `window.flowLang` | значення | `src/scripts/core/01-base.js:221` |
+| `window.flowSetLang` | значення | `src/scripts/core/01-base.js:222` |
+| `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:227` |
+| `I18N_WORDS` | масив | `src/scripts/core/01-base.js:327` |
+| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:355` |
+| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:370` |
+| `translateNode` | функція | `src/scripts/core/01-base.js:373` |
+| `i18nApply` | функція | `src/scripts/core/01-base.js:396` |
+| `window.i18nApply` | значення | `src/scripts/core/01-base.js:400` |
+| `i18nBlocked` | функція | `src/scripts/core/01-base.js:404` |
+| `raf` | значення | `src/scripts/core/01-base.js:414` |
+| `flush` | функція | `src/scripts/core/01-base.js:415` |
+| `mo` | функція | `src/scripts/core/01-base.js:422` |
+| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:443` |
+| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:446` |
+| `hash` | функція | `src/scripts/core/01-base.js:447` |
+| `cacheGet` | функція | `src/scripts/core/01-base.js:448` |
+| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:453` |
+| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:469` |
+| `push` | функція | `src/scripts/core/01-base.js:470` |
+| `window.flowErrors` | функція | `src/scripts/core/01-base.js:479` |
 
 ### `src/scripts/core/02-storage.js` — 221 сутностей
 
@@ -1099,7 +1099,7 @@
 | `plFmtMMSS` | функція | `src/scripts/core/10-planner.js:258` |
 | `plStartFocus` | функція | `src/scripts/core/10-planner.js:259` |
 
-### `src/scripts/core/11-ai-flow.js` — 94 сутностей
+### `src/scripts/core/11-ai-flow.js` — 95 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1148,55 +1148,56 @@
 | `aiThreadForget` | обʼєкт | `src/scripts/core/11-ai-flow.js:268` |
 | `aiThreadIdOk` | функція | `src/scripts/core/11-ai-flow.js:270` |
 | `aiThreadClean` | функція | `src/scripts/core/11-ai-flow.js:271` |
-| `aiThreadSer` | функція | `src/scripts/core/11-ai-flow.js:276` |
-| `aiThreadsLoad` | функція | `src/scripts/core/11-ai-flow.js:283` |
-| `aiThreadsLoadOnce` | функція | `src/scripts/core/11-ai-flow.js:288` |
-| `aiThreadSave` | функція | `src/scripts/core/11-ai-flow.js:307` |
-| `aiThreadAutoName` | функція | `src/scripts/core/11-ai-flow.js:327` |
-| `aiThreadSig` | функція | `src/scripts/core/11-ai-flow.js:333` |
-| `aiThreadEnter` | функція | `src/scripts/core/11-ai-flow.js:334` |
-| `aiThreadExit` | функція | `src/scripts/core/11-ai-flow.js:349` |
-| `aiThreadNew` | функція | `src/scripts/core/11-ai-flow.js:358` |
-| `aiThreadRename` | функція | `src/scripts/core/11-ai-flow.js:371` |
-| `aiThreadPin` | функція | `src/scripts/core/11-ai-flow.js:375` |
-| `aiThreadDelete` | функція | `src/scripts/core/11-ai-flow.js:379` |
-| `aiThreadList` | функція | `src/scripts/core/11-ai-flow.js:385` |
-| `window.__threadsApplyRemote` | функція | `src/scripts/core/11-ai-flow.js:391` |
-| `aiConvKey` | функція | `src/scripts/core/11-ai-flow.js:408` |
-| `window.aiMentorOf` | функція | `src/scripts/core/11-ai-flow.js:409` |
-| `window.aiMentorFolder` | функція | `src/scripts/core/11-ai-flow.js:410` |
-| `window.aiMentorPeek` | функція | `src/scripts/core/11-ai-flow.js:412` |
-| `aiMentorCtx` | функція | `src/scripts/core/11-ai-flow.js:415` |
-| `aiWalletMentorCtx` | функція | `src/scripts/core/11-ai-flow.js:442` |
-| `aiMentorLastWait` | значення | `src/scripts/core/11-ai-flow.js:456` |
-| `window.aiMentorLast` | функція | `src/scripts/core/11-ai-flow.js:457` |
-| `aiMentorDigest` | функція | `src/scripts/core/11-ai-flow.js:470` |
-| `window.aiMentorDigest` | значення | `src/scripts/core/11-ai-flow.js:476` |
-| `window.aiMentorCtx` | значення | `src/scripts/core/11-ai-flow.js:477` |
-| `aiMemSave` | функція | `src/scripts/core/11-ai-flow.js:478` |
-| `aiMemAdd` | функція | `src/scripts/core/11-ai-flow.js:485` |
-| `aiMoodCalc` | функція | `src/scripts/core/11-ai-flow.js:497` |
-| `aiMood` | функція | `src/scripts/core/11-ai-flow.js:511` |
-| `AI_CORE_SYS` | значення | `src/scripts/core/11-ai-flow.js:522` |
-| `aiQuoteData` | функція | `src/scripts/core/11-ai-flow.js:551` |
-| `AI_PAGES_SYS` | значення | `src/scripts/core/11-ai-flow.js:558` |
-| `AI_FLOWOPS_SYS` | значення | `src/scripts/core/11-ai-flow.js:567` |
-| `AI_CHAT_SYS` | значення | `src/scripts/core/11-ai-flow.js:578` |
-| `aiHttpError` | функція | `src/scripts/core/11-ai-flow.js:583` |
-| `aiStreamError` | функція | `src/scripts/core/11-ai-flow.js:596` |
-| `aiNetDown` | функція | `src/scripts/core/11-ai-flow.js:607` |
-| `aiHumanError` | функція | `src/scripts/core/11-ai-flow.js:611` |
-| `aiLangDirective` | функція | `src/scripts/core/11-ai-flow.js:621` |
-| `AI_MAX_TOKENS` | значення | `src/scripts/core/11-ai-flow.js:631` |
-| `AI_IDLE_MS` | значення | `src/scripts/core/11-ai-flow.js:632` |
-| `AI_NOSTREAM_MS` | значення | `src/scripts/core/11-ai-flow.js:637` |
-| `AI_CUT_NOTE` | значення | `src/scripts/core/11-ai-flow.js:638` |
-| `AI_REFUSAL_NOTE` | значення | `src/scripts/core/11-ai-flow.js:639` |
-| `AI_BROKEN_NOTE` | значення | `src/scripts/core/11-ai-flow.js:640` |
-| `aiLastStop` | значення | `src/scripts/core/11-ai-flow.js:641` |
-| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:642` |
-| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:651` |
-| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:674` |
+| `aiThreadSer` | функція | `src/scripts/core/11-ai-flow.js:280` |
+| `aiThreadsLoad` | функція | `src/scripts/core/11-ai-flow.js:290` |
+| `aiThreadsLoadOnce` | функція | `src/scripts/core/11-ai-flow.js:295` |
+| `aiThreadSave` | функція | `src/scripts/core/11-ai-flow.js:314` |
+| `aiThreadAutoName` | функція | `src/scripts/core/11-ai-flow.js:334` |
+| `aiThreadSig` | функція | `src/scripts/core/11-ai-flow.js:340` |
+| `aiThreadEnter` | функція | `src/scripts/core/11-ai-flow.js:341` |
+| `aiThreadExit` | функція | `src/scripts/core/11-ai-flow.js:356` |
+| `aiThreadNew` | функція | `src/scripts/core/11-ai-flow.js:365` |
+| `aiThreadRename` | функція | `src/scripts/core/11-ai-flow.js:378` |
+| `aiThreadLook` | функція | `src/scripts/core/11-ai-flow.js:384` |
+| `aiThreadPin` | функція | `src/scripts/core/11-ai-flow.js:393` |
+| `aiThreadDelete` | функція | `src/scripts/core/11-ai-flow.js:397` |
+| `aiThreadList` | функція | `src/scripts/core/11-ai-flow.js:403` |
+| `window.__threadsApplyRemote` | функція | `src/scripts/core/11-ai-flow.js:410` |
+| `aiConvKey` | функція | `src/scripts/core/11-ai-flow.js:427` |
+| `window.aiMentorOf` | функція | `src/scripts/core/11-ai-flow.js:428` |
+| `window.aiMentorFolder` | функція | `src/scripts/core/11-ai-flow.js:429` |
+| `window.aiMentorPeek` | функція | `src/scripts/core/11-ai-flow.js:431` |
+| `aiMentorCtx` | функція | `src/scripts/core/11-ai-flow.js:434` |
+| `aiWalletMentorCtx` | функція | `src/scripts/core/11-ai-flow.js:461` |
+| `aiMentorLastWait` | значення | `src/scripts/core/11-ai-flow.js:475` |
+| `window.aiMentorLast` | функція | `src/scripts/core/11-ai-flow.js:476` |
+| `aiMentorDigest` | функція | `src/scripts/core/11-ai-flow.js:489` |
+| `window.aiMentorDigest` | значення | `src/scripts/core/11-ai-flow.js:495` |
+| `window.aiMentorCtx` | значення | `src/scripts/core/11-ai-flow.js:496` |
+| `aiMemSave` | функція | `src/scripts/core/11-ai-flow.js:497` |
+| `aiMemAdd` | функція | `src/scripts/core/11-ai-flow.js:504` |
+| `aiMoodCalc` | функція | `src/scripts/core/11-ai-flow.js:516` |
+| `aiMood` | функція | `src/scripts/core/11-ai-flow.js:530` |
+| `AI_CORE_SYS` | значення | `src/scripts/core/11-ai-flow.js:541` |
+| `aiQuoteData` | функція | `src/scripts/core/11-ai-flow.js:570` |
+| `AI_PAGES_SYS` | значення | `src/scripts/core/11-ai-flow.js:577` |
+| `AI_FLOWOPS_SYS` | значення | `src/scripts/core/11-ai-flow.js:586` |
+| `AI_CHAT_SYS` | значення | `src/scripts/core/11-ai-flow.js:597` |
+| `aiHttpError` | функція | `src/scripts/core/11-ai-flow.js:602` |
+| `aiStreamError` | функція | `src/scripts/core/11-ai-flow.js:615` |
+| `aiNetDown` | функція | `src/scripts/core/11-ai-flow.js:626` |
+| `aiHumanError` | функція | `src/scripts/core/11-ai-flow.js:630` |
+| `aiLangDirective` | функція | `src/scripts/core/11-ai-flow.js:640` |
+| `AI_MAX_TOKENS` | значення | `src/scripts/core/11-ai-flow.js:650` |
+| `AI_IDLE_MS` | значення | `src/scripts/core/11-ai-flow.js:651` |
+| `AI_NOSTREAM_MS` | значення | `src/scripts/core/11-ai-flow.js:656` |
+| `AI_CUT_NOTE` | значення | `src/scripts/core/11-ai-flow.js:657` |
+| `AI_REFUSAL_NOTE` | значення | `src/scripts/core/11-ai-flow.js:658` |
+| `AI_BROKEN_NOTE` | значення | `src/scripts/core/11-ai-flow.js:659` |
+| `aiLastStop` | значення | `src/scripts/core/11-ai-flow.js:660` |
+| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:661` |
+| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:670` |
+| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:693` |
 
 ### `src/scripts/core/12-ai-agent.js` — 117 сутностей
 
@@ -1389,7 +1390,7 @@
 | `t` | значення | `src/scripts/core/14-react.js:340` |
 | `sched` | функція | `src/scripts/core/14-react.js:341` |
 
-### `src/scripts/core/15-flow-spot.js` — 119 сутностей
+### `src/scripts/core/15-flow-spot.js` — 139 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1410,108 +1411,128 @@
 | `window.flowCapRender` | значення | `src/scripts/core/15-flow-spot.js:236` |
 | `window.flowSpotOpen` | значення | `src/scripts/core/15-flow-spot.js:237` |
 | `aiChatSheet` | функція | `src/scripts/core/15-flow-spot.js:240` |
-| `aiClose` | функція | `src/scripts/core/15-flow-spot.js:277` |
-| `aiChatsQ` | значення | `src/scripts/core/15-flow-spot.js:295` |
-| `aiConvTitle` | функція | `src/scripts/core/15-flow-spot.js:296` |
-| `aiChatsToggle` | функція | `src/scripts/core/15-flow-spot.js:301` |
-| `aiChatsOpen` | функція | `src/scripts/core/15-flow-spot.js:307` |
-| `aiChatsAfterSwitch` | функція | `src/scripts/core/15-flow-spot.js:317` |
-| `aiChatsNew` | функція | `src/scripts/core/15-flow-spot.js:324` |
-| `aiChatsRow` | функція | `src/scripts/core/15-flow-spot.js:330` |
-| `aiChatsAgo` | функція | `src/scripts/core/15-flow-spot.js:335` |
-| `AIC_IC` | обʼєкт | `src/scripts/core/15-flow-spot.js:339` |
-| `aiChatsRender` | функція | `src/scripts/core/15-flow-spot.js:345` |
-| `window.aiChatsRender` | значення | `src/scripts/core/15-flow-spot.js:376` |
-| `aiChatsMenu` | функція | `src/scripts/core/15-flow-spot.js:377` |
-| `aiDayPct` | функція | `src/scripts/core/15-flow-spot.js:390` |
-| `aiVoiceOn` | значення | `src/scripts/core/15-flow-spot.js:397` |
-| `aiSpeakStop` | функція | `src/scripts/core/15-flow-spot.js:401` |
-| `aiSpeak` | функція | `src/scripts/core/15-flow-spot.js:402` |
-| `aiVoiceToggle` | функція | `src/scripts/core/15-flow-spot.js:444` |
-| `aiRenderHead` | функція | `src/scripts/core/15-flow-spot.js:451` |
-| `aiClearAsk` | функція | `src/scripts/core/15-flow-spot.js:502` |
-| `aiMoreSheet` | функція | `src/scripts/core/15-flow-spot.js:507` |
-| `aiMemSheet` | функція | `src/scripts/core/15-flow-spot.js:536` |
-| `aiRenderViews` | функція | `src/scripts/core/15-flow-spot.js:558` |
-| `aiTurnTs` | значення | `src/scripts/core/15-flow-spot.js:567` |
-| `aiLogHTML` | функція | `src/scripts/core/15-flow-spot.js:568` |
-| `aiTlHTML` | функція | `src/scripts/core/15-flow-spot.js:581` |
-| `aiActsHTML` | функція | `src/scripts/core/15-flow-spot.js:604` |
-| `aiTraceLiveHTML` | функція | `src/scripts/core/15-flow-spot.js:644` |
-| `aiTraceRowHTML` | функція | `src/scripts/core/15-flow-spot.js:650` |
-| `AI_SHELF_GO` | обʼєкт | `src/scripts/core/15-flow-spot.js:655` |
-| `aiShelfHTML` | функція | `src/scripts/core/15-flow-spot.js:656` |
-| `aiTraceKpisHTML` | функція | `src/scripts/core/15-flow-spot.js:666` |
-| `aiWireBody` | функція | `src/scripts/core/15-flow-spot.js:681` |
-| `aiChipsHTML` | функція | `src/scripts/core/15-flow-spot.js:702` |
-| `AI_SVG` | обʼєкт | `src/scripts/core/15-flow-spot.js:708` |
-| `AI_ICO` | обʼєкт | `src/scripts/core/15-flow-spot.js:716` |
-| `aiIco` | функція | `src/scripts/core/15-flow-spot.js:739` |
-| `aiMD` | функція | `src/scripts/core/15-flow-spot.js:748` |
-| `aiBusyHTML` | функція | `src/scripts/core/15-flow-spot.js:765` |
-| `aiSlashHide` | функція | `src/scripts/core/15-flow-spot.js:773` |
-| `aiSlashShow` | функція | `src/scripts/core/15-flow-spot.js:774` |
-| `aiAttachRender` | функція | `src/scripts/core/15-flow-spot.js:789` |
-| `aiImgShrink` | функція | `src/scripts/core/15-flow-spot.js:801` |
-| `aiFileB64` | функція | `src/scripts/core/15-flow-spot.js:818` |
-| `aiPickFile` | функція | `src/scripts/core/15-flow-spot.js:826` |
-| `aiPlusSheet` | функція | `src/scripts/core/15-flow-spot.js:852` |
-| `aiPromptsSheet` | функція | `src/scripts/core/15-flow-spot.js:872` |
-| `aiPromptEdit` | функція | `src/scripts/core/15-flow-spot.js:891` |
-| `aiEnvKpi` | функція | `src/scripts/core/15-flow-spot.js:908` |
-| `aiPlanCardHTML` | функція | `src/scripts/core/15-flow-spot.js:916` |
-| `aiActionReview` | значення | `src/scripts/core/15-flow-spot.js:942` |
-| `aiMountActionCard` | функція | `src/scripts/core/15-flow-spot.js:943` |
-| `aiReviewActions` | функція | `src/scripts/core/15-flow-spot.js:953` |
-| `aiShowActionReceipt` | функція | `src/scripts/core/15-flow-spot.js:1021` |
-| `aiRenderBody` | функція | `src/scripts/core/15-flow-spot.js:1034` |
-| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:1097` |
-| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:1109` |
-| `AI_MENTOR_ROLES` | масив | `src/scripts/core/15-flow-spot.js:1118` |
-| `aiMentorOpen` | функція | `src/scripts/core/15-flow-spot.js:1126` |
-| `window.aiMentorOpen` | значення | `src/scripts/core/15-flow-spot.js:1139` |
-| `aiMentorBarHTML` | функція | `src/scripts/core/15-flow-spot.js:1140` |
-| `aiMentorEmptyHTML` | функція | `src/scripts/core/15-flow-spot.js:1152` |
-| `aiMentorBind` | функція | `src/scripts/core/15-flow-spot.js:1164` |
-| `aiMentorWeekStats` | функція | `src/scripts/core/15-flow-spot.js:1173` |
-| `aiMentorWeekly` | функція | `src/scripts/core/15-flow-spot.js:1183` |
-| `aiMentorRoleSheet` | функція | `src/scripts/core/15-flow-spot.js:1205` |
-| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:1231` |
-| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:1232` |
-| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:1248` |
-| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1388` |
-| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1389` |
-| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1390` |
-| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1428` |
-| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1451` |
-| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1455` |
-| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1457` |
-| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1477` |
-| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1494` |
-| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1503` |
-| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1509` |
-| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1534` |
-| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1548` |
-| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1553` |
-| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1554` |
-| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1563` |
-| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1569` |
-| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1624` |
-| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1686` |
-| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1700` |
-| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1714` |
-| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1715` |
-| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1738` |
-| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1765` |
-| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1770` |
-| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1778` |
-| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1795` |
-| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1808` |
-| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:1865` |
-| `plToast` | функція | `src/scripts/core/15-flow-spot.js:1882` |
-| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:1890` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2125` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2128` |
+| `aiClose` | функція | `src/scripts/core/15-flow-spot.js:279` |
+| `AIW_MODES` | масив | `src/scripts/core/15-flow-spot.js:299` |
+| `AIW_SVG` | функція | `src/scripts/core/15-flow-spot.js:300` |
+| `AIW_BTNS` | масив | `src/scripts/core/15-flow-spot.js:301` |
+| `aiWinMode` | значення | `src/scripts/core/15-flow-spot.js:307` |
+| `aiWide` | функція | `src/scripts/core/15-flow-spot.js:311` |
+| `aiColEff` | функція | `src/scripts/core/15-flow-spot.js:313` |
+| `aiWinApply` | функція | `src/scripts/core/15-flow-spot.js:314` |
+| `aiWinSet` | функція | `src/scripts/core/15-flow-spot.js:327` |
+| `aiWinMinimize` | функція | `src/scripts/core/15-flow-spot.js:333` |
+| `aiDotShow` | функція | `src/scripts/core/15-flow-spot.js:334` |
+| `aiColCycle` | функція | `src/scripts/core/15-flow-spot.js:345` |
+| `aiWinGripBind` | функція | `src/scripts/core/15-flow-spot.js:352` |
+| `aiChatsFocusSearch` | функція | `src/scripts/core/15-flow-spot.js:377` |
+| `aiChatsQ` | значення | `src/scripts/core/15-flow-spot.js:386` |
+| `aiConvTitle` | функція | `src/scripts/core/15-flow-spot.js:387` |
+| `aiChatsToggle` | функція | `src/scripts/core/15-flow-spot.js:392` |
+| `aiChatsOpen` | функція | `src/scripts/core/15-flow-spot.js:398` |
+| `aiChatsAfterSwitch` | функція | `src/scripts/core/15-flow-spot.js:408` |
+| `aiChatsNew` | функція | `src/scripts/core/15-flow-spot.js:415` |
+| `aiChatsRow` | функція | `src/scripts/core/15-flow-spot.js:421` |
+| `aiChatsAgo` | функція | `src/scripts/core/15-flow-spot.js:426` |
+| `AIC_IC` | обʼєкт | `src/scripts/core/15-flow-spot.js:430` |
+| `aiChatsIc` | функція | `src/scripts/core/15-flow-spot.js:437` |
+| `aiChatsSnip` | функція | `src/scripts/core/15-flow-spot.js:443` |
+| `aiChatsMark` | функція | `src/scripts/core/15-flow-spot.js:449` |
+| `aiChatsRender` | функція | `src/scripts/core/15-flow-spot.js:464` |
+| `window.aiChatsRender` | значення | `src/scripts/core/15-flow-spot.js:500` |
+| `AIC_COLORS` | масив | `src/scripts/core/15-flow-spot.js:501` |
+| `aiChatsMenu` | функція | `src/scripts/core/15-flow-spot.js:502` |
+| `aiDayPct` | функція | `src/scripts/core/15-flow-spot.js:517` |
+| `aiVoiceOn` | значення | `src/scripts/core/15-flow-spot.js:524` |
+| `aiSpeakStop` | функція | `src/scripts/core/15-flow-spot.js:528` |
+| `aiSpeak` | функція | `src/scripts/core/15-flow-spot.js:529` |
+| `aiVoiceToggle` | функція | `src/scripts/core/15-flow-spot.js:571` |
+| `aiRenderHead` | функція | `src/scripts/core/15-flow-spot.js:578` |
+| `aiClearAsk` | функція | `src/scripts/core/15-flow-spot.js:633` |
+| `aiMoreSheet` | функція | `src/scripts/core/15-flow-spot.js:638` |
+| `aiMemSheet` | функція | `src/scripts/core/15-flow-spot.js:667` |
+| `aiRenderViews` | функція | `src/scripts/core/15-flow-spot.js:689` |
+| `aiTurnTs` | значення | `src/scripts/core/15-flow-spot.js:698` |
+| `aiLogHTML` | функція | `src/scripts/core/15-flow-spot.js:699` |
+| `aiTlHTML` | функція | `src/scripts/core/15-flow-spot.js:712` |
+| `aiActsHTML` | функція | `src/scripts/core/15-flow-spot.js:735` |
+| `aiTraceLiveHTML` | функція | `src/scripts/core/15-flow-spot.js:775` |
+| `aiTraceRowHTML` | функція | `src/scripts/core/15-flow-spot.js:781` |
+| `AI_SHELF_GO` | обʼєкт | `src/scripts/core/15-flow-spot.js:786` |
+| `aiShelfHTML` | функція | `src/scripts/core/15-flow-spot.js:787` |
+| `aiTraceKpisHTML` | функція | `src/scripts/core/15-flow-spot.js:797` |
+| `aiWireBody` | функція | `src/scripts/core/15-flow-spot.js:812` |
+| `AI_TPL` | масив | `src/scripts/core/15-flow-spot.js:835` |
+| `aiTplHTML` | функція | `src/scripts/core/15-flow-spot.js:840` |
+| `aiTplStart` | функція | `src/scripts/core/15-flow-spot.js:844` |
+| `aiChipsHTML` | функція | `src/scripts/core/15-flow-spot.js:855` |
+| `AI_SVG` | обʼєкт | `src/scripts/core/15-flow-spot.js:861` |
+| `AI_ICO` | обʼєкт | `src/scripts/core/15-flow-spot.js:869` |
+| `aiIco` | функція | `src/scripts/core/15-flow-spot.js:892` |
+| `aiMD` | функція | `src/scripts/core/15-flow-spot.js:901` |
+| `aiBusyHTML` | функція | `src/scripts/core/15-flow-spot.js:918` |
+| `aiSlashHide` | функція | `src/scripts/core/15-flow-spot.js:926` |
+| `aiSlashShow` | функція | `src/scripts/core/15-flow-spot.js:927` |
+| `aiAttachRender` | функція | `src/scripts/core/15-flow-spot.js:942` |
+| `aiImgShrink` | функція | `src/scripts/core/15-flow-spot.js:954` |
+| `aiFileB64` | функція | `src/scripts/core/15-flow-spot.js:971` |
+| `aiPickFile` | функція | `src/scripts/core/15-flow-spot.js:979` |
+| `aiPlusSheet` | функція | `src/scripts/core/15-flow-spot.js:1005` |
+| `aiPromptsSheet` | функція | `src/scripts/core/15-flow-spot.js:1025` |
+| `aiPromptEdit` | функція | `src/scripts/core/15-flow-spot.js:1044` |
+| `aiEnvKpi` | функція | `src/scripts/core/15-flow-spot.js:1061` |
+| `aiPlanCardHTML` | функція | `src/scripts/core/15-flow-spot.js:1069` |
+| `aiActionReview` | значення | `src/scripts/core/15-flow-spot.js:1095` |
+| `aiMountActionCard` | функція | `src/scripts/core/15-flow-spot.js:1096` |
+| `aiReviewActions` | функція | `src/scripts/core/15-flow-spot.js:1106` |
+| `aiShowActionReceipt` | функція | `src/scripts/core/15-flow-spot.js:1174` |
+| `aiRenderBody` | функція | `src/scripts/core/15-flow-spot.js:1187` |
+| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:1250` |
+| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:1262` |
+| `AI_MENTOR_ROLES` | масив | `src/scripts/core/15-flow-spot.js:1271` |
+| `aiMentorOpen` | функція | `src/scripts/core/15-flow-spot.js:1279` |
+| `window.aiMentorOpen` | значення | `src/scripts/core/15-flow-spot.js:1292` |
+| `aiMentorBarHTML` | функція | `src/scripts/core/15-flow-spot.js:1293` |
+| `aiMentorEmptyHTML` | функція | `src/scripts/core/15-flow-spot.js:1305` |
+| `aiMentorBind` | функція | `src/scripts/core/15-flow-spot.js:1317` |
+| `aiMentorWeekStats` | функція | `src/scripts/core/15-flow-spot.js:1326` |
+| `aiMentorWeekly` | функція | `src/scripts/core/15-flow-spot.js:1336` |
+| `aiMentorRoleSheet` | функція | `src/scripts/core/15-flow-spot.js:1358` |
+| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:1384` |
+| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:1385` |
+| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:1401` |
+| `aiRec` | значення | `src/scripts/core/15-flow-spot.js:1541` |
+| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:1542` |
+| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:1543` |
+| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:1581` |
+| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:1604` |
+| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:1608` |
+| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:1610` |
+| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:1630` |
+| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:1647` |
+| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:1656` |
+| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:1662` |
+| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:1687` |
+| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:1701` |
+| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:1706` |
+| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:1707` |
+| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:1716` |
+| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:1722` |
+| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:1777` |
+| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:1839` |
+| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:1853` |
+| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:1867` |
+| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:1868` |
+| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:1891` |
+| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:1918` |
+| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:1923` |
+| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:1931` |
+| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:1948` |
+| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:1961` |
+| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2018` |
+| `plToast` | функція | `src/scripts/core/15-flow-spot.js:2035` |
+| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2043` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2278` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2281` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 

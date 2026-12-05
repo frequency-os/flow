@@ -137,11 +137,58 @@
   .aic-open small{flex:none;font-size:12px;color:var(--muted);}
   .aic-more{width:40px;height:44px;flex:none;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:10px;}
   .aic-empty{margin:12px 8px;font-size:14px;color:var(--muted);}
+  /* значок чату з емодзі, шаблони, підсвітка знайденого (набір А, 05.12.2026) */
+  .aic-em{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:14px;line-height:1;
+    background:color-mix(in srgb,var(--cc,var(--text)) 20%,transparent);}
+  .ai-tpls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 12px;}
+  .ai-tpls button{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:20px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  .ai-tpls button:active{transform:scale(.97);}
+  mark.aic-hl{background:color-mix(in srgb,#f5c542 55%,transparent);color:inherit;border-radius:3px;padding:0 1px;}
+  .aiw-colb,.aiw-btns,.aiw-grip{display:none;}
+  .ai-dot-fab{position:fixed;right:22px;bottom:22px;z-index:430;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;
+    background:var(--accent-fill,var(--accent));color:#fff;cursor:pointer;box-shadow:0 10px 28px -6px rgba(0,0,0,.45);animation:aicUp .2s ease-out;}
+  .ai-dot-fab:active{transform:scale(.94);}
+
+  /* ── ноутбук (≥1024): колонка чатів і режими вікна ── */
   @media (min-width:1024px){
-    .aiscr{padding-left:272px;}
-    .aiscr .ai-chats,.aiscr .ai-chats.open{display:block;inset:0 auto 0 0;width:272px;background:transparent;border-right:1px solid var(--line);}
+    .aiscr{--aicw:272px;padding-left:var(--aicw);}
+    .aiscr.aicol-ic{--aicw:60px;} .aiscr.aicol-hid{--aicw:0px;}
+    .aiscr .ai-chats,.aiscr .ai-chats.open{display:block;inset:0 auto 0 0;width:var(--aicw);background:transparent;border-right:1px solid var(--line);}
+    .aiscr.aicol-hid .ai-chats:not(.open){display:none;}
     .aiscr .aic-sheet{height:100%;max-height:none;border:0;border-radius:0;background:transparent;animation:none;padding:calc(12px + env(safe-area-inset-top)) 12px 14px;}
     .aiscr .aic-grip,.aiscr .aic-x,.aiscr .ai-chatsb{display:none;}
+    /* лише іконки */
+    .aiscr.aicol-ic .ai-chats:not(.open) .aic-sheet{padding-left:8px;padding-right:8px;}
+    .aiscr.aicol-ic .ai-chats:not(.open) :is(.aic-n,.aic-open small,.aic-more,.aic-gl,.aic-search input,.aic-empty){display:none;}
+    .aiscr.aicol-ic .ai-chats:not(.open) .aic-new{font-size:0;padding:0;}
+    .aiscr.aicol-ic .ai-chats:not(.open) .aic-new span{font-size:20px;}
+    .aiscr.aicol-ic .ai-chats:not(.open) .aic-search{justify-content:center;padding:0;cursor:pointer;min-height:44px;}
+    .aiscr.aicol-ic .ai-chats:not(.open) .aic-open{justify-content:center;padding:0;}
+    /* іконки чи прихована + ⌘K / тап по пошуку — список розгортається поверх розмови */
+    .aiscr:is(.aicol-ic,.aicol-hid) .ai-chats.open{width:290px;z-index:40;background:var(--bg);box-shadow:16px 0 44px -12px var(--shadow,rgba(0,0,0,.4));}
+    .aiscr .aiw-colb{display:grid;}
+    .aiscr .aiw-btns{display:flex;gap:2px;padding:3px;border-radius:14px;background:var(--card);border:1px solid var(--line);flex:none;}
+    .aiw-btns button{width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;}
+    .aiw-btns button.on{background:var(--text);color:var(--bg);}
+    .aiw-btns button:hover:not(.on){color:var(--text);}
+    /* панель збоку: застосунок видно ліворуч, ширину тягнуть за лівий край */
+    body.aiw-side .aiscr{left:auto;right:0;width:var(--aiw,440px);border-left:1px solid var(--line);}
+    body.aiw-side .phone{margin-right:var(--aiw,440px);}
+    body.aiw-side .aiw-grip{display:block;position:absolute;left:-4px;top:0;bottom:0;width:9px;z-index:50;cursor:col-resize;}
+    body.aiw-side .aiw-grip:hover{background:color-mix(in srgb,var(--accent) 35%,transparent);}
+    body.aiw-drag{cursor:col-resize;user-select:none;-webkit-user-select:none;}
+    /* міні-вікно в куті */
+    body.aiw-mini .aiscr{top:auto;left:auto;right:18px;bottom:18px;width:400px;height:min(600px,calc(100vh - 36px));
+      border-radius:20px;border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);}
+    /* вузька шапка панелі й міні-вікна: лише «на весь екран» і «згорнути»; колонку перемикають у весь-екран */
+    body:is(.aiw-side,.aiw-mini) .aiscr .aiw-btns :is([data-aiw="side"],[data-aiw="mini"]){display:none;}
+    body:is(.aiw-side,.aiw-mini) .aiscr .aiw-colb{display:none;}
+    body:is(.aiw-side,.aiw-mini) .aiscr .ai-ht small{display:none;}
+    body:is(.aiw-side,.aiw-mini) .aiscr :is(.ai-back,.ai-clear){width:36px;min-width:36px;}
+    body.aiw-mini .aiscr .ai-trust{display:none;}
+    /* кружок: вікно сховане, розмова лишається */
+    body.aiw-dot .aiscr{display:none;}
   }
 
   /* «＋ В календар телефону» у шторці блоку Планера (28.11.2026) */

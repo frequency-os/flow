@@ -244,6 +244,7 @@
     scr.innerHTML=`
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
+      <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі Спарка" title="Потягни, щоб змінити ширину"></div>
       <div class="ai-head" id="aiHead"></div>
       <div class="ai-body" id="aiChatBody"></div>
       <div class="ai-dock">
@@ -257,6 +258,7 @@
       </div>`;
     document.body.appendChild(scr);
     document.body.classList.add('ai-open');
+    aiWinDot=false; aiWinApply(); aiWinGripBind();
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=true; }   // «Звʼязки» під Флоу — недосяжні для Tab і читалки (30.11.2026)
     scr.querySelector('#aiPlusBtn').onclick=e=>{ e.stopPropagation(); aiPlusSheet(); };
     scr.querySelector('#aiSend').onclick=()=>aiChatSend(document.getElementById('aiInput').value);
@@ -286,9 +288,98 @@
     const ms=document.getElementById('aiMemSheet'); if(ms) ms.remove();
     const s=document.getElementById('aiScr'); if(s) s.remove();
     document.body.classList.remove('ai-open');
+    aiWinDot=false; aiWinApply();   // без вікна — ні режиму, ні кружка
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=false; }
     try{ if(window.__fcJustWoke) setTimeout(flowCapRender,60); }catch(_){}
   }
+  /* ══════════ РЕЖИМИ ВІКНА НА НОУТБУЦІ (05.12.2026, макет «згортання») ══════════
+     ≥1024: весь екран · панель збоку (ширина тягнеться за лівий край) · міні-вікно в куті · кружок ✦ (згорнуто,
+     розмова не закривається). Колонка чатів: розгорнута · лише іконки · прихована; у панелі й міні — іконки.
+     Телефон завжди на весь екран. Лише вигляд: prefSet, як htabs_view; даних не торкається. */
+  const AIW_MODES=['full','side','mini'];
+  const AIW_SVG=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const AIW_BTNS=[
+    ['full','На весь екран',AIW_SVG('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')],
+    ['side','Панель збоку',AIW_SVG('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M13.5 4.5v15"/>')],
+    ['mini','Міні-вікно',AIW_SVG('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><rect x="11.5" y="11.5" width="7" height="6" rx="1.2"/>')],
+    ['dot','Згорнути в кружок',AIW_SVG('<path d="M6 12h12"/>')]
+  ];
+  let aiWinMode='full', aiWinW=440, aiColPref='', aiWinDot=false;
+  try{ const v=localStorage.getItem('ai_win_mode'); if(AIW_MODES.includes(v)) aiWinMode=v;
+    const w=+localStorage.getItem('ai_win_w'); if(w>=340&&w<=900) aiWinW=w;
+    const c=localStorage.getItem('ai_chats_col'); if(c==='ic'||c==='hid') aiColPref=c; }catch(_){}
+  const aiWide=()=>window.innerWidth>=1024;
+  // колонка насправді: у панелі й міні розгорнута не вміщається — там іконки (або прихована)
+  function aiColEff(){ return aiWinMode==='full'?aiColPref:(aiColPref==='hid'?'hid':'ic'); }
+  function aiWinApply(){
+    const scr=document.getElementById('aiScr'), b=document.body;
+    ['aiw-full','aiw-side','aiw-mini','aiw-dot'].forEach(c=>b.classList.remove(c));
+    if(!scr){ aiDotShow(false); return; }
+    b.classList.add('aiw-'+(aiWinDot?'dot':aiWinMode));
+    b.style.setProperty('--aiw', aiWinW+'px');
+    scr.classList.remove('aicol-ic','aicol-hid'); const c=aiColEff(); if(c) scr.classList.add('aicol-'+c);
+    // кружок: застосунок знову весь твій — без «ai-open» (нижня панель, котик, «Звʼязки» повертаються)
+    b.classList.toggle('ai-open', !(aiWinDot&&aiWide()));
+    const covers=!aiWide()||(!aiWinDot&&aiWinMode==='full');
+    { const lk=document.getElementById('lkAside'); if(lk) lk.inert=covers; }
+    aiDotShow(aiWinDot&&aiWide());
+  }
+  function aiWinSet(m){
+    if(!AIW_MODES.includes(m)) return;
+    aiWinDot=false; aiWinMode=m; try{ prefSet('ai_win_mode',m); }catch(_){}
+    aiWinApply(); try{ aiRenderHead(); }catch(_){} aiChatsRender();
+    try{ window.platform.haptic('select'); }catch(_){}
+  }
+  function aiWinMinimize(){ aiWinDot=true; aiChatsToggle(false); aiWinApply(); }
+  function aiDotShow(on){
+    let d=document.getElementById('aiDot');
+    if(!on){ if(d) d.remove(); return; }
+    if(d) return;
+    d=document.createElement('button'); d.id='aiDot'; d.type='button'; d.className='ai-dot-fab';
+    d.setAttribute('aria-label','Повернути Спарка · '+aiConvTitle()); d.title='Повернути Спарка';
+    d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/></svg>';
+    d.onclick=()=>{ aiWinDot=false; aiWinApply(); try{ aiRenderHead(); }catch(_){} const i=document.getElementById('aiInput'); if(i) i.focus(); };
+    document.body.appendChild(d);
+  }
+  // колонка: у весь екран — розгорнута → іконки → прихована; у панелі й міні — іконки ⇄ прихована
+  function aiColCycle(){
+    if(aiWinMode==='full') aiColPref=aiColPref===''?'ic':(aiColPref==='ic'?'hid':'');
+    else aiColPref=aiColEff()==='hid'?'ic':'hid';
+    try{ prefSet('ai_chats_col',aiColPref); }catch(_){}
+    aiChatsToggle(false); aiWinApply(); aiChatsRender();
+  }
+  // ширина панелі збоку — тягнути за лівий край
+  function aiWinGripBind(){
+    const g=document.getElementById('aiwGrip'); if(!g||g.__b) return; g.__b=1;
+    g.onpointerdown=e=>{
+      if(aiWinMode!=='side'||aiWinDot) return;
+      e.preventDefault(); const id=e.pointerId;
+      const max=()=>Math.min(900,window.innerWidth-360);
+      const mv=ev=>{ if(ev.pointerId!==id) return; aiWinW=Math.round(Math.max(340,Math.min(max(),window.innerWidth-ev.clientX))); document.body.style.setProperty('--aiw',aiWinW+'px'); };
+      const up=ev=>{ if(ev&&ev.pointerId!==id) return; window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+        document.body.classList.remove('aiw-drag'); try{ prefSet('ai_win_w',String(aiWinW)); }catch(_){} };
+      document.body.classList.add('aiw-drag');
+      window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+    };
+  }
+  try{ window.addEventListener('resize',()=>{ if(document.getElementById('aiScr')) aiWinApply(); }); }catch(_){}
+  /* клавіші (ноутбук): ⌘K / Ctrl+K — пошук у чатах, ⌘⇧O / Ctrl+Shift+O — новий чат, Esc — закрити розгорнутий список.
+     За e.code, а не e.key: на українській розкладці K — це «л» */
+  try{ document.addEventListener('keydown',e=>{
+    if(!document.getElementById('aiScr')||!aiWide()||aiWinDot) return;   // згорнуто в кружок — ⌘K лишається загальному пошуку
+    const mod=e.metaKey||e.ctrlKey;
+    /* загальний пошук (32-global-search.js) теж ловить ⌘K і відкрився б поверх, забравши фокус. Цей слухач
+       підписаний раніше (файл 15 < 32), тож stopImmediatePropagation його зупиняє (рецензія безпеки 05.12) */
+    if(mod&&!e.shiftKey&&!e.altKey&&e.code==='KeyK'){ e.preventDefault(); e.stopImmediatePropagation(); aiChatsFocusSearch(); return; }
+    if(mod&&e.shiftKey&&!e.altKey&&e.code==='KeyO'){ e.preventDefault(); if(aiWinDot){ aiWinDot=false; aiWinApply(); } aiChatsNew(); return; }
+    if(e.key==='Escape'){ const a=document.getElementById('aiChats'); if(a&&a.classList.contains('open')){ e.preventDefault(); aiChatsToggle(false); } }
+  }); }catch(_){}
+  function aiChatsFocusSearch(){
+    if(aiWinDot){ aiWinDot=false; aiWinApply(); try{ aiRenderHead(); }catch(_){} }
+    if(aiColEff()!=='') aiChatsToggle(true);   // іконки чи прихована — список розгортається поверх розмови
+    setTimeout(()=>{ const q=document.getElementById('aicQ'); if(q){ q.focus(); q.select(); } },60);
+  }
+
   /* ══════════ СПИСОК ЧАТІВ (05.12.2026, крок 5) ══════════
      Ноутбук (≥1024) — колонка зліва, завжди видна; телефон — ☰ у шапці, шторка знизу.
      Пункти: «＋ Новий чат» · пошук · 📌 закріплені (першим — «Загальний») · чати · чати папок (ментори). */
@@ -317,7 +408,7 @@
   function aiChatsAfterSwitch(){
     aiChatsToggle(false);
     try{ aiRenderHead(); aiRenderViews(); aiRenderBody(); }catch(e){ console.error('aiChatsSwitch',e); }
-    aiChatsRender();
+    aiChatsRender(); aiChatsMark();
     try{ window.platform.haptic('select'); }catch(_){}
     if(window.innerWidth>=1024){ const i=document.getElementById('aiInput'); if(i) i.focus(); }
   }
@@ -328,7 +419,7 @@
     aiChatsAfterSwitch();
   }
   function aiChatsRow(key,ic,name,sub,on,menu){
-    return `<div class="aic-row${on?' on':''}" role="listitem"><button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}">
+    return `<div class="aic-row${on?' on':''}" role="listitem"><button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}" title="${esc(name)}">
         <span class="aic-ic" aria-hidden="true">${ic}</span><span class="aic-n" data-i18n-skip="1">${esc(name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>
         ${menu?`<button type="button" class="aic-more" data-aicm="${esc(key)}" aria-label="Меню чату «${esc(name)}»"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`:''}</div>`;
   }
@@ -342,6 +433,34 @@
     folder:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',
     home:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg>'
   };
+  // значок чату: емодзі на кольоровій плитці, якщо задано; інакше лінійна іконка
+  function aiChatsIc(t,fallback){
+    if(!t.emoji) return fallback;
+    const c=/^#[0-9a-f]{6}$/i.test(t.c||'')?t.c:'';
+    return `<span class="aic-em"${c?` style="--cc:${c}"`:''}>${esc(t.emoji)}</span>`;
+  }
+  // уривок навколо знайденого — щоб було видно, ЧОМУ чат знайшовся
+  function aiChatsSnip(text,q){
+    const i=String(text||'').toLowerCase().indexOf(q); if(i<0) return '';
+    const a=Math.max(0,i-14), s=String(text).slice(a,i+q.length+22).replace(/\s+/g,' ').trim();
+    return (a?'…':'')+s+'…';
+  }
+  // підсвітити знайдене в розмові: лише текстові вузли повідомлень, без innerHTML
+  function aiChatsMark(){
+    const el=document.getElementById('aiChatBody'); if(!el) return;
+    el.querySelectorAll('mark.aic-hl').forEach(m=>{ const p=m.parentNode; m.replaceWith(document.createTextNode(m.textContent)); if(p) p.normalize(); });
+    const q=aiChatsQ.trim().toLowerCase(); if(q.length<2) return;
+    let first=null;
+    el.querySelectorAll('.ai-msg').forEach(msg=>{
+      const w=document.createTreeWalker(msg,NodeFilter.SHOW_TEXT), nodes=[]; let n; while((n=w.nextNode())) nodes.push(n);
+      nodes.forEach(t=>{ let node=t, i;
+        while(node&&(i=node.nodeValue.toLowerCase().indexOf(q))>=0){
+          const hit=node.splitText(i), rest=hit.splitText(q.length);
+          const mk=document.createElement('mark'); mk.className='aic-hl'; mk.textContent=hit.nodeValue; hit.replaceWith(mk);
+          if(!first) first=mk; node=rest; } });
+    });
+    if(first) try{ first.scrollIntoView({block:'center'}); }catch(_){}
+  }
   function aiChatsRender(){
     const a=document.getElementById('aiChats'); if(!a) return;
     const q=aiChatsQ.trim().toLowerCase(), hit=(...t)=>!q||t.some(x=>String(x||'').toLowerCase().includes(q));
@@ -350,7 +469,10 @@
     const pins=list.filter(t=>t.pin).sort((x,y)=>y.at-x.at), rest=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at);
     let ments=[];
     try{ ments=Object.keys(aiMentors).filter(fk=>(fk===AI_WALLET_FK||folders[fk])&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
-      .map(fk=>({fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка')})).filter(m=>hit(m.name)); }catch(_){}
+      .map(fk=>{ const arr=(fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[];
+        return {fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка'), text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; })
+      .filter(m=>hit(m.name,m.text)); }catch(_){}
+    const sub=(t,dflt)=>(q&&!String(t.name).toLowerCase().includes(q))?aiChatsSnip(t.text,q):dflt;
     let h=`<div class="aic-sheet" role="dialog" aria-label="Чати"><div class="aic-grip" aria-hidden="true"></div>
       <div class="aic-top"><button type="button" class="aic-new"><span aria-hidden="true">＋</span> Новий чат</button>
         <button type="button" class="aic-x" aria-label="Закрити список чатів"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -358,9 +480,9 @@
         <input type="search" id="aicQ" placeholder="Пошук у чатах" aria-label="Пошук у чатах" value="${esc(aiChatsQ)}" autocomplete="off"></label>
       <div class="aic-list" role="list">`;
     const general=hit('Загальний')?aiChatsRow('g',AIC_IC.home,'Загальний','',cur==='g',false):'';
-    h+=`<div class="aic-gl">Закріплені</div>`+general+pins.map(t=>aiChatsRow('t:'+t.id,AIC_IC.pin,t.name,aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
-    if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,AIC_IC.chat,t.name,aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
-    if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,'',cur==='m:'+m.fk,false)).join('');
+    h+=`<div class="aic-gl">Закріплені</div>`+general+pins.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.pin),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,sub(m,''),cur==='m:'+m.fk,false)).join('');
     if(q&&!general&&!pins.length&&!rest.length&&!ments.length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
     h+=`</div></div>`;
     a.innerHTML=h;
@@ -368,18 +490,23 @@
     a.querySelector('.aic-new').onclick=aiChatsNew;
     a.querySelector('.aic-x').onclick=()=>aiChatsToggle(false);
     const qi=a.querySelector('#aicQ');
-    qi.oninput=()=>{ aiChatsQ=qi.value; const pos=qi.selectionStart; aiChatsRender(); const n=document.getElementById('aicQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } };
+    qi.oninput=()=>{ aiChatsQ=qi.value; const pos=qi.selectionStart; aiChatsRender(); aiChatsMark(); const n=document.getElementById('aicQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } };
+    // у вигляді «лише іконки» значок пошуку розгортає список поверх розмови
+    a.querySelector('.aic-search').onclick=()=>{ if(aiColEff()!==''&&!a.classList.contains('open')) aiChatsFocusSearch(); };
     a.querySelectorAll('[data-aic]').forEach(b=>{ b.onclick=()=>aiChatsOpen(b.dataset.aic);
       if(b.dataset.aic.startsWith('t:')) b.oncontextmenu=e=>{ e.preventDefault(); aiChatsMenu(b.dataset.aic.slice(2)); }; });
     a.querySelectorAll('[data-aicm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); aiChatsMenu(b.dataset.aicm.slice(2)); });
   }
   window.aiChatsRender=aiChatsRender;
+  const AIC_COLORS=[{v:'',label:'Без кольору'},{v:'#5b54e0',label:'Індиго'},{v:'#1d9e75',label:'Зелений'},{v:'#e0882b',label:'Помаранч'},{v:'#d4537e',label:'Рожевий'},{v:'#378add',label:'Синій'}];
   function aiChatsMenu(id){
     const e=aiThreads[id]; if(!e) return;
     const nm=e.name||'Новий чат';
     actionSheet({ title:nm, items:[
-      {ic:'edit', label:'Перейменувати', onClick:()=>inputModal({ title:'Назва чату', value:e.name||'', placeholder:'Напр. План на грудень',
-        onOk:v=>{ if(aiThreadRename(id,v)){ aiChatsRender(); aiRenderHead(); } }})},
+      {ic:'edit', label:'Назва, емодзі й колір', onClick:()=>inputModal({ title:'Чат', value:e.name||'', placeholder:'Напр. План на грудень',
+        emoji:true, emojiVal:e.emoji||'', emojiPh:'💬', emojiPicks:['🎯','💰','📅','💡','📚','💪','🏡','❤️'],
+        pick:{label:'Колір', value:e.c||'', items:AIC_COLORS},
+        onOk:(v,em,pc)=>{ const a=String(v||'').trim()?aiThreadRename(id,v):false, b=aiThreadLook(id,em,pc); if(a||b){ aiChatsRender(); aiRenderHead(); } }})},
       {ic:AIC_IC.pin, label:e.pin?'Відкріпити':'Закріпити', sub:e.pin?'':'буде вгорі списку', onClick:()=>{ if(aiThreadPin(id)) aiChatsRender(); }},
       {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
         title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять Спарка про тебе лишиться.', okLabel:'Видалити чат',
@@ -454,6 +581,7 @@
     const en=(typeof flowLang==='function'&&flowLang()==='en');
     h.innerHTML=`
       <button class="ai-back" id="aiBack" title="${en?'Back':'Назад'}" aria-label="${en?'Back':'Назад'}">${AI_SVG.back}</button>
+      <button class="ai-back aiw-colb" id="aiColBtn" title="${en?'Chat list':'Колонка чатів'}" aria-label="${en?'Chat list: expanded, icons, hidden':'Колонка чатів: розгорнута, іконки, прихована'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
       <button class="ai-back ai-chatsb" id="aiChatsBtn" title="${en?'Chats':'Чати'}" aria-label="${en?'Chats':'Чати'} · ${esc(aiConvTitle())}" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
@@ -461,9 +589,12 @@
         <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}</span>`:`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}`}</small></div>
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
+      <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>
       <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
     h.querySelector('#aiChatsBtn').onclick=()=>aiChatsToggle(true);
+    h.querySelector('#aiColBtn').onclick=aiColCycle;
+    h.querySelectorAll('[data-aiw]').forEach(b=>b.onclick=()=>{ if(b.dataset.aiw==='dot') aiWinMinimize(); else aiWinSet(b.dataset.aiw); });
     (function(){
       const cap=h.querySelector('#aiCapPet'); if(!cap) return;
       let lp=false, tm=null;
@@ -696,11 +827,33 @@
       m.declined=true; aiChatSave(); aiRenderBody();
     });
     el.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.chip));
+    el.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>aiTplStart(+b.dataset.tpl));
     const hs=el.querySelector('#aiHamStagePet');
     if(hs){ hs.onclick=()=>aiHamWakeFrom(hs); aiHamRotStart(); }
   }
+  /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
+  const AI_TPL=[
+    {e:'📅', n:'План дня', q:'Склади мені план на сьогодні: що головне, що можна відкласти, і з чого почати просто зараз.'},
+    {e:'💰', n:'Гроші тижня', q:'Підсумок моїх грошей за цей тиждень: скільки витратив, на що найбільше, і одна порада на наступний тиждень.'},
+    {e:'🎯', n:'Розбір цілі', q:'Розбери мою найважливішу ціль: де я зараз, що заважає, і який один наступний крок.'}
+  ];
+  function aiTplHTML(){
+    if(aiMentorFk) return '';
+    return `<div class="ai-tpls" role="group" aria-label="Шаблони чатів">${AI_TPL.map((t,i)=>`<button type="button" data-tpl="${i}"><span aria-hidden="true">${t.e}</span>${esc(t.n)}</button>`).join('')}</div>`;
+  }
+  async function aiTplStart(i){
+    const t=AI_TPL[i]; if(!t||aiBusy) return;
+    const cur=aiThreadId&&aiThreads[aiThreadId];
+    if(!(cur&&cur.fresh&&!aiChatMsgs.length)){ const id=await aiThreadNew();
+      if(id==='max'){ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); return; }
+      if(!id){ plToast('Звіряюсь із хмарою — спробуй за мить'); return; } }
+    const e=aiThreads[aiThreadId]; if(!e) return;
+    const d=new Date(); e.name=t.n+' · '+d.toLocaleDateString('uk-UA',{day:'numeric',month:'short'}); e.emoji=t.e;
+    aiChatsAfterSwitch();
+    aiChatSend(t.q);
+  }
   function aiChipsHTML(){
-    return `<div class="ai-chips">
+    return aiTplHTML()+`<div class="ai-chips">
       ${Object.keys(AI_SKILLS).map(k=>`<button data-chip="/${k}">${aiIco(AI_SKILLS[k].ico,14)}<span>${esc(AI_SKILLS[k].t)}</span></button>`).join('')}
       <button data-chip="Що зараз найважливіше зробити і чому саме це?">${aiIco('target',14)}<span>Що зараз важливо</span></button>
     </div>`;

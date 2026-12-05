@@ -271,14 +271,21 @@
   function aiThreadClean(x){
     if(!x||typeof x!=='object'||Array.isArray(x)) return null;
     const m=aiMentorClean({msgs:x.msgs,sum:x.sum,at:x.at});   // повідомлення — ті самі правила, що в ментора
-    return {name:aiMentorStr(x.name,60), pin:x.pin?1:0, at:+x.at||0, sum:m.sum, msgs:m.msgs};
+    const o={name:aiMentorStr(x.name,60), pin:x.pin?1:0, at:+x.at||0, sum:m.sum, msgs:m.msgs};
+    // емодзі й колір чату (05.12.2026, набір А) — необовʼязкові: старі записи без них лишаються з тим самим відбитком
+    if(typeof x.emoji==='string'&&x.emoji.trim()) o.emoji=x.emoji.trim().slice(0,16);
+    if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c)) o.c=x.c;
+    return o;
   }
   function aiThreadSer(id){
     const e=aiThreads[id]; if(!e) return null;
     const live=id===aiThreadId;
     const arr=(live?aiChatMsgs:e.msgs)||[];
-    return {name:aiMentorStr(e.name,60), pin:e.pin?1:0, at:+e.at||0, sum:aiMentorStr(live?aiSum:e.sum,1600),
+    const o={name:aiMentorStr(e.name,60), pin:e.pin?1:0, at:+e.at||0, sum:aiMentorStr(live?aiSum:e.sum,1600),
       msgs:arr.filter(m=>m&&!m.streaming).slice(-30).map(aiMsgSer)};
+    if(e.emoji) o.emoji=String(e.emoji).slice(0,16);
+    if(e.c&&/^#[0-9a-f]{6}$/i.test(e.c)) o.c=e.c;
+    return o;
   }
   function aiThreadsLoad(){
     if(aiThreadsLoaded) return Promise.resolve();
@@ -370,7 +377,18 @@
   // назва, 📌, видалення — дії людини: пишемо одразу
   function aiThreadRename(id,name){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
-    e.name=aiMentorStr(String(name||'').trim(),60); e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+    const nm=aiMentorStr(String(name||'').trim(),60); if(nm===(e.name||'')) return false;   // та сама назва — без запису
+    e.name=nm; e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+  }
+  // емодзі й колір: '' — прибрати
+  function aiThreadLook(id,emoji,c){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    const em=String(emoji||'').trim().slice(0,16), cc=/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'';
+    // нічого не змінилось — не пишемо: інакше чат стрибав би вгору і давав зайвий конфлікт злиття (рецензія даних 05.12)
+    if(em===(e.emoji||'')&&cc===(e.c||'')) return false;
+    if(em) e.emoji=em; else delete e.emoji;
+    if(cc) e.c=cc; else delete e.c;
+    e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
   }
   function aiThreadPin(id){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
@@ -386,6 +404,7 @@
     return Object.keys(aiThreads).map(id=>{ const e=aiThreads[id], arr=(id===aiThreadId?aiChatMsgs:e.msgs)||[];
       const last=arr.length?arr[arr.length-1]:null;
       return {id, name:e.name||'Новий чат', pin:!!e.pin, fresh:!!e.fresh, at:Math.max(+e.at||0, last&&last.at||0), n:arr.length,
+        emoji:e.emoji||'', c:e.c||'',
         text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; });
   }
   window.__threadsApplyRemote=function(took, localH, hash, opts){
