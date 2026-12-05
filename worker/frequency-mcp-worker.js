@@ -31,7 +31,7 @@
    Cloudflare: node worker/test-mcp-worker.mjs
    ═══════════════════════════════════════════════════════════════════ */
 
-const SERVER_INFO = { name: "frequency", title: "Frequency", version: "0.3.0" };
+const SERVER_INFO = { name: "frequency", title: "Frequency", version: "0.4.0" };
 // Версії «мови» MCP, які розуміємо; попросили іншу — відповідаємо найновішою з наших.
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 // Які права Claude має просити при вході. Без цієї підказки він міг би попросити все, що вміє
@@ -75,11 +75,11 @@ const INBOX_BYTES = 180 * 1000;   // стеля скриньки в байтах
 const ID_T = "id", IDQ = "id?";
 // Типи полів: id — рядок ≤80 або число; text≤N; int; bool; num>0; emoji; ym (РРРР-ММ); blocks; cells
 const OPS = {
-  "folder.create":   { d: "Створити папку (parent — id батьківської папки)", f: { name: "text≤60", emoji: "emoji?", parent: IDQ } },
+  "folder.create":   { d: "Створити папку. parent — id батьківської папки. key — свій ключ f_c_… (латиниця й цифри; тоді в тій самій пачці можна одразу block.add з folderKey = цей key)", f: { name: "text≤60", emoji: "emoji?", parent: IDQ, key: "fkey?" } },
   "folder.rename":   { d: "Перейменувати папку", f: { folderKey: ID_T, name: "text≤60", emoji: "emoji?" } },
   "folder.move":     { d: "Перемістити папку в іншу (parent порожній — на верхній рівень). Застосунок спитає людину", f: { folderKey: ID_T, parent: IDQ }, ask: true },
   "folder.remove":   { d: "Прибрати папку з усім вмістом. Застосунок спитає людину", f: { folderKey: ID_T }, ask: true },
-  "block.add":       { d: "Додати блоки в папку: blocks = [{k: вид блоку з frequency_blocks, text?}]", f: { folderKey: ID_T, blocks: "blocks" } },
+  "block.add":       { d: "Додати блоки в папку: blocks = [{k, text?, id?, ...поля виду}], at — позиція (з 0; без неї — в кінець). id — свій pg… (щоб у тій самій пачці змінити цей блок). Поля виду: tbl {title, cols:[{t, ty: text|num|check|date|status}], rows:[[\"клітинка\", …]]}; task {done}; code {lang}; attach {sub: link|video|audio|file, url, title}; tabs {title, tabs:[{name, text}]}; toggle {open}; card {title, bg: plain|glass|color}; fold {folder}; page {title}. Віджети (frequency_blocks, widget:true) — так само через block.add", f: { folderKey: ID_T, blocks: "blocks", at: "int?" } },
   "block.edit":      { d: "Замінити текст блоку (нотатка, заголовок, задача, пункт списку…)", f: { folderKey: ID_T, blockId: ID_T, text: "text≤4000" } },
   "block.done":      { d: "Відмітити задачу/пункт зробленим чи зняти відмітку", f: { folderKey: ID_T, blockId: ID_T, done: "bool" } },
   "block.remove":    { d: "Прибрати блок із папки", f: { folderKey: ID_T, blockId: ID_T } },
@@ -98,6 +98,34 @@ const OPS = {
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
 // (1795940787442.9094 — старі блоки з Date.now()+Math.random()). Службові назви JS — ні.
 const BAD_ID = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
+// Поля, які можна задати при block.add для кожного виду (як BA_FIELDS у src/scripts/core/60-core-actions.js)
+const BLOCK_FIELDS = { tbl: ["title", "cols", "rows"], task: ["done"], code: ["lang"], attach: ["sub", "url", "title"],
+  tabs: ["title", "tabs"], toggle: ["open"], card: ["title", "bg"], fold: ["folder"], page: ["title"] };
+const COL_TY = ["text", "num", "check", "date", "status"];
+const URL_RE = /^(https?:\/\/|mailto:)[^\s<>"'`]{1,800}$/i;
+function checkBlock(b) {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return "кожен блок — обʼєкт {k, text?, id?, …}";
+  if (typeof b.k !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(b.k) || !blockAddable(b.k)) return "k — вид блоку з frequency_blocks («" + String(b.k).slice(0, 40) + "» нема)";
+  const ok = ["k", "text", "id"].concat(BLOCK_FIELDS[b.k] || []);
+  const extra = Object.keys(b).filter((x) => !ok.includes(x));
+  if (extra.length) return "блок «" + b.k + "»: зайві поля " + extra.map((x) => "«" + x.slice(0, 30) + "»").join(", ") + ". Можна: " + ok.join(", ");
+  if (b.text !== undefined && (typeof b.text !== "string" || b.text.length > 2000)) return "text блоку — до 2000 символів";
+  if (b.id !== undefined && (typeof b.id !== "string" || !/^pg[A-Za-z0-9]{1,40}$/.test(b.id))) return "id блоку — pg і латинські літери чи цифри (до 40)";
+  if (b.title !== undefined && (typeof b.title !== "string" || b.title.length > 80)) return "title — текст до 80";
+  for (const f of ["done", "open"]) if (b[f] !== undefined && typeof b[f] !== "boolean") return f + " — true або false";
+  if (b.lang !== undefined && (typeof b.lang !== "string" || !/^[A-Za-z0-9+#.-]{0,20}$/.test(b.lang))) return "lang — назва мови до 20 символів";
+  if (b.bg !== undefined && !["plain", "glass", "color"].includes(b.bg)) return "bg — plain, glass або color";
+  if (b.sub !== undefined && !["link", "video", "audio", "file"].includes(b.sub)) return "sub — link, video, audio або file";
+  if (b.url !== undefined && (typeof b.url !== "string" || !URL_RE.test(b.url))) return "url — https://…, http://… чи mailto:";
+  if (b.folder !== undefined && !isId(b.folder)) return "folder — id папки";
+  if (b.tabs !== undefined && !(Array.isArray(b.tabs) && b.tabs.length >= 1 && b.tabs.length <= 8 && b.tabs.every((t) => t && typeof t.name === "string" && t.name.length <= 40 && (t.text === undefined || (typeof t.text === "string" && t.text.length <= 4000)))))
+    return "tabs — 1–8 вкладок {name ≤40, text? ≤4000}";
+  if (b.cols !== undefined && !(Array.isArray(b.cols) && b.cols.length >= 1 && b.cols.length <= 12 && b.cols.every((c) => c && typeof c.t === "string" && c.t.length <= 40 && (c.ty === undefined || COL_TY.includes(c.ty)))))
+    return "cols — 1–12 колонок {t ≤40, ty: " + COL_TY.join("|") + "}";
+  if (b.rows !== undefined && !(Array.isArray(b.rows) && b.rows.length <= 100 && b.rows.every((r) => Array.isArray(r) && r.length <= 12 && r.every((v) => typeof v === "string" && v.length <= 500))))
+    return "rows — до 100 рядків, кожен — масив текстів клітинок (до 12, ≤500): [[\"Варшава\", \"Готово\", \"2026-12-24\"]]. Статус — Заплановано / У роботі / Готово, дата РРРР-ММ-ДД, галочка — так/ні";
+  return null;
+}
 const isId = (v) => (typeof v === "string" && /^[A-Za-z0-9_.:-]{1,80}$/.test(v) && !BAD_ID.has(v)) ||
   (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e16);
 function checkField(type, v) {
@@ -111,19 +139,48 @@ function checkField(type, v) {
   if (t === "num>0") return typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e9 ? null : "число більше 0";
   if (t === "emoji") return typeof v === "string" && v.length <= 16 && !/[\u0000-\u0020<>&"'`\\A-Za-z0-9]/.test(v) ? null : "один емодзі";
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
+  if (t === "fkey") return typeof v === "string" && /^f_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ папки — f_c_ і латинські літери чи цифри (до 36), напр. f_c_koncerty";
   if (t === "cells") return Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((x) => typeof x === "string" && x.length <= 500) ? null : "1–20 текстів до 500 символів";
   if (t === "blocks") {
     if (!Array.isArray(v) || !v.length || v.length > 12) return "1–12 блоків";
-    for (const b of v) {
-      if (!b || typeof b !== "object" || Array.isArray(b)) return "кожен блок — {k, text?}";
-      if (typeof b.k !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(b.k) || !blockAddable(b.k)) return "k — вид блоку з frequency_blocks (" + String(b.k).slice(0, 40) + " нема)";
-      if (b.text !== undefined && (typeof b.text !== "string" || b.text.length > 2000)) return "text блоку — до 2000 символів";
-      if (Object.keys(b).some((x) => x !== "k" && x !== "text")) return "у блоці лише k і text";
-    }
+    for (const b of v) { const e = checkBlock(b); if (e) return e; }
+    if (JSON.stringify(v).length > 60000) return "блоки завеликі (понад 60 тис. символів) — розбий";
     return null;
   }
   return "невідомий тип поля";
 }
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…" };
+const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
+// усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
+function describeOp(op) {
+  const f = OPS[op].f;
+  return Object.keys(f).map((k) => k + (f[k].endsWith("?") ? "?" : "") + " (" + hint(f[k]) + ")").join(", ");
+}
+function fieldSchema(t) {
+  const b = t.replace(/\?$/, "");
+  if (b === "id") return { anyOf: [{ type: "string", maxLength: 80 }, { type: "number" }] };
+  if (b.startsWith("text≤")) return { type: "string", maxLength: +b.slice(5) };
+  if (b === "int") return { type: "integer", minimum: -1 };
+  if (b === "bool") return { type: "boolean" };
+  if (b === "num>0") return { type: "number", exclusiveMinimum: 0 };
+  if (b === "emoji") return { type: "string", maxLength: 16 };
+  if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
+  if (b === "fkey") return { type: "string", pattern: "^f_c_[A-Za-z0-9]{1,36}$" };
+  if (b === "cells") return { type: "array", minItems: 1, maxItems: 20, items: { type: "string", maxLength: 500 } };
+  if (b === "blocks") return { type: "array", minItems: 1, maxItems: 12, items: { type: "object", required: ["k"], properties: {
+    k: { type: "string" }, text: { type: "string", maxLength: 2000 }, id: { type: "string", pattern: "^pg[A-Za-z0-9]{1,40}$" }, title: { type: "string", maxLength: 80 },
+    done: { type: "boolean" }, open: { type: "boolean" }, lang: { type: "string" }, bg: { enum: ["plain", "glass", "color"] },
+    sub: { enum: ["link", "video", "audio", "file"] }, url: { type: "string" }, folder: { type: "string" },
+    tabs: { type: "array", items: { type: "object", properties: { name: { type: "string" }, text: { type: "string" } }, required: ["name"] } },
+    cols: { type: "array", items: { type: "object", properties: { t: { type: "string" }, ty: { enum: COL_TY } }, required: ["t"] } },
+    rows: { type: "array", items: { type: "array", items: { type: "string" } } } }, additionalProperties: false } };
+  return {};
+}
+const opSchema = (op) => {
+  const f = OPS[op].f, props = {}, req = [];
+  for (const [k, t] of Object.entries(f)) { props[k] = fieldSchema(t); if (!t.endsWith("?")) req.push(k); }
+  return { type: "object", properties: { op: { const: op }, args: { type: "object", properties: props, required: req, additionalProperties: false } }, required: ["op", "args"], additionalProperties: false };
+};
 // null — доручення гаразд; інакше — зрозуміле пояснення, що не так
 function checkAction(a) {
   if (!a || typeof a !== "object" || Array.isArray(a)) return "доручення — {op, args}";
@@ -131,16 +188,18 @@ function checkAction(a) {
   if (!spec) return "невідома дія «" + String(a.op).slice(0, 40) + "». Дозволені: " + Object.keys(OPS).join(", ");
   const args = a.args === undefined ? {} : a.args;
   if (!args || typeof args !== "object" || Array.isArray(args)) return a.op + ": args — обʼєкт";
-  for (const k of Object.keys(args)) if (!Object.hasOwn(spec.f, k)) return a.op + ": зайве поле «" + k.slice(0, 40) + "»";
-  for (const [k, type] of Object.entries(spec.f)) { const e = checkField(type, args[k]); if (e) return a.op + "." + k + ": " + e; }
-  return null;
+  const tail = ". Поля " + a.op + ": " + describeOp(a.op) + " (з «?» — необовʼязкові)";
+  const extra = Object.keys(args).filter((k) => !Object.hasOwn(spec.f, k));
+  const errs = extra.length ? ["зайві поля " + extra.map((k) => "«" + k.slice(0, 40) + "»").join(", ")] : [];
+  for (const [k, type] of Object.entries(spec.f)) { const e = checkField(type, args[k]); if (e) errs.push(k + ": " + e); }
+  return errs.length ? a.op + ": " + errs.join("; ") + tail : null;
 }
 const rid = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 /* Довідник блоків — зібраний з реєстру застосунку (core/22a-blocks.js) скриптом
    tools/mcp-blocks.mjs; npm run check падає, якщо він відстав. */
 /* @blocks:start — НЕ правити руками: node tools/mcp-blocks.mjs --write */
-const BLOCKS_INFO = {"blocks":[{"k":"ai","cat":"ai","name":"Флоу AI","what":"AI-дія з цією сторінкою","en":"Flow AI","fields":"AI-дія; створює лише людина в застосунку","add":false},{"k":"weekreview","cat":"ai","name":"Огляд тижня","what":"AI-підсумок цієї сторінки, перегенерується","en":"Week review","fields":"summary — AI-підсумок; updatedAt"},{"k":"note","cat":"base","name":"Текст","what":"Звичайний абзац","en":"Text","fields":"text — текст (може містити просте форматування)"},{"k":"h1","cat":"base","name":"Заголовок 1","what":"Великий","en":"Heading 1","fields":"text — текст (може містити просте форматування)"},{"k":"h2","cat":"base","name":"Заголовок 2","what":"Середній","en":"Heading 2","fields":"text — текст (може містити просте форматування)"},{"k":"h3","cat":"base","name":"Заголовок 3","what":"Малий","en":"Heading 3","fields":"text — текст (може містити просте форматування)"},{"k":"task","cat":"base","name":"Завдання","what":"Задача з галочкою","en":"To-do","fields":"text — задача; done — true/false (галочка); prio — 'none'|'low'|'mid'|'high'; subs — [підзадачі]"},{"k":"bullet","cat":"base","name":"Маркер","what":"Список з крапками","en":"Bullet","fields":"text — текст (може містити просте форматування)"},{"k":"num","cat":"base","name":"Нумерований","what":"Список 1. 2. 3.","en":"Numbered","fields":"text — текст (може містити просте форматування)"},{"k":"photo","cat":"media","name":"Фото","what":"Картинка з пристрою","en":"Photo","fields":"title; data — картинка (у frequency_read — позначка «[картинка N]», показати — frequency_image)"},{"k":"attach","cat":"media","name":"Вкладення","what":"Посилання, відео, аудіо чи файл — визначає саме","en":"Attachment","fields":"sub — 'link'|'video'|'audio'|'file'; url; title"},{"k":"page","cat":"struct","name":"Сторінка","what":"Вкладений аркуш","en":"Page","fields":"title; children — [вкладені блоки]"},{"k":"toggle","cat":"struct","name":"Тогл","what":"Згортається","en":"Toggle","fields":"text — заголовок; open — розгорнуто; children — [вкладені блоки]"},{"k":"card","cat":"struct","name":"Картка","what":"Скло / колір / фото / рамка + вкладені блоки","en":"Card","fields":"bg — 'plain'|'glass'|'color'|'photo'; title; text; icon; children — [вкладені блоки] (для plain/photo)"},{"k":"subs","cat":"struct","name":"Підпапки","what":"Стрічка папок цієї папки, як сторіс — «＋» створює нову","en":"Subfolders","fields":"без полів: показує підпапки цієї папки (folders_cfg, де parent = ця папка)"},{"k":"fold","cat":"struct","name":"Папка","what":"Одна папка застосунку в документі — відкрити або створити нову","en":"Folder","fields":"folder — id папки з folders_cfg, яку показує блок"},{"k":"tbl","cat":"struct","name":"Таблиця","what":"Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком","en":"Table","fields":"title; cols — [{id, t: назва, ty: 'text'|'num'|'check'|'date'|'status'|'plan'}]; rows — [{id, c: {<id колонки>: значення}}]; status — 'Заплановано'|'У роботі'|'Готово'; mode 'days' — рядки-дні місяця ym, значення в days {'РРРР-ММ-ДД': {<id колонки>: значення}}"},{"k":"board","cat":"struct","name":"Дошка","what":"Сітка 12 колонок для віджетів, ресайз за кут","en":"Board","fields":"wboard — true; children — [віджети з gw/gh (розмір у сітці 12 колонок), sz, period]"},{"k":"divider","cat":"struct","name":"Роздільник","what":"Лінія між секціями","en":"Divider","fields":"без полів"},{"k":"code","cat":"base","name":"Код","what":"Моноширинний + копіювати","en":"Code","fields":"text — текст (може містити просте форматування); lang — мова коду"},{"k":"dtime","cat":"plan","name":"Час папки","what":"Блоки Планера цієї папки: день, тиждень, місяць","en":"Folder time","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dtasks","cat":"plan","name":"Справи папки","what":"Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа","en":"Folder tasks","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dcal","cat":"plan","name":"Календар папки","what":"Місяць: блоки й події папки, тап — день у Планері","en":"Folder calendar","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dmission","cat":"plan","name":"Місія папки","what":"Прогрес місії, наступний крок, дедлайн","en":"Folder mission","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dhabit","cat":"plan","name":"Трекер цілі","what":"Позначка щодня: ланцюг, шлях, сезон, росток, кільце","en":"Goal tracker","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dcount","cat":"plan","name":"Відлік до мети","what":"Скільки днів до фінішу місії","en":"Days to goal","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"countdown","cat":"plan","name":"Відлік часу","what":"До дати чи від дати: роки … секунди","en":"Countdown","fields":"віджет: дата відліку в налаштуваннях блоку","widget":true},{"k":"dsave","cat":"money","name":"Скарбничка місії","what":"Скільки зібрано на місію з цілі, ＋ ₴","en":"Mission savings jar","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dcounter","cat":"plan","name":"Лічильник місії","what":"Будь-яке число з метою: слова, кг, сторінки","en":"Mission counter","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"dphoto","cat":"plan","name":"Фото-прогрес","what":"Було → стало: перше і останнє фото місії","en":"Photo progress","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування","widget":true},{"k":"wgin","cat":"money","name":"Доходи","what":"Дохід цієї папки: тип (основний/додатковий/пасивний), ціль","en":"Income","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgout","cat":"money","name":"Витрати","what":"Витрати цієї папки з лімітом на місяць","en":"Spending","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgwallet","cat":"money","name":"Гаманець","what":"Баланс, прогноз місяця, кільця, − / ＋","en":"Wallet","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgmission","cat":"money","name":"Гроші місії","what":"Дохід, бюджет і приз місії цієї папки","en":"Mission money","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgenv","cat":"money","name":"Конверти й платежі","what":"Сума в конвертах і найближчі рядки Плану","en":"Envelopes & bills","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgwork","cat":"money","name":"Робота","what":"Години й зароблене за місяць, ＋ години сьогодні","en":"Work","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgworkpanel","cat":"money","name":"Календар годин","what":"Години → зарплата → конверти: календар місяця і розподіл","en":"Hours calendar","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgdebt","cat":"money","name":"Борги й правила","what":"Хто кому винен, серія, дисципліна","en":"Debts & rules","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"tabs","cat":"struct","name":"Таби","what":"Кілька вкладок в одному блоці","en":"Tabs","fields":"title; tabs — [{name, text}]; ti — відкрита вкладка"}],"old":[{"k":"check","upgrade_to":"task"},{"k":"list","upgrade_to":"bullet"},{"k":"numlist","upgrade_to":"num"},{"k":"bento","upgrade_to":"note"},{"k":"wplanday","upgrade_to":"dtime"},{"k":"wplanmonth","upgrade_to":"dtime"},{"k":"task","upgrade_to":null,"note":"старе «Ціль з датою» — не те саме, що новий task"},{"k":"table","upgrade_to":null},{"k":"link","upgrade_to":null},{"k":"head","upgrade_to":null},{"k":"quick","upgrade_to":null},{"k":"quote","upgrade_to":null},{"k":"calendar","upgrade_to":null},{"k":"callout","upgrade_to":null},{"k":"group","upgrade_to":null},{"k":"book","upgrade_to":null},{"k":"heatmap","upgrade_to":null},{"k":"accord","upgrade_to":null},{"k":"embed","upgrade_to":null},{"k":"audio","upgrade_to":null},{"k":"wfocus","upgrade_to":null},{"k":"wgmoney","upgrade_to":null}]};
+const BLOCKS_INFO = {"blocks":[{"k":"ai","cat":"ai","name":"Флоу AI","what":"AI-дія з цією сторінкою","en":"Flow AI","fields":"AI-дія; створює лише людина в застосунку","add":false},{"k":"weekreview","cat":"ai","name":"Огляд тижня","what":"AI-підсумок цієї сторінки, перегенерується","en":"Week review","fields":"summary — AI-підсумок; updatedAt"},{"k":"note","cat":"base","name":"Текст","what":"Звичайний абзац","en":"Text","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"h1","cat":"base","name":"Заголовок 1","what":"Великий","en":"Heading 1","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"h2","cat":"base","name":"Заголовок 2","what":"Середній","en":"Heading 2","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"h3","cat":"base","name":"Заголовок 3","what":"Малий","en":"Heading 3","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"task","cat":"base","name":"Завдання","what":"Задача з галочкою","en":"To-do","fields":"text — задача; done — true/false (галочка; можна задати при block.add); prio — 'none'|'low'|'mid'|'high'; subs — [підзадачі]"},{"k":"bullet","cat":"base","name":"Маркер","what":"Список з крапками","en":"Bullet","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"num","cat":"base","name":"Нумерований","what":"Список 1. 2. 3.","en":"Numbered","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)"},{"k":"photo","cat":"media","name":"Фото","what":"Картинка з пристрою","en":"Photo","fields":"title; data — картинка (у frequency_read — позначка «[картинка N]», показати — frequency_image)"},{"k":"attach","cat":"media","name":"Вкладення","what":"Посилання, відео, аудіо чи файл — визначає саме","en":"Attachment","fields":"sub — 'link'|'video'|'audio'|'file'; url; title"},{"k":"page","cat":"struct","name":"Сторінка","what":"Вкладений аркуш","en":"Page","fields":"title; children — [вкладені блоки]"},{"k":"toggle","cat":"struct","name":"Тогл","what":"Згортається","en":"Toggle","fields":"text — заголовок; open — розгорнуто; children — [вкладені блоки]"},{"k":"card","cat":"struct","name":"Картка","what":"Скло / колір / фото / рамка + вкладені блоки","en":"Card","fields":"bg — 'plain'|'glass'|'color'|'photo'; title; text; icon; children — [вкладені блоки] (для plain/photo)"},{"k":"subs","cat":"struct","name":"Підпапки","what":"Стрічка папок цієї папки, як сторіс — «＋» створює нову","en":"Subfolders","fields":"без полів: показує підпапки цієї папки (folders_cfg, де parent = ця папка)"},{"k":"fold","cat":"struct","name":"Папка","what":"Одна папка застосунку в документі — відкрити або створити нову","en":"Folder","fields":"folder — id папки з folders_cfg, яку показує блок"},{"k":"tbl","cat":"struct","name":"Таблиця","what":"Колонки: текст, число, галочка, дата, статус, 🔗 Планер; рядки-дні з графіком","en":"Table","fields":"title; cols — [{id, t: назва, ty: 'text'|'num'|'check'|'date'|'status'|'plan'}]; rows — [{id, c: {<id колонки>: значення}}]. При block.add: {k:'tbl', id?:'pg…', title, cols:[{t, ty}], rows:[['клітинка', …]]} — рядки як масиви текстів у порядку колонок; status — 'Заплановано'|'У роботі'|'Готово'; mode 'days' — рядки-дні місяця ym, значення в days {'РРРР-ММ-ДД': {<id колонки>: значення}}"},{"k":"board","cat":"struct","name":"Дошка","what":"Сітка 12 колонок для віджетів, ресайз за кут","en":"Board","fields":"wboard — true; children — [віджети з gw/gh (розмір у сітці 12 колонок), sz, period]"},{"k":"divider","cat":"struct","name":"Роздільник","what":"Лінія між секціями","en":"Divider","fields":"без полів"},{"k":"code","cat":"base","name":"Код","what":"Моноширинний + копіювати","en":"Code","fields":"text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є); lang — мова коду"},{"k":"dtime","cat":"plan","name":"Час папки","what":"Блоки Планера цієї папки: день, тиждень, місяць","en":"Folder time","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dtasks","cat":"plan","name":"Справи папки","what":"Справи на сьогодні з цією папкою: галочки, ☆, ＋ справа","en":"Folder tasks","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dcal","cat":"plan","name":"Календар папки","what":"Місяць: блоки й події папки, тап — день у Планері","en":"Folder calendar","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dmission","cat":"plan","name":"Місія папки","what":"Прогрес місії, наступний крок, дедлайн","en":"Folder mission","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dhabit","cat":"plan","name":"Трекер цілі","what":"Позначка щодня: ланцюг, шлях, сезон, росток, кільце","en":"Goal tracker","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dcount","cat":"plan","name":"Відлік до мети","what":"Скільки днів до фінішу місії","en":"Days to goal","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"countdown","cat":"plan","name":"Відлік часу","what":"До дати чи від дати: роки … секунди","en":"Countdown","fields":"віджет: дата відліку в налаштуваннях блоку","widget":true},{"k":"dsave","cat":"money","name":"Скарбничка місії","what":"Скільки зібрано на місію з цілі, ＋ ₴","en":"Mission savings jar","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dcounter","cat":"plan","name":"Лічильник місії","what":"Будь-яке число з метою: слова, кг, сторінки","en":"Mission counter","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"dphoto","cat":"plan","name":"Фото-прогрес","what":"Було → стало: перше і останнє фото місії","en":"Photo progress","fields":"віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).","widget":true},{"k":"wgin","cat":"money","name":"Доходи","what":"Дохід цієї папки: тип (основний/додатковий/пасивний), ціль","en":"Income","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgout","cat":"money","name":"Витрати","what":"Витрати цієї папки з лімітом на місяць","en":"Spending","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgwallet","cat":"money","name":"Гаманець","what":"Баланс, прогноз місяця, кільця, − / ＋","en":"Wallet","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgmission","cat":"money","name":"Гроші місії","what":"Дохід, бюджет і приз місії цієї папки","en":"Mission money","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgenv","cat":"money","name":"Конверти й платежі","what":"Сума в конвертах і найближчі рядки Плану","en":"Envelopes & bills","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgwork","cat":"money","name":"Робота","what":"Години й зароблене за місяць, ＋ години сьогодні","en":"Work","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgworkpanel","cat":"money","name":"Календар годин","what":"Години → зарплата → конверти: календар місяця і розподіл","en":"Hours calendar","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"wgdebt","cat":"money","name":"Борги й правила","what":"Хто кому винен, серія, дисципліна","en":"Debts & rules","fields":"вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування"},{"k":"tabs","cat":"struct","name":"Таби","what":"Кілька вкладок в одному блоці","en":"Tabs","fields":"title; tabs — [{name, text}]; ti — відкрита вкладка"}],"old":[{"k":"check","upgrade_to":"task"},{"k":"list","upgrade_to":"bullet"},{"k":"numlist","upgrade_to":"num"},{"k":"bento","upgrade_to":"note"},{"k":"wplanday","upgrade_to":"dtime"},{"k":"wplanmonth","upgrade_to":"dtime"},{"k":"task","upgrade_to":null,"note":"старе «Ціль з датою» — не те саме, що новий task"},{"k":"table","upgrade_to":null},{"k":"link","upgrade_to":null},{"k":"head","upgrade_to":null},{"k":"quick","upgrade_to":null},{"k":"quote","upgrade_to":null},{"k":"calendar","upgrade_to":null},{"k":"callout","upgrade_to":null},{"k":"group","upgrade_to":null},{"k":"book","upgrade_to":null},{"k":"heatmap","upgrade_to":null},{"k":"accord","upgrade_to":null},{"k":"embed","upgrade_to":null},{"k":"audio","upgrade_to":null},{"k":"wfocus","upgrade_to":null},{"k":"wgmoney","upgrade_to":null}]};
 /* @blocks:end */
 const blockAddable = (k) => BLOCKS_INFO.blocks.some((b) => b.k === k && b.add !== false);
 
@@ -207,6 +266,16 @@ const TOOLS = [
     annotations: { title: "Довідник блоків Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
+    name: "frequency_queue",
+    title: "Черга доручень Frequency",
+    description:
+      "Стан доручень, покладених через frequency_do: queued (чекає, поки людина відкриє Frequency), taken (виконується), " +
+      "ok (зроблено; key / ids — ключі створених папок і блоків), fail (не вийшло — msg пояснює), undone (людина натиснула «Повернути»), " +
+      "unknown (пристрій закрили посеред роботи — звір дані перед повтором). cancel — id доручень, які ще чекають: їх буде прибрано з черги.",
+    inputSchema: { type: "object", properties: { cancel: { type: "array", maxItems: 100, items: { type: "string" } } }, additionalProperties: false },
+    annotations: { title: "Черга доручень Frequency", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "frequency_do",
     title: "Доручити зміну у Frequency",
     description:
@@ -214,21 +283,20 @@ const TOOLS = [
       "(телефон чи Mac), — тим самим кодом, що й її дотик, із кнопкою «Скасувати». ПЕРЕД викликом " +
       "покажи людині в чаті, що саме зміниться (який блок, текст, таблиця), і дочекайся її згоди. " +
       "Результат з'явиться в розділі mcp_done (frequency_read) після відкриття застосунку. " +
-      "Прибрати чи перемістити цілу папку застосунок ще раз спитає в людини. Дії: " +
-      Object.entries(OPS).map(([k, v]) => k + " — " + v.d).join("; ") + ".",
+      "Прибрати чи перемістити цілу папку застосунок ще раз спитає в людини. До " + DO_MAX + " доручень за виклик; виконуються по черзі, " +
+      "тож у одній пачці можна створити папку зі своїм key і одразу додати в неї блоки зі своїми id і заповнити їх. " +
+      "dry_run: true — лише перевірка (і чи існують папки й блоки), без запису. Стан доручень — frequency_queue. " +
+      "Текст блоків: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) — HTML не підтримується. Дії й поля: " +
+      Object.entries(OPS).map(([k, v]) => k + " {" + describeOp(k) + "} — " + v.d).join("; ") + ".",
     inputSchema: {
       type: "object",
       properties: {
         actions: {
           type: "array", minItems: 1, maxItems: DO_MAX,
-          items: {
-            type: "object",
-            properties: { op: { type: "string", enum: Object.keys(OPS) }, args: { type: "object" } },
-            required: ["op"],
-            additionalProperties: false,
-          },
+          items: { anyOf: Object.keys(OPS).map(opSchema) },
         },
         note: { type: "string", description: "Коротко для людини: навіщо ці зміни (покаже застосунок)" },
+        dry_run: { type: "boolean", description: "true — лише перевірити, нічого не записувати" },
       },
       required: ["actions"],
       additionalProperties: false,
@@ -364,6 +432,31 @@ async function cloudGet(ctx, query) {
   return { ok: r.ok, status: r.status, rows: Array.isArray(rows) ? rows : [] };
 }
 
+/* dry_run: чи існують папки й блоки, на які посилаються доручення (або їх створює сама пачка — key / id).
+   Лише читання; вирішує все одно застосунок — це підказка, а не замок. */
+async function dryCheck(ctx, actions) {
+  const list = [];
+  const cfg = await readRow(ctx, "folders_cfg"); if (cfg.status === 401) return { expired: true };
+  const brd = await readRow(ctx, "board"); if (brd.status === 401) return { expired: true };
+  const folders = cfg.ok && cfg.rows[0] && cfg.rows[0].value && typeof cfg.rows[0].value === "object" ? cfg.rows[0].value : null;
+  const board = brd.ok && brd.rows[0] && brd.rows[0].value && typeof brd.rows[0].value === "object" ? brd.rows[0].value : {};
+  if (!folders) { list.push("не вдалося прочитати папки — існування не перевірено"); return { list }; }
+  const newF = new Set(), newB = new Set();
+  const hasBlock = (fk, id) => { let hit = false; (function walk(a) { (a || []).forEach((b) => { if (!b || hit) return; if (String(b.id) === String(id)) hit = true; else if (Array.isArray(b.children)) walk(b.children); }); })(Object.hasOwn(board, fk) ? board[fk] : []); return hit; };
+  actions.forEach((a, i) => {
+    const g = a.args || {}, n = i + 1;
+    if (a.op === "folder.create" && g.key) { if (Object.hasOwn(folders, g.key)) list.push(n + ": ключ " + g.key + " уже зайнятий"); newF.add(g.key); }
+    if (a.op === "block.add") (g.blocks || []).forEach((b) => { if (b && b.id) newB.add(b.id); });
+    for (const f of ["folderKey", "parent", "toFolder"]) {
+      const v = g[f]; if (v === undefined || v === null || v === "") continue;
+      if (!Object.hasOwn(folders, String(v)) && !newF.has(String(v))) list.push(n + ": папки " + String(v).slice(0, 40) + " нема (і її не створює ця пачка)");
+    }
+    if (g.blockId !== undefined && g.folderKey && !newB.has(String(g.blockId)) && !hasBlock(String(g.folderKey), g.blockId))
+      list.push(n + ": блоку " + String(g.blockId).slice(0, 40) + " нема в цій папці (і його не створює ця пачка)");
+  });
+  return { list };
+}
+
 /* ЄДИНЕ місце, де воркер пише в хмару, і ЛИШЕ в mcp_inbox (ключ — константа, не з запиту).
    prev — updated_at, з яким ми скриньку читали: якщо хтось записав її між нашим
    читанням і записом, PATCH не знайде рядка (0 рядків) — тоді перечитуємо й пробуємо
@@ -422,7 +515,9 @@ async function callTool(name, args, ctx) {
     const res = await readRow(ctx, key);
     if (res.status === 401) return { expired: true };
     if (!res.ok) return cloudFail(res);
-    if (!res.rows.length) return toolText("Розділу «" + key + "» нема або він закритий для конектора.");
+    if (!res.rows.length) return toolText(key === "mcp_done"
+      ? "Результатів ще нема: застосунок жодного разу не виконував доручень. Вони виконаються, коли людина відкриє Frequency; стан — frequency_queue."
+      : "Розділу «" + key + "» нема або він закритий для конектора.");
     const row = res.rows[0];
     let value = row.value;
     if (part) {
@@ -469,6 +564,37 @@ async function callTool(name, args, ctx) {
       ...BLOCKS_INFO,
     }));
   }
+  if (name === "frequency_queue") {
+    const cancel = args && Array.isArray(args.cancel) ? args.cancel.filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x)) : [];
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const inb = await readRow(ctx, INBOX_KEY); if (inb.status === 401) return { expired: true };
+      if (!inb.ok) return cloudFail(inb);
+      const dn = await readRow(ctx, "mcp_done"); if (dn.status === 401) return { expired: true };
+      const done = dn.ok && dn.rows[0] && dn.rows[0].value && dn.rows[0].value.items && typeof dn.rows[0].value.items === "object" ? dn.rows[0].value.items : {};
+      const row = inb.rows[0];
+      const items = row && row.value && Array.isArray(row.value.items) ? row.value.items : [];
+      const st = (it) => Object.hasOwn(done, it.id) ? done[it.id] : { st: "queued" };
+      const gone = [], busy = [];
+      if (cancel.length) {
+        cancel.forEach((id) => { const it = items.find((x) => x && x.id === id); if (!it) return; if (st(it).st === "queued") gone.push(id); else busy.push(id); });
+        if (gone.length) {
+          const value = { v: 1, items: items.filter((x) => !(x && gone.includes(x.id))) };
+          const w = await inboxWrite(ctx, value, row.updated_at);
+          if (w.expired) return { expired: true };
+          if (w.fail) return toolText("Хмара Frequency не прийняла скасування (код " + w.fail + ").", true);
+          if (!w.ok) continue;   // скринька змінилась — перечитати
+        }
+      }
+      const view = items.filter((x) => x && !gone.includes(x.id)).slice(-40).map((x) => {
+        const s0 = st(x), o = { id: x.id, op: x.op, st: s0.st };
+        if (s0.msg) o.msg = s0.msg; if (s0.key) o.key = s0.key; if (s0.ids) o.ids = s0.ids; if (s0.at) o.at = s0.at;
+        return o;
+      });
+      return toolText(JSON.stringify({ items: view, ...(cancel.length ? { cancelled: gone, not_cancelled: busy.concat(cancel.filter((id) => !gone.includes(id) && !busy.includes(id))) } : {}),
+        ...(view.some((x) => x.st === "queued") ? { hint: "queued виконаються, коли людина відкриє Frequency на телефоні чи Mac" } : {}) }));
+    }
+    return toolText("Скринька саме змінюється — спробуй ще раз за хвилину.", true);
+  }
   if (name === "frequency_do") {
     const actions = args && Array.isArray(args.actions) ? args.actions : null;
     if (!actions || !actions.length) return toolText("Потрібен список actions: [{op, args}].", true);
@@ -477,6 +603,13 @@ async function callTool(name, args, ctx) {
     for (let i = 0; i < actions.length; i++) {
       const e = checkAction(actions[i]);   // застосунок (етап 4) перевіряє кожне доручення ЗАНОВО: у базу можна писати й повз воркер
       if (e) return toolText("Доручення " + (i + 1) + " не прийнято, нічого не записано: " + e, true);
+    }
+    if (args && args.dry_run === true) {
+      const warn = await dryCheck(ctx, actions);
+      if (warn.expired) return { expired: true };
+      return toolText(JSON.stringify({ dry_run: true, valid: actions.length,
+        ...(warn.list.length ? { warnings: warn.list } : {}),
+        next: warn.list.length ? "Поля правильні, але є застереження — виправ і повтори без dry_run." : "Усе гаразд — можна викликати без dry_run. Нічого не записано." }));
     }
     const at = new Date().toISOString();
     // У скриньку — лише перелічені в OPS поля, скопійовані наново (не обʼєкт, що прийшов ззовні).

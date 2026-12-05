@@ -32,12 +32,13 @@
 
     /* Ті самі дії й поля, що OPS у воркері. tools/mcp-blocks.mjs (крок 13 npm run check) звіряє назви. */
     const ID='id', IDQ='id?';
+    const BLOCK_KEYS=new Set(['k','text','id','title','done','open','lang','bg','sub','url','folder','tabs','cols','rows']);
     const MCP_OPS={
-      'folder.create':{name:'text≤60', emoji:'emoji?', parent:IDQ},
+      'folder.create':{name:'text≤60', emoji:'emoji?', parent:IDQ, key:'fkey?'},
       'folder.rename':{folderKey:ID, name:'text≤60', emoji:'emoji?'},
       'folder.move':{folderKey:ID, parent:IDQ},
       'folder.remove':{folderKey:ID},
-      'block.add':{folderKey:ID, blocks:'blocks'},
+      'block.add':{folderKey:ID, blocks:'blocks', at:'int?'},
       'block.edit':{folderKey:ID, blockId:ID, text:'text≤4000'},
       'block.done':{folderKey:ID, blockId:ID, done:'bool'},
       'block.remove':{folderKey:ID, blockId:ID},
@@ -68,9 +69,11 @@
       if(t==='emoji') return typeof v==='string'&&v.length<=16&&!/[\u0000- <>&"'`\\A-Za-z0-9]/.test(v)?'':'не емодзі';
       if(t==='ym') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)?'':'не місяць';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
+      if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
+      // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
         &&typeof b.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(b.k)&&(b.text===undefined||(typeof b.text==='string'&&b.text.length<=2000))
-        &&Object.keys(b).every(x=>x==='k'||x==='text'))?'':'не блоки';
+        &&Object.keys(b).every(x=>BLOCK_KEYS.has(x))&&JSON.stringify(b).length<=60000)?'':'не блоки';
       return 'невідомий тип';
     }
     // {op, args} — чисті, скопійовані наново; або {why}
@@ -196,19 +199,32 @@
       // хвилину тому не має програти памʼяті цього
       try{ if(typeof window.sbPullAndLoad==='function') await window.sbPullAndLoad(); }catch(_){}
       if(!mcReady()){ await mcUpdateDone(m=>{ mine.forEach(it=>{ if(m[it.id]&&m[it.id].st==='taken'&&m[it.id].dev===dev) delete m[it.id]; }); }, ids); return; }
+      // Claude міг скасувати доручення (frequency_queue cancel) саме тоді, коли ми їх займали: перечитуємо скриньку
+      const again=await mcRead(IN); if(!again) return;
+      const still=new Set(((again.row&&again.row.value&&Array.isArray(again.row.value.items))?again.row.value.items:[]).map(x=>x&&x.id));
+      const gone=mine.filter(it=>!still.has(it.id));
       // 2) виконуємо — кожне доручення перевіряємо заново
       const res=blank(), undos=[], removed=[]; let fails=0;
+      gone.forEach(it=>{ res[it.id]={st:'cancelled', msg:'скасовано через frequency_queue — не виконано'}; });
+      const deadKeys=new Set();   // папки зі своїм key, які НЕ створились: не дописувати блоки в чужу наявну папку з таким ключем
       for(const it of mine){
+        if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);
-        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; continue; }
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&it.op==='folder.create'&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
+        const refs=['folderKey','toFolder','parent'].map(f=>c.args[f]).filter(v=>typeof v==='string');
+        if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
         let r;
         try{ r=await window.Core.run(c.op, c.args, {by:'claude', undo:false, quiet:true, wantUndo:true}); }
         catch(err){ r={ok:false, why:String(err&&err.message||err)}; }
-        if(r&&r.ok){ res[it.id]={st:'ok', msg:String(r.msg||'').slice(0,200)}; if(r.undo) undos.push({id:it.id, u:r.undo});
+        if(r&&r.ok){ res[it.id]={st:'ok', msg:String(r.msg||'').slice(0,200)};
+          if(typeof r.key==='string') res[it.id].key=r.key;   // ключ папки — Claude продовжить з ним
+          if(r.ids&&Array.isArray(r.ids.top)) res[it.id].ids=r.ids.top.concat(r.ids.inBoard||[]).map(String).slice(0,20);
+          if(r.undo) undos.push({id:it.id, u:r.undo});
           if(c.op==='folder.remove') removed.push({id:it.id, fk:c.args.folderKey}); }
         else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
         else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
         else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
+        if(!(r&&r.ok)&&c.op==='folder.create'&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
       }
       // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
       //    Є прибрана папка — тост 5 с: її стирання за 5,6 с від запуску, «Повернути» мусить встигнути.

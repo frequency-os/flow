@@ -206,7 +206,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("5 інструментів: 4 «лише читання» + frequency_do", tools.length === 5 && tools.filter((t) => t.name !== "frequency_do").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
+check("6 інструментів: 4 «лише читання» + frequency_queue + frequency_do", tools.length === 6 && tools.filter((t) => t.name !== "frequency_do" && t.name !== "frequency_queue").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -294,7 +294,7 @@ r = await tool(T, "frequency_blocks");
 r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "ai" }] } }] });
 check("block.add «Флоу AI» — відмова (створює лише людина)", r.isError && /вид блоку/.test(r.toolText), r.toolText.slice(0, 120));
 r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "nosuch" }] } }] });
-check("block.add невідомого виду — відмова", r.isError && /nosuch нема/.test(r.toolText), r.toolText.slice(0, 120));
+check("block.add невідомого виду — відмова", r.isError && /«nosuch» нема/.test(r.toolText), r.toolText.slice(0, 120));
 DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_inbox");
 
 console.log("\n── Скринька доручень (frequency_do) ──");
@@ -313,15 +313,15 @@ const n0 = inboxOf(UA).value.items.length;
 for (const [bad, why] of [
   [{ op: "board.wipe", args: {} }, "невідома дія"],
   [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1" } }, "потрібне поле"],
-  [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "x", user_id: "чужий" } }, "зайве поле"],
+  [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "x", user_id: "чужий" } }, "зайві поля"],
   [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "я".repeat(4001) } }, "текст до 4000"],
   [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "<script>", text: "x" }] } }, "вид блоку"],
   [{ op: "block.done", args: { folderKey: "f_1", blockId: "b1", done: "так" } }, "true або false"],
   [{ op: "money.expense", args: { amount: -5, label: "x" } }, "більше 0"],
   [{ op: "milestone.add", args: { goalId: "g1", t: "x", ym: "2026-13" } }, "РРРР-ММ"],
   [{ op: "table.row_add", args: { folderKey: "f_1", blockId: "t1", cells: [] } }, "1–20"],
-  [{ op: "goal.create", args: JSON.parse('{"name":"x","__proto__":{"polluted":1}}') }, "зайве поле"],
-  [{ op: "goal.create", args: { name: "x", constructor: { prototype: { p: 1 } } } }, "зайве поле"],
+  [{ op: "goal.create", args: JSON.parse('{"name":"x","__proto__":{"polluted":1}}') }, "зайві поля"],
+  [{ op: "goal.create", args: { name: "x", constructor: { prototype: { p: 1 } } } }, "зайві поля"],
   [{ op: "constructor", args: {} }, "невідома дія"],
   [{ op: "folder.rename", args: { folderKey: "__proto__", name: "x" } }, "має бути id"],
   [{ op: "folder.rename", args: { folderKey: "f_1\u202e", name: "x" } }, "має бути id"],
@@ -350,6 +350,43 @@ cloudStatus = 503;
 r = await tool(T, "frequency_do", { actions: [{ op: "goal.create", args: { name: "x" } }] });
 check("хмара лежить → чесна помилка, а не «записано»", r.isError && /не відповіла/.test(r.toolText), r.toolText);
 cloudStatus = 200;
+
+console.log("\n── Етап А: поля, свої ключі, dry_run, черга ──");
+{
+  const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
+  const fd = tl.find((t) => t.name === "frequency_do");
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 19
+    && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
+  check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
+}
+r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folder: "f_1", blocks: [{ k: "note" }] } }] });
+check("помилка перелічує ВСІ поля дії одразу", r.isError && /зайві поля «folder»/.test(r.toolText) && /folderKey: потрібне поле/.test(r.toolText) && /Поля block.add: folderKey \(id\), blocks \(масив блоків\), at\? \(ціле число\)/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "note", cols: [] }] } }] });
+check("зайве поле блоку — з переліком дозволених для цього виду", r.isError && /блок «note»: зайві поля «cols». Можна: k, text, id/.test(r.toolText), r.toolText.slice(0, 200));
+DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_inbox" && x.key !== "mcp_done");
+DATA[UA].push({ key: "folders_cfg", value: { f_1: { name: "Одна" } }, updated_at: "2026-12-05T10:00:00+00:00" });
+const big1 = { actions: [
+  { op: "folder.create", args: { name: "Концерти", key: "f_c_konc1" } },
+  { op: "block.add", args: { folderKey: "f_c_konc1", blocks: [{ k: "h1", text: "Грудень" }, { k: "note", text: "**Головне:** квитки" },
+    { k: "tbl", id: "pgkonc", title: "Концерти", cols: [{ t: "Місто", ty: "text" }, { t: "Статус", ty: "status" }, { t: "Дата", ty: "date" }], rows: [["Варшава", "Заплановано", "2026-12-20"]] }] } },
+  { op: "table.row_add", args: { folderKey: "f_c_konc1", blockId: "pgkonc", cells: ["Краків", "Заплановано", "2026-12-27"] } }] };
+r = await tool(T, "frequency_do", { ...big1, dry_run: true });
+check("dry_run: пачка «папка + блоки + таблиця» з власними ключами — без застережень і без запису", !r.isError && /"dry_run":true/.test(r.toolText) && !/warnings/.test(r.toolText) && !inboxOf(UA), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "block.edit", args: { folderKey: "f_nema", blockId: "pgx", text: "x" } }], dry_run: true });
+check("dry_run: неіснуюча папка й блок — застереження, нічого не записано", /папки f_nema нема/.test(r.toolText) && !inboxOf(UA), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", big1);
+check("та сама пачка по-справжньому — у скриньці 3 доручення", !r.isError && inboxOf(UA).value.items.length === 3 && inboxOf(UA).value.items[1].args.blocks[2].cols.length === 3, r.toolText.slice(0, 160));
+r = await tool(T, "frequency_queue", {});
+check("frequency_queue: усі 3 — queued, з підказкою", !r.isError && (r.toolText.match(/"st":"queued"/g) || []).length === 3 && /hint/.test(r.toolText), r.toolText.slice(0, 200));
+DATA[UA].push({ key: "mcp_done", value: { v: 1, items: { [inboxOf(UA).value.items[0].id]: { st: "ok", key: "f_c_konc1", msg: "Папку створено" } } }, updated_at: "2026-12-05T10:00:00+00:00" });
+const ids3 = inboxOf(UA).value.items.map((x) => x.id);
+r = await tool(T, "frequency_queue", { cancel: [ids3[0], ids3[2]] });
+check("cancel: виконане не скасовується, те, що чекає, — прибрано з черги", !r.isError && /"cancelled":\["/.test(r.toolText) && r.toolText.includes('"not_cancelled":["' + ids3[0]) && inboxOf(UA).value.items.length === 2 && !inboxOf(UA).value.items.some((x) => x.id === ids3[2]), r.toolText.slice(0, 260));
+check("у черзі видно результат зробленого (key)", /"st":"ok"/.test(r.toolText) && /"key":"f_c_konc1"/.test(r.toolText));
+DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_done");
+r = await tool(T, "frequency_read", { key: "mcp_done" });
+check("mcp_done ще нема — чесне пояснення, а не «закритий»", /Результатів ще нема/.test(r.toolText), r.toolText);
+DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_inbox" && x.key !== "folders_cfg");
 
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.

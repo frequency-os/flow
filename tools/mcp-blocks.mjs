@@ -46,10 +46,10 @@ function lit(file, marker) {
 
 /* Будова блоку в даних (board → папка → [блоки]). Звірено з Blocks.make (22a-blocks.js),
    04-table.js, 05-fold.js і справжніми даними 05.12.2026. */
-const TXT = "text — текст (може містити просте форматування)";
+const TXT = "text — текст; оформлення лише такими позначками: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) (HTML показується як є)";
 const SHAPE = {
   note: TXT, h1: TXT, h2: TXT, h3: TXT, bullet: TXT, num: TXT, code: TXT + "; lang — мова коду",
-  task: "text — задача; done — true/false (галочка); prio — 'none'|'low'|'mid'|'high'; subs — [підзадачі]",
+  task: "text — задача; done — true/false (галочка; можна задати при block.add); prio — 'none'|'low'|'mid'|'high'; subs — [підзадачі]",
   photo: "title; data — картинка (у frequency_read — позначка «[картинка N]», показати — frequency_image)",
   attach: "sub — 'link'|'video'|'audio'|'file'; url; title",
   page: "title; children — [вкладені блоки]",
@@ -57,7 +57,8 @@ const SHAPE = {
   card: "bg — 'plain'|'glass'|'color'|'photo'; title; text; icon; children — [вкладені блоки] (для plain/photo)",
   subs: "без полів: показує підпапки цієї папки (folders_cfg, де parent = ця папка)",
   fold: "folder — id папки з folders_cfg, яку показує блок",
-  tbl: "title; cols — [{id, t: назва, ty: 'text'|'num'|'check'|'date'|'status'|'plan'}]; rows — [{id, c: {<id колонки>: значення}}]; " +
+  tbl: "title; cols — [{id, t: назва, ty: 'text'|'num'|'check'|'date'|'status'|'plan'}]; rows — [{id, c: {<id колонки>: значення}}]. " +
+       "При block.add: {k:'tbl', id?:'pg…', title, cols:[{t, ty}], rows:[['клітинка', …]]} — рядки як масиви текстів у порядку колонок; " +
        "status — 'Заплановано'|'У роботі'|'Готово'; mode 'days' — рядки-дні місяця ym, значення в days {'РРРР-ММ-ДД': {<id колонки>: значення}}",
   board: "wboard — true; children — [віджети з gw/gh (розмір у сітці 12 колонок), sz, period]",
   divider: "без полів",
@@ -67,6 +68,7 @@ const SHAPE = {
   countdown: "віджет: дата відліку в налаштуваннях блоку",
 };
 const WG = "вікно в Гаманець (wgShape, 48-widgets.js): показує гроші папки (Гаманець, конверти, борги, роботу); сам блок зберігає лише вигляд (bg) і налаштування";
+const WIDGET_ADD = " Додати: block.add з цим k — ляже в дошку віджетів папки (створиться, якщо її нема).";
 const WIDGET = "віджет у дошці (board.children): показує дані застосунку (цілі, план, гроші) — сам блок зберігає лише розмір і налаштування";
 
 function build() {
@@ -80,7 +82,7 @@ function build() {
     if (!SHAPE[b.k] && !widget && !wg) warn.push(b.k);
     return {
       k: b.k, cat: b.cat, name: b.uk[0], what: b.uk[1], en: b.en[0],
-      fields: SHAPE[b.k] || (widget ? WIDGET : wg ? WG : "type = " + b.k),
+      fields: SHAPE[b.k] || (widget ? WIDGET + WIDGET_ADD : wg ? WG : "type = " + b.k),
       ...(widget ? { widget: true } : {}),
       ...(b.k === "ai" ? { add: false } : {}),
     };

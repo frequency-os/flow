@@ -31,6 +31,8 @@
         sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
         sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»',
         // етап 3 запису конектора (05.12.2026): зміни наявних блоків і папок
+        badKey:'Свій ключ папки — f_c_ і латинські літери чи цифри (до 36)', keyTaken:'Такий ключ папки вже зайнятий', badBlockId:'id блоку — pg і латинські літери чи цифри (до 40), і ще не зайнятий ніде у Frequency',
+        badBlockField:(k,f)=>'Блок «'+k+'»: поле «'+f+'» не підходить',
         noBlock:'Блок не знайдено — можливо, його вже змінили чи прибрали', noText:'У цього блоку нема тексту, який можна замінити',
         notTask:'Це не задача — відмітити не можна', notTable:'Це не таблиця', daysTable:'Таблиця днів поки змінюється лише вручну',
         noCell:'Такої клітинки нема', noRow:'Такого рядка нема', badParent:'Папку не можна вкласти саму в себе чи в свою підпапку',
@@ -60,6 +62,8 @@
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
         sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
         sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”',
+        badKey:'Own folder key — f_c_ and Latin letters or digits (up to 36)', keyTaken:'This folder key is taken', badBlockId:'Block id — pg and Latin letters or digits (up to 40), not used anywhere in Frequency yet',
+        badBlockField:(k,f)=>'Block “'+k+'”: field “'+f+'” does not fit',
         noBlock:'Block not found — it may have been changed or removed', noText:'This block has no text to replace',
         notTask:'This is not a task — it cannot be checked', notTable:'This is not a table', daysTable:'Day tables can only be changed by hand for now',
         noCell:'No such cell', noRow:'No such row', badParent:'A folder cannot go inside itself or its subfolder',
@@ -285,7 +289,7 @@
     };
 
     ACTIONS['folder.create']={
-      id:'folder.create', fields:{name:'text≤60', emoji:'emoji?', parent:'id?', goalId:'id?', tab:'id?'}, keys:['folders_cfg'],
+      id:'folder.create', fields:{name:'text≤60', emoji:'emoji?', parent:'id?', goalId:'id?', tab:'id?', key:'f_…?'}, keys:['folders_cfg'],
       ready(inp){ return foldersLoaded===true&&(!inp.goalId||caReady(['goals_data'])); },   // папки цієї сесії прочитано
       check(inp){
         const used=order.length;
@@ -299,13 +303,24 @@
         const emoji=inp.emoji!==undefined?(caStr(inp.emoji,16)||'📁'):FOLDER_EMOJIS[used%FOLDER_EMOJIS.length];
         // своя вкладка Огляду (36-chats.js) — лише для папки верхнього рівня; підпапка йде за батьком
         const tab=(!parent&&typeof inp.tab==='string'&&utById(inp.tab))?inp.tab:'';
-        return {val:{name, emoji, parent, g, used, tab}};
+        /* свій ключ (конектор Claude: створити папку й одразу додати в неї блоки однією пачкою).
+           Лише f_ + прості символи, не зайнятий і не «надгробок» видаленої папки. */
+        let key='';
+        if(inp.key!=null&&inp.key!==''){
+          /* лише власний префікс f_c_: ключі на кшталт f_space_*, f_agsk_*, f_vision_*, f_inbox — системні,
+             їх стирають старі разові прибирання (27-canvas.js) на кожному новому пристрої (рецензент даних 06.12.2026) */
+          if(typeof inp.key!=='string'||!/^f_c_[A-Za-z0-9]{1,36}$/.test(inp.key)) return {why:caT('badKey')};
+          if(Object.prototype.hasOwnProperty.call(folders,inp.key)||ceOwn(boards,inp.key)||(typeof folderTombed==='function'&&folderTombed(inp.key))) return {why:caT('keyTaken')};
+          key=inp.key;
+        }
+        return {val:{name, emoji, parent, g, used, tab, key}};
       },
       say(v){ return caT('sayFolder')(v.name); },
       run(v){
         // кілька папок поспіль (folder_build, 12-ai-agent.js) можуть потрапити в одну мілісекунду —
         // тоді друга затерла б першу; зайнятий ключ отримує випадковий хвіст (як 43-month.js)
-        let key='f_'+Date.now();
+        let key=v.key||('f_'+Date.now());
+        if(v.key&&folders[key]) throw new Error(caT('keyTaken'));
         while(folders[key]) key='f_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
         folders[key]={ key, c:FOLDER_COLORS[v.used%FOLDER_COLORS.length], emoji:v.emoji, icon:folderIconFor(v.emoji),
           name:v.name, pct:0, photo:'', flayout:'a', pinned:false, custom:true, widgets:[] };
@@ -346,25 +361,90 @@
         if(pg&&pg.classList.contains('active')&&typeof fhRender==='function') fhRender(); } }catch(_){}
       try{ renderDashboard(); }catch(_){}
     };
+    /* Поля виду блоку, які можна задати одразу при додаванні (конектор Claude, 06.12.2026): таблиця з
+       назвою, колонками й рядками, задача з галочкою, мова коду, вкладення, вкладки, тогл, картка, «Папка».
+       Кожне поле перевіряємо й приводимо до формату, який пише сам редактор; невідоме поле — відмова. */
+    const BA_FIELDS={ tbl:['title','cols','rows'], task:['done'], code:['lang'], attach:['sub','url','title'],
+      tabs:['title','tabs'], toggle:['open'], card:['title','bg'], fold:['folder'], page:['title'] };
+    const BA_TY=['text','num','check','date','status'];
+    const BA_URL=/^(https?:\/\/|mailto:)[^\s<>"'`]{1,800}$/i;
+    function baExtra(k,x){
+      const ok=BA_FIELDS[k]||[], out={};
+      for(const f of Object.keys(x)){
+        if(f==='k'||f==='text'||f==='id') continue;
+        if(ok.indexOf(f)<0) return {why:caT('badBlockField')(k,f)};
+      }
+      const bad=f=>({why:caT('badBlockField')(k,f)});
+      if(x.title!==undefined){ if(typeof x.title!=='string'||x.title.length>80) return bad('title'); out.title=caStr(x.title,80); }
+      if(k==='task'&&x.done!==undefined){ if(typeof x.done!=='boolean') return bad('done'); out.done=x.done; }
+      if(k==='toggle'&&x.open!==undefined){ if(typeof x.open!=='boolean') return bad('open'); out.open=x.open; }
+      if(k==='code'&&x.lang!==undefined){ if(typeof x.lang!=='string'||!/^[A-Za-z0-9+#.-]{0,20}$/.test(x.lang)) return bad('lang'); out.lang=x.lang; }
+      if(k==='card'&&x.bg!==undefined){ if(['plain','glass','color'].indexOf(x.bg)<0) return bad('bg'); out.bg=x.bg; }
+      if(k==='attach'){
+        if(x.sub!==undefined){ if(['link','video','audio','file'].indexOf(x.sub)<0) return bad('sub'); out.sub=x.sub; }
+        if(x.url!==undefined){ if(typeof x.url!=='string'||!BA_URL.test(x.url)) return bad('url'); out.url=x.url; }
+      }
+      if(k==='fold'&&x.folder!==undefined){ if(typeof x.folder!=='string'||!ceOwn(folders,x.folder)||!folderVisible(x.folder)) return bad('folder'); out.folder=x.folder; }
+      if(k==='tabs'&&x.tabs!==undefined){
+        if(!Array.isArray(x.tabs)||!x.tabs.length||x.tabs.length>8||!x.tabs.every(t=>t&&typeof t==='object'&&typeof t.name==='string'&&t.name.length<=40&&(t.text===undefined||(typeof t.text==='string'&&t.text.length<=4000)))) return bad('tabs');
+        out.tabs=x.tabs.map(t=>({name:caStr(t.name,40)||'—', text:String(t.text||'')}));
+      }
+      if(k==='tbl'){
+        let cols=null;
+        if(x.cols!==undefined){
+          if(!Array.isArray(x.cols)||!x.cols.length||x.cols.length>12||!x.cols.every(c=>c&&typeof c==='object'&&typeof c.t==='string'&&c.t.length<=40&&(c.ty===undefined||BA_TY.indexOf(c.ty)>=0))) return bad('cols');
+          cols=x.cols.map(c=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), t:caStr(c.t,40)||'—', ty:c.ty||'text'}));
+          out.cols=cols;
+        }
+        if(x.rows!==undefined){
+          const cc=cols||[{t:'Назва',ty:'text'},{t:'Статус',ty:'status'},{t:'Дата',ty:'date'}];   // як створює blkMake
+          if(!Array.isArray(x.rows)||x.rows.length>100||!x.rows.every(r=>Array.isArray(r)&&r.length<=cc.length&&r.every(v=>typeof v==='string'&&v.length<=500))) return bad('rows');
+          out.rows=x.rows;   // значення приводимо до типу колонок у baApply (після того, як відомі колонки)
+          for(const r of x.rows) for(let i=0;i<r.length&&i<cc.length;i++){ if(r[i]==='') continue; const c=ceCell(cc[i],r[i]); if(c.why) return {why:c.why}; }
+        }
+      }
+      return {val:out};
+    }
+    function baApply(b,k,ex){
+      ['title','done','open','lang','bg','sub','url','folder'].forEach(f=>{ if(ex[f]!==undefined) b[f]=ex[f]; });
+      if(ex.tabs){ b.tabs=ex.tabs; b.ti=0; }
+      if(k==='tbl'){
+        if(ex.cols) b.cols=ex.cols;
+        if(ex.rows){ b.rows=ex.rows.map(r=>{ const row={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), c:{}};
+          (b.cols||[]).forEach((col,i)=>{ if(i<r.length&&r[i]!==''){ const c=ceCell(col,r[i]); if(!c.why) row.c[col.id]=c.val; } }); return row; }); }
+      }
+    }
     ACTIONS['block.add']={
-      id:'block.add', fields:{folderKey:'id', blocks:'list≤'+BA_MAX+' of {k:Blocks key, text?:text≤'+BA_TXT+'}'}, keys:['board'],
+      id:'block.add', fields:{folderKey:'id', blocks:'list≤'+BA_MAX+' of {k:Blocks key, text?, id?, + поля виду (baExtra)}', at:'int?'}, keys:['board'],
       ready(){ return foldersLoaded===true; },
       check(inp){
         const fk=typeof inp.folderKey==='string'?inp.folderKey:'';
         if(!fk||fk==='fin'||fk==='work'||typeof folderVisible!=='function'||!folderVisible(fk)) return {why:caT('noFolder')};
         const list=Array.isArray(inp.blocks)?inp.blocks:[];
         if(list.length>BA_MAX) return {why:caT('manyBlocks')(BA_MAX)};
+        try{ if(JSON.stringify(list).length>64000) return {why:caT('manyBlocks')(BA_MAX)+' (і до 64 тис. символів за раз)'}; }catch(_){ return {why:caT('noBlocks')}; }
         let subs=baHasSubs(boards[fk]);
-        const items=[];
-        list.forEach(x=>{
+        const items=[], seenId=new Set(), have=new Set();
+        // свій id має бути унікальним на ВСІХ сторінках: нагадування й інше тримаються за id блоку глобально (24-reminders.js)
+        (function walk(a){ (a||[]).forEach(b=>{ if(b&&b.id!=null){ have.add(String(b.id)); if(Array.isArray(b.children)) walk(b.children); } }); })
+          ([].concat(...Object.keys(boards||{}).map(k=>Array.isArray(boards[k])?boards[k]:[])));
+        for(const x of list){
           const k=String((x&&x.k)||'');
-          if(!window.Blocks||!window.Blocks.get(k)||k==='ai') return;   // лише блоки реєстру; «Флоу AI» — ні
-          if(k==='subs'){ if(subs) return; subs=true; }
+          if(!window.Blocks||!window.Blocks.get(k)||k==='ai') continue;   // лише блоки реєстру; «Флоу AI» — ні
+          if(k==='subs'){ if(subs) continue; subs=true; }
           const text=BA_TEXT[k]?String((x&&x.text)==null?'':x.text).slice(0,BA_TXT):'';
-          items.push({k, text});
-        });
+          // свій id (щоб у тій самій пачці змінити таблицю чи текст цього блоку)
+          let id='';
+          if(x&&x.id!=null&&x.id!==''){
+            if(typeof x.id!=='string'||!/^pg[A-Za-z0-9]{1,40}$/.test(x.id)||have.has(x.id)||seenId.has(x.id)) return {why:caT('badBlockId')};
+            id=x.id; seenId.add(id);
+          }
+          const ex=baExtra(k,x||{}); if(ex.why) return {why:ex.why};
+          items.push({k, text, id, ex:ex.val});
+        }
         if(!items.length) return {why:caT('noBlocks')};
-        return {val:{fk, items, fname:(folders[fk]&&folders[fk].name)||fk}};
+        const at=Number.isInteger(inp.at)&&inp.at>=0?inp.at:null;
+        return {val:{fk, items, at, fname:(folders[fk]&&folders[fk].name)||fk}};
       },
       say(v){
         const L=v.items.map(it=>{ const n=window.Blocks.name(it.k); const nm=(n&&n.n)||it.k;
@@ -382,13 +462,17 @@
         else if(!Array.isArray(boards[v.fk])) throw new Error(caT('noFolder'));
         const arr=boards[v.fk], added=[], inBoard=[];
         let wb=baWboard(arr), wbNew=null;
+        let pos=v.at==null?null:Math.min(v.at,arr.length);   // вставити з позиції (з 0), а не в кінець
         v.items.forEach(it=>{
-          const b=window.Blocks.make(it.k, it.text?{text:it.text}:{}, {folderKey:v.fk});
+          const seed=it.text?{text:it.text}:{}; if(it.id) seed.id=it.id;
+          const b=window.Blocks.make(it.k, seed, {folderKey:v.fk});
           if(!b) return;
+          if(it.ex) baApply(b, it.k, it.ex);
           if(window.Blocks.inBoard(it.k)){
-            if(!wb){ wb=wbNew={id:'pg'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:'board', wboard:true, children:[]}; arr.push(wb); added.push(wb.id); }
+            if(!wb){ wb=wbNew={id:'pg'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:'board', wboard:true, children:[]};
+              if(pos==null) arr.push(wb); else arr.splice(pos++,0,wb); added.push(wb.id); }
             wb.children.push(b); inBoard.push(b.id);
-          } else { arr.push(b); added.push(b.id); }
+          } else { if(pos==null) arr.push(b); else arr.splice(pos++,0,b); added.push(b.id); }
         });
         saveBoard(); baFresh(v.fk);
         const n=added.length-(wbNew?1:0)+inBoard.length;
