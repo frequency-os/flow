@@ -14,6 +14,9 @@ const SELF = "https://frequency-mcp.example.workers.dev";
 const ENV = { SUPABASE_URL: SB, SUPABASE_ANON: "sb_publishable_test", ALLOWED_CLIENTS: "claude-client" };
 // Користувачі «бази»: id у справжньому вигляді (UUID), як у Supabase
 const UA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", UBIG = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", UNOBODY = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const UARR = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+const BIGIMG = "A".repeat(90000);
 
 /* ── Ключі й пропуски ── */
 const b64u = (buf) => Buffer.from(buf).toString("base64url");
@@ -40,8 +43,12 @@ let cloudStatus = 200;         // чим відповість «база»
 let jwksHits = 0;
 let jwksStatus = 200;          // чим відповість «Supabase» на прохання дати ключі підпису
 const DATA = {                 // що «база» віддала б цьому користувачу після RLS і замка
-  [UA]: [{ key: "goals_data", value: { goals: [{ id: 1, name: "Марафон" }] }, updated_at: "2026-12-04T10:00:00+00:00" }],
-  [UBIG]: [{ key: "goals_data", value: { blob: "я".repeat(150000) }, updated_at: "2026-12-04T10:00:00+00:00" }],
+  [UA]: [{ key: "goals_data", value: { goals: [{ id: 1, name: "Марафон" }] }, updated_at: "2026-12-04T10:00:00+00:00" },
+         { key: "board", value: { f_1: [{ type: "note", text: "Нотатка один" }, { type: "photo", src: "data:image/jpeg;base64," + BIGIMG }],
+                                  f_2: [{ type: "note", text: "Друга папка" }, { type: "photo", src: "data:image/png;base64," + PNG }] }, updated_at: "2026-12-05T10:00:00+00:00" },
+         { key: "photo:ph_f_1", value: "data:image/png;base64," + PNG, updated_at: "2026-12-05T10:00:00+00:00" }],
+  [UBIG]: [{ key: "goals_data", value: { a: "я".repeat(80000), b: "ю".repeat(80000) }, updated_at: "2026-12-04T10:00:00+00:00" }],
+  [UARR]: [{ key: "fin_ops", value: ["я".repeat(150000)], updated_at: "2026-12-04T10:00:00+00:00" }],
 };
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
@@ -59,7 +66,10 @@ globalThis.fetch = async (url, init = {}) => {
     // «база» віддає рядки того, чий пропуск (RLS), і лише якщо воркер сам попросив саме їх
     let rows = q.get("user_id") === "eq." + sub ? (DATA[sub] || []) : [];
     const k = q.get("key") || "";
+    const like = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
     if (k.startsWith("eq.")) rows = rows.filter((r) => r.key === k.slice(3));
+    else if (k.startsWith("not.like.")) rows = rows.filter((r) => !like(k.slice(9)).test(r.key));
+    else if (k.startsWith("like.")) rows = rows.filter((r) => like(k.slice(5)).test(r.key));
     const cols = (q.get("select") || "").split(",");
     return new Response(JSON.stringify(rows.map((r) => Object.fromEntries(cols.map((c) => [c, r[c]])))),
       { status: 200, headers: { "content-type": "application/json" } });
@@ -177,7 +187,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("2 інструменти, обидва «лише читання»", tools.length === 2 && tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64), tools.map((t) => t.name).join());
+check("3 інструменти, усі «лише читання»", tools.length === 3 && tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64), tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -201,14 +211,14 @@ check("інша адреса → 404", r.status === 404, r.status);
 console.log("\n── Інструменти ──");
 r = await tool(T, "frequency_sections");
 check("список розділів", !r.isError && /"key":"goals_data"/.test(r.toolText) && !/"value"/.test(r.toolText), r.toolText);
-check("у хмару пішов пропуск ЛЮДИНИ і публічний ключ", toCloud().length === 1 && toCloud()[0].headers.authorization === "Bearer " + T && toCloud()[0].headers.apikey === ENV.SUPABASE_ANON);
-check("список не просить фото", /key=not\.like\.photo/.test(toCloud()[0].url), toCloud()[0].url);
+check("у хмару пішов пропуск ЛЮДИНИ і публічний ключ", toCloud().length === 2 && toCloud().every((c) => c.headers.authorization === "Bearer " + T && c.headers.apikey === ENV.SUPABASE_ANON));
+check("розділи окремо від фото, фото — лише назви", /key=not\.like\.photo/.test(toCloud()[0].url) && /key=like\.photo/.test(toCloud()[1].url) && /"photos":\[\{"key":"photo:ph_f_1"/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));
 check("воркер просить лише рядки власника пропуску (user_id)", toCloud()[0].url.endsWith("&user_id=eq." + UA), toCloud()[0].url);
 r = await tool(T, "frequency_read", { key: "goals_data" });
 check("читання розділу", !r.isError && /Марафон/.test(r.toolText), r.toolText.slice(0, 80));
 r = await tool(T, "frequency_read", { key: "diary_entries_v1" });
 check("закритий розділ: «нема або закритий», без помилки", !r.isError && /нема або він закритий/.test(r.toolText), r.toolText);
-for (const k of ["photo:1", "goals_data&user_id=neq.x", "../auth", "", "a b", "x".repeat(65)]) {
+for (const k of ["photo:", "photo:../x", "goals_data&user_id=neq.x", "../auth", "", "a b", "x".repeat(65)]) {
   r = await tool(T, "frequency_read", { key: k });
   check(`дивна назва розділу ${JSON.stringify(k.slice(0, 24))} — відмова, у хмару не йдемо`, r.isError && toCloud().length === 0, r.toolText);
 }
@@ -217,7 +227,33 @@ check("без назви розділу — відмова", r.isError && toClou
 r = await tool(T, "frequency_delete_everything");
 check("невідомий інструмент → помилка -32602", r.j && r.j.error && r.j.error.code === -32602, r.text);
 r = await tool(await sign(claims({ sub: UBIG })), "frequency_read", { key: "goals_data" });
-check("великий розділ обрізається до 100 тис. символів", r.toolText.length < 100200 && /обрізано/.test(r.toolText), r.toolText.length);
+check("завеликий обʼєкт → перелік частин замість обрізаного JSON", !r.isError && /"too_big"/.test(r.toolText) && /"part":"a"/.test(r.toolText) && /"part":"b"/.test(r.toolText) && r.toolText.length < 2000, r.toolText.slice(0, 200));
+r = await tool(await sign(claims({ sub: UBIG })), "frequency_read", { key: "goals_data", part: "b" });
+check("частину великого розділу читає цілою", !r.isError && /"part":"b"/.test(r.toolText) && (r.toolText.match(/ю/g) || []).length === 80000, r.toolText.length);
+r = await tool(await sign(claims({ sub: UARR })), "frequency_read", { key: "fin_ops" });
+check("великий список (не обʼєкт) обрізається до 100 тис. символів", r.toolText.length < 100200 && /обрізано/.test(r.toolText), r.toolText.length);
+
+console.log("\n── Картинки ──");
+r = await tool(T, "frequency_read", { key: "board" });
+check("картинки в розділі замінено позначками, текст папок цілий", !r.isError && /Нотатка один/.test(r.toolText) && /Друга папка/.test(r.toolText) && !/base64/.test(r.toolText) && /\[картинка 1 · jpeg · 66 КБ — frequency_image key=board n=1\]/.test(r.toolText) && /\[картинка 2 · png/.test(r.toolText) && /"images":2/.test(r.toolText), r.toolText.slice(0, 300));
+check("розділ з картинкою на 90 тис. символів — відповідь коротка", r.toolText.length < 1000, r.toolText.length);
+r = await tool(T, "frequency_read", { key: "board", part: "f_2" });
+check("одна папка (part)", !r.isError && /Друга папка/.test(r.toolText) && !/Нотатка один/.test(r.toolText) && /"part":"f_2"/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_read", { key: "board", part: "f_нема" });
+check("неіснуюча папка — зрозуміла помилка", r.isError && /нема частини/.test(r.toolText), r.toolText);
+r = await tool(T, "frequency_read", { key: "photo:ph_f_1" });
+check("фото через frequency_read → підказка про frequency_image", r.isError && /frequency_image/.test(r.toolText), r.toolText);
+const imgOf = (r) => ((r.j && r.j.result && r.j.result.content) || []).find((c) => c.type === "image");
+r = await tool(T, "frequency_image", { key: "board", n: 2 });
+check("frequency_image: картинка з розділу як зображення", !r.isError && imgOf(r) && imgOf(r).data === PNG && imgOf(r).mimeType === "image/png", r.text.slice(0, 200));
+r = await tool(T, "frequency_image", { key: "board", n: 1 });
+check("frequency_image: та сама нумерація, що в позначках (1 = jpeg)", imgOf(r) && imgOf(r).mimeType === "image/jpeg" && imgOf(r).data === BIGIMG);
+r = await tool(T, "frequency_image", { key: "photo:ph_f_1" });
+check("frequency_image: окреме фото photo:…", !r.isError && imgOf(r) && imgOf(r).data === PNG, r.text.slice(0, 200));
+r = await tool(T, "frequency_image", { key: "board", n: 3 });
+check("frequency_image: нема такого номера — помилка", r.isError && /нема картинки/.test(r.toolText), r.toolText);
+r = await tool(T, "frequency_image", { key: "goals_data&x=1" });
+check("frequency_image: дивна назва — відмова, у хмару не йдемо", r.isError && toCloud().length === 0, r.toolText);
 r = await tool(await sign(claims({ sub: UNOBODY })), "frequency_sections");
 check("порожній акаунт — зрозуміла відповідь", !r.isError && /Відкритих розділів нема/.test(r.toolText), r.toolText);
 
@@ -235,11 +271,12 @@ const all = [];
 const orig = globalThis.fetch;
 globalThis.fetch = async (u, i = {}) => { all.push({ url: String(u), method: (i.method || "GET").toUpperCase() }); return orig(u, i); };
 await tool(T, "frequency_sections"); await tool(T, "frequency_read", { key: "goals_data" });
+await tool(T, "frequency_read", { key: "board", part: "f_1" }); await tool(T, "frequency_image", { key: "photo:ph_f_1" });
 await call({ token: T, rpc: { method: "initialize", params: {} } }); await call({ token: T, rpc: { method: "tools/list" } });
 globalThis.fetch = orig;
 check("усі запити воркера назовні — лише GET", all.length >= 2 && all.every((x) => x.method === "GET"), all.map((x) => x.method).join());
 check("воркер ходить лише до нашого Supabase", all.every((x) => x.url.startsWith(SB + "/")), all.map((x) => x.url).join(" "));
-check("у цих чотирьох викликах по ключі підпису не ходили (взято з пам'яті)", all.every((x) => !x.url.includes("jwks")), all.map((x) => x.url).join(" "));
+check("у цих викликах по ключі підпису не ходили (взято з пам'яті)", all.every((x) => !x.url.includes("jwks")), all.map((x) => x.url).join(" "));
 const src = (await import("node:fs")).readFileSync(file, "utf8");
 check("у коді воркера нема методів запису до хмари", !/method:\s*["'](POST|PATCH|PUT|DELETE)["']/.test(src));
 

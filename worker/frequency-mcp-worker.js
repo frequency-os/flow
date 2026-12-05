@@ -30,7 +30,7 @@
    Cloudflare: node worker/test-mcp-worker.mjs
    ═══════════════════════════════════════════════════════════════════ */
 
-const SERVER_INFO = { name: "frequency", title: "Frequency", version: "0.1.0" };
+const SERVER_INFO = { name: "frequency", title: "Frequency", version: "0.2.0" };
 // Версії «мови» MCP, які розуміємо; попросили іншу — відповідаємо найновішою з наших.
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 // Які права Claude має просити при вході. Без цієї підказки він міг би попросити все, що вміє
@@ -46,17 +46,28 @@ const JWKS_RETRY_MS = 5 * 1000;      // Supabase не віддав ключі �
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /* ── Інструменти ─────────────────────────────────────────────────────
-   З 05.12.2026 база відкриває конектору всі розділи, крім фото
-   (tools/sql/02-oauth-lock.sql). Обидва лише читають (readOnlyHint) і не мають доступу ні до чого,
-   крім Frequency (openWorldHint:false). Які саме розділи відкриті —
-   вирішує база, а не цей список: воркер просить, база віддає дозволене. */
+   З 05.12.2026 база відкриває конектору ВСІ розділи людини, разом із фото
+   (tools/sql/02-oauth-lock.sql). Усі три інструменти лише читають
+   (readOnlyHint) і не мають доступу ні до чого, крім Frequency
+   (openWorldHint:false). Що саме відкрито — вирішує база, а не цей список.
+
+   Картинки. У розділах вони лежать як «data:image/…;base64,…» — для Claude
+   це десятки тисяч беззмістовних літер, які витісняють справжній текст
+   (05.12.2026: у board перші 98 тис. символів зі 100 тис. — одна картинка).
+   Тому frequency_read замінює кожну на коротку позначку, а саму картинку
+   віддає frequency_image — як справжнє зображення, яке Claude бачить. */
+const IMG_RE = /^data:(image\/(?:png|jpeg|jpg|gif|webp));base64,([A-Za-z0-9+/=]+)$/;
+const MAX_IMAGE = 5 * 1000 * 1000;   // стеля одного зображення (символів base64) — більше Claude не прийме
+const KEY_RE = /^(?:photo:)?[A-Za-z0-9_.-]{1,64}$/;
+
 const TOOLS = [
   {
     name: "frequency_sections",
     title: "Розділи Frequency",
     description:
-      "Список розділів даних користувача у застосунку Frequency, відкритих для читання, " +
-      "і час останньої зміни кожного. Почни з нього, щоб дізнатись назви розділів.",
+      "Список розділів даних користувача у застосунку Frequency і час останньої зміни кожного, " +
+      "а також окремо збережені фото (photos — ключі photo:…, їх показує frequency_image). " +
+      "Почни з нього, щоб дізнатись назви розділів.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Розділи Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
@@ -66,18 +77,65 @@ const TOOLS = [
     description:
       "Вміст одного розділу Frequency у форматі JSON. Головні розділи: goals_data — цілі й місії " +
       "(кроки, бюджети, винагороди), план і задачі по днях; board — папки та їхні блоки (нотатки, " +
-      "списки, трекери); chats_v1 — чати; diary_entries_v1 і diary_books_v1 — щоденник; " +
-      "fin_ops, fin_accounts, envelopes, debts — Гаманець; wishes_board і vision_v1 — карта бажань; " +
-      "work_sessions — робочі години. Повний перелік дає frequency_sections. Лише читання.",
+      "списки, трекери; назви папок — у folders_cfg); chats_v1 — чати; diary_entries_v1 і " +
+      "diary_books_v1 — щоденник; fin_ops, fin_accounts, envelopes, debts — Гаманець; wishes_board і " +
+      "vision_v1 — карта бажань; work_sessions — робочі години. Повний перелік дає frequency_sections. " +
+      "Картинки всередині замінено позначками «[картинка N …]» — подивитись: frequency_image. " +
+      "Завеликий розділ повертається переліком частин — тоді читай частинами через part " +
+      "(для board part = id папки, наприклад f_1794749955948). Лише читання.",
     inputSchema: {
       type: "object",
-      properties: { key: { type: "string", description: "Назва розділу, наприклад goals_data" } },
+      properties: {
+        key: { type: "string", description: "Назва розділу, наприклад goals_data або board" },
+        part: { type: "string", description: "Необовʼязково: одна частина розділу (для board — id папки з folders_cfg)" },
+      },
       required: ["key"],
       additionalProperties: false,
     },
     annotations: { title: "Прочитати розділ Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
+  {
+    name: "frequency_image",
+    title: "Показати картинку з Frequency",
+    description:
+      "Повертає картинку з Frequency як зображення, яке ти бачиш. Або окреме фото: key = photo:… " +
+      "(список дає frequency_sections), або N-та картинка всередині розділу: key = board і n = номер " +
+      "з позначки «[картинка N …]» у frequency_read. Лише читання.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        key: { type: "string", description: "photo:… або назва розділу, наприклад board" },
+        n: { type: "integer", minimum: 1, description: "Номер картинки в розділі (для photo:… не потрібен)" },
+      },
+      required: ["key"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Показати картинку з Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
 ];
+
+/* Обхід значення в одному й тому самому порядку (ключі обʼєкта — як прийшли з бази),
+   тож «картинка 3» у frequency_read і frequency_image — та сама. onImg повертає заміну. */
+function walkImages(v, onImg) {
+  if (typeof v === "string") { const m = IMG_RE.exec(v); return m ? onImg(m[1], m[2]) : v; }
+  if (Array.isArray(v)) return v.map((x) => walkImages(x, onImg));
+  if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = walkImages(v[k], onImg); return o; }
+  return v;
+}
+function stripImages(value, key) {
+  let n = 0;
+  const out = walkImages(value, (mime, b64) => {
+    n++;
+    const kb = Math.round((b64.length * 3) / 4 / 1024);
+    return "[картинка " + n + " · " + mime.slice(6) + " · " + kb + " КБ — frequency_image key=" + key + " n=" + n + "]";
+  });
+  return { value: out, count: n };
+}
+function findImage(value, want) {
+  let n = 0, hit = null;
+  walkImages(value, (mime, b64) => { n++; if (n === want) hit = { mime, b64 }; return ""; });
+  return hit;
+}
 
 const json = (obj, status = 200, headers = {}) =>
   new Response(obj === null ? null : JSON.stringify(obj), {
@@ -184,28 +242,76 @@ async function cloudGet(ctx, query) {
 }
 
 const toolText = (text, isError = false) => ({ content: [{ type: "text", text }], isError });
+const cloudFail = (res) => toolText("Хмара Frequency не відповіла (код " + res.status + "). Спробуй пізніше.", true);
+const badKey = () => toolText("Потрібна назва розділу з frequency_sections, наприклад goals_data або photo:….", true);
+
+async function readRow(ctx, key) {
+  const res = await cloudGet(ctx, "?select=value,updated_at&key=eq." + encodeURIComponent(key) + "&limit=1");
+  return res;
+}
 
 async function callTool(name, args, ctx) {
+  const key = args && typeof args.key === "string" ? args.key.trim() : "";
   if (name === "frequency_sections") {
     const res = await cloudGet(ctx, "?select=key,updated_at&key=not.like.photo:*&order=key");
     if (res.status === 401) return { expired: true };
-    if (!res.ok) return toolText("Хмара Frequency не відповіла (код " + res.status + "). Спробуй пізніше.", true);
-    if (!res.rows.length) return toolText("Відкритих розділів нема: або у Frequency ще порожньо, або доступ до розділів не надано.");
-    return toolText(JSON.stringify(res.rows.map((r) => ({ key: r.key, updated_at: r.updated_at }))));
+    if (!res.ok) return cloudFail(res);
+    const ph = await cloudGet(ctx, "?select=key,updated_at&key=like.photo:*&order=key&limit=500");
+    if (ph.status === 401) return { expired: true };
+    const sections = res.rows.map((r) => ({ key: r.key, updated_at: r.updated_at }));
+    const photos = ph.ok ? ph.rows.map((r) => ({ key: r.key, updated_at: r.updated_at })) : [];
+    if (!sections.length && !photos.length) return toolText("Відкритих розділів нема: або у Frequency ще порожньо, або доступ до розділів не надано.");
+    let text = JSON.stringify({ sections, photos });
+    if (text.length > MAX_RESULT) text = text.slice(0, MAX_RESULT) + "\n…[обрізано]";
+    return toolText(text);
   }
   if (name === "frequency_read") {
-    const key = args && typeof args.key === "string" ? args.key.trim() : "";
     // Назва розділу — лише прості символи: вона йде в адресу запиту до бази.
-    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(key)) return toolText("Потрібна назва розділу з frequency_sections, наприклад goals_data.", true);
-    const res = await cloudGet(ctx, "?select=value,updated_at&key=eq." + encodeURIComponent(key) + "&limit=1");
+    if (!KEY_RE.test(key)) return badKey();
+    if (key.startsWith("photo:")) return toolText("Це фото — подивитись його можна через frequency_image з key=" + key + ".", true);
+    const part = args && typeof args.part === "string" ? args.part : "";
+    const res = await readRow(ctx, key);
     if (res.status === 401) return { expired: true };
-    if (!res.ok) return toolText("Хмара Frequency не відповіла (код " + res.status + "). Спробуй пізніше.", true);
+    if (!res.ok) return cloudFail(res);
     if (!res.rows.length) return toolText("Розділу «" + key + "» нема або він закритий для конектора.");
-    let text = JSON.stringify({ key, updated_at: res.rows[0].updated_at, value: res.rows[0].value });
+    const row = res.rows[0];
+    let value = row.value;
+    if (part) {
+      if (!value || typeof value !== "object" || Array.isArray(value) || !Object.prototype.hasOwnProperty.call(value, part)) {
+        return toolText("У розділі «" + key + "» нема частини «" + part.slice(0, 80) + "». Частини — ключі верхнього рівня (для board — id папок із folders_cfg).", true);
+      }
+      value = value[part];
+    }
+    const st = stripImages(value, key);
+    const out = { key, updated_at: row.updated_at, value: st.value };
+    if (part) out.part = part;
+    if (st.count) out.images = st.count;
+    let text = JSON.stringify(out);
     if (text.length > MAX_RESULT) {
-      text = text.slice(0, MAX_RESULT) + "\n…[обрізано: розділ завеликий, показано перші " + MAX_RESULT + " символів із " + text.length + "]";
+      // Завеликий обʼєкт — краще перелік частин, ніж обрізаний JSON, який не розібрати.
+      if (!part && st.value && typeof st.value === "object" && !Array.isArray(st.value)) {
+        const parts = Object.keys(st.value).map((k) => ({ part: k, chars: JSON.stringify(st.value[k]).length }));
+        return toolText(JSON.stringify({ key, updated_at: row.updated_at, too_big: text.length,
+          hint: "Розділ завеликий — читай частинами: frequency_read з key=" + key + " і part=<назва частини>.", parts }));
+      }
+      text = text.slice(0, MAX_RESULT) + "\n…[обрізано: показано перші " + MAX_RESULT + " символів із " + text.length + "]";
     }
     return toolText(text);
+  }
+  if (name === "frequency_image") {
+    if (!KEY_RE.test(key)) return badKey();
+    const n = args && Number.isInteger(args.n) ? args.n : 1;
+    if (n < 1 || n > 10000) return toolText("n — номер картинки з позначки «[картинка N …]», від 1.", true);
+    const res = await readRow(ctx, key);
+    if (res.status === 401) return { expired: true };
+    if (!res.ok) return cloudFail(res);
+    if (!res.rows.length) return toolText("Розділу чи фото «" + key + "» нема або він закритий для конектора.");
+    const img = findImage(res.rows[0].value, key.startsWith("photo:") ? 1 : n);
+    if (!img) return toolText("У «" + key + "» нема картинки номер " + n + ".", true);
+    if (img.b64.length > MAX_IMAGE) return toolText("Картинка завелика, щоб показати (" + Math.round(img.b64.length / 1e6) + " МБ).", true);
+    const mime = img.mime === "image/jpg" ? "image/jpeg" : img.mime;
+    return { content: [{ type: "image", data: img.b64, mimeType: mime },
+      { type: "text", text: "Картинка " + (key.startsWith("photo:") ? key : key + " №" + n) + " · " + mime }], isError: false };
   }
   return null;   // невідомий інструмент
 }
@@ -228,7 +334,7 @@ async function handleRpc(msg, ctx) {
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
         instructions:
-          "Конектор до застосунку Frequency: цілі й план, папки, щоденник, Гаманець, чати користувача. Лише читання: " +
+          "Конектор до застосунку Frequency: цілі й план, папки, щоденник, Гаманець, чати й фото користувача. Лише читання: " +
           "змінити чи додати щось у Frequency через нього не можна — чесно скажи про це, якщо попросять.",
       });
     }
@@ -238,7 +344,10 @@ async function handleRpc(msg, ctx) {
       return rpcResult(msg.id, { tools: TOOLS });
     case "tools/call": {
       const p = msg.params || {};
-      const out = await callTool(p.name, p.arguments, ctx);
+      let out;
+      // Дані з дивною будовою (напр. JSON, вкладений на десятки тисяч рівнів) не мають валити воркер у 500.
+      try { out = await callTool(p.name, p.arguments, ctx); }
+      catch (_) { out = toolText("Не вдалося прочитати: дані мають незвичну будову.", true); }
       if (out === null) return rpcError(msg.id, -32602, "Unknown tool: " + String(p.name).slice(0, 80));
       if (out.expired) return { expired: true };
       return rpcResult(msg.id, out);

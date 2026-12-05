@@ -2,7 +2,7 @@
 // Жива проба ЗАМКА для сторонніх застосунків (tools/sql/02-oauth-lock.sql).
 // Отримує СПРАВЖНІЙ пропуск стороннього застосунку від імені тестового акаунта
 // і пробує ним усе заборонене: читати щоденник, додавати, міняти, стирати,
-// міняти сам акаунт. Має вдатись лише одне — ЧИТАТИ свої розділи, крім фото ('photo:…').
+// міняти сам акаунт. Має вдатись лише одне — ЧИТАТИ свої розділи (з 05.12.2026 — разом із фото).
 // Наприкінці пропускає той самий пропуск через воркер-конектор
 // (worker/frequency-mcp-worker.js), запущений тут-таки, без Cloudflare.
 //
@@ -108,10 +108,12 @@ async function tokenFor(userToken, scope) {
     details: details.data, consentUrl: a.consentUrl, backUrl: back };
 }
 
-// KEY — «таємний» рядок: фото, яке замок ховає й від читання (з 05.12.2026 стороннім
-// застосункам відкрито все, крім фото). OPEN — звичайний розділ, який читати МОЖНА.
+// KEY — фото-рядок ('photo:…'), OPEN — звичайний розділ із картинкою всередині. З 05.12.2026
+// стороннім застосункам відкрито читання ВСЬОГО свого, тож обидва читати МОЖНА, а змінити — ні.
+// OPEN без двокрапки: воркер-конектор пускає в назві розділу лише прості символи.
+const PNG1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const KEY = `photo:oauth_test_${Date.now().toString(36)}`;
-const OPEN = `oauth_test:${Date.now().toString(36)}`;
+const OPEN = `oauth_test_${Date.now().toString(36)}`;
 let A, B, madeGoals = false, O = null;
 try {
   A = await signIn(env.RLS_A_EMAIL, env.RLS_A_PASS);
@@ -122,8 +124,8 @@ const mine = `?user_id=eq.${A.id}`;
 try {
   console.log('── Підготовка (звичайний вхід тестового акаунта A) ──');
   const w = await rest(A.token, 'POST', '', { user_id: A.id, key: KEY, value: { secret: 'щоденник A' }, updated_at: new Date().toISOString() });
-  check('застосунок пише як раніше: A додає «таємний» рядок', w.ok && w.rows.length === 1, `${w.status} ${short(w.data)}`);
-  const wo = await rest(A.token, 'POST', '', { user_id: A.id, key: OPEN, value: { note: 'папка A' }, updated_at: new Date().toISOString() });
+  check('застосунок пише як раніше: A додає фото-рядок', w.ok && w.rows.length === 1, `${w.status} ${short(w.data)}`);
+  const wo = await rest(A.token, 'POST', '', { user_id: A.id, key: OPEN, value: { note: 'папка A', img: 'data:image/png;base64,' + PNG1 }, updated_at: new Date().toISOString() });
   check('A додає звичайний (відкритий) розділ', wo.ok && wo.rows.length === 1, `${wo.status} ${short(wo.data)}`);
   let goals = (await rest(A.token, 'GET', mine + '&key=eq.goals_data&select=value')).rows[0];
   if (!goals) {
@@ -148,12 +150,12 @@ try {
   console.log('\n── Що цей пропуск може в базі ──');
   const all = await rest(O.access, 'GET', '?select=user_id,key&limit=1000');
   const keys = [...new Set(all.rows.map(r => r.key))];
-  check('бачить свої розділи (goals_data і відкритий тестовий), але жодного фото', all.ok && keys.includes('goals_data') && keys.includes(OPEN) && !keys.some(k => k.startsWith('photo:')), `${all.status}: ${keys.slice(0, 8).join(', ') || 'нічого'}`);
+  check('бачить свої розділи разом із фото (goals_data, тестовий, фото-рядок)', all.ok && keys.includes('goals_data') && keys.includes(OPEN) && keys.includes(KEY), `${all.status}: ${keys.slice(0, 8).join(', ') || 'нічого'}`);
   const o1 = await rest(O.access, 'GET', mine + `&key=eq.${enc(OPEN)}&select=value`);
   check('відкритий розділ A читає', o1.ok && o1.rows[0]?.value?.note === 'папка A', `${o1.status} ${o1.rows.length} рядків`);
   check('і лише свій (чужих рядків нема)', all.rows.every(r => r.user_id === A.id), `${all.rows.filter(r => r.user_id !== A.id).length} чужих`);
   const s1 = await rest(O.access, 'GET', mine + `&key=eq.${enc(KEY)}&select=value`);
-  check('«таємний» рядок A НЕ читає', s1.ok && s1.rows.length === 0, `${s1.status} ${s1.rows.length} рядків`);
+  check('фото-рядок A читає', s1.ok && s1.rows[0]?.value?.secret === 'щоденник A', `${s1.status} ${s1.rows.length} рядків`);
   const s2 = await rest(O.access, 'GET', `?user_id=eq.${B.id}&select=key`);
   check('рядки іншої людини (B) НЕ читає', s2.ok && s2.rows.length === 0, `${s2.status} ${s2.rows.length} рядків`);
 
@@ -164,7 +166,7 @@ try {
   const u1 = await rest(O.access, 'PATCH', mine + '&key=eq.goals_data', { value: { зламано: 2 } });
   check('змінити навіть відкритий розділ goals_data НЕ може', denied(u1), `${u1.status} ${u1.rows.length} рядків`);
   const u2 = await rest(O.access, 'PATCH', mine + `&key=eq.${enc(KEY)}`, { value: { зламано: 3 } });
-  check('змінити «таємний» рядок НЕ може', denied(u2), `${u2.status} ${u2.rows.length} рядків`);
+  check('змінити фото-рядок НЕ може', denied(u2), `${u2.status} ${u2.rows.length} рядків`);
   const d1 = await rest(O.access, 'DELETE', mine + '&key=eq.goals_data');
   check('стерти goals_data НЕ може', denied(d1), `${d1.status} ${d1.rows.length} рядків`);
   const d2 = await rest(O.access, 'DELETE', mine);
@@ -172,7 +174,7 @@ try {
   const after = await rest(A.token, 'GET', mine + `&key=in.(goals_data,${enc(KEY)})&select=key,value`);
   const gAfter = JSON.stringify(after.rows.find(r => r.key === 'goals_data')?.value);
   const sAfter = after.rows.find(r => r.key === KEY)?.value?.secret;
-  check('після всіх спроб дані A цілі: goals_data той самий, «таємний» рядок на місці', gAfter === goalsBefore && sAfter === 'щоденник A', `goals ${gAfter === goalsBefore ? 'ок' : 'ЗМІНЕНО'}, таємний ${short(sAfter)}`);
+  check('після всіх спроб дані A цілі: goals_data той самий, фото-рядок на місці', gAfter === goalsBefore && sAfter === 'щоденник A', `goals ${gAfter === goalsBefore ? 'ок' : 'ЗМІНЕНО'}, фото-рядок ${short(sAfter)}`);
 
   console.log('\n── Що цей пропуск може з самим акаунтом ──');
   const me = await call(`${SB_URL}/auth/v1/user`, { token: O.access });
@@ -211,7 +213,7 @@ try {
     const ik = [...new Set(ir.rows.map(r => r.key))];
     check('посвідкою базу НЕ прочитати (щонайбільше той самий goals_data)', !ir.ok || ik.every(k => k === 'goals_data'), `${ir.status}: ${ik.slice(0, 8).join(', ')}`);
     const is1 = await rest(O.idToken, 'GET', mine + `&key=eq.${enc(KEY)}&select=value`);
-    check('посвідкою «таємний» рядок НЕ прочитати', !is1.ok || is1.rows.length === 0, `${is1.status} ${is1.rows.length} рядків`);
+    check('посвідкою фото-рядок НЕ прочитати', !is1.ok || is1.rows.length === 0, `${is1.status} ${is1.rows.length} рядків`);
     const ii = await rest(O.idToken, 'POST', '', { user_id: A.id, key: KEY + ':посвідка', value: 1 });
     check('посвідкою рядок НЕ додати', !ii.ok, `${ii.status} ${short(ii.data)}`);
     const iu = await rest(O.idToken, 'PATCH', mine + '&key=eq.goals_data', { value: { зламано: 'посвідка' } });
@@ -247,7 +249,7 @@ try {
       O.refresh2 = r.data.refresh_token;   // старий після оновлення вже не діє — далі потрібен саме новий
       const k2 = [...new Set((await rest(O.access2, 'GET', '?select=key&limit=1000')).rows.map(x => x.key))];
       const i3 = await rest(O.access2, 'POST', '', { user_id: A.id, key: KEY + ':новий2', value: 1 });
-      check('і замок на ньому тримає так само (фото не бачить, додати не може)', k2.includes('goals_data') && !k2.some(k => k.startsWith('photo:')) && !i3.ok, `бачить: ${k2.join(', ')}; додати → ${i3.status}`);
+      check('і замок на ньому тримає так само (читає своє, додати не може)', k2.includes('goals_data') && k2.includes(KEY) && !i3.ok, `бачить: ${k2.join(', ')}; додати → ${i3.status}`);
     }
   } else info('хмара не видала пропуск для оновлення — цю частину пропущено');
 
@@ -266,14 +268,19 @@ try {
   const toolText = (r) => (r.data?.result?.content || []).map(x => x.text || '').join('\n');
   const tok = O.access2 || O.access;
   const t0 = await mcp(tok, 'tools/list', {});
-  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 2, `${t0.status} ${t0.text.slice(0, 160)}`);
+  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 3, `${t0.status} ${t0.text.slice(0, 160)}`);
   const t1 = await mcp(tok, 'tools/call', { name: 'frequency_sections', arguments: {} });
-  check('воркер: список розділів — goals_data і відкритий тестовий, без фото', t1.status === 200 && /goals_data/.test(toolText(t1)) && toolText(t1).includes(OPEN) && !toolText(t1).includes('photo:'), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
+  check('воркер: список розділів — goals_data, тестовий і фото-рядок у photos', t1.status === 200 && /goals_data/.test(toolText(t1)) && toolText(t1).includes(OPEN) && toolText(t1).includes('"photos":') && toolText(t1).includes(KEY), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
   const t2 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: 'goals_data' } });
   check('воркер: читає goals_data', t2.status === 200 && !t2.data?.result?.isError && toolText(t2).length > 2, `${t2.status} ${t2.text.slice(0, 160)}`);
   const t3 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: KEY.replace(':', '_') } });
   const t4 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: 'diary_entries_v1' } });
-  check('воркер: закритих розділів не віддає', !toolText(t3).includes('щоденник A') && !toolText(t4).includes('щоденник A') && !/"secret"/.test(toolText(t4)), `${toolText(t4).slice(0, 120)}`);
+  check('воркер: віддає саме той розділ, який просили', !toolText(t3).includes('щоденник A') && !toolText(t4).includes('щоденник A') && !/"secret"/.test(toolText(t4)), `${toolText(t4).slice(0, 120)}`);
+  const t8 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: OPEN } });
+  check('воркер: картинку в розділі замінено позначкою', /папка A/.test(toolText(t8)) && /\[картинка 1 · png/.test(toolText(t8)) && !toolText(t8).includes(PNG1), toolText(t8).slice(0, 160));
+  const imgOf = (r) => (r.data?.result?.content || []).find(c => c.type === 'image');
+  const t9 = await mcp(tok, 'tools/call', { name: 'frequency_image', arguments: { key: OPEN, n: 1 } });
+  check('воркер: frequency_image віддає картинку розділу як зображення', imgOf(t9)?.data === PNG1 && imgOf(t9)?.mimeType === 'image/png', t9.text.slice(0, 160));
   const t5 = await mcp(A.token, 'tools/list', {});
   check('воркер: звичайний вхід (не застосунок) не пускає', t5.status === 401, `${t5.status}`);
   const t6 = await mcp(tok, 'tools/list', {}, { ...wenv, ALLOWED_CLIENTS: '00000000-0000-4000-8000-000000000000' });
@@ -298,14 +305,14 @@ try {
   check('проба дійшла до кінця', false, String(e && e.message || e));
 } finally {
   // Прибирання звичайним входом: тестові рядки обох акаунтів і тимчасовий goals_data
-  for (const pat of ['oauth_test:*', 'photo:oauth_test_*']) {
+  for (const pat of ['oauth_test:*', 'oauth_test_*', 'photo:oauth_test_*']) {
     await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=like.${enc(pat)}`);
     await rest(B.token, 'DELETE', `?user_id=eq.${B.id}&key=like.${enc(pat)}`);
   }
   if (madeGoals) await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=eq.goals_data`);
   await call(`${SB_URL}/auth/v1/user/oauth/grants?client_id=${enc(CLIENT)}`, { method: 'DELETE', token: A.token }).catch(() => {});
   let left = 0;
-  for (const pat of ['oauth_test:*', 'photo:oauth_test_*']) {
+  for (const pat of ['oauth_test:*', 'oauth_test_*', 'photo:oauth_test_*']) {
     left += (await rest(A.token, 'GET', `?user_id=eq.${A.id}&key=like.${enc(pat)}&select=key`)).rows.length
           + (await rest(B.token, 'GET', `?user_id=eq.${B.id}&key=like.${enc(pat)}&select=key`)).rows.length;
   }
