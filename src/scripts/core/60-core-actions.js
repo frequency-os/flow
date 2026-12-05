@@ -421,7 +421,7 @@
        «__proto__» і не дістане службових властивостей. */
     const CE_TXT={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,toggle:1,callout:1,quote:1,section:1,card:1};
     const ceOwn=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,String(k));
-    const ceFolder=fk=>(typeof fk==='string'&&fk&&fk!=='fin'&&fk!=='work'&&ceOwn(folders,fk)&&typeof folderVisible==='function'&&folderVisible(fk))?fk:'';
+    const ceFolder=fk=>(typeof fk==='string'&&fk&&fk!=='fin'&&fk!=='work'&&ceOwn(folders,fk)&&!folders[fk].deleted&&typeof folderVisible==='function'&&folderVisible(fk))?fk:'';
     const ceFName=fk=>(ceOwn(folders,fk)&&folders[fk].name)||fk;
     // знайти блок: {arr — масив, де він лежить, i — місце, b — сам блок, pid — id батька (null — верх сторінки)}
     function ceFind(fk, bid){
@@ -716,4 +716,14 @@
     C.run=run;
     C.actions={ list:()=>Object.keys(ACTIONS), get:id=>Object.prototype.hasOwnProperty.call(ACTIONS,id)?{id, fields:ACTIONS[id].fields, keys:ACTIONS[id].keys.slice(), ask:!!ACTIONS[id].ask}:null };
     C.onChange=fn=>{ if(typeof fn==='function') listeners.push(fn); };
+    /* Що зробить дія — без запису (для однієї шторки на пачку змін Флоу, folder_edit у 12-ai-agent.js).
+       Ті самі ready / check / say, що й у run(); нічого не пише й не показує. */
+    C.preview=(id,inp)=>{
+      const a=Object.prototype.hasOwnProperty.call(ACTIONS,id)?ACTIONS[id]:null; inp=inp||{};
+      if(!a) return {ok:false, why:caT('unknown')};
+      if(!(a.ready?a.ready(inp):true)||!caReady(a.keys)) return {ok:false, why:caT('wait')};
+      let c; try{ c=a.check(inp,'flow'); }catch(err){ return {ok:false, why:String(err&&err.message||err)}; }
+      if(!c||!c.val) return {ok:false, why:(c&&c.why)||caT('unknown')};
+      return {ok:true, say:a.say(c.val), ask:!!a.ask};
+    };
   })();

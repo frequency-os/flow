@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 120 |
-| Рядків JS | 50530 |
+| Рядків JS | 50718 |
 | Файлів CSS | 58 |
 | Рядків CSS | 13653 |
-| Сутностей верхнього рівня | 4059 |
+| Сутностей верхнього рівня | 4069 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -43,7 +43,7 @@
 | `src/scripts/core/09-goals.js` | 744 | 31 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 750 | 95 |
-| `src/scripts/core/12-ai-agent.js` | 2544 | 117 |
+| `src/scripts/core/12-ai-agent.js` | 2722 | 127 |
 | `src/scripts/core/13-pets.js` | 234 | 16 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/15-flow-spot.js` | 2332 | 139 |
@@ -92,7 +92,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 492 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 719 | 40 |
+| `src/scripts/core/60-core-actions.js` | 729 | 40 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -1199,7 +1199,7 @@
 | `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:670` |
 | `aiCall` | функція | `src/scripts/core/11-ai-flow.js:693` |
 
-### `src/scripts/core/12-ai-agent.js` — 117 сутностей
+### `src/scripts/core/12-ai-agent.js` — 127 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1237,89 +1237,99 @@
 | `aiMorningMaybe` | функція | `src/scripts/core/12-ai-agent.js:345` |
 | `aiWeeklyMaybe` | функція | `src/scripts/core/12-ai-agent.js:361` |
 | `aiAgentStatusFor` | функція | `src/scripts/core/12-ai-agent.js:377` |
-| `aiTrace` | значення | `src/scripts/core/12-ai-agent.js:419` |
-| `aiPlz` | функція | `src/scripts/core/12-ai-agent.js:420` |
-| `AI_TRACE_READ` | обʼєкт | `src/scripts/core/12-ai-agent.js:424` |
-| `aiTraceReadMeta` | функція | `src/scripts/core/12-ai-agent.js:432` |
-| `aiTraceStart` | функція | `src/scripts/core/12-ai-agent.js:450` |
-| `aiTraceStep` | функція | `src/scripts/core/12-ai-agent.js:451` |
-| `aiTraceEnd` | функція | `src/scripts/core/12-ai-agent.js:468` |
-| `aiTraceRepaint` | функція | `src/scripts/core/12-ai-agent.js:475` |
-| `aiTraceFinish` | функція | `src/scripts/core/12-ai-agent.js:481` |
-| `FB_BLOCK` | обʼєкт | `src/scripts/core/12-ai-agent.js:493` |
-| `aiFbDesc` | функція | `src/scripts/core/12-ai-agent.js:497` |
-| `FLOW_TOOLS` | масив | `src/scripts/core/12-ai-agent.js:506` |
-| `AI_AGENT_ADDON` | значення | `src/scripts/core/12-ai-agent.js:638` |
-| `flowToolExec` | функція | `src/scripts/core/12-ai-agent.js:659` |
-| `aiMissionLine` | функція | `src/scripts/core/12-ai-agent.js:690` |
-| `aiJournalRead` | функція | `src/scripts/core/12-ai-agent.js:716` |
-| `flowToolRead` | функція | `src/scripts/core/12-ai-agent.js:744` |
-| `aiRemindWhen` | функція | `src/scripts/core/12-ai-agent.js:851` |
-| `flowToolPlanner` | функція | `src/scripts/core/12-ai-agent.js:858` |
-| `flowToolGoals` | функція | `src/scripts/core/12-ai-agent.js:971` |
-| `aiPlanDateValid` | функція | `src/scripts/core/12-ai-agent.js:1057` |
-| `flowToolFolderPlan` | функція | `src/scripts/core/12-ai-agent.js:1060` |
-| `FB_MAXSUB` | значення | `src/scripts/core/12-ai-agent.js:1109` |
-| `FB_TEXT` | обʼєкт | `src/scripts/core/12-ai-agent.js:1110` |
-| `fbNorm` | функція | `src/scripts/core/12-ai-agent.js:1111` |
-| `aiFbBlocks` | функція | `src/scripts/core/12-ai-agent.js:1112` |
-| `aiFbDetail` | функція | `src/scripts/core/12-ai-agent.js:1121` |
-| `flowToolFolderBuild` | функція | `src/scripts/core/12-ai-agent.js:1128` |
-| `aiFolderDocReady` | функція | `src/scripts/core/12-ai-agent.js:1244` |
-| `aiFolderDocText` | функція | `src/scripts/core/12-ai-agent.js:1247` |
-| `aiFolderDocRows` | функція | `src/scripts/core/12-ai-agent.js:1257` |
-| `flowToolFolderTasks` | функція | `src/scripts/core/12-ai-agent.js:1288` |
-| `aiToolConfirm` | функція | `src/scripts/core/12-ai-agent.js:1356` |
-| `flowToolYearPlan` | функція | `src/scripts/core/12-ai-agent.js:1379` |
-| `aiFinConfirm` | функція | `src/scripts/core/12-ai-agent.js:1402` |
-| `flowToolOpEdit` | функція | `src/scripts/core/12-ai-agent.js:1409` |
-| `aiUndoFinEdit` | функція | `src/scripts/core/12-ai-agent.js:1478` |
-| `flowToolFinance` | функція | `src/scripts/core/12-ai-agent.js:1494` |
-| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:1644` |
-| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:1694` |
-| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:1715` |
-| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:1741` |
-| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:1750` |
-| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:1807` |
-| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:1808` |
-| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:1815` |
-| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:1820` |
-| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:1825` |
-| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:1836` |
-| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:1854` |
-| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:1860` |
-| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:1936` |
-| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:1946` |
-| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:1947` |
-| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:1948` |
-| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:1952` |
-| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:1970` |
-| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:1980` |
-| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:1981` |
-| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:1986` |
-| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2067` |
-| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2075` |
-| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2095` |
-| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2139` |
-| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2143` |
-| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2174` |
-| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2179` |
-| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2189` |
-| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2190` |
-| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2200` |
-| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2201` |
-| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2203` |
-| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2215` |
-| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2229` |
-| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2236` |
-| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2243` |
-| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2263` |
-| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2271` |
-| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2289` |
-| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2312` |
-| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2402` |
-| `aiUndoGoalDone` | функція | `src/scripts/core/12-ai-agent.js:2419` |
-| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2430` |
+| `aiTrace` | значення | `src/scripts/core/12-ai-agent.js:420` |
+| `aiPlz` | функція | `src/scripts/core/12-ai-agent.js:421` |
+| `AI_TRACE_READ` | обʼєкт | `src/scripts/core/12-ai-agent.js:425` |
+| `aiTraceReadMeta` | функція | `src/scripts/core/12-ai-agent.js:433` |
+| `aiTraceStart` | функція | `src/scripts/core/12-ai-agent.js:451` |
+| `aiTraceStep` | функція | `src/scripts/core/12-ai-agent.js:452` |
+| `aiTraceEnd` | функція | `src/scripts/core/12-ai-agent.js:469` |
+| `aiTraceRepaint` | функція | `src/scripts/core/12-ai-agent.js:476` |
+| `aiTraceFinish` | функція | `src/scripts/core/12-ai-agent.js:482` |
+| `FB_BLOCK` | обʼєкт | `src/scripts/core/12-ai-agent.js:494` |
+| `aiFbDesc` | функція | `src/scripts/core/12-ai-agent.js:498` |
+| `FLOW_TOOLS` | масив | `src/scripts/core/12-ai-agent.js:507` |
+| `AI_AGENT_ADDON` | значення | `src/scripts/core/12-ai-agent.js:658` |
+| `flowToolExec` | функція | `src/scripts/core/12-ai-agent.js:679` |
+| `aiMissionLine` | функція | `src/scripts/core/12-ai-agent.js:711` |
+| `aiJournalRead` | функція | `src/scripts/core/12-ai-agent.js:737` |
+| `flowToolRead` | функція | `src/scripts/core/12-ai-agent.js:765` |
+| `aiRemindWhen` | функція | `src/scripts/core/12-ai-agent.js:872` |
+| `flowToolPlanner` | функція | `src/scripts/core/12-ai-agent.js:879` |
+| `flowToolGoals` | функція | `src/scripts/core/12-ai-agent.js:992` |
+| `aiPlanDateValid` | функція | `src/scripts/core/12-ai-agent.js:1078` |
+| `flowToolFolderPlan` | функція | `src/scripts/core/12-ai-agent.js:1081` |
+| `FB_MAXSUB` | значення | `src/scripts/core/12-ai-agent.js:1130` |
+| `FB_TEXT` | обʼєкт | `src/scripts/core/12-ai-agent.js:1131` |
+| `fbNorm` | функція | `src/scripts/core/12-ai-agent.js:1132` |
+| `aiFbBlocks` | функція | `src/scripts/core/12-ai-agent.js:1133` |
+| `aiFbDetail` | функція | `src/scripts/core/12-ai-agent.js:1142` |
+| `flowToolFolderBuild` | функція | `src/scripts/core/12-ai-agent.js:1149` |
+| `FE_OPS` | обʼєкт | `src/scripts/core/12-ai-agent.js:1266` |
+| `feUndo` | обʼєкт | `src/scripts/core/12-ai-agent.js:1268` |
+| `feOne` | функція | `src/scripts/core/12-ai-agent.js:1269` |
+| `feName` | функція | `src/scripts/core/12-ai-agent.js:1270` |
+| `feFolder` | функція | `src/scripts/core/12-ai-agent.js:1272` |
+| `feFlat` | функція | `src/scripts/core/12-ai-agent.js:1283` |
+| `feTxt` | функція | `src/scripts/core/12-ai-agent.js:1288` |
+| `feBlock` | функція | `src/scripts/core/12-ai-agent.js:1290` |
+| `feRead` | функція | `src/scripts/core/12-ai-agent.js:1298` |
+| `flowToolFolderEdit` | функція | `src/scripts/core/12-ai-agent.js:1317` |
+| `aiFolderDocReady` | функція | `src/scripts/core/12-ai-agent.js:1413` |
+| `aiFolderDocText` | функція | `src/scripts/core/12-ai-agent.js:1416` |
+| `aiFolderDocRows` | функція | `src/scripts/core/12-ai-agent.js:1426` |
+| `flowToolFolderTasks` | функція | `src/scripts/core/12-ai-agent.js:1457` |
+| `aiToolConfirm` | функція | `src/scripts/core/12-ai-agent.js:1525` |
+| `flowToolYearPlan` | функція | `src/scripts/core/12-ai-agent.js:1548` |
+| `aiFinConfirm` | функція | `src/scripts/core/12-ai-agent.js:1571` |
+| `flowToolOpEdit` | функція | `src/scripts/core/12-ai-agent.js:1578` |
+| `aiUndoFinEdit` | функція | `src/scripts/core/12-ai-agent.js:1647` |
+| `flowToolFinance` | функція | `src/scripts/core/12-ai-agent.js:1663` |
+| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:1813` |
+| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:1863` |
+| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:1884` |
+| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:1910` |
+| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:1919` |
+| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:1976` |
+| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:1977` |
+| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:1984` |
+| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:1989` |
+| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:1994` |
+| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:2005` |
+| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:2023` |
+| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:2029` |
+| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:2105` |
+| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:2116` |
+| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:2117` |
+| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:2118` |
+| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:2122` |
+| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:2140` |
+| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:2150` |
+| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:2151` |
+| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:2156` |
+| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2237` |
+| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2245` |
+| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2265` |
+| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2309` |
+| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2313` |
+| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2344` |
+| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2349` |
+| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2359` |
+| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2360` |
+| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2370` |
+| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2371` |
+| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2373` |
+| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2385` |
+| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2399` |
+| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2406` |
+| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2413` |
+| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2433` |
+| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2441` |
+| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2459` |
+| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2482` |
+| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2572` |
+| `aiUndoGoalDone` | функція | `src/scripts/core/12-ai-agent.js:2589` |
+| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2600` |
 
 ### `src/scripts/core/13-pets.js` — 16 сутностей
 
