@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 117 |
-| Рядків JS | 48099 |
+| Файлів JS | 118 |
+| Рядків JS | 48352 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
-| Сутностей верхнього рівня | 3896 |
+| Сутностей верхнього рівня | 3920 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -133,6 +133,7 @@
 | `tools/sync-fake-cloud.js` | 250 | 24 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
+| `tools/test-oauth-lock.mjs` | 253 | 24 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 726 | 35 |
@@ -4434,6 +4435,35 @@
 | `sleep` | функція | `tools/test-month.js:24` |
 | `errors` | масив | `tools/test-month.js:25` |
 | `pageMain` | функція | `tools/test-month.js:32` |
+
+### `tools/test-oauth-lock.mjs` — 24 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `ROOT` | значення | `tools/test-oauth-lock.mjs:26` |
+| `storage` | значення | `tools/test-oauth-lock.mjs:27` |
+| `SB_URL` | значення | `tools/test-oauth-lock.mjs:28` |
+| `SB_KEY` | значення | `tools/test-oauth-lock.mjs:29` |
+| `envFile` | значення | `tools/test-oauth-lock.mjs:32` |
+| `env` | обʼєкт | `tools/test-oauth-lock.mjs:33` |
+| `need` | функція | `tools/test-oauth-lock.mjs:40` |
+| `CLIENT` | значення | `tools/test-oauth-lock.mjs:42` |
+| `BACK` | значення | `tools/test-oauth-lock.mjs:44` |
+| `pass` | значення | `tools/test-oauth-lock.mjs:46` |
+| `check` | функція | `tools/test-oauth-lock.mjs:47` |
+| `info` | функція | `tools/test-oauth-lock.mjs:48` |
+| `enc` | значення | `tools/test-oauth-lock.mjs:49` |
+| `b64u` | функція | `tools/test-oauth-lock.mjs:50` |
+| `claimsOf` | функція | `tools/test-oauth-lock.mjs:51` |
+| `short` | функція | `tools/test-oauth-lock.mjs:52` |
+| `call` | функція | `tools/test-oauth-lock.mjs:54` |
+| `signIn` | функція | `tools/test-oauth-lock.mjs:65` |
+| `rest` | функція | `tools/test-oauth-lock.mjs:70` |
+| `denied` | функція | `tools/test-oauth-lock.mjs:78` |
+| `authorize` | функція | `tools/test-oauth-lock.mjs:81` |
+| `tokenFor` | функція | `tools/test-oauth-lock.mjs:91` |
+| `KEY` | значення | `tools/test-oauth-lock.mjs:109` |
+| `mine` | значення | `tools/test-oauth-lock.mjs:115` |
 
 ### `tools/test-rls.mjs` — 16 сутностей
 
