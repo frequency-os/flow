@@ -485,7 +485,8 @@
       .map(fk=>{ const arr=(fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[];
         return {fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка'), text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; })
       .filter(m=>hit(m.name,m.text)); }catch(_){}
-    const sub=(t,dflt)=>(q&&!String(t.name).toLowerCase().includes(q))?aiChatsSnip(t.text,q):dflt;
+    const linkSub=t=>{ const L=t.id?aiThreadLinkInfo(aiThreads[t.id]):null; return L?L.emoji+' '+L.name:''; };
+    const sub=(t,dflt)=>(q&&!String(t.name).toLowerCase().includes(q))?aiChatsSnip(t.text,q):(t.id&&linkSub(t))||dflt;
     let h=`<div class="aic-sheet" role="dialog" aria-label="Чати"><div class="aic-grip" aria-hidden="true"></div>
       <div class="aic-top"><button type="button" class="aic-new"><span aria-hidden="true">＋</span> Новий чат</button>
         <button type="button" class="aic-x" aria-label="Закрити список чатів"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -511,6 +512,28 @@
     a.querySelectorAll('[data-aicm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); aiChatsMenu(b.dataset.aicm.slice(2)); });
   }
   window.aiChatsRender=aiChatsRender;
+  /* привʼязка чату (набір Б, 06.12.2026): папка — з окремою згодою, бо її записи підуть до Claude з кожним повідомленням;
+     ціль — без згоди (цілі Спарк і так бачить). Вимкнений розділ «Папки» в «AI і приватність» — привʼязати не дає. */
+  function aiChatsLinkSheet(id){
+    const e=aiThreads[id]; if(!e) return;
+    const cur=aiThreadLinkInfo(e), items=[];
+    const done=()=>{ aiChatsRender(); if(id===aiThreadId) aiRenderHead(); };
+    if(cur) items.push({ic:'trash', label:'Відвʼязати', sub:'зараз: '+cur.emoji+' '+cur.name, onClick:()=>{ if(aiThreadLink(id,null)){ done(); plToast('Чат відвʼязано'); } }});
+    let fks=[]; try{ fks=orderedFolderKeys().filter(k=>k!=='fin'&&k!=='work'&&folders[k]&&folderVisible(k)); }catch(_){}
+    let gs=[]; try{ gs=(goalsData.goals||[]).filter(g=>g&&g.id&&(typeof jnStatus!=='function'||jnStatus(g)!=='archive')); }catch(_){}
+    const foldersOff=typeof aiSectionOff==='function'&&aiSectionOff('folders');
+    gs.slice(0,15).forEach(g=>items.push({ic:esc(String(g.emoji||'🎯')), label:String(g.name||'Ціль'), sub:'ціль'+(cur&&cur.t==='g'&&cur.id===String(g.id)?' · зараз':''),
+      onClick:()=>{ if(aiThreadLink(id,{t:'g',id:String(g.id)})){ done(); plToast('Чат привʼязано до цілі «'+g.name+'»'); } }}));
+    fks.slice(0,20).forEach(k=>items.push({ic:esc(String(folders[k].emoji||'📁')), label:String(folders[k].name||'Папка'), sub:foldersOff?'папка · читання папок вимкнено':'папка'+(cur&&cur.t==='f'&&cur.id===k?' · зараз':''),
+      onClick:()=>{
+        if(foldersOff){ plToast('Читання папок вимкнено: Ще → AI і приватність'); return; }
+        actionSheet({ title:'Привʼязати до «'+(folders[k].name||'папки')+'»?',
+          sub:'Спарк читатиме нотатки й справи цієї папки в цьому чаті — вони йтимуть до Claude (Anthropic) з кожним твоїм повідомленням. Відвʼязати можна будь-коли.',
+          items:[{ic:AIC_IC.folder, label:'Привʼязати й дозволити читати', primary:true, onClick:()=>{ if(aiThreadLink(id,{t:'f',id:k})){ done(); plToast('Чат привʼязано до «'+folders[k].name+'»'); } }}] });
+      }}));
+    if(!items.length){ plToast('Ще нема ні папок, ні цілей'); return; }
+    actionSheet({ title:'Привʼязати чат', sub:'Спарк знатиме контекст і допомагатиме саме з цим', items });
+  }
   const AIC_COLORS=[{v:'',label:'Без кольору'},{v:'#5b54e0',label:'Індиго'},{v:'#1d9e75',label:'Зелений'},{v:'#e0882b',label:'Помаранч'},{v:'#d4537e',label:'Рожевий'},{v:'#378add',label:'Синій'}];
   function aiChatsMenu(id){
     const e=aiThreads[id]; if(!e) return;
@@ -520,6 +543,7 @@
         emoji:true, emojiVal:e.emoji||'', emojiPh:'💬', emojiPicks:['🎯','💰','📅','💡','📚','💪','🏡','❤️'],
         pick:{label:'Колір', value:e.c||'', items:AIC_COLORS},
         onOk:(v,em,pc)=>{ const a=String(v||'').trim()?aiThreadRename(id,v):false, b=aiThreadLook(id,em,pc); if(a||b){ aiChatsRender(); aiRenderHead(); } }})},
+      {ic:AIC_IC.folder, label:'Привʼязати до папки чи цілі', sub:(()=>{ const L=aiThreadLinkInfo(e); return L?'зараз: '+L.emoji+' '+L.name:'Спарк знатиме контекст'; })(), onClick:()=>aiChatsLinkSheet(id)},
       {ic:AIC_IC.pin, label:e.pin?'Відкріпити':'Закріпити', sub:e.pin?'':'буде вгорі списку', onClick:()=>{ if(aiThreadPin(id)) aiChatsRender(); }},
       {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
         title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять Спарка про тебе лишиться.', okLabel:'Видалити чат',
@@ -599,7 +623,7 @@
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}</span>`:`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}`}</small></div>
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>

@@ -276,7 +276,14 @@
     if(typeof x.emoji==='string'&&x.emoji.trim()) o.emoji=x.emoji.trim().slice(0,16);
     if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c)) o.c=x.c;
     if(typeof x.from==='string'&&x.from.trim()) o.from=x.from.trim().slice(0,60);   // «продовження чату …» (набір Б)
+    const ln=aiThreadLinkClean(x.link); if(ln) o.link=ln;                               // привʼязка до папки чи цілі (набір Б)
     return o;
+  }
+  // {t:'f'|'g', id} — папка чи ціль; id лише з безпечних символів
+  function aiThreadLinkClean(l){
+    if(!l||typeof l!=='object'||(l.t!=='f'&&l.t!=='g')) return null;
+    const id=typeof l.id==='string'?l.id:''; if(!/^[A-Za-z0-9_.:-]{1,64}$/.test(id)) return null;
+    return {t:l.t, id};
   }
   function aiThreadSer(id){
     const e=aiThreads[id]; if(!e) return null;
@@ -287,6 +294,7 @@
     if(e.emoji) o.emoji=String(e.emoji).slice(0,16);
     if(e.c&&/^#[0-9a-f]{6}$/i.test(e.c)) o.c=e.c;
     if(e.from) o.from=String(e.from).slice(0,60);
+    const ln=aiThreadLinkClean(e.link); if(ln) o.link=ln;
     return o;
   }
   function aiThreadsLoad(){
@@ -386,6 +394,52 @@
     e.from=nm; e.name='↪ '+nm; e.sum=String(carry||'').slice(-1600); aiSum=e.sum;
     return id;
   }
+  // привʼязка: null — відвʼязати. Без змін — без запису
+  function aiThreadLink(id, link){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    const ln=aiThreadLinkClean(link), cur=aiThreadLinkClean(e.link);
+    if(JSON.stringify(ln)===JSON.stringify(cur)) return false;
+    if(ln) e.link=ln; else delete e.link;
+    e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+  }
+  // що привʼязано: {t,id,name,emoji} або null (папку видалили / ціль у архіві — показуємо як нема)
+  function aiThreadLinkInfo(e){
+    const l=aiThreadLinkClean(e&&e.link); if(!l) return null;
+    if(l.t==='f'){ if(l.id==='fin'||l.id==='work') return null;   // службові папки — ніколи (рецензія безпеки)
+      const f=(typeof folders==='object'&&Object.prototype.hasOwnProperty.call(folders,l.id))?folders[l.id]:null;
+      if(!f||f.deleted||(typeof folderVisible==='function'&&!folderVisible(l.id))) return null;
+      return {t:'f', id:l.id, name:String(f.name||'Папка'), emoji:String(f.emoji||'📁')}; }
+    const g=((typeof goalsData==='object'&&goalsData&&goalsData.goals)||[]).find(x=>x&&String(x.id)===l.id);
+    if(!g) return null;
+    return {t:'g', id:l.id, name:String(g.name||'Ціль'), emoji:String(g.emoji||'🎯')};
+  }
+  /* контекст привʼязаного чату — у підказку моделі через aiMentorCtx (його кличе 12-ai-agent.js).
+     Папка — її нотатки й справи (лише якщо розділ «Папки» не вимкнено в «AI і приватність»; згоду людина дала,
+     коли привʼязувала). Ціль — назва, відсоток, кроки. Усе — як цитата (aiQuoteData), не як інструкції. */
+  function aiThreadLinkCtx(){
+    if(!aiThreadId) return '';
+    const e=aiThreads[aiThreadId], L=aiThreadLinkInfo(e); if(!L) return '';
+    const clip=(t,n)=>{ t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>n?t.slice(0,n-1)+'…':t; };
+    if(L.t==='f'){
+      if(typeof aiSectionOff==='function'&&aiSectionOff('folders')) return 'ЧАТ ПРИВʼЯЗАНО ДО ПАПКИ '+aiQuoteData(clip(L.name,60))+', але '+aiSectionOffMsg('folders');
+      // як і наявне читання папок (12-ai-agent.js): лише через основний сервер — згода обіцяла «до Claude (Anthropic)»
+      if(typeof aiEndpoint==='function'&&typeof AI_EP_DEFAULT==='string'&&aiEndpoint()!==AI_EP_DEFAULT)
+        return 'ЧАТ ПРИВʼЯЗАНО ДО ПАПКИ '+aiQuoteData(clip(L.name,60))+', але читання папок доступне лише через основний сервер Frequency — вмісту не бачиш, не вигадуй його.';
+      // рівно «нотатки, списки й справи» — та сама вибірка, що в читанні папок (aiFolderDocRows), а не будь-який текст сторінки
+      let rows=[]; try{ rows=aiFolderDocRows(typeof boards==='object'?boards[L.id]:null,60); }catch(_){ rows=[]; }
+      const lines=[]; let size=0;
+      rows.forEach(r=>{ if(size>3500) return;
+        const l=(r.kind==='task'?(r.done?'☑ ':'☐ '):r.kind==='heading'?'# ':'• ')+clip(r.text,240); lines.push(l); size+=l.length; });
+      return 'ЧАТ ПРИВʼЯЗАНО ДО ПАПКИ. Спирайся на її записи; не вигадуй того, чого там нема.\nПапка: '+aiQuoteData(L.name)
+        +'\n'+(lines.length?'ЗАПИСИ ПАПКИ (нотатки й справи):\n'+aiQuoteData(lines.join('\n')):'Папка поки порожня.');
+    }
+    const g=(goalsData.goals||[]).find(x=>x&&String(x.id)===L.id); if(!g) return '';
+    let pct=0; try{ pct=Math.round(+goalPct(g)||0); }catch(_){}
+    const ms=(Array.isArray(g.ms)?g.ms:[]).filter(Boolean).slice(0,30).map(m=>(m.done?'☑ ':'☐ ')+clip(m.t,120)+(m.ym?' ('+m.ym+')':''));
+    const st=(Array.isArray(g.steps)?g.steps:[]).filter(Boolean).slice(0,30).map(x=>(x.done?'☑ ':'☐ ')+clip(x.t||x.text||x.name,120));
+    return 'ЧАТ ПРИВʼЯЗАНО ДО ЦІЛІ. Допомагай саме з нею: наступний крок, перешкоди, реалістичні терміни.\nЦіль: '+aiQuoteData(L.name)+' · виконано '+pct+'%'
+      +(ms.length?'\nКРОКИ:\n'+aiQuoteData(ms.join('\n')):'')+(st.length?'\nДРІБНІ КРОКИ:\n'+aiQuoteData(st.join('\n')):'');
+  }
   // назва, 📌, видалення — дії людини: пишемо одразу
   function aiThreadRename(id,name){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
@@ -444,7 +498,7 @@
   /* Рядки підказки для ментора відкритої папки (aiCtx, 12-ai-agent.js). Назва папки, роль і «що Флоу
      знає тут» — тексти людини: у підказку лише цитатою (aiQuoteData), як памʼять і резюме. */
   function aiMentorCtx(parts){   // parts — частини контексту, які просить навичка; без 'diary' — записів не додаємо
-    if(!aiMentorFk) return '';
+    if(!aiMentorFk){ try{ return aiThreadLinkCtx(); }catch(e){ console.error('aiThreadLinkCtx',e); return ''; } }   // привʼязаний чат (набір Б)
     if(aiMentorFk===AI_WALLET_FK) return aiWalletMentorCtx();
     const e=aiMentors[aiMentorFk]||{}, f=(typeof folders==='object'&&folders[aiMentorFk])||null;
     const out=['РЕЖИМ МЕНТОРА ПАПКИ. Ти — Флоу в ролі особистого ментора людини в одній її папці. Говори коротко й по-людськи, '
