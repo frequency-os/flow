@@ -71,23 +71,65 @@
     let el=document.getElementById('flowSpot');
     if(el) return el;
     el=document.createElement('div'); el.id='flowSpot';
+    /* Спрощене віконце (новий вигляд, 05.12.2026). Ярослав: «забитий всім і нічого не понятно… треба,
+       щоб він розумів, що він у цій папці, щоб можна було спілкуватись, додати файли, розказати чи написати».
+       Тому тут лишилось: хто (тап — змінити помічника) і що він бачить · весь чат · закрити;
+       унизу — «+» (файл чи фото), поле, один мікрофон, надіслати. «Сон» переїхав у меню «⋯» вікна ШІ,
+       «виклик голосом» — туди ж (кнопку з 42-voice-island.js ховає 24-glass.css). */
+    const en=(window.flowLang&&window.flowLang())==='en';
+    const T=(uk,e)=>en?e:uk;
     el.innerHTML=`<div class="fs-head">
-        <div class="fs-pet" id="fsPet"></div><span class="fs-nm" id="fsNm"></span><span class="fs-x" id="fsPick" title="Змінити персонажа" style="margin-left:2px;width:22px;height:22px">›</span>
-        <span class="fs-ctx" id="fsCtx"></span><span class="fs-x" id="fsSleep" title="Спати">💤</span><span class="fs-x" id="fsX" style="margin-left:8px">✕</span></div>
+        <button class="fs-who" id="fsPick" title="${T('Змінити помічника','Change helper')}" aria-label="${T('Змінити помічника','Change helper')}"><span class="fs-pet" id="fsPet"></span><span class="fs-wt"><span class="fs-nm" id="fsNm"></span><span class="fs-ctx" id="fsCtx"></span></span></button>
+        <button class="fs-x" id="fsFull" title="${T('Відкрити весь чат','Open full chat')}" aria-label="${T('Відкрити весь чат','Open full chat')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>
+        <button class="fs-x" id="fsX" title="${T('Закрити','Close')}" aria-label="${T('Закрити','Close')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="fs-body" id="fsBody"></div>
       <div class="fs-chips" id="fsChips"></div>
       <div class="fs-in">
-        <button class="fs-mic" id="fsMic">🎙</button>
-        <input id="fsInput" placeholder="Скажи, що зробити…" autocomplete="off">
-        <button class="fs-send" id="fsSend">↑</button></div>`;
+        <button class="fs-add" id="fsAdd" title="${T('Додати файл або фото','Add a file or photo')}" aria-label="${T('Додати файл або фото','Add a file or photo')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input id="fsInput" placeholder="${T('Напиши або скажи…','Type or say…')}" autocomplete="off">
+        <button class="fs-mic" id="fsMic" title="${T('Говорити','Speak')}" aria-label="${T('Говорити','Speak')}">${AI_SVG.mic}</button>
+        <button class="fs-send" id="fsSend" title="${T('Надіслати','Send')}" aria-label="${T('Надіслати','Send')}">↑</button></div>`;
     document.body.appendChild(el);
     el.querySelector('#fsX').onclick=()=>flowSpotClose();
     el.querySelector('#fsPick').onclick=()=>{ flowSpotClose(); setTimeout(()=>{ if(window.petPickerSheet) window.petPickerSheet(); },120); };
-    el.querySelector('#fsSleep').onclick=()=>{ flowSpotClose(); setTimeout(()=>petSleepNow(),150); };
+    el.querySelector('#fsFull').onclick=()=>{ const c=spotCtx(); flowSpotClose(); setTimeout(()=>spotOpenFull(c),120); };
+    // файли й фото вміє весь чат («+» там: фото, документ, промти) — тому «+» веде туди й одразу відкриває вибір
+    el.querySelector('#fsAdd').onclick=()=>{ const c=spotCtx(); flowSpotClose();
+      setTimeout(()=>Promise.resolve(spotOpenFull(c)).then(()=>setTimeout(()=>{ try{ if(document.getElementById('aiScr')&&!document.getElementById('aiPlus')) aiPlusSheet(); }catch(e){ console.error('spot plus',e); } },350)),120); };
     el.querySelector('#fsSend').onclick=()=>flowSpotSend(el.querySelector('#fsInput').value);
     el.querySelector('#fsInput').addEventListener('keydown',e=>{ if(e.key==='Enter') flowSpotSend(e.target.value); });
     el.querySelector('#fsMic').onclick=()=>spotMicToggle();
     return el;
+  }
+  // рядок під іменем: простими словами, що помічник зараз бачить
+  function spotCtxLine(ctx){
+    const en=(window.flowLang&&window.flowLang())==='en';
+    if(ctx.key==='page'){
+      let nm=''; try{ nm=window.__flowPageBridge.folderName()||''; }catch(_){}
+      return nm?(en?'Sees folder “'+nm+'”':'Бачить папку «'+nm+'»'):(en?'Sees this page':'Бачить цю сторінку');
+    }
+    const names={fin:['Гаманець','Wallet'], plan:['Планер','Planner'], goals:['Цілі','Goals'], projects:['Проєкти','Projects'], home:['Огляд','Home']};
+    const n=names[ctx.key]||names.home;
+    return en?'Sees: '+n[1]:'Бачить: '+n[0];
+  }
+  /* «Весь чат» з віконця: у папці — чат САМЕ ЦІЄЇ папки (ментор, окрема історія, 11-ai-flow.js),
+     на інших екранах — загальний чат. */
+  function spotOpenFull(ctx){
+    try{
+      if(ctx&&ctx.key==='page'){
+        let fk=''; try{ fk=String(window.__flowPageBridge.curKey()||'').split('__sp_')[0]; }catch(_){}
+        if(fk&&typeof folders==='object'&&folders[fk]){
+          // не через aiMentorOpen: той першого разу одразу питає «роль ментора» — зайвий крок, коли людина
+          // просто хоче поговорити про папку. Роль лишається у смузі ментора зверху розмови.
+          if(document.getElementById('aiScr')) aiClose();
+          return aiMentorEnter(fk).then(ok=>{
+            if(!ok){ try{ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }
+            aiChatSheet(); return true;
+          });
+        }
+      }
+      aiChatSheet();
+    }catch(e){ console.error('spotOpenFull',e); }
   }
   function flowSpotToggle(){ document.body.classList.contains('spot-open')?flowSpotClose():flowSpotOpen(); }
   function flowSpotOpen(){
@@ -95,12 +137,11 @@
     const el=flowSpotEl(); const p=FLOW_PETS[petCur()]; const ctx=spotCtx();
     el.querySelector('#fsPet').innerHTML=petSVG(petCur(),32);
     el.querySelector('#fsNm').textContent=p.name;
-    el.querySelector('#fsCtx').textContent=ctx.label;
-    el.style.borderColor=p.glow+'66';
-    // без відмінків: «Скажи »+ім'я+«у» давало «Міау», «Ліраy» (аудит СДВГ, 12.10.2026)
-    el.querySelector('#fsInput').placeholder=((window.flowLang&&window.flowLang())==='en')?p.name+' is listening — what to do…':p.name+' слухає — що зробити…';
+    el.querySelector('#fsCtx').textContent=spotCtxLine(ctx);   // словами: «Бачить папку «Ремонт»»
+    // без імені в полі: «Скажи »+ім'я+«у» давало «Міау», «Ліраy» (аудит СДВГ, 12.10.2026); тепер просто «Напиши або скажи…»
+    el.querySelector('#fsInput').placeholder=((window.flowLang&&window.flowLang())==='en')?'Type or say…':'Напиши або скажи…';
     const ch=el.querySelector('#fsChips');
-    ch.innerHTML=spotChips(ctx.key).map(c=>`<span class="fs-chip">${c}</span>`).join('');
+    ch.innerHTML=spotChips(ctx.key).slice(0,2).map(c=>`<span class="fs-chip">${c}</span>`).join('');   // дві підказки, не три
     ch.querySelectorAll('.fs-chip').forEach(c=>c.onclick=()=>flowSpotSend(c.textContent));
     document.body.classList.add('spot-open');
     setTimeout(()=>{ try{ el.querySelector('#fsInput').focus(); }catch(_){} },250);
@@ -359,6 +400,7 @@
       <button data-m="mem" role="menuitem"><span class="ic t2">${aiIco('chip',17)}</span><div>${en?'Memory':'Памʼять'}<small>${aiMem.length} ${en?'facts':'фактів'}</small></div></button>
       <button data-m="voice" role="menuitem"><span class="ic t3">${aiIco(aiVoiceOn?'spk':'spkoff',17)}</span><div>${en?'Read answers aloud':'Озвучувати відповіді'}<small>${onOff(aiVoiceOn)}</small></div></button>
       ${wake?`<button data-m="call" role="menuitem"><span class="ic t1">${aiIco('orb',17)}</span><div>${en?'Voice call':'Виклик голосом'}<small>${onOff(wakeOn)}</small></div></button>`:''}
+      ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
     const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore'))) close(); };
     function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); }
@@ -368,6 +410,7 @@
       if(m==='mem') aiMemSheet();
       else if(m==='voice') aiVoiceToggle();
       else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+      else if(m==='sleep'){ aiClose(); setTimeout(()=>{ try{ petSleepNow(); }catch(e){ console.error('sleep',e); } },150); }   // раніше — кнопка 💤 у віконці звірка
       else aiClearAsk();
     });
     const scr=document.getElementById('aiScr'); if(!scr) return;

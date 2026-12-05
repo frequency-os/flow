@@ -111,7 +111,11 @@ html.t-flat .aiscr .ai-in input{background:var(--card);border-color:var(--line);
   font-size:16px;-webkit-backdrop-filter:none;backdrop-filter:none;}
 html.t-flat .aiscr .ai-in input::placeholder{color:var(--muted);}
 html.t-flat .aiscr .ai-mic{background:var(--card);border-color:var(--line);color:var(--text);}
+html.t-flat .aiscr .ai-mic.ai-plusb{color:var(--text);}
 html.t-flat .aiscr .ai-send{background:var(--accent-fill);box-shadow:none;}
+/* чат папки (ментор): кнопки смуги й підказки мали білі напівпрозорі рамки — на білому їх не було видно */
+html.t-flat .aiscr .ai-mbar-b,
+html.t-flat .aiscr .ai-mchips button{background:var(--card);border-color:var(--line);color:var(--text);}
 /* друга голосова кнопка («виклик голосом») переїхала в меню «⋯» */
 html.t-flat .aiscr .ai-in #fdvWakeAi{display:none;}
 
@@ -152,9 +156,24 @@ html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-i
    сторінку папки) — зливати його з вікном ШІ будемо окремим кроком. */
 html.t-flat #flowSpot{background:var(--sheet);border:1px solid var(--line);border-radius:22px;
   box-shadow:0 12px 36px var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none;}
-html.t-flat #flowSpot .fs-nm{font-size:var(--ts-subhead);}
-html.t-flat #flowSpot .fs-ctx{background:var(--sel);color:var(--accent);border-color:transparent;font-size:var(--ts-caption1);}
-html.t-flat #flowSpot .fs-x{width:36px;height:36px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);}
+/* шапка: хто й що бачить (тап — змінити помічника) · весь чат · закрити */
+html.t-flat #flowSpot .fs-head{gap:8px;margin-bottom:10px;}
+html.t-flat #flowSpot .fs-who{all:unset;box-sizing:border-box;flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:14px;}
+html.t-flat #flowSpot .fs-who:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html.t-flat #flowSpot .fs-pet{display:block;width:36px;height:36px;}
+html.t-flat #flowSpot .fs-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+html.t-flat #flowSpot .fs-nm{font-size:var(--ts-callout);font-weight:700;color:var(--text);}
+html.t-flat #flowSpot .fs-ctx{display:block;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--muted);
+  font-size:var(--ts-footnote);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.t-flat #flowSpot .fs-x{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  cursor:pointer;background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* рядок вводу: «+» · поле · один мікрофон · надіслати; «виклик голосом» — у меню «⋯» вікна ШІ */
+html.t-flat #flowSpot .fs-add{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  cursor:pointer;background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html.t-flat #flowSpot #fdvWakeFs{display:none;}
+html.t-flat #flowSpot .fs-chips:empty{display:none;}
 html.t-flat #flowSpot .fs-msg{background:var(--card);border-color:var(--line);font-size:var(--ts-subhead);}
 html.t-flat #flowSpot .fs-msg.u{background:var(--accent-fill);color:#fff;}
 html.t-flat.t-light #flowSpot .fs-done{color:#1f7a45;}
