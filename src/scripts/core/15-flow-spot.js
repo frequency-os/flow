@@ -199,10 +199,10 @@
       <div class="ai-dock">
         <div class="ai-views" id="aiViews"></div>
         <div class="ai-in">
-          <button class="ai-mic ai-plusb" id="aiPlusBtn">${aiIco('plus',17)}</button>
+          <button class="ai-mic ai-plusb" id="aiPlusBtn" title="Додати: промти, памʼять, фото, документ" aria-label="Додати: промти, памʼять, фото, документ">${aiIco('plus',17)}</button>
           <input id="aiInput" placeholder="Напиши Флоу…" autocomplete="off">
-          <button class="ai-mic" id="aiMic">${AI_SVG.mic}</button>
-          <button class="ai-send" id="aiSend">${AI_SVG.send}</button>
+          <button class="ai-mic" id="aiMic" title="Диктувати" aria-label="Диктувати">${AI_SVG.mic}</button>
+          <button class="ai-send" id="aiSend" title="Надіслати" aria-label="Надіслати">${AI_SVG.send}</button>
         </div>
       </div>`;
     document.body.appendChild(scr);
@@ -300,19 +300,17 @@
   function aiRenderHead(){
     const h=document.getElementById('aiHead'); if(!h) return;
     const d=aiDayPct(); const stk=plStreak();
+    const en=(typeof flowLang==='function'&&flowLang()==='en');
     h.innerHTML=`
-      <button class="ai-back" id="aiBack">${AI_SVG.back}</button>
+      <button class="ai-back" id="aiBack" title="${en?'Back':'Назад'}" aria-label="${en?'Back':'Назад'}">${AI_SVG.back}</button>
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`<span class="ai-dot"></span>онлайн · ${d.done}/${d.tot} · 🔥${stk}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`<span class="ai-dot"></span>онлайн<span class="ai-st-x"> · ${d.done}/${d.tot} · 🔥${stk}</span>`}</small></div>
       </div>
-      <button class="ai-clear" id="aiMemBtn" title="Памʼять Флоу" style="${aiMem.length?'color:#a08bff;':''}">${aiIco('chip',16)}${aiMem.length?'<sup>'+aiMem.length+'</sup>':''}</button>
-      <button class="ai-clear" id="aiVoice" title="Голос Флоу" style="${aiVoiceOn?'color:#a08bff;':''}">${aiIco(aiVoiceOn?'spk':'spkoff',16)}</button>
-      <div class="ai-trust" id="aiTrust"><i class="${aiAuto?'':'on'}" data-a="0">Питати</i><i class="${aiAuto?'on':''}" data-a="1">Авто</i></div>
-      <button class="ai-clear" id="aiClear" title="Очистити памʼять">${AI_SVG.trash}</button>`;
+      <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
+      <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
-    h.querySelector('#aiVoice').onclick=aiVoiceToggle;
     (function(){
       const cap=h.querySelector('#aiCapPet'); if(!cap) return;
       let lp=false, tm=null;
@@ -335,13 +333,46 @@
         if(petSleeping()){ aiWakeInChat(); } else petPickerSheet();
       };
     })();
-    h.querySelectorAll('#aiTrust i').forEach(t=>t.onclick=()=>{ aiAuto=t.dataset.a==='1'; aiChatSave(); aiRenderHead(); });
-    h.querySelector('#aiMemBtn').onclick=aiMemSheet;
-    h.querySelector('#aiClear').onclick=()=>{
-      confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
-        aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
-      }});
-    };
+    h.querySelectorAll('#aiTrust i').forEach(t=>{
+      t.onclick=()=>{ aiAuto=t.dataset.a==='1'; aiChatSave(); aiRenderHead(); };
+      t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.onclick(); } };   // перемикач досяжний з клавіатури
+    });
+    h.querySelector('#aiMore').onclick=e=>{ e.stopPropagation(); aiMoreSheet(); };
+  }
+  /* ── «⋯» меню чату (новий вигляд, пакет 1.4, 05.12.2026) ──
+     Памʼять, озвучення, голосовий режим і очищення історії раніше стояли в шапці іконками
+     без підписів, а кошик — поруч з основними кнопками. Через них імені помічника на
+     телефоні лишалось 8 px із 43. Тепер у шапці головне, решта — тут, словами. */
+  function aiClearAsk(){
+    confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
+      aiChatMsgs=[]; if(!aiMentorFk) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
+    }});
+  }
+  function aiMoreSheet(){
+    const old=document.getElementById('aiMoreMenu'); if(old){ old.remove(); return; }
+    const en=(typeof flowLang==='function'&&flowLang()==='en');
+    const wake=document.getElementById('fdvWakeAi');          // кнопка «виклик голосом» з 42-voice-island.js (у рядку вводу схована)
+    const wakeOn=!!(wake&&wake.classList.contains('on'));
+    const onOff=v=>v?(en?'on':'увімкнено'):(en?'off':'вимкнено');
+    const s=document.createElement('div'); s.id='aiMoreMenu'; s.className='ai-plus ai-more'; s.setAttribute('role','menu');
+    s.innerHTML=`
+      <button data-m="mem" role="menuitem"><span class="ic t2">${aiIco('chip',17)}</span><div>${en?'Memory':'Памʼять'}<small>${aiMem.length} ${en?'facts':'фактів'}</small></div></button>
+      <button data-m="voice" role="menuitem"><span class="ic t3">${aiIco(aiVoiceOn?'spk':'spkoff',17)}</span><div>${en?'Read answers aloud':'Озвучувати відповіді'}<small>${onOff(aiVoiceOn)}</small></div></button>
+      ${wake?`<button data-m="call" role="menuitem"><span class="ic t1">${aiIco('orb',17)}</span><div>${en?'Voice call':'Виклик голосом'}<small>${onOff(wakeOn)}</small></div></button>`:''}
+      <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
+    const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore'))) close(); };
+    function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); }
+    s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      close();
+      const m=b.dataset.m;
+      if(m==='mem') aiMemSheet();
+      else if(m==='voice') aiVoiceToggle();
+      else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+      else aiClearAsk();
+    });
+    const scr=document.getElementById('aiScr'); if(!scr) return;
+    scr.appendChild(s);
+    document.addEventListener('click',onDoc,{capture:true});
   }
   /* ── 🧠 памʼять: перегляд і видалення фактів ── */
   function aiMemSheet(){

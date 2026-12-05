@@ -19,7 +19,7 @@
 html.t-flat[data-theme="fq-light"]{
   --bg:#ffffff; --bg-2:#ffffff; --card:#f4f4f5; --card-2:#eaeaec; --field:#e9e9eb;
   --text:#0f0f10; --muted:#66666b; --line:#e4e4e7;
-  --accent:#5b54e0;
+  --accent:#5b54e0; --accent-fill:#5b54e0;
   --hair:rgba(0,0,0,.05);
   --hair-2:rgba(0,0,0,.12);
   --glass:rgba(255,255,255,.72);
@@ -43,7 +43,7 @@ html.t-flat[data-theme="fq-light"]{
 html.t-flat[data-theme="fq-dark"]{
   --bg:#000000; --bg-2:#0a0a0a; --card:#161616; --card-2:#232323; --field:#1c1c1c;
   --text:#f5f5f5; --muted:#a3a3a3; --line:#262626;
-  --accent:#8c86ff;
+  --accent:#8c86ff; --accent-fill:#5b54e0;
   --hair:rgba(255,255,255,.05);
   --hair-2:rgba(255,255,255,.12);
   --glass:rgba(22,22,22,.72);
@@ -66,6 +66,63 @@ html.t-flat,
 html.t-flat.t-light{
   --dp-hero:var(--card);
   --dp-hero-line:var(--line);
+}
+
+/* ══════════ ВІКНО ШІ (пакет 1.4) ══════════
+   Раніше вікно мало власні кольори, вписані прямо в правила (синьо-бузкові
+   градієнти), і не слухалось теми. Тут воно переходить на спільні значення.
+   --accent-fill — колір ЗАЛИВКИ під білий текст: однаковий в обох темах,
+   бо світлий акцент темної теми (#8c86ff) під білими літерами дав би 2,9. */
+html.t-flat .aiscr{background:var(--bg);color:var(--text);}
+html.t-flat .aiscr::before{background:none;}
+html.t-flat .aiscr .ai-aurora{display:none;}
+html.t-flat .aiscr .ai-glass{background:var(--card);border-color:var(--line);box-shadow:none;}
+
+/* шапка: один ряд, кнопки 44×44 (палець), імʼя не стискається до нуля */
+html.t-flat .aiscr .ai-back,
+html.t-flat .aiscr .ai-clear{width:44px;height:44px;border-radius:14px;color:var(--text);
+  background:var(--card);border:1px solid var(--line);box-shadow:none;}
+html.t-flat .aiscr .ai-cap{min-height:44px;}
+html.t-flat .aiscr .ai-ht b{font-size:var(--ts-subhead);color:var(--text);}
+html.t-flat .aiscr .ai-ht small{font-size:var(--ts-caption2);color:var(--muted);}
+/* на телефоні в шапці лишається «онлайн»; справи дня й серія видно нижче, у «Мій день» */
+@media (max-width:1023px){ html.t-flat .aiscr .ai-ht small .ai-st-x{display:none;} }
+html.t-flat .aiscr .ai-trust{border-color:var(--line);background:var(--card);border-radius:14px;padding:3px;}
+html.t-flat .aiscr .ai-trust i{font-size:var(--ts-caption1);padding:0 10px;min-height:36px;
+  display:inline-flex;align-items:center;color:var(--muted);border-radius:11px;}
+html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+
+/* розмова */
+html.t-flat .aiscr .ai-msg{font-size:var(--ts-subhead);font-weight:500;}
+html.t-flat .aiscr .ai-msg.u{background:var(--accent-fill);box-shadow:none;}
+html.t-flat .aiscr .ai-msg.a{background:var(--card);border-color:var(--line);color:var(--text);
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+/* кнопки-підказки: був контраст 1,44 — виглядали вимкненими */
+html.t-flat .aiscr .ai-chips button{border-color:var(--line);background:var(--card);color:var(--text);
+  font-size:var(--ts-footnote);min-height:36px;}
+
+/* рядок вводу; поле 16px — щоб iPhone не наближав сторінку при фокусі */
+html.t-flat .aiscr .ai-in input{background:var(--card);border-color:var(--line);color:var(--text);
+  font-size:16px;-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.t-flat .aiscr .ai-in input::placeholder{color:var(--muted);}
+html.t-flat .aiscr .ai-mic{background:var(--card);border-color:var(--line);color:var(--text);}
+html.t-flat .aiscr .ai-send{background:var(--accent-fill);box-shadow:none;}
+/* друга голосова кнопка («виклик голосом») переїхала в меню «⋯» */
+html.t-flat .aiscr .ai-in #fdvWakeAi{display:none;}
+
+/* випадні меню: «+» у рядку вводу і «⋯» у шапці */
+html.t-flat .aiscr .ai-plus{background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 32px var(--shadow);}
+html.t-flat .aiscr .ai-plus button{background:var(--card);color:var(--text);min-height:52px;}
+html.t-flat .aiscr .ai-plus small{color:var(--muted);}
+html.t-flat .aiscr .ai-plus .ic{background:var(--card-2);border-color:var(--line);color:var(--text);}
+html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 64px);right:12px;
+  width:min(300px,calc(100% - 24px));grid-template-columns:1fr;margin:0;}
+
+/* ноутбук: вікно стоїть ПОРУЧ із вмістом, а не поверх нього.
+   body.ai-open ставить 15-flow-spot.js, поки вікно відкрите. */
+@media (min-width:1024px){
+  html.t-flat .aiscr{box-shadow:none;border-left:1px solid var(--line);}
+  html.t-flat body.ai-open .phone{margin-right:min(440px,38vw);}
 }
 
 /* системне «Зменшити прозорість»: напівпрозорі поверхні стають щільними */
