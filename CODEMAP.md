@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 116 |
-| Рядків JS | 47670 |
+| Файлів JS | 117 |
+| Рядків JS | 48037 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
-| Сутностей верхнього рівня | 3855 |
+| Сутностей верхнього рівня | 3896 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -121,10 +121,11 @@
 | `src/vendor/jszip.min.js` _(мініфікований вендор)_ | 13 | — |
 | `src/vendor/pdf.min.js` _(мініфікований вендор)_ | 22 | — |
 | `src/vendor/supabase.min.js` _(мініфікований вендор)_ | 11 | — |
+| `src/web/consent.js` | 362 | 41 |
 | `src/web/hero-assets.js` _(мініфікований вендор)_ | 51 | — |
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
-| `src/web/sw.js` | 109 | 9 |
+| `src/web/sw.js` | 114 | 9 |
 | `tools/blockcheck.mjs` | 117 | 6 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/scriptcheck.js` | 98 | 12 |
@@ -4221,6 +4222,52 @@
 | `chunks` | масив | `src/scripts/page-editor/10-mic.js:138` |
 | `startedAt` | значення | `src/scripts/page-editor/10-mic.js:139` |
 | `field` | значення | `src/scripts/page-editor/10-mic.js:184` |
+
+### `src/web/consent.js` — 41 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `SB_URL` | значення | `src/web/consent.js:21` |
+| `SB_KEY` | значення | `src/web/consent.js:22` |
+| `KEEP_KEY` | значення | `src/web/consent.js:24` |
+| `KEEP_MS` | значення | `src/web/consent.js:25` |
+| `ID_RE` | значення | `src/web/consent.js:26` |
+| `BACK_OK` | масив | `src/web/consent.js:29` |
+| `SCOPE_OK` | масив | `src/web/consent.js:31` |
+| `ARM_MS` | значення | `src/web/consent.js:32` |
+| `PAGE` | значення | `src/web/consent.js:35` |
+| `TEXT` | обʼєкт | `src/web/consent.js:37` |
+| `read` | функція | `src/web/consent.js:122` |
+| `write` | функція | `src/web/consent.js:123` |
+| `lang` | значення | `src/web/consent.js:126` |
+| `T` | значення | `src/web/consent.js:128` |
+| `card` | значення | `src/web/consent.js:135` |
+| `el` | функція | `src/web/consent.js:137` |
+| `paint` | функція | `src/web/consent.js:143` |
+| `button` | функція | `src/web/consent.js:149` |
+| `list` | функція | `src/web/consent.js:155` |
+| `message` | функція | `src/web/consent.js:160` |
+| `requestId` | функція | `src/web/consent.js:168` |
+| `forget` | функція | `src/web/consent.js:178` |
+| `aid` | значення | `src/web/consent.js:180` |
+| `sb` | значення | `src/web/consent.js:181` |
+| `busy` | значення | `src/web/consent.js:182` |
+| `cloud` | функція | `src/web/consent.js:187` |
+| `armed` | значення | `src/web/consent.js:197` |
+| `arm` | функція | `src/web/consent.js:198` |
+| `rearm` | функція | `src/web/consent.js:203` |
+| `appName` | функція | `src/web/consent.js:208` |
+| `safeUrl` | функція | `src/web/consent.js:215` |
+| `showStrange` | функція | `src/web/consent.js:222` |
+| `leave` | функція | `src/web/consent.js:223` |
+| `showEmpty` | функція | `src/web/consent.js:234` |
+| `showCloudError` | функція | `src/web/consent.js:239` |
+| `showGone` | функція | `src/web/consent.js:240` |
+| `showSignIn` | функція | `src/web/consent.js:242` |
+| `account` | функція | `src/web/consent.js:263` |
+| `showConsent` | функція | `src/web/consent.js:269` |
+| `showAgain` | функція | `src/web/consent.js:315` |
+| `start` | функція | `src/web/consent.js:323` |
 
 ### `src/web/sw.js` — 9 сутностей
 
