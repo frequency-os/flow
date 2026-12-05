@@ -31,7 +31,11 @@
         sayMs:(t,m,g)=>'Додати крок «'+t+'» на '+m+' у ціль «'+g+'»',
         sayMsDone:(t,m,g)=>'Відмітити зробленим крок «'+t+'» ('+m+') у цілі «'+g+'»',
         // етап 3 запису конектора (05.12.2026): зміни наявних блоків і папок
-        badKey:'Свій ключ папки — f_c_ і латинські літери чи цифри (до 36)', keyTaken:'Такий ключ папки вже зайнятий', badBlockId:'id блоку — pg і латинські літери чи цифри (до 40), і ще не зайнятий ніде у Frequency',
+        badKey:'Свій ключ папки — f_c_ і латинські літери чи цифри (до 36)',
+        manyCols:'У таблиці вже 20 колонок — більше не можна', lastCol:'Останню колонку не прибирають — прибери таблицю',
+        colTypeKeep:(c,ty)=>'Колонку «'+c+'» не перевести в «'+ty+'»: є значення, що не підходять — спершу зміни їх',
+        sayTblRename:(o,n)=>'Перейменувати таблицю «'+o+'» на «'+n+'»', sayColAdd:(n,f)=>'Додати колонку «'+n+'» у таблицю в «'+f+'»',
+        sayColSet:(o,n,ty)=>'Колонка «'+o+'» → «'+n+'»'+(ty?' (тип '+ty+')':''), sayColDel:(n,f,k)=>'Прибрати колонку «'+n+'» у «'+f+'»'+(k?' разом із '+k+' значеннями':''), keyTaken:'Такий ключ папки вже зайнятий', badBlockId:'id блоку — pg і латинські літери чи цифри (до 40), і ще не зайнятий ніде у Frequency',
         badBlockField:(k,f)=>'Блок «'+k+'»: поле «'+f+'» не підходить',
         noBlock:'Блок не знайдено — можливо, його вже змінили чи прибрали', noText:'У цього блоку нема тексту, який можна замінити',
         notTask:'Це не задача — відмітити не можна', notTable:'Це не таблиця', daysTable:'Таблиця днів поки змінюється лише вручну',
@@ -62,7 +66,11 @@
         sayGoal:(n,main,e)=>'Create goal '+e+' “'+n+'”'+(main?' — it becomes the main goal of the year':''),
         sayMs:(t,m,g)=>'Add step “'+t+'” for '+m+' to goal “'+g+'”',
         sayMsDone:(t,m,g)=>'Mark step “'+t+'” ('+m+') done in goal “'+g+'”',
-        badKey:'Own folder key — f_c_ and Latin letters or digits (up to 36)', keyTaken:'This folder key is taken', badBlockId:'Block id — pg and Latin letters or digits (up to 40), not used anywhere in Frequency yet',
+        badKey:'Own folder key — f_c_ and Latin letters or digits (up to 36)',
+        manyCols:'The table already has 20 columns', lastCol:'The last column cannot be removed — remove the table',
+        colTypeKeep:(c,ty)=>'Column “'+c+'” cannot become “'+ty+'”: some values do not fit — change them first',
+        sayTblRename:(o,n)=>'Rename table “'+o+'” to “'+n+'”', sayColAdd:(n,f)=>'Add column “'+n+'” to the table in “'+f+'”',
+        sayColSet:(o,n,ty)=>'Column “'+o+'” → “'+n+'”'+(ty?' (type '+ty+')':''), sayColDel:(n,f,k)=>'Remove column “'+n+'” in “'+f+'”'+(k?' with '+k+' values':''), keyTaken:'This folder key is taken', badBlockId:'Block id — pg and Latin letters or digits (up to 40), not used anywhere in Frequency yet',
         badBlockField:(k,f)=>'Block “'+k+'”: field “'+f+'” does not fit',
         noBlock:'Block not found — it may have been changed or removed', noText:'This block has no text to replace',
         notTask:'This is not a task — it cannot be checked', notTable:'This is not a table', daysTable:'Day tables can only be changed by hand for now',
@@ -703,6 +711,85 @@
           undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.rows)||x.b.rows.some(r=>r&&r.id===v.rowId)) return;
             x.b.rows.splice(Math.min(i,x.b.rows.length),0,keep); ceSave(v.fk); } };
       }
+    };
+
+    /* Колонки таблиці й назва (етап Б, 06.12.2026). Тип колонки змінюємо, лише якщо всі наявні значення
+       підходять новому типу (інакше відмова з поясненням — нічого не губимо). Колонку прибираємо разом
+       зі значеннями; «Скасувати» повертає і колонку, і значення. Межа — 20 колонок (TB_MAXC, 04-table.js). */
+    const TB_TYS=['text','num','check','date','status'];
+    ACTIONS['table.rename']={
+      id:'table.rename', fields:{folderKey:'id', blockId:'id', title:'text≤80'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const title=caStr(inp.title,80); if(!title) return {why:caT('badBlockField')('tbl','title')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), title, old:String(t.h.b.title||'')}}; },
+      say(v){ return caT('sayTblRename')(v.old,v.title); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const prev=h.b.title; h.b.title=v.title; ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk, undo(){ const x=ceFind(v.fk,v.bid); if(x){ x.b.title=prev; ceSave(v.fk); } } }; }
+    };
+    ACTIONS['table.col_add']={
+      id:'table.col_add', fields:{folderKey:'id', blockId:'id', t:'text≤40', ty:'text|num|check|date|status?', at:'int?'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        if(t.h.b.cols.length>=20) return {why:caT('manyCols')};
+        const name=caStr(inp.t,40); if(!name) return {why:caT('badBlockField')('tbl','t')};
+        const ty=inp.ty==null||inp.ty===''?'text':inp.ty; if(TB_TYS.indexOf(ty)<0) return {why:caT('badBlockField')('tbl','ty')};
+        const at=Number.isInteger(inp.at)&&inp.at>=0?inp.at:null;
+        return {val:{fk:t.fk, bid:String(t.h.b.id), name, ty, at}}; },
+      say(v){ return caT('sayColAdd')(v.name, ceFName(v.fk)); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const col={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), t:v.name, ty:v.ty};
+        h.b.cols.splice(v.at==null?h.b.cols.length:Math.min(v.at,h.b.cols.length),0,col); ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.cols)) return; const i=x.b.cols.findIndex(c=>c&&c.id===col.id);
+            if(i>=0){ x.b.cols.splice(i,1); (x.b.rows||[]).forEach(r=>{ if(r&&r.c) delete r.c[col.id]; }); ceSave(v.fk); } } }; }
+    };
+    ACTIONS['table.col_set']={
+      id:'table.col_set', fields:{folderKey:'id', blockId:'id', col:'int', t:'text≤40?', ty:'text|num|check|date|status?'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const col=Number.isInteger(inp.col)?t.h.b.cols[inp.col]:null; if(!col) return {why:caT('noCell')};
+        const name=inp.t==null||inp.t===''?null:caStr(inp.t,40);
+        const ty=inp.ty==null||inp.ty===''?null:inp.ty;
+        if(!name&&!ty) return {why:caT('badBlockField')('tbl','t / ty')};
+        if(ty&&TB_TYS.indexOf(ty)<0) return {why:caT('badBlockField')('tbl','ty')};
+        if(ty&&ty!==col.ty){
+          /* Лише БЕЗ ВТРАТ (рецензент даних 06.12.2026): «0501234567» як число втратив би нуль, «1,50» → 1.5.
+             Число — лише якщо запис числа дає той самий текст; галочка — лише з так/ні; дата й статус — точно.
+             Таблиця, що була таблицею днів (b.days), — не чіпаємо: там свої значення. */
+          if(t.h.b.days&&typeof t.h.b.days==='object'&&Object.keys(t.h.b.days).length) return {why:caT('colTypeKeep')(col.t||'', ty)};
+          for(const r of t.rows){ const v=r&&r.c?r.c[col.id]:undefined; if(v===undefined||v===''||v===null) continue;
+            const src=v===true?'так':v===false?'ні':String(v).trim();
+            const c=ceCell({t:col.t,ty}, src); if(c.why) return {why:caT('colTypeKeep')(col.t||'', ty)};
+            if(ty!=='check'&&String(c.val)!==src) return {why:caT('colTypeKeep')(col.t||'', ty)}; }
+        }
+        return {val:{fk:t.fk, bid:String(t.h.b.id), colId:col.id, name, ty, old:col.t||''}}; },
+      say(v){ return caT('sayColSet')(v.old, v.name||v.old, v.ty); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const col=(h.b.cols||[]).find(c=>c&&c.id===v.colId); if(!col) throw new Error(caT('noCell'));
+        const prev={t:col.t, ty:col.ty}, vals=Object.create(null);   // без прототипу: рядок з id «__proto__» теж повернеться
+        if(v.ty&&v.ty!==col.ty) (h.b.rows||[]).forEach(r=>{ if(!r||!r.c||!ceOwn(r.c,v.colId)) return; const old=r.c[v.colId];
+          if(old===undefined||old===''||old===null) return; vals[r.id]=old;
+          const c=ceCell({t:col.t,ty:v.ty}, old===true?'так':old===false?'ні':String(old).trim()); if(!c.why) r.c[v.colId]=c.val; });
+        if(v.name) col.t=v.name; if(v.ty) col.ty=v.ty; ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); const c=x&&(x.b.cols||[]).find(q=>q&&q.id===v.colId); if(!c) return;
+            c.t=prev.t; c.ty=prev.ty; (x.b.rows||[]).forEach(r=>{ if(r&&r.c&&ceOwn(vals,r.id)) r.c[v.colId]=vals[r.id]; }); ceSave(v.fk); } }; }
+    };
+    ACTIONS['table.col_remove']={
+      id:'table.col_remove', fields:{folderKey:'id', blockId:'id', col:'int'}, keys:['board'], ready:ceReady,
+      check(inp){ const t=ceTable(inp); if(t.why) return t;
+        const col=Number.isInteger(inp.col)?t.h.b.cols[inp.col]:null; if(!col) return {why:caT('noCell')};
+        if(t.h.b.cols.length<=1) return {why:caT('lastCol')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), colId:col.id, name:col.t||'', filled:0}}; },
+      say(v){ return caT('sayColDel')(v.name, ceFName(v.fk), v.filled); },
+      run(v){ const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const i=(h.b.cols||[]).findIndex(c=>c&&c.id===v.colId); if(i<0) throw new Error(caT('noCell'));
+        /* як ручне «Видалити колонку» (04-table.js): прибираємо лише опис колонки; значення лишаються
+           в рядках невидимими, b.chart не чіпаємо — «Повернути» просто повертає колонку на місце */
+        const [col]=h.b.cols.splice(i,1);
+        ceSave(v.fk);
+        return { msg:caT('doneCell')(ceFName(v.fk)), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid); if(!x||!Array.isArray(x.b.cols)||x.b.cols.some(c=>c&&c.id===v.colId)) return;
+            x.b.cols.splice(Math.min(i,x.b.cols.length),0,col); ceSave(v.fk); } }; }
     };
 
     /* Папки. Перейменування — як «Перейменувати» в меню папки. Перемістити й прибрати — дії з

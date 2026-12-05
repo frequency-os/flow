@@ -289,7 +289,7 @@ try {
   const toolText = (r) => (r.data?.result?.content || []).map(x => x.text || '').join('\n');
   const tok = O.access2 || O.access;
   const t0 = await mcp(tok, 'tools/list', {});
-  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 6, `${t0.status} ${t0.text.slice(0, 160)}`);
+  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 7, `${t0.status} ${t0.text.slice(0, 160)}`);
   const t1 = await mcp(tok, 'tools/call', { name: 'frequency_sections', arguments: {} });
   check('воркер: список розділів — goals_data, тестовий і фото-рядок у photos', t1.status === 200 && /goals_data/.test(toolText(t1)) && toolText(t1).includes(OPEN) && toolText(t1).includes('"photos":') && toolText(t1).includes(KEY), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
   const t2 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: 'goals_data' } });

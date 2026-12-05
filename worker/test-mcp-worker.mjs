@@ -206,7 +206,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("6 інструментів: 4 «лише читання» + frequency_queue + frequency_do", tools.length === 6 && tools.filter((t) => t.name !== "frequency_do" && t.name !== "frequency_queue").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
+check("7 інструментів: 5 «лише читання» + frequency_queue + frequency_do", tools.length === 7 && tools.filter((t) => t.name !== "frequency_do" && t.name !== "frequency_queue").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -355,7 +355,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 19
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 23
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -387,6 +387,24 @@ DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_done");
 r = await tool(T, "frequency_read", { key: "mcp_done" });
 check("mcp_done ще нема — чесне пояснення, а не «закритий»", /Результатів ще нема/.test(r.toolText), r.toolText);
 DATA[UA] = DATA[UA].filter((x) => x.key !== "mcp_inbox" && x.key !== "folders_cfg");
+
+console.log("\n── Етап Б: таблиці й пошук ──");
+r = await tool(T, "frequency_do", { actions: [
+  { op: "table.rename", args: { folderKey: "f_1", blockId: "pgt", title: "Бюджет" } },
+  { op: "table.col_add", args: { folderKey: "f_1", blockId: "pgt", t: "Ціна", ty: "num", at: 1 } },
+  { op: "table.col_set", args: { folderKey: "f_1", blockId: "pgt", col: 0, t: "Місто" } },
+  { op: "table.col_remove", args: { folderKey: "f_1", blockId: "pgt", col: 2 } }], dry_run: true });
+check("нові дії таблиці проходять перевірку полів", !r.isError && /"valid":4/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "table.col_add", args: { folderKey: "f_1", blockId: "pgt", t: "x", ty: "money" } }] });
+check("невідомий тип колонки — відмова з переліком типів", r.isError && /тип колонки — text, num, check, date, status/.test(r.toolText), r.toolText.slice(0, 200));
+DATA[UA].push({ key: "folders_cfg", value: { f_1: { name: "Подорожі" }, f_2: { name: "Робота" } }, updated_at: "2026-12-05T10:00:00+00:00" });
+r = await tool(T, "frequency_search", { query: "друга" });
+check("пошук знаходить текст блоку: папка, id, уривок", !r.isError && /"folderKey":"f_2"/.test(r.toolText) && /"folder":"Робота"/.test(r.toolText) && /Друга папка/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_search", { query: "подорож" });
+check("пошук знаходить назву папки", /"match":"назва папки"/.test(r.toolText) && /Подорожі/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_search", { query: "x" });
+check("закороткий запит — відмова", r.isError);
+DATA[UA] = DATA[UA].filter((x) => x.key !== "folders_cfg");
 
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.

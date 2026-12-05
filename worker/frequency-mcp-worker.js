@@ -87,6 +87,10 @@ const OPS = {
   "table.set":       { d: "Змінити клітинку таблиці (row, col — з 0; row = -1 — назва стовпця)", f: { folderKey: ID_T, blockId: ID_T, row: "int", col: "int", text: "text≤500" } },
   "table.row_add":   { d: "Додати рядок у таблицю (cells — тексти клітинок)", f: { folderKey: ID_T, blockId: ID_T, cells: "cells", at: "int?" } },
   "table.row_remove":{ d: "Прибрати рядок таблиці (row — з 0)", f: { folderKey: ID_T, blockId: ID_T, row: "int" } },
+  "table.rename":    { d: "Перейменувати таблицю", f: { folderKey: ID_T, blockId: ID_T, title: "text≤80" } },
+  "table.col_add":   { d: "Додати колонку (ty: text|num|check|date|status, за замовчуванням text; at — позиція з 0)", f: { folderKey: ID_T, blockId: ID_T, t: "text≤40", ty: "colty?", at: "int?" } },
+  "table.col_set":   { d: "Змінити назву (t) і/або тип (ty) колонки col (з 0). Тип міняється, лише якщо всі наявні значення переходять БЕЗ ВТРАТ (напр. «0501234567» числом не стане)", f: { folderKey: ID_T, blockId: ID_T, col: "int", t: "text≤40?", ty: "colty?" } },
+  "table.col_remove":{ d: "Прибрати колонку col (з 0); значення лишаються в даних невидимими, як при ручному видаленні (останню — ні)", f: { folderKey: ID_T, blockId: ID_T, col: "int" } },
   "goal.create":     { d: "Створити ціль", f: { name: "text≤80", emoji: "emoji?", main: "bool?" } },
   "milestone.add":   { d: "Додати крок (віху) у ціль на місяць ym", f: { goalId: ID_T, t: "text≤80", ym: "ym?" } },
   "milestone.done":  { d: "Відмітити крок (віху) цілі зробленим", f: { goalId: ID_T, msId: ID_T } },
@@ -139,6 +143,7 @@ function checkField(type, v) {
   if (t === "num>0") return typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e9 ? null : "число більше 0";
   if (t === "emoji") return typeof v === "string" && v.length <= 16 && !/[\u0000-\u0020<>&"'`\\A-Za-z0-9]/.test(v) ? null : "один емодзі";
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
+  if (t === "colty") return COL_TY.includes(v) ? null : "тип колонки — " + COL_TY.join(", ");
   if (t === "fkey") return typeof v === "string" && /^f_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ папки — f_c_ і латинські літери чи цифри (до 36), напр. f_c_koncerty";
   if (t === "cells") return Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((x) => typeof x === "string" && x.length <= 500) ? null : "1–20 текстів до 500 символів";
   if (t === "blocks") {
@@ -149,7 +154,7 @@ function checkField(type, v) {
   }
   return "невідомий тип поля";
 }
-const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…" };
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", colty: "text|num|check|date|status" };
 const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
 // усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
 function describeOp(op) {
@@ -166,6 +171,7 @@ function fieldSchema(t) {
   if (b === "emoji") return { type: "string", maxLength: 16 };
   if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
   if (b === "fkey") return { type: "string", pattern: "^f_c_[A-Za-z0-9]{1,36}$" };
+  if (b === "colty") return { enum: COL_TY };
   if (b === "cells") return { type: "array", minItems: 1, maxItems: 20, items: { type: "string", maxLength: 500 } };
   if (b === "blocks") return { type: "array", minItems: 1, maxItems: 12, items: { type: "object", required: ["k"], properties: {
     k: { type: "string" }, text: { type: "string", maxLength: 2000 }, id: { type: "string", pattern: "^pg[A-Za-z0-9]{1,40}$" }, title: { type: "string", maxLength: 80 },
@@ -264,6 +270,15 @@ const TOOLS = [
       "Плюс старі блоки, що лишились у даних. Прочитай перед тим, як розбирати чи додавати блоки. Лише читання.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Довідник блоків Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: "frequency_search",
+    title: "Пошук у Frequency",
+    description:
+      "Шукає текст у назвах папок і в блоках усіх папок (нотатки, задачі, заголовки, таблиці, вкладки). " +
+      "Повертає до 30 збігів: папка (folderKey, назва), блок (blockId, вид) і уривок. Регістр не важливий. Лише читання.",
+    inputSchema: { type: "object", properties: { query: { type: "string", minLength: 2, maxLength: 100 } }, required: ["query"], additionalProperties: false },
+    annotations: { title: "Пошук у Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: "frequency_queue",
@@ -563,6 +578,38 @@ async function callTool(name, args, ctx) {
         "board.children і показують дані застосунку. Додати блок — frequency_do з op block.add і k звідси.",
       ...BLOCKS_INFO,
     }));
+  }
+  if (name === "frequency_search") {
+    const q = args && typeof args.query === "string" ? args.query.trim().toLowerCase() : "";
+    if (q.length < 2 || q.length > 100) return toolText("query — від 2 до 100 символів.", true);
+    const cfg = await readRow(ctx, "folders_cfg"); if (cfg.status === 401) return { expired: true };
+    const brd = await readRow(ctx, "board"); if (brd.status === 401) return { expired: true };
+    if (!cfg.ok || !brd.ok) return cloudFail(cfg.ok ? brd : cfg);
+    const folders = cfg.rows[0] && cfg.rows[0].value && typeof cfg.rows[0].value === "object" ? cfg.rows[0].value : {};
+    const board = brd.rows[0] && brd.rows[0].value && typeof brd.rows[0].value === "object" ? brd.rows[0].value : {};
+    const fname = (k) => (Object.hasOwn(folders, k) && folders[k] && typeof folders[k].name === "string" ? folders[k].name : k);
+    const hits = [], one = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    const snip = (t) => { const i = t.toLowerCase().indexOf(q); const a = Math.max(0, i - 40); return (a ? "…" : "") + t.slice(a, i + q.length + 60) + (i + q.length + 60 < t.length ? "…" : ""); };
+    for (const k of Object.keys(folders)) { if (hits.length >= 30) break; const n = one(fname(k)); if (n.toLowerCase().includes(q)) hits.push({ folderKey: k.slice(0, 80), folder: n.slice(0, 80), match: "назва папки" }); }
+    for (const fk of Object.keys(board)) {
+      if (hits.length >= 30) break;
+      (function walk(arr, d) {
+        if (!Array.isArray(arr) || d > 8) return;
+        for (const b of arr) {
+          if (hits.length >= 30 || !b || typeof b !== "object") continue;
+          const parts = [b.text, b.title];
+          if (Array.isArray(b.cols)) parts.push(b.cols.map((c) => c && c.t).join(" "));
+          if (Array.isArray(b.rows)) b.rows.forEach((r) => { if (r && r.c && typeof r.c === "object") parts.push(Object.values(r.c).filter((v) => typeof v === "string").join(" ")); });
+          if (Array.isArray(b.tabs)) b.tabs.forEach((t) => t && parts.push(t.name, t.text));
+          const t = one(parts.filter((x) => typeof x === "string").join(" · "));
+          if (t && !/^data:/.test(t) && t.toLowerCase().includes(q)) hits.push({ folderKey: fk.slice(0, 80), folder: one(fname(fk)).slice(0, 80), blockId: String(b.id).slice(0, 80), type: String(b.type).slice(0, 30), snippet: snip(t).slice(0, 200) });
+          if (Array.isArray(b.children)) walk(b.children, d + 1);
+        }
+      })(board[fk], 0);
+    }
+    let text = JSON.stringify({ query: q, found: hits.length, hits, ...(hits.length >= 30 ? { note: "показано перші 30 — уточни запит" } : {}) });
+    if (text.length > MAX_RESULT) text = text.slice(0, MAX_RESULT) + "\n…[обрізано]";
+    return toolText(text);
   }
   if (name === "frequency_queue") {
     const cancel = args && Array.isArray(args.cancel) ? args.cancel.filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x)) : [];

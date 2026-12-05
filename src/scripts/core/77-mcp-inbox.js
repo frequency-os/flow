@@ -46,6 +46,10 @@
       'table.set':{folderKey:ID, blockId:ID, row:'int', col:'int', text:'text≤500'},
       'table.row_add':{folderKey:ID, blockId:ID, cells:'cells', at:'int?'},
       'table.row_remove':{folderKey:ID, blockId:ID, row:'int'},
+      'table.rename':{folderKey:ID, blockId:ID, title:'text≤80'},
+      'table.col_add':{folderKey:ID, blockId:ID, t:'text≤40', ty:'colty?', at:'int?'},
+      'table.col_set':{folderKey:ID, blockId:ID, col:'int', t:'text≤40?', ty:'colty?'},
+      'table.col_remove':{folderKey:ID, blockId:ID, col:'int'},
       'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?'},
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
@@ -69,6 +73,7 @@
       if(t==='emoji') return typeof v==='string'&&v.length<=16&&!/[\u0000- <>&"'`\\A-Za-z0-9]/.test(v)?'':'не емодзі';
       if(t==='ym') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)?'':'не місяць';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
+      if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
