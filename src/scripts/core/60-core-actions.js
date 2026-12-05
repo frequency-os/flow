@@ -707,7 +707,10 @@
         flowUndoToast(r.msg||'', ()=>{ r.undo(); notify(); }, 5000);
       }
       try{ window.platform.haptic('light'); }catch(_){}
-      return {ok:true, msg:r.msg||'', key:r.key, op:r.op, ids:r.ids};
+      // wantUndo — віддати «відкат» тому, хто кликав (скринька Claude, 77-mcp-inbox.js, відкочує всю пачку одним тостом)
+      const out={ok:true, msg:r.msg||'', key:r.key, op:r.op, ids:r.ids};
+      if(opts.wantUndo&&typeof r.undo==='function') out.undo=()=>{ r.undo(); notify(); };
+      return out;
     }
     const C=window.Core||(window.Core={});
     C.run=run;

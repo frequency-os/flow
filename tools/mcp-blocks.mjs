@@ -112,4 +112,17 @@ if (process.argv.includes("--write")) {
 } else {
   console.log(`   ✅ довідник блоків у воркері свіжий (${built.data.blocks.length} блоків)`);
 }
+/* Дії скриньки: воркер (OPS) і застосунок (MCP_OPS, core/77-mcp-inbox.js) мають знати ті самі
+   дії з тими самими полями — інакше Claude клав би доручення, які застосунок відкидає (чи навпаки). */
+{
+  const app = fs.readFileSync(SRC + "core/77-mcp-inbox.js", "utf8");
+  const wk = {}, ap = {};
+  for (const m of src.matchAll(/"([a-z]+\.[a-z_]+)":\s*\{\s*d:\s*"(?:[^"\\]|\\.)*",\s*f:\s*\{([^}]*)\}/g)) wk[m[1]] = [...m[2].matchAll(/(\w+):/g)].map((x) => x[1]).sort().join(",");
+  for (const m of app.matchAll(/'([a-z]+\.[a-z_]+)':\{([^}]*)\}/g)) ap[m[1]] = [...m[2].matchAll(/(\w+):/g)].map((x) => x[1]).sort().join(",");
+  const all = [...new Set([...Object.keys(wk), ...Object.keys(ap)])].sort();
+  const diff = all.filter((k) => wk[k] !== ap[k]);
+  if (!Object.keys(wk).length || !Object.keys(ap).length) { console.log("   ❌ не знайшов списків дій у воркері чи в 77-mcp-inbox.js"); process.exit(1); }
+  if (diff.length) { console.log("   ❌ дії скриньки розійшлися (воркер ≠ застосунок): " + diff.map((k) => k + " [" + (wk[k] || "—") + " | " + (ap[k] || "—") + "]").join("; ")); process.exit(1); }
+  console.log(`   ✅ дії скриньки однакові у воркері й застосунку (${all.length})`);
+}
 if (built.warn.length) console.log("   ⚠️  без опису будови (SHAPE у tools/mcp-blocks.mjs): " + built.warn.join(", "));

@@ -924,6 +924,9 @@
     /* Токен сесії для AI-воркера (див. aiFetch у 09-goals.js): воркер може
        вимагати вхід, щоб чужі не ганяли платну модель. getSession сам оновлює
        прострочений токен. Чекаємо не довше 1.5 с — AI не має висіти через Supabase. */
+    /* Адреса хмари й публічний ключ для ПРЯМОГО запиту з умовою (скринька Claude, 77-mcp-inbox.js:
+       mcp_done пишеться «лише якщо ніхто не змінив», чого window.storage не вміє). null — не увійшли. */
+    window.sbRestInfo = function(){ return (sb && sbUserCache) ? { url: SB_URL, key: SB_KEY, uid: sbUserCache.id } : null; };
     window.sbAccessToken = async function(){
       if(!sb || !sbUserCache) return '';
       try{
@@ -2107,7 +2110,9 @@
        ___seeded — прапорець Preferences) описують стан ЦЬОГО пристрою, а не
        дані людини. Раніше вони йшли в бекап, і відновлений старий кошик
        повторно відправляв би в хмару давні правки. */
-    function isSvc(short){ return String(short).slice(0,2)==='__'; }
+    /* службове — не в бекап і не з бекапу. mcp_inbox / mcp_done — скринька доручень Claude
+       (77-mcp-inbox.js): відновлення старої копії виконало б давні доручення вдруге. */
+    function isSvc(short){ short=String(short); return short.slice(0,2)==='__' || short==='mcp_inbox' || short==='mcp_done'; }
     /* Звірка з FLOW_KEYS (01-base.js): з усього реєстру лише ці пишуться
        СИРИМИ (без flowapp_), тож збір за префіксом їх не бачив.
        i18n_content_cache — кеш перекладу, його не беремо. */

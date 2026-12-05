@@ -1,0 +1,256 @@
+  /* ════════ Скринька доручень Claude (77-mcp-inbox.js, 05.12.2026 — етап 4 запису конектора) ════════
+     Конектор Claude (worker/frequency-mcp-worker.js, інструмент frequency_do) НЕ змінює дані сам:
+     він кладе доручення {id, op, args} у рядок хмари mcp_inbox. Цей файл, коли застосунок
+     відкритий, бере їх і виконує тими самими діями ядра, що й дотик людини (Core.run, by:'claude'),
+     а результат пише в mcp_done — Claude читає його й бачить, що вийшло.
+
+     Хто що пише (два записувачі — два різні рядки, ніхто нікого не затирає):
+       mcp_inbox — ЛИШЕ воркер (база пускає туди пропуск Claude, 02-oauth-lock.sql);
+       mcp_done  — ЛИШЕ цей файл, напряму в хмару і ЗАВЖДИ з умовою «якщо ніхто не змінив»
+                   (updated_at=eq.…). Не через window.storage і не в FLOW_KEYS: там «останній
+                   перемагає», і телефон з Mac затирали б записи один одного → подвійне виконання.
+     Обидва ключі — поза бекапом (isSvc у 02-storage.js): відновлення старої копії не виконає
+     давні доручення вдруге.
+
+     Без подвійного виконання: спершу «займаємо» пачку (у mcp_done → taken з цим пристроєм,
+     умовний запис), і лише тоді виконуємо. Два пристрої одночасно — один програє умову, перечитує
+     й бачить, що вже взято.
+
+     Коли: людина увійшла, хмара справді відповіла (sbDataTrusted), папки прочитано, вкладка видима.
+     «Ще звіряється» (Core.run → wait) — доручення відпускаємо, виконаємо наступного разу.
+     Кожне доручення перевіряємо ЗАНОВО тим самим білим списком, що й воркер: у базу можна
+     писати й повз воркер, тож «воркер уже перевірив» — не аргумент.
+     Погодження: людина погоджує зміни в розмові з Claude (рішення Ярослава 05.12.2026); шторку
+     застосунок показує лише для цілої папки (дії з ask:true). Тост на всю пачку — «Повернути»
+     відкочує всі її зміни, а не лише останню. */
+  (function(){
+    const IN='mcp_inbox', DONE='mcp_done';
+    const MAX=20;              // доручень за один прохід (як ліміт запису агента)
+    const DONE_KEEP=300;       // скільки записів результату тримати (скринька — до 100 доручень)
+    const STALE_MS=10*60*1000; // «взято» понад 10 хв тому і без результату — пристрій зник посеред роботи
+    const GAP_MS=15*1000;      // не частіше за раз на 15 с (крім повернення у вкладку)
+
+    /* Ті самі дії й поля, що OPS у воркері. tools/mcp-blocks.mjs (крок 13 npm run check) звіряє назви. */
+    const ID='id', IDQ='id?';
+    const MCP_OPS={
+      'folder.create':{name:'text≤60', emoji:'emoji?', parent:IDQ},
+      'folder.rename':{folderKey:ID, name:'text≤60', emoji:'emoji?'},
+      'folder.move':{folderKey:ID, parent:IDQ},
+      'folder.remove':{folderKey:ID},
+      'block.add':{folderKey:ID, blocks:'blocks'},
+      'block.edit':{folderKey:ID, blockId:ID, text:'text≤4000'},
+      'block.done':{folderKey:ID, blockId:ID, done:'bool'},
+      'block.remove':{folderKey:ID, blockId:ID},
+      'block.move':{folderKey:ID, blockId:ID, to:'int?', toFolder:IDQ},
+      'table.set':{folderKey:ID, blockId:ID, row:'int', col:'int', text:'text≤500'},
+      'table.row_add':{folderKey:ID, blockId:ID, cells:'cells', at:'int?'},
+      'table.row_remove':{folderKey:ID, blockId:ID, row:'int'},
+      'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?'},
+      'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
+      'milestone.done':{goalId:ID, msId:ID},
+      'step.done':{goalId:ID, stepId:ID},
+      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
+      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
+      'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'}
+    };
+    const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
+    const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
+    const MID_RE=/^[A-Za-z0-9_-]{1,40}$/;   // id доручення (воркер дає «c…» з латиниці й цифр)
+    const isId=v=>(typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,80}$/.test(v)&&!BAD_ID.has(v))||(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<1e16);
+    function mcField(type,v){
+      const opt=type.endsWith('?'), t=opt?type.slice(0,-1):type;
+      if(v===undefined||v===null||v==='') return opt?'':'потрібне поле';
+      if(t==='id') return isId(v)?'':'невірний id';
+      if(t.startsWith('text≤')) return typeof v==='string'&&v.length<=+t.slice(5)?'':'задовгий текст';
+      if(t==='int') return Number.isInteger(v)&&v>=-1&&v<=100000?'':'не ціле число';
+      if(t==='bool') return typeof v==='boolean'?'':'не так/ні';
+      if(t==='num>0') return typeof v==='number'&&Number.isFinite(v)&&v>0&&v<1e9?'':'не сума';
+      if(t==='emoji') return typeof v==='string'&&v.length<=16&&!/[\u0000- <>&"'`\\A-Za-z0-9]/.test(v)?'':'не емодзі';
+      if(t==='ym') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)?'':'не місяць';
+      if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
+      if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
+        &&typeof b.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(b.k)&&(b.text===undefined||(typeof b.text==='string'&&b.text.length<=2000))
+        &&Object.keys(b).every(x=>x==='k'||x==='text'))?'':'не блоки';
+      return 'невідомий тип';
+    }
+    // {op, args} — чисті, скопійовані наново; або {why}
+    function mcCheck(it){
+      if(!it||typeof it!=='object'||typeof it.op!=='string'||!own(MCP_OPS,it.op)) return {why:'невідома дія'};
+      const spec=MCP_OPS[it.op], a=it.args&&typeof it.args==='object'&&!Array.isArray(it.args)?it.args:{};
+      for(const k of Object.keys(a)) if(!own(spec,k)) return {why:'зайве поле «'+String(k).slice(0,30)+'»'};
+      const args={};
+      for(const k of Object.keys(spec)){ const e=mcField(spec[k],a[k]); if(e) return {why:k+': '+e};
+        if(a[k]!==undefined&&a[k]!==null&&a[k]!=='') args[k]=JSON.parse(JSON.stringify(a[k])); }
+      return {op:it.op, args};
+    }
+
+    /* ── хмара: прямий запит із пропуском людини ── */
+    function mcDev(){   // мітка цього пристрою; службовий ключ (__) — не в бекап і не в хмару
+      try{ let d=localStorage.getItem('flowapp___mcpdev'); if(!d){ d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); localStorage.setItem('flowapp___mcpdev',d); } return d; }
+      catch(_){ return 'd?'; }
+    }
+    async function mcRest(method, query, body){
+      const info=typeof window.sbRestInfo==='function'?window.sbRestInfo():null;
+      const tok=typeof window.sbAccessToken==='function'?await window.sbAccessToken():'';
+      if(!info||!tok) return null;
+      const h={apikey:info.key, authorization:'Bearer '+tok, accept:'application/json'};
+      if(body){ h['content-type']='application/json'; h.prefer='return=representation'; }
+      let r; try{ r=await fetch(info.url+'/rest/v1/user_data'+query,{method, headers:h, body:body?JSON.stringify(body):undefined}); }catch(_){ return null; }
+      let j=null; try{ j=await r.json(); }catch(_){}
+      return {ok:r.ok, status:r.status, rows:Array.isArray(j)?j:[], uid:info.uid};
+    }
+    async function mcRead(key){
+      const info=window.sbRestInfo&&window.sbRestInfo(); if(!info) return null;
+      const r=await mcRest('GET','?user_id=eq.'+encodeURIComponent(info.uid)+'&key=eq.'+key+'&select=value,updated_at&limit=1');
+      return r&&r.ok?{row:r.rows[0]||null}:null;    // null — хмара не відповіла (≠ «рядка нема»)
+    }
+    // 'ok' | 'conflict' (хтось змінив між читанням і записом) | 'fail'
+    async function mcWriteDone(items, prev){
+      const info=window.sbRestInfo&&window.sbRestInfo(); if(!info) return 'fail';
+      const value={v:1, items}, now=new Date().toISOString();
+      const r=prev
+        ? await mcRest('PATCH','?user_id=eq.'+encodeURIComponent(info.uid)+'&key=eq.'+DONE+'&updated_at=eq.'+encodeURIComponent(prev),{value, updated_at:now})
+        : await mcRest('POST','',{user_id:info.uid, key:DONE, value, updated_at:now});
+      if(!r) return 'fail';
+      if(r.status===409) return 'conflict';
+      if(!r.ok) return 'fail';
+      return r.rows.length===1?'ok':'conflict';
+    }
+    /* Карти результатів — без прототипу (Object.create(null)) і лише з власних полів: ключ «__proto__»
+       у звичайному обʼєкті не стає ключем, а міняє прототип — запис губився б, і доручення виконувалось
+       би на кожному проході (рецензент безпеки 05.12.2026). */
+    const blank=()=>Object.create(null);
+    function doneMap(row){
+      const src=(row&&row.value&&row.value.items&&typeof row.value.items==='object'&&!Array.isArray(row.value.items))?row.value.items:null;
+      const m=blank(); if(src) Object.keys(src).forEach(k=>{ if(MID_RE.test(k)&&!BAD_ID.has(k)) m[k]=src[k]; }); return m;
+    }
+    // лишаємо записи про доручення, що ще лежать у скриньці (інакше їх виконали б удруге), і найсвіжіші
+    function mcTrim(m, inboxIds){
+      const keep=blank(); const ks=Object.keys(m);
+      ks.filter(k=>inboxIds.has(k)).forEach(k=>{ keep[k]=m[k]; });
+      ks.filter(k=>!inboxIds.has(k)).sort((a,b)=>String((m[b]||{}).at||'').localeCompare(String((m[a]||{}).at||'')))
+        .slice(0,Math.max(0,DONE_KEEP-Object.keys(keep).length)).forEach(k=>{ keep[k]=m[k]; });
+      return keep;
+    }
+    // змінити записи mcp_done з умовою, до 4 спроб: fn(m) правує копію наявного
+    async function mcUpdateDone(fn, inboxIds){
+      for(let i=0;i<4;i++){
+        const d=await mcRead(DONE); if(!d) return false;
+        const m=doneMap(d.row);
+        if(fn(m)===false) return false;
+        const w=await mcWriteDone(mcTrim(m, inboxIds), d.row?d.row.updated_at:null);
+        if(w==='ok') return true;
+        if(w==='fail') return false;
+      }
+      return false;
+    }
+
+    /* ── прохід ── */
+    let busy=false, last=0;
+    function mcReady(){
+      try{
+        return !!(window.Core&&typeof window.Core.run==='function'
+          &&typeof window.sbUser==='function'&&window.sbUser()
+          &&typeof window.sbDataTrusted==='function'&&window.sbDataTrusted()===true
+          &&foldersLoaded===true&&!window.__flowWriteLock
+          &&document.visibilityState==='visible');
+      }catch(_){ return false; }
+    }
+    async function mcTick(force){
+      if(busy||!mcReady()) return;
+      if(!force&&Date.now()-last<GAP_MS) return;
+      busy=true; last=Date.now();
+      try{ await mcPass(); }catch(err){ try{ console.warn('Скринька Claude:', err); }catch(_){} }
+      finally{ busy=false; }
+    }
+    async function mcPass(){
+      const inb=await mcRead(IN); if(!inb||!inb.row) return;
+      // лише доручення з правильним id і кожне id один раз (двійники виконались би, а результат — один)
+      const seen=new Set();
+      const list=(inb.row.value&&Array.isArray(inb.row.value.items)?inb.row.value.items:[]).filter(x=>{
+        if(!x||typeof x.id!=='string'||!MID_RE.test(x.id)||BAD_ID.has(x.id)||seen.has(x.id)) return false; seen.add(x.id); return true; });
+      if(!list.length) return;
+      const ids=new Set(list.map(x=>x.id)), dev=mcDev();
+      const pend=mcPendGet();   // результати минулого проходу, які тоді не вдалося записати
+      let mine=[];
+      // 1) займаємо пачку. Зависле «взято» зниклого проходу — «невідомо, чи виконано»: не виконуємо вдруге
+      //    і не кажемо «не вийшло» (зміни могли вже лягти — Claude має звірити дані, а не повторити).
+      //    Прибрати папку — щонайбільше одну за прохід і останньою: її стирання стоїть на таймері,
+      //    і «Повернути» мусить встигнути (рецензент даних 05.12.2026).
+      const ok=await mcUpdateDone(m=>{
+        const now=Date.now(); mine=[]; let dirty=false;
+        Object.keys(pend).forEach(k=>{ m[k]=pend[k]; dirty=true; });
+        Object.keys(m).forEach(k=>{ const e=m[k]; if(e&&e.st==='taken'&&now-Date.parse(e.at||0)>STALE_MS){ dirty=true;
+          m[k]={st:'unknown', msg:'невідомо, чи виконано: пристрій закрили посеред роботи — звір дані перед повтором', at:new Date().toISOString()}; } });
+        let rm=null;
+        list.forEach(it=>{ if(own(m,it.id)) return;
+          if(it.op==='folder.remove'){ if(!rm) rm=it; return; }
+          if(mine.length<MAX-1) mine.push(it); });
+        if(rm) mine.push(rm);
+        if(!mine.length&&!dirty) return false;   // нічого нового і нічого зависле — не пишемо
+        const at=new Date().toISOString(); mine.forEach(it=>{ m[it.id]={st:'taken', dev, at}; });
+      }, ids);
+      if(ok) mcPendSet(null);
+      if(!ok||!mine.length) return;
+      // свіжі дані перед зміною: папки й цілі пишуться цілим ключем — правка з іншого пристрою
+      // хвилину тому не має програти памʼяті цього
+      try{ if(typeof window.sbPullAndLoad==='function') await window.sbPullAndLoad(); }catch(_){}
+      if(!mcReady()){ await mcUpdateDone(m=>{ mine.forEach(it=>{ if(m[it.id]&&m[it.id].st==='taken'&&m[it.id].dev===dev) delete m[it.id]; }); }, ids); return; }
+      // 2) виконуємо — кожне доручення перевіряємо заново
+      const res=blank(), undos=[], removed=[]; let fails=0;
+      for(const it of mine){
+        const c=mcCheck(it);
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; continue; }
+        let r;
+        try{ r=await window.Core.run(c.op, c.args, {by:'claude', undo:false, quiet:true, wantUndo:true}); }
+        catch(err){ r={ok:false, why:String(err&&err.message||err)}; }
+        if(r&&r.ok){ res[it.id]={st:'ok', msg:String(r.msg||'').slice(0,200)}; if(r.undo) undos.push({id:it.id, u:r.undo});
+          if(c.op==='folder.remove') removed.push({id:it.id, fk:c.args.folderKey}); }
+        else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
+        else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
+        else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
+      }
+      // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
+      //    Є прибрана папка — тост 5 с: її стирання за 5,6 с від запуску, «Повернути» мусить встигнути.
+      const n=undos.length, note=mine.map(x=>x&&typeof x.note==='string'?x.note:'').find(Boolean)||'';
+      const said='Claude: '+(n?n+' '+(n===1?'зміна':n<5?'зміни':'змін'):'нічого не змінено')+(fails?' · '+fails+' не вийшло':'')+(note?' — '+note.slice(0,60):'');
+      const isGone=fk=>!own(folders,fk)||(typeof folderVisible==='function'&&!folderVisible(fk));
+      let undone=false;
+      if(n&&typeof window.flowUndoToast==='function'){
+        window.flowUndoToast(said, ()=>{ undone=true; undos.slice().reverse().forEach(x=>{ try{ x.u(); }catch(_){} });
+          const late=new Set(removed.filter(x=>isGone(x.fk)).map(x=>x.id));   // таймер уже стер — повернути не вдалося
+          const at=new Date().toISOString();
+          const rr=blank(); Object.keys(res).forEach(k=>{ rr[k]=res[k].st!=='ok'?res[k]:late.has(k)
+            ?{st:'ok', msg:res[k].msg+' (повернути не встигли — папку вже стерто)'}:{st:'undone', msg:'людина натиснула «Повернути»'}; });
+          mcSaveResults(rr, dev, ids); }, removed.length?5000:8000);
+      } else if(fails){ try{ plToast(said); }catch(_){} }
+      // прибрана папка стирається за 5,6 с — «зроблено» лише коли справді стерта
+      if(removed.length){ await new Promise(r=>setTimeout(r,6200));
+        removed.forEach(x=>{ if(!isGone(x.fk)) res[x.id]={st:'undone', msg:'людина натиснула «Повернути»'}; }); }
+      if(undone) return;   // «Повернути» вже записало свої результати
+      // 4) результат; «ще звіряється» — відпускаємо, виконаємо наступного разу
+      await mcSaveResults(res, dev, ids);
+    }
+    // записати результати; не вийшло (мережа, закрили) — тримаємо локально й допишемо наступним проходом
+    async function mcSaveResults(res, dev, ids){
+      const at=new Date().toISOString(), out=blank();
+      Object.keys(res).forEach(k=>{ if(res[k].st!=='wait') out[k]=Object.assign({at, dev}, res[k]); });
+      const ok=await mcUpdateDone(m=>{ Object.keys(res).forEach(k=>{ if(res[k].st==='wait') delete m[k]; else m[k]=out[k]; }); }, ids);
+      if(!ok) mcPendSet(Object.assign(mcPendGet(), out));
+      return ok;
+    }
+    const PEND='flowapp___mcppend';   // службовий (__): не в бекап, не в хмару
+    function mcPendGet(){ const m=blank(); try{ const o=JSON.parse(localStorage.getItem(PEND)||'{}');
+      if(o&&typeof o==='object') Object.keys(o).forEach(k=>{ if(MID_RE.test(k)&&!BAD_ID.has(k)) m[k]=o[k]; }); }catch(_){} return m; }
+    function mcPendSet(m){ try{ if(m&&Object.keys(m).length) localStorage.setItem(PEND, JSON.stringify(m)); else localStorage.removeItem(PEND); }catch(_){} }
+
+    // коли перевіряти: старт, повернення у вкладку, підтягнута правка з хмари
+    try{
+      document.addEventListener('flowsbready', ()=>setTimeout(()=>mcTick(true), 1500));
+      document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(()=>mcTick(true), 800); });
+      document.addEventListener('flowsync', ()=>{ const s=window.__flowSync&&window.__flowSync.state; if(s==='ok'||s==='idle'||s==='synced') mcTick(false); });
+      setTimeout(()=>mcTick(true), 4000);
+      setInterval(()=>mcTick(false), 60*1000);
+    }catch(_){}
+    window.__mcpInbox={ tick:()=>mcTick(true), check:mcCheck, ops:()=>Object.keys(MCP_OPS) };   // для перевірок
+  })();
