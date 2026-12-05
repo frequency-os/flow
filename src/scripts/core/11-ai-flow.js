@@ -284,8 +284,13 @@
     if(typeof x.from==='string'&&x.from.trim()) o.from=x.from.trim().slice(0,60);   // «продовження чату …» (набір Б)
     const ln=aiThreadLinkClean(x.link); if(ln) o.link=ln;                               // привʼязка до папки чи цілі (набір Б)
     if(x.arch) o.arch=1;                                                                 // в архіві (набір В)
+    const gr=aiThreadGrpClean(x.grp); if(gr) o.grp=gr;                                   // група (набір В)
+    if(o.pin&&x.ord!=null&&isFinite(+x.ord)) o.ord=aiOrdNorm(x.ord);                    // свій порядок закріплених
     return o;
   }
+  function aiThreadGrpClean(g){ return typeof g==='string'?Array.from(g.replace(/\s+/g,' ').trim()).slice(0,30).join('').trim():''; }   // по символах — емодзі не ріжемо навпіл
+  // місце закріпленого: дробове (між сусідами), до тисячних — щоб Clean і Ser давали те саме число
+  function aiOrdNorm(v){ return Math.round(+v*1000)/1000; }
   // {t:'f'|'g', id} — папка чи ціль; id лише з безпечних символів
   function aiThreadLinkClean(l){
     if(!l||typeof l!=='object'||(l.t!=='f'&&l.t!=='g')) return null;
@@ -303,6 +308,8 @@
     if(e.from) o.from=String(e.from).slice(0,60);
     const ln=aiThreadLinkClean(e.link); if(ln) o.link=ln;
     if(e.arch) o.arch=1;
+    const gr=aiThreadGrpClean(e.grp); if(gr) o.grp=gr;
+    if(o.pin&&e.ord!=null&&isFinite(+e.ord)) o.ord=aiOrdNorm(e.ord);
     return o;
   }
   function aiThreadsLoad(){
@@ -464,14 +471,43 @@
     if(cc) e.c=cc; else delete e.c;
     e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
   }
+  // група: '' — прибрати з групи. Без змін — без запису
+  function aiThreadGroup(id,name){
+    const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    const g=aiThreadGrpClean(name); if(g===(e.grp||'')) return false;
+    if(g) e.grp=g; else delete e.grp;
+    e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
+  }
+  function aiThreadGroups(){ const s=new Set(); Object.keys(aiThreads).forEach(id=>{ const g=aiThreadGrpClean(aiThreads[id].grp); if(g) s.add(g); }); return [...s].sort((a,b)=>a.localeCompare(b,'uk')); }
+  /* порядок закріплених (⠿): ids — закріплені згори донизу ПІСЛЯ перетягування, moved — який переїхав.
+     Міняємо місце ЛИШЕ йому: число між сусідами. Тоді звірка з іншим пристроєм зачіпає один чат, а не всі
+     закріплені (рецензія даних 06.12). «at» не чіпаємо: це «коли писали», а не «коли переставили».
+     Лише якщо в сусідів ще нема місця (старі закріплені) — один раз нумеруємо всіх. */
+  function aiThreadPinOrder(ids, moved){
+    if(!aiThreadsLoaded||!aiThreads[moved]||!aiThreads[moved].pin) return false;
+    const i=ids.indexOf(moved); if(i<0) return false;
+    const o=id=>{ const e=aiThreads[id]; return (e&&e.ord!=null&&isFinite(+e.ord))?+e.ord:null; };
+    const prev=i>0?ids[i-1]:null, next=i<ids.length-1?ids[i+1]:null;
+    const po=prev?o(prev):null, no=next?o(next):null;
+    let nv=null;
+    if((prev==null||po!=null)&&(next==null||no!=null)){
+      nv=prev==null?(no-1):next==null?(po+1):(po+no)/2;
+      nv=aiOrdNorm(nv);
+      if((po!=null&&nv<=po)||(no!=null&&nv>=no)) nv=null;   // місця між сусідами вже нема (до тисячних) — перенумеруємо
+    }
+    if(nv!=null){ if(o(moved)===nv) return false; aiThreads[moved].ord=nv; }
+    else ids.forEach((id,k)=>{ const e=aiThreads[id]; if(e&&e.pin) e.ord=k; });
+    aiThreadSave(); return true;
+  }
   function aiThreadArchive(id,on){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
     if(!!e.arch===!!on) return false;
-    if(on){ e.arch=1; e.pin=0; } else delete e.arch;   // в архіві не буває закріплених
+    if(on){ e.arch=1; e.pin=0; delete e.ord; } else delete e.arch;   // в архіві не буває закріплених
     e.at=Date.now(); delete e.fresh; aiThreadSave(); return true;
   }
   function aiThreadPin(id){
     const e=aiThreads[id]; if(!e||!aiThreadsLoaded) return false;
+    if(e.pin) delete e.ord; else { let mx=-1; Object.keys(aiThreads).forEach(k=>{ const x=aiThreads[k]; if(x.pin&&x.ord!=null&&+x.ord>mx) mx=+x.ord; }); e.ord=mx+1; }
     e.pin=e.pin?0:1; delete e.fresh; aiThreadSave(); return true;
   }
   function aiThreadDelete(id){
@@ -484,7 +520,7 @@
     return Object.keys(aiThreads).map(id=>{ const e=aiThreads[id], arr=(id===aiThreadId?aiChatMsgs:e.msgs)||[];
       const last=arr.length?arr[arr.length-1]:null;
       return {id, name:e.name||'Новий чат', pin:!!e.pin, fresh:!!e.fresh, at:Math.max(+e.at||0, last&&last.at||0), n:arr.length,
-        emoji:e.emoji||'', c:e.c||'', arch:!!e.arch, unread:aiThreadUnread.has(id),
+        emoji:e.emoji||'', c:e.c||'', arch:!!e.arch, unread:aiThreadUnread.has(id), grp:aiThreadGrpClean(e.grp), ord:(e.ord!=null&&isFinite(+e.ord))?+e.ord:null,
         text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; });
   }
   window.__threadsApplyRemote=function(took, localH, hash, opts){

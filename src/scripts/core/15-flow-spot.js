@@ -384,6 +384,7 @@
      Ноутбук (≥1024) — колонка зліва, завжди видна; телефон — ☰ у шапці, шторка знизу.
      Пункти: «＋ Новий чат» · пошук · 📌 закріплені (першим — «Загальний») · чати · чати папок (ментори). */
   let aiChatsQ='', aiChatsArchOpen=false;
+  const aiChatsGrpClosed=new Set();   // згорнуті групи — лише на цей сеанс
   function aiConvTitle(){
     if(aiThreadId){ const e=aiThreads[aiThreadId]; return (e&&e.name)||'Новий чат'; }
     if(aiMentorFk) return aiMentorFk===AI_WALLET_FK?'Гаманець':((folders[aiMentorFk]&&folders[aiMentorFk].name)||'Папка');
@@ -431,9 +432,9 @@
     if(!id){ try{ plToast(aiBusy?'Зачекай — Спарк ще відповідає':'Звіряюсь із хмарою — спробуй за мить'); }catch(_){} return; }
     aiChatsAfterSwitch();
   }
-  function aiChatsRow(key,ic,name,sub,on,menu){
+  function aiChatsRow(key,ic,name,sub,on,menu,drag){
     const unread=key.startsWith('t:')&&aiThreadUnread.has(key.slice(2))&&!on;
-    return `<div class="aic-row${on?' on':''}" role="listitem"><button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}" title="${esc(name)}">
+    return `<div class="aic-row${on?' on':''}" role="listitem" data-aicrow="${esc(key)}">${drag?`<button type="button" class="aic-drag" aria-label="Перетягнути «${esc(name)}»" title="Перетягнути">⠿</button>`:''}<button type="button" class="aic-open" data-aic="${esc(key)}" aria-current="${on?'true':'false'}" title="${esc(name)}">
         <span class="aic-ic" aria-hidden="true">${ic}</span><span class="aic-n" data-i18n-skip="1">${esc(name)}</span>${unread?'<span class="aic-dot" aria-label="нова відповідь"></span>':''}${sub?`<small>${esc(sub)}</small>`:''}</button>
         ${menu?`<button type="button" class="aic-more" data-aicm="${esc(key)}" aria-label="Меню чату «${esc(name)}»"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`:''}</div>`;
   }
@@ -483,7 +484,11 @@
     const all=aiThreadList().filter(t=>!(t.fresh&&t.id!==aiThreadId)).filter(t=>hit(t.name,t.text));
     // архів — окремо внизу, згорнутий; під час пошуку — розгорнутий, щоб знайдене було видно
     const arch=all.filter(t=>t.arch).sort((x,y)=>y.at-x.at), list=all.filter(t=>!t.arch);
-    const pins=list.filter(t=>t.pin).sort((x,y)=>y.at-x.at), rest=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at);
+    // закріплені — у своєму порядку (⠿, поле ord), без порядку — за свіжістю; решта — без групи, потім групи
+    const pins=list.filter(t=>t.pin).sort((x,y)=>((x.ord==null?1e9:x.ord)-(y.ord==null?1e9:y.ord))||(y.at-x.at));
+    const unp=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at), rest=unp.filter(t=>!t.grp);
+    const grps={}; unp.filter(t=>t.grp).forEach(t=>{ (grps[t.grp]=grps[t.grp]||[]).push(t); });
+    const canDrag=!q&&pins.length>1;
     let ments=[];
     try{ ments=Object.keys(aiMentors).filter(fk=>(fk===AI_WALLET_FK||folders[fk])&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
       .map(fk=>{ const arr=(fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[];
@@ -498,8 +503,13 @@
         <input type="search" id="aicQ" placeholder="Пошук у чатах" aria-label="Пошук у чатах" value="${esc(aiChatsQ)}" autocomplete="off"></label>
       <div class="aic-list" role="list">`;
     const general=hit('Загальний')?aiChatsRow('g',AIC_IC.home,'Загальний','',cur==='g',false):'';
-    h+=`<div class="aic-gl">Закріплені</div>`+general+pins.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.pin),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    h+=`<div class="aic-gl">Закріплені</div>`+general+`<div class="aic-pins">`+pins.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.pin),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true,canDrag)).join('')+`</div>`;
     if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    Object.keys(grps).sort((a,b)=>a.localeCompare(b,'uk')).forEach(g=>{
+      const open=!!q||!aiChatsGrpClosed.has(g);
+      h+=`<button type="button" class="aic-gl aic-grp" data-aicgrp="${esc(g)}" aria-expanded="${open}">${open?'▾':'▸'} <span data-i18n-skip="1">${esc(g)}</span> · ${grps[g].length}</button>`;
+      if(open) h+=grps[g].map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    });
     if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,sub(m,''),cur==='m:'+m.fk,false)).join('');
     if(arch.length){ const openA=aiChatsArchOpen||!!q;
       h+=`<button type="button" class="aic-gl aic-arch" aria-expanded="${openA}">${openA?'▾':'▸'} Архів · ${arch.length}</button>`;
@@ -510,6 +520,8 @@
     a.onclick=e=>{ if(e.target===a) aiChatsToggle(false); };   // тап повз шторку (телефон)
     a.querySelector('.aic-new').onclick=aiChatsNew;
     const ar=a.querySelector('.aic-arch'); if(ar) ar.onclick=()=>{ aiChatsArchOpen=!aiChatsArchOpen; aiChatsRender(); };
+    a.querySelectorAll('[data-aicgrp]').forEach(b=>b.onclick=()=>{ const g=b.dataset.aicgrp; if(aiChatsGrpClosed.has(g)) aiChatsGrpClosed.delete(g); else aiChatsGrpClosed.add(g); aiChatsRender(); });
+    a.querySelectorAll('.aic-drag').forEach(g=>aiChatsDragBind(g));
     a.querySelector('.aic-x').onclick=()=>aiChatsToggle(false);
     const qi=a.querySelector('#aicQ');
     qi.oninput=()=>{ aiChatsQ=qi.value; const pos=qi.selectionStart; aiChatsRender(); aiChatsMark(); const n=document.getElementById('aicQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } };
@@ -520,6 +532,28 @@
     a.querySelectorAll('[data-aicm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); aiChatsMenu(b.dataset.aicm.slice(2)); });
   }
   window.aiChatsRender=aiChatsRender;
+  /* ⠿ порядок закріплених (набір В): рядок їде за пальцем чи мишею, пише один раз — коли відпустили */
+  function aiChatsDragBind(grip){
+    grip.onpointerdown=e=>{
+      const row=grip.closest('.aic-row'), list=row&&row.parentElement; if(!row||!list) return;
+      e.preventDefault(); e.stopPropagation(); const pid=e.pointerId;
+      let lastY=e.clientY, shift=0, moved=false; row.classList.add('dragging');
+      const startIdx=[...list.children].indexOf(row);
+      const move=ev=>{ if(ev.pointerId!==pid) return; shift+=ev.clientY-lastY; lastY=ev.clientY; row.style.transform=`translateY(${shift}px)`;
+        const prev=row.previousElementSibling, next=row.nextElementSibling;
+        if(next&&shift>next.offsetHeight/2){ const h=next.offsetHeight; list.insertBefore(next,row); shift-=h; row.style.transform=`translateY(${shift}px)`; }
+        else if(prev&&shift<-prev.offsetHeight/2){ const h=prev.offsetHeight; list.insertBefore(row,prev); shift+=h; row.style.transform=`translateY(${shift}px)`; } };
+      const up=ev=>{ if(ev&&ev.pointerId!==pid) return;
+        window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+        row.classList.remove('dragging'); row.style.transform='';
+        // не зрушив — нічого не пишемо (тап по ⠿ не має чіпати жодного чату)
+        moved=[...list.children].indexOf(row)!==startIdx;
+        if(moved){ const ids=[...list.querySelectorAll('[data-aicrow^="t:"]')].map(r=>r.dataset.aicrow.slice(2));
+          if(aiThreadPinOrder(ids,row.dataset.aicrow.slice(2))) try{ window.platform.haptic('success'); }catch(_){} }
+        aiChatsRender(); };
+      window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+    };
+  }
   /* привʼязка чату (набір Б, 06.12.2026): папка — з окремою згодою, бо її записи підуть до Claude з кожним повідомленням;
      ціль — без згоди (цілі Спарк і так бачить). Вимкнений розділ «Папки» в «AI і приватність» — привʼязати не дає. */
   function aiChatsLinkSheet(id){
@@ -542,6 +576,14 @@
     if(!items.length){ plToast('Ще нема ні папок, ні цілей'); return; }
     actionSheet({ title:'Привʼязати чат', sub:'Спарк знатиме контекст і допомагатиме саме з цим', items });
   }
+  function aiChatsGroupSheet(id){
+    const e=aiThreads[id]; if(!e) return;
+    const done=g=>{ if(aiThreadGroup(id,g)){ aiChatsGrpClosed.delete(g); aiChatsRender(); plToast(g?'Чат у групі «'+g+'»':'Чат без групи'); } };
+    const items=aiThreadGroups().filter(g=>g!==e.grp).map(g=>({ic:AIC_IC.folder, label:g, sub:'група', onClick:()=>done(g)}));
+    items.push({ic:'plus', label:'Нова група…', onClick:()=>inputModal({ title:'Нова група', placeholder:'Напр. Робота', onOk:v=>{ if(String(v||'').trim()) done(v); } })});
+    if(e.grp) items.push({ic:'trash', label:'Прибрати з групи', sub:'зараз: '+e.grp, onClick:()=>done('')});
+    actionSheet({ title:'Група чату', items });
+  }
   const AIC_COLORS=[{v:'',label:'Без кольору'},{v:'#5b54e0',label:'Індиго'},{v:'#1d9e75',label:'Зелений'},{v:'#e0882b',label:'Помаранч'},{v:'#d4537e',label:'Рожевий'},{v:'#378add',label:'Синій'}];
   function aiChatsMenu(id){
     const e=aiThreads[id]; if(!e) return;
@@ -553,6 +595,7 @@
         onOk:(v,em,pc)=>{ const a=String(v||'').trim()?aiThreadRename(id,v):false, b=aiThreadLook(id,em,pc); if(a||b){ aiChatsRender(); aiRenderHead(); } }})},
       {ic:AIC_IC.folder, label:'Привʼязати до папки чи цілі', sub:(()=>{ const L=aiThreadLinkInfo(e); return L?'зараз: '+L.emoji+' '+L.name:'Спарк знатиме контекст'; })(), onClick:()=>aiChatsLinkSheet(id)},
       {ic:AIC_IC.pin, label:e.pin?'Відкріпити':'Закріпити', sub:e.pin?'':'буде вгорі списку', onClick:()=>{ if(aiThreadPin(id)) aiChatsRender(); }},
+      {ic:AIC_IC.folder, label:'Група…', sub:e.grp?'зараз: '+e.grp:'зібрати схожі чати разом', onClick:()=>aiChatsGroupSheet(id)},
       {ic:AIC_IC.box, label:e.arch?'Повернути з архіву':'В архів', sub:e.arch?'знову в списку чатів':'сховати зі списку, нічого не видаляючи', onClick:()=>{
         if(aiThreadArchive(id,!e.arch)){ aiChatsRender(); plToast(e.arch?'Чат в архіві':'Чат повернуто з архіву'); } }},
       {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
