@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 118 |
-| Рядків JS | 48352 |
+| Рядків JS | 48454 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13318 |
-| Сутностей верхнього рівня | 3920 |
+| Сутностей верхнього рівня | 3922 |
 | Ключів сховища (FLOW_KEYS) | 88 |
 
 ## Файли JS
@@ -121,7 +121,7 @@
 | `src/vendor/jszip.min.js` _(мініфікований вендор)_ | 13 | — |
 | `src/vendor/pdf.min.js` _(мініфікований вендор)_ | 22 | — |
 | `src/vendor/supabase.min.js` _(мініфікований вендор)_ | 11 | — |
-| `src/web/consent.js` | 362 | 41 |
+| `src/web/consent.js` | 366 | 41 |
 | `src/web/hero-assets.js` _(мініфікований вендор)_ | 51 | — |
 | `src/web/hero-outfits.js` _(мініфікований вендор)_ | 34 | — |
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
@@ -133,15 +133,15 @@
 | `tools/sync-fake-cloud.js` | 250 | 24 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
-| `tools/test-oauth-lock.mjs` | 253 | 24 |
+| `tools/test-oauth-lock.mjs` | 303 | 24 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
-| `worker/flow-ai-worker.js` | 726 | 35 |
-| `worker/frequency-mcp-worker.js` | 319 | 22 |
+| `worker/flow-ai-worker.js` | 746 | 36 |
+| `worker/frequency-mcp-worker.js` | 328 | 23 |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 240 | 31 |
+| `worker/test-mcp-worker.mjs` | 247 | 31 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
-| `worker/test-worker.mjs` | 334 | 11 |
+| `worker/test-worker.mjs` | 346 | 11 |
 
 ## Файли CSS
 
@@ -4234,41 +4234,41 @@
 | `KEEP_MS` | значення | `src/web/consent.js:25` |
 | `ID_RE` | значення | `src/web/consent.js:26` |
 | `BACK_OK` | масив | `src/web/consent.js:29` |
-| `SCOPE_OK` | масив | `src/web/consent.js:31` |
-| `ARM_MS` | значення | `src/web/consent.js:32` |
-| `PAGE` | значення | `src/web/consent.js:35` |
-| `TEXT` | обʼєкт | `src/web/consent.js:37` |
-| `read` | функція | `src/web/consent.js:122` |
-| `write` | функція | `src/web/consent.js:123` |
-| `lang` | значення | `src/web/consent.js:126` |
-| `T` | значення | `src/web/consent.js:128` |
-| `card` | значення | `src/web/consent.js:135` |
-| `el` | функція | `src/web/consent.js:137` |
-| `paint` | функція | `src/web/consent.js:143` |
-| `button` | функція | `src/web/consent.js:149` |
-| `list` | функція | `src/web/consent.js:155` |
-| `message` | функція | `src/web/consent.js:160` |
-| `requestId` | функція | `src/web/consent.js:168` |
-| `forget` | функція | `src/web/consent.js:178` |
-| `aid` | значення | `src/web/consent.js:180` |
-| `sb` | значення | `src/web/consent.js:181` |
-| `busy` | значення | `src/web/consent.js:182` |
-| `cloud` | функція | `src/web/consent.js:187` |
-| `armed` | значення | `src/web/consent.js:197` |
-| `arm` | функція | `src/web/consent.js:198` |
-| `rearm` | функція | `src/web/consent.js:203` |
-| `appName` | функція | `src/web/consent.js:208` |
-| `safeUrl` | функція | `src/web/consent.js:215` |
-| `showStrange` | функція | `src/web/consent.js:222` |
-| `leave` | функція | `src/web/consent.js:223` |
-| `showEmpty` | функція | `src/web/consent.js:234` |
-| `showCloudError` | функція | `src/web/consent.js:239` |
-| `showGone` | функція | `src/web/consent.js:240` |
-| `showSignIn` | функція | `src/web/consent.js:242` |
-| `account` | функція | `src/web/consent.js:263` |
-| `showConsent` | функція | `src/web/consent.js:269` |
-| `showAgain` | функція | `src/web/consent.js:315` |
-| `start` | функція | `src/web/consent.js:323` |
+| `SCOPE_OK` | масив | `src/web/consent.js:35` |
+| `ARM_MS` | значення | `src/web/consent.js:36` |
+| `PAGE` | значення | `src/web/consent.js:39` |
+| `TEXT` | обʼєкт | `src/web/consent.js:41` |
+| `read` | функція | `src/web/consent.js:126` |
+| `write` | функція | `src/web/consent.js:127` |
+| `lang` | значення | `src/web/consent.js:130` |
+| `T` | значення | `src/web/consent.js:132` |
+| `card` | значення | `src/web/consent.js:139` |
+| `el` | функція | `src/web/consent.js:141` |
+| `paint` | функція | `src/web/consent.js:147` |
+| `button` | функція | `src/web/consent.js:153` |
+| `list` | функція | `src/web/consent.js:159` |
+| `message` | функція | `src/web/consent.js:164` |
+| `requestId` | функція | `src/web/consent.js:172` |
+| `forget` | функція | `src/web/consent.js:182` |
+| `aid` | значення | `src/web/consent.js:184` |
+| `sb` | значення | `src/web/consent.js:185` |
+| `busy` | значення | `src/web/consent.js:186` |
+| `cloud` | функція | `src/web/consent.js:191` |
+| `armed` | значення | `src/web/consent.js:201` |
+| `arm` | функція | `src/web/consent.js:202` |
+| `rearm` | функція | `src/web/consent.js:207` |
+| `appName` | функція | `src/web/consent.js:212` |
+| `safeUrl` | функція | `src/web/consent.js:219` |
+| `showStrange` | функція | `src/web/consent.js:226` |
+| `leave` | функція | `src/web/consent.js:227` |
+| `showEmpty` | функція | `src/web/consent.js:238` |
+| `showCloudError` | функція | `src/web/consent.js:243` |
+| `showGone` | функція | `src/web/consent.js:244` |
+| `showSignIn` | функція | `src/web/consent.js:246` |
+| `account` | функція | `src/web/consent.js:267` |
+| `showConsent` | функція | `src/web/consent.js:273` |
+| `showAgain` | функція | `src/web/consent.js:319` |
+| `start` | функція | `src/web/consent.js:327` |
 
 ### `src/web/sw.js` — 9 сутностей
 
@@ -4462,8 +4462,8 @@
 | `denied` | функція | `tools/test-oauth-lock.mjs:78` |
 | `authorize` | функція | `tools/test-oauth-lock.mjs:81` |
 | `tokenFor` | функція | `tools/test-oauth-lock.mjs:91` |
-| `KEY` | значення | `tools/test-oauth-lock.mjs:109` |
-| `mine` | значення | `tools/test-oauth-lock.mjs:115` |
+| `KEY` | значення | `tools/test-oauth-lock.mjs:110` |
+| `mine` | значення | `tools/test-oauth-lock.mjs:116` |
 
 ### `tools/test-rls.mjs` — 16 сутностей
 
@@ -4547,7 +4547,7 @@
 | `TITLE` | обʼєкт | `tools/test-sync.js:824` |
 | `BUGS` | обʼєкт | `tools/test-sync.js:850` |
 
-### `worker/flow-ai-worker.js` — 35 сутностей
+### `worker/flow-ai-worker.js` — 36 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4566,53 +4566,55 @@
 | `rateWait` | функція | `worker/flow-ai-worker.js:134` |
 | `AUTH_TTL_MS` | значення | `worker/flow-ai-worker.js:157` |
 | `authSeen` | обʼєкт | `worker/flow-ai-worker.js:158` |
-| `authProblem` | функція | `worker/flow-ai-worker.js:160` |
-| `GUEST_WINDOW_MS` | значення | `worker/flow-ai-worker.js:213` |
-| `GUEST_PER_DAY_MAX` | значення | `worker/flow-ai-worker.js:214` |
-| `GUEST_CAP` | обʼєкт | `worker/flow-ai-worker.js:215` |
-| `GUEST_ALL_PER_DAY` | значення | `worker/flow-ai-worker.js:216` |
-| `GUEST_BODY_MAX` | значення | `worker/flow-ai-worker.js:217` |
-| `GUEST_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:218` |
-| `GUEST_IPS_MAX` | значення | `worker/flow-ai-worker.js:219` |
-| `GUEST_OVER_TEXT` | значення | `worker/flow-ai-worker.js:220` |
-| `guestHits` | обʼєкт | `worker/flow-ai-worker.js:221` |
-| `guestAll` | обʼєкт | `worker/flow-ai-worker.js:222` |
-| `guestSwept` | значення | `worker/flow-ai-worker.js:223` |
-| `guestPerDay` | функція | `worker/flow-ai-worker.js:225` |
-| `guestOver` | функція | `worker/flow-ai-worker.js:233` |
-| `isNewUserMessage` | функція | `worker/flow-ai-worker.js:260` |
-| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:274` |
-| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:276` |
-| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:280` |
-| `base64FromBytes` | функція | `worker/flow-ai-worker.js:714` |
-| `xmlEsc` | функція | `worker/flow-ai-worker.js:723` |
+| `isThirdPartyToken` | функція | `worker/flow-ai-worker.js:167` |
+| `authProblem` | функція | `worker/flow-ai-worker.js:179` |
+| `GUEST_WINDOW_MS` | значення | `worker/flow-ai-worker.js:233` |
+| `GUEST_PER_DAY_MAX` | значення | `worker/flow-ai-worker.js:234` |
+| `GUEST_CAP` | обʼєкт | `worker/flow-ai-worker.js:235` |
+| `GUEST_ALL_PER_DAY` | значення | `worker/flow-ai-worker.js:236` |
+| `GUEST_BODY_MAX` | значення | `worker/flow-ai-worker.js:237` |
+| `GUEST_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:238` |
+| `GUEST_IPS_MAX` | значення | `worker/flow-ai-worker.js:239` |
+| `GUEST_OVER_TEXT` | значення | `worker/flow-ai-worker.js:240` |
+| `guestHits` | обʼєкт | `worker/flow-ai-worker.js:241` |
+| `guestAll` | обʼєкт | `worker/flow-ai-worker.js:242` |
+| `guestSwept` | значення | `worker/flow-ai-worker.js:243` |
+| `guestPerDay` | функція | `worker/flow-ai-worker.js:245` |
+| `guestOver` | функція | `worker/flow-ai-worker.js:253` |
+| `isNewUserMessage` | функція | `worker/flow-ai-worker.js:280` |
+| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:294` |
+| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:296` |
+| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:300` |
+| `base64FromBytes` | функція | `worker/flow-ai-worker.js:734` |
+| `xmlEsc` | функція | `worker/flow-ai-worker.js:743` |
 
-### `worker/frequency-mcp-worker.js` — 22 сутностей
+### `worker/frequency-mcp-worker.js` — 23 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `SERVER_INFO` | обʼєкт | `worker/frequency-mcp-worker.js:33` |
 | `PROTOCOLS` | масив | `worker/frequency-mcp-worker.js:35` |
-| `MAX_BODY` | значення | `worker/frequency-mcp-worker.js:36` |
-| `MAX_RESULT` | значення | `worker/frequency-mcp-worker.js:37` |
-| `JWKS_TTL_MS` | значення | `worker/frequency-mcp-worker.js:38` |
-| `JWKS_FORCE_MIN_MS` | значення | `worker/frequency-mcp-worker.js:39` |
-| `JWKS_RETRY_MS` | значення | `worker/frequency-mcp-worker.js:40` |
-| `UUID_RE` | значення | `worker/frequency-mcp-worker.js:41` |
-| `TOOLS` | масив | `worker/frequency-mcp-worker.js:47` |
-| `json` | значення | `worker/frequency-mcp-worker.js:74` |
-| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:80` |
-| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:86` |
-| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:93` |
-| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:94` |
-| `verifyToken` | функція | `worker/frequency-mcp-worker.js:122` |
-| `cloudGet` | функція | `worker/frequency-mcp-worker.js:164` |
-| `toolText` | функція | `worker/frequency-mcp-worker.js:175` |
-| `callTool` | функція | `worker/frequency-mcp-worker.js:177` |
-| `rpcResult` | функція | `worker/frequency-mcp-worker.js:203` |
-| `rpcError` | функція | `worker/frequency-mcp-worker.js:204` |
-| `handleRpc` | функція | `worker/frequency-mcp-worker.js:206` |
-| `readBody` | функція | `worker/frequency-mcp-worker.js:242` |
+| `SCOPES` | масив | `worker/frequency-mcp-worker.js:40` |
+| `MAX_BODY` | значення | `worker/frequency-mcp-worker.js:41` |
+| `MAX_RESULT` | значення | `worker/frequency-mcp-worker.js:42` |
+| `JWKS_TTL_MS` | значення | `worker/frequency-mcp-worker.js:43` |
+| `JWKS_FORCE_MIN_MS` | значення | `worker/frequency-mcp-worker.js:44` |
+| `JWKS_RETRY_MS` | значення | `worker/frequency-mcp-worker.js:45` |
+| `UUID_RE` | значення | `worker/frequency-mcp-worker.js:46` |
+| `TOOLS` | масив | `worker/frequency-mcp-worker.js:52` |
+| `json` | значення | `worker/frequency-mcp-worker.js:79` |
+| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:85` |
+| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:91` |
+| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:98` |
+| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:99` |
+| `verifyToken` | функція | `worker/frequency-mcp-worker.js:127` |
+| `cloudGet` | функція | `worker/frequency-mcp-worker.js:172` |
+| `toolText` | функція | `worker/frequency-mcp-worker.js:183` |
+| `callTool` | функція | `worker/frequency-mcp-worker.js:185` |
+| `rpcResult` | функція | `worker/frequency-mcp-worker.js:211` |
+| `rpcError` | функція | `worker/frequency-mcp-worker.js:212` |
+| `handleRpc` | функція | `worker/frequency-mcp-worker.js:214` |
+| `readBody` | функція | `worker/frequency-mcp-worker.js:250` |
 
 ### `worker/preview-worker.js` — 24 сутностей
 
@@ -4673,11 +4675,11 @@
 | `check` | функція | `worker/test-mcp-worker.mjs:87` |
 | `T` | значення | `worker/test-mcp-worker.mjs:89` |
 | `r` | значення | `worker/test-mcp-worker.mjs:92` |
-| `bad` | функція | `worker/test-mcp-worker.mjs:103` |
-| `tools` | значення | `worker/test-mcp-worker.mjs:172` |
-| `all` | масив | `worker/test-mcp-worker.mjs:227` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:228` |
-| `src` | значення | `worker/test-mcp-worker.mjs:236` |
+| `bad` | функція | `worker/test-mcp-worker.mjs:106` |
+| `tools` | значення | `worker/test-mcp-worker.mjs:179` |
+| `all` | масив | `worker/test-mcp-worker.mjs:234` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:235` |
+| `src` | значення | `worker/test-mcp-worker.mjs:243` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

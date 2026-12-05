@@ -78,7 +78,7 @@ async function rest(token, method, query, body, prefer = 'return=representation'
 const denied = (res) => !res.ok || res.rows.length === 0;
 
 // ── Згода й пропуск: ті самі кроки, що робить Claude разом зі сторінкою згоди ──
-async function authorize(scope = 'openid email') {
+async function authorize(scope = 'email') {
   const verifier = b64u(randomBytes(32));
   const challenge = b64u(createHash('sha256').update(verifier).digest());
   const q = new URLSearchParams({ response_type: 'code', client_id: CLIENT, redirect_uri: BACK, scope,
@@ -103,7 +103,8 @@ async function tokenFor(userToken, scope) {
   const t = await call(`${SB_URL}/auth/v1/oauth/token`, { method: 'POST',
     form: { grant_type: 'authorization_code', code, redirect_uri: BACK, client_id: CLIENT, code_verifier: a.verifier } });
   if (!t.ok || !t.data?.access_token) throw new Error(`обмін коду на пропуск: ${t.status} ${short(t.data)}`);
-  return { access: t.data.access_token, refresh: t.data.refresh_token, details: details.data, consentUrl: a.consentUrl, backUrl: back };
+  return { access: t.data.access_token, refresh: t.data.refresh_token, idToken: t.data.id_token, tokenFields: Object.keys(t.data).sort(),
+    details: details.data, consentUrl: a.consentUrl, backUrl: back };
 }
 
 const KEY = `oauth_test:${Date.now().toString(36)}`;
@@ -180,6 +181,54 @@ try {
     check('сам собі (чи іншому застосунку) видати нову згоду НЕ може', !self.ok, `POST …/consent пропуском застосунку → ${self.status} ${short(self.data)}`);
   } else info(`друга спроба згоди: хмара не дала номер запиту (${second.status}) — перевірку «сам собі видає згоду» пропущено`);
 
+  // Якщо застосунок попросить право «openid», хмара видасть йому ще й «посвідку особи» (id_token).
+  // Проба 05.12.2026 показала: базу нею не прочитати, але вхід Supabase її приймає і дозволяє
+  // ЗМІНИТИ АКАУНТ (PUT /auth/v1/user → 200), хоча пропуску доступу в тому самому відмовляє.
+  // Тому «openid» заборонено: сторінка згоди такий запит відхиляє, воркер його не підказує.
+  console.log('\n── «Посвідка особи» (id_token): її не має бути ──');
+  info('що хмара видала застосунку: ' + O.tokenFields.join(', '));
+  check('без права openid хмара посвідку НЕ видає', !O.idToken);
+  const consentSrc = readFileSync(join(ROOT, 'src/web/consent.js'), 'utf8');
+  const scopeOk = (src) => { const m = /SCOPE_OK\s*=\s*\[([^\]]*)\]/.exec(src || ''); return m ? m[1] : null; };
+  check('сторінка згоди в репо право openid не пропускає', scopeOk(consentSrc) !== null && !/openid/.test(scopeOk(consentSrc)), `SCOPE_OK = [${scopeOk(consentSrc)}]`);
+  const live = await fetch('https://frequency-os.github.io/flow/consent.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
+  check('сторінка згоди НА САЙТІ право openid не пропускає', scopeOk(live) !== null && !/openid/.test(scopeOk(live)), live ? `на сайті SCOPE_OK = [${scopeOk(live)}] — опублікуй сайт` : 'сайт не відповів');
+  const workerSrc = readFileSync(join(ROOT, 'worker/frequency-mcp-worker.js'), 'utf8');
+  check('воркер-конектор право openid не підказує', /const SCOPES = \[[^\]]*\]/.test(workerSrc) && !/const SCOPES = \[[^\]]*openid/.test(workerSrc));
+  if (O.idToken) {
+    const ic = claimsOf(O.idToken);
+    info('поля посвідки: ' + Object.keys(ic).sort().join(', '));
+    info(`у посвідці: aud = ${ic.aud === CLIENT ? 'номер застосунку' : short(ic.aud)}, role = ${short(ic.role)}, client_id ${'client_id' in ic ? 'є' : 'нема'}`);
+    const ir = await rest(O.idToken, 'GET', '?select=user_id,key&limit=1000');
+    const ik = [...new Set(ir.rows.map(r => r.key))];
+    check('посвідкою базу НЕ прочитати (щонайбільше той самий goals_data)', !ir.ok || ik.every(k => k === 'goals_data'), `${ir.status}: ${ik.slice(0, 8).join(', ')}`);
+    const is1 = await rest(O.idToken, 'GET', mine + `&key=eq.${enc(KEY)}&select=value`);
+    check('посвідкою «таємний» рядок НЕ прочитати', !is1.ok || is1.rows.length === 0, `${is1.status} ${is1.rows.length} рядків`);
+    const ii = await rest(O.idToken, 'POST', '', { user_id: A.id, key: KEY + ':посвідка', value: 1 });
+    check('посвідкою рядок НЕ додати', !ii.ok, `${ii.status} ${short(ii.data)}`);
+    const iu = await rest(O.idToken, 'PATCH', mine + '&key=eq.goals_data', { value: { зламано: 'посвідка' } });
+    const idl = await rest(O.idToken, 'DELETE', mine + `&key=eq.${enc(KEY)}`);
+    check('посвідкою нічого НЕ змінити й НЕ стерти', denied(iu) && denied(idl), `PATCH ${iu.status}/${iu.rows.length}, DELETE ${idl.status}/${idl.rows.length}`);
+    const ime = await call(`${SB_URL}/auth/v1/user`, { token: O.idToken });
+    check('вхід Supabase посвідку НЕ приймає (/auth/v1/user)', !ime.ok, `${ime.status}`);
+    const iput = await call(`${SB_URL}/auth/v1/user`, { method: 'PUT', token: O.idToken, body: { data: { oauth_probe: KEY + ':id' } } });
+    check('посвідкою акаунт НЕ змінити', !iput.ok, `${iput.status}`);
+    if (iput.ok) await call(`${SB_URL}/auth/v1/user`, { method: 'PUT', token: A.token, body: { data: { oauth_probe: null } } });
+    const still2 = await rest(A.token, 'GET', mine + `&key=in.(goals_data,${enc(KEY)})&select=key,value`);
+    check('після спроб посвідкою дані A цілі', JSON.stringify(still2.rows.find(r => r.key === 'goals_data')?.value) === goalsBefore && still2.rows.find(r => r.key === KEY)?.value?.secret === 'щоденник A');
+  }
+  // Сторож: чи Supabase досі має цю ваду. Просимо «openid» напряму (як зробив би застосунок) і
+  // дивимось, чи посвідкою можна змінити акаунт. Це не провал проби, а нагадування, ЧОМУ заборона.
+  try {
+    const W = await tokenFor(A.token, 'openid email');
+    if (W.idToken) {
+      const p = await call(`${SB_URL}/auth/v1/user`, { method: 'PUT', token: W.idToken, body: { data: { oauth_probe: KEY + ':сторож' } } });
+      await call(`${SB_URL}/auth/v1/user`, { method: 'PUT', token: A.token, body: { data: { oauth_probe: null } } });
+      info(p.ok ? 'сторож: Supabase ДОСІ дозволяє посвідкою змінити акаунт — право openid лишається забороненим'
+                : `сторож: Supabase посвідкою акаунт змінити вже не дає (${p.status}) — заборону openid можна переглянути`);
+    } else info('сторож: навіть із правом openid посвідку не видано');
+  } catch (e) { info('сторож не спрацював: ' + String(e.message || e).slice(0, 120)); }
+
   console.log('\n── Оновлений пропуск (так Claude продовжує доступ щогодини) ──');
   if (O.refresh) {
     const r = await call(`${SB_URL}/auth/v1/oauth/token`, { method: 'POST', form: { grant_type: 'refresh_token', refresh_token: O.refresh, client_id: CLIENT } });
@@ -221,6 +270,7 @@ try {
   check('воркер: звичайний вхід (не застосунок) не пускає', t5.status === 401, `${t5.status}`);
   const t6 = await mcp(tok, 'tools/list', {}, { ...wenv, ALLOWED_CLIENTS: '00000000-0000-4000-8000-000000000000' });
   check('воркер: застосунок не зі списку не пускає', t6.status === 401, `${t6.status}`);
+  if (O.idToken) { const t7 = await mcp(O.idToken, 'tools/list', {}); check('воркер: «посвідку особи» замість пропуску не приймає', t7.status === 401, `${t7.status}`); }
 
   console.log('\n── Відкликання згоди ──');
   const rv = await call(`${SB_URL}/auth/v1/user/oauth/grants?client_id=${enc(CLIENT)}`, { method: 'DELETE', token: A.token });

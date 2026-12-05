@@ -33,6 +33,11 @@
 const SERVER_INFO = { name: "frequency", title: "Frequency", version: "0.1.0" };
 // Версії «мови» MCP, які розуміємо; попросили іншу — відповідаємо найновішою з наших.
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+// Які права Claude має просити при вході. Без цієї підказки він міг би попросити все, що вміє
+// Supabase (телефон, «офлайн-доступ»), а сторінка згоди таке відхиляє (src/web/consent.js, SCOPE_OK).
+// «openid» просити НЕ можна: з ним Supabase видає ще й id_token, яким можна змінити акаунт
+// (жива проба 05.12.2026); сторінка згоди такий запит відхиляє.
+const SCOPES = ["email"];
 const MAX_BODY = 64 * 1024;          // запит від Claude — кілька сотень байтів; більше = щось не те
 const MAX_RESULT = 100 * 1000;       // стеля відповіді інструмента в символах (Claude приймає ≈150 тис.)
 const JWKS_TTL_MS = 10 * 60 * 1000;  // скільки пам'ятати ключі перевірки підпису
@@ -144,6 +149,9 @@ async function verifyToken(token, env, sbUrl) {
     if (typeof c.exp !== "number" || c.exp <= now) return { error: "пропуск прострочений" };
     if (c.nbf !== undefined && !(typeof c.nbf === "number" && c.nbf <= now + 30)) return { error: "пропуск ще не діє" };
     if (c.iss !== sbUrl + "/auth/v1") return { error: "пропуск видав хтось інший" };
+    // Для кого пропуск: Supabase пише «authenticated» (звірено живою пробою 05.12.2026, tools/test-oauth-lock.mjs).
+    const aud = Array.isArray(c.aud) ? c.aud : [c.aud];
+    if (!aud.includes("authenticated")) return { error: "пропуск призначений не для цієї хмари" };
     if (c.role !== "authenticated" || typeof c.sub !== "string" || !UUID_RE.test(c.sub)) return { error: "пропуск без користувача" };
     // Приймаємо лише пропуски СТОРОННЬОГО застосунку (є client_id): саме їх тримає замок у базі.
     // Пропуск звичайного входу має повні права — йому тут не місце.
@@ -280,6 +288,7 @@ export default {
         resource: self + "/mcp",
         authorization_servers: [sbUrl + "/auth/v1"],
         bearer_methods_supported: ["header"],
+        scopes_supported: SCOPES,
         resource_name: "Frequency",
       }, 200, { "cache-control": "public, max-age=300" });
     }
@@ -290,7 +299,7 @@ export default {
 
     // Двері: без дійсного пропуску — 401 і підказка, де вхід. Так вимагає Claude.
     const deny = (why, hadToken) => json({ error: "unauthorized", message: why }, 401, {
-      "www-authenticate": "Bearer " + (hadToken ? 'error="invalid_token", ' : "") + 'resource_metadata="' + metaUrl + '"',
+      "www-authenticate": "Bearer " + (hadToken ? 'error="invalid_token", ' : "") + 'scope="' + SCOPES.join(" ") + '", resource_metadata="' + metaUrl + '"',
     });
     const m = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") || "");
     if (!m) return deny("Потрібен вхід", false);

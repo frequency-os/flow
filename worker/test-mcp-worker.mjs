@@ -99,6 +99,9 @@ check("візитівка: адреса ресурсу = адреса конек
 { const r0 = await call({ method: "GET", pathName: "/.well-known/oauth-protected-resource" });
   check("візитівка відповідає і за короткою адресою", r0.j && r0.j.resource === SELF + "/mcp", r0.text); }
 check("візитівка: вхід через Supabase", r.j && r.j.authorization_servers[0] === SB + "/auth/v1");
+check("візитівка підказує, які права просити: лише email (без openid)", r.j && JSON.stringify(r.j.scopes_supported) === '["email"]', JSON.stringify(r.j && r.j.scopes_supported));
+{ const r0 = await call({ rpc: { method: "ping" } });
+  check("401 теж підказує права (scope), і openid серед них нема", /scope="email"/.test(r0.www) && !/openid/.test(r0.www), r0.www); }
 
 const bad = async (name, token) => {
   const x = await call({ token, rpc: { method: "tools/list" } });
@@ -115,6 +118,8 @@ await bad("пропуск із дивним id користувача", await si
 await bad("пропуск, що почне діяти лише за годину (nbf)", await sign(claims({ nbf: now() + 3600 })));
 await bad("пропуск із нечисловим nbf", await sign(claims({ nbf: "зараз" })));
 await bad("пропуск анонімної ролі", await sign(claims({ role: "anon" })));
+await bad("пропуск для іншого отримувача (aud)", await sign(claims({ aud: "someone-else" })));
+await bad("пропуск без отримувача (aud)", await sign(claims({ aud: undefined })));
 { // alg=none і HS256: підпис «порожній» або зроблений відкритим ключем
   const p = b64u(JSON.stringify(claims()));
   await bad("пропуск без підпису (alg none)", b64u(JSON.stringify({ alg: "none", kid: "k1" })) + "." + p + ".");
@@ -136,6 +141,8 @@ r = await call({ token: T, rpc: { method: "tools/list" }, env: { ...ENV, ALLOWED
 check("порожній ALLOWED_CLIENTS — теж зачинений (500)", r.status === 500, r.status);
 r = await call({ token: await sign(claims({ nbf: now() - 10 })), rpc: { method: "tools/list" } });
 check("пропуск із nbf у минулому проходить", r.status === 200, r.status);
+r = await call({ token: await sign(claims({ aud: ["authenticated", "other"] })), rpc: { method: "ping" } });
+check("отримувач списком, де є наш, — проходить", r.status === 200, r.status);
 
 console.log("\n── Ключі підпису (JWKS) ──");
 { // вигаданий kid не має перетворювати кожен запит на похід до Supabase
