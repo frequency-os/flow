@@ -103,13 +103,12 @@
   .aiscr .td-flow-bar{background:transparent;box-shadow:none;
     -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);}
 
-  /* ── Етап 5: комп'ютер (≥1024) — Флоу панеллю справа, застосунок лишається видимим ──
-     Як у прототипі E/F «комп'ютер»: бічна панель ліворуч · вміст · Флоу праворуч. */
+  /* ── комп'ютер (≥1024): Флоу на ВЕСЬ екран (05.12.2026, Ярослав: «не збоку праворуч, а на весь екран»).
+     Було: панель 440px справа. Тепер вікно займає все, а розмова й рядок вводу — колонкою ~760px по центру:
+     рядок тексту на всі 1280px важко читати. Відступи — padding, а не max-width, щоб смуга прокрутки лишалась біля краю. */
   @media (min-width:1024px){
-    .aiscr{left:auto;right:0;width:min(440px,38vw);border-left:1px solid var(--line);
-      box-shadow:-24px 0 60px rgba(0,0,0,.35);animation:tdPanelIn .26s var(--ease-out);}
-    .aiscr .td-lens{max-width:none;}
-    @keyframes tdPanelIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+    .aiscr .ai-body,.aiscr .ai-dock{padding-left:max(14px,calc((100% - 760px)/2));padding-right:max(14px,calc((100% - 760px)/2));}
+    .aiscr .ai-head{padding-left:max(12px,calc((100% - 1000px)/2));padding-right:max(12px,calc((100% - 1000px)/2));}
   }
 
   /* «＋ В календар телефону» у шторці блоку Планера (28.11.2026) */

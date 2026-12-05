@@ -127,12 +127,7 @@ html.t-flat .aiscr .ai-plus .ic{background:var(--card-2);border-color:var(--line
 html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 64px);right:12px;
   width:min(300px,calc(100% - 24px));grid-template-columns:1fr;margin:0;}
 
-/* ноутбук: вікно стоїть ПОРУЧ із вмістом, а не поверх нього.
-   body.ai-open ставить 15-flow-spot.js, поки вікно відкрите. */
-@media (min-width:1024px){
-  html.t-flat .aiscr{box-shadow:none;border-left:1px solid var(--line);}
-  html.t-flat body.ai-open .phone{margin-right:min(440px,38vw);}
-}
+/* ноутбук: вікно на весь екран (45-lenses.css, 05.12.2026) — вміст під ним не зсуваємо */
 
 /* ══════════ КАРТКА ЦІЛЕЙ У ВІДПОВІДІ (71-lenses.js, tdGoalsCardHTML) ══════════
    Каркас — від картки папки (.td-fcard, 45-lenses.css); тут лише рядки цілей. */
