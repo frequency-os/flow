@@ -125,6 +125,30 @@ html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-i
   html.t-flat body.ai-open .phone{margin-right:min(440px,38vw);}
 }
 
+/* ══════════ ВІКОНЦЕ ЗВІРКА (Флоу-Спот) ══════════
+   Відкривається тапом по звірку в кутку. Мало власне темне скло з бузковими
+   підписами — у білій темі імʼя «Спарк» було темним на темному. Тепер це
+   звичайна щільна картка теми; кнопки 44×44, поле 16px.
+   Саме віконце лишається (воно знає, на якому ти екрані, і вміє правити
+   сторінку папки) — зливати його з вікном ШІ будемо окремим кроком. */
+html.t-flat #flowSpot{background:var(--sheet);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 12px 36px var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.t-flat #flowSpot .fs-nm{font-size:var(--ts-subhead);}
+html.t-flat #flowSpot .fs-ctx{background:var(--sel);color:var(--accent);border-color:transparent;font-size:var(--ts-caption1);}
+html.t-flat #flowSpot .fs-x{width:36px;height:36px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-msg{background:var(--card);border-color:var(--line);font-size:var(--ts-subhead);}
+html.t-flat #flowSpot .fs-msg.u{background:var(--accent-fill);color:#fff;}
+html.t-flat.t-light #flowSpot .fs-done{color:#1f7a45;}
+html.t-flat #flowSpot .fs-bar{background:var(--line);}
+html.t-flat #flowSpot .fs-chip{background:var(--card);color:var(--text);border:1px solid var(--line);
+  font-size:var(--ts-footnote);padding:8px 12px;}
+html.t-flat #flowSpot .fs-in input{height:44px;background:var(--card);color:var(--text);border-color:var(--line);font-size:16px;}
+html.t-flat #flowSpot .fs-in input::placeholder{color:var(--muted);}
+html.t-flat #flowSpot .fs-mic,
+html.t-flat #flowSpot .fs-send{width:44px;height:44px;border-radius:14px;}
+html.t-flat #flowSpot .fs-mic{background:var(--card);color:var(--text);border:1px solid var(--line);}
+html.t-flat #flowSpot .fs-send{background:var(--accent-fill);}
+
 /* системне «Зменшити прозорість»: напівпрозорі поверхні стають щільними */
 @media (prefers-reduced-transparency: reduce){
   html.t-flat[data-theme="fq-light"]{--glass:#ffffff;--nav-bg:#ffffff;}
