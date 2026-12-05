@@ -412,6 +412,19 @@
     try{ window.platform.haptic('select'); }catch(_){}
     if(window.innerWidth>=1024){ const i=document.getElementById('aiInput'); if(i) i.focus(); }
   }
+  // ↪ головне з поточної розмови: її резюме + останні репліки (приватне з папки не переносимо)
+  async function aiChatsContinue(){
+    if(aiBusy){ plToast('Зачекай — Спарк ще відповідає'); return; }
+    const from=aiConvTitle();
+    const lines=aiChatMsgs.filter(m=>m&&!m.streaming&&!m.folderPrivate).slice(-8)
+      .map(m=>(m.role==='user'?'Я: ':'Спарк: ')+aiStreamText(m.content).replace(/\s+/g,' ').trim().slice(0,220));
+    const carry=(aiSum?aiSum+'\n':'')+'Останнє з чату «'+from+'»:\n'+lines.join('\n');
+    const id=await aiThreadContinue(from, carry);
+    if(id==='max'){ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); return; }
+    if(!id){ plToast('Звіряюсь із хмарою — спробуй за мить'); return; }
+    aiChatsAfterSwitch();
+    plToast('Новий чат — Спарк памʼятає головне з «'+from+'»');
+  }
   async function aiChatsNew(){
     const id=await aiThreadNew();
     if(id==='max'){ try{ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); }catch(_){} return; }
@@ -647,6 +660,8 @@
       <button data-m="voice" role="menuitem"><span class="ic t3">${aiIco(aiVoiceOn?'spk':'spkoff',17)}</span><div>${en?'Read answers aloud':'Озвучувати відповіді'}<small>${onOff(aiVoiceOn)}</small></div></button>
       ${wake?`<button data-m="call" role="menuitem"><span class="ic t1">${aiIco('orb',17)}</span><div>${en?'Voice call':'Виклик голосом'}<small>${onOff(wakeOn)}</small></div></button>`:''}
       ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
+      ${(aiChatMsgs.length>=2&&!aiBusy)?`<button data-m="sum" role="menuitem"><span class="ic t1">${aiIco('target',17)}</span><div>${en?'Summarize chat':'Підсумок чату'}<small>${en?'main points and what is left':'головне, рішення, що лишилось'}</small></div></button>
+      <button data-m="cont" role="menuitem"><span class="ic t3" aria-hidden="true">↪</span><div>${en?'Continue in a new chat':'Продовжити в новому чаті'}<small>${en?'the helper keeps the gist':'Спарк памʼятає головне'}</small></div></button>`:''}
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
     const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore'))) close(); };
     function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); }
@@ -656,6 +671,8 @@
       if(m==='mem') aiMemSheet();
       else if(m==='voice') aiVoiceToggle();
       else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+      else if(m==='sum') aiChatSend('Підсумуй цю розмову коротко: головне, рішення і що лишилось зробити — 3–6 пунктів.');
+      else if(m==='cont') aiChatsContinue();
       else if(m==='sleep'){ aiClose(); setTimeout(()=>{ try{ petSleepNow(); }catch(e){ console.error('sleep',e); } },150); }   // раніше — кнопка 💤 у віконці звірка
       else aiClearAsk();
     });
@@ -1196,6 +1213,8 @@
     let html=(aiMentorFk?aiMentorBarHTML():'')+aiLogHTML();
     // порожній чат, не спить → привітальний hero з чипсами
     if(!aiChatMsgs.length&&!aiBusy){
+      const th=aiThreadId&&aiThreads[aiThreadId];
+      if(th&&th.from) html+=`<div class="ai-cont-note">↪ Продовження «<span data-i18n-skip="1">${esc(th.from)}</span>» — Спарк памʼятає головне. Пиши далі.</div>`;
       html+=`<div class="ai-stage">
         <div class="td-flow-host"></div>
         ${aiChipsHTML()}

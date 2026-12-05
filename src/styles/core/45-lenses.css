@@ -144,6 +144,8 @@
   .ai-tpls button{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:20px;border:1px solid var(--line);
     background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
   .ai-tpls button:active{transform:scale(.97);}
+  .ai-cont-note{margin:8px auto 4px;max-width:520px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+    color:var(--muted);font-size:14px;line-height:1.45;text-align:center;}
   mark.aic-hl{background:color-mix(in srgb,#f5c542 55%,transparent);color:inherit;border-radius:3px;padding:0 1px;}
   .aiw-colb,.aiw-btns,.aiw-grip{display:none;}
   .ai-dot-fab{position:fixed;right:22px;bottom:22px;z-index:430;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;

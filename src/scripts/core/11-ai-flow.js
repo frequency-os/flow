@@ -275,6 +275,7 @@
     // емодзі й колір чату (05.12.2026, набір А) — необовʼязкові: старі записи без них лишаються з тим самим відбитком
     if(typeof x.emoji==='string'&&x.emoji.trim()) o.emoji=x.emoji.trim().slice(0,16);
     if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c)) o.c=x.c;
+    if(typeof x.from==='string'&&x.from.trim()) o.from=x.from.trim().slice(0,60);   // «продовження чату …» (набір Б)
     return o;
   }
   function aiThreadSer(id){
@@ -285,6 +286,7 @@
       msgs:arr.filter(m=>m&&!m.streaming).slice(-30).map(aiMsgSer)};
     if(e.emoji) o.emoji=String(e.emoji).slice(0,16);
     if(e.c&&/^#[0-9a-f]{6}$/i.test(e.c)) o.c=e.c;
+    if(e.from) o.from=String(e.from).slice(0,60);
     return o;
   }
   function aiThreadsLoad(){
@@ -373,6 +375,16 @@
     const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     aiThreads[id]={name:'',pin:0,at:Date.now(),sum:'',msgs:[],fresh:true};
     return (await aiThreadEnter(id))?id:'';
+  }
+  /* «Продовжити в новому чаті» (набір Б, 06.12.2026): новий чат, у якого резюме = головне зі старого.
+     Резюме йде моделі як цитата (aiQuoteData у 12-ai-agent.js) — окремого запиту до моделі не треба.
+     На диск — як завжди, з першим повідомленням людини (fresh). Повертає id, 'max' або ''. */
+  async function aiThreadContinue(fromName, carry){
+    const id=await aiThreadNew(); if(!id||id==='max') return id;
+    const e=aiThreads[id]; if(!e) return '';
+    const nm=String(fromName||'чату').slice(0,50);
+    e.from=nm; e.name='↪ '+nm; e.sum=String(carry||'').slice(-1600); aiSum=e.sum;
+    return id;
   }
   // назва, 📌, видалення — дії людини: пишемо одразу
   function aiThreadRename(id,name){
