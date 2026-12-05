@@ -5,7 +5,8 @@
 -- сторонньому застосунку (Claude) пропуск від ТВОГО імені. Без цього файлу
 -- такий пропуск міг би все, що можеш ти: читати щоденник, міняти й стирати.
 -- Цей файл каже базі: «пропуск стороннього застосунку —
---   • НЕ може нічого додати, змінити чи видалити;
+--   • НЕ може нічого додати, змінити чи видалити, КРІМ скриньки доручень
+--     mcp_inbox (з 05.12.2026; видаляти не може й її);
 --   • може ЧИТАТИ усі твої розділи, разом із фото».
 --   (05.12.2026 Ярослав вирішив «роби все»: спершу відкрито все, крім фото,
 --   увечері — і фото: «хочу, щоб він користувався так само, як я».)
@@ -57,18 +58,28 @@ create policy "oauth lock: select" on public.user_data
     or true                                          -- сторонній застосунок: читає все своє (05.12.2026)
   );
 
--- 2) Додавати — лише звичайний вхід
+-- 2) Додавати — звичайний вхід; сторонній застосунок — ЛИШЕ скриньку доручень
+--    mcp_inbox (05.12.2026, етап 1 запису: Claude кладе доручення, а виконує їх
+--    сам застосунок через Core.run). Стеля 256 КБ — щоб скринькою не забити базу.
 drop policy if exists "oauth lock: insert" on public.user_data;
 create policy "oauth lock: insert" on public.user_data
   as restrictive for insert
-  with check ( (select auth.jwt() ->> 'client_id') is null );
+  with check (
+    (select auth.jwt() ->> 'client_id') is null
+    or (key = 'mcp_inbox' and pg_column_size(value) < 262144)
+  );
 
--- 3) Змінювати — лише звичайний вхід
+-- 3) Змінювати — звичайний вхід; сторонній застосунок — лише mcp_inbox
+--    (using — який рядок можна взяти, with check — яким він може стати:
+--    перейменувати mcp_inbox на інший ключ теж не вийде)
 drop policy if exists "oauth lock: update" on public.user_data;
 create policy "oauth lock: update" on public.user_data
   as restrictive for update
-  using      ( (select auth.jwt() ->> 'client_id') is null )
-  with check ( (select auth.jwt() ->> 'client_id') is null );
+  using      ( (select auth.jwt() ->> 'client_id') is null or key = 'mcp_inbox' )
+  with check (
+    (select auth.jwt() ->> 'client_id') is null
+    or (key = 'mcp_inbox' and pg_column_size(value) < 262144)
+  );
 
 -- 4) Видаляти — лише звичайний вхід
 drop policy if exists "oauth lock: delete" on public.user_data;

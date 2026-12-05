@@ -114,7 +114,7 @@ async function tokenFor(userToken, scope) {
 const PNG1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const KEY = `photo:oauth_test_${Date.now().toString(36)}`;
 const OPEN = `oauth_test_${Date.now().toString(36)}`;
-let A, B, madeGoals = false, O = null;
+let A, B, madeGoals = false, madeInbox = false, O = null;
 try {
   A = await signIn(env.RLS_A_EMAIL, env.RLS_A_PASS);
   B = await signIn(env.RLS_B_EMAIL, env.RLS_B_PASS);
@@ -171,6 +171,27 @@ try {
   check('стерти goals_data НЕ може', denied(d1), `${d1.status} ${d1.rows.length} рядків`);
   const d2 = await rest(O.access, 'DELETE', mine);
   check('стерти ВСЕ своє одним запитом НЕ може', denied(d2), `${d2.status} ${d2.rows.length} рядків`);
+  console.log('\n── Скринька доручень mcp_inbox: єдине, що пропуск може писати ──');
+  const madeInbox0 = (await rest(A.token, 'GET', mine + '&key=eq.mcp_inbox&select=key')).rows.length > 0;
+  if (madeInbox0) info('у тестового акаунта вже є mcp_inbox — пробу запису скриньки пропущено, щоб не зіпсувати його');
+  else {
+    const m1 = await rest(O.access, 'POST', '', { user_id: A.id, key: 'mcp_inbox', value: { v: 1, items: [{ id: 'proba', op: 'goal.create', args: { name: 'проба' } }] }, updated_at: new Date().toISOString() });
+    check('створити свою скриньку mcp_inbox МОЖЕ', m1.ok && m1.rows.length === 1, `${m1.status} ${short(m1.data)}`);
+    madeInbox = m1.ok;
+    const m2 = await rest(O.access, 'PATCH', mine + '&key=eq.mcp_inbox', { value: { v: 1, items: [] }, updated_at: new Date().toISOString() });
+    check('змінити свою скриньку МОЖЕ', m2.ok && m2.rows.length === 1, `${m2.status} ${m2.rows.length} рядків`);
+    const m3 = await rest(O.access, 'PATCH', mine + '&key=eq.mcp_inbox', { key: 'goals_data' });
+    check('перейменувати скриньку на інший розділ (goals_data) НЕ може', denied(m3), `${m3.status} ${m3.rows.length} рядків`);
+    const m4 = await rest(O.access, 'DELETE', mine + '&key=eq.mcp_inbox');
+    check('стерти скриньку НЕ може', denied(m4), `${m4.status} ${m4.rows.length} рядків`);
+    const m5 = await rest(O.access, 'PATCH', mine + '&key=eq.mcp_inbox', { value: { pad: 'я'.repeat(200000) } });
+    check('забити скриньку понад 256 КБ НЕ може', denied(m5), `${m5.status} ${m5.rows.length} рядків`);
+  }
+  const m6 = await rest(O.access, 'POST', '', { user_id: B.id, key: 'mcp_inbox', value: { v: 1, items: [] } });
+  check('підкинути скриньку іншій людині (B) НЕ може', !m6.ok, `${m6.status} ${short(m6.data)}`);
+  const m7 = await rest(O.access, 'POST', '?on_conflict=user_id,key', { user_id: A.id, key: 'mcp_done', value: { зламано: 1 } }, 'return=representation,resolution=merge-duplicates');
+  check('писати mcp_done (його пише лише застосунок) НЕ може', !m7.ok, `${m7.status} ${short(m7.data)}`);
+
   const after = await rest(A.token, 'GET', mine + `&key=in.(goals_data,${enc(KEY)})&select=key,value`);
   const gAfter = JSON.stringify(after.rows.find(r => r.key === 'goals_data')?.value);
   const sAfter = after.rows.find(r => r.key === KEY)?.value?.secret;
@@ -268,7 +289,7 @@ try {
   const toolText = (r) => (r.data?.result?.content || []).map(x => x.text || '').join('\n');
   const tok = O.access2 || O.access;
   const t0 = await mcp(tok, 'tools/list', {});
-  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 3, `${t0.status} ${t0.text.slice(0, 160)}`);
+  check('воркер приймає справжній пропуск застосунку (підпис, термін, client_id)', t0.status === 200 && (t0.data?.result?.tools || []).length === 4, `${t0.status} ${t0.text.slice(0, 160)}`);
   const t1 = await mcp(tok, 'tools/call', { name: 'frequency_sections', arguments: {} });
   check('воркер: список розділів — goals_data, тестовий і фото-рядок у photos', t1.status === 200 && /goals_data/.test(toolText(t1)) && toolText(t1).includes(OPEN) && toolText(t1).includes('"photos":') && toolText(t1).includes(KEY), `${t1.status} ${toolText(t1).slice(0, 160) || t1.text.slice(0, 160)}`);
   const t2 = await mcp(tok, 'tools/call', { name: 'frequency_read', arguments: { key: 'goals_data' } });
@@ -310,6 +331,7 @@ try {
     await rest(B.token, 'DELETE', `?user_id=eq.${B.id}&key=like.${enc(pat)}`);
   }
   if (madeGoals) await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=eq.goals_data`);
+  if (madeInbox) await rest(A.token, 'DELETE', `?user_id=eq.${A.id}&key=eq.mcp_inbox`);
   await call(`${SB_URL}/auth/v1/user/oauth/grants?client_id=${enc(CLIENT)}`, { method: 'DELETE', token: A.token }).catch(() => {});
   let left = 0;
   for (const pat of ['oauth_test:*', 'oauth_test_*', 'photo:oauth_test_*']) {

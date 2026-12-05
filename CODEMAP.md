@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 118 |
-| Рядків JS | 49072 |
+| Рядків JS | 49347 |
 | Файлів CSS | 58 |
 | Рядків CSS | 13568 |
-| Сутностей верхнього рівня | 3970 |
+| Сутностей верхнього рівня | 3986 |
 | Ключів сховища (FLOW_KEYS) | 90 |
 
 ## Файли JS
@@ -133,13 +133,13 @@
 | `tools/sync-fake-cloud.js` | 250 | 24 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
-| `tools/test-oauth-lock.mjs` | 323 | 26 |
+| `tools/test-oauth-lock.mjs` | 345 | 26 |
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` | 440 | 32 |
+| `worker/frequency-mcp-worker.js` | 618 | 44 |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 284 | 35 |
+| `worker/test-mcp-worker.mjs` | 359 | 39 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -4624,42 +4624,54 @@
 | `base64FromBytes` | функція | `worker/flow-ai-worker.js:734` |
 | `xmlEsc` | функція | `worker/flow-ai-worker.js:743` |
 
-### `worker/frequency-mcp-worker.js` — 32 сутностей
+### `worker/frequency-mcp-worker.js` — 44 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `SERVER_INFO` | обʼєкт | `worker/frequency-mcp-worker.js:33` |
-| `PROTOCOLS` | масив | `worker/frequency-mcp-worker.js:35` |
-| `SCOPES` | масив | `worker/frequency-mcp-worker.js:40` |
-| `MAX_BODY` | значення | `worker/frequency-mcp-worker.js:41` |
-| `MAX_RESULT` | значення | `worker/frequency-mcp-worker.js:42` |
-| `JWKS_TTL_MS` | значення | `worker/frequency-mcp-worker.js:43` |
-| `JWKS_FORCE_MIN_MS` | значення | `worker/frequency-mcp-worker.js:44` |
-| `JWKS_RETRY_MS` | значення | `worker/frequency-mcp-worker.js:45` |
-| `UUID_RE` | значення | `worker/frequency-mcp-worker.js:46` |
-| `IMG_RE` | значення | `worker/frequency-mcp-worker.js:59` |
-| `MAX_IMAGE` | значення | `worker/frequency-mcp-worker.js:60` |
-| `KEY_RE` | значення | `worker/frequency-mcp-worker.js:61` |
-| `TOOLS` | масив | `worker/frequency-mcp-worker.js:63` |
-| `walkImages` | функція | `worker/frequency-mcp-worker.js:119` |
-| `stripImages` | функція | `worker/frequency-mcp-worker.js:125` |
-| `findImage` | функція | `worker/frequency-mcp-worker.js:134` |
-| `json` | значення | `worker/frequency-mcp-worker.js:140` |
-| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:146` |
-| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:152` |
-| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:159` |
-| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:160` |
-| `verifyToken` | функція | `worker/frequency-mcp-worker.js:188` |
-| `cloudGet` | функція | `worker/frequency-mcp-worker.js:233` |
-| `toolText` | функція | `worker/frequency-mcp-worker.js:244` |
-| `cloudFail` | функція | `worker/frequency-mcp-worker.js:245` |
-| `badKey` | функція | `worker/frequency-mcp-worker.js:246` |
-| `readRow` | функція | `worker/frequency-mcp-worker.js:248` |
-| `callTool` | функція | `worker/frequency-mcp-worker.js:253` |
-| `rpcResult` | функція | `worker/frequency-mcp-worker.js:320` |
-| `rpcError` | функція | `worker/frequency-mcp-worker.js:321` |
-| `handleRpc` | функція | `worker/frequency-mcp-worker.js:323` |
-| `readBody` | функція | `worker/frequency-mcp-worker.js:362` |
+| `SERVER_INFO` | обʼєкт | `worker/frequency-mcp-worker.js:34` |
+| `PROTOCOLS` | масив | `worker/frequency-mcp-worker.js:36` |
+| `SCOPES` | масив | `worker/frequency-mcp-worker.js:41` |
+| `MAX_BODY` | значення | `worker/frequency-mcp-worker.js:42` |
+| `MAX_RESULT` | значення | `worker/frequency-mcp-worker.js:43` |
+| `JWKS_TTL_MS` | значення | `worker/frequency-mcp-worker.js:44` |
+| `JWKS_FORCE_MIN_MS` | значення | `worker/frequency-mcp-worker.js:45` |
+| `JWKS_RETRY_MS` | значення | `worker/frequency-mcp-worker.js:46` |
+| `UUID_RE` | значення | `worker/frequency-mcp-worker.js:47` |
+| `IMG_RE` | значення | `worker/frequency-mcp-worker.js:60` |
+| `MAX_IMAGE` | значення | `worker/frequency-mcp-worker.js:61` |
+| `KEY_RE` | значення | `worker/frequency-mcp-worker.js:62` |
+| `INBOX_KEY` | значення | `worker/frequency-mcp-worker.js:71` |
+| `INBOX_KEEP` | значення | `worker/frequency-mcp-worker.js:72` |
+| `DO_MAX` | значення | `worker/frequency-mcp-worker.js:73` |
+| `INBOX_BYTES` | значення | `worker/frequency-mcp-worker.js:74` |
+| `ID_T` | значення | `worker/frequency-mcp-worker.js:75` |
+| `OPS` | обʼєкт | `worker/frequency-mcp-worker.js:77` |
+| `BAD_ID` | обʼєкт | `worker/frequency-mcp-worker.js:100` |
+| `isId` | функція | `worker/frequency-mcp-worker.js:101` |
+| `checkField` | функція | `worker/frequency-mcp-worker.js:103` |
+| `checkAction` | функція | `worker/frequency-mcp-worker.js:128` |
+| `rid` | функція | `worker/frequency-mcp-worker.js:138` |
+| `TOOLS` | масив | `worker/frequency-mcp-worker.js:140` |
+| `walkImages` | функція | `worker/frequency-mcp-worker.js:225` |
+| `stripImages` | функція | `worker/frequency-mcp-worker.js:231` |
+| `findImage` | функція | `worker/frequency-mcp-worker.js:240` |
+| `json` | значення | `worker/frequency-mcp-worker.js:246` |
+| `b64uToBytes` | функція | `worker/frequency-mcp-worker.js:252` |
+| `b64uToJson` | функція | `worker/frequency-mcp-worker.js:258` |
+| `jwksCache` | обʼєкт | `worker/frequency-mcp-worker.js:265` |
+| `jwksKeys` | функція | `worker/frequency-mcp-worker.js:266` |
+| `verifyToken` | функція | `worker/frequency-mcp-worker.js:294` |
+| `cloudGet` | функція | `worker/frequency-mcp-worker.js:339` |
+| `inboxWrite` | функція | `worker/frequency-mcp-worker.js:354` |
+| `toolText` | функція | `worker/frequency-mcp-worker.js:376` |
+| `cloudFail` | функція | `worker/frequency-mcp-worker.js:377` |
+| `badKey` | функція | `worker/frequency-mcp-worker.js:378` |
+| `readRow` | функція | `worker/frequency-mcp-worker.js:380` |
+| `callTool` | функція | `worker/frequency-mcp-worker.js:385` |
+| `rpcResult` | функція | `worker/frequency-mcp-worker.js:495` |
+| `rpcError` | функція | `worker/frequency-mcp-worker.js:496` |
+| `handleRpc` | функція | `worker/frequency-mcp-worker.js:498` |
+| `readBody` | функція | `worker/frequency-mcp-worker.js:540` |
 
 ### `worker/preview-worker.js` — 24 сутностей
 
@@ -4690,7 +4702,7 @@
 | `imgDims` | функція | `worker/preview-worker.js:176` |
 | `toBase64` | функція | `worker/preview-worker.js:193` |
 
-### `worker/test-mcp-worker.mjs` — 35 сутностей
+### `worker/test-mcp-worker.mjs` — 39 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4715,20 +4727,24 @@
 | `jwksHits` | значення | `worker/test-mcp-worker.mjs:43` |
 | `jwksStatus` | значення | `worker/test-mcp-worker.mjs:44` |
 | `DATA` | обʼєкт | `worker/test-mcp-worker.mjs:45` |
-| `toCloud` | функція | `worker/test-mcp-worker.mjs:79` |
-| `rpcId` | значення | `worker/test-mcp-worker.mjs:82` |
-| `call` | функція | `worker/test-mcp-worker.mjs:83` |
-| `tool` | значення | `worker/test-mcp-worker.mjs:94` |
-| `pass` | значення | `worker/test-mcp-worker.mjs:96` |
-| `check` | функція | `worker/test-mcp-worker.mjs:97` |
-| `T` | значення | `worker/test-mcp-worker.mjs:99` |
-| `r` | значення | `worker/test-mcp-worker.mjs:102` |
-| `bad` | функція | `worker/test-mcp-worker.mjs:116` |
-| `tools` | значення | `worker/test-mcp-worker.mjs:189` |
-| `imgOf` | функція | `worker/test-mcp-worker.mjs:246` |
-| `all` | масив | `worker/test-mcp-worker.mjs:270` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:271` |
-| `src` | значення | `worker/test-mcp-worker.mjs:280` |
+| `raceOnce` | значення | `worker/test-mcp-worker.mjs:53` |
+| `toCloud` | функція | `worker/test-mcp-worker.mjs:98` |
+| `rpcId` | значення | `worker/test-mcp-worker.mjs:101` |
+| `call` | функція | `worker/test-mcp-worker.mjs:102` |
+| `tool` | значення | `worker/test-mcp-worker.mjs:113` |
+| `pass` | значення | `worker/test-mcp-worker.mjs:115` |
+| `check` | функція | `worker/test-mcp-worker.mjs:116` |
+| `T` | значення | `worker/test-mcp-worker.mjs:118` |
+| `r` | значення | `worker/test-mcp-worker.mjs:121` |
+| `bad` | функція | `worker/test-mcp-worker.mjs:135` |
+| `tools` | значення | `worker/test-mcp-worker.mjs:208` |
+| `imgOf` | функція | `worker/test-mcp-worker.mjs:265` |
+| `inboxOf` | функція | `worker/test-mcp-worker.mjs:288` |
+| `n0` | значення | `worker/test-mcp-worker.mjs:299` |
+| `all` | масив | `worker/test-mcp-worker.mjs:343` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:344` |
+| `src` | значення | `worker/test-mcp-worker.mjs:353` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:354` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

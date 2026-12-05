@@ -50,9 +50,10 @@ const DATA = {                 // що «база» віддала б цьому
   [UBIG]: [{ key: "goals_data", value: { a: "я".repeat(80000), b: "ю".repeat(80000) }, updated_at: "2026-12-04T10:00:00+00:00" }],
   [UARR]: [{ key: "fin_ops", value: ["я".repeat(150000)], updated_at: "2026-12-04T10:00:00+00:00" }],
 };
+let raceOnce = false;           // імітація: хтось змінив скриньку між читанням і записом воркера
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
-  sent.push({ url, method: (init.method || "GET").toUpperCase(), headers: init.headers || {} });
+  sent.push({ url, method: (init.method || "GET").toUpperCase(), headers: init.headers || {}, body: init.body });
   if (url.endsWith("/auth/v1/.well-known/jwks.json")) {
     jwksHits++;
     if (jwksStatus !== 200) return new Response("down", { status: jwksStatus });
@@ -64,6 +65,24 @@ globalThis.fetch = async (url, init = {}) => {
     const sub = JSON.parse(Buffer.from(tok.split(".")[1], "base64url").toString()).sub;
     const q = new URL(url).searchParams;
     // «база» віддає рядки того, чий пропуск (RLS), і лише якщо воркер сам попросив саме їх
+    const M = (init.method || "GET").toUpperCase();
+    if (M === "POST") {
+      const b = JSON.parse(init.body);
+      if (b.user_id !== sub) return new Response(JSON.stringify({ message: "rls" }), { status: 403 });
+      DATA[sub] = DATA[sub] || [];
+      if (DATA[sub].some((r) => r.key === b.key)) return new Response(JSON.stringify({ code: "23505" }), { status: 409 });
+      const row = { key: b.key, value: b.value, updated_at: b.updated_at };
+      DATA[sub].push(row);
+      return new Response(JSON.stringify([row]), { status: 201, headers: { "content-type": "application/json" } });
+    }
+    if (M === "PATCH") {
+      const b = JSON.parse(init.body);
+      const list = q.get("user_id") === "eq." + sub ? (DATA[sub] || []) : [];
+      if (raceOnce) { raceOnce = false; const r0 = list.find((r) => r.key === "mcp_inbox"); if (r0) { r0.value = { v: 1, items: r0.value.items.concat([{ id: "чуже", op: "block.done", args: {} }]) }; r0.updated_at = "2026-12-05T23:59:59.000+00:00"; } }
+      const hit = list.filter((r) => "eq." + r.key === q.get("key") && "eq." + r.updated_at === q.get("updated_at"));
+      hit.forEach((r) => { r.value = b.value; r.updated_at = b.updated_at; });
+      return new Response(JSON.stringify(hit), { status: 200, headers: { "content-type": "application/json" } });
+    }
     let rows = q.get("user_id") === "eq." + sub ? (DATA[sub] || []) : [];
     const k = q.get("key") || "";
     const like = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
@@ -187,7 +206,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("3 інструменти, усі «лише читання»", tools.length === 3 && tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64), tools.map((t) => t.name).join());
+check("4 інструменти: 3 «лише читання» + frequency_do", tools.length === 4 && tools.filter((t) => t.name !== "frequency_do").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -265,6 +284,60 @@ r = await tool(T, "frequency_sections");
 check("база лежить → помилка інструмента, а не «порожньо»", r.status === 200 && r.isError && /не відповіла/.test(r.toolText), r.toolText);
 cloudStatus = 200;
 
+console.log("\n── Скринька доручень (frequency_do) ──");
+const inboxOf = (u) => (DATA[u] || []).find((r) => r.key === "mcp_inbox");
+r = await tool(T, "frequency_do", { actions: [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "task", text: "Купити квитки" }] } }], note: "проба" });
+check("перше доручення: скринька створена (POST), відповідь з id", !r.isError && /"queued":\[\{"id":"c/.test(r.toolText) && inboxOf(UA)?.value.items.length === 1 && toCloud().some((c) => c.method === "POST"), r.toolText.slice(0, 200));
+check("доручення лежить як є: op, args, note, час", inboxOf(UA).value.items[0].op === "block.add" && inboxOf(UA).value.items[0].args.blocks[0].text === "Купити квитки" && inboxOf(UA).value.items[0].note === "проба" && !!inboxOf(UA).value.items[0].at);
+check("запис іде з пропуском людини і лише на mcp_inbox", toCloud().filter((c) => c.method !== "GET").every((c) => c.headers.authorization === "Bearer " + T && (/key=eq\.mcp_inbox/.test(c.url) || JSON.parse(c.body).key === "mcp_inbox")));
+r = await tool(T, "frequency_do", { actions: [{ op: "block.done", args: { folderKey: "f_1", blockId: 1795940787442.9094, done: true } }, { op: "folder.remove", args: { folderKey: "f_2" } }] });
+check("друге доручення дописується (PATCH з перевіркою updated_at), числовий id блоку ок", !r.isError && inboxOf(UA).value.items.length === 3 && toCloud().some((c) => c.method === "PATCH" && /updated_at=eq\./.test(c.url)), r.toolText.slice(0, 200));
+check("про папку попереджає: застосунок спитає людину", /спитає в людини/.test(r.toolText), r.toolText);
+raceOnce = true;
+r = await tool(T, "frequency_do", { actions: [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "Новий текст" } }] });
+check("хтось змінив скриньку між читанням і записом → перечитати, чуже не затерти", !r.isError && inboxOf(UA).value.items.some((x) => x.id === "чуже") && inboxOf(UA).value.items.some((x) => x.op === "block.edit"), JSON.stringify(inboxOf(UA).value.items.map((x) => x.id)));
+const n0 = inboxOf(UA).value.items.length;
+for (const [bad, why] of [
+  [{ op: "board.wipe", args: {} }, "невідома дія"],
+  [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1" } }, "потрібне поле"],
+  [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "x", user_id: "чужий" } }, "зайве поле"],
+  [{ op: "block.edit", args: { folderKey: "f_1", blockId: "b1", text: "я".repeat(4001) } }, "текст до 4000"],
+  [{ op: "block.add", args: { folderKey: "f_1", blocks: [{ k: "<script>", text: "x" }] } }, "вид блоку"],
+  [{ op: "block.done", args: { folderKey: "f_1", blockId: "b1", done: "так" } }, "true або false"],
+  [{ op: "money.expense", args: { amount: -5, label: "x" } }, "більше 0"],
+  [{ op: "milestone.add", args: { goalId: "g1", t: "x", ym: "2026-13" } }, "РРРР-ММ"],
+  [{ op: "table.row_add", args: { folderKey: "f_1", blockId: "t1", cells: [] } }, "1–20"],
+  [{ op: "goal.create", args: JSON.parse('{"name":"x","__proto__":{"polluted":1}}') }, "зайве поле"],
+  [{ op: "goal.create", args: { name: "x", constructor: { prototype: { p: 1 } } } }, "зайве поле"],
+  [{ op: "constructor", args: {} }, "невідома дія"],
+  [{ op: "folder.rename", args: { folderKey: "__proto__", name: "x" } }, "має бути id"],
+  [{ op: "folder.rename", args: { folderKey: "f_1\u202e", name: "x" } }, "має бути id"],
+  [{ op: "block.done", args: { folderKey: "f_1", blockId: -1, done: true } }, "має бути id"],
+  [{ op: "folder.create", args: { name: "x", emoji: "<svg onload=x>" } }, "один емодзі"],
+]) {
+  r = await tool(T, "frequency_do", { actions: [{ op: "goal.create", args: { name: "добре" } }, bad] });
+  check(`криве доручення (${why}) — відмова, нічого не записано, навіть добре поруч`, r.isError && r.toolText.includes(why) && inboxOf(UA).value.items.length === n0, r.toolText.slice(0, 160));
+}
+r = await tool(T, "frequency_do", { actions: Array.from({ length: 21 }, () => ({ op: "goal.create", args: { name: "x" } })) });
+check("понад 20 доручень за раз — відмова", r.isError && inboxOf(UA).value.items.length === n0);
+r = await tool(T, "frequency_do", {});
+check("без actions — відмова", r.isError);
+for (let i = 0; i < 6; i++) await tool(T, "frequency_do", { actions: Array.from({ length: 20 }, (_, j) => ({ op: "goal.create", args: { name: "ціль " + i + "-" + j } })) });
+check("скринька тримає лише 100 останніх доручень", inboxOf(UA).value.items.length === 100 && inboxOf(UA).value.items[99].args.name === "ціль 5-19", inboxOf(UA).value.items.length);
+{ // важкі доручення: скринька обрізає старі за байтами і не заклинює
+  const big = () => ({ op: "block.add", args: { folderKey: "f_1", blocks: Array.from({ length: 12 }, () => ({ k: "note", text: "я".repeat(2000) })) } });
+  let okAll = true;
+  for (let i = 0; i < 6; i++) { r = await tool(T, "frequency_do", { actions: [big()] }); okAll = okAll && !r.isError; }
+  const bytes = new TextEncoder().encode(JSON.stringify(inboxOf(UA).value)).length;
+  check("6 важких доручень по ~48 КБ — усі прийнято, скринька ≤180 КБ, старі витіснено", okAll && bytes <= 180000 && /"dropped_old"/.test(r.toolText), bytes + " байт; " + r.toolText.slice(0, 120));
+  r = await tool(T, "frequency_do", { actions: Array.from({ length: 4 }, big) });
+  check("пачка понад 64 КБ не доходить навіть до скриньки (запит завеликий)", r.status === 413, r.status);
+}
+cloudStatus = 503;
+r = await tool(T, "frequency_do", { actions: [{ op: "goal.create", args: { name: "x" } }] });
+check("хмара лежить → чесна помилка, а не «записано»", r.isError && /не відповіла/.test(r.toolText), r.toolText);
+cloudStatus = 200;
+
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.
 const all = [];
@@ -274,11 +347,13 @@ await tool(T, "frequency_sections"); await tool(T, "frequency_read", { key: "goa
 await tool(T, "frequency_read", { key: "board", part: "f_1" }); await tool(T, "frequency_image", { key: "photo:ph_f_1" });
 await call({ token: T, rpc: { method: "initialize", params: {} } }); await call({ token: T, rpc: { method: "tools/list" } });
 globalThis.fetch = orig;
-check("усі запити воркера назовні — лише GET", all.length >= 2 && all.every((x) => x.method === "GET"), all.map((x) => x.method).join());
+check("читальні інструменти й розмова — лише GET", all.length >= 2 && all.every((x) => x.method === "GET"), all.map((x) => x.method).join());
 check("воркер ходить лише до нашого Supabase", all.every((x) => x.url.startsWith(SB + "/")), all.map((x) => x.url).join(" "));
 check("у цих викликах по ключі підпису не ходили (взято з пам'яті)", all.every((x) => !x.url.includes("jwks")), all.map((x) => x.url).join(" "));
 const src = (await import("node:fs")).readFileSync(file, "utf8");
-check("у коді воркера нема методів запису до хмари", !/method:\s*["'](POST|PATCH|PUT|DELETE)["']/.test(src));
+const writes = [...src.matchAll(/method:\s*["'](POST|PATCH|PUT|DELETE)["']/g)].map((m) => m[1]);
+check("у коді воркера запис лише POST/PATCH (без PUT і DELETE) і лише в inboxWrite", writes.length === 2 && writes.every((m) => m === "POST" || m === "PATCH") && src.indexOf('method: "PATCH"') > src.indexOf("async function inboxWrite") && src.indexOf('method: "POST"') > src.indexOf("async function inboxWrite") && src.indexOf('method: "POST"') < src.indexOf("const toolText"), writes.join());
+check("ключ запису — константа mcp_inbox, не з запиту", /key=eq\." \+ INBOX_KEY/.test(src) && /key: INBOX_KEY/.test(src));
 
 console.log(`\nРазом: ${pass} ✅  ${fail} ❌`);
 process.exit(fail ? 1 : 0);
