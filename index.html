@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-06-0948-02b80d4';
+  var BUILD='2026-12-06-1147-59864d1';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -46371,10 +46371,28 @@
     function caMoney(type){
       return {
         id: type==='in'?'money.income':'money.expense',
-        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?'},
+        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?', date:'YYYY-MM-DD?'},
         keys:['fin_ops','envelopes'],
-        check(inp){
+        check(inp,by){
           const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+          /* дата запису (етап 1 побажань Claude, 06.12.2026): за замовчуванням — сьогодні; майбутня — ні (як op_edit) */
+          const td=ymdLocal(), date=(inp.date==null||inp.date==='')?td:String(inp.date);
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||ymdLocal(new Date(date+'T12:00:00'))!==date) return {why:caL('Дата — у форматі РРРР-ММ-ДД','Date must be YYYY-MM-DD')};
+          if(date>td) return {why:caL('Дата не може бути в майбутньому','Date cannot be in the future')};
+          if(date<'2000-01-01') return {why:caL('Дата — не раніше 2000 року','Date must be 2000 or later')};
+          /* категорія витрати = назва наявного конверта витрат (як вибір у шторці Гаманця). Людина бере її зі списку,
+             а Claude чи Флоу — пишуть словами: шукаємо конверт без різниці в регістрі, «Інше» — без категорії */
+          if(by!=='human'&&inp.cur!=null&&inp.cur!==''&&!curOk(inp.cur))
+            return {why:caL('Валюти «'+caFlowTxt(inp.cur,5)+'» нема. Є: '+Object.keys(CUR_LIST).join(', '),'No currency “'+caFlowTxt(inp.cur,5)+'”. Available: '+Object.keys(CUR_LIST).join(', '))};
+          let envIn=inp.env;
+          if(by!=='human'&&envIn!=null&&String(envIn).trim()!==''){
+            const w=String(envIn).trim().toLowerCase();
+            if(/^(інше|other)$/.test(w)) envIn='';
+            else{ const es=(typeof wlSpendEnvs==='function'?wlSpendEnvs():(envelopes||[])).filter(e=>e&&e.name);
+              const hit=es.find(e=>String(e.name).toLowerCase()===w);
+              if(!hit) return {why:caL('Категорії «'+caFlowTxt(envIn,40)+'» нема. Є: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'жодної')+' (або «Інше»)',
+                'No category “'+caFlowTxt(envIn,40)+'”. Available: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'none')+' (or “Other”)')};
+              envIn=hit.name; } }
           const label=caStr(inp.label,80)||caStr(inp.env,60)||caT(type);
           const cur=(inp.cur&&curOk(inp.cur)&&inp.cur!==mainCur())?String(inp.cur):'';
           const goalId=(!cur&&inp.goalId&&wlGoal(inp.goalId))?String(inp.goalId):'';
@@ -46383,12 +46401,13 @@
           // env — дослівно як назва конверта (без trim): за нею wlMonthCats збирає категорію місяця
           // рахунок (fin_accounts) — лише для головної валюти; невідомий чи основний — без поля
           const acc=(!cur&&inp.acc&&inp.acc!=='main'&&typeof accById==='function'&&accById(String(inp.acc)))?String(inp.acc):'';
-          return {val:{amount, label, cur, goalId, folderKey, src, acc, env:String(inp.env==null?'':inp.env).slice(0,60)}};
+          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, env:String(envIn==null?'':envIn).slice(0,60)}};
         },
-        say(v){ const m=money(v.amount,v.cur||undefined); return type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label); },
+        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
+          return (type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label))+x; },
         run(v,by){
           // той самий обʼєкт, що й шторка Гаманця (46-wallet.js, wlOpSheet) — порядок полів теж
-          const op={ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type, amount:v.amount, label:v.label, date:ymdLocal(), card:mainCard().id };
+          const op={ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type, amount:v.amount, label:v.label, date:v.date||ymdLocal(), card:mainCard().id };
           if(v.env) op.env=v.env;
           if(v.cur) op.cur=v.cur; else if(v.goalId) op.goalId=v.goalId;
           if(v.folderKey) op.folderKey=v.folderKey;
@@ -46472,7 +46491,7 @@
     const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
 
     ACTIONS['goal.create']={
-      id:'goal.create', fields:{name:'text≤80', emoji:'emoji?', color:'color?', main:'bool?'}, keys:['goals_data'],
+      id:'goal.create', fields:{name:'text≤80', emoji:'emoji?', color:'color?', main:'bool?', key:'g_c_…?'}, keys:['goals_data'],
       check(inp,by){
         const name=by==='flow'?caFlowTxt(inp.name,80):caStr(inp.name,80); if(!name) return {why:caT('goalName')};
         const n=Array.isArray(goalsData.goals)?goalsData.goals.length:0;
@@ -46480,7 +46499,14 @@
         const main=typeof inp.main==='boolean'?inp.main:!caHasMain();
         const emoji=(inp.emoji!==undefined&&inp.emoji!==null&&inp.emoji!=='')?safeEmoji(inp.emoji,'🎯'):'🎯';
         const color=safeColor(inp.color||JN_COLORS[n%JN_COLORS.length],JN_COLORS[0]);
-        return {val:{name, emoji, color, main}};
+        // свій ключ (як key у folder.create): тоді в тій самій пачці можна одразу додати кроки до цієї цілі
+        let key='';
+        if(inp.key!=null&&inp.key!==''){
+          key=String(inp.key);
+          if(!/^g_c_[A-Za-z0-9]{1,36}$/.test(key)) return {why:caL('Свій ключ цілі — g_c_ і латинські літери чи цифри (до 36)','Own goal key — g_c_ and Latin letters or digits (up to 36)')};
+          if(jnGoalById(key)) return {why:caL('Такий ключ цілі вже зайнятий','This goal key is taken')};
+        }
+        return {val:{name, emoji, color, main, key}};
       },
       say(v){ return caT('sayGoal')(v.name, v.main, v.emoji); },
       run(v,by){
@@ -46488,7 +46514,8 @@
         // Флоу ніколи не знімає «головну» з наявної цілі: якщо поки висіла шторка, головна зʼявилась
         // (синк з іншого пристрою) — нова стає побічною. Людина вибирає сама перемикачем у формі.
         const main=by==='flow'?(v.main&&!caHasMain()):v.main;
-        const g={ id:'g_m_'+Date.now()+'_'+caRnd(), steps:[], track:{}, days:{}, open:true, ms:[],
+        if(v.key&&jnGoalById(v.key)) throw new Error(caL('Такий ключ цілі вже зайнятий','This goal key is taken'));
+        const g={ id:v.key||('g_m_'+Date.now()+'_'+caRnd()), steps:[], track:{}, days:{}, open:true, ms:[],
           name:v.name, emoji:v.emoji, color:v.color, role:main?'main':'side', status:'active', from:'', to:'',
           sched:{dows:[], min:45, h:18, start:ymdLocal(), end:'', plan:false}, budget:{hWeek:0, money:0}, reward:null, folderKey:null };
         if(by==='flow') g._src='ai';
@@ -47128,7 +47155,7 @@
     const caSid=x=>(x&&x.id!=null&&x.id!=='')?String(x.id):'';
     // перемістити елемент масиву з i на j (j — місце в списку ПІСЛЯ вилучення)
     const caShift=(arr,i,j)=>{ const [x]=arr.splice(i,1); arr.splice(Math.min(j,arr.length),0,x); };
-    const caPlanFresh=()=>{ try{ plRerender(); }catch(_){} caGoalsFresh(); };
+    const caPlanFresh=()=>{ try{ plRerender(); }catch(_){} try{ if(typeof pnRender==='function') pnRender(); }catch(_){} caGoalsFresh(); };
 
     ACTIONS['goal.remove']={
       id:'goal.remove', ask:true, fields:{goalId:'id'}, keys:['goals_data','envelopes','wishes_board'],
@@ -47208,13 +47235,23 @@
         if(!caDs(inp.ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
         const L=(plData().blocksByDay||{})[inp.ds];
         const b=Array.isArray(L)?L.find(x=>x&&caSid(x)&&caSid(x)===String(inp.blockId)):null;
-        if(!b) return {why:caL('Такого блоку в Плані цього дня нема','No such Planner block that day')};
+        if(!b){   // справа «Плану» без часу (p.tasks) — як «Видалити» в її меню (65-plan.js): будь-яку, і зроблену теж
+          const t=(plData().tasks||[]).find(x=>x&&caSid(x)&&caSid(x)===String(inp.blockId));
+          if(t) return {val:{ds:inp.ds, bid:caSid(t), t:String(t.t||''), task:true}};
+          return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')}; }
         if(b.done) return {why:caL('Блок уже виконано — спершу зніми відмітку в Плані (виконаний міг записати дохід)','The block is done — uncheck it in the Planner first')};
         if(b.fromRecur) return {why:caL('Це повтор із шаблону — його прибирають у Планері вручну, інакше він зʼявиться знову','This is a repeat from a template — remove it in the Planner by hand')};
         return {val:{ds:inp.ds, bid:caSid(b), t:String(b.t||'')}};
       },
       say(v){ return caL('Прибрати з Плану «'+caFlowTxt(v.t,80)+'» ('+v.ds+')','Remove “'+caFlowTxt(v.t,80)+'” from the Planner ('+v.ds+')'); },
       run(v){
+        if(v.task){
+          const p=plData(), i=(p.tasks||[]).findIndex(x=>x&&caSid(x)===v.bid); if(i<0) throw new Error(caL('Справи вже нема','The task is gone'));
+          const [t]=p.tasks.splice(i,1); saveGoals(); caPlanFresh();
+          return { msg:caL('Справу «'+caOne(v.t)+'» прибрано з Плану','Task “'+caOne(v.t)+'” removed'), key:v.bid,
+            undo(){ if(!caReady(['goals_data'])) return; const q=plData(); if(!Array.isArray(q.tasks)) q.tasks=[];
+              if(q.tasks.some(x=>x&&caSid(x)===v.bid)) return; q.tasks.splice(Math.min(i,q.tasks.length),0,t); saveGoals(); caPlanFresh(); } };
+        }
         const p=plData(), L=p.blocksByDay[v.ds]; const i=Array.isArray(L)?L.findIndex(x=>x&&caSid(x)===v.bid):-1;
         if(i<0||L[i].done) throw new Error(caL('Блок змінився — нічого не прибрано','The block changed — nothing removed'));
         const [b]=L.splice(i,1); saveGoals(); caPlanFresh();
@@ -47355,6 +47392,215 @@
         caShift(L,i,v.to); ceSave(v.fk);
         return { msg:caL('Рядок переставлено в «'+ceFName(v.fk)+'»','Row moved in “'+ceFName(v.fk)+'”'), key:v.fk,
           undo(){ const x=ceFind(v.fk,v.bid), M=x&&x.b.rows, j=M?M.findIndex(r=>r&&r.id===v.rowId):-1; if(j<0) return; caShift(M,j,i); ceSave(v.fk); } };
+      }
+    };
+
+    /* ══ Етап 1 побажань Claude (06.12.2026) ══ */
+    /* diary.add — запис щоденника за день: як «запиши в щоденник» Флоу (12-ai-agent.js, add_entry) —
+       є текст дня — дописуємо через порожній рядок, не затираємо. «Повернути» — попередній текст. */
+    ACTIONS['diary.add']={
+      id:'diary.add', fields:{ds:'YYYY-MM-DD?', text:'text≤4000'}, keys:['diary_entries_v1'],
+      check(inp,by){
+        if(by!=='human'&&typeof aiSectionOff==='function'&&aiSectionOff('diary')) return {why:caL('Щоденник закрито від ШІ (Ще → AI і приватність)','The diary is closed to AI (More → AI & privacy)')};
+        const td=ymdLocal(), ds=(inp.ds==null||inp.ds==='')?td:String(inp.ds);
+        if(!caDs(ds)||ymdLocal(new Date(ds+'T12:00:00'))!==ds) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(ds>td) return {why:caL('Запис за майбутній день — ні','No entries for future days')};
+        const text=String(inp.text==null?'':inp.text).replace(/\r/g,'').trim().slice(0,4000);
+        if(!text) return {why:caL('Порожній запис','Empty entry')};
+        return {val:{ds, text}};
+      },
+      say(v){ return caL('Записати в щоденник за '+v.ds+': «'+caFlowTxt(v.text,140)+'»','Write to the diary for '+v.ds+': “'+caFlowTxt(v.text,140)+'”'); },
+      run(v){
+        const had=ceOwn(diaryEntries,v.ds)&&diaryEntries[v.ds]?diaryEntries[v.ds]:null;
+        const prev=had?{text:had.text, ts:had.ts}:null;
+        const e=had||{text:'', ts:Date.now()};
+        e.text=(e.text&&e.text.trim())?(String(e.text).replace(/\s+$/,'')+'\n\n'+v.text):v.text;
+        e.ts=Date.now(); diaryEntries[v.ds]=e; saveDiaryEntries(); const after=e.text;
+        try{ if(diaInsights.mood&&diaInsights.mood[v.ds]){ delete diaInsights.mood[v.ds]; saveDiaInsights(); } }catch(_){}   // настрій ШІ рахувався зі старого тексту
+        try{ renderDiary(); }catch(_){}
+        return { msg:caL('Записано в щоденник за '+v.ds,'Saved to the diary for '+v.ds), key:v.ds,
+          undo(){ if(!caReady(['diary_entries_v1'])) return; const cur=ceOwn(diaryEntries,v.ds)?diaryEntries[v.ds]:null; if(!cur||cur!==e||cur.text!==after) return;   // людина вже дописала своє — не чіпаємо
+            if(prev){ cur.text=prev.text; cur.ts=prev.ts; } else delete diaryEntries[v.ds];
+            saveDiaryEntries(); try{ renderDiary(); }catch(_){} } };
+      }
+    };
+    /* money.start_set — стартовий залишок: рукою його не видаляють, а міняють суму («Змінити суму», wlStartEdit
+       у 46-wallet.js) — та сама межа: сума > 0. Без opId — стартовий залишок головної валюти. */
+    ACTIONS['money.start_set']={
+      id:'money.start_set', fields:{amount:'number>0', opId:'id?'}, keys:['fin_ops'],
+      check(inp){
+        if(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted()) return {why:caT('wait')};
+        const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+        const isStart=o=>o&&String(o.id||'').startsWith('start_');
+        const o=(inp.opId!=null&&inp.opId!=='')?(finOps||[]).find(x=>isStart(x)&&String(x.id)===String(inp.opId))
+          :(typeof fsStartOp==='function'?fsStartOp():(finOps||[]).find(x=>isStart(x)&&!opCur(x)));
+        if(!o) return {why:caL('Стартового залишку нема','No starting balance')};
+        return {val:{oid:String(o.id), amount, was:+o.amount||0, cur:o.cur||''}};
+      },
+      say(v){ return caL('Стартовий залишок: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)); },
+      run(v){
+        const o=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!o) throw new Error(caL('Стартового залишку нема','No starting balance'));
+        const was=o.amount; o.amount=v.amount; saveFinOps(); caFresh();
+        return { msg:caL('Стартовий залишок: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)), key:v.oid,
+          undo(){ if(!caReady(['fin_ops'])) return; const q=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!q||q.amount!==v.amount) return;
+            q.amount=was; saveFinOps(); caFresh(); } };
+      }
+    };
+
+    /* ══ Етап 2 побажань Claude (06.12.2026): Планер — додати, виконати, змінити ══
+       Два види записів, як на екрані: БЛОК з часом (blocksByDay[ds], сітка дня) і СПРАВА без часу
+       (plData().tasks, список «Плану», 65-plan.js). plan.add з h — блок, без h — справа.
+       «Виконано» для блоку — та сама plCompleteBlock, що галочка людини (15-flow-spot.js): прив'язаний
+       дохід, звичка чи крок цілі запишуться й знімуться так само. */
+    const caBEnd=b=>(typeof plBlockEnd==='function'?plBlockEnd(b):(+b.endH||(+b.h+1)));
+    const caHour=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24&&Math.round(v*4)===v*4;   // крок — 15 хв
+    const caHM=h=>{ const m=Math.round(h*60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+    // зайняті НЕвиконані блоки дня, що перетинають [h, endH) — крім самого себе
+    const caBusy=(ds,h,endH,self)=>((plData().blocksByDay||{})[ds]||[]).filter(b=>b&&!b.done&&caSid(b)!==self&&h<caBEnd(b)&&endH>+b.h);
+    const caBusyWhy=L=>caL('Цей час зайнято: ','This time is taken: ')+L.slice(0,3).map(b=>'«'+caFlowTxt(b.t,40)+'» '+caHM(+b.h)+'–'+caHM(caBEnd(b))).join(', ');
+    const caDayOk=ds=>caDs(ds)&&ymdLocal(new Date(ds+'T12:00:00'))===ds;
+    // запис Плану за id: {kind:'b', ds, list, i, x} | {kind:'t', i, x} | null
+    function caPlanFind(ds,id){
+      const L=(plData().blocksByDay||{})[ds]; const i=Array.isArray(L)?L.findIndex(x=>x&&caSid(x)&&caSid(x)===String(id)):-1;
+      if(i>=0) return {kind:'b', ds, list:L, i, x:L[i]};
+      const T=plData().tasks||[], j=T.findIndex(x=>x&&caSid(x)&&caSid(x)===String(id));
+      return j>=0?{kind:'t', i:j, x:T[j]}:null;
+    }
+
+    /* нагадування блоку після зміни часу чи дня — як dyMoveTo (42-day.js): старий таймер геть; є remindOffset —
+       рахуємо заново від нового початку; є лише remindAt — зсуваємо на ту саму різницю. restore — повернути як було. */
+    function caRemind(x, ds, before, restore){
+      try{ if(reminderTimers['pl_'+x.id]){ clearTimeout(reminderTimers['pl_'+x.id]); delete reminderTimers['pl_'+x.id]; } }catch(_){}
+      if(restore){ if(restore.remindAt==null) delete x.remindAt; else x.remindAt=restore.remindAt;
+        if(restore.remindFired==null) delete x.remindFired; else x.remindFired=restore.remindFired; }
+      else if(x.remindOffset!=null){ x.remindAt=new Date(new Date(ds+'T00:00:00').getTime()+Math.round(x.h*3600000)-x.remindOffset*60000).toISOString(); x.remindFired=false; }
+      else if(x.remindAt&&before){
+        const was=new Date(x.remindAt).getTime(), oldStart=new Date(before.ds+'T00:00:00').getTime()+before.h*3600000, newStart=new Date(ds+'T00:00:00').getTime()+x.h*3600000;
+        if(Number.isFinite(was)&&Number.isFinite(oldStart)){ x.remindAt=new Date(was+(newStart-oldStart)).toISOString(); x.remindFired=false; } }
+      try{ if(x.remindAt&&typeof plScheduleReminder==='function') plScheduleReminder(x); }catch(_){}
+    }
+    ACTIONS['plan.add']={
+      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?'}, keys:['goals_data'],
+      check(inp,by){
+        const t=caFlowTxt(inp.t,200); if(!t) return {why:caL('Напиши, що це за справа','Say what the task is')};
+        const ds=(inp.ds==null||inp.ds==='')?ymdLocal():String(inp.ds);
+        if(!caDayOk(ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const g=(inp.goalId!=null&&inp.goalId!=='')?jnGoalById(inp.goalId):null;
+        if(inp.goalId!=null&&inp.goalId!==''&&!g) return {why:caT('noGoal')};
+        const size=['S','M','L'].indexOf(inp.size)>=0?inp.size:'';
+        if(inp.h==null||inp.h===''){
+          if(inp.endH!=null&&inp.endH!=='') return {why:caL('endH — лише разом із h','endH needs h')};
+          return {val:{kind:'t', t, ds, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', size}};
+        }
+        const h=+inp.h, endH=(inp.endH==null||inp.endH==='')?Math.min(24,h+1):+inp.endH;
+        if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25 (19.5 = 19:30), endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
+        const busy=caBusy(ds,h,endH,''); if(busy.length) return {why:caBusyWhy(busy)};
+        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
+      },
+      say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
+        'Add “'+v.t+'” to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · goal “'+caFlowTxt(v.gname,40)+'”':'')); },
+      run(v,by){
+        const p=plData(), src=by==='claude'?'claude':by==='flow'?'ai':'';
+        const g=v.gid?jnGoalById(v.gid):null; if(v.gid&&!g) throw new Error(caT('noGoal'));
+        let id, undoFn;
+        if(v.kind==='t'){
+          const x={ id:'t_'+Date.now()+'_'+caRnd(), scope:'day', t:v.t, date:v.ds, c:'val', p:2, tag:'', done:false, open:false, subs:[] };
+          if(g){ x.goalId=String(g.id||g.name); try{ if(typeof ypSetSz==='function') ypSetSz(x,(v.size||'m').toLowerCase()); }catch(_){}
+            try{ if(typeof moOwnFolder==='function'&&moOwnFolder(g.folderKey)) x.folder=g.folderKey; }catch(_){} }
+          if(src) x._src=src;
+          if(!Array.isArray(p.tasks)) p.tasks=[];
+          p.tasks.push(x); id=x.id;
+          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='t'||f.x.done) return false; plData().tasks.splice(f.i,1); return true; };
+        } else {
+          if(caBusy(v.ds,v.h,v.endH,'').length) throw new Error(caBusyWhy(caBusy(v.ds,v.h,v.endH,'')));
+          const b={ id:'b_'+Date.now()+'_'+caRnd(), h:v.h, endH:v.endH, t:v.t, c:'val', tag:'', done:false };
+          if(src) b._src=src;
+          if(g){ b.link={type:'goalstep', goalId:String(g.id||g.name), goalName:String(g.name||'')}; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
+          plBlocksFor(v.ds).push(b); id=b.id;
+          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); return true; };
+        }
+        saveGoals(); caPlanFresh();
+        return { msg:caL('«'+caOne(v.t)+'» додано в План на '+v.ds+(v.kind==='b'?' '+caHM(v.h):''),'“'+caOne(v.t)+'” added to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h):'')), key:id,
+          undo(){ if(!caReady(['goals_data'])) return; if(undoFn()){ saveGoals(); caPlanFresh(); } } };
+      }
+    };
+
+    ACTIONS['plan.done']={
+      id:'plan.done', fields:{ds:'YYYY-MM-DD', blockId:'id', done:'bool'}, keys:['goals_data','envelopes','board'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(typeof inp.done!=='boolean') return {why:caL('done — true або false','done must be true or false')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        if(!!f.x.done===inp.done) return {why:inp.done?caL('Уже виконано','Already done'):caL('Відмітки й так нема','Not done anyway')};
+        /* блок із доходом (link fin): галочка пише гроші в конверт, а зняття галочки їх НЕ прибирає (plUncompleteEffects) —
+           «Повернути» чи повтор дали б дохід двічі (рецензент даних 06.12.2026). Такий блок відмічає людина. */
+        if(f.kind==='b'&&f.x.link&&f.x.link.type==='fin') return {why:caL('Цей блок записує дохід — його відмічає людина в Планері','This block records income — the person checks it in the Planner')};
+        if(f.kind==='b'&&typeof f.x.id!=='string') return {why:caL('Старий блок — відміть його в Планері','Old block — check it in the Planner')};   // plCompleteBlock шукає суворо за рядком
+        return {val:{ds:inp.ds, bid:caSid(f.x), kind:f.kind, done:inp.done, t:String(f.x.t||'')}};
+      },
+      say(v){ return (v.done?caL('Відмітити виконаним «','Mark done “'):caL('Зняти відмітку з «','Uncheck “'))+caFlowTxt(v.t,80)+(caLang()==='en'?'”':'»')+' ('+v.ds+')'; },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
+        if(f.kind==='b'&&f.x.link&&f.x.link.type==='fin') throw new Error(caL('Цей блок записує дохід — його відмічає людина','This block records income'));
+        if(!!f.x.done===v.done) throw new Error(v.done?caL('Уже виконано','Already done'):caL('Відмітки й так нема','Not done anyway'));
+        // блок — той самий перемикач, що галочка людини: він сам пише й знімає наслідки (дохід, звичка, крок цілі)
+        // selDate підміняємо лише на час перемикача і зберігаємо ще раз — інакше в хмару пішов би «вибраний день» Claude
+        const flip=()=>{ const p=plData(), old=p.selDate; p.selDate=v.ds; try{ plCompleteBlock(v.bid); }finally{ p.selDate=old; saveGoals(); } };
+        if(v.kind==='b') flip(); else { f.x.done=v.done; saveGoals(); }
+        caPlanFresh();
+        return { msg:(v.done?caL('Виконано: «','Done: “'):caL('Відмітку знято: «','Unchecked: “'))+caOne(v.t)+(caLang()==='en'?'”':'»'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=caPlanFind(v.ds,v.bid); if(!q||!!q.x.done!==v.done) return;
+            if(q.kind==='b') flip(); else { q.x.done=!v.done; saveGoals(); } caPlanFresh(); } };
+      }
+    };
+
+    ACTIONS['plan.edit']={
+      id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?'}, keys:['goals_data'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        const has=k=>inp[k]!=null&&inp[k]!=='';
+        if(!has('t')&&!has('h')&&!has('endH')&&!has('toDs')) return {why:caL('Нічого не змінюється: дай t, h/endH чи toDs','Nothing to change: give t, h/endH or toDs')};
+        const t=has('t')?caFlowTxt(inp.t,f.kind==='b'?80:200):null; if(has('t')&&!t) return {why:caL('Порожня назва','Empty name')};
+        const toDs=has('toDs')?String(inp.toDs):null; if(toDs!==null&&!caDayOk(toDs)) return {why:caL('toDs — день РРРР-ММ-ДД','toDs must be YYYY-MM-DD')};
+        if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
+        if(f.kind==='t'){
+          if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};
+          return {val:{kind:'t', ds:inp.ds, bid:caSid(f.x), t, toDs, was:String(f.x.t||'')}};
+        }
+        if(f.x.fromRecur&&(toDs!==null&&toDs!==inp.ds)) return {why:caL('Повтор із шаблону не переносять на інший день — він зʼявиться знову; зміни шаблон у Планері','A repeat cannot move to another day — edit its template in the Planner')};
+        const h=has('h')?+inp.h:+f.x.h, endH=has('endH')?+inp.endH:(has('h')?Math.min(24,h+(caBEnd(f.x)-(+f.x.h))):caBEnd(f.x));
+        if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25, endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
+        const day=toDs||inp.ds, busy=caBusy(day,h,endH,caSid(f.x)); if(busy.length) return {why:caBusyWhy(busy)};
+        return {val:{kind:'b', ds:inp.ds, bid:caSid(f.x), t, toDs, h, endH, was:String(f.x.t||'')}};
+      },
+      say(v){ const parts=[]; if(v.t!==null&&v.t!==v.was) parts.push('«'+caFlowTxt(v.was,60)+'» → «'+v.t+'»');
+        if(v.kind==='b') parts.push(caHM(v.h)+'–'+caHM(v.endH)); if(v.toDs&&v.toDs!==v.ds) parts.push(caL('на ','to ')+v.toDs);
+        return caL('Змінити в Плані «'+caFlowTxt(v.was,60)+'»: ','Change “'+caFlowTxt(v.was,60)+'” in the Plan: ')+parts.join(', '); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
+        const x=f.x, before={t:x.t, h:x.h, endH:x.endH, date:x.date, ds:v.ds, remindAt:x.remindAt, remindFired:x.remindFired};
+        if(v.t!==null) x.t=v.t;
+        let moved=false;
+        if(v.kind==='t'){ if(v.toDs) x.date=v.toDs; }
+        else {
+          if(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid).length) throw new Error(caBusyWhy(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid)));
+          x.h=v.h; x.endH=v.endH;
+          if(v.toDs&&v.toDs!==v.ds){ f.list.splice(f.i,1); plBlocksFor(v.toDs).push(x); moved=true; }
+          if(x.h!==before.h||moved) caRemind(x, moved?v.toDs:v.ds, before);
+        }
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Змінено в Плані: «'+caOne(x.t)+'»','Changed in the Plan: “'+caOne(x.t)+'”'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return;
+            // за id у свіжих даних (після синку обʼєкт міг замінитись); змінили вже інакше — не чіпаємо
+            const day=moved?v.toDs:v.ds, q=caPlanFind(day,v.bid); if(!q||q.kind!==v.kind) return;
+            const y=q.x;
+            if(y.t!==x.t||(v.kind==='b'&&(y.h!==x.h||y.endH!==x.endH))||(v.kind==='t'&&y.date!==x.date)) return;
+            y.t=before.t; if(v.kind==='t'){ if(before.date===undefined) delete y.date; else y.date=before.date; }
+            else { y.h=before.h; y.endH=before.endH;
+              if(moved){ q.list.splice(q.i,1); const L=plBlocksFor(v.ds); L.splice(Math.min(f.i,L.length),0,y); }
+              caRemind(y, v.ds, null, before); }
+            saveGoals(); caPlanFresh(); } };
       }
     };
 
@@ -51391,12 +51637,12 @@
       'table.col_add':{folderKey:ID, blockId:ID, t:'text≤40', ty:'colty?', at:'int?'},
       'table.col_set':{folderKey:ID, blockId:ID, col:'int', t:'text≤40?', ty:'colty?'},
       'table.col_remove':{folderKey:ID, blockId:ID, col:'int'},
-      'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?'},
+      'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?', key:'gkey?'},
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
-      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
-      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
+      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', date:'ds?'},
+      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?'},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
       // видалення й порядок (06.12.2026); goal.remove ядро питає шторкою (ask:true)
       'goal.remove':{goalId:ID},
@@ -51409,7 +51655,14 @@
       'step.move':{goalId:ID, stepId:ID, to:'int'},
       'milestone.move':{goalId:ID, msId:ID, ym:'ym'},
       'folder.order':{folderKey:ID, to:'int'},
-      'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'}
+      'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'},
+      // етап 1 побажань Claude (06.12.2026)
+      'diary.add':{ds:'ds?', text:'text≤4000'},
+      'money.start_set':{amount:'num>0', opId:IDQ},
+      // етап 2: Планер
+      'plan.add':{t:'text≤200', ds:'ds?', h:'hour?', endH:'hour?', goalId:IDQ, size:'size?'},
+      'plan.done':{ds:'ds', blockId:ID, done:'bool'},
+      'plan.edit':{ds:'ds', blockId:ID, t:'text≤200?', h:'hour?', endH:'hour?', toDs:'ds?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -51428,6 +51681,10 @@
       if(t==='ds') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?'':'не день';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
       if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
+      if(t==='hour') return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24?'':'година 0–24';
+      if(t==='size') return ['S','M','L'].indexOf(v)>=0?'':'розмір S, M чи L';
+      if(t==='gkey') return typeof v==='string'&&/^g_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ цілі g_c_…';
+      if(t==='cur') return typeof v==='string'&&/^[A-Z]{3}$/.test(v)?'':'валюта — три великі літери';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
@@ -51582,9 +51839,9 @@
       for(const it of mine){
         if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);
-        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&it.op==='folder.create'&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
-        const refs=['folderKey','toFolder','parent'].map(f=>c.args[f]).filter(v=>typeof v==='string');
-        if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
+        const refs=['folderKey','toFolder','parent','goalId'].map(f=>c.args[f]).filter(v=>typeof v==='string');
+        if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку чи ціль з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
         let r;
         try{ r=await window.Core.run(c.op, c.args, {by:'claude', undo:false, quiet:true, wantUndo:true}); }
         catch(err){ r={ok:false, why:String(err&&err.message||err)}; }
@@ -51596,7 +51853,7 @@
         else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
         else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
         else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
-        if(!(r&&r.ok)&&c.op==='folder.create'&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
+        if(!(r&&r.ok)&&(c.op==='folder.create'||c.op==='goal.create')&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
       }
       // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
       //    Є прибрана папка — тост 5 с: її стирання за 5,6 с від запуску, «Повернути» мусить встигнути.
