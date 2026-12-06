@@ -559,7 +559,7 @@ async function privDeny(ctx) {
   let v = res.rows[0] ? res.rows[0].value : null;
   if (typeof v === "string") { try { v = JSON.parse(v); } catch (_) { v = null; } }
   const deny = v && typeof v === "object" && v.deny && typeof v.deny === "object" ? v.deny : {};
-  ctx._deny = { set: new Set(Object.keys(PRIV_KEYS).filter((k) => !!deny[k])) };
+  ctx._deny = { set: new Set(Object.keys(PRIV_KEYS).filter((k) => !!deny[k])), off: !!(v && typeof v === "object" && v.off) };
   return ctx._deny;
 }
 // гроші цілей у goals_data (як ховає Флоу, 12-ai-agent.js): конверт цілі, суми, бюджет, нагорода
@@ -584,6 +584,14 @@ async function readRow(ctx, key) {
 }
 
 async function callTool(name, args, ctx) {
+  /* «AI і приватність» → ШІ вимкнено повністю (off) — вимикає й конектор (рішення Ярослава 06.12.2026):
+     нічого не читаємо й не пишемо. Лишаються довідник блоків (без даних людини) і черга — щоб Claude міг скасувати своє. */
+  // дивна назва розділу відкидається нижче БЕЗ походу в хмару — тож і перемикачі тоді не читаємо
+  const badArg = (name === "frequency_read" || name === "frequency_image") && !KEY_RE.test(typeof (args && args.key) === "string" ? args.key.trim() : "");
+  if (!badArg && name !== "frequency_blocks" && name !== "frequency_queue") {
+    const pd = await privDeny(ctx); if (pd.expired) return { expired: true };
+    if (pd.off) return toolText("Людина вимкнула ШІ у Frequency повністю (Ще → AI і приватність). Конектор зараз нічого не читає й не змінює; попроси людину ввімкнути ШІ, якщо треба.", name !== "frequency_sections");
+  }
   const key = args && typeof args.key === "string" ? args.key.trim() : "";
   if (name === "frequency_sections") {
     const res = await cloudGet(ctx, "?select=key,updated_at&key=not.like.photo:*&order=key");

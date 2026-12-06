@@ -120,6 +120,8 @@
     const MC_SECTION=op=>/^(money|envelope|account)\./.test(op)?'finance':/^diary\./.test(op)?'diary':'';
     function mcCheck(it){
       if(!it||typeof it!=='object'||typeof it.op!=='string'||!own(MCP_OPS,it.op)) return {why:'невідома дія'};
+      // ШІ вимкнено повністю (Ще → AI і приватність) — і конектор Claude теж (рішення Ярослава 06.12.2026)
+      try{ if(typeof aiPrivGet==='function'&&aiPrivGet().off) return {why:'людина вимкнула ШІ у Frequency повністю (Ще → AI і приватність) — нічого не змінено'}; }catch(_){}
       { const sec=MC_SECTION(it.op); if(sec&&typeof aiSectionOff==='function'&&aiSectionOff(sec)) return {why:'розділ «'+(sec==='finance'?'Фінанси':'Щоденник')+'» закрито від ШІ (Ще → AI і приватність)'}; }
       const spec=MCP_OPS[it.op], a=it.args&&typeof it.args==='object'&&!Array.isArray(it.args)?it.args:{};
       for(const k of Object.keys(a)) if(!own(spec,k)) return {why:'зайве поле «'+String(k).slice(0,30)+'»'};
