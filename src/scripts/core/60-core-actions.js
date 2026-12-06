@@ -850,6 +850,252 @@
       }
     };
 
+    /* ══ Видалення й порядок (06.12.2026, запит Ярослава: «щоб Claude міг усе видаляти… і сортувати») ══
+       Кожна дія робить РІВНО те, що кнопка людини, з тими самими запобіжниками:
+         • ціль — як «Видалити місію» в Журналі (41-journal.js): не з грошима в конверті чи скарбничці;
+           мрії відвʼязуються; шаблони Планера цілі й її НЕвиконані блоки від сьогодні прибираються;
+           ask:true — для Claude шторка в застосунку (рішення «В»: ціль — шторкою, дрібне — одразу з «Повернути»);
+         • операція Гаманця — як «Видалити операцію» (46-wallet.js): рух конверта й переказ — лише вручну;
+         • блок Плану — лише невиконаний і не з повтору (виконаний міг записати дохід; повтор зʼявиться знову);
+         • запис щоденника за день — як очищення дня (22-diary.js).
+       «Повернути» кладе на старе місце саме той обʼєкт, якщо його за цей час не повернули інакше. */
+    const caL=(u,e)=>caLang()==='en'?e:u;
+    const caPos=(arr,to)=>Number.isInteger(to)&&to>=0&&to<arr.length;
+    const caYm=ym=>typeof ym==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(ym);
+    const caDs=ds=>typeof ds==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ds);
+    const caSid=x=>(x&&x.id!=null&&x.id!=='')?String(x.id):'';
+    // перемістити елемент масиву з i на j (j — місце в списку ПІСЛЯ вилучення)
+    const caShift=(arr,i,j)=>{ const [x]=arr.splice(i,1); arr.splice(Math.min(j,arr.length),0,x); };
+    const caPlanFresh=()=>{ try{ plRerender(); }catch(_){} caGoalsFresh(); };
+
+    ACTIONS['goal.remove']={
+      id:'goal.remove', ask:true, fields:{goalId:'id'}, keys:['goals_data','envelopes','wishes_board'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g||g.id==null) return {why:caT('noGoal')};
+        const held=(typeof mrSaved==='function'?mrSaved(g):0)+(typeof pzSaved==='function'?pzSaved(g):0);
+        if(held>0) return {why:caL('У конверті цієї цілі лежить '+money(held)+' — спершу поверни гроші в Гаманець, тоді ціль можна видалити',
+          'This goal’s envelope holds '+money(held)+' — move the money back to the Wallet first')};
+        return {val:{gid:String(g.id), name:String(g.name||''), ms:(g.ms||[]).length, st:(g.steps||[]).length}};
+      },
+      say(v){ return caL('Видалити ціль «'+caFlowTxt(v.name,80)+'»: зникнуть її кроки ('+(v.ms+v.st)+'), трекер і невиконані блоки Плану від сьогодні. Виконані блоки Плану лишаться',
+        'Delete goal “'+caFlowTxt(v.name,80)+'”: its steps ('+(v.ms+v.st)+'), tracker and undone Planner blocks from today go away. Done Planner blocks stay'); },
+      run(v){
+        const g=(goalsData.goals||[]).find(x=>x&&String(x.id)===v.gid); if(!g) throw new Error(caT('noGoal'));
+        if(((typeof mrSaved==='function'?mrSaved(g):0)+(typeof pzSaved==='function'?pzSaved(g):0))>0) throw new Error(caL('У конверті цілі є гроші','The goal envelope holds money'));
+        const gi=goalsData.goals.indexOf(g);
+        // мрії, що були привʼязані (той самий відбір, що mrUnlinkWishes) — щоб «Повернути» привʼязало їх знову
+        const ws=(Array.isArray(wishes)?wishes:[]).filter(w=>w&&(String(w.goalId||'')===String(g.id)||(g.wishId&&String(w.id)===String(g.wishId)&&w.goalId)))
+          .map(w=>({id:String(w.id), goalId:w.goalId}));
+        try{ if(typeof mrUnlinkWishes==='function') mrUnlinkWishes(g); }catch(_){}
+        // шаблони Планера цієї цілі і їхні НЕвиконані блоки від сьогодні — як jnClearFuture (41-journal.js)
+        const p=plData(), td=ymdLocal();
+        const ids=['rt_m_'+g.id].concat((typeof jnOtherTpls==='function'?jnOtherTpls(g):[]).filter(t=>/^rt_ai_/.test(String(t.id))).map(t=>t.id));
+        const tpls=[]; (p.recurring||[]).forEach((t,i)=>{ if(t&&ids.includes(t.id)) tpls.push({t,i}); });
+        if(tpls.length) p.recurring=p.recurring.filter(t=>!(t&&ids.includes(t.id)));
+        const blks=[];
+        Object.keys(p.blocksByDay||{}).forEach(ds=>{ const L=p.blocksByDay[ds]; if(ds<td||!Array.isArray(L)) return;
+          L.forEach((b,i)=>{ if(b&&ids.includes(b.fromRecur)&&!b.done) blks.push({ds,b,i}); });
+          p.blocksByDay[ds]=L.filter(b=>!(b&&ids.includes(b.fromRecur)&&!b.done)); });
+        goalsData.goals.splice(gi,1); saveGoals(); caPlanFresh();
+        return { msg:caL('Ціль «'+caOne(v.name)+'» видалено','Goal “'+caOne(v.name)+'” deleted'), key:v.gid,
+          undo(){ if(!caReady(['goals_data','wishes_board'])) return;
+            if(!Array.isArray(goalsData.goals)) goalsData.goals=[];
+            if(goalsData.goals.some(x=>x&&String(x.id)===v.gid)) return;   // уже повернули інакше
+            goalsData.goals.splice(Math.min(gi,goalsData.goals.length),0,g);
+            const q=plData(); if(!Array.isArray(q.recurring)) q.recurring=[];
+            tpls.forEach(x=>{ if(!q.recurring.some(t=>t&&t.id===x.t.id)) q.recurring.splice(Math.min(x.i,q.recurring.length),0,x.t); });
+            blks.forEach(x=>{ const L=Array.isArray(q.blocksByDay[x.ds])?q.blocksByDay[x.ds]:(q.blocksByDay[x.ds]=[]);
+              if(!L.some(b=>b&&b.id===x.b.id)) L.splice(Math.min(x.i,L.length),0,x.b); });
+            let wn=0; ws.forEach(x=>{ const w=(wishes||[]).find(y=>y&&String(y.id)===x.id); if(w&&!w.goalId){ w.goalId=x.goalId; wn++; } });
+            if(wn){ try{ saveWishes(); renderWishes(); }catch(_){} }
+            saveGoals(); caPlanFresh(); } };
+      }
+    };
+
+    // віха (ms, «крок» на сторінці цілі) і крок (steps) — однаково: знайти за id, прибрати, «Повернути» — на те саме місце
+    function caListRemove(kind){
+      const isMs=kind==='ms', idF=isMs?'msId':'stepId';
+      return {
+        id:isMs?'milestone.remove':'step.remove', fields:{goalId:'id', [idF]:'id?', at:'int?', expect:'text?'}, keys:['goals_data'],
+        check(inp){
+          const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+          const x=caPick(g[kind],inp[idF],inp.at); if(!x) return {why:caL('Такого кроку нема','No such step')};
+          const t=String(x.t||x.name||'');
+          if(inp.expect!=null&&t!==String(inp.expect)) return {why:caL('Такого кроку нема','No such step')};
+          return {val:{gid:String(g.id||g.name), gname:String(g.name||''), xid:caSid(x), at:g[kind].indexOf(x), t}};
+        },
+        say(v){ return caL('Прибрати крок «'+caFlowTxt(v.t,100)+'» з цілі «'+caFlowTxt(v.gname,60)+'»','Remove step “'+caFlowTxt(v.t,100)+'” from goal “'+caFlowTxt(v.gname,60)+'”'); },
+        run(v){
+          const g=jnGoalById(v.gid); if(!g||!Array.isArray(g[kind])) throw new Error(caT('noGoal'));
+          const x=caPick(g[kind],v.xid,v.at); if(!x||String(x.t||x.name||'')!==v.t) throw new Error(caL('Такого кроку нема','No such step'));
+          if(!caSid(x)) x.id=(isMs?'ms_':'st_')+Date.now()+'_'+caRnd();
+          const xid=caSid(x), i=g[kind].indexOf(x); g[kind].splice(i,1); saveGoals(); caGoalsFresh();
+          return { msg:caL('Крок «'+caOne(v.t)+'» прибрано','Step “'+caOne(v.t)+'” removed'), key:v.gid,
+            undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q) return;
+              if(!Array.isArray(q[kind])) q[kind]=[]; if(q[kind].indexOf(x)>=0||q[kind].some(y=>caSid(y)===xid)) return;
+              q[kind].splice(Math.min(i,q[kind].length),0,x); saveGoals(); caGoalsFresh(); } };
+        }
+      };
+    }
+    ACTIONS['milestone.remove']=caListRemove('ms');
+    ACTIONS['step.remove']=caListRemove('steps');
+
+    ACTIONS['plan.remove']={
+      id:'plan.remove', fields:{ds:'YYYY-MM-DD', blockId:'id'}, keys:['goals_data'],
+      check(inp){
+        if(!caDs(inp.ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const L=(plData().blocksByDay||{})[inp.ds];
+        const b=Array.isArray(L)?L.find(x=>x&&caSid(x)&&caSid(x)===String(inp.blockId)):null;
+        if(!b) return {why:caL('Такого блоку в Плані цього дня нема','No such Planner block that day')};
+        if(b.done) return {why:caL('Блок уже виконано — спершу зніми відмітку в Плані (виконаний міг записати дохід)','The block is done — uncheck it in the Planner first')};
+        if(b.fromRecur) return {why:caL('Це повтор із шаблону — його прибирають у Планері вручну, інакше він зʼявиться знову','This is a repeat from a template — remove it in the Planner by hand')};
+        return {val:{ds:inp.ds, bid:caSid(b), t:String(b.t||'')}};
+      },
+      say(v){ return caL('Прибрати з Плану «'+caFlowTxt(v.t,80)+'» ('+v.ds+')','Remove “'+caFlowTxt(v.t,80)+'” from the Planner ('+v.ds+')'); },
+      run(v){
+        const p=plData(), L=p.blocksByDay[v.ds]; const i=Array.isArray(L)?L.findIndex(x=>x&&caSid(x)===v.bid):-1;
+        if(i<0||L[i].done) throw new Error(caL('Блок змінився — нічого не прибрано','The block changed — nothing removed'));
+        const [b]=L.splice(i,1); saveGoals(); caPlanFresh();
+        return { msg:caL('«'+caOne(v.t)+'» прибрано з Плану','“'+caOne(v.t)+'” removed from the Planner'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=plData(); const M=Array.isArray(q.blocksByDay[v.ds])?q.blocksByDay[v.ds]:(q.blocksByDay[v.ds]=[]);
+            if(M.some(x=>x&&caSid(x)===v.bid)) return; M.splice(Math.min(i,M.length),0,b); saveGoals(); caPlanFresh(); } };
+      }
+    };
+
+    ACTIONS['money.remove']={
+      id:'money.remove', fields:{opId:'id'}, keys:['fin_ops','envelopes'],
+      check(inp){
+        const hits=(finOps||[]).filter(o=>o&&o.id!=null&&String(o.id)===String(inp.opId));
+        if(!hits.length) return {why:caL('Такої операції нема','No such entry')};
+        if(hits.length>1) return {why:caL('Під цим id кілька записів — видали потрібний вручну','Several entries share this id — delete it by hand')};
+        const o=hits[0], no=caOpLocked(o); if(no) return {why:no};
+        return {val:{oid:String(o.id), type:o.type==='in'?'in':'out', amount:+o.amount||0, cur:o.cur||'', label:String(o.label||''), date:String(o.date||'')}};
+      },
+      say(v){ return caL('Видалити операцію «'+caFlowTxt(v.label,60)+'» '+(v.type==='in'?'+':'−')+money(v.amount,v.cur||undefined)+' ('+caFlowTxt(v.date,10)+')',
+        'Delete entry “'+caFlowTxt(v.label,60)+'” '+(v.type==='in'?'+':'−')+money(v.amount,v.cur||undefined)+' ('+caFlowTxt(v.date,10)+')'); },
+      run(v){
+        const i=(finOps||[]).findIndex(o=>o&&String(o.id)===v.oid); if(i<0) throw new Error(caL('Такої операції нема','No such entry'));
+        const no=caOpLocked(finOps[i]); if(no) throw new Error(no);
+        const [o]=finOps.splice(i,1); saveFinOps(); caFresh();
+        return { msg:caL('Операцію «'+caOne(v.label)+'» видалено','Entry “'+caOne(v.label)+'” deleted'), key:v.oid,
+          undo(){ if(!caReady(['fin_ops'])||finOps.some(x=>x&&String(x.id)===v.oid)) return;
+            finOps.splice(Math.min(i,finOps.length),0,o); saveFinOps(); caFresh(); } };
+      }
+    };
+    // що видаляють лише вручну у своєму розділі — як «Видалити операцію» (46-wallet.js) і op_edit Флоу
+    function caOpLocked(o){
+        if(o.envId) return caL('Це рух конверта — його видаляють у самому конверті, щоб суми не розійшлись','This is an envelope move — delete it in the envelope');
+        if(o._tr) return caL('Це частина переказу — його видаляють вручну','This is part of a transfer — delete it by hand');
+        // запис боргу, Роботи (зарплата), стартовий залишок чи обмін валют — живе у своєму розділі, як і для op_edit Флоу:
+        // інакше Гаманець розійдеться з боргом чи зміною
+        if(o._debtId||o._autoSal||o._salPart||o._xid||String(o.id||'').startsWith('start_')||(typeof wlLinkedNote==='function'&&wlLinkedNote(o)))
+          return caL('Цей запис повʼязаний з боргом, Роботою чи обміном — його видаляють у своєму розділі вручну','This entry is linked to a debt, Work or exchange — delete it there by hand');
+        return '';
+    }
+
+    ACTIONS['diary.remove']={
+      id:'diary.remove', ask:true, fields:{ds:'YYYY-MM-DD'}, keys:['diary_entries_v1'],
+      check(inp){
+        if(!caDs(inp.ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(!ceOwn(diaryEntries,inp.ds)||!diaryEntries[inp.ds]) return {why:caL('За цей день запису нема','No entry that day')};
+        return {val:{ds:inp.ds, t:caStr(diaryEntries[inp.ds].text,60)}};
+      },
+      say(v){ return caL('Видалити запис щоденника за '+v.ds+(v.t?' («'+caFlowTxt(v.t,50)+'…»)':'')+' разом із голосовим записом і настроєм дня','Delete the diary entry for '+v.ds+(v.t?' (“'+caFlowTxt(v.t,50)+'…”)':'')+' with its voice note and mood'); },
+      run(v){
+        const e=ceOwn(diaryEntries,v.ds)?diaryEntries[v.ds]:null; if(!e) throw new Error(caL('За цей день запису нема','No entry that day'));
+        delete diaryEntries[v.ds]; saveDiaryEntries(); try{ renderDiary(); }catch(_){}
+        return { msg:caL('Запис за '+v.ds+' видалено','Entry for '+v.ds+' deleted'), key:v.ds,
+          undo(){ if(!caReady(['diary_entries_v1'])||ceOwn(diaryEntries,v.ds)) return; diaryEntries[v.ds]=e; saveDiaryEntries(); try{ renderDiary(); }catch(_){} } };
+      }
+    };
+
+    /* ── порядок ── to — нове місце з 0 у тому самому списку */
+    ACTIONS['goal.move']={
+      id:'goal.move', fields:{goalId:'id', to:'int'}, keys:['goals_data'],
+      check(inp){
+        const L=goalsData.goals||[], g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        if(!caPos(L,inp.to)) return {why:caL('Місце — від 0 до '+(L.length-1),'Position must be 0–'+(L.length-1))};
+        return {val:{gid:String(g.id||g.name), name:String(g.name||''), to:inp.to}};
+      },
+      say(v){ return caL('Поставити ціль «'+caFlowTxt(v.name,60)+'» на місце '+(v.to+1),'Put goal “'+caFlowTxt(v.name,60)+'” at position '+(v.to+1)); },
+      run(v){
+        const L=goalsData.goals, g=jnGoalById(v.gid), i=L.indexOf(g); if(i<0) throw new Error(caT('noGoal'));
+        caShift(L,i,v.to); saveGoals(); caGoalsFresh();
+        return { msg:caL('Ціль «'+caOne(v.name)+'» тепер '+(v.to+1)+'-а','Goal “'+caOne(v.name)+'” is now #'+(v.to+1)), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const M=goalsData.goals||[], j=M.indexOf(g); if(j<0) return; caShift(M,j,i); saveGoals(); caGoalsFresh(); } };
+      }
+    };
+    ACTIONS['step.move']={
+      id:'step.move', fields:{goalId:'id', stepId:'id', to:'int'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const L=Array.isArray(g.steps)?g.steps:[], x=caPick(L,inp.stepId); if(!x) return {why:caL('Такого кроку нема','No such step')};
+        if(!caPos(L,inp.to)) return {why:caL('Місце — від 0 до '+(L.length-1),'Position must be 0–'+(L.length-1))};
+        return {val:{gid:String(g.id||g.name), sid:caSid(x), t:String(x.name||x.t||''), to:inp.to}};
+      },
+      say(v){ return caL('Поставити крок «'+caFlowTxt(v.t,80)+'» на місце '+(v.to+1),'Put step “'+caFlowTxt(v.t,80)+'” at position '+(v.to+1)); },
+      run(v){
+        const g=jnGoalById(v.gid), L=g&&g.steps, x=L?caPick(L,v.sid):null; if(!x) throw new Error(caL('Такого кроку нема','No such step'));
+        const i=L.indexOf(x); caShift(L,i,v.to); saveGoals(); caGoalsFresh();
+        return { msg:caL('Крок «'+caOne(v.t)+'» переставлено','Step “'+caOne(v.t)+'” moved'), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid), M=q&&q.steps, j=M?M.indexOf(x):-1; if(j<0) return; caShift(M,j,i); saveGoals(); caGoalsFresh(); } };
+      }
+    };
+    // віхи стоять за місяцями — «перенести» = інший місяць (як «Відкласти» на сторінці цілі)
+    ACTIONS['milestone.move']={
+      id:'milestone.move', fields:{goalId:'id', msId:'id', ym:'YYYY-MM'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const m=caPick(g.ms,inp.msId); if(!m) return {why:caL('Такого кроку нема','No such step')};
+        if(!caYm(inp.ym)) return {why:caT('msYm')};
+        return {val:{gid:String(g.id||g.name), mid:caSid(m), t:String(m.t||''), ym:inp.ym, was:String(m.ym||'')}};
+      },
+      say(v){ return caL('Перенести крок «'+caFlowTxt(v.t,80)+'» на '+caMonth(v.ym),'Move step “'+caFlowTxt(v.t,80)+'” to '+caMonth(v.ym)); },
+      run(v){
+        const g=jnGoalById(v.gid), m=g?caPick(g.ms,v.mid):null; if(!m) throw new Error(caL('Такого кроку нема','No such step'));
+        const was=m.ym; m.ym=v.ym; saveGoals(); caGoalsFresh();
+        return { msg:caL('Крок «'+caOne(v.t)+'» тепер на '+caMonth(v.ym),'Step “'+caOne(v.t)+'” moved to '+caMonth(v.ym)), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid), x=q?caPick(q.ms,v.mid):null;
+            if(!x||x.ym!==v.ym) return; x.ym=was; saveGoals(); caGoalsFresh(); } };
+      }
+    };
+    // порядок папки серед сусідів (той самий батько) у списку папок
+    const ceSibs=fk=>order.filter(k=>ceOwn(folders,k)&&!folders[k].deleted&&folderVisible(k)&&(folders[k].parent||'')===(folders[fk].parent||''));
+    ACTIONS['folder.order']={
+      id:'folder.order', fields:{folderKey:'id', to:'int'}, keys:['folders_cfg','folders_order'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk||order.indexOf(fk)<0) return {why:caT('noFolder')};
+        const s=ceSibs(fk); if(!caPos(s,inp.to)) return {why:caL('Місце — від 0 до '+(s.length-1),'Position must be 0–'+(s.length-1))};
+        return {val:{fk, name:ceFName(fk), to:inp.to}};
+      },
+      say(v){ return caL('Поставити папку «'+caFlowTxt(v.name,60)+'» на місце '+(v.to+1),'Put folder “'+caFlowTxt(v.name,60)+'” at position '+(v.to+1)); },
+      run(v){
+        const i=order.indexOf(v.fk); if(i<0) throw new Error(caT('noFolder'));
+        const s=ceSibs(v.fk).filter(k=>k!==v.fk); order.splice(i,1);
+        // стати перед тим, хто зараз на місці to; to — останнє — одразу за останнім сусідом
+        const at=v.to<s.length?order.indexOf(s[v.to]):(s.length?order.indexOf(s[s.length-1])+1:order.length);
+        order.splice(at<0?order.length:at,0,v.fk); saveFolders(); try{ renderDashboard(); }catch(_){}
+        return { msg:caL('Папка «'+caOne(v.name)+'» тепер '+(v.to+1)+'-а','Folder “'+caOne(v.name)+'” is now #'+(v.to+1)), key:v.fk,
+          undo(){ const j=order.indexOf(v.fk); if(j<0) return; caShift(order,j,i); saveFolders(); try{ renderDashboard(); }catch(_){} } };
+      }
+    };
+    ACTIONS['table.row_move']={
+      id:'table.row_move', fields:{folderKey:'id', blockId:'id', row:'int', to:'int'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const t=ceTable(inp); if(t.why) return t;
+        if(!caPos(t.rows,inp.row)||!caPos(t.rows,inp.to)) return {why:caT('noRow')};
+        return {val:{fk:t.fk, bid:String(t.h.b.id), rowId:t.rows[inp.row].id, to:inp.to}};
+      },
+      say(v){ return caL('Переставити рядок таблиці в «'+ceFName(v.fk)+'» на місце '+(v.to+1),'Move a table row in “'+ceFName(v.fk)+'” to position '+(v.to+1)); },
+      run(v){
+        const h=ceFind(v.fk,v.bid); if(!h||h.b.type!=='tbl') throw new Error(caT('noBlock'));
+        const L=h.b.rows||[], i=L.findIndex(r=>r&&r.id===v.rowId); if(i<0) throw new Error(caT('noRow'));
+        caShift(L,i,v.to); ceSave(v.fk);
+        return { msg:caL('Рядок переставлено в «'+ceFName(v.fk)+'»','Row moved in “'+ceFName(v.fk)+'”'), key:v.fk,
+          undo(){ const x=ceFind(v.fk,v.bid), M=x&&x.b.rows, j=M?M.findIndex(r=>r&&r.id===v.rowId):-1; if(j<0) return; caShift(M,j,i); ceSave(v.fk); } };
+      }
+    };
+
     /* ── один шлях для всіх ── */
     const listeners=[];
     // і подія на document (як flowsync): файли з меншим номером не можуть кликати Core.onChange при старті

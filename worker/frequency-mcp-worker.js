@@ -98,6 +98,18 @@ const OPS = {
   "money.expense":   { d: "Записати витрату в Гаманець", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ } },
   "money.income":    { d: "Записати дохід у Гаманець", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ } },
   "envelope.add":    { d: "Покласти гроші в конверт", f: { envId: ID_T, amount: "num>0", label: "text≤60" } },
+  // видалення й порядок (06.12.2026). «Повернути» в застосунку відкочує всю пачку; ціль — лише після «Так» у застосунку
+  "goal.remove":     { d: "Видалити ціль разом із її кроками, трекером і невиконаними блоками Плану від сьогодні. Застосунок спитає людину. Ціль із грошима в конверті — ні (спершу людина повертає гроші)", f: { goalId: ID_T }, ask: true },
+  "milestone.remove":{ d: "Прибрати крок (віху) з цілі", f: { goalId: ID_T, msId: ID_T } },
+  "step.remove":     { d: "Прибрати старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
+  "plan.remove":     { d: "Прибрати блок із Плану (Планера) дня ds — лише невиконаний і не повтор із шаблону; blockId — id з goals_data → planner.blocksByDay[ds]", f: { ds: "ds", blockId: ID_T } },
+  "money.remove":    { d: "Видалити операцію Гаманця (fin_ops) за id. Рух конверта й переказ — лише вручну в застосунку", f: { opId: ID_T } },
+  "diary.remove":    { d: "Видалити запис щоденника за день ds (diary_entries_v1). Застосунок спитає людину", f: { ds: "ds" }, ask: true },
+  "goal.move":       { d: "Поставити ціль на місце to (з 0) у списку цілей", f: { goalId: ID_T, to: "int" } },
+  "step.move":       { d: "Поставити старий крок цілі (steps) на місце to (з 0)", f: { goalId: ID_T, stepId: ID_T, to: "int" } },
+  "milestone.move":  { d: "Перенести крок (віху) цілі на інший місяць ym", f: { goalId: ID_T, msId: ID_T, ym: "ym" } },
+  "folder.order":    { d: "Поставити папку на місце to (з 0) серед папок того самого рівня", f: { folderKey: ID_T, to: "int" } },
+  "table.row_move":  { d: "Переставити рядок таблиці row на місце to (обидва з 0)", f: { folderKey: ID_T, blockId: ID_T, row: "int", to: "int" } },
 };
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
 // (1795940787442.9094 — старі блоки з Date.now()+Math.random()). Службові назви JS — ні.
@@ -143,6 +155,7 @@ function checkField(type, v) {
   if (t === "num>0") return typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e9 ? null : "число більше 0";
   if (t === "emoji") return typeof v === "string" && v.length <= 16 && !/[\u0000-\u0020<>&"'`\\A-Za-z0-9]/.test(v) ? null : "один емодзі";
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
+  if (t === "ds") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? null : "день РРРР-ММ-ДД";
   if (t === "colty") return COL_TY.includes(v) ? null : "тип колонки — " + COL_TY.join(", ");
   if (t === "fkey") return typeof v === "string" && /^f_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ папки — f_c_ і латинські літери чи цифри (до 36), напр. f_c_koncerty";
   if (t === "cells") return Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((x) => typeof x === "string" && x.length <= 500) ? null : "1–20 текстів до 500 символів";
@@ -154,7 +167,7 @@ function checkField(type, v) {
   }
   return "невідомий тип поля";
 }
-const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", colty: "text|num|check|date|status" };
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", colty: "text|num|check|date|status" };
 const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
 // усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
 function describeOp(op) {
@@ -170,6 +183,7 @@ function fieldSchema(t) {
   if (b === "num>0") return { type: "number", exclusiveMinimum: 0 };
   if (b === "emoji") return { type: "string", maxLength: 16 };
   if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
+  if (b === "ds") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" };
   if (b === "fkey") return { type: "string", pattern: "^f_c_[A-Za-z0-9]{1,36}$" };
   if (b === "colty") return { enum: COL_TY };
   if (b === "cells") return { type: "array", minItems: 1, maxItems: 20, items: { type: "string", maxLength: 500 } };
@@ -298,7 +312,7 @@ const TOOLS = [
       "(телефон чи Mac), — тим самим кодом, що й її дотик, із кнопкою «Скасувати». ПЕРЕД викликом " +
       "покажи людині в чаті, що саме зміниться (який блок, текст, таблиця), і дочекайся її згоди. " +
       "Результат з'явиться в розділі mcp_done (frequency_read) після відкриття застосунку. " +
-      "Прибрати чи перемістити цілу папку застосунок ще раз спитає в людини. До " + DO_MAX + " доручень за виклик; виконуються по черзі, " +
+      "Прибрати чи перемістити цілу папку, видалити ціль чи запис щоденника застосунок ще раз спитає в людини; понад 3 видалення за раз — однією шторкою зі списком. До " + DO_MAX + " доручень за виклик; виконуються по черзі, " +
       "тож у одній пачці можна створити папку зі своїм key і одразу додати в неї блоки зі своїми id і заповнити їх. " +
       "dry_run: true — лише перевірка (і чи існують папки й блоки), без запису. Стан доручень — frequency_queue. " +
       "Текст блоків: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) — HTML не підтримується. Дії й поля: " +
@@ -684,7 +698,7 @@ async function callTool(name, args, ctx) {
         return toolText(JSON.stringify({ queued: items.map((x) => ({ id: x.id, op: x.op })),
           ...(dropped ? { dropped_old: dropped } : {}),
           next: "Доручення в скриньці. Застосунок виконає їх, коли людина відкриє Frequency" +
-            (ask ? "; " + ask + " з них (папки) він ще раз спитає в людини" : "") +
+            (ask ? "; " + ask + " з них (папки, цілі, щоденник) він ще раз спитає в людини" : "") +
             ". Результат — у розділі mcp_done (frequency_read key=mcp_done)." }));
       }
       if (w.fail) return toolText("Хмара Frequency не прийняла доручення (код " + w.fail + "). Нічого не записано.", true);

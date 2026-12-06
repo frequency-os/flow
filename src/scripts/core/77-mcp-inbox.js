@@ -56,7 +56,19 @@
       'step.done':{goalId:ID, stepId:ID},
       'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
       'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
-      'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'}
+      'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
+      // видалення й порядок (06.12.2026); goal.remove ядро питає шторкою (ask:true)
+      'goal.remove':{goalId:ID},
+      'milestone.remove':{goalId:ID, msId:ID},
+      'step.remove':{goalId:ID, stepId:ID},
+      'plan.remove':{ds:'ds', blockId:ID},
+      'money.remove':{opId:ID},
+      'diary.remove':{ds:'ds'},
+      'goal.move':{goalId:ID, to:'int'},
+      'step.move':{goalId:ID, stepId:ID, to:'int'},
+      'milestone.move':{goalId:ID, msId:ID, ym:'ym'},
+      'folder.order':{folderKey:ID, to:'int'},
+      'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -72,6 +84,7 @@
       if(t==='num>0') return typeof v==='number'&&Number.isFinite(v)&&v>0&&v<1e9?'':'не сума';
       if(t==='emoji') return typeof v==='string'&&v.length<=16&&!/[\u0000- <>&"'`\\A-Za-z0-9]/.test(v)?'':'не емодзі';
       if(t==='ym') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)?'':'не місяць';
+      if(t==='ds') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?'':'не день';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
       if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
@@ -212,6 +225,19 @@
       const res=blank(), undos=[], removed=[]; let fails=0;
       gone.forEach(it=>{ res[it.id]={st:'cancelled', msg:'скасовано через frequency_queue — не виконано'}; });
       const deadKeys=new Set();   // папки зі своїм key, які НЕ створились: не дописувати блоки в чужу наявну папку з таким ключем
+      /* Багато видалень одразу — одна шторка зі списком (рецензент безпеки 06.12.2026): без неї пачка могла б
+         тихо стерти 19 записів (а наступні пачки — ще), і людина побачила б лише тост «Claude: 19 змін».
+         До 3 дрібних видалень — як вирішено («В»): одразу, з «Повернути». Дії з ask:true питає саме ядро. */
+      const DEL=new Set(['block.remove','table.row_remove','table.col_remove','milestone.remove','step.remove','plan.remove','money.remove']);
+      const dels=mine.filter(it=>!own(res,it.id)&&DEL.has(it.op));
+      if(dels.length>3){
+        const lines=dels.map(it=>{ const c=mcCheck(it); if(c.why) return '';
+          const pv=window.Core&&typeof window.Core.preview==='function'?window.Core.preview(c.op,c.args):null;
+          return pv&&pv.ok?'• '+String(pv.say).replace(/\s+/g,' ').slice(0,140):''; }).filter(Boolean);
+        let yes=false;
+        try{ yes=lines.length>0&&await aiToolConfirm(lines.join('\n'),{title:'Claude хоче видалити '+lines.length+' '+(lines.length<5?'записи':'записів')}); }catch(_){ yes=false; }
+        if(!yes) dels.forEach(it=>{ res[it.id]={st:'fail', msg:'людина відхилила видалення'}; fails++; });
+      }
       for(const it of mine){
         if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);

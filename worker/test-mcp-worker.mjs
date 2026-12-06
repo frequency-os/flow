@@ -355,7 +355,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 23
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 34
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -397,6 +397,23 @@ r = await tool(T, "frequency_do", { actions: [
 check("нові дії таблиці проходять перевірку полів", !r.isError && /"valid":4/.test(r.toolText), r.toolText.slice(0, 200));
 r = await tool(T, "frequency_do", { actions: [{ op: "table.col_add", args: { folderKey: "f_1", blockId: "pgt", t: "x", ty: "money" } }] });
 check("невідомий тип колонки — відмова з переліком типів", r.isError && /тип колонки — text, num, check, date, status/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [
+  { op: "goal.remove", args: { goalId: "g_1" } },
+  { op: "milestone.remove", args: { goalId: "g_1", msId: "ms_1" } },
+  { op: "step.remove", args: { goalId: "g_1", stepId: "st_1" } },
+  { op: "plan.remove", args: { ds: "2026-12-07", blockId: "b_1" } },
+  { op: "money.remove", args: { opId: "1795_ab" } },
+  { op: "diary.remove", args: { ds: "2026-12-01" } },
+  { op: "goal.move", args: { goalId: "g_1", to: 0 } },
+  { op: "step.move", args: { goalId: "g_1", stepId: "st_1", to: 2 } },
+  { op: "milestone.move", args: { goalId: "g_1", msId: "ms_1", ym: "2027-02" } },
+  { op: "folder.order", args: { folderKey: "f_1", to: 0 } },
+  { op: "table.row_move", args: { folderKey: "f_1", blockId: "pgt", row: 3, to: 0 } }], dry_run: true });
+check("видалення й порядок: 11 нових дій проходять перевірку полів", !r.isError && /"valid":11/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "plan.remove", args: { ds: "2026-13-40", blockId: "b_1" } }] });
+check("plan.remove: невірний день — відмова «день РРРР-ММ-ДД»", r.isError && /день РРРР-ММ-ДД/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "goal.remove", args: { goalId: "__proto__" } }] });
+check("goal.remove: службова назва замість id — відмова", r.isError, r.toolText.slice(0, 200));
 DATA[UA].push({ key: "folders_cfg", value: { f_1: { name: "Подорожі" }, f_2: { name: "Робота" } }, updated_at: "2026-12-05T10:00:00+00:00" });
 r = await tool(T, "frequency_search", { query: "друга" });
 check("пошук знаходить текст блоку: папка, id, уривок", !r.isError && /"folderKey":"f_2"/.test(r.toolText) && /"folder":"Робота"/.test(r.toolText) && /Друга папка/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));
