@@ -448,6 +448,7 @@
   function renderDashboard(){
     try{ window.__renderDashboard=renderDashboard; }catch(_){}
     try{ renderHeroStreak(); }catch(_){}
+    try{ if(typeof nwRender==='function') nwRender(); }catch(e){ console.error('nwRender',e); }   // «Зараз» над банером (78-now.js)
     const grid = document.getElementById('folderGrid');
     grid.innerHTML='';
     grid.classList.remove('fv-list','fv-grid','fv-cover','fv-compact','fv2-list','fv2-grid','fv2-deck','fv2-mag',

@@ -320,6 +320,8 @@
     on('[data-fcrdone]',()=>{ const x=fcRun(); if(!x) return;
       const b=jnDayBlocks(ymdLocal()).find(y=>y.id===x.id||(x.recur&&y.fromRecur===x.recur));
       fcStopTimer(true);
+      // справа Плану без часу, запущена з картки «Зараз» (78-now.js): id 'task:<id>' — відмічаємо через ядро
+      if(!b&&/^task:/.test(String(x.id||''))&&window.Core&&window.Core.run){ window.Core.run('plan.done',{ds:String(x.ds||ymdLocal()), blockId:String(x.id).slice(5), done:true}).then(()=>fcRender()).catch(()=>fcRender()); return; }
       if(b&&!b.done) fcDone({kind:'block',b}); else fcRender(); });
     const inp=body.querySelector('#fcIn');
     if(inp){
