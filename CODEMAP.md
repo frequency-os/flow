@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 120 |
-| Рядків JS | 52510 |
-| Файлів CSS | 58 |
-| Рядків CSS | 13724 |
-| Сутностей верхнього рівня | 4142 |
+| Файлів JS | 121 |
+| Рядків JS | 52730 |
+| Файлів CSS | 59 |
+| Рядків CSS | 13770 |
+| Сутностей верхнього рівня | 4162 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -47,7 +47,7 @@
 | `src/scripts/core/13-pets.js` | 234 | 16 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/15-flow-spot.js` | 2482 | 147 |
-| `src/scripts/core/16-dashboard.js` | 1641 | 88 |
+| `src/scripts/core/16-dashboard.js` | 1642 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
 | `src/scripts/core/19-spending.js` | 136 | 14 |
@@ -87,7 +87,7 @@
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 131 | 13 |
 | `src/scripts/core/54-links.js` | 294 | 31 |
-| `src/scripts/core/55-focus.js` | 397 | 43 |
+| `src/scripts/core/55-focus.js` | 399 | 43 |
 | `src/scripts/core/56-run.js` | 347 | 50 |
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 492 | 50 |
@@ -110,6 +110,7 @@
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/core/77-mcp-inbox.js` | 335 | 32 |
+| `src/scripts/core/78-now.js` | 217 | 20 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -207,6 +208,7 @@
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
 | `src/styles/core/49-rit-history.css` | 44 | 0 |
 | `src/styles/core/50-capsule.css` | 30 | 0 |
+| `src/styles/core/51-now.css` | 46 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (94)
 
@@ -1603,64 +1605,64 @@
 | `addFolderOpenButton` | функція | `src/scripts/core/16-dashboard.js:368` |
 | `renderFolderTools` | функція | `src/scripts/core/16-dashboard.js:377` |
 | `renderDashboard` | функція | `src/scripts/core/16-dashboard.js:448` |
-| `inputModal` | функція | `src/scripts/core/16-dashboard.js:568` |
-| `createFolder` | функція | `src/scripts/core/16-dashboard.js:618` |
-| `groupKids` | функція | `src/scripts/core/16-dashboard.js:641` |
-| `hideFolderHint` | функція | `src/scripts/core/16-dashboard.js:645` |
-| `isFolderGroup` | функція | `src/scripts/core/16-dashboard.js:650` |
-| `window.isFolderGroup` | значення | `src/scripts/core/16-dashboard.js:651` |
-| `fgIcon` | функція | `src/scripts/core/16-dashboard.js:652` |
-| `fgSub` | функція | `src/scripts/core/16-dashboard.js:655` |
-| `fgToast` | функція | `src/scripts/core/16-dashboard.js:662` |
-| `fgSheet` | функція | `src/scripts/core/16-dashboard.js:663` |
-| `openFolderGroup` | функція | `src/scripts/core/16-dashboard.js:675` |
-| `GVIEW` | обʼєкт | `src/scripts/core/16-dashboard.js:708` |
-| `gviewOf` | функція | `src/scripts/core/16-dashboard.js:709` |
-| `openGroupAsChosen` | функція | `src/scripts/core/16-dashboard.js:710` |
-| `window.openGroupAsChosen` | значення | `src/scripts/core/16-dashboard.js:717` |
-| `openFolderGroupSpace` | функція | `src/scripts/core/16-dashboard.js:720` |
-| `openFolderGroupIOS` | функція | `src/scripts/core/16-dashboard.js:764` |
-| `openGroupViewSheet` | функція | `src/scripts/core/16-dashboard.js:785` |
-| `openFolderPrioSheet` | функція | `src/scripts/core/16-dashboard.js:802` |
-| `openFolderGroupAdd` | функція | `src/scripts/core/16-dashboard.js:823` |
-| `openNewFolderChoice` | функція | `src/scripts/core/16-dashboard.js:841` |
-| `openFolderMerge` | функція | `src/scripts/core/16-dashboard.js:857` |
-| `FV_PREV` | обʼєкт | `src/scripts/core/16-dashboard.js:902` |
-| `openFolderViewSheet` | функція | `src/scripts/core/16-dashboard.js:910` |
-| `pgBarFolder` | функція | `src/scripts/core/16-dashboard.js:959` |
-| `pgBarSwitchGroup` | функція | `src/scripts/core/16-dashboard.js:961` |
-| `pgBarSync` | функція | `src/scripts/core/16-dashboard.js:966` |
-| `pgBarHasCond` | функція | `src/scripts/core/16-dashboard.js:980` |
-| `pgBarSwitchSheet` | функція | `src/scripts/core/16-dashboard.js:987` |
-| `pgDocStripHTML` | функція | `src/scripts/core/16-dashboard.js:1008` |
-| `pgDocStripBind` | функція | `src/scripts/core/16-dashboard.js:1018` |
-| `pgBarMoreSheet` | функція | `src/scripts/core/16-dashboard.js:1026` |
-| `pgBarInit` | функція | `src/scripts/core/16-dashboard.js:1037` |
-| `createProjectFolder` | функція | `src/scripts/core/16-dashboard.js:1060` |
-| `openPhotoCropEditor` | функція | `src/scripts/core/16-dashboard.js:1088` |
-| `FM_IC` | обʼєкт | `src/scripts/core/16-dashboard.js:1160` |
-| `fmIc` | функція | `src/scripts/core/16-dashboard.js:1181` |
-| `fmRow` | функція | `src/scripts/core/16-dashboard.js:1182` |
-| `FM_TYPE` | обʼєкт | `src/scripts/core/16-dashboard.js:1183` |
-| `fmSwRow` | функція | `src/scripts/core/16-dashboard.js:1188` |
-| `FM_VIEW` | масив | `src/scripts/core/16-dashboard.js:1189` |
-| `openFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1190` |
-| `fmSwSet` | функція | `src/scripts/core/16-dashboard.js:1265` |
-| `fmDocText` | функція | `src/scripts/core/16-dashboard.js:1268` |
-| `fmCopyText` | функція | `src/scripts/core/16-dashboard.js:1288` |
-| `fmPhotoData` | функція | `src/scripts/core/16-dashboard.js:1305` |
-| `fmDupBusy` | значення | `src/scripts/core/16-dashboard.js:1315` |
-| `fmDuplicate` | функція | `src/scripts/core/16-dashboard.js:1316` |
-| `fmCopyTree` | функція | `src/scripts/core/16-dashboard.js:1356` |
-| `fmSetView` | функція | `src/scripts/core/16-dashboard.js:1421` |
-| `openFolderLook` | функція | `src/scripts/core/16-dashboard.js:1430` |
-| `openFolderType` | функція | `src/scripts/core/16-dashboard.js:1446` |
-| `closeFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1468` |
-| `openFolderIconPicker` | функція | `src/scripts/core/16-dashboard.js:1477` |
-| `folderPathName` | функція | `src/scripts/core/16-dashboard.js:1512` |
-| `openFolderMovePicker` | функція | `src/scripts/core/16-dashboard.js:1514` |
-| `folderAction` | функція | `src/scripts/core/16-dashboard.js:1555` |
-| `pickFolderPhoto` | функція | `src/scripts/core/16-dashboard.js:1611` |
+| `inputModal` | функція | `src/scripts/core/16-dashboard.js:569` |
+| `createFolder` | функція | `src/scripts/core/16-dashboard.js:619` |
+| `groupKids` | функція | `src/scripts/core/16-dashboard.js:642` |
+| `hideFolderHint` | функція | `src/scripts/core/16-dashboard.js:646` |
+| `isFolderGroup` | функція | `src/scripts/core/16-dashboard.js:651` |
+| `window.isFolderGroup` | значення | `src/scripts/core/16-dashboard.js:652` |
+| `fgIcon` | функція | `src/scripts/core/16-dashboard.js:653` |
+| `fgSub` | функція | `src/scripts/core/16-dashboard.js:656` |
+| `fgToast` | функція | `src/scripts/core/16-dashboard.js:663` |
+| `fgSheet` | функція | `src/scripts/core/16-dashboard.js:664` |
+| `openFolderGroup` | функція | `src/scripts/core/16-dashboard.js:676` |
+| `GVIEW` | обʼєкт | `src/scripts/core/16-dashboard.js:709` |
+| `gviewOf` | функція | `src/scripts/core/16-dashboard.js:710` |
+| `openGroupAsChosen` | функція | `src/scripts/core/16-dashboard.js:711` |
+| `window.openGroupAsChosen` | значення | `src/scripts/core/16-dashboard.js:718` |
+| `openFolderGroupSpace` | функція | `src/scripts/core/16-dashboard.js:721` |
+| `openFolderGroupIOS` | функція | `src/scripts/core/16-dashboard.js:765` |
+| `openGroupViewSheet` | функція | `src/scripts/core/16-dashboard.js:786` |
+| `openFolderPrioSheet` | функція | `src/scripts/core/16-dashboard.js:803` |
+| `openFolderGroupAdd` | функція | `src/scripts/core/16-dashboard.js:824` |
+| `openNewFolderChoice` | функція | `src/scripts/core/16-dashboard.js:842` |
+| `openFolderMerge` | функція | `src/scripts/core/16-dashboard.js:858` |
+| `FV_PREV` | обʼєкт | `src/scripts/core/16-dashboard.js:903` |
+| `openFolderViewSheet` | функція | `src/scripts/core/16-dashboard.js:911` |
+| `pgBarFolder` | функція | `src/scripts/core/16-dashboard.js:960` |
+| `pgBarSwitchGroup` | функція | `src/scripts/core/16-dashboard.js:962` |
+| `pgBarSync` | функція | `src/scripts/core/16-dashboard.js:967` |
+| `pgBarHasCond` | функція | `src/scripts/core/16-dashboard.js:981` |
+| `pgBarSwitchSheet` | функція | `src/scripts/core/16-dashboard.js:988` |
+| `pgDocStripHTML` | функція | `src/scripts/core/16-dashboard.js:1009` |
+| `pgDocStripBind` | функція | `src/scripts/core/16-dashboard.js:1019` |
+| `pgBarMoreSheet` | функція | `src/scripts/core/16-dashboard.js:1027` |
+| `pgBarInit` | функція | `src/scripts/core/16-dashboard.js:1038` |
+| `createProjectFolder` | функція | `src/scripts/core/16-dashboard.js:1061` |
+| `openPhotoCropEditor` | функція | `src/scripts/core/16-dashboard.js:1089` |
+| `FM_IC` | обʼєкт | `src/scripts/core/16-dashboard.js:1161` |
+| `fmIc` | функція | `src/scripts/core/16-dashboard.js:1182` |
+| `fmRow` | функція | `src/scripts/core/16-dashboard.js:1183` |
+| `FM_TYPE` | обʼєкт | `src/scripts/core/16-dashboard.js:1184` |
+| `fmSwRow` | функція | `src/scripts/core/16-dashboard.js:1189` |
+| `FM_VIEW` | масив | `src/scripts/core/16-dashboard.js:1190` |
+| `openFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1191` |
+| `fmSwSet` | функція | `src/scripts/core/16-dashboard.js:1266` |
+| `fmDocText` | функція | `src/scripts/core/16-dashboard.js:1269` |
+| `fmCopyText` | функція | `src/scripts/core/16-dashboard.js:1289` |
+| `fmPhotoData` | функція | `src/scripts/core/16-dashboard.js:1306` |
+| `fmDupBusy` | значення | `src/scripts/core/16-dashboard.js:1316` |
+| `fmDuplicate` | функція | `src/scripts/core/16-dashboard.js:1317` |
+| `fmCopyTree` | функція | `src/scripts/core/16-dashboard.js:1357` |
+| `fmSetView` | функція | `src/scripts/core/16-dashboard.js:1422` |
+| `openFolderLook` | функція | `src/scripts/core/16-dashboard.js:1431` |
+| `openFolderType` | функція | `src/scripts/core/16-dashboard.js:1447` |
+| `closeFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1469` |
+| `openFolderIconPicker` | функція | `src/scripts/core/16-dashboard.js:1478` |
+| `folderPathName` | функція | `src/scripts/core/16-dashboard.js:1513` |
+| `openFolderMovePicker` | функція | `src/scripts/core/16-dashboard.js:1515` |
+| `folderAction` | функція | `src/scripts/core/16-dashboard.js:1556` |
+| `pickFolderPhoto` | функція | `src/scripts/core/16-dashboard.js:1612` |
 
 ### `src/scripts/core/17-folder-render.js` — 2 сутностей
 
@@ -3287,11 +3289,11 @@
 | `fcDurHTML` | функція | `src/scripts/core/55-focus.js:250` |
 | `fcBodyHTML` | функція | `src/scripts/core/55-focus.js:253` |
 | `fcRender` | функція | `src/scripts/core/55-focus.js:294` |
-| `fcFeedAct` | функція | `src/scripts/core/55-focus.js:331` |
-| `fcClose` | функція | `src/scripts/core/55-focus.js:355` |
-| `fcKey` | функція | `src/scripts/core/55-focus.js:361` |
-| `openFocus` | функція | `src/scripts/core/55-focus.js:370` |
-| `window.openFocus` | значення | `src/scripts/core/55-focus.js:388` |
+| `fcFeedAct` | функція | `src/scripts/core/55-focus.js:333` |
+| `fcClose` | функція | `src/scripts/core/55-focus.js:357` |
+| `fcKey` | функція | `src/scripts/core/55-focus.js:363` |
+| `openFocus` | функція | `src/scripts/core/55-focus.js:372` |
+| `window.openFocus` | значення | `src/scripts/core/55-focus.js:390` |
 
 ### `src/scripts/core/56-run.js` — 50 сутностей
 
@@ -4056,6 +4058,31 @@
 | `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:322` |
 | `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:324` |
 | `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:334` |
+
+### `src/scripts/core/78-now.js` — 20 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `NW_T` | обʼєкт | `src/scripts/core/78-now.js:14` |
+| `nwT` | функція | `src/scripts/core/78-now.js:35` |
+| `nwReady` | функція | `src/scripts/core/78-now.js:37` |
+| `nwStars` | функція | `src/scripts/core/78-now.js:40` |
+| `nwOverdue` | функція | `src/scripts/core/78-now.js:47` |
+| `nwMain` | значення | `src/scripts/core/78-now.js:57` |
+| `nwHTML` | функція | `src/scripts/core/78-now.js:58` |
+| `nwLS` | функція | `src/scripts/core/78-now.js:85` |
+| `nwEveH` | функція | `src/scripts/core/78-now.js:86` |
+| `nwEveOn` | функція | `src/scripts/core/78-now.js:87` |
+| `nwTmr` | функція | `src/scripts/core/78-now.js:88` |
+| `nwDayItems` | функція | `src/scripts/core/78-now.js:90` |
+| `nwDayMoney` | функція | `src/scripts/core/78-now.js:96` |
+| `nwEveHTML` | функція | `src/scripts/core/78-now.js:103` |
+| `nwEveBind` | функція | `src/scripts/core/78-now.js:122` |
+| `nwRender` | функція | `src/scripts/core/78-now.js:143` |
+| `nwBind` | функція | `src/scripts/core/78-now.js:158` |
+| `nwOdRow` | функція | `src/scripts/core/78-now.js:177` |
+| `nwOdAct` | функція | `src/scripts/core/78-now.js:185` |
+| `nwOverdueSheet` | функція | `src/scripts/core/78-now.js:191` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
