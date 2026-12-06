@@ -357,7 +357,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 45
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 46
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -414,6 +414,16 @@ r = await tool(T, "frequency_do", { actions: [
 check("видалення й порядок: 11 нових дій проходять перевірку полів", !r.isError && /"valid":11/.test(r.toolText), r.toolText.slice(0, 300));
 r = await tool(T, "frequency_do", { actions: [{ op: "plan.remove", args: { ds: "2026-13-40", blockId: "b_1" } }] });
 check("plan.remove: невірний день — відмова «день РРРР-ММ-ДД»", r.isError && /день РРРР-ММ-ДД/.test(r.toolText), r.toolText.slice(0, 200));
+// 07.12.2026: відмітка звички цілі (Карта звичок) і перенос зі «Вхідних» (plan.edit toDs уже в довіднику)
+r = await tool(T, "frequency_do", { actions: [
+  { op: "habit.log", args: { goalId: "g_1", ds: "2026-12-06", done: true } },
+  { op: "habit.log", args: { goalId: "g_1", ds: "2026-12-05", done: false } },
+  { op: "plan.edit", args: { ds: "2026-12-04", blockId: "t_1", toDs: "2026-12-07" } }], dry_run: true });
+check("habit.log (ставити й знімати) і перенос зі Вхідних: поля проходять перевірку", !r.isError && /"valid":3/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "habit.log", args: { goalId: "g_1", ds: "2026-13-40", done: true } }] });
+check("habit.log: невірний день — відмова «день РРРР-ММ-ДД»", r.isError && /день РРРР-ММ-ДД/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "habit.log", args: { goalId: "g_1", ds: "2026-12-06" } }] });
+check("habit.log: без done — відмова", r.isError, r.toolText.slice(0, 200));
 r = await tool(T, "frequency_do", { actions: [{ op: "goal.remove", args: { goalId: "__proto__" } }] });
 check("goal.remove: службова назва замість id — відмова", r.isError, r.toolText.slice(0, 200));
 r = await tool(T, "frequency_do", { actions: [

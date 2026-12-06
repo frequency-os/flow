@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 121 |
-| Рядків JS | 52868 |
+| Рядків JS | 52965 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13812 |
-| Сутностей верхнього рівня | 4177 |
+| Рядків CSS | 13837 |
+| Сутностей верхнього рівня | 4180 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -40,7 +40,7 @@
 | `src/scripts/core/06-wishes.js` | 1747 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 892 | 134 |
-| `src/scripts/core/09-goals.js` | 744 | 31 |
+| `src/scripts/core/09-goals.js` | 799 | 34 |
 | `src/scripts/core/10-planner.js` | 316 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 869 | 108 |
 | `src/scripts/core/12-ai-agent.js` | 2806 | 131 |
@@ -92,7 +92,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 492 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 1588 | 68 |
+| `src/scripts/core/60-core-actions.js` | 1618 | 68 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/core/77-mcp-inbox.js` | 335 | 32 |
+| `src/scripts/core/77-mcp-inbox.js` | 336 | 32 |
 | `src/scripts/core/78-now.js` | 221 | 20 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
@@ -140,9 +140,9 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 917 | — |
+| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 918 | — |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 515 | 42 |
+| `worker/test-mcp-worker.mjs` | 525 | 42 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -169,7 +169,7 @@
 | `src/styles/core/04-menus.css` | 94 | 0 |
 | `src/styles/core/05-values-wishes.css` | 204 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
-| `src/styles/core/07-finance.css` | 594 | 0 |
+| `src/styles/core/07-finance.css` | 619 | 0 |
 | `src/styles/core/08-work.css` | 266 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
@@ -1032,7 +1032,7 @@
 | `saveFinProjects` | функція | `src/scripts/core/08-finance.js:802` |
 | `renderEnvSheet` | функція | `src/scripts/core/08-finance.js:806` |
 
-### `src/scripts/core/09-goals.js` — 31 сутностей
+### `src/scripts/core/09-goals.js` — 34 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1062,11 +1062,14 @@
 | `renderGoals` | функція | `src/scripts/core/09-goals.js:341` |
 | `dgDateStr` | функція | `src/scripts/core/09-goals.js:373` |
 | `dgWeekDates` | функція | `src/scripts/core/09-goals.js:374` |
-| `dgListFor` | функція | `src/scripts/core/09-goals.js:377` |
-| `dgSync` | функція | `src/scripts/core/09-goals.js:379` |
-| `dayGoalsBlock` | функція | `src/scripts/core/09-goals.js:399` |
-| `pickFolderForGoal` | функція | `src/scripts/core/09-goals.js:451` |
-| `renderGoalsTab` | функція | `src/scripts/core/09-goals.js:495` |
+| `hmYm` | значення | `src/scripts/core/09-goals.js:380` |
+| `hmStreak` | функція | `src/scripts/core/09-goals.js:381` |
+| `hmHTML` | функція | `src/scripts/core/09-goals.js:388` |
+| `dgListFor` | функція | `src/scripts/core/09-goals.js:412` |
+| `dgSync` | функція | `src/scripts/core/09-goals.js:414` |
+| `dayGoalsBlock` | функція | `src/scripts/core/09-goals.js:434` |
+| `pickFolderForGoal` | функція | `src/scripts/core/09-goals.js:486` |
+| `renderGoalsTab` | функція | `src/scripts/core/09-goals.js:530` |
 
 ### `src/scripts/core/10-planner.js` — 28 сутностей
 
@@ -3489,62 +3492,62 @@
 | `caFresh` | функція | `src/scripts/core/60-core-actions.js:105` |
 | `ACTIONS` | обʼєкт | `src/scripts/core/60-core-actions.js:108` |
 | `caMoney` | функція | `src/scripts/core/60-core-actions.js:109` |
-| `caRnd` | функція | `src/scripts/core/60-core-actions.js:230` |
-| `caFlowTxt` | функція | `src/scripts/core/60-core-actions.js:232` |
-| `caMonth` | функція | `src/scripts/core/60-core-actions.js:236` |
-| `caGoalsFresh` | функція | `src/scripts/core/60-core-actions.js:237` |
-| `caHasMain` | функція | `src/scripts/core/60-core-actions.js:239` |
-| `BA_MAX` | значення | `src/scripts/core/60-core-actions.js:396` |
-| `BA_TEXT` | обʼєкт | `src/scripts/core/60-core-actions.js:399` |
-| `baWboard` | функція | `src/scripts/core/60-core-actions.js:400` |
-| `baHasSubs` | функція | `src/scripts/core/60-core-actions.js:401` |
-| `baFresh` | функція | `src/scripts/core/60-core-actions.js:402` |
-| `BA_FIELDS` | обʼєкт | `src/scripts/core/60-core-actions.js:412` |
-| `BA_TY` | масив | `src/scripts/core/60-core-actions.js:414` |
-| `BA_URL` | значення | `src/scripts/core/60-core-actions.js:415` |
-| `baExtra` | функція | `src/scripts/core/60-core-actions.js:416` |
-| `baApply` | функція | `src/scripts/core/60-core-actions.js:453` |
-| `CE_TXT` | обʼєкт | `src/scripts/core/60-core-actions.js:551` |
-| `ceOwn` | функція | `src/scripts/core/60-core-actions.js:552` |
-| `ceFolder` | функція | `src/scripts/core/60-core-actions.js:553` |
-| `ceFName` | функція | `src/scripts/core/60-core-actions.js:554` |
-| `ceFind` | функція | `src/scripts/core/60-core-actions.js:556` |
-| `ceArr` | функція | `src/scripts/core/60-core-actions.js:570` |
-| `ceLabel` | функція | `src/scripts/core/60-core-actions.js:574` |
-| `ceReady` | функція | `src/scripts/core/60-core-actions.js:576` |
-| `ceSave` | функція | `src/scripts/core/60-core-actions.js:577` |
-| `TB_STATUS` | масив | `src/scripts/core/60-core-actions.js:662` |
-| `ceCell` | функція | `src/scripts/core/60-core-actions.js:666` |
-| `ceTable` | функція | `src/scripts/core/60-core-actions.js:678` |
-| `TB_TYS` | масив | `src/scripts/core/60-core-actions.js:756` |
-| `ceKids` | функція | `src/scripts/core/60-core-actions.js:854` |
-| `ceUnder` | функція | `src/scripts/core/60-core-actions.js:855` |
-| `caL` | функція | `src/scripts/core/60-core-actions.js:899` |
-| `caPos` | функція | `src/scripts/core/60-core-actions.js:900` |
-| `caYm` | функція | `src/scripts/core/60-core-actions.js:901` |
-| `caDs` | функція | `src/scripts/core/60-core-actions.js:902` |
-| `caSid` | функція | `src/scripts/core/60-core-actions.js:903` |
-| `caShift` | функція | `src/scripts/core/60-core-actions.js:905` |
-| `caPlanFresh` | функція | `src/scripts/core/60-core-actions.js:906` |
-| `caListRemove` | функція | `src/scripts/core/60-core-actions.js:953` |
-| `caOpLocked` | функція | `src/scripts/core/60-core-actions.js:1033` |
-| `ceSibs` | функція | `src/scripts/core/60-core-actions.js:1110` |
-| `caBEnd` | функція | `src/scripts/core/60-core-actions.js:1203` |
-| `caHour` | функція | `src/scripts/core/60-core-actions.js:1204` |
-| `caHM` | функція | `src/scripts/core/60-core-actions.js:1205` |
-| `caBusy` | функція | `src/scripts/core/60-core-actions.js:1207` |
-| `caBusyWhy` | функція | `src/scripts/core/60-core-actions.js:1208` |
-| `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1209` |
-| `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1211` |
-| `caRemind` | функція | `src/scripts/core/60-core-actions.js:1220` |
-| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1370` |
-| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1371` |
-| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1372` |
-| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1373` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:1542` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:1544` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:1546` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:1574` |
+| `caRnd` | функція | `src/scripts/core/60-core-actions.js:260` |
+| `caFlowTxt` | функція | `src/scripts/core/60-core-actions.js:262` |
+| `caMonth` | функція | `src/scripts/core/60-core-actions.js:266` |
+| `caGoalsFresh` | функція | `src/scripts/core/60-core-actions.js:267` |
+| `caHasMain` | функція | `src/scripts/core/60-core-actions.js:269` |
+| `BA_MAX` | значення | `src/scripts/core/60-core-actions.js:426` |
+| `BA_TEXT` | обʼєкт | `src/scripts/core/60-core-actions.js:429` |
+| `baWboard` | функція | `src/scripts/core/60-core-actions.js:430` |
+| `baHasSubs` | функція | `src/scripts/core/60-core-actions.js:431` |
+| `baFresh` | функція | `src/scripts/core/60-core-actions.js:432` |
+| `BA_FIELDS` | обʼєкт | `src/scripts/core/60-core-actions.js:442` |
+| `BA_TY` | масив | `src/scripts/core/60-core-actions.js:444` |
+| `BA_URL` | значення | `src/scripts/core/60-core-actions.js:445` |
+| `baExtra` | функція | `src/scripts/core/60-core-actions.js:446` |
+| `baApply` | функція | `src/scripts/core/60-core-actions.js:483` |
+| `CE_TXT` | обʼєкт | `src/scripts/core/60-core-actions.js:581` |
+| `ceOwn` | функція | `src/scripts/core/60-core-actions.js:582` |
+| `ceFolder` | функція | `src/scripts/core/60-core-actions.js:583` |
+| `ceFName` | функція | `src/scripts/core/60-core-actions.js:584` |
+| `ceFind` | функція | `src/scripts/core/60-core-actions.js:586` |
+| `ceArr` | функція | `src/scripts/core/60-core-actions.js:600` |
+| `ceLabel` | функція | `src/scripts/core/60-core-actions.js:604` |
+| `ceReady` | функція | `src/scripts/core/60-core-actions.js:606` |
+| `ceSave` | функція | `src/scripts/core/60-core-actions.js:607` |
+| `TB_STATUS` | масив | `src/scripts/core/60-core-actions.js:692` |
+| `ceCell` | функція | `src/scripts/core/60-core-actions.js:696` |
+| `ceTable` | функція | `src/scripts/core/60-core-actions.js:708` |
+| `TB_TYS` | масив | `src/scripts/core/60-core-actions.js:786` |
+| `ceKids` | функція | `src/scripts/core/60-core-actions.js:884` |
+| `ceUnder` | функція | `src/scripts/core/60-core-actions.js:885` |
+| `caL` | функція | `src/scripts/core/60-core-actions.js:929` |
+| `caPos` | функція | `src/scripts/core/60-core-actions.js:930` |
+| `caYm` | функція | `src/scripts/core/60-core-actions.js:931` |
+| `caDs` | функція | `src/scripts/core/60-core-actions.js:932` |
+| `caSid` | функція | `src/scripts/core/60-core-actions.js:933` |
+| `caShift` | функція | `src/scripts/core/60-core-actions.js:935` |
+| `caPlanFresh` | функція | `src/scripts/core/60-core-actions.js:936` |
+| `caListRemove` | функція | `src/scripts/core/60-core-actions.js:983` |
+| `caOpLocked` | функція | `src/scripts/core/60-core-actions.js:1063` |
+| `ceSibs` | функція | `src/scripts/core/60-core-actions.js:1140` |
+| `caBEnd` | функція | `src/scripts/core/60-core-actions.js:1233` |
+| `caHour` | функція | `src/scripts/core/60-core-actions.js:1234` |
+| `caHM` | функція | `src/scripts/core/60-core-actions.js:1235` |
+| `caBusy` | функція | `src/scripts/core/60-core-actions.js:1237` |
+| `caBusyWhy` | функція | `src/scripts/core/60-core-actions.js:1238` |
+| `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1239` |
+| `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1241` |
+| `caRemind` | функція | `src/scripts/core/60-core-actions.js:1250` |
+| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1400` |
+| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1401` |
+| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1402` |
+| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1403` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:1572` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:1574` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:1576` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:1604` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -4049,30 +4052,30 @@
 | `ID` | значення | `src/scripts/core/77-mcp-inbox.js:34` |
 | `BLOCK_KEYS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:35` |
 | `MCP_OPS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:36` |
-| `own` | функція | `src/scripts/core/77-mcp-inbox.js:87` |
-| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:88` |
-| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:89` |
-| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:90` |
-| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:91` |
-| `MC_SECTION` | функція | `src/scripts/core/77-mcp-inbox.js:120` |
-| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:121` |
-| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:135` |
-| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:139` |
-| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:149` |
-| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:155` |
-| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:169` |
-| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:170` |
-| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:175` |
-| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:183` |
-| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:196` |
-| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:197` |
-| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:208` |
-| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:215` |
-| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:314` |
-| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:321` |
-| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:322` |
-| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:324` |
-| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:334` |
+| `own` | функція | `src/scripts/core/77-mcp-inbox.js:88` |
+| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:89` |
+| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:90` |
+| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:91` |
+| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:92` |
+| `MC_SECTION` | функція | `src/scripts/core/77-mcp-inbox.js:121` |
+| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:122` |
+| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:136` |
+| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:140` |
+| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:150` |
+| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:156` |
+| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:170` |
+| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:171` |
+| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:176` |
+| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:184` |
+| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:197` |
+| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:198` |
+| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:209` |
+| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:216` |
+| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:315` |
+| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:322` |
+| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:323` |
+| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:325` |
+| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:335` |
 
 ### `src/scripts/core/78-now.js` — 20 сутностей
 
@@ -4948,10 +4951,10 @@
 | `n0` | значення | `worker/test-mcp-worker.mjs:314` |
 | `big1` | обʼєкт | `worker/test-mcp-worker.mjs:370` |
 | `ids3` | функція | `worker/test-mcp-worker.mjs:384` |
-| `all` | масив | `worker/test-mcp-worker.mjs:499` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:500` |
-| `src` | значення | `worker/test-mcp-worker.mjs:509` |
-| `writes` | функція | `worker/test-mcp-worker.mjs:510` |
+| `all` | масив | `worker/test-mcp-worker.mjs:509` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:510` |
+| `src` | значення | `worker/test-mcp-worker.mjs:519` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:520` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

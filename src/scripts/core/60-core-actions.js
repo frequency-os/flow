@@ -220,6 +220,36 @@
       }
     };
 
+    /* ── habit.log (07.12.2026): відмітка звички цілі за день — «Карта звичок» у Цілях (09-goals.js) ──
+       Пишемо у той самий gl.track[ds], що й тап по клітинці людини, тож сітка картки цілі, автозасвітка дня й досвід
+       Журналу не розходяться. Звичка має бути задана (gl.habit.name); день — від старту звички до сьогодні. */
+    ACTIONS['habit.log']={
+      id:'habit.log', fields:{goalId:'id', ds:'YYYY-MM-DD', done:'bool'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const h=g.habit&&String(g.habit.name||'').trim()?g.habit:null;
+        if(!h) return {why:caL('У цілі «'+caFlowTxt(g.name||'',60)+'» нема звички — її задає людина в картці цілі («+ Звичка»)','This goal has no habit — the person sets it in the goal card')};
+        const ds=String(inp.ds||''); if(!caDayOk(ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(ds>ymdLocal()) return {why:caL('Майбутній день відмітити не можна','A future day cannot be marked')};
+        if(h.start&&ds<h.start) return {why:caL('Звичка почалась '+h.start+' — раніше дні не відмічають','The habit started '+h.start+' — earlier days are not marked')};
+        if(typeof inp.done!=='boolean') return {why:caL('done — true або false','done must be true or false')};
+        const was=!!(g.track&&g.track[ds]);
+        if(was===inp.done) return {why:inp.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), habit:String(h.name), ds, done:inp.done}};
+      },
+      say(v){ return (v.done?caL('Відмітити звичку «','Mark habit “'):caL('Зняти відмітку зі звички «','Unmark habit “'))+caFlowTxt(v.habit,60)+(caLang()==='en'?'”':'»')+' · '+v.ds; },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g||!g.habit) throw new Error(caT('noGoal'));
+        if(!g.track||typeof g.track!=='object') g.track={};
+        if(!!g.track[v.ds]===v.done) throw new Error(v.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway'));
+        if(v.done) g.track[v.ds]=true; else delete g.track[v.ds];
+        saveGoals(); caGoalsFresh();
+        return { msg:(v.done?caL('Звичку відмічено: «','Habit marked: “'):caL('Відмітку знято: «','Habit unmarked: “'))+caOne(v.habit)+(caLang()==='en'?'”':'»')+' · '+v.ds, key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q) return; if(!q.track) q.track={};
+            if(!!q.track[v.ds]!==v.done) return; if(v.done) delete q.track[v.ds]; else q.track[v.ds]=true; saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
     /* ── goal.create і milestone.add (ядро, етап 3 — «Мої цілі», 04.12.2026) ──
        До цього ціль складали у восьми місцях, і кожне по-своєму: кнопка «＋ Нова ціль» писала роль, статус,
        розклад і бюджет, а Флоу — лише назву й колір. Тепер склад цілі описано тут один раз, і його кличуть

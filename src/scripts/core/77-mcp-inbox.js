@@ -54,6 +54,7 @@
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
+      'habit.log':{goalId:ID, ds:'ds', done:'bool'},
       'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', cat:'text≤30?', date:'ds?', acc:IDQ},
       'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?', acc:IDQ},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
