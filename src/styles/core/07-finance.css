@@ -592,3 +592,28 @@
   .wal-env .n{flex:1;min-width:0;font-weight:700;}
   .wal-env .n s{display:block;text-decoration:none;font-weight:500;font-size:11px;color:var(--muted);margin-top:1px;}
   .wal-env b{font-weight:800;font-variant-numeric:tabular-nums;}
+
+/* ── Карта звичок (Цілі, 07.12.2026) ── */
+.hb-wrap{margin:14px 0;display:flex;flex-direction:column;gap:10px;}
+.hb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hb-head>b{font-size:16px;font-weight:700;}
+.hb-mo{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;}
+.hb-mo button{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd,rgba(128,128,150,.28));background:transparent;color:inherit;font-size:18px;cursor:pointer;}
+.hb-card{--c:#5b8def;border:1px solid var(--bd,rgba(128,128,150,.22));border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;background:var(--card,rgba(128,128,150,.06));}
+.hb-top{display:flex;align-items:center;gap:8px;}
+.hb-top b{flex:1;min-width:0;font-size:14px;font-weight:650;overflow-wrap:anywhere;}
+.hb-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);}
+.hb-sum{flex:none;font-size:12px;opacity:.7;white-space:nowrap;}
+.hb-goal{font-size:11px;opacity:.6;padding-left:18px;margin-top:-4px;}
+.hb-scr{overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;}
+.hb-dn,.hb-cells{display:flex;gap:3px;width:max-content;}
+.hb-dn span{width:24px;flex:none;text-align:center;font-size:9px;opacity:.5;}
+.hb-dn span.td{opacity:1;font-weight:700;}
+.hb-c{flex:none;width:24px;height:24px;padding:0;border-radius:7px;border:1px solid rgba(128,128,150,.28);background:transparent;cursor:pointer;}
+.hb-c.on{background:var(--c);border-color:var(--c);}
+.hb-c.pre{background:rgba(128,128,150,.2);border-color:transparent;cursor:default;}
+.hb-c.fut{border-style:dashed;opacity:.45;cursor:default;}
+.hb-c.td{box-shadow:0 0 0 2px #5B54E0;}
+.hb-big{min-height:44px;border-radius:12px;border:0;background:rgba(91,84,224,.14);color:inherit;font-weight:650;font-size:14px;cursor:pointer;}
+.hb-big.on{background:var(--c);color:#111;}
+.hb-empty{font-size:13px;line-height:1.45;opacity:.7;padding:14px;border:1px dashed rgba(128,128,150,.35);border-radius:16px;}

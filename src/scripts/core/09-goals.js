@@ -374,6 +374,41 @@
   function dgWeekDates(){ const out=[]; const now=new Date(); const dow=(now.getDay()+6)%7; // Mon=0
     const mon=new Date(now); mon.setDate(now.getDate()-dow);
     for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); out.push(ymdLocal(d)); } return out; }
+  /* ═══ Карта звичок (07.12.2026) ═══
+     Звичка = поле цілі habit:{name,start}. Відмітки — ті самі gl.track[ds]=true, що й у сітці картки цілі й у автозасвітці
+     dgSync: одне джерело, тож дві сітки не розходяться, а Журнал далі рахує досвід за track. Пишемо лише після тапу. */
+  let hmYm='';   // місяць, який показано (лише цього пристрою, у дані не пишеться)
+  function hmStreak(gl,todayStr){
+    const st=(gl.habit&&gl.habit.start)||''; let n=0, d=new Date(todayStr+'T12:00:00');
+    for(let i=0;i<400;i++){ const ds=ymdLocal(d); if(st&&ds<st) break;
+      if(gl.track&&gl.track[ds]) n++; else if(ds!==todayStr) break;   // сьогодні ще можна відмітити — серію не рве
+      d.setDate(d.getDate()-1); }
+    return n;
+  }
+  function hmHTML(goals,todayStr){
+    const ym=hmYm||todayStr.slice(0,7), y=+ym.slice(0,4), m=+ym.slice(5,7), days=new Date(y,m,0).getDate();
+    const names=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+    const rows=(goals||[]).filter(gl=>gl&&gl.habit&&String(gl.habit.name||'').trim()).map(gl=>{
+      const st=gl.habit.start||todayStr, col=safeColor(gl.color,'#5b8def'); let on=0, tot=0, cells='', dn='';
+      for(let d=1;d<=days;d++){
+        const ds=ym+'-'+String(d).padStart(2,'0'), pre=ds<st, fut=ds>todayStr, done=!!(gl.track&&gl.track[ds]);
+        if(!pre&&!fut){ tot++; if(done) on++; }
+        dn+=`<span class="${ds===todayStr?'td':''}">${d}</span>`;
+        const cls=pre?'pre':fut?'fut':done?'on':'';
+        cells+=`<button type="button" class="hb-c ${cls}${ds===todayStr?' td':''}" ${pre||fut?'disabled':`data-hbm="${esc(gl.id)}|${ds}"`} aria-pressed="${done}" aria-label="${esc(gl.habit.name)}, ${d} ${names[m-1].toLowerCase()}"></button>`;
+      }
+      const isNow=ym===todayStr.slice(0,7), tdOn=!!(gl.track&&gl.track[todayStr]), canToday=isNow&&todayStr>=st;
+      return `<div class="hb-card" style="--c:${col}">
+        <div class="hb-top"><span class="hb-dot"></span><b>${esc(gl.habit.name)}</b><span class="hb-sum">${on} з ${tot}${ym===todayStr.slice(0,7)?' · серія '+hmStreak(gl,todayStr):''}</span></div>
+        <small class="hb-goal">${esc(gl.name||'')}</small>
+        <div class="hb-scr" data-hbscr="${isNow?'1':''}"><div class="hb-dn">${dn}</div><div class="hb-cells">${cells}</div></div>
+        ${canToday?`<button type="button" class="hb-big${tdOn?' on':''}" data-hbm="${esc(gl.id)}|${todayStr}">${tdOn?'✓ Сьогодні зроблено':'Відмітити сьогодні'}</button>`:''}
+      </div>`; }).join('');
+    const empty=`<div class="hb-empty">Додай звичку до цілі — кнопка «+ Звичка» в її картці — і тут зʼявиться карта місяця.</div>`;
+    return `<div class="hb-wrap"><div class="hb-head"><b>Карта звичок</b>
+      <div class="hb-mo"><button type="button" data-hbstep="-1" aria-label="Попередній місяць">‹</button><span>${names[m-1]}${y!==+todayStr.slice(0,4)?' '+y:''}</span><button type="button" data-hbstep="1" aria-label="Наступний місяць">›</button></div></div>
+      ${rows||empty}</div>`;
+  }
   function dgListFor(gl,ds){ if(!gl.days) gl.days={}; if(!Array.isArray(gl.days[ds])) gl.days[ds]=[]; return gl.days[ds]; }
   // синхронізація: коли ВСІ денні цілі дня виконані → засвітити трекер today + 1 авто-крок (раз)
   function dgSync(gl,ds,todayStr){
@@ -563,6 +598,7 @@
           ${dayGoalsHtml}
           ${stepsHtml}
           <button class="b-add" data-addstep="${esc(gl.id)}">+ Крок</button>
+          <button class="b-add" data-habit="${esc(gl.id)}">${gl.habit&&gl.habit.name?'✎ Звичка: '+esc(gl.habit.name):'+ Звичка'}</button>
         </div>
       </div>`;
     }).join('');
@@ -593,7 +629,7 @@
       </div>`;
     }
 
-    c.innerHTML = rootHtml + wishStripHtml + `<div class="gnodes">${goalsHtml}</div>
+    c.innerHTML = rootHtml + wishStripHtml + hmHTML(g.goals,todayStr) + `<div class="gnodes">${goalsHtml}</div>
       <button class="newbtn" id="gNewGoal">+ Нова ціль</button>`;
 
     // стрічка бажань: тап по картці → відкрити карту (там видно фото+прогрес), кнопка → теж карта
@@ -647,6 +683,25 @@
         if(!gl.steps) gl.steps=[];
         gl.steps.push({id:'st_'+Date.now(), name:v, done:false});
         gl.open=true; saveGoals(); renderGoalsTab();
+      }});
+    });
+    // Карта звичок: місяць, відмітка дня, назва звички
+    c.querySelectorAll('[data-hbstep]').forEach(el=>el.onclick=()=>{
+      const ym=hmYm||todayStr.slice(0,7), d=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+(+el.dataset.hbstep), 1);
+      hmYm=ymdLocal(d).slice(0,7); renderGoalsTab(); });
+    c.querySelectorAll('[data-hbm]').forEach(el=>el.onclick=()=>{
+      const [gid,ds]=el.dataset.hbm.split('|'); const gl=g.goals.find(x=>x.id===gid); if(!gl||!gl.habit||ds>todayStr||ds<(gl.habit.start||'')) return;
+      if(!gl.track) gl.track={};
+      if(gl.track[ds]) delete gl.track[ds]; else gl.track[ds]=true;
+      saveGoals(); renderGoalsTab(); });
+    c.querySelectorAll('[data-hbscr="1"]').forEach(el=>{ const t=el.querySelector('.hb-c.td'); if(t) el.scrollLeft=Math.max(0,t.offsetLeft-el.clientWidth/2); });   // сьогодні — посередині
+    c.querySelectorAll('[data-habit]').forEach(el=>el.onclick=()=>{
+      const gl=g.goals.find(x=>x.id===el.dataset.habit); if(!gl) return;
+      inputModal({title:'Звичка до цілі «'+gl.name+'»', value:(gl.habit&&gl.habit.name)||'', placeholder:'Напр. 15 хв англійська (порожньо — прибрати звичку)', onOk:(v)=>{
+        v=String(v||'').trim().slice(0,60);
+        if(!v){ delete gl.habit; }   // відмітки в track не чіпаємо — вони й у сітці цілі
+        else gl.habit={ name:v, start:(gl.habit&&gl.habit.start)||todayStr };
+        saveGoals(); renderGoalsTab();
       }});
     });
     // weekly track toggle
