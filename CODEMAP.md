@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 120 |
-| Рядків JS | 52081 |
+| Рядків JS | 52311 |
 | Файлів CSS | 58 |
-| Рядків CSS | 13719 |
-| Сутностей верхнього рівня | 4121 |
+| Рядків CSS | 13720 |
+| Сутностей верхнього рівня | 4131 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -51,7 +51,7 @@
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
 | `src/scripts/core/19-spending.js` | 136 | 14 |
-| `src/scripts/core/20-work.js` | 604 | 56 |
+| `src/scripts/core/20-work.js` | 631 | 62 |
 | `src/scripts/core/21-patterns.js` | 34 | 6 |
 | `src/scripts/core/22-diary.js` | 1019 | 109 |
 | `src/scripts/core/22a-blocks.js` | 188 | 8 |
@@ -92,7 +92,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 492 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 1392 | 64 |
+| `src/scripts/core/60-core-actions.js` | 1566 | 68 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/core/77-mcp-inbox.js` | 314 | 31 |
+| `src/scripts/core/77-mcp-inbox.js` | 323 | 31 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -139,9 +139,9 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 849 | — |
+| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 859 | — |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 464 | 41 |
+| `worker/test-mcp-worker.mjs` | 474 | 41 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -169,7 +169,7 @@
 | `src/styles/core/05-values-wishes.css` | 204 | 0 |
 | `src/styles/core/06-goals.css` | 206 | 0 |
 | `src/styles/core/07-finance.css` | 594 | 0 |
-| `src/styles/core/08-work.css` | 265 | 0 |
+| `src/styles/core/08-work.css` | 266 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
 | `src/styles/core/11-spaces-desktop.css` | 221 | 0 |
@@ -1716,7 +1716,7 @@
 | `exportSpend` | функція | `src/scripts/core/19-spending.js:126` |
 | `clearSpend` | функція | `src/scripts/core/19-spending.js:135` |
 
-### `src/scripts/core/20-work.js` — 56 сутностей
+### `src/scripts/core/20-work.js` — 62 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1725,57 +1725,63 @@
 | `workCur` | значення | `src/scripts/core/20-work.js:4` |
 | `workMonth` | функція | `src/scripts/core/20-work.js:5` |
 | `workPayday` | значення | `src/scripts/core/20-work.js:6` |
-| `WORKKEY` | значення | `src/scripts/core/20-work.js:7` |
-| `saveWork` | функція | `src/scripts/core/20-work.js:8` |
-| `workHoursOn` | функція | `src/scripts/core/20-work.js:12` |
-| `workSessionsIn` | функція | `src/scripts/core/20-work.js:13` |
-| `WK_MONTHS` | масив | `src/scripts/core/20-work.js:15` |
-| `renderWorkCal` | функція | `src/scripts/core/20-work.js:16` |
-| `wkmDate` | значення | `src/scripts/core/20-work.js:46` |
-| `workTapDay` | функція | `src/scripts/core/20-work.js:47` |
-| `wkmHoursVal` | функція | `src/scripts/core/20-work.js:58` |
-| `wkmRate` | функція | `src/scripts/core/20-work.js:59` |
-| `wkmRenderChips` | функція | `src/scripts/core/20-work.js:60` |
-| `wkmUpdateMoney` | функція | `src/scripts/core/20-work.js:68` |
-| `wkmClose` | функція | `src/scripts/core/20-work.js:73` |
-| `wkmSave` | функція | `src/scripts/core/20-work.js:74` |
-| `ymOffset` | функція | `src/scripts/core/20-work.js:113` |
-| `renderWorkMonthStrip` | функція | `src/scripts/core/20-work.js:119` |
-| `renderWorkSalary` | функція | `src/scripts/core/20-work.js:135` |
-| `pluralDaysWk` | функція | `src/scripts/core/20-work.js:168` |
-| `workPostedSal` | обʼєкт | `src/scripts/core/20-work.js:171` |
-| `workExtras` | масив | `src/scripts/core/20-work.js:172` |
-| `WKEXTRAKEY` | значення | `src/scripts/core/20-work.js:173` |
-| `wkBlocks` | обʼєкт | `src/scripts/core/20-work.js:175` |
-| `WKBLKKEY` | значення | `src/scripts/core/20-work.js:176` |
-| `saveWkBlocks` | функція | `src/scripts/core/20-work.js:177` |
-| `applyWkBlocks` | функція | `src/scripts/core/20-work.js:178` |
-| `saveExtras` | функція | `src/scripts/core/20-work.js:189` |
-| `EXTRA_META` | обʼєкт | `src/scripts/core/20-work.js:190` |
-| `extrasIn` | функція | `src/scripts/core/20-work.js:191` |
-| `extrasNet` | функція | `src/scripts/core/20-work.js:192` |
-| `extraKind` | значення | `src/scripts/core/20-work.js:193` |
-| `addExtra` | функція | `src/scripts/core/20-work.js:194` |
-| `extraSave` | функція | `src/scripts/core/20-work.js:209` |
-| `delExtra` | функція | `src/scripts/core/20-work.js:225` |
-| `renderExtras` | функція | `src/scripts/core/20-work.js:226` |
-| `salWorkAmt` | функція | `src/scripts/core/20-work.js:255` |
-| `salPartsIn` | функція | `src/scripts/core/20-work.js:256` |
-| `salState` | функція | `src/scripts/core/20-work.js:257` |
-| `salGotSheet` | функція | `src/scripts/core/20-work.js:267` |
-| `workPlannedTotal` | функція | `src/scripts/core/20-work.js:335` |
-| `allocMovedIn` | функція | `src/scripts/core/20-work.js:340` |
-| `allocSalOp` | функція | `src/scripts/core/20-work.js:342` |
-| `openAllocModal` | функція | `src/scripts/core/20-work.js:343` |
-| `allocUpdateSummary` | функція | `src/scripts/core/20-work.js:378` |
-| `allocSave` | функція | `src/scripts/core/20-work.js:389` |
-| `renderWork` | функція | `src/scripts/core/20-work.js:427` |
-| `workShiftMonth` | функція | `src/scripts/core/20-work.js:531` |
-| `salPushGuard` | функція | `src/scripts/core/20-work.js:540` |
-| `pushWorkBatch` | функція | `src/scripts/core/20-work.js:548` |
-| `pushWorkToFin` | функція | `src/scripts/core/20-work.js:562` |
-| `delWork` | функція | `src/scripts/core/20-work.js:581` |
-| `clearWorkMonth` | функція | `src/scripts/core/20-work.js:591` |
+| `workLag` | значення | `src/scripts/core/20-work.js:7` |
+| `workAcc` | значення | `src/scripts/core/20-work.js:8` |
+| `WORKKEY` | значення | `src/scripts/core/20-work.js:9` |
+| `workCfgJson` | функція | `src/scripts/core/20-work.js:11` |
+| `saveWork` | функція | `src/scripts/core/20-work.js:12` |
+| `workPayDate` | функція | `src/scripts/core/20-work.js:17` |
+| `workAccList` | функція | `src/scripts/core/20-work.js:22` |
+| `workAccId` | функція | `src/scripts/core/20-work.js:23` |
+| `workHoursOn` | функція | `src/scripts/core/20-work.js:24` |
+| `workSessionsIn` | функція | `src/scripts/core/20-work.js:25` |
+| `WK_MONTHS` | масив | `src/scripts/core/20-work.js:27` |
+| `renderWorkCal` | функція | `src/scripts/core/20-work.js:28` |
+| `wkmDate` | значення | `src/scripts/core/20-work.js:58` |
+| `workTapDay` | функція | `src/scripts/core/20-work.js:59` |
+| `wkmHoursVal` | функція | `src/scripts/core/20-work.js:70` |
+| `wkmRate` | функція | `src/scripts/core/20-work.js:71` |
+| `wkmRenderChips` | функція | `src/scripts/core/20-work.js:72` |
+| `wkmUpdateMoney` | функція | `src/scripts/core/20-work.js:80` |
+| `wkmClose` | функція | `src/scripts/core/20-work.js:85` |
+| `wkmSave` | функція | `src/scripts/core/20-work.js:86` |
+| `ymOffset` | функція | `src/scripts/core/20-work.js:125` |
+| `renderWorkMonthStrip` | функція | `src/scripts/core/20-work.js:131` |
+| `renderWorkSalary` | функція | `src/scripts/core/20-work.js:147` |
+| `pluralDaysWk` | функція | `src/scripts/core/20-work.js:177` |
+| `workPostedSal` | обʼєкт | `src/scripts/core/20-work.js:180` |
+| `workExtras` | масив | `src/scripts/core/20-work.js:181` |
+| `WKEXTRAKEY` | значення | `src/scripts/core/20-work.js:182` |
+| `wkBlocks` | обʼєкт | `src/scripts/core/20-work.js:184` |
+| `WKBLKKEY` | значення | `src/scripts/core/20-work.js:185` |
+| `saveWkBlocks` | функція | `src/scripts/core/20-work.js:186` |
+| `applyWkBlocks` | функція | `src/scripts/core/20-work.js:187` |
+| `saveExtras` | функція | `src/scripts/core/20-work.js:198` |
+| `EXTRA_META` | обʼєкт | `src/scripts/core/20-work.js:199` |
+| `extrasIn` | функція | `src/scripts/core/20-work.js:200` |
+| `extrasNet` | функція | `src/scripts/core/20-work.js:201` |
+| `extraKind` | значення | `src/scripts/core/20-work.js:202` |
+| `addExtra` | функція | `src/scripts/core/20-work.js:203` |
+| `extraSave` | функція | `src/scripts/core/20-work.js:218` |
+| `delExtra` | функція | `src/scripts/core/20-work.js:234` |
+| `renderExtras` | функція | `src/scripts/core/20-work.js:235` |
+| `salWorkAmt` | функція | `src/scripts/core/20-work.js:264` |
+| `salPartsIn` | функція | `src/scripts/core/20-work.js:265` |
+| `salState` | функція | `src/scripts/core/20-work.js:266` |
+| `salGotSheet` | функція | `src/scripts/core/20-work.js:276` |
+| `workPlannedTotal` | функція | `src/scripts/core/20-work.js:350` |
+| `allocMovedIn` | функція | `src/scripts/core/20-work.js:355` |
+| `allocSalOp` | функція | `src/scripts/core/20-work.js:357` |
+| `openAllocModal` | функція | `src/scripts/core/20-work.js:358` |
+| `allocUpdateSummary` | функція | `src/scripts/core/20-work.js:393` |
+| `allocSave` | функція | `src/scripts/core/20-work.js:404` |
+| `renderWork` | функція | `src/scripts/core/20-work.js:442` |
+| `workShiftMonth` | функція | `src/scripts/core/20-work.js:556` |
+| `salPushGuard` | функція | `src/scripts/core/20-work.js:565` |
+| `pushWorkBatch` | функція | `src/scripts/core/20-work.js:573` |
+| `pushWorkToFin` | функція | `src/scripts/core/20-work.js:587` |
+| `delWork` | функція | `src/scripts/core/20-work.js:608` |
+| `clearWorkMonth` | функція | `src/scripts/core/20-work.js:618` |
 
 ### `src/scripts/core/21-patterns.js` — 6 сутностей
 
@@ -3456,7 +3462,7 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 64 сутностей
+### `src/scripts/core/60-core-actions.js` — 68 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3520,10 +3526,14 @@
 | `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1199` |
 | `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1201` |
 | `caRemind` | функція | `src/scripts/core/60-core-actions.js:1210` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:1346` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:1348` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:1350` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:1378` |
+| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1348` |
+| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1349` |
+| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1350` |
+| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1351` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:1520` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:1522` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:1524` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:1552` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -4013,29 +4023,29 @@
 | `ID` | значення | `src/scripts/core/77-mcp-inbox.js:34` |
 | `BLOCK_KEYS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:35` |
 | `MCP_OPS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:36` |
-| `own` | функція | `src/scripts/core/77-mcp-inbox.js:80` |
-| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:81` |
-| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:82` |
-| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:83` |
-| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:84` |
-| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:109` |
-| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:120` |
-| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:124` |
-| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:134` |
-| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:140` |
-| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:154` |
-| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:155` |
-| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:160` |
-| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:168` |
-| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:181` |
-| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:182` |
-| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:191` |
-| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:198` |
-| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:293` |
-| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:300` |
-| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:301` |
-| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:303` |
-| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:313` |
+| `own` | функція | `src/scripts/core/77-mcp-inbox.js:87` |
+| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:88` |
+| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:89` |
+| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:90` |
+| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:91` |
+| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:118` |
+| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:129` |
+| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:133` |
+| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:143` |
+| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:149` |
+| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:163` |
+| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:164` |
+| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:169` |
+| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:177` |
+| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:190` |
+| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:191` |
+| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:200` |
+| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:207` |
+| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:302` |
+| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:309` |
+| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:310` |
+| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:312` |
+| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:322` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
@@ -4885,10 +4895,10 @@
 | `n0` | значення | `worker/test-mcp-worker.mjs:312` |
 | `big1` | обʼєкт | `worker/test-mcp-worker.mjs:368` |
 | `ids3` | функція | `worker/test-mcp-worker.mjs:382` |
-| `all` | масив | `worker/test-mcp-worker.mjs:448` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:449` |
-| `src` | значення | `worker/test-mcp-worker.mjs:458` |
-| `writes` | функція | `worker/test-mcp-worker.mjs:459` |
+| `all` | масив | `worker/test-mcp-worker.mjs:458` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:459` |
+| `src` | значення | `worker/test-mcp-worker.mjs:468` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:469` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

@@ -355,7 +355,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 39
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 45
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -434,6 +434,16 @@ r = await tool(T, "frequency_do", { actions: [
 check("етап 2: plan.add / done / edit — поля проходять", !r.isError && /"valid":4/.test(r.toolText), r.toolText.slice(0, 300));
 r = await tool(T, "frequency_do", { actions: [{ op: "plan.add", args: { t: "x", h: 25 } }] });
 check("plan.add: година 25 — відмова", r.isError && /година 0–24/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [
+  { op: "envelope.create", args: { name: "Подушка", emoji: "🛟", goal: 30000 } },
+  { op: "envelope.edit", args: { envId: "env_1", name: "Подушка безпеки", goal: 0 } },
+  { op: "envelope.remove", args: { envId: "env_2" } },
+  { op: "envelope.link_goal", args: { envId: "env_1", goalId: "g_1" } },
+  { op: "account.create", args: { name: "Готівка", kind: "spend" } },
+  { op: "money.transfer", args: { from: "main", to: "acc_1", amount: 2000, fee: 30 } }], dry_run: true });
+check("етап 3: конверти, рахунок, переказ — поля проходять", !r.isError && /"valid":6/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "money.transfer", args: { from: "main", to: "acc_1", amount: 10, fee: -1 } }] });
+check("переказ: відʼємна комісія — відмова", r.isError && /число від 0/.test(r.toolText), r.toolText.slice(0, 200));
 DATA[UA].push({ key: "folders_cfg", value: { f_1: { name: "Подорожі" }, f_2: { name: "Робота" } }, updated_at: "2026-12-05T10:00:00+00:00" });
 r = await tool(T, "frequency_search", { query: "друга" });
 check("пошук знаходить текст блоку: папка, id, уривок", !r.isError && /"folderKey":"f_2"/.test(r.toolText) && /"folder":"Робота"/.test(r.toolText) && /Друга папка/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));

@@ -114,6 +114,12 @@ const OPS = {
   "plan.add":        { d: "Додати в План на день ds (без нього — сьогодні): з h — блок у сітці дня (h, endH — години 0–24 кроком 0.25, 19.5 = 19:30; без endH — година); без h — справа дня без часу. goalId — привʼязати до цілі (тоді «виконано» додає крок цілі); size S|M|L — розмір справи цілі. Зайнятий час — відмова зі списком. Результат key — id нового запису", f: { t: "text≤200", ds: "ds?", h: "hour?", endH: "hour?", goalId: IDQ, size: "size?" } },
   "plan.done":       { d: "Відмітити блок чи справу Плану виконаним (done true) або зняти відмітку (false) — як галочка людини: привʼязана звичка чи крок цілі запишуться/знімуться. Блок, що записує дохід (link fin), — лише людина в застосунку", f: { ds: "ds", blockId: ID_T, done: "bool" } },
   "plan.edit":       { d: "Змінити запис Плану дня ds: t — назва; h/endH — час блоку; toDs — перенести на інший день (виконане й повтор із шаблону — ні)", f: { ds: "ds", blockId: ID_T, t: "text≤200?", h: "hour?", endH: "hour?", toDs: "ds?" } },
+  "envelope.create": { d: "Новий конверт (envelopes): goal — сума-мета, cur — валюта конверта (без неї — головна). Результат key — id конверта", f: { name: "text≤60", emoji: "emoji?", goal: "num0?", cur: "cur?" } },
+  "envelope.edit":   { d: "Змінити конверт: name, emoji, goal (сума-мета). Скарбничку призу — ні. Увага: нова назва — нова категорія; минулі витрати лишаться під старою назвою (як і при ручному перейменуванні)", f: { envId: ID_T, name: "text≤60?", emoji: "emoji?", goal: "num0?" } },
+  "envelope.remove": { d: "Видалити конверт: залишок повертається у вільні гроші, історія витрат лишається. Застосунок спитає людину", f: { envId: ID_T }, ask: true },
+  "envelope.link_goal": { d: "Привʼязати конверт до цілі — гроші в ньому стануть грошима цілі (як конверт «Мого року»); сума-мета конверта стане метою цілі, якщо її ще нема. Конверт іншої цілі — ні", f: { envId: ID_T, goalId: ID_T } },
+  "account.create":  { d: "Новий рахунок Гаманця (fin_accounts), напр. «Готівка»: kind spend — на витрати, save — накопичення. Результат key — id рахунку", f: { name: "text≤30", kind: "acckind?" } },
+  "money.transfer":  { d: "Переказ між рахунками (from, to — id рахунків; основний — main): не дохід і не витрата. fee — комісія, пишеться окремою витратою з рахунку from. Напр. зняття готівки: from main, to id «Готівки»", f: { from: ID_T, to: ID_T, amount: "num>0", fee: "num0?", date: "ds?" } },
   "money.start_set": { d: "Змінити суму стартового залишку (рукою його не видаляють — лише міняють суму, > 0). Без opId — залишок головної валюти", f: { amount: "num>0", opId: IDQ } },
 };
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
@@ -162,6 +168,8 @@ function checkField(type, v) {
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
   if (t === "ds") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? null : "день РРРР-ММ-ДД";
   if (t === "colty") return COL_TY.includes(v) ? null : "тип колонки — " + COL_TY.join(", ");
+  if (t === "num0") return typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e9 ? null : "число від 0";
+  if (t === "acckind") return v === "spend" || v === "save" ? null : "spend або save";
   if (t === "hour") return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 24 ? null : "година 0–24 (19.5 = 19:30)";
   if (t === "size") return ["S", "M", "L"].includes(v) ? null : "розмір S, M або L";
   if (t === "gkey") return typeof v === "string" && /^g_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ цілі — g_c_ і латинські літери чи цифри (до 36), напр. g_c_porsche";
@@ -176,7 +184,7 @@ function checkField(type, v) {
   }
   return "невідомий тип поля";
 }
-const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", gkey: "свій ключ цілі g_c_…", hour: "година 0–24", size: "S|M|L", cur: "валюта UAH/EUR/…", colty: "text|num|check|date|status" };
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", gkey: "свій ключ цілі g_c_…", hour: "година 0–24", num0: "число ≥ 0", acckind: "spend|save", size: "S|M|L", cur: "валюта UAH/EUR/…", colty: "text|num|check|date|status" };
 const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
 // усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
 function describeOp(op) {
@@ -193,6 +201,8 @@ function fieldSchema(t) {
   if (b === "emoji") return { type: "string", maxLength: 16 };
   if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
   if (b === "ds") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" };
+  if (b === "num0") return { type: "number", minimum: 0 };
+  if (b === "acckind") return { enum: ["spend", "save"] };
   if (b === "hour") return { type: "number", minimum: 0, maximum: 24 };
   if (b === "size") return { enum: ["S", "M", "L"] };
   if (b === "gkey") return { type: "string", pattern: "^g_c_[A-Za-z0-9]{1,36}$" };
@@ -325,7 +335,7 @@ const TOOLS = [
       "(телефон чи Mac), — тим самим кодом, що й її дотик, із кнопкою «Скасувати». ПЕРЕД викликом " +
       "покажи людині в чаті, що саме зміниться (який блок, текст, таблиця), і дочекайся її згоди. " +
       "Результат з'явиться в розділі mcp_done (frequency_read) після відкриття застосунку. " +
-      "Прибрати чи перемістити цілу папку, видалити ціль чи запис щоденника застосунок ще раз спитає в людини; понад 3 видалення за раз — однією шторкою зі списком. До " + DO_MAX + " доручень за виклик; виконуються по черзі, " +
+      "Прибрати чи перемістити цілу папку, видалити ціль, конверт чи запис щоденника застосунок ще раз спитає в людини; понад 3 видалення за раз — однією шторкою зі списком. До " + DO_MAX + " доручень за виклик; виконуються по черзі, " +
       "тож у одній пачці можна створити папку зі своїм key і одразу додати в неї блоки зі своїми id і заповнити їх. " +
       "dry_run: true — лише перевірка (і чи існують папки й блоки), без запису. Стан доручень — frequency_queue. " +
       "Текст блоків: **жирний**, *курсив*, ~~закреслений~~, ==маркер==, [посилання](https://…) — HTML не підтримується. Дії й поля: " +
@@ -711,7 +721,7 @@ async function callTool(name, args, ctx) {
         return toolText(JSON.stringify({ queued: items.map((x) => ({ id: x.id, op: x.op })),
           ...(dropped ? { dropped_old: dropped } : {}),
           next: "Доручення в скриньці. Застосунок виконає їх, коли людина відкриє Frequency" +
-            (ask ? "; " + ask + " з них (папки, цілі, щоденник) він ще раз спитає в людини" : "") +
+            (ask ? "; " + ask + " з них (папки, цілі, конверти, щоденник) він ще раз спитає в людини" : "") +
             ". Результат — у розділі mcp_done (frequency_read key=mcp_done)." }));
       }
       if (w.fail) return toolText("Хмара Frequency не прийняла доручення (код " + w.fail + "). Нічого не записано.", true);

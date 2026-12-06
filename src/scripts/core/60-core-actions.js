@@ -1342,6 +1342,180 @@
       }
     };
 
+    /* ══ Етап 3 побажань Claude (06.12.2026): конверти, рахунки, переказ ══
+       Ті самі обʼєкти, що пишуть кнопки Гаманця: newEnvelope і шторка конверта (08-finance.js), wlAccAdd (46-wallet.js),
+       accTransfer (08-finance.js), конверт цілі mrEnv/mrDeposit (57-my-plan.js). */
+    const caWalletOk=()=>!(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted());
+    const caEnv=id=>(envelopes||[]).find(e=>e&&e.id!=null&&String(e.id)===String(id))||null;
+    const caEnvName=(v,n)=>String(v==null?'':v).replace(/[\r\n\t]+/g,' ').trim().slice(0,n||60);
+    const caEnvCurs=()=>[mainCur()].concat(typeof wlCurList==='function'?wlCurList():[]);
+
+    ACTIONS['envelope.create']={
+      id:'envelope.create', fields:{name:'text≤60', emoji:'emoji?', goal:'number?', cur:'code?'}, keys:['envelopes','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const name=caEnvName(inp.name,60); if(!name) return {why:caL('Дай конверту назву','Name the envelope')};
+        if((envelopes||[]).some(e=>e&&String(e.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Конверт «'+caFlowTxt(name,40)+'» уже є','Envelope “'+caFlowTxt(name,40)+'” already exists')};
+        const goal=(inp.goal==null||inp.goal==='')?0:Math.round(+inp.goal);
+        if(!(goal>=0&&goal<1e9)) return {why:caL('Ціль конверта — сума від 0','Goal must be 0 or more')};
+        let cur='';
+        if(inp.cur!=null&&inp.cur!==''){ if(caEnvCurs().indexOf(inp.cur)<0) return {why:caL('Валюта конверта — одна з: '+caEnvCurs().join(', '),'Envelope currency — one of: '+caEnvCurs().join(', '))};
+          if(inp.cur!==mainCur()) cur=String(inp.cur); }
+        const emoji=(inp.emoji!=null&&inp.emoji!=='')?safeEmoji(inp.emoji,'✉️'):'✉️';
+        return {val:{name, emoji, goal, cur}};
+      },
+      say(v){ return caL('Створити конверт '+v.emoji+' «'+caFlowTxt(v.name,40)+'»'+(v.goal?' · ціль '+money(v.goal,v.cur||undefined):''),'Create envelope '+v.emoji+' “'+caFlowTxt(v.name,40)+'”'+(v.goal?' · goal '+money(v.goal,v.cur||undefined):'')); },
+      run(v){
+        const colors=['#5b8def','#34c77b','#e8843c','#c77dff','#f0b429','#4ecdc4'];
+        const e={ id:'env_'+Date.now()+'_'+caRnd(), name:v.name, emoji:v.emoji, color:colors[(envelopes||[]).length%colors.length], goal:v.goal, saved:0, ops:[], kind:'ціль',
+          link:'main', linkLabel:'головна папка' };
+        if(v.cur) e.cur=v.cur;
+        envelopes.push(e); saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(v.name)+'» створено','Envelope “'+caOne(v.name)+'” created'), key:e.id,
+          undo(){ if(!caReady(['envelopes'])) return; const x=caEnv(e.id); if(!x||(x.ops||[]).length) return;   // уже поклали гроші — лишаємо
+            envelopes=envelopes.filter(y=>y!==x); saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    ACTIONS['envelope.edit']={
+      id:'envelope.edit', fields:{envId:'id', name:'text≤60?', emoji:'emoji?', goal:'number?'}, keys:['envelopes'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Це скарбничка призу — її змінюють у призі','This is a prize piggy bank — edit it in the prize')};
+        const has=k=>inp[k]!=null&&inp[k]!=='';
+        if(!has('name')&&!has('emoji')&&!has('goal')) return {why:caL('Нічого не змінюється: дай name, emoji чи goal','Nothing to change: give name, emoji or goal')};
+        const name=has('name')?caEnvName(inp.name,60):null; if(has('name')&&!name) return {why:caL('Порожня назва','Empty name')};
+        if(name&&(envelopes||[]).some(x=>x&&x!==e&&String(x.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Конверт «'+caFlowTxt(name,40)+'» уже є','Envelope “'+caFlowTxt(name,40)+'” already exists')};
+        const goal=has('goal')?Math.round(+inp.goal):null; if(goal!==null&&!(goal>=0&&goal<1e9)) return {why:caL('Ціль — сума від 0','Goal must be 0 or more')};
+        return {val:{eid:String(e.id), was:String(e.name||''), name, emoji:has('emoji')?safeEmoji(inp.emoji,'✉️'):null, goal}};
+      },
+      say(v){ const p=[]; if(v.name&&v.name!==v.was) p.push('«'+caFlowTxt(v.was,40)+'» → «'+caFlowTxt(v.name,40)+'»'); if(v.emoji) p.push(v.emoji); if(v.goal!==null) p.push(caL('ціль ','goal ')+v.goal);
+        return caL('Змінити конверт «'+caFlowTxt(v.was,40)+'»: ','Change envelope “'+caFlowTxt(v.was,40)+'”: ')+p.join(', '); },
+      run(v){
+        const e=caEnv(v.eid); if(!e) throw new Error(caT('noEnv'));
+        const before={name:e.name, emoji:e.emoji, goal:e.goal};
+        if(v.name) e.name=v.name; if(v.emoji) e.emoji=v.emoji; if(v.goal!==null) e.goal=v.goal;
+        const after={name:e.name, emoji:e.emoji, goal:e.goal};
+        saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(e.name)+'» змінено','Envelope “'+caOne(e.name)+'” changed'), key:v.eid,
+          undo(){ if(!caReady(['envelopes'])) return; const x=caEnv(v.eid); if(!x||x.name!==after.name||x.emoji!==after.emoji||x.goal!==after.goal) return;
+            x.name=before.name; x.emoji=before.emoji; x.goal=before.goal; saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    /* прибрати конверт — як «Видалити» в шторці конверта: залишок повертається у вільні переказом (_tr, envBack),
+       історія витрат лишається. Шторка в застосунку для Claude (ask), бо це гроші. Скарбничка призу — ні. */
+    ACTIONS['envelope.remove']={
+      id:'envelope.remove', ask:true, fields:{envId:'id'}, keys:['envelopes','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Це скарбничка призу — її прибирають у призі','This is a prize piggy bank')};
+        return {val:{eid:String(e.id), name:String(e.name||''), sv:Math.round(envSaved(e)*100)/100, cur:envCur(e)}};
+      },
+      say(v){ return caL('Видалити конверт «'+caFlowTxt(v.name,40)+'»'+(v.sv>0?' — '+money(v.sv,v.cur||undefined)+' повернуться у вільні гроші':' (він порожній)')+'. Історія витрат лишиться',
+        'Delete envelope “'+caFlowTxt(v.name,40)+'”'+(v.sv>0?' — '+money(v.sv,v.cur||undefined)+' go back to free money':' (it is empty)')+'. Spending history stays'); },
+      run(v){
+        const e=caEnv(v.eid); if(!e) throw new Error(caT('noEnv'));
+        const sv=Math.round(envSaved(e)*100)/100, i=envelopes.indexOf(e); let bo=null;
+        if(sv>0){ let card; try{ card=mainCard().id; }catch(_){}
+          bo={id:'fin_'+Date.now()+Math.random().toString(36).slice(2,6), type:'in', amount:sv, label:'З конверта: '+e.name, date:ymdLocal(), env:e.name, card, _tr:true, envBack:true};
+          if(envCur(e)) bo.cur=envCur(e); finOps.push(bo); saveFinOps(); }
+        envelopes.splice(i,1); saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(v.name)+'» видалено'+(sv>0?' · '+money(sv,v.cur||undefined)+' у вільних':''),'Envelope “'+caOne(v.name)+'” deleted'), key:v.eid,
+          undo(){ if(!caReady(['envelopes','fin_ops'])||caEnv(v.eid)) return;
+            if(bo){ const j=finOps.findIndex(o=>o&&o.id===bo.id); if(j<0) return; finOps.splice(j,1); saveFinOps(); }
+            envelopes.splice(Math.min(i,envelopes.length),0,e); saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    // привʼязати конверт до цілі — як конверт «Мого року» (mrEnv): тоді гроші в ньому — гроші цілі
+    ACTIONS['envelope.link_goal']={
+      id:'envelope.link_goal', fields:{envId:'id', goalId:'id'}, keys:['envelopes','goals_data'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Скарбничку призу не привʼязують до іншої цілі','A prize piggy bank cannot be linked')};
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g||g.id==null) return {why:caT('noGoal')};
+        // конверт уже гроші ІНШОЇ цілі — відмова: mrEnv шукає спершу за money.envId, і сума рахувалась би обом (рецензент даних 06.12.2026)
+        const owner=(goalsData.goals||[]).find(x=>x&&x!==g&&((x.money&&String(x.money.envId||'')===String(e.id))||String(e.goalId||'')===String(x.id)));
+        if(owner) return {why:caL('Конверт «'+caFlowTxt(e.name,40)+'» уже належить цілі «'+caFlowTxt(owner.name,40)+'»','Envelope “'+caFlowTxt(e.name,40)+'” already belongs to goal “'+caFlowTxt(owner.name,40)+'”')};
+        const cur=typeof mrEnv==='function'?mrEnv(g):null;
+        if(cur&&cur!==e&&envSaved(cur)>0) return {why:caL('У цілі вже є конверт «'+caFlowTxt(cur.name,40)+'» з грошима — спершу поверни їх','The goal already has envelope “'+caFlowTxt(cur.name,40)+'” with money')};
+        return {val:{eid:String(e.id), gid:String(g.id), en:String(e.name||''), gn:String(g.name||'')}};
+      },
+      say(v){ return caL('Привʼязати конверт «'+caFlowTxt(v.en,40)+'» до цілі «'+caFlowTxt(v.gn,40)+'»','Link envelope “'+caFlowTxt(v.en,40)+'” to goal “'+caFlowTxt(v.gn,40)+'”'); },
+      run(v){
+        const e=caEnv(v.eid), g=jnGoalById(v.gid); if(!e) throw new Error(caT('noEnv')); if(!g) throw new Error(caT('noGoal'));
+        const be={kind:e.kind, goalId:e.goalId}, hadMoney=!!(g.money&&typeof g.money==='object'), bm=hadMoney?JSON.parse(JSON.stringify(g.money)):null;
+        // попередній ПОРОЖНІЙ конверт цілі більше не її: інакше запасний пошук за goalId (mrEnv) міг би знайти його
+        const old=typeof mrEnv==='function'?mrEnv(g):null, oldGid=(old&&old!==e)?old.goalId:undefined;
+        if(old&&old!==e&&String(old.goalId||'')===String(g.id)) delete old.goalId;
+        e.kind='ціль'; e.goalId=String(g.id);
+        if(!hadMoney) g.money={}; g.money.envId=e.id;
+        if(!(+g.money.sum>0)&&+e.goal>0) g.money.sum=+e.goal;   // сума-мета конверта стає метою цілі (як навпаки робить «Мій рік»)
+        saveEnvelopes(); saveGoals(); caFresh(); caGoalsFresh();
+        return { msg:caL('Конверт «'+caOne(v.en)+'» тепер гроші цілі «'+caOne(v.gn)+'»','Envelope “'+caOne(v.en)+'” now belongs to goal “'+caOne(v.gn)+'”'), key:v.eid,
+          undo(){ if(!caReady(['envelopes','goals_data'])) return; const x=caEnv(v.eid), q=jnGoalById(v.gid);
+            if(x&&x.goalId===String(v.gid)){ if(be.kind===undefined) delete x.kind; else x.kind=be.kind; if(be.goalId===undefined) delete x.goalId; else x.goalId=be.goalId; }
+            if(q&&q.money&&String(q.money.envId)===String(v.eid)){ if(bm) q.money=bm; else delete q.money; }
+            if(old&&old!==e&&oldGid!==undefined&&!old.goalId) old.goalId=oldGid;
+            saveEnvelopes(); saveGoals(); caFresh(); caGoalsFresh(); } };
+      }
+    };
+
+    ACTIONS['account.create']={
+      id:'account.create', fields:{name:'text≤30', kind:'spend|save?'}, keys:['fin_accounts','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const name=caEnvName(inp.name,30); if(!name) return {why:caL('Дай рахунку назву','Name the account')};
+        if(accounts.filter(a=>a.id!=='main'&&!a.hidden).length>=15) return {why:caL('Рахунків уже 15 — більше не треба','Already 15 accounts')};
+        if(accList().some(a=>String(a.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Рахунок «'+caFlowTxt(name,30)+'» уже є','Account “'+caFlowTxt(name,30)+'” already exists')};
+        return {val:{name, kind:inp.kind==='save'?'save':'spend'}};
+      },
+      say(v){ return caL('Додати рахунок «'+caFlowTxt(v.name,30)+'» ('+(v.kind==='save'?'накопичення':'на витрати')+')','Add account “'+caFlowTxt(v.name,30)+'” ('+(v.kind==='save'?'savings':'spending')+')'); },
+      run(v){
+        const na={id:'acc_'+Date.now().toString(36)+caRnd().slice(0,3), name:v.name, kind:v.kind, emoji:''};
+        try{ const nb=bookActive(); if(booksOn()&&nb!=='personal') na.book=nb; }catch(_){}
+        accounts.push(na); saveAccounts(); caFresh();
+        return { msg:caL('Рахунок «'+caOne(v.name)+'» додано','Account “'+caOne(v.name)+'” added'), key:na.id,
+          undo(){ if(!caReady(['fin_accounts','fin_ops'])) return;
+            if((finOps||[]).some(o=>o&&accOf(o)===na.id)) return;   // на нього вже переказали — лишаємо
+            const x=accounts.find(a=>a&&a.id===na.id); if(!x||x.hidden) return; x.hidden=true; saveAccounts(); caFresh(); } };   // як «Видалити» рахунку: сховати, id живий
+      }
+    };
+
+    /* переказ між рахунками — пара _tr-записів, як accTransfer (не дохід і не витрата);
+       fee — комісія: окрема ВИТРАТА з рахунку «звідки» (вона справді зменшує гроші) */
+    ACTIONS['money.transfer']={
+      id:'money.transfer', fields:{from:'id', to:'id', amount:'number>0', fee:'number?', date:'YYYY-MM-DD?'}, keys:['fin_ops','fin_accounts'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const a=accById(String(inp.from)), b=accById(String(inp.to));
+        if(!a||!b||a.id===b.id||a.ghost||b.ghost) return {why:caL('Обери два різні рахунки. Є: ','Pick two different accounts. Available: ')+accList().filter(x=>!x.ghost).map(x=>x.id+' «'+caFlowTxt(x.name,20)+'»').join(', ')};
+        const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+        const fee=(inp.fee==null||inp.fee==='')?0:caAmt(inp.fee); if(!(fee>=0&&fee<1e9)) return {why:caL('Комісія — сума від 0','Fee must be 0 or more')};
+        const td=ymdLocal(), date=(inp.date==null||inp.date==='')?td:String(inp.date);
+        if(!caDayOk(date)||date>td||date<'2000-01-01') return {why:caL('Дата — минулий день РРРР-ММ-ДД','Date must be a past day YYYY-MM-DD')};
+        return {val:{from:a.id, to:b.id, fn:String(a.name||''), tn:String(b.name||''), amount, fee, date}};
+      },
+      say(v){ return caL('Переказ '+money(v.amount)+' «'+caFlowTxt(v.fn,20)+'» → «'+caFlowTxt(v.tn,20)+'»'+(v.fee?' + комісія '+money(v.fee):''),'Transfer '+money(v.amount)+' “'+caFlowTxt(v.fn,20)+'” → “'+caFlowTxt(v.tn,20)+'”'+(v.fee?' + fee '+money(v.fee):'')); },
+      run(v){
+        const id='xf_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+        const out={id:id+'o', type:'out', amount:v.amount, label:'→ '+v.tn, date:v.date, card:WALLET_ID, _tr:true, _xfer:id};
+        const inn={id:id+'i', type:'in', amount:v.amount, label:'← '+v.fn, date:v.date, card:WALLET_ID, _tr:true, _xfer:id};
+        if(v.from!=='main') out.acc=v.from; if(v.to!=='main') inn.acc=v.to;
+        const ops=[out,inn];
+        if(v.fee>0){ const fo={id:id+'f', type:'out', amount:v.fee, label:'Комісія: '+v.fn+' → '+v.tn, date:v.date, card:WALLET_ID};
+          if(v.from!=='main') fo.acc=v.from; ops.push(fo); }
+        ops.forEach(o=>finOps.push(o)); saveFinOps(); caFresh();
+        return { msg:caL('Переказано '+money(v.amount)+' «'+caOne(v.fn)+'» → «'+caOne(v.tn)+'»'+(v.fee?' · комісія '+money(v.fee):''),'Transferred '+money(v.amount)), key:id,
+          undo(){ if(!caReady(['fin_ops'])) return; const ids=new Set(ops.map(o=>o.id)); const n0=finOps.length;
+            finOps=finOps.filter(o=>!(o&&ids.has(o.id))); if(finOps.length!==n0){ saveFinOps(); caFresh(); } } };
+      }
+    };
+
     /* ── один шлях для всіх ── */
     const listeners=[];
     // і подія на document (як flowsync): файли з меншим номером не можуть кликати Core.onChange при старті
