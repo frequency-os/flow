@@ -109,7 +109,7 @@
     function caMoney(type){
       return {
         id: type==='in'?'money.income':'money.expense',
-        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?', date:'YYYY-MM-DD?'},
+        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', cat:'code?', acc:'id?', date:'YYYY-MM-DD?'},
         keys:['fin_ops','envelopes'],
         check(inp,by){
           const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
@@ -131,7 +131,13 @@
               if(!hit) return {why:caL('Категорії «'+caFlowTxt(envIn,40)+'» нема. Є: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'жодної')+' (або «Інше»)',
                 'No category “'+caFlowTxt(envIn,40)+'”. Available: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'none')+' (or “Other”)')};
               envIn=hit.name; } }
-          const label=caStr(inp.label,80)||caStr(inp.env,60)||caT(type);
+          /* категорія витрати (06.12.2026, WL_CATS у 46-wallet.js): ключ або назва; невідома від Флоу чи Claude — помилка з переліком */
+          let cat='';
+          if(type==='out'&&inp.cat!=null&&String(inp.cat).trim()!==''&&typeof wlCatKey==='function'){
+            const ck=wlCatKey(inp.cat);
+            if(ck===null){ if(by!=='human') return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+WL_CATS.map(c=>c.k+' ('+c.uk+')').join(', '),'No category “'+caFlowTxt(inp.cat,30)+'”. Available: '+WL_CATS.map(c=>c.k).join(', '))}; }
+            else cat=ck; }
+          const label=caStr(inp.label,80)||caStr(inp.env,60)||(cat?wlCatName(cat):'')||caT(type);
           const cur=(inp.cur&&curOk(inp.cur)&&inp.cur!==mainCur())?String(inp.cur):'';
           const goalId=(!cur&&inp.goalId&&wlGoal(inp.goalId))?String(inp.goalId):'';
           const folderKey=(inp.folderKey&&wlFolderName(inp.folderKey))?String(inp.folderKey):'';
@@ -139,9 +145,9 @@
           // env — дослівно як назва конверта (без trim): за нею wlMonthCats збирає категорію місяця
           // рахунок (fin_accounts) — лише для головної валюти; невідомий чи основний — без поля
           const acc=(!cur&&inp.acc&&inp.acc!=='main'&&typeof accById==='function'&&accById(String(inp.acc)))?String(inp.acc):'';
-          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, env:String(envIn==null?'':envIn).slice(0,60)}};
+          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, cat, env:String(envIn==null?'':envIn).slice(0,60)}};
         },
-        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
+        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.cat&&v.label!==wlCatName(v.cat)?' · '+wlCatName(v.cat):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
           return (type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label))+x; },
         run(v,by){
           // той самий обʼєкт, що й шторка Гаманця (46-wallet.js, wlOpSheet) — порядок полів теж
@@ -151,6 +157,7 @@
           if(v.folderKey) op.folderKey=v.folderKey;
           if(v.src) op.src=v.src;
           if(v.acc) op.acc=v.acc;
+          if(v.cat) op.cat=v.cat;
           if(by==='flow') op._src='ai';
           // дохід закриває відкритий рядок «Зарплата»/ту саму назву в Плані — інакше прогноз додає суму вдруге (47-rules.js)
           if(type==='in'&&typeof rlPlanBindIncome==='function') rlPlanBindIncome(op);

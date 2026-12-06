@@ -268,6 +268,9 @@
   .wl-quick{margin:10px 0 4px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;}
   .wl-quick-h{font-size:13px;font-weight:800;color:var(--muted);}
   .wl-q-sums{display:flex;gap:6px;}
+  .wl-q-cats{margin:2px 0;}
+  .wl-q-cats button{min-height:40px;}
+  .wl-s-envh{display:block;margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--muted);}   /* категорії витрат (06.12.2026) замість швидких сум */
   .wl-q-sums button{all:unset;cursor:pointer;flex:1;box-sizing:border-box;min-height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
   .wl-s-form .wl-q-sums{margin:8px 0 2px;}
   .wl-q-freq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);}
