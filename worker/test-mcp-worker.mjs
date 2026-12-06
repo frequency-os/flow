@@ -419,7 +419,7 @@ check("goal.remove: службова назва замість id — відмо
 r = await tool(T, "frequency_do", { actions: [
   { op: "goal.create", args: { name: "Подушка", key: "g_c_podushka" } },
   { op: "milestone.add", args: { goalId: "g_c_podushka", t: "Перші 500", ym: "2027-01" } },
-  { op: "money.expense", args: { amount: 120, label: "Кава", cur: "UAH", env: "Їжа", date: "2026-12-05" } },
+  { op: "money.expense", args: { amount: 120, label: "Кава", cur: "UAH", cat: "snack", date: "2026-12-05", acc: "acc_1" } },
   { op: "money.income", args: { amount: 900, label: "Зарплата", cur: "EUR", date: "2026-12-01" } },
   { op: "diary.add", args: { text: "Підсумок дня" } },
   { op: "money.start_set", args: { amount: 920 } }], dry_run: true });
