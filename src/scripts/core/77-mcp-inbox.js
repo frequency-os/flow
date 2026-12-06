@@ -71,7 +71,11 @@
       'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'},
       // етап 1 побажань Claude (06.12.2026)
       'diary.add':{ds:'ds?', text:'text≤4000'},
-      'money.start_set':{amount:'num>0', opId:IDQ}
+      'money.start_set':{amount:'num>0', opId:IDQ},
+      // етап 2: Планер
+      'plan.add':{t:'text≤200', ds:'ds?', h:'hour?', endH:'hour?', goalId:IDQ, size:'size?'},
+      'plan.done':{ds:'ds', blockId:ID, done:'bool'},
+      'plan.edit':{ds:'ds', blockId:ID, t:'text≤200?', h:'hour?', endH:'hour?', toDs:'ds?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -90,6 +94,8 @@
       if(t==='ds') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?'':'не день';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
       if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
+      if(t==='hour') return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24?'':'година 0–24';
+      if(t==='size') return ['S','M','L'].indexOf(v)>=0?'':'розмір S, M чи L';
       if(t==='gkey') return typeof v==='string'&&/^g_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ цілі g_c_…';
       if(t==='cur') return typeof v==='string'&&/^[A-Z]{3}$/.test(v)?'':'валюта — три великі літери';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';

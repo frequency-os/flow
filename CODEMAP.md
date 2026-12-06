@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 120 |
-| Рядків JS | 51893 |
+| Рядків JS | 52081 |
 | Файлів CSS | 58 |
 | Рядків CSS | 13719 |
-| Сутностей верхнього рівня | 4113 |
+| Сутностей верхнього рівня | 4121 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -92,7 +92,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 492 | 50 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 1225 | 56 |
+| `src/scripts/core/60-core-actions.js` | 1392 | 64 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/core/77-mcp-inbox.js` | 308 | 31 |
+| `src/scripts/core/77-mcp-inbox.js` | 314 | 31 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -139,9 +139,9 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 842 | — |
+| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 849 | — |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 456 | 41 |
+| `worker/test-mcp-worker.mjs` | 464 | 41 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -3456,7 +3456,7 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 56 сутностей
+### `src/scripts/core/60-core-actions.js` — 64 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3510,12 +3510,20 @@
 | `caShift` | функція | `src/scripts/core/60-core-actions.js:895` |
 | `caPlanFresh` | функція | `src/scripts/core/60-core-actions.js:896` |
 | `caListRemove` | функція | `src/scripts/core/60-core-actions.js:943` |
-| `caOpLocked` | функція | `src/scripts/core/60-core-actions.js:1013` |
-| `ceSibs` | функція | `src/scripts/core/60-core-actions.js:1090` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:1179` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:1181` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:1183` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:1211` |
+| `caOpLocked` | функція | `src/scripts/core/60-core-actions.js:1023` |
+| `ceSibs` | функція | `src/scripts/core/60-core-actions.js:1100` |
+| `caBEnd` | функція | `src/scripts/core/60-core-actions.js:1193` |
+| `caHour` | функція | `src/scripts/core/60-core-actions.js:1194` |
+| `caHM` | функція | `src/scripts/core/60-core-actions.js:1195` |
+| `caBusy` | функція | `src/scripts/core/60-core-actions.js:1197` |
+| `caBusyWhy` | функція | `src/scripts/core/60-core-actions.js:1198` |
+| `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1199` |
+| `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1201` |
+| `caRemind` | функція | `src/scripts/core/60-core-actions.js:1210` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:1346` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:1348` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:1350` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:1378` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -4005,29 +4013,29 @@
 | `ID` | значення | `src/scripts/core/77-mcp-inbox.js:34` |
 | `BLOCK_KEYS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:35` |
 | `MCP_OPS` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:36` |
-| `own` | функція | `src/scripts/core/77-mcp-inbox.js:76` |
-| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:77` |
-| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:78` |
-| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:79` |
-| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:80` |
-| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:103` |
-| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:114` |
-| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:118` |
-| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:128` |
-| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:134` |
-| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:148` |
-| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:149` |
-| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:154` |
-| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:162` |
-| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:175` |
-| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:176` |
-| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:185` |
-| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:192` |
-| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:287` |
-| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:294` |
-| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:295` |
-| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:297` |
-| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:307` |
+| `own` | функція | `src/scripts/core/77-mcp-inbox.js:80` |
+| `BAD_ID` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:81` |
+| `MID_RE` | значення | `src/scripts/core/77-mcp-inbox.js:82` |
+| `isId` | функція | `src/scripts/core/77-mcp-inbox.js:83` |
+| `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:84` |
+| `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:109` |
+| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:120` |
+| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:124` |
+| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:134` |
+| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:140` |
+| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:154` |
+| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:155` |
+| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:160` |
+| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:168` |
+| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:181` |
+| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:182` |
+| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:191` |
+| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:198` |
+| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:293` |
+| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:300` |
+| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:301` |
+| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:303` |
+| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:313` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
@@ -4877,10 +4885,10 @@
 | `n0` | значення | `worker/test-mcp-worker.mjs:312` |
 | `big1` | обʼєкт | `worker/test-mcp-worker.mjs:368` |
 | `ids3` | функція | `worker/test-mcp-worker.mjs:382` |
-| `all` | масив | `worker/test-mcp-worker.mjs:440` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:441` |
-| `src` | значення | `worker/test-mcp-worker.mjs:450` |
-| `writes` | функція | `worker/test-mcp-worker.mjs:451` |
+| `all` | масив | `worker/test-mcp-worker.mjs:448` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:449` |
+| `src` | значення | `worker/test-mcp-worker.mjs:458` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:459` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

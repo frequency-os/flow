@@ -102,7 +102,7 @@ const OPS = {
   "goal.remove":     { d: "Видалити ціль разом із її кроками, трекером і невиконаними блоками Плану від сьогодні. Застосунок спитає людину. Ціль із грошима в конверті — ні (спершу людина повертає гроші)", f: { goalId: ID_T }, ask: true },
   "milestone.remove":{ d: "Прибрати крок (віху) з цілі", f: { goalId: ID_T, msId: ID_T } },
   "step.remove":     { d: "Прибрати старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
-  "plan.remove":     { d: "Прибрати блок із Плану (Планера) дня ds — лише невиконаний і не повтор із шаблону; blockId — id з goals_data → planner.blocksByDay[ds]", f: { ds: "ds", blockId: ID_T } },
+  "plan.remove":     { d: "Прибрати з Плану: блок дня ds (лише невиконаний і не повтор із шаблону; id з goals_data → planner.blocksByDay[ds]) або справу без часу (id з planner.tasks, ds — її день)", f: { ds: "ds", blockId: ID_T } },
   "money.remove":    { d: "Видалити операцію Гаманця (fin_ops) за id. Рух конверта й переказ — лише вручну в застосунку", f: { opId: ID_T } },
   "diary.remove":    { d: "Видалити запис щоденника за день ds (diary_entries_v1). Застосунок спитає людину", f: { ds: "ds" }, ask: true },
   "goal.move":       { d: "Поставити ціль на місце to (з 0) у списку цілей", f: { goalId: ID_T, to: "int" } },
@@ -111,6 +111,9 @@ const OPS = {
   "folder.order":    { d: "Поставити папку на місце to (з 0) серед папок того самого рівня", f: { folderKey: ID_T, to: "int" } },
   "table.row_move":  { d: "Переставити рядок таблиці row на місце to (обидва з 0)", f: { folderKey: ID_T, blockId: ID_T, row: "int", to: "int" } },
   "diary.add":       { d: "Запис у щоденник за день ds (без нього — сьогодні; майбутній — ні). Є текст дня — дописується через порожній рядок", f: { ds: "ds?", text: "text≤4000" } },
+  "plan.add":        { d: "Додати в План на день ds (без нього — сьогодні): з h — блок у сітці дня (h, endH — години 0–24 кроком 0.25, 19.5 = 19:30; без endH — година); без h — справа дня без часу. goalId — привʼязати до цілі (тоді «виконано» додає крок цілі); size S|M|L — розмір справи цілі. Зайнятий час — відмова зі списком. Результат key — id нового запису", f: { t: "text≤200", ds: "ds?", h: "hour?", endH: "hour?", goalId: IDQ, size: "size?" } },
+  "plan.done":       { d: "Відмітити блок чи справу Плану виконаним (done true) або зняти відмітку (false) — як галочка людини: привʼязана звичка чи крок цілі запишуться/знімуться. Блок, що записує дохід (link fin), — лише людина в застосунку", f: { ds: "ds", blockId: ID_T, done: "bool" } },
+  "plan.edit":       { d: "Змінити запис Плану дня ds: t — назва; h/endH — час блоку; toDs — перенести на інший день (виконане й повтор із шаблону — ні)", f: { ds: "ds", blockId: ID_T, t: "text≤200?", h: "hour?", endH: "hour?", toDs: "ds?" } },
   "money.start_set": { d: "Змінити суму стартового залишку (рукою його не видаляють — лише міняють суму, > 0). Без opId — залишок головної валюти", f: { amount: "num>0", opId: IDQ } },
 };
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
@@ -159,6 +162,8 @@ function checkField(type, v) {
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
   if (t === "ds") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? null : "день РРРР-ММ-ДД";
   if (t === "colty") return COL_TY.includes(v) ? null : "тип колонки — " + COL_TY.join(", ");
+  if (t === "hour") return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 24 ? null : "година 0–24 (19.5 = 19:30)";
+  if (t === "size") return ["S", "M", "L"].includes(v) ? null : "розмір S, M або L";
   if (t === "gkey") return typeof v === "string" && /^g_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ цілі — g_c_ і латинські літери чи цифри (до 36), напр. g_c_porsche";
   if (t === "cur") return typeof v === "string" && /^[A-Z]{3}$/.test(v) ? null : "валюта — три великі літери, напр. UAH, EUR";
   if (t === "fkey") return typeof v === "string" && /^f_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ папки — f_c_ і латинські літери чи цифри (до 36), напр. f_c_koncerty";
@@ -171,7 +176,7 @@ function checkField(type, v) {
   }
   return "невідомий тип поля";
 }
-const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", gkey: "свій ключ цілі g_c_…", cur: "валюта UAH/EUR/…", colty: "text|num|check|date|status" };
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", gkey: "свій ключ цілі g_c_…", hour: "година 0–24", size: "S|M|L", cur: "валюта UAH/EUR/…", colty: "text|num|check|date|status" };
 const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
 // усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
 function describeOp(op) {
@@ -188,6 +193,8 @@ function fieldSchema(t) {
   if (b === "emoji") return { type: "string", maxLength: 16 };
   if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
   if (b === "ds") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" };
+  if (b === "hour") return { type: "number", minimum: 0, maximum: 24 };
+  if (b === "size") return { enum: ["S", "M", "L"] };
   if (b === "gkey") return { type: "string", pattern: "^g_c_[A-Za-z0-9]{1,36}$" };
   if (b === "cur") return { type: "string", pattern: "^[A-Z]{3}$" };
   if (b === "fkey") return { type: "string", pattern: "^f_c_[A-Za-z0-9]{1,36}$" };
