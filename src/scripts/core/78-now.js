@@ -48,9 +48,13 @@
     const td=ymdLocal(), from=ymdLocal(new Date(Date.now()-30*864e5)), p=plData(), out=[];
     const bbd=p.blocksByDay||{};
     Object.keys(bbd).forEach(ds=>{ if(!(ds<td&&ds>=from)) return;
-      (Array.isArray(bbd[ds])?bbd[ds]:[]).forEach(b=>{ if(b&&!b.done&&!b.fromRecur&&typeof b.id==='string'&&String(b.t||'').trim()) out.push({kind:'b', ds, id:b.id, t:String(b.t)}); }); });
+      // звичку не переносять: її пропуск видно в трекері цілі (блок із link.type 'habit')
+      (Array.isArray(bbd[ds])?bbd[ds]:[]).forEach(b=>{ if(b&&!b.done&&!b.fromRecur&&!(b.link&&b.link.type==='habit')&&typeof b.id==='string'&&String(b.t||'').trim()) out.push({kind:'b', ds, id:b.id, t:String(b.t), ref:b}); }); });
     (p.tasks||[]).forEach(t=>{ if(!t||t.done||t.scope!=='day'||t.slotted||t.id==null) return;
-      const d=typeof pnTaskDate==='function'?pnTaskDate(t):String(t.date||''); if(d&&d<td) out.push({kind:'t', ds:d, id:String(t.id), t:String(t.t||'')}); });
+      const d=typeof pnTaskDate==='function'?pnTaskDate(t):String(t.date||'');
+      if(d){ if(d<td) out.push({kind:'t', ds:d, id:String(t.id), t:String(t.t||''), ref:t}); }
+      // справа, швидко записана у «Вхідні» (inbox:true, без дати): ds — день запису, лише для віку
+      else if(t.inbox&&String(t.t||'').trim()) out.push({kind:'t', ds:pnInboxDay(t), id:String(t.id), t:String(t.t||''), cap:true, ref:t}); });
     return out.sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:0);
   }
 

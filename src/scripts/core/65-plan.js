@@ -19,7 +19,12 @@
       flow:'Скажи Флоу…',flowDay:'Розпиши мені день',flowQuad:'Розклади мої справи по квадратах',flowWeek:'Сплануй мені тиждень',flowMonth:'Що головне цього місяця?',
       starOn:'У головне',starOff:'Прибрати з головного',starMax:'Головних уже три — спершу прибери одну',putQ:'Покласти в квадрат',qNone:'Прибрати з квадрата',
       folder:'Папка',noFolder:'Без папки',toHour:'Поставити на час',details:'Час і деталі',del:'Видалити',deleted:'Справу видалено',
-      old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?'},
+      old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?',
+      inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
+      inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
+      inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
+      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
+      inboxAge:n=>n<=0?'сьогодні':n>=7?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
       nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
@@ -33,7 +38,12 @@
       flow:'Ask Flow…',flowDay:'Plan my day',flowQuad:'Sort my tasks into the matrix',flowWeek:'Plan my week',flowMonth:'What matters most this month?',
       starOn:'Add to focus',starOff:'Remove from focus',starMax:'You already have three — remove one first',putQ:'Put in the matrix',qNone:'Remove from matrix',
       folder:'Folder',noFolder:'No folder',toHour:'Give it a time',details:'Time and details',del:'Delete',deleted:'Task deleted',
-      old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?'}
+      old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?',
+      inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
+      inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
+      inboxToday:'Today',inboxTom:'Tomorrow',inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
+      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
+      inboxAge:n=>n<=0?'today':n>=7?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
   const PN_DOWL={uk:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']};
@@ -62,7 +72,7 @@
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
   let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
-    if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
+    if(['day','week','month','year','inbox'].includes(u.per)) pnPer=u.per;
     // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
     if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
   function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
@@ -94,10 +104,14 @@
     if(!t||t.scope!=='day'||t.slotted) return null;
     const d=pnTaskDate(t), td=pnToday();
     if(d===ds) return {from:''};
+    // Вхідні (07.12.2026): справа без дати з inbox:true і прострочена невиконана живуть лише у вкладці «Вхідні»,
+    // на «Сьогодні» їх більше не тягнемо (раніше тягнули з міткою «з 4 гру»)
+    if(t.inbox&&!d) return null;
     if(ds===td&&!d) return {from:''};
-    if(ds===td&&d&&d<td&&!t.done) return {from:d};
     return null;
   }
+  // день, коли справу записали у Вхідні: з її id «t_<мс>_…» (дати в неї нема, а вік рахувати треба)
+  function pnInboxDay(t){ const m=/^t_(\d{10,})/.exec(String(t&&t.id||'')); return m?ymdLocal(new Date(+m[1])):pnToday(); }
   function pnItems(ds){
     const p=plData(), out=[];
     plBlocksFor(ds).forEach(b=>{ if(b) out.push({kind:'b',ref:b,id:String(b.id),t:b.t||'',done:!!b.done,folder:b.folder||'',h:+b.h||0,end:pnEnd(b)}); });
@@ -288,6 +302,8 @@
   }
   function pnHead(){
     const L=pnLang(), ds=pnDay();
+    if(pnPer==='inbox'){ const n=pnInboxList().length;
+      return [pnT('inboxHead'), n?n+' '+(L==='en'?(n===1?'item':'items'):pluralUk(n,'справа','справи','справ')):pnT('inboxAll')]; }
     if(pnPer==='day'){ const d=new Date(ds+'T12:00:00');
       return [ds===pnToday()?pnT('today')+' · '+PN_DOWL[L][pnDowI(ds)]:PN_DOWL[L][pnDowI(ds)], L==='en'?PN_MON.en[d.getMonth()]+' '+d.getDate():d.getDate()+' '+PN_MONG.uk[d.getMonth()]]; }
     if(pnPer==='week'){ const mon=pnMon(ds), sun=pnAdd(mon,6), a=new Date(mon+'T12:00:00'), b=new Date(sun+'T12:00:00');
@@ -296,6 +312,50 @@
     const ym=pnYm||pnToday().slice(0,7);
     if(pnPer==='month') return [ym.slice(0,4), PN_MON[L][+ym.slice(5,7)-1]];
     return [pnT('yearSoon'), ym.slice(0,4)];
+  }
+  /* ─── Вхідні (07.12.2026) ───
+     НІЧОГО НЕ ПЕРЕНОСИМО при старті: «Вхідні» = прострочені справи й блоки (їх уже рахує nwOverdue, 78-now.js)
+     плюс справи, швидко записані сюди (inbox:true, без дати). Пишемо лише після дії людини, через ядро:
+     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.remove (обидва з «Скасувати»). */
+  function pnInboxList(){
+    let L=[]; try{ L=(typeof nwOverdue==='function'?nwOverdue():[]).slice(); }catch(e){ console.error('pnInboxList',e); }
+    return L.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);   // найстаріші зверху
+  }
+  function pnDaysBetween(a,b){ return Math.max(0,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)); }
+  function pnInboxGoal(x){
+    const r=x.ref||{}, gid=x.kind==='b'?(r.link&&r.link.goalId):r.goalId; let g=null;
+    try{ g=gid!=null&&gid!==''&&typeof jnGoalById==='function'?jnGoalById(gid):null; }catch(_){}
+    return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
+  }
+  function pnInboxRow(x){
+    const n=pnDaysBetween(x.ds,pnToday()), old=n>=7, g=pnInboxGoal(x);
+    return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
+      <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
+      <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
+      <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
+  }
+  function pnInboxHTML(){
+    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=7), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<7);
+    const cap=`<div class="pn-add pn-glass"><input id="pnIbIn" maxlength="200" placeholder="${esc(pnT('inboxCap'))}" aria-label="${esc(pnT('inboxCap'))}"><button class="pn-ib-go" data-pnibadd>${esc(pnT('inboxAdd'))}</button></div>`;
+    let list='';
+    if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
+    if(fresh.length) list+=`<div class="pn-ib-g">${esc(pnT('inboxNew'))}</div>`+fresh.map(pnInboxRow).join('');
+    if(!L.length) list=`<div class="pn-empty pn-glass pn-ib-empty"><b>${esc(pnT('inboxEmpty'))}</b><span>${esc(pnT('inboxEmptySub'))}</span></div>`;
+    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div><p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
+  }
+  function pnInboxAdd(v){
+    v=String(v||'').trim().slice(0,200);
+    if(!v){ const i=document.getElementById('pnIbIn'); if(i){ i.placeholder=pnT('inboxEmptyIn'); try{ i.focus({preventScroll:true}); }catch(_){} } return; }
+    const p=plData();
+    p.tasks.push({id:'t_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),scope:'day',t:v,c:'val',p:2,tag:'',done:false,open:false,subs:[],inbox:true});
+    pnSave(); pnRender(); try{ if(typeof nwRender==='function') nwRender(); }catch(_){}
+    const i=document.getElementById('pnIbIn'); if(i) try{ i.focus({preventScroll:true}); }catch(_){}
+  }
+  function pnInboxAct(act,row,toDs){
+    if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+    const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
+    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
+    Promise.resolve(run).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
   }
   function pnStrip(){
     const ds=pnDay(), mon=pnMon(ds), td=pnToday(), L=pnLang();
@@ -309,13 +369,14 @@
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
     const [sm,bg]=pnHead();
-    const per=[['day','day'],['week','week'],['month','month'],['year','year']].map(([k])=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
+    let ibN=0; try{ ibN=pnInboxList().length; }catch(_){}
+    const per=[['day','day'],['week','week'],['month','month'],['year','year'],['inbox','inbox']].map(([k])=>`<button class="${pnPer===k?'on':''}${k==='inbox'&&ibN&&pnPer!=='inbox'?' has':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}${k==='inbox'&&ibN?`<i class="pn-cnt">${ibN}</i>`:''}</button>`).join('');
     const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
     try{
       if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnView==='now'?pnNowHTML(pnDay()):pnMainHTML(pnDay());
-      else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else body=pnYearHTML();
+      else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else if(pnPer==='inbox') body=pnInboxHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
     box.innerHTML=`<div class="pn-seg pn-glass" role="group">${per}</div>
@@ -390,6 +451,14 @@
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });
+    on('[data-pnib]',el=>{ const row=el.closest('[data-pnibrow]'); if(!row) return; const a=el.dataset.pnib;
+      if(a==='today') pnInboxAct('edit',row,pnToday());
+      else if(a==='tom') pnInboxAct('edit',row,pnAdd(pnToday(),1));
+      else if(a==='drop') pnInboxAct('drop',row);
+      else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
+        try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
+    on('[data-pnibadd]',()=>{ const i=document.getElementById('pnIbIn'); pnInboxAdd(i?i.value:''); });
+    { const i=c.querySelector('#pnIbIn'); if(i) i.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); pnInboxAdd(i.value); } }); }
     on('[data-pnview]',el=>{ pnView=el.dataset.pnview; pnRemember(); pnRender(); pnTop(); });
     on('[data-pngo]',el=>{ const d=el.dataset.pngo; pnDs=d===pnToday()?'':d; pnPer='day'; pnRemember(); pnRender(); });
     on('[data-pnstep]',el=>{ const d=pnAdd(pnDay(),+el.dataset.pnstep); pnDs=d===pnToday()?'':d; pnRender(); });
@@ -424,6 +493,7 @@
   }catch(e){ console.error('goPlan',e); } }
   // дані підтягнулись з хмари — якщо План відкритий, перемальовуємо
   try{ document.addEventListener('flowsync',()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}
+  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}   // «Скасувати» з тосту ядра теж перемальовує План
   /* 19.11.2026: кнопка «Журнал» у нижній панелі й бічному меню стала «Планер» і веде сюди (id лишились navJournal /
      data-dnav="journal" — на них спирається підсвітка в show()). Журнал героя відкривається з віджетів і посилань (goJournal).
      Цей файл іде після 41-journal.js, тож обробник тут перекриває старий. */

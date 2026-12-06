@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 121 |
-| Рядків JS | 52794 |
+| Рядків JS | 52868 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13784 |
-| Сутностей верхнього рівня | 4169 |
+| Рядків CSS | 13812 |
+| Сутностей верхнього рівня | 4177 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -97,7 +97,7 @@
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
-| `src/scripts/core/65-plan.js` | 432 | 65 |
+| `src/scripts/core/65-plan.js` | 502 | 73 |
 | `src/scripts/core/66-year-planner.js` | 1240 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
@@ -110,7 +110,7 @@
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/core/77-mcp-inbox.js` | 335 | 32 |
-| `src/scripts/core/78-now.js` | 217 | 20 |
+| `src/scripts/core/78-now.js` | 221 | 20 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -199,7 +199,7 @@
 | `src/styles/core/39-folder-canvas.css` | 43 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 200 | 0 |
-| `src/styles/core/42-plan.css` | 210 | 2 |
+| `src/styles/core/42-plan.css` | 238 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 279 | 0 |
@@ -3653,75 +3653,83 @@
 | `txLead` | функція | `src/scripts/core/64-rich-text.js:149` |
 | `txChipCard` | функція | `src/scripts/core/64-rich-text.js:156` |
 
-### `src/scripts/core/65-plan.js` — 65 сутностей
+### `src/scripts/core/65-plan.js` — 73 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `PN_TXT` | обʼєкт | `src/scripts/core/65-plan.js:8` |
-| `PN_DOW` | обʼєкт | `src/scripts/core/65-plan.js:38` |
-| `PN_DOWL` | обʼєкт | `src/scripts/core/65-plan.js:39` |
-| `PN_MON` | обʼєкт | `src/scripts/core/65-plan.js:40` |
-| `PN_MONG` | обʼєкт | `src/scripts/core/65-plan.js:42` |
-| `PN_QC` | обʼєкт | `src/scripts/core/65-plan.js:43` |
-| `PN_FC` | масив | `src/scripts/core/65-plan.js:44` |
-| `PN_ICO` | обʼєкт | `src/scripts/core/65-plan.js:45` |
-| `pnLang` | функція | `src/scripts/core/65-plan.js:59` |
-| `pnT` | функція | `src/scripts/core/65-plan.js:60` |
-| `pnPer` | значення | `src/scripts/core/65-plan.js:63` |
-| `pnRemember` | функція | `src/scripts/core/65-plan.js:68` |
-| `pnToday` | функція | `src/scripts/core/65-plan.js:70` |
-| `pnDay` | функція | `src/scripts/core/65-plan.js:71` |
-| `pnAdd` | функція | `src/scripts/core/65-plan.js:72` |
-| `pnMon` | функція | `src/scripts/core/65-plan.js:73` |
-| `pnDowI` | функція | `src/scripts/core/65-plan.js:74` |
-| `pnHM` | функція | `src/scripts/core/65-plan.js:75` |
-| `pnEnd` | функція | `src/scripts/core/65-plan.js:76` |
-| `pnRaw` | функція | `src/scripts/core/65-plan.js:78` |
-| `pnFolder` | функція | `src/scripts/core/65-plan.js:80` |
-| `pnFolderColor` | функція | `src/scripts/core/65-plan.js:81` |
-| `pnTaskDate` | функція | `src/scripts/core/65-plan.js:92` |
-| `pnTaskOn` | функція | `src/scripts/core/65-plan.js:93` |
-| `pnItems` | функція | `src/scripts/core/65-plan.js:101` |
-| `pnDayRead` | функція | `src/scripts/core/65-plan.js:108` |
-| `pnFind` | функція | `src/scripts/core/65-plan.js:114` |
-| `pnChip` | функція | `src/scripts/core/65-plan.js:116` |
-| `pnCheck` | функція | `src/scripts/core/65-plan.js:120` |
-| `pnStarBtn` | функція | `src/scripts/core/65-plan.js:121` |
-| `pnMeta` | функція | `src/scripts/core/65-plan.js:122` |
-| `pnRow` | функція | `src/scripts/core/65-plan.js:131` |
-| `pnMainHTML` | функція | `src/scripts/core/65-plan.js:138` |
-| `pnNowStars` | функція | `src/scripts/core/65-plan.js:161` |
-| `pnNowPick` | функція | `src/scripts/core/65-plan.js:162` |
-| `pnNowC` | значення | `src/scripts/core/65-plan.js:169` |
-| `pnNowHTML` | функція | `src/scripts/core/65-plan.js:170` |
-| `pnNowWait` | функція | `src/scripts/core/65-plan.js:194` |
-| `pnNowGo` | функція | `src/scripts/core/65-plan.js:195` |
-| `pnNowDone` | функція | `src/scripts/core/65-plan.js:202` |
-| `pnShort` | функція | `src/scripts/core/65-plan.js:207` |
-| `pnAddHTML` | функція | `src/scripts/core/65-plan.js:208` |
-| `pnHoursHTML` | функція | `src/scripts/core/65-plan.js:211` |
-| `pnQuadHTML` | функція | `src/scripts/core/65-plan.js:226` |
-| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:241` |
-| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:256` |
-| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:272` |
-| `pnRing` | функція | `src/scripts/core/65-plan.js:285` |
-| `pnHead` | функція | `src/scripts/core/65-plan.js:289` |
-| `pnStrip` | функція | `src/scripts/core/65-plan.js:300` |
-| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:305` |
-| `pnRender` | функція | `src/scripts/core/65-plan.js:309` |
-| `pnSave` | функція | `src/scripts/core/65-plan.js:333` |
-| `pnSplit` | функція | `src/scripts/core/65-plan.js:334` |
-| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:335` |
-| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:341` |
-| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:347` |
-| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:354` |
-| `pnOpen` | функція | `src/scripts/core/65-plan.js:360` |
-| `pnAddTask` | функція | `src/scripts/core/65-plan.js:378` |
-| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:386` |
-| `pnBind` | функція | `src/scripts/core/65-plan.js:390` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:415` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:416` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:419` |
+| `PN_DOW` | обʼєкт | `src/scripts/core/65-plan.js:48` |
+| `PN_DOWL` | обʼєкт | `src/scripts/core/65-plan.js:49` |
+| `PN_MON` | обʼєкт | `src/scripts/core/65-plan.js:50` |
+| `PN_MONG` | обʼєкт | `src/scripts/core/65-plan.js:52` |
+| `PN_QC` | обʼєкт | `src/scripts/core/65-plan.js:53` |
+| `PN_FC` | масив | `src/scripts/core/65-plan.js:54` |
+| `PN_ICO` | обʼєкт | `src/scripts/core/65-plan.js:55` |
+| `pnLang` | функція | `src/scripts/core/65-plan.js:69` |
+| `pnT` | функція | `src/scripts/core/65-plan.js:70` |
+| `pnPer` | значення | `src/scripts/core/65-plan.js:73` |
+| `pnRemember` | функція | `src/scripts/core/65-plan.js:78` |
+| `pnToday` | функція | `src/scripts/core/65-plan.js:80` |
+| `pnDay` | функція | `src/scripts/core/65-plan.js:81` |
+| `pnAdd` | функція | `src/scripts/core/65-plan.js:82` |
+| `pnMon` | функція | `src/scripts/core/65-plan.js:83` |
+| `pnDowI` | функція | `src/scripts/core/65-plan.js:84` |
+| `pnHM` | функція | `src/scripts/core/65-plan.js:85` |
+| `pnEnd` | функція | `src/scripts/core/65-plan.js:86` |
+| `pnRaw` | функція | `src/scripts/core/65-plan.js:88` |
+| `pnFolder` | функція | `src/scripts/core/65-plan.js:90` |
+| `pnFolderColor` | функція | `src/scripts/core/65-plan.js:91` |
+| `pnTaskDate` | функція | `src/scripts/core/65-plan.js:102` |
+| `pnTaskOn` | функція | `src/scripts/core/65-plan.js:103` |
+| `pnInboxDay` | функція | `src/scripts/core/65-plan.js:114` |
+| `pnItems` | функція | `src/scripts/core/65-plan.js:115` |
+| `pnDayRead` | функція | `src/scripts/core/65-plan.js:122` |
+| `pnFind` | функція | `src/scripts/core/65-plan.js:128` |
+| `pnChip` | функція | `src/scripts/core/65-plan.js:130` |
+| `pnCheck` | функція | `src/scripts/core/65-plan.js:134` |
+| `pnStarBtn` | функція | `src/scripts/core/65-plan.js:135` |
+| `pnMeta` | функція | `src/scripts/core/65-plan.js:136` |
+| `pnRow` | функція | `src/scripts/core/65-plan.js:145` |
+| `pnMainHTML` | функція | `src/scripts/core/65-plan.js:152` |
+| `pnNowStars` | функція | `src/scripts/core/65-plan.js:175` |
+| `pnNowPick` | функція | `src/scripts/core/65-plan.js:176` |
+| `pnNowC` | значення | `src/scripts/core/65-plan.js:183` |
+| `pnNowHTML` | функція | `src/scripts/core/65-plan.js:184` |
+| `pnNowWait` | функція | `src/scripts/core/65-plan.js:208` |
+| `pnNowGo` | функція | `src/scripts/core/65-plan.js:209` |
+| `pnNowDone` | функція | `src/scripts/core/65-plan.js:216` |
+| `pnShort` | функція | `src/scripts/core/65-plan.js:221` |
+| `pnAddHTML` | функція | `src/scripts/core/65-plan.js:222` |
+| `pnHoursHTML` | функція | `src/scripts/core/65-plan.js:225` |
+| `pnQuadHTML` | функція | `src/scripts/core/65-plan.js:240` |
+| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:255` |
+| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:270` |
+| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:286` |
+| `pnRing` | функція | `src/scripts/core/65-plan.js:299` |
+| `pnHead` | функція | `src/scripts/core/65-plan.js:303` |
+| `pnInboxList` | функція | `src/scripts/core/65-plan.js:320` |
+| `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:324` |
+| `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:325` |
+| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:330` |
+| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:337` |
+| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:346` |
+| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:354` |
+| `pnStrip` | функція | `src/scripts/core/65-plan.js:360` |
+| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:365` |
+| `pnRender` | функція | `src/scripts/core/65-plan.js:369` |
+| `pnSave` | функція | `src/scripts/core/65-plan.js:394` |
+| `pnSplit` | функція | `src/scripts/core/65-plan.js:395` |
+| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:396` |
+| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:402` |
+| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:408` |
+| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:415` |
+| `pnOpen` | функція | `src/scripts/core/65-plan.js:421` |
+| `pnAddTask` | функція | `src/scripts/core/65-plan.js:439` |
+| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:447` |
+| `pnBind` | функція | `src/scripts/core/65-plan.js:451` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:484` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:485` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:488` |
 
 ### `src/scripts/core/66-year-planner.js` — 138 сутностей
 
@@ -4075,21 +4083,21 @@
 | `nwReady` | функція | `src/scripts/core/78-now.js:37` |
 | `nwStars` | функція | `src/scripts/core/78-now.js:40` |
 | `nwOverdue` | функція | `src/scripts/core/78-now.js:47` |
-| `nwMain` | значення | `src/scripts/core/78-now.js:57` |
-| `nwHTML` | функція | `src/scripts/core/78-now.js:58` |
-| `nwLS` | функція | `src/scripts/core/78-now.js:85` |
-| `nwEveH` | функція | `src/scripts/core/78-now.js:86` |
-| `nwEveOn` | функція | `src/scripts/core/78-now.js:87` |
-| `nwTmr` | функція | `src/scripts/core/78-now.js:88` |
-| `nwDayItems` | функція | `src/scripts/core/78-now.js:90` |
-| `nwDayMoney` | функція | `src/scripts/core/78-now.js:96` |
-| `nwEveHTML` | функція | `src/scripts/core/78-now.js:103` |
-| `nwEveBind` | функція | `src/scripts/core/78-now.js:122` |
-| `nwRender` | функція | `src/scripts/core/78-now.js:143` |
-| `nwBind` | функція | `src/scripts/core/78-now.js:158` |
-| `nwOdRow` | функція | `src/scripts/core/78-now.js:177` |
-| `nwOdAct` | функція | `src/scripts/core/78-now.js:185` |
-| `nwOverdueSheet` | функція | `src/scripts/core/78-now.js:191` |
+| `nwMain` | значення | `src/scripts/core/78-now.js:61` |
+| `nwHTML` | функція | `src/scripts/core/78-now.js:62` |
+| `nwLS` | функція | `src/scripts/core/78-now.js:89` |
+| `nwEveH` | функція | `src/scripts/core/78-now.js:90` |
+| `nwEveOn` | функція | `src/scripts/core/78-now.js:91` |
+| `nwTmr` | функція | `src/scripts/core/78-now.js:92` |
+| `nwDayItems` | функція | `src/scripts/core/78-now.js:94` |
+| `nwDayMoney` | функція | `src/scripts/core/78-now.js:100` |
+| `nwEveHTML` | функція | `src/scripts/core/78-now.js:107` |
+| `nwEveBind` | функція | `src/scripts/core/78-now.js:126` |
+| `nwRender` | функція | `src/scripts/core/78-now.js:147` |
+| `nwBind` | функція | `src/scripts/core/78-now.js:162` |
+| `nwOdRow` | функція | `src/scripts/core/78-now.js:181` |
+| `nwOdAct` | функція | `src/scripts/core/78-now.js:189` |
+| `nwOverdueSheet` | функція | `src/scripts/core/78-now.js:195` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 

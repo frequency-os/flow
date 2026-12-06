@@ -32,6 +32,11 @@
   .pn-seg{display:flex;gap:2px;padding:3px;border-radius:16px;margin-bottom:14px;}
   .pn-seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:13px;font-size:14px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
   .pn-seg button.on{background:var(--pn-on);color:var(--pn-tx);box-shadow:0 1px 4px rgba(0,0,0,.14);}
+  /* п'ять вкладок (День · Тиждень · Місяць · Рік · Вхідні): на вузькому екрані трохи дрібніше, лічильник — кружечок */
+  .pn-seg button{padding:0 2px;white-space:nowrap;}
+  @media (max-width:420px){.pn-seg button{font-size:12.5px;}}
+  .pn-cnt{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--pn-acc);color:#fff;font-size:11px;font-weight:700;line-height:1.35;}
+  .pn-seg button.has{color:var(--pn-tx);}
   .pn-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 4px 12px;}
   .pn-top small{display:block;font-size:12px;font-weight:650;color:var(--pn-tx2);text-transform:uppercase;letter-spacing:.06em;}
   .pn-top strong{display:block;font-size:28px;font-weight:750;letter-spacing:-.025em;line-height:1.12;}
@@ -208,3 +213,26 @@
   .pn-nx-later{min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--pn-sep);background:transparent;color:var(--pn-tx);font-size:16px;font-weight:650;cursor:pointer;}
   .pn-nx-note{margin:12px 6px 0;font-size:14px;line-height:1.45;color:var(--pn-tx2);}
   .pn-nx-plan{display:block;margin:10px 0 0;min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--pn-acc);font-size:15px;font-weight:650;cursor:pointer;}
+
+  /* ── Вхідні (07.12.2026) ── */
+  .pn-ib-hint{margin:0 0 4px;}
+  .pn-ib-go{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--pn-tx);color:var(--pn-wall-c,#fff);font-weight:650;font-size:14px;cursor:pointer;}
+  html:not(.t-light) .pn-ib-go{color:#111;}
+  .pn-ib-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .pn-ib-g{font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--pn-tx3);margin:6px 2px -2px;}
+  .pn-ib-g.old{color:#ff9f0a;}
+  .pn-ib{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+  .pn-ib.old{border-color:rgba(255,159,10,.55);}
+  .pn-ib-t{display:flex;align-items:center;gap:9px;}
+  .pn-ib-t b{flex:1;min-width:0;font-size:15px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;}
+  .pn-ib-t .pn-dot{flex:none;width:9px;height:9px;border-radius:50%;}
+  .pn-ib-age{flex:none;font-size:11.5px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--pn-on);color:var(--pn-tx2);white-space:nowrap;}
+  .pn-ib.old .pn-ib-age{background:rgba(255,159,10,.18);color:#ff9f0a;}
+  .pn-ib-s{font-size:12px;color:var(--pn-tx2);padding-left:18px;margin-top:-4px;}
+  .pn-ib-a{display:flex;gap:6px;}
+  .pn-ib-a button{min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 12px;font-size:13px;font-weight:600;color:var(--pn-tx);cursor:pointer;}
+  .pn-ib-a button.p{background:var(--pn-acc);border-color:var(--pn-acc);color:#fff;}
+  .pn-ib-a button.x{margin-left:auto;width:44px;padding:0;color:var(--pn-tx2);}
+  .pn-ib-empty{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center;padding:26px 16px;}
+  .pn-ib-empty b{font-size:16px;color:var(--pn-tx);}
+  .pn-ib-note{font-size:12px;line-height:1.4;color:var(--pn-tx2);margin:14px 2px 0;padding:10px 12px;border-radius:12px;background:var(--pn-on);}
