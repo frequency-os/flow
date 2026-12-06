@@ -18,6 +18,19 @@
     const pym=ymOffset(ym, workLag||0), [y,m]=pym.split('-').map(Number), dim=new Date(y,m,0).getDate();
     return pym+'-'+String(Math.min(Math.max(parseInt(workPayday)||dim,1),dim)).padStart(2,'0');
   }
+  /* найближча невиплачена зарплата з Роботи (06.12.2026) — для Гаманця: «можна до зарплати» і «очікую ~X».
+     Дивимось 4 місяці назад + поточний: є зароблене, ще не все прийшло. overdue — брати й ті, чия дата вже минула.
+     {ym, ymd — дата виплати, amt — скільки ще чекаємо, у валюті Роботи} або null. Лише читає. */
+  function workNextPay(overdue){
+    const td=ymdLocal(); let best=null;
+    for(let off=-4;off<=0;off++){
+      const ym=ymOffset(td.slice(0,7),off); let st; try{ st=salState(ym); }catch(_){ continue; }
+      if(!(st.earned>0)||st.done||!(st.left>0)) continue;
+      const d=workPayDate(ym); if(!overdue&&d<td) continue;
+      if(!best||d<best.ymd) best={ym, ymd:d, amt:st.left};
+    }
+    return best;
+  }
   // рахунок для зарплати, якщо він ще живий у Гаманці; інакше головний
   function workAccList(){ try{ return accList().filter(a=>a&&!a.ghost); }catch(_){ return []; } }
   function workAccId(){ return workAccList().some(a=>a.id===workAcc)?workAcc:'main'; }

@@ -6,6 +6,7 @@
   .wl-card>b{font-size:36px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;}
   .wl-sp{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;opacity:.95;}
   .wl-sp b{font-weight:800;}
+  .wl-sp .wl-exp{opacity:.72;}   /* «очікую ~X» — ще не гроші, тому тихіше (06.12.2026) */
   .wl-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
   .wl-acts button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;min-height:46px;padding:0 6px;display:grid;place-items:center;border-radius:15px;
     font-size:14px;font-weight:800;color:var(--text);background:var(--card);border:1px solid var(--line);}

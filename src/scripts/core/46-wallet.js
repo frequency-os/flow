@@ -54,7 +54,7 @@
     let envAll=0; try{ envAll=Math.max(0,envTotalSaved()); }catch(_){} const envOther=Math.max(0,Math.round((envAll-pz)*100)/100);
     const sub=document.getElementById('finSub'); if(sub) sub.textContent='гаманець героя · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase();
     const csD=wlCanSpend(ym);
-    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlCanTitle(csD))}</small><b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b><span class="wl-sp"><span>усього <b>${wlMoney(bal+envAll)}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> на день</span>`:''}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
+    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlT('Є зараз','You have now'))}</small><b>${bal+envAll<0?'−':''}${wlMoney(Math.abs(bal+envAll))}</b><span class="wl-sp"><span>${esc(wlCanTitle(csD,true))}: <b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> ${esc(wlT('на день · ще '+csD.left+' '+pluralUk(csD.left,'день','дні','днів'),'a day · '+csD.left+(csD.left===1?' day':' days')))}</span>`:''}${wlExpectHTML()}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
       ${wlChipsHTML()}
       <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlxfer aria-label="Переказ між рахунками">⇄</button></div>${wlQuickHTML()}
       <button class="wl-work" data-wlwork><span>⏱</span><b>Робота</b><small>години й зарплата</small><i aria-hidden="true">›</i></button>
@@ -297,15 +297,31 @@
     else if(P.pay){ pay=wlPayWin(P.pay); d=pay.left; until=pay.ymd;
       let free=0; try{ free=booksOn()?bookSpendable('personal'):walletSpendable(); }catch(_){ free=walletBalance(); }
       val=free-pay.rec-P.keep; }
-    else { try{ val=typeof rlForecast==='function'?rlForecast(ym):walletBalance(); }catch(_){ val=walletBalance(); } val-=P.keep; }
+    else {
+      // без ліміту й без числа в налаштуваннях (06.12.2026): до наступної зарплати з Роботи, а як її нема — до кінця місяця;
+      // рахуємо зі справжніх вільних грошей мінус регулярні до тієї дати. Прогноз Плану (з очікуваними доходами) — лише у вкладці «План»
+      let wp=null; try{ wp=typeof workNextPay==='function'?workNextPay(false):null; }catch(_){}
+      const [wy,wm,wd]=(wp?wp.ymd:'').split('-').map(Number);
+      pay=wlPayWinTo(wp?new Date(wy,wm-1,wd):new Date(y,m,1)); if(wp) pay.src='work';
+      let free=0; try{ free=booksOn()?bookSpendable('personal'):walletSpendable(); }catch(_){ free=walletBalance(); }
+      val=free-pay.rec-P.keep;
+      if(wp){ d=pay.left; until=pay.ymd; } else { until=untilMonth; pay=null; }
+    }
     val=Math.round((+val||0)*100)/100;
     return {val, lim, spent, dim, left:d, perDay: val>0?Math.floor(val/d):0, pay, keep:lim?0:P.keep, until};
+  }
+  // «очікую ~X» — найближча невиплачена зарплата з Роботи; у баланс не входить, доки людина не позначить «Прийшла» (06.12.2026)
+  function wlExpectHTML(){
+    let w=null; try{ w=typeof workNextPay==='function'?workNextPay(true):null; }catch(_){}
+    if(!w||!(w.amt>0)) return '';
+    const late=w.ymd<ymdLocal();
+    return `<span class="wl-exp">${esc(late?wlT('мала прийти','was due'):wlT('очікую','expected'))} <b>~${esc(money(w.amt, finCurCode(workCur)))}</b> · ${esc(jnDateTxt(w.ymd))}</span>`;
   }
   function wlCanTitle(cs,short){ return cs.pay?(short?wlT('Можна витратити до зарплати','Left until payday'):wlT('Можна витратити до зарплати · '+cs.left+' '+pluralUk(cs.left,'день','дні','днів'),'Left until payday · '+cs.left+(cs.left===1?' day':' days')))
     :wlT('Можна витратити до '+jnDateTxt(cs.until),'Left to spend until '+jnDateTxt(cs.until)); }
   function wlCanHow(cs){ const k=cs.keep?wlT(' · '+wlMoney(cs.keep)+' не чіпаю',' · '+wlMoney(cs.keep)+' kept aside'):'';
     return cs.pay?wlT((cs.pay.rec?'мінус регулярні '+wlMoney(cs.pay.rec):'вільні зараз')+k+' · налаштування ›','free now'+(cs.pay.rec?' − bills '+wlMoney(cs.pay.rec):'')+k+' · settings ›')
-      :wlT('за прогнозом Плану'+k+' · свій ліміт ›','from your Plan'+k+' · set a limit ›'); }
+      :wlT('вільні мінус регулярні до кінця місяця'+k+' · свій ліміт ›','free now minus bills this month'+k+' · set a limit ›'); }
   function wlSimpleHTML(){
     const ym=wlYm(), cs=wlCanSpend(ym), today=ymdLocal(), neg=cs.val<0;
     const until=wlCanTitle(cs,true);
@@ -370,7 +386,7 @@
     const P=o=>opInBook(o,'personal'), a=wlAgg(wlMonthOps(ym).filter(P)), pa=wlAgg(wlMonthOps(pym).filter(P)), cs=wlCanSpend(ym), L=[];
     L.push('Місяць '+ym+': доходи '+wlMoney(a.inc)+', витрати '+wlMoney(a.out)+' (минулий місяць: доходи '+wlMoney(pa.inc)+', витрати '+wlMoney(pa.out)+')');
     try{ const A=accList().filter(x=>bookOf(x)==='personal'); if(A.length>1) L.push('Рахунки: '+A.map(a=>a.name+' '+wlMoney(accBalance(a.id))+(a.kind==='save'?' (накопичення)':'')).join('; ')); }catch(_){}
-    L.push('Вільно на рахунку '+wlMoney(booksOn()?bookBalance('personal'):walletBalance())+'; можна витратити '+(cs.pay?'до зарплати ('+cs.pay.ymd+')':'до кінця місяця')+' '+wlMoney(cs.val)+(cs.lim?' (свій ліміт '+wlMoney(cs.lim)+')':cs.pay?' (вільні зараз мінус регулярні до зарплати)':' (прогноз Плану)')+(cs.keep?', подушка '+wlMoney(cs.keep)+' не рахується':'')+', днів лишилось '+cs.left);
+    L.push('Вільно на рахунку '+wlMoney(booksOn()?bookBalance('personal'):walletBalance())+'; можна витратити '+(cs.pay?'до зарплати ('+cs.pay.ymd+')':'до кінця місяця')+' '+wlMoney(cs.val)+(cs.lim?' (свій ліміт '+wlMoney(cs.lim)+')':cs.pay?' (вільні зараз мінус регулярні до зарплати)':' (вільні мінус регулярні до кінця місяця)')+(cs.keep?', подушка '+wlMoney(cs.keep)+' не рахується':'')+', днів лишилось '+cs.left);
     const prev=new Map(wlMonthCats(pym).map(c=>[c.k,c.sum]));
     const cats=wlMonthCats(ym).slice(0,8);
     if(cats.length) L.push('Витрати за категоріями: '+cats.map(c=>c.label+' '+wlMoney(c.sum)+(prev.has(c.k)?' (було '+wlMoney(prev.get(c.k))+')':'')).join('; '));
@@ -792,9 +808,15 @@
   function wlPayWin(day){
     const n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
     let nx=new Date(d0.getFullYear(),d0.getMonth(),day); if(nx<=d0) nx=new Date(d0.getFullYear(),d0.getMonth()+1,day);
+    return wlPayWinTo(nx);
+  }
+  // вікно від сьогодні до дати nx (не включно): дні й регулярні платежі, що випадуть до неї (дивимось до 3 місяців уперед)
+  function wlPayWinTo(nx){
+    const n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    nx=new Date(nx.getFullYear(),nx.getMonth(),nx.getDate()); if(nx<=d0) nx=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+1);
     const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
     let rec=0; try{ rlRecurring().forEach(r=>{ const rd=recDayOf(r); if(!rd) return;
-      [0,1].forEach(k=>{ const y=d0.getFullYear(), m=d0.getMonth()+k, dim=new Date(y,m+1,0).getDate(), c=new Date(y,m,Math.min(rd,dim));
+      [0,1,2,3].forEach(k=>{ const y=d0.getFullYear(), m=d0.getMonth()+k, dim=new Date(y,m+1,0).getDate(), c=new Date(y,m,Math.min(rd,dim));
         if(c>=d0&&c<nx&&r.lastYM!==ymOf(c)) rec+=+r.amount||0; }); }); }catch(_){}
     return {nx, ymd:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0'), left:Math.max(1,Math.round((nx-d0)/864e5)), rec:Math.round(rec*100)/100};
   }
