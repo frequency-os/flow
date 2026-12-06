@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-06-1147-59864d1';
+  var BUILD='2026-12-06-1259-0512d6c';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -3825,7 +3825,7 @@
     color:var(--text);font:700 14px Manrope;cursor:pointer;}
   .wk-tophint{font:600 13px Manrope;color:var(--muted);}
 
-  .wk-inputs{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px;}
+  .wk-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;margin-bottom:13px;}
   .wk-inp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;}
   .wk-inp-lab{font:800 11px Manrope;letter-spacing:.06em;color:var(--muted);margin-bottom:11px;}
   .wk-inp-field{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);
@@ -3951,6 +3951,7 @@
   .wk-inputs.compact .wk-inp-lab{margin-bottom:8px;font-size:10px;}
   .wk-inputs.compact .wk-inp-field{padding:9px 11px;border-radius:10px;}
   .wk-inputs.compact .wk-inp-field input{font:800 15px Manrope;}
+  .wk-inp-field select{flex:1;min-width:0;width:100%;background:transparent;border:none;outline:none;color:var(--text);font:800 13px Manrope;-webkit-appearance:none;appearance:none;text-overflow:ellipsis;}
   .wk-inputs.compact .wk-suffix{font:700 11px Manrope;}
   .wk-salary.compact{padding:14px;border-radius:15px;margin-bottom:14px;}
   .wk-salary.compact .wk-salary-amt{font:800 24px Manrope;margin-bottom:4px;}
@@ -8338,6 +8339,7 @@
   .wl-card>b{font-size:36px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;}
   .wl-sp{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;opacity:.95;}
   .wl-sp b{font-weight:800;}
+  .wl-sp .wl-exp{opacity:.72;}   /* «очікую ~X» — ще не гроші, тому тихіше (06.12.2026) */
   .wl-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
   .wl-acts button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;min-height:46px;padding:0 6px;display:grid;place-items:center;border-radius:15px;
     font-size:14px;font-weight:800;color:var(--text);background:var(--card);border:1px solid var(--line);}
@@ -8599,6 +8601,9 @@
   .wl-quick{margin:10px 0 4px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;}
   .wl-quick-h{font-size:13px;font-weight:800;color:var(--muted);}
   .wl-q-sums{display:flex;gap:6px;}
+  .wl-q-cats{margin:2px 0;}
+  .wl-q-cats button{min-height:40px;}
+  .wl-s-envh{display:block;margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--muted);}   /* категорії витрат (06.12.2026) замість швидких сум */
   .wl-q-sums button{all:unset;cursor:pointer;flex:1;box-sizing:border-box;min-height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
   .wl-s-form .wl-q-sums{margin:8px 0 2px;}
   .wl-q-freq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);}
@@ -10380,6 +10385,20 @@
   .bsw-tks i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;opacity:.5;box-sizing:border-box;}
   .bsw-tks .on{text-decoration:line-through;opacity:.6;}
   .bsw-tks .on i{border:0;opacity:1;}
+
+  /* ─── «Зараз» (06.12.2026, варіант А «Одна дія», 65-plan.js pnNowHTML) ───
+     Сміливість — одна: велика назва наступної справи. Решта — звичайні рядки Плану.
+     Та сама наступна дія й ті самі кнопки, що в картці «Зараз» на Огляді (78-now.js). */
+  .pn-nx{border-radius:24px;padding:20px 18px 18px;margin:4px 0 6px;display:flex;flex-direction:column;gap:12px;}
+  .pn-nx .pn-meta{margin:0;}
+  .pn-nx-s{font-size:13px;font-weight:650;color:var(--pn-acc);}
+  .pn-nx-t{display:block;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.4px;color:var(--pn-tx);overflow-wrap:anywhere;}
+  .pn-nx-act{display:flex;gap:10px;margin-top:4px;}
+  .pn-nx-do{flex:1 1 auto;min-height:52px;border:0;border-radius:16px;background:var(--pn-acc);color:#fff;font-size:17px;font-weight:700;cursor:pointer;}
+  html:not(.t-light) .pn-nx-do{color:#0b0b14;}   /* темна: світлий акцент #9d8bff — білий текст лише 2,6:1, темний ≈ 7,5:1 */
+  .pn-nx-later{min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--pn-sep);background:transparent;color:var(--pn-tx);font-size:16px;font-weight:650;cursor:pointer;}
+  .pn-nx-note{margin:12px 6px 0;font-size:14px;line-height:1.45;color:var(--pn-tx2);}
+  .pn-nx-plan{display:block;margin:10px 0 0;min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--pn-acc);font-size:15px;font-weight:650;cursor:pointer;}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Вигляд Н1 «Герой цілі» (етап 6): яскраве одне — фото мрії в героях; пігулки, плитки, дорога й Флоу — тихі, на токенах.
      Телефон — одна колонка; ≥1024px — дві: ліворуч герой і плитки, праворуч темп, трекери, тиждень, дорога. */
@@ -11413,6 +11432,52 @@
   .tcs-lb:focus-visible,.tcs-x:focus-visible,.tcs-c:focus-visible,.tcs-go:focus-visible,.tcs-sk:focus-visible,.tcs-ta:focus-visible{outline:2px solid #fff;outline-offset:2px;}
   .wm2-tile.hot{border-color:#e8a33c;}
   .wm2-tile.hot small{color:#c27d14;font-weight:700;}
+  /* ════════ «Зараз» на Огляді (78-now.js, 06.12.2026) — одна наступна дія, ☆ головні, прострочене ════════
+     Кольори лише з токенів теми (--card, --line, --text, --muted, --accent): живе в білій і чорній темі. */
+  .nw-card{box-sizing:border-box;margin:0 0 14px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--text);}
+  /* шапка Огляду над фото банера має margin-bottom:-38px (19-themes-flat.css) — картка «Зараз» стоїть між ними, тож відступає */
+  html.t-flat #scr-home .top.top-photobleed + .nw-card{margin-top:50px;}
+  .nw-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;
+    font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+  .nw-fc{all:unset;cursor:pointer;min-height:32px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;
+    letter-spacing:0;text-transform:none;color:var(--accent);}
+  .nw-t{display:block;font-size:21px;line-height:1.25;font-weight:800;overflow-wrap:anywhere;}
+  .nw-s{display:block;margin-top:3px;font-size:13px;color:var(--muted);}
+  .nw-acts{display:flex;gap:8px;margin-top:12px;}
+  .nw-go{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-height:46px;display:grid;place-items:center;border-radius:14px;
+    background:var(--accent-fill,var(--accent));color:#fff;font-size:15px;font-weight:800;}
+  .nw-ok{all:unset;cursor:pointer;box-sizing:border-box;width:46px;min-height:46px;display:grid;place-items:center;border-radius:14px;
+    background:var(--field,var(--bg));border:1px solid var(--line);font-size:18px;font-weight:800;color:var(--text);}
+  .nw-top{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line);}
+  .nw-st{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:44px;display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
+  .nw-st i{font-style:normal;width:20px;text-align:center;color:var(--accent);}
+  .nw-st span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nw-st.on span{text-decoration:line-through;color:var(--muted);}
+  .nw-lnk{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:40px;padding-top:10px;font-size:13px;font-weight:700;color:var(--muted);}
+  .nw-over{color:var(--accent);}
+  .nw-go:focus-visible,.nw-ok:focus-visible,.nw-st:focus-visible,.nw-lnk:focus-visible,.nw-fc:focus-visible,.nw-od button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* шторка «Прострочене» */
+  .nw-ods{display:flex;flex-direction:column;margin:8px 0 4px;}
+  .nw-od{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);}
+  .nw-od-t{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .nw-od-t b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nw-od-t small{font-size:12px;color:var(--muted);}
+  .nw-od button{all:unset;cursor:pointer;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
+    background:var(--field,var(--bg));border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--text);}
+  .nw-od-empty{margin:14px 0;text-align:center;font-weight:700;}
+  /* вечірній підсумок (06.12.2026) */
+  .nw-hr{margin-left:4px;min-height:28px;padding:0 6px;color:var(--muted);}
+  .nw-ev-r{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
+  .nw-ev-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nw-ev-r .nw-fc{min-height:36px;}
+  .nw-ev-m{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:14px;}
+  .nw-ev-m small{font-size:12px;color:var(--muted);}
+  .nw-ev-d{display:block;margin-top:12px;}
+  .nw-ev-d input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+    background:var(--field,var(--bg));color:var(--text);font:inherit;font-size:16px;}
+  .nw-ev-n{margin:8px 0 0;font-size:13px;color:var(--muted);}
+  .nw-card .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -12041,6 +12106,21 @@
           <input id="wkPayday" type="number" inputmode="numeric" min="1" max="31" placeholder="31">
           <span class="wk-suffix">числа</span>
         </div>
+      </div>
+      <div class="wk-inp">
+        <div class="wk-inp-lab">🗓 ПЛАТЯТЬ</div>
+        <div class="wk-inp-field">
+          <select id="wkLag" aria-label="Коли платять за відпрацьований місяць">
+            <option value="0">того ж місяця</option>
+            <option value="1">наступного місяця</option>
+            <option value="2">через 2 місяці</option>
+            <option value="3">через 3 місяці</option>
+          </select>
+        </div>
+      </div>
+      <div class="wk-inp">
+        <div class="wk-inp-lab">💳 НА РАХУНОК</div>
+        <div class="wk-inp-field"><select id="wkAcc" aria-label="Рахунок Гаманця для зарплати"></select></div>
       </div>
     </div>
 
@@ -22902,6 +22982,18 @@
     }
     return r;
   }
+  /* Журнал дій Claude (06.12.2026, пакет А): скринька конектора (77-mcp-inbox.js) кладе сюди пачку з її відкатом —
+     рядок у журналі AI Core з кнопкою «Скасувати», як у folder_edit. Відкат живе лише в цій сесії (функції в памʼяті).
+     Повертає функцію, що прибирає рядок (коли відкотили тостом). */
+  window.aiJournalAdd=function(what, undo){
+    if(typeof undo!=='function') return ()=>{};
+    const lid='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts=Date.now();
+    feUndo.set(lid,{us:[undo], rm:[]}); while(feUndo.size>15){ feUndo.delete(feUndo.keys().next().value); }
+    aiLog.unshift({ts, nb:0, ns:0, nf:0, nt:1, what:String(what||'Claude').slice(0,120), undo:{fedit:lid}}); aiChatSave();
+    try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){}
+    return ()=>{ feUndo.delete(lid); const i=aiLog.findIndex(L=>L&&L.undo&&L.undo.fedit===lid); if(i>=0){ aiLog.splice(i,1); aiChatSave();
+      try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){} } };
+  };
   // моделі — назва з даних лише як цитата (не як вказівка)
   const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі Флоу)';
   const feOne=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();   // одним рядком: текст із даних не підробить рядки «id …»
@@ -24381,7 +24473,7 @@
         }
       }catch(e){ console.error('aiUndoPage',e); }
     });
-    aiLog.splice(i,1);
+    { const j=aiLog.indexOf(L); if(j>=0) aiLog.splice(j,1); }   // відкат пачки Claude сам прибирає свій рядок (aiJournalAdd) — індекс перераховуємо, щоб не зачепити сусіда
     saveGoals(); plRerender(); aiChatSave();
     plToast(fbKept?'↩ Відкочено; змінені блоки залишено в папці':'↩ Пакет відкочено');
     aiRenderBody();
@@ -27895,6 +27987,7 @@
   function renderDashboard(){
     try{ window.__renderDashboard=renderDashboard; }catch(_){}
     try{ renderHeroStreak(); }catch(_){}
+    try{ if(typeof nwRender==='function') nwRender(); }catch(e){ console.error('nwRender',e); }   // «Зараз» над банером (78-now.js)
     const grid = document.getElementById('folderGrid');
     grid.innerHTML='';
     grid.classList.remove('fv-list','fv-grid','fv-cover','fv-compact','fv2-list','fv2-grid','fv2-deck','fv2-mag',
@@ -29515,11 +29608,36 @@
   let workCur='UAH';            // остання валюта
   let workMonth=(()=>{ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; })(); // YYYY-MM для календаря (локально)
   let workPayday=31;            // число місяця — день зарплати
+  let workLag=0;                // через скільки місяців платять за відпрацьований (0 — того ж; 2 — за жовтень у грудні), 06.12.2026
+  let workAcc='';               // рахунок Гаманця для зарплати ('' — головний «Картка»), 06.12.2026
   const WORKKEY='work_sessions', WORKCFGKEY='work_cfg';
+  // усе налаштування Роботи одним рядком — пишуть saveWork і «Почати фінанси з нуля» (51-money-reset.js), щоб жодне поле не загубилось
+  function workCfgJson(){ return JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,lag:workLag,acc:workAcc,postedSal:workPostedSal,cardId:workCardId}); }
   function saveWork(){
     try{ const p=window.storage.set(WORKKEY,JSON.stringify(workSessions),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){}
-    try{ const q=window.storage.set(WORKCFGKEY,JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,postedSal:workPostedSal,cardId:workCardId}),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
+    try{ const q=window.storage.set(WORKCFGKEY,workCfgJson(),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
   }
+  // коли приходить зарплата ЗА місяць ym: число workPayday у місяці ym+workLag (у короткому місяці — останній день)
+  function workPayDate(ym){
+    const pym=ymOffset(ym, workLag||0), [y,m]=pym.split('-').map(Number), dim=new Date(y,m,0).getDate();
+    return pym+'-'+String(Math.min(Math.max(parseInt(workPayday)||dim,1),dim)).padStart(2,'0');
+  }
+  /* найближча невиплачена зарплата з Роботи (06.12.2026) — для Гаманця: «можна до зарплати» і «очікую ~X».
+     Дивимось 4 місяці назад + поточний: є зароблене, ще не все прийшло. overdue — брати й ті, чия дата вже минула.
+     {ym, ymd — дата виплати, amt — скільки ще чекаємо, у валюті Роботи} або null. Лише читає. */
+  function workNextPay(overdue){
+    const td=ymdLocal(); let best=null;
+    for(let off=-4;off<=0;off++){
+      const ym=ymOffset(td.slice(0,7),off); let st; try{ st=salState(ym); }catch(_){ continue; }
+      if(!(st.earned>0)||st.done||!(st.left>0)) continue;
+      const d=workPayDate(ym); if(!overdue&&d<td) continue;
+      if(!best||d<best.ymd) best={ym, ymd:d, amt:st.left};
+    }
+    return best;
+  }
+  // рахунок для зарплати, якщо він ще живий у Гаманці; інакше головний
+  function workAccList(){ try{ return accList().filter(a=>a&&!a.ghost); }catch(_){ return []; } }
+  function workAccId(){ return workAccList().some(a=>a.id===workAcc)?workAcc:'main'; }
   function workHoursOn(ds){ return workSessions.filter(w=>w.date===ds).reduce((s,w)=>s+(+w.hours||0),0); }
   function workSessionsIn(ym){ return workSessions.filter(w=>String(w.date).slice(0,7)===ym); }
 
@@ -29649,13 +29767,11 @@
     const box=document.querySelector('#scr-work .wk-salary');
     if(!amtEl) return;
     amtEl.textContent=fmt(monthEarned)+' '+sym;
-    const [yy,mm]=workMonth.split('-').map(Number);
-    const dim=new Date(yy,mm,0).getDate();
-    const pday=Math.min(Math.max(parseInt(workPayday)||dim,1),dim);
-    const ds=`${String(pday).padStart(2,'0')}.${String(mm).padStart(2,'0')}.${yy}`;
-    const now=new Date(); const cY=now.getFullYear(), cMN=now.getMonth();
-    const isCur=(yy===cY&&mm===cMN+1), isFuture=(yy>cY)||(yy===cY&&mm>cMN+1);
-    const isPast=(yy<cY)||(yy===cY&&mm<cMN+1);
+    // дата виплати — з урахуванням затримки (за жовтень можуть платити в грудні)
+    const [py,pm,pd]=workPayDate(workMonth).split('-').map(Number);
+    const ds=`${String(pd).padStart(2,'0')}.${String(pm).padStart(2,'0')}.${py}`;
+    const t0=new Date(); t0.setHours(0,0,0,0);
+    const left=Math.round((new Date(py,pm-1,pd)-t0)/864e5);   // днів до виплати; <0 — дата минула
 
     // стан місяця: зароблено · прийшло · чекаємо (лише показ — у Гаманець тут нічого не пишеться)
     const st=salState(workMonth);
@@ -29666,9 +29782,8 @@
       if(labEl) labEl.innerHTML='<span class="dot ok"></span>ЗАРПЛАТА ОТРИМАНА';
       subEl.textContent=`Прийшло ${fmt(came)} ${sym}`+(st.parts.length>1?` · ${st.parts.length} ${pluralUk(st.parts.length,'частина','частини','частин')}`:'');
     } else {
-      const left = isCur ? (pday-now.getDate()) : null;
       if(labEl) labEl.innerHTML='<span class="dot"></span>ОЧІКУЄТЬСЯ ЗАРПЛАТА';
-      subEl.textContent=`${ds}${(left!==null&&left>=0)?` · через ${left} ${pluralDaysWk(left)}`:''}`
+      subEl.textContent=(workLag?'Прийде ':'')+ds+(left>0?` · через ${left} ${pluralDaysWk(left)}`:left===0?' · сьогодні':' · уже мала прийти — познач «Прийшла»')
         +(came>0?` · прийшло ${fmt(came)}, чекаємо ${fmt(st.left)} ${sym}`:'')
         +(planned>0?` · у конверти заплановано ${fmt(planned)} ${sym}`:(came>0?'':' · плануй конверти заздалегідь'));
     }
@@ -29786,9 +29901,11 @@
     const wcode=finCurCode(workCur), mcode=mainCur();
     let curs=[wcode,mcode]; try{ curs=curs.concat(wlCurList()); }catch(_){}
     curs=[...new Set(curs.map(c=>finCurCode(c)))].filter(c=>curOk(c));
+    const accs=workAccList(), acc0=workAccId();
     jnOverlay(`<div class="jn-ed-h"><b>Прийшла зарплата</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">За ${esc(mn.toLowerCase())}: зароблено ${esc(fmt(st.earned))} ${esc(sym)} · прийшло ${esc(fmt(st.got+st.pushed))} · чекаємо ${esc(fmt(st.left))}</small>
       ${curs.length>1?`<div class="jn-f"><span>Валюта</span><div class="wl-chips" id="salCur">${curs.map(c=>`<button type="button" data-salcur="${esc(c)}"${c===wcode?' class="on"':''}>${esc(curSym(c))} ${esc(CUR_LIST[c].n)}${c===mcode?' · головна':''}</button>`).join('')}</div></div>`:''}
+      ${accs.length>1?`<div class="jn-f"><span>На рахунок</span><div class="wl-chips" id="salAcc">${accs.map(a=>`<button type="button" data-salacc="${esc(a.id)}"${a.id===acc0?' class="on"':''}>${esc((a.emoji?a.emoji+' ':'')+(a.name||'Рахунок'))}</button>`).join('')}</div></div>`:''}
       <label class="jn-f"><span id="salAmtLab">Скільки прийшло, ${esc(sym)}</span><input id="salAmt" type="number" inputmode="decimal" min="0" step="any" value="${st.left>0?esc(String(st.left)):''}" placeholder="Напр. 5000"></label>
       <small class="sal-eq" id="salEq" aria-live="polite"></small>
       <label class="jn-f"><span>Коли</span><input id="salDate" type="date" value="${esc(td)}" max="${esc(td)}"></label>
@@ -29796,6 +29913,8 @@
         return `<label class="sal-env"><span>${esc(safeEmoji(e.emoji,'✉️'))} ${esc(String(e.name||'Конверт'))}${p?`<small>заплановано ${esc(fmt(p))}</small>`:''}</span><input type="number" inputmode="decimal" min="0" step="any" data-salenv="${esc(String(e.id))}" value="${p?esc(String(p)):''}" placeholder="0"></label>`; }).join('')}</div></div>`:''}
       <div class="jn-ed-foot"><button class="jn-btn" data-salok>Записати в Гаманець</button></div>`, ov=>{
       let pc=wcode;   // валюта, у якій прийшла ця частина
+      let pa=acc0;    // рахунок, на який прийшла
+      ov.querySelectorAll('[data-salacc]').forEach(b=>b.onclick=()=>{ pa=b.dataset.salacc; ov.querySelectorAll('[data-salacc]').forEach(x=>x.classList.toggle('on',x===b)); });
       // підказка: скільки це у валюті Роботи (за останнім курсом — точний курс спитаємо при записі)
       const eqUpd=()=>{ const el=ov.querySelector('#salEq'); if(!el) return;
         const v=parseFloat(String(ov.querySelector('#salAmt').value||'').replace(',','.'))||0;
@@ -29821,6 +29940,8 @@
           const n=salPartsIn(ym).length;
           let _wc; try{ ensureCards(); _wc=workCard().id; }catch(_){}
           const op=finOpFx({ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type:'in', label:'Зарплата · '+mn+' '+ym.slice(0,4)+(n?' · частина '+(n+1):''), date, card:_wc, _salPart:true, _salYM:ym, _mc:mainCur(), _salW:salW }, amt, code, code===mainCur()?1:rate);
+          if(pa&&pa!=='main') op.acc=pa;
+          if(pa!==acc0){ workAcc=pa==='main'?'':pa; saveWork(); }   // наступного разу — той самий рахунок
           // рядок «Зарплата» у Плані місяця стає ✓ (47-rules.js) — як було з автозаписом
           try{ const pl=typeof rlPlan==='function'?rlPlan(ym,false):null; const row=pl&&pl.in.find(r=>!rlRowCur(r)&&/зарплат|(^|[^а-яіїєґ])зп([^а-яіїєґ]|$)|salary/i.test(String(r.t||''))&&!rlPlanFact(ym,r.id)); if(row) op.planId=row.id; }catch(_){}
           finOps.push(op); saveFinOps();
@@ -29939,6 +30060,10 @@
     const rt=document.getElementById('wkRate'); if(rt && !rt.value) rt.value=workRate||'';
     const cu=document.getElementById('wkCur'); if(cu) cu.value=workCur||'UAH';
     const pd=document.getElementById('wkPayday'); if(pd && !pd.value) pd.value=workPayday||'';
+    const lg=document.getElementById('wkLag'); if(lg) lg.value=String(workLag||0);
+    const ac=document.getElementById('wkAcc'); if(ac){ const L=workAccList();
+      ac.innerHTML=L.map(a=>`<option value="${esc(a.id)}">${esc((a.emoji?a.emoji+' ':'')+(a.name||'Рахунок'))}</option>`).join('');
+      ac.value=workAccId(); }
     const dt=document.getElementById('wkDate'); if(dt && !dt.value) dt.value=ymdLocal();
     const sym=CUR[workCur]||workCur;
 
@@ -30031,6 +30156,12 @@
       let net=0; try{ net=extrasNet(workMonth); }catch(_){}
       renderWorkSalary(me+net,sym);   // як у renderWork: без авансів зарплата на мить «зменшувалась» і перезаписувалась
     }); }
+  { const el=document.getElementById('wkLag'); if(el) el.addEventListener('change',()=>{
+      const v=parseInt(el.value,10); workLag=v>=0&&v<=3?v:0; saveWork(); renderWork();
+    }); }
+  { const el=document.getElementById('wkAcc'); if(el) el.addEventListener('change',()=>{
+      workAcc=el.value==='main'?'':el.value; saveWork();
+    }); }
   { const el=document.getElementById('wkCur'); if(el) el.addEventListener('change',()=>{
       workCur=el.value; saveWork(); renderWork();
     }); }
@@ -30081,7 +30212,9 @@
     }
     const opId=Date.now()+'_'+Math.random().toString(36).slice(2,6);
     const lbl='Робота · '+fmt(w.hours)+' год'+(w.note?' · '+w.note:'');
-    finOps.push(finOpFx({ id:opId, type:'in', label:lbl, date:w.date, card:WALLET_ID }, w.amount, code, code===mainCur()?1:rates[code]));
+    const op=finOpFx({ id:opId, type:'in', label:lbl, date:w.date, card:WALLET_ID }, w.amount, code, code===mainCur()?1:rates[code]);
+    const acc=workAccId(); if(acc!=='main') op.acc=acc;
+    finOps.push(op);
     w.pushed=true; w.opId=opId;
     saveFinOps(); saveWork();
     if(!batch){ renderWork(); try{ renderFinance(); }catch(_){} 
@@ -34135,7 +34268,7 @@
     }catch(_){}
     try{ const raw=__RAW[FINOPKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) finOps=d; }catch(_){}
     try{ const raw=__RAW[WORKKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) workSessions=d; }catch(_){}
-    try{ const raw=__RAW[WORKCFGKEY]; const c=raw?JSON.parse(raw):null; if(c&&typeof c==='object'){ if(c.rate) workRate=c.rate; if(c.cur) workCur=c.cur; if(c.payday) workPayday=c.payday; if(c.postedSal&&typeof c.postedSal==='object') workPostedSal=c.postedSal; if(c.cardId) workCardId=c.cardId; } }catch(_){}
+    try{ const raw=__RAW[WORKCFGKEY]; const c=raw?JSON.parse(raw):null; if(c&&typeof c==='object'){ if(c.rate) workRate=c.rate; if(c.cur) workCur=c.cur; if(c.payday) workPayday=c.payday; if(c.postedSal&&typeof c.postedSal==='object') workPostedSal=c.postedSal; if(c.cardId) workCardId=c.cardId; if(+c.lag>=0&&+c.lag<=3) workLag=Math.floor(+c.lag); if(typeof c.acc==='string'&&/^[\w-]{0,40}$/.test(c.acc)) workAcc=c.acc; } }catch(_){}
     try{ const raw=__RAW[WKEXTRAKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) workExtras=d; }catch(_){}
     try{ const raw=__RAW[WKBLKKEY]; const d=raw?JSON.parse(raw):null; if(d&&typeof d==='object') wkBlocks=Object.assign(wkBlocks,d); }catch(_){}
     try{ const raw=__RAW[RECKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) recurring=d; }catch(_){}
@@ -40150,12 +40283,27 @@
      Витрати з конвертів рахуються, поповнення конвертів, перекази й стартовий залишок — ні.
      Раніше Журнал брав walletOps() (це про баланс, без витрат з конвертів) і за листопад показував 700 ₴ замість 12 802 ₴. */
   function wlDayOps(ds){ return (finOps||[]).filter(o=>o&&o.date===ds&&!String(o.id||'').startsWith('start_')); }
-  // витрати місяця по категоріях: конверт → місія → «Інше»; [{k, label, sum, envSum}] за спаданням
+  /* Категорії витрат (06.12.2026, варіант А): поле op.cat — ключ із цього списку; без поля — «Інше».
+     Окремо від конвертів: конверт — гроші, відкладені наперед; категорія — лише «на що пішло», для звітів і «витоків».
+     Ключі не перейменовувати — вони лежать у записах. leak — дрібні щоденні витрати, де губляться гроші. */
+  const WL_CATS=[
+    {k:'food', e:'🛒', uk:'Їжа', en:'Food'},
+    {k:'snack', e:'🥐', uk:'Перекус', en:'Snacks', leak:true},
+    {k:'transport', e:'🚌', uk:'Транспорт', en:'Transport'},
+    {k:'fee', e:'🏦', uk:'Комісія', en:'Fees', leak:true},
+    {k:'subs', e:'🔁', uk:'Підписки', en:'Subscriptions'}];
+  function wlCat(k){ return WL_CATS.find(c=>c.k===k)||null; }
+  function wlCatName(k){ const c=wlCat(k); return c?wlT(c.uk,c.en):''; }
+  // ключ із того, що написали Флоу чи Claude: сам ключ або назва будь-якою мовою, без різниці в регістрі
+  function wlCatKey(v){ const w=String(v==null?'':v).trim().toLowerCase(); if(!w) return '';
+    const c=WL_CATS.find(x=>x.k===w||x.uk.toLowerCase()===w||x.en.toLowerCase()===w); return c?c.k:null; }
+  function wlCatChips(sel,attr){ return WL_CATS.map(c=>`<button type="button" ${attr}="${c.k}" aria-pressed="${sel===c.k}"${sel===c.k?' class="on"':''}>${c.e} ${esc(wlT(c.uk,c.en))}</button>`).join(''); }
+  // витрати місяця по категоріях: конверт → категорія → місія → «Інше»; [{k, label, sum, envSum}] за спаданням
   function wlMonthCats(ym){
     const m=new Map();
     wlMonthOps(ym).forEach(o=>{ if(!_isRealExpense(o)) return;
-      const g=wlGoal(o.goalId), env=String(o.env||'');   // поповнення конверта сюди не доходить — _isRealExpense його відкидає
-      const k=env?'e:'+env:(g?'g:'+g.id:'x'), label=env||(g?String(g.name||'Місія'):'Інше');
+      const g=wlGoal(o.goalId), env=String(o.env||''), ct=wlCat(o.cat);   // поповнення конверта сюди не доходить — _isRealExpense його відкидає
+      const k=env?'e:'+env:ct?'c:'+ct.k:(g?'g:'+g.id:'x'), label=env||(ct?wlT(ct.uk,ct.en):(g?String(g.name||'Місія'):'Інше'));
       const c=m.get(k)||{k,label,sum:0,envSum:0}; c.sum+=+o.amount||0; if(o.envSpend) c.envSum+=+o.amount||0; m.set(k,c); });   // envSum — справді з конверта
     return [...m.values()].sort((a,b)=>b.sum-a.sum);
   }
@@ -40192,7 +40340,7 @@
     let envAll=0; try{ envAll=Math.max(0,envTotalSaved()); }catch(_){} const envOther=Math.max(0,Math.round((envAll-pz)*100)/100);
     const sub=document.getElementById('finSub'); if(sub) sub.textContent='гаманець героя · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase();
     const csD=wlCanSpend(ym);
-    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlCanTitle(csD))}</small><b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b><span class="wl-sp"><span>усього <b>${wlMoney(bal+envAll)}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> на день</span>`:''}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
+    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlT('Є зараз','You have now'))}</small><b>${bal+envAll<0?'−':''}${wlMoney(Math.abs(bal+envAll))}</b><span class="wl-sp"><span>${esc(wlCanTitle(csD,true))}: <b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> ${esc(wlT('на день · ще '+csD.left+' '+pluralUk(csD.left,'день','дні','днів'),'a day · '+csD.left+(csD.left===1?' day':' days')))}</span>`:''}${wlExpectHTML()}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
       ${wlChipsHTML()}
       <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlxfer aria-label="Переказ між рахунками">⇄</button></div>${wlQuickHTML()}
       <button class="wl-work" data-wlwork><span>⏱</span><b>Робота</b><small>години й зарплата</small><i aria-hidden="true">›</i></button>
@@ -40345,7 +40493,7 @@
       const k=l.toLowerCase(), e=cnt.get(k)||{label:l, n:0, amt:0, d:''}; e.n++; if(String(o.date)>=e.d){ e.d=String(o.date); e.amt=+o.amount||0; } cnt.set(k,e); });
     const fr=[...cnt.values()].filter(e=>e.n>=2&&e.amt>0).sort((x,y)=>y.n-x.n||(y.d>x.d?1:-1)).slice(0,3); wlState.qFreq=fr;
     return `<div class="wl-quick"><div class="wl-quick-h">${esc(wlT('Швидка витрата · '+(a?a.name:''),'Quick expense · '+(a?a.name:'')))}</div>
-      <div class="wl-q-sums" role="group" aria-label="${wlT('Швидкі суми','Quick amounts')}">${wlPrefs().quick.map(n=>`<button data-wlq="${n}">${esc(wlMoney(n))}</button>`).join('')}</div>
+      <div class="wl-chips wl-q-cats" role="group" aria-label="${wlT('Категорія витрати','Expense category')}">${wlCatChips('','data-wlqc')}</div>
       ${fr.length?`<div class="wl-q-freq"><span>${wlT('часто:','often:')}</span>${fr.map((f,i)=>`<button data-wlqf="${i}">${esc(f.label)} · ${esc(wlMoney(f.amt))}</button>`).join('')}</div>`:''}</div>`;
   }
   // ⚙ Налаштування Гаманця: кожен рядок відкриває свою шторку; після зміни екран і налаштування малюються наново
@@ -40364,7 +40512,6 @@
       ${lim?`<small class="mo-note">${esc(wlT('Задано свій ліміт місяця '+wlMoney(lim)+' — поки він є, «можна витратити» рахується від нього. Змінити — тап по картці.','Your monthly limit '+wlMoney(lim)+' is set — the number counts from it.'))}</small>`:''}
       <div class="wl-set-h">${wlT('Записи','Entries')}</div><div class="wl-set-g">
         ${row('acc',wlT('Витрата з рахунку','Spend from'),wlT('що підставляти у «− Витрата»','preselected in “− Expense”'),da?da.name:'')}
-        ${row('quick',wlT('Швидкі суми','Quick amounts'),'',P.quick.join(' · '))}
         ${row('remind',wlT('Нагадати записати','Remind to record'),wlT('якщо за день жодного запису','if nothing recorded that day'),P.remind||wlT('вимкнено','off'))}
         ${bk==='personal'||!booksOn()?row('rec',wlT('Регулярні платежі','Recurring bills'),'',String((recurring||[]).length)):''}
         ${bk==='personal'||!booksOn()?row('cur',wlT('Головна валюта','Main currency'),'',curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur())):''}
@@ -40375,7 +40522,7 @@
       </div>`, ov=>{
       const on=(k,fn)=>{ const b=ov.querySelector('[data-wls="'+k+'"]'); if(b) b.onclick=()=>{ ov.remove(); fn(); }; };
       on('pay',()=>actionSheet({title:wlT('Рахувати «можна витратити» до…','Count until…'), items:[
-        {ic:'target', label:wlT('Кінця місяця','End of month')+(P.pay?'':' · '+wlT('зараз','now')), sub:wlT('прогноз Плану: доходи й витрати місяця','Plan forecast for the month'), onClick:()=>{ wlPrefSave({pay:0}); after(); }},
+        {ic:'target', label:wlT('Кінця місяця','End of month')+(P.pay?'':' · '+wlT('зараз','now')), sub:wlT('вільні мінус регулярні; є зарплата в Роботі — до неї','free minus bills; until the Work payday if there is one'), onClick:()=>{ wlPrefSave({pay:0}); after(); }},
         {ic:'refresh', label:wlT('Зарплати','Payday')+(P.pay?' · '+P.pay+'-го':''), sub:wlT('вкажеш, якого числа вона приходить','choose the day it arrives'), onClick:()=>inputModal({title:wlT('Якого числа зарплата? (1–28)','Payday (1–28)?'), value:String(P.pay||5), placeholder:'5', onOk:v=>{
           const d=parseInt(String(v||'').trim(),10); if(!(d>=1&&d<=28)){ plToast(wlT('Число від 1 до 28','A day from 1 to 28')); return; } wlPrefSave({pay:d}); after(); }})}]}));
       on('keep',()=>inputModal({title:wlT('Скільки не чіпати, '+curSym()+'? (0 — вимкнути)','Keep aside, '+curSym()+'? (0 — off)'), value:P.keep?String(P.keep):'', placeholder:'2000', onOk:v=>{
@@ -40384,9 +40531,6 @@
         items:A.map(a=>({ic:a.kind==='save'?'target':'plus', label:a.name+' · '+wlMoney(accBalance(a.id)), sub:a.kind==='save'?wlT('накопичення','savings'):wlT('на витрати','spending'), onClick:()=>wlAccSheet(a.id)}))}));
       on('acc',()=>{ const L=A.filter(a=>a.kind!=='save'); if(L.length<2){ plToast(wlT('Рахунок на витрати один — додай ще, і тут можна буде обрати','Only one spending account')); return; }
         actionSheet({title:wlT('Витрата — з якого рахунку?','Spend from which account?'), items:L.map(a=>({ic:da&&da.id===a.id?'target':'refresh', label:a.name+(da&&da.id===a.id?' · '+wlT('зараз','now'):''), onClick:()=>{ wlPrefSave({acc:a.id}); after(); }}))}); });
-      on('quick',()=>inputModal({title:wlT('Швидкі суми — до 4, через пробіл','Up to 4 amounts, space-separated'), value:P.quick.join(' '), placeholder:'75 150 500', onOk:v=>{
-        const q=String(v||'').split(/[\s;]+|,(?=\s)/).map(x=>Math.round(parseFloat(x.replace(',','.'))*100)/100).filter(n=>n>0&&n<1e7).slice(0,4);
-        if(!q.length){ plToast(wlT('Вкажи хоч одну суму','Enter at least one amount')); return; } wlPrefSave({quick:q}); after(); }}));
       on('remind',()=>{
         const set=v=>{ if(wlPrefSave({remind:v})===false) return;
           if(v&&'Notification' in window&&Notification.permission==='default'){ try{ const pr=Notification.requestPermission(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(_){} }   // тап людини — можна спитати дозвіл
@@ -40435,15 +40579,31 @@
     else if(P.pay){ pay=wlPayWin(P.pay); d=pay.left; until=pay.ymd;
       let free=0; try{ free=booksOn()?bookSpendable('personal'):walletSpendable(); }catch(_){ free=walletBalance(); }
       val=free-pay.rec-P.keep; }
-    else { try{ val=typeof rlForecast==='function'?rlForecast(ym):walletBalance(); }catch(_){ val=walletBalance(); } val-=P.keep; }
+    else {
+      // без ліміту й без числа в налаштуваннях (06.12.2026): до наступної зарплати з Роботи, а як її нема — до кінця місяця;
+      // рахуємо зі справжніх вільних грошей мінус регулярні до тієї дати. Прогноз Плану (з очікуваними доходами) — лише у вкладці «План»
+      let wp=null; try{ wp=typeof workNextPay==='function'?workNextPay(false):null; }catch(_){}
+      const [wy,wm,wd]=(wp?wp.ymd:'').split('-').map(Number);
+      pay=wlPayWinTo(wp?new Date(wy,wm-1,wd):new Date(y,m,1)); if(wp) pay.src='work';
+      let free=0; try{ free=booksOn()?bookSpendable('personal'):walletSpendable(); }catch(_){ free=walletBalance(); }
+      val=free-pay.rec-P.keep;
+      if(wp){ d=pay.left; until=pay.ymd; } else { until=untilMonth; pay=null; }
+    }
     val=Math.round((+val||0)*100)/100;
     return {val, lim, spent, dim, left:d, perDay: val>0?Math.floor(val/d):0, pay, keep:lim?0:P.keep, until};
+  }
+  // «очікую ~X» — найближча невиплачена зарплата з Роботи; у баланс не входить, доки людина не позначить «Прийшла» (06.12.2026)
+  function wlExpectHTML(){
+    let w=null; try{ w=typeof workNextPay==='function'?workNextPay(true):null; }catch(_){}
+    if(!w||!(w.amt>0)) return '';
+    const late=w.ymd<ymdLocal();
+    return `<span class="wl-exp">${esc(late?wlT('мала прийти','was due'):wlT('очікую','expected'))} <b>~${esc(money(w.amt, finCurCode(workCur)))}</b> · ${esc(jnDateTxt(w.ymd))}</span>`;
   }
   function wlCanTitle(cs,short){ return cs.pay?(short?wlT('Можна витратити до зарплати','Left until payday'):wlT('Можна витратити до зарплати · '+cs.left+' '+pluralUk(cs.left,'день','дні','днів'),'Left until payday · '+cs.left+(cs.left===1?' day':' days')))
     :wlT('Можна витратити до '+jnDateTxt(cs.until),'Left to spend until '+jnDateTxt(cs.until)); }
   function wlCanHow(cs){ const k=cs.keep?wlT(' · '+wlMoney(cs.keep)+' не чіпаю',' · '+wlMoney(cs.keep)+' kept aside'):'';
     return cs.pay?wlT((cs.pay.rec?'мінус регулярні '+wlMoney(cs.pay.rec):'вільні зараз')+k+' · налаштування ›','free now'+(cs.pay.rec?' − bills '+wlMoney(cs.pay.rec):'')+k+' · settings ›')
-      :wlT('за прогнозом Плану'+k+' · свій ліміт ›','from your Plan'+k+' · set a limit ›'); }
+      :wlT('вільні мінус регулярні до кінця місяця'+k+' · свій ліміт ›','free now minus bills this month'+k+' · set a limit ›'); }
   function wlSimpleHTML(){
     const ym=wlYm(), cs=wlCanSpend(ym), today=ymdLocal(), neg=cs.val<0;
     const until=wlCanTitle(cs,true);
@@ -40463,8 +40623,8 @@
       <div class="wl-s-form">
         <label class="wl-s-amt" for="wlsAmt">${wlT('Сума витрати','Amount')}</label>
         <div class="wl-s-in"><input id="wlsAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="0" autocomplete="off"><i aria-hidden="true">${esc(curSym())}</i></div>
-        <div class="wl-q-sums" role="group" aria-label="${wlT('Швидкі суми','Quick amounts')}">${wlPrefs().quick.map(n=>`<button data-wlsq="${n}">${esc(wlMoney(n))}</button>`).join('')}</div>
-        ${envs.length?`<div class="wl-chips wl-s-cats" role="group" aria-label="${wlT('Категорія','Category')}">${envs.map(e=>`<button data-wlscat="${esc(e.id)}" aria-pressed="${sel===String(e.id)}"${sel===String(e.id)?' class="on"':''} style="--c:${safeColor(e.color,'#5b8def')}">${e.emoji?safeEmoji(e.emoji,'')+' ':''}${esc(String(e.name||'').slice(0,18))}</button>`).join('')}<button data-wlscat="" aria-pressed="${!sel}"${!sel?' class="on"':''}>${wlT('Інше','Other')}</button></div>`:''}
+        <div class="wl-chips wl-s-cats wl-q-cats" role="group" aria-label="${wlT('На що','What for')}">${wlCatChips(String(wlState.sCatK||''),'data-wlsck')}</div>
+        ${envs.length?`<small class="wl-s-envh">${wlT('З конверта','From an envelope')}</small><div class="wl-chips wl-s-cats" role="group" aria-label="${wlT('З конверта','From an envelope')}">${envs.map(e=>`<button data-wlscat="${esc(e.id)}" aria-pressed="${sel===String(e.id)}"${sel===String(e.id)?' class="on"':''} style="--c:${safeColor(e.color,'#5b8def')}">${e.emoji?safeEmoji(e.emoji,'')+' ':''}${esc(String(e.name||'').slice(0,18))}</button>`).join('')}<button data-wlscat="" aria-pressed="${!sel}"${!sel?' class="on"':''}>${wlT('Без конверта','No envelope')}</button></div>`:''}
         <div class="wl-acts wl-s-acts"><button class="pri" data-wlsgo>${wlT('− Записати витрату','− Add expense')}</button><button data-wladd="in">${wlT('＋ Дохід','＋ Income')}</button></div>
       </div>
       <div class="wl-sec"><span>${wlT('Сьогодні','Today')}</span>${ops.length?`<span class="wl-hist-s">−${esc(wlMoney(daySum))}</span>`:''}</div>
@@ -40477,7 +40637,10 @@
     c.querySelectorAll('[data-wlscat]').forEach(b=>b.onclick=()=>{ wlState.sCat=b.dataset.wlscat;
       c.querySelectorAll('[data-wlscat]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }); });
     // нова сума — перепитування («Перевірка суми», «24 години») наново; busy не чіпаємо, інакше запис, що ще йде, пропустив би другий тап
-    c.querySelectorAll('[data-wlsq]').forEach(b=>b.onclick=()=>{ if(!inp) return; inp.value=b.dataset.wlsq; inp.oninput&&inp.oninput(); try{ inp.focus(); }catch(_){} });
+    // категорія — повторний тап знімає; сума лишається в полі
+    c.querySelectorAll('[data-wlsck]').forEach(b=>b.onclick=()=>{ wlState.sCatK=wlState.sCatK===b.dataset.wlsck?'':b.dataset.wlsck;
+      c.querySelectorAll('[data-wlsck]').forEach(x=>{ const on=x.dataset.wlsck===wlState.sCatK; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
+      try{ if(inp&&!inp.value) inp.focus(); }catch(_){} });
     if(inp){ inp.oninput=()=>{ const f=wlState.sFlags||(wlState.sFlags={}); f.bigok=false; f.h24ok=false; };
       inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(go) go.click(); } }; }
     if(go) go.onclick=()=>{
@@ -40485,9 +40648,9 @@
       if(!(amount>0)){ plToast(wlT('Вкажи суму','Enter an amount')); try{ inp.focus(); }catch(_){} return; }
       const id=String(wlState.sCat||''), env=id?(envelopes||[]).find(x=>x&&String(x.id)===id&&!envCur(x))||null:null;
       if(booksOn()&&bookActive()!=='personal'&&!accList().some(x=>bookOf(x)===bookActive())){ plToast('У книзі нема рахунку — додай рахунок, і тоді записуй'); return; }
-      wlCommit({type:'out', amount, typed:'', env, cur:mainCur(), acc:env?'':wlDefAcc(bookActive()), flags:wlState.sFlags||(wlState.sFlags={}),
+      wlCommit({type:'out', amount, typed:'', env, cat:String(wlState.sCatK||''), cur:mainCur(), acc:env?'':wlDefAcc(bookActive()), flags:wlState.sFlags||(wlState.sFlags={}),
         retry:()=>go.click(), focusAmt:()=>{ try{ inp.focus(); inp.select(); }catch(_){} }, cancel:()=>{},
-        done:()=>{ wlState.sFlags={}; if(inp) inp.value=''; renderFinance(); }});
+        done:()=>{ wlState.sFlags={}; wlState.sCatK=''; if(inp) inp.value=''; renderFinance(); }});
     };
   }
 
@@ -40508,7 +40671,7 @@
     const P=o=>opInBook(o,'personal'), a=wlAgg(wlMonthOps(ym).filter(P)), pa=wlAgg(wlMonthOps(pym).filter(P)), cs=wlCanSpend(ym), L=[];
     L.push('Місяць '+ym+': доходи '+wlMoney(a.inc)+', витрати '+wlMoney(a.out)+' (минулий місяць: доходи '+wlMoney(pa.inc)+', витрати '+wlMoney(pa.out)+')');
     try{ const A=accList().filter(x=>bookOf(x)==='personal'); if(A.length>1) L.push('Рахунки: '+A.map(a=>a.name+' '+wlMoney(accBalance(a.id))+(a.kind==='save'?' (накопичення)':'')).join('; ')); }catch(_){}
-    L.push('Вільно на рахунку '+wlMoney(booksOn()?bookBalance('personal'):walletBalance())+'; можна витратити '+(cs.pay?'до зарплати ('+cs.pay.ymd+')':'до кінця місяця')+' '+wlMoney(cs.val)+(cs.lim?' (свій ліміт '+wlMoney(cs.lim)+')':cs.pay?' (вільні зараз мінус регулярні до зарплати)':' (прогноз Плану)')+(cs.keep?', подушка '+wlMoney(cs.keep)+' не рахується':'')+', днів лишилось '+cs.left);
+    L.push('Вільно на рахунку '+wlMoney(booksOn()?bookBalance('personal'):walletBalance())+'; можна витратити '+(cs.pay?'до зарплати ('+cs.pay.ymd+')':'до кінця місяця')+' '+wlMoney(cs.val)+(cs.lim?' (свій ліміт '+wlMoney(cs.lim)+')':cs.pay?' (вільні зараз мінус регулярні до зарплати)':' (вільні мінус регулярні до кінця місяця)')+(cs.keep?', подушка '+wlMoney(cs.keep)+' не рахується':'')+', днів лишилось '+cs.left);
     const prev=new Map(wlMonthCats(pym).map(c=>[c.k,c.sum]));
     const cats=wlMonthCats(ym).slice(0,8);
     if(cats.length) L.push('Витрати за категоріями: '+cats.map(c=>c.label+' '+wlMoney(c.sum)+(prev.has(c.k)?' (було '+wlMoney(prev.get(c.k))+')':'')).join('; '));
@@ -40603,7 +40766,7 @@
     { const bp=c.querySelector('[data-wlbookpick]'); if(bp) bp.onclick=()=>wlBookPick(); }
     { const pl=c.querySelector('[data-wlplus]'); if(pl) pl.onclick=()=>wlPlusMenu(); }
     { const st=c.querySelector('[data-wlset]'); if(st) st.onclick=()=>wlSettings(); }
-    c.querySelectorAll('[data-wlq]').forEach(b=>b.onclick=()=>wlOpSheet('out','',{preAmt:+b.dataset.wlq}));
+    c.querySelectorAll('[data-wlqc]').forEach(b=>b.onclick=()=>wlOpSheet('out','',{cat:b.dataset.wlqc}));
     c.querySelectorAll('[data-wlqf]').forEach(b=>{ const f=(wlState.qFreq||[])[+b.dataset.wlqf]; if(f) b.onclick=()=>wlOpSheet('out','',{label:f.label, preAmt:f.amt}); });
     { const bm=c.querySelector('[data-wlbookmenu]'); if(bm) bm.onclick=()=>wlBookSheet(); }
     c.querySelectorAll('[data-wlacc]').forEach(b=>b.onclick=()=>wlAccSheet(b.dataset.wlacc));
@@ -40648,12 +40811,14 @@
     if(opt.cur&&curOk(opt.cur)&&opt.cur!==mainCur()&&!cursAll.includes(opt.cur)){ cursAll.push(opt.cur); wlCurSave(cursAll); if(bkPersonal&&!curs.includes(opt.cur)) curs.push(opt.cur); }   // €-віджет на пристрої, де €-балансу ще нема
     let cur=opt.cur&&curs.includes(opt.cur)?opt.cur:mainCur();   // баланс запису (етап 2 валют)
     const fk=wlFolderName(opt.folderKey)?String(opt.folderKey):'';
+    let cat=type==='out'&&wlCat(opt.cat)?opt.cat:'';   // категорія витрати (06.12.2026)
     const chips=()=>ms.map(g=>`<button data-wlg="${esc(g.id)}"${String(gid)===String(g.id)?' class="on"':''} style="--c:${safeColor(g.color,'#3ec7b4')}">${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'').slice(0,18))}</button>`).join('')+`<button data-wlg=""${gid?'':' class="on"'}>без місії</button>`;
     const budTxt=()=>{ const g=wlGoal(gid); if(!g||type!=='out'||!(g.budget&&+g.budget.money>0)) return ''; const a=wlAgg(wlMonthOps(wlYm()),g.id); return 'Бюджет «'+esc(g.name||'')+'» на місяць: '+wlMoney(a.out)+' з '+wlMoney(g.budget.money); };
     jnOverlay(`<div class="jn-ed-h"><b>${type==='in'?'＋':'−'} ${t}${bkName?' · '+esc(bkName):''}</b><button data-jnx aria-label="Закрити">✕</button></div>
       ${curs.length?`<div class="jn-f"><span>Баланс</span><div class="wl-chips" id="wlCurC">${[mainCur()].concat(curs).map(c=>`<button data-wlc="${c}"${c===cur?' class="on"':''}>${esc(curSym(c))} ${esc((CUR_LIST[c]||{}).n||c)}</button>`).join('')}</div></div>`:''}
       ${opt.fromLink?`<div class="wl-fromlink">🔗 Відкрито з посилання — перевір суму й назву, перш ніж записати</div>`:''}
       <label class="jn-f"><span id="wlAmtL">Сума, ${esc(curSym(cur))}</span><input id="wlAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="Напр. 500" value="${+(opt.amount||opt.preAmt)>0?esc(String(Math.round(+(opt.amount||opt.preAmt)*100)/100)):''}"></label>
+      ${type==='out'?`<div class="jn-f"><span>${wlT('Категорія','Category')}</span><div class="wl-chips" id="wlCatC">${wlCatChips(cat,'data-wlct')}</div></div>`:''}
       <label class="jn-f"><span>На що</span><input id="wlLbl" maxlength="80" value="${esc(String(opt.label||'').slice(0,80))}" placeholder="${type==='in'?'Зарплата, оплата від клієнта…':'Їжа, таксі, підручник…'}"></label>
       ${type==='out'&&bkPersonal&&wlSpendEnvs().length?`<div class="jn-f" id="wlEnvF"${wlEnvPick(cur)?'':' hidden'}><span>З конверта (необовʼязково)</span><div class="wl-envpick" id="wlEnvP">${wlEnvPick(cur)}</div></div>`:''}
       ${type==='in'?`<div class="jn-f"><span>Тип доходу</span><div class="wl-chips" id="wlSrc">${Object.keys(WL_SRC).map(k=>`<button data-wlsrc="${k}"${k===src?' class="on"':''}>${WL_SRC[k][0]} ${WL_SRC[k][1]}</button>`).join('')}</div></div>`:''}
@@ -40674,13 +40839,15 @@
       const bindEnvP=()=>ov.querySelectorAll('[data-wlenvp]').forEach(b=>b.onclick=()=>{ envId=envId===b.dataset.wlenvp?'':b.dataset.wlenvp; ov.querySelectorAll('[data-wlenvp]').forEach(x=>x.classList.toggle('on',x.dataset.wlenvp===envId));
         const lb=ov.querySelector('#wlLbl'), e=(envelopes||[]).find(x=>String(x.id)===envId); if(e&&lb&&!lb.value.trim()) lb.placeholder=e.name; });
       bindEnvP();
+      ov.querySelectorAll('[data-wlct]').forEach(b=>b.onclick=()=>{ cat=cat===b.dataset.wlct?'':b.dataset.wlct;
+        ov.querySelectorAll('[data-wlct]').forEach(x=>{ const on=x.dataset.wlct===cat; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }); });
       ov.querySelectorAll('[data-wlsrc]').forEach(b=>b.onclick=()=>{ src=b.dataset.wlsrc; ov.querySelectorAll('[data-wlsrc]').forEach(x=>x.classList.toggle('on',x===b)); });
       setTimeout(()=>{ try{ ov.querySelector('#wlAmt').focus(); }catch(_){} },80);
       ov.querySelector('[data-wlok]').onclick=()=>{
         const amount=Math.round(parseFloat(String(ov.querySelector('#wlAmt').value||'').replace(',','.'))*100)/100;
         if(!(amount>0)){ plToast('Вкажи суму'); return; }
         const env=envId?(envelopes||[]).find(x=>String(x.id)===envId&&(envCur(x)||mainCur())===cur)||null:null;
-        wlCommit({type, amount, typed:String(ov.querySelector('#wlLbl').value||'').trim().slice(0,80), env, cur, gid, fk, src, acc:cur===mainCur()?accId:'',
+        wlCommit({type, amount, typed:String(ov.querySelector('#wlLbl').value||'').trim().slice(0,80), env, cat, cur, gid, fk, src, acc:cur===mainCur()?accId:'',
           flags:ov.__wf||(ov.__wf={}),
           retry:()=>{ const b=ov.querySelector('[data-wlok]'); if(b) b.click(); },
           focusAmt:()=>{ try{ const a=ov.querySelector('#wlAmt'); a.focus(); a.select(); }catch(_){} },
@@ -40692,7 +40859,8 @@
      c: {type, amount, typed, env, cur, gid, fk, src, flags:{} (памʼять перепитувань), retry(), focusAmt(), cancel(), done()} */
   function wlCommit(c){
     const type=c.type, amount=c.amount, env=c.env||null, cur=c.cur||mainCur(), gid=c.gid||'', fk=c.fk||'', f=c.flags||(c.flags={});
-    const t=type==='in'?'Дохід':'Витрата', typed=String(c.typed||'').trim().slice(0,80), label=typed||(env?env.name:t);
+    const cat=type==='out'&&wlCat(c.cat)?c.cat:'';
+    const t=type==='in'?'Дохід':'Витрата', typed=String(c.typed||'').trim().slice(0,80), label=typed||(env?env.name:(cat?wlCatName(cat):t));
     const done=()=>{ try{ if(c.done) c.done(); }catch(err){ console.error('wlCommit done',err); } };
     // «Перевірка суми» (49-finlit.js): сума в N разів більша за звичну — спершу перепитати (зайві цифри)
     if(cur===mainCur()&&!f.bigok&&typeof flBigSum==='function'&&flBigSum(amount,type,()=>{ f.bigok=true; c.retry(); },()=>{ if(c.focusAmt) c.focusAmt(); })) return;
@@ -40704,7 +40872,7 @@
       const sv=envSaved(env);
       if(amount<=sv+1e-9){
         envAddOp(env,'out',amount,typed||'Витрата');   // підпис в історії: «Продукти · <що>», без «Продукти · Продукти»
-        const fo=finOps[finOps.length-1]; if(fo&&fo.envId===env.id){ if(gid&&wlGoal(gid)) fo.goalId=String(gid); if(fk&&wlFolderName(fk)) fo.folderKey=fk; saveFinOps();
+        const fo=finOps[finOps.length-1]; if(fo&&fo.envId===env.id){ if(cat) fo.cat=cat; if(gid&&wlGoal(gid)) fo.goalId=String(gid); if(fk&&wlFolderName(fk)) fo.folderKey=fk; saveFinOps();
           try{ if(typeof rlOnOp==='function') rlOnOp(fo); }catch(err){ console.error('rlOnOp',err); } }   // правила (бюджет місії) — як для звичайної витрати
         done(); renderFinance(); try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
         plToast((env.emoji?safeEmoji(env.emoji,'✉️')+' ':'')+'−'+money(amount,cur)+' з «'+env.name+'» · лишилось '+money(envSaved(env),cur));
@@ -40717,7 +40885,7 @@
        і (етап 3) Флоу. Конверт без envId — лише категорія: баланс списує як звичайну витрату. */
     if(f.busy) return; f.busy=true;
     window.Core.run(type==='in'?'money.income':'money.expense',
-      {amount, label, env:env?String(env.name||''):'', cur, goalId:gid, folderKey:fk, src:c.src||'main', acc:c.acc||''}, {undo:false}).then(r=>{
+      {amount, label, env:env?String(env.name||''):'', cat, cur, goalId:gid, folderKey:fk, src:c.src||'main', acc:c.acc||''}, {undo:false}).then(r=>{
       f.busy=false; if(!r.ok) return;
       done();
       if(env&&envSaved(env)<=0) setTimeout(()=>{ try{ wlEnvEmptyOffer(env,cur); }catch(err){ console.error('wlEnvEmptyOffer',err); } },350);
@@ -40930,9 +41098,15 @@
   function wlPayWin(day){
     const n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
     let nx=new Date(d0.getFullYear(),d0.getMonth(),day); if(nx<=d0) nx=new Date(d0.getFullYear(),d0.getMonth()+1,day);
+    return wlPayWinTo(nx);
+  }
+  // вікно від сьогодні до дати nx (не включно): дні й регулярні платежі, що випадуть до неї (дивимось до 3 місяців уперед)
+  function wlPayWinTo(nx){
+    const n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    nx=new Date(nx.getFullYear(),nx.getMonth(),nx.getDate()); if(nx<=d0) nx=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+1);
     const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
     let rec=0; try{ rlRecurring().forEach(r=>{ const rd=recDayOf(r); if(!rd) return;
-      [0,1].forEach(k=>{ const y=d0.getFullYear(), m=d0.getMonth()+k, dim=new Date(y,m+1,0).getDate(), c=new Date(y,m,Math.min(rd,dim));
+      [0,1,2,3].forEach(k=>{ const y=d0.getFullYear(), m=d0.getMonth()+k, dim=new Date(y,m+1,0).getDate(), c=new Date(y,m,Math.min(rd,dim));
         if(c>=d0&&c<nx&&r.lastYM!==ymOf(c)) rec+=+r.amount||0; }); }); }catch(_){}
     return {nx, ymd:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0'), left:Math.max(1,Math.round((nx-d0)/864e5)), rec:Math.round(rec*100)/100};
   }
@@ -43577,7 +43751,7 @@
     // борги: самі борги лишаються, а позначка «записано в Гаманець» знімається — операцій уже нема, можна провести знову
     try{ let ch=false; (debtItems||[]).forEach(i=>{ if(i&&(i.synced||i.finOpId)){ i.synced=false; i.finOpId=null; ch=true; } }); if(ch) debtSave(); }catch(_){}
     // години Роботи (work_sessions) не переписуємо — лише налаштування з позначками зарплат (work_cfg)
-    try{ const q=window.storage.set(WORKCFGKEY,JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,postedSal:workPostedSal,cardId:workCardId}),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
+    try{ const q=window.storage.set(WORKCFGKEY,workCfgJson(),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
     try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
     return true;
   }
@@ -44803,6 +44977,8 @@
     on('[data-fcrdone]',()=>{ const x=fcRun(); if(!x) return;
       const b=jnDayBlocks(ymdLocal()).find(y=>y.id===x.id||(x.recur&&y.fromRecur===x.recur));
       fcStopTimer(true);
+      // справа Плану без часу, запущена з картки «Зараз» (78-now.js): id 'task:<id>' — відмічаємо через ядро
+      if(!b&&/^task:/.test(String(x.id||''))&&window.Core&&window.Core.run){ window.Core.run('plan.done',{ds:String(x.ds||ymdLocal()), blockId:String(x.id).slice(5), done:true}).then(()=>fcRender()).catch(()=>fcRender()); return; }
       if(b&&!b.done) fcDone({kind:'block',b}); else fcRender(); });
     const inp=body.querySelector('#fcIn');
     if(inp){
@@ -46371,7 +46547,7 @@
     function caMoney(type){
       return {
         id: type==='in'?'money.income':'money.expense',
-        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?', date:'YYYY-MM-DD?'},
+        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', cat:'code?', acc:'id?', date:'YYYY-MM-DD?'},
         keys:['fin_ops','envelopes'],
         check(inp,by){
           const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
@@ -46384,6 +46560,9 @@
              а Claude чи Флоу — пишуть словами: шукаємо конверт без різниці в регістрі, «Інше» — без категорії */
           if(by!=='human'&&inp.cur!=null&&inp.cur!==''&&!curOk(inp.cur))
             return {why:caL('Валюти «'+caFlowTxt(inp.cur,5)+'» нема. Є: '+Object.keys(CUR_LIST).join(', '),'No currency “'+caFlowTxt(inp.cur,5)+'”. Available: '+Object.keys(CUR_LIST).join(', '))};
+          if(by!=='human'&&inp.acc!=null&&inp.acc!==''&&inp.acc!=='main'&&!(typeof accById==='function'&&accById(String(inp.acc))&&!accById(String(inp.acc)).ghost))
+            return {why:caL('Рахунку «'+caFlowTxt(inp.acc,40)+'» нема. Є: ','No account “'+caFlowTxt(inp.acc,40)+'”. Available: ')+(typeof accList==='function'?accList().filter(a=>!a.ghost).map(a=>a.id+' «'+caFlowTxt(a.name,20)+'»').join(', '):'main')};
+          if(by!=='human'&&inp.acc&&inp.acc!=='main'&&inp.cur&&inp.cur!==mainCur()) return {why:caL('Рахунок — лише для головної валюти','Accounts work only in the main currency')};
           let envIn=inp.env;
           if(by!=='human'&&envIn!=null&&String(envIn).trim()!==''){
             const w=String(envIn).trim().toLowerCase();
@@ -46393,7 +46572,13 @@
               if(!hit) return {why:caL('Категорії «'+caFlowTxt(envIn,40)+'» нема. Є: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'жодної')+' (або «Інше»)',
                 'No category “'+caFlowTxt(envIn,40)+'”. Available: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'none')+' (or “Other”)')};
               envIn=hit.name; } }
-          const label=caStr(inp.label,80)||caStr(inp.env,60)||caT(type);
+          /* категорія витрати (06.12.2026, WL_CATS у 46-wallet.js): ключ або назва; невідома від Флоу чи Claude — помилка з переліком */
+          let cat='';
+          if(type==='out'&&inp.cat!=null&&String(inp.cat).trim()!==''&&typeof wlCatKey==='function'){
+            const ck=wlCatKey(inp.cat);
+            if(ck===null){ if(by!=='human') return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+WL_CATS.map(c=>c.k+' ('+c.uk+')').join(', '),'No category “'+caFlowTxt(inp.cat,30)+'”. Available: '+WL_CATS.map(c=>c.k).join(', '))}; }
+            else cat=ck; }
+          const label=caStr(inp.label,80)||caStr(inp.env,60)||(cat?wlCatName(cat):'')||caT(type);
           const cur=(inp.cur&&curOk(inp.cur)&&inp.cur!==mainCur())?String(inp.cur):'';
           const goalId=(!cur&&inp.goalId&&wlGoal(inp.goalId))?String(inp.goalId):'';
           const folderKey=(inp.folderKey&&wlFolderName(inp.folderKey))?String(inp.folderKey):'';
@@ -46401,9 +46586,9 @@
           // env — дослівно як назва конверта (без trim): за нею wlMonthCats збирає категорію місяця
           // рахунок (fin_accounts) — лише для головної валюти; невідомий чи основний — без поля
           const acc=(!cur&&inp.acc&&inp.acc!=='main'&&typeof accById==='function'&&accById(String(inp.acc)))?String(inp.acc):'';
-          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, env:String(envIn==null?'':envIn).slice(0,60)}};
+          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, cat, env:String(envIn==null?'':envIn).slice(0,60)}};
         },
-        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
+        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.cat&&v.label!==wlCatName(v.cat)?' · '+wlCatName(v.cat):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
           return (type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label))+x; },
         run(v,by){
           // той самий обʼєкт, що й шторка Гаманця (46-wallet.js, wlOpSheet) — порядок полів теж
@@ -46413,6 +46598,7 @@
           if(v.folderKey) op.folderKey=v.folderKey;
           if(v.src) op.src=v.src;
           if(v.acc) op.acc=v.acc;
+          if(v.cat) op.cat=v.cat;
           if(by==='flow') op._src='ai';
           // дохід закриває відкритий рядок «Зарплата»/ту саму назву в Плані — інакше прогноз додає суму вдруге (47-rules.js)
           if(type==='in'&&typeof rlPlanBindIncome==='function') rlPlanBindIncome(op);
@@ -47488,6 +47674,15 @@
         const g=(inp.goalId!=null&&inp.goalId!=='')?jnGoalById(inp.goalId):null;
         if(inp.goalId!=null&&inp.goalId!==''&&!g) return {why:caT('noGoal')};
         const size=['S','M','L'].indexOf(inp.size)>=0?inp.size:'';
+        if(by==='claude'||by==='flow'){
+          const P=plData(), low=((inp.h==null||inp.h==='')?t:t.slice(0,80)).toLowerCase();
+          const day=[].concat(((P.blocksByDay||{})[ds]||[]).filter(Boolean), (P.tasks||[]).filter(x=>x&&x.date===ds));
+          // той самий запис того ж дня (невиконаний) — дубль: ШІ часто повторює вже додане
+          if(day.some(x=>!x.done&&String(x.t||'').trim().toLowerCase()===low)) return {why:caL('«'+t+'» уже є в Плані на '+ds+' — дубль не додаю','“'+t+'” is already in the Plan on '+ds)};
+          // ліміт Ярослава (06.12.2026): не більше 3 нових задач від ШІ на день — на всі цілі разом
+          const mine=day.filter(x=>x._src==='claude'||x._src==='ai').length;
+          if(mine>=3) return {why:caL('На '+ds+' уже 3 задачі від ШІ — більше не додаю (ліміт). Зміни чи прибери наявні','Already 3 AI tasks on '+ds+' (limit)')};
+        }
         if(inp.h==null||inp.h===''){
           if(inp.endH!=null&&inp.endH!=='') return {why:caL('endH — лише разом із h','endH needs h')};
           return {val:{kind:'t', t, ds, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', size}};
@@ -47556,13 +47751,16 @@
 
     ACTIONS['plan.edit']={
       id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?'}, keys:['goals_data'],
-      check(inp){
+      check(inp,by){
         if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
         const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
         const has=k=>inp[k]!=null&&inp[k]!=='';
         if(!has('t')&&!has('h')&&!has('endH')&&!has('toDs')) return {why:caL('Нічого не змінюється: дай t, h/endH чи toDs','Nothing to change: give t, h/endH or toDs')};
         const t=has('t')?caFlowTxt(inp.t,f.kind==='b'?80:200):null; if(has('t')&&!t) return {why:caL('Порожня назва','Empty name')};
         const toDs=has('toDs')?String(inp.toDs):null; if(toDs!==null&&!caDayOk(toDs)) return {why:caL('toDs — день РРРР-ММ-ДД','toDs must be YYYY-MM-DD')};
+        if(toDs!==null&&toDs!==inp.ds&&(f.x._src==='claude'||f.x._src==='ai')&&by!=='human'){
+          const P=plData(), day=[].concat(((P.blocksByDay||{})[toDs]||[]).filter(Boolean),(P.tasks||[]).filter(x=>x&&x.date===toDs));
+          if(day.filter(x=>x._src==='claude'||x._src==='ai').length>=3) return {why:caL('На '+toDs+' уже 3 задачі від ШІ — не переношу (ліміт)','Already 3 AI tasks on '+toDs+' (limit)')}; }
         if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
         if(f.kind==='t'){
           if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};
@@ -47601,6 +47799,180 @@
               if(moved){ q.list.splice(q.i,1); const L=plBlocksFor(v.ds); L.splice(Math.min(f.i,L.length),0,y); }
               caRemind(y, v.ds, null, before); }
             saveGoals(); caPlanFresh(); } };
+      }
+    };
+
+    /* ══ Етап 3 побажань Claude (06.12.2026): конверти, рахунки, переказ ══
+       Ті самі обʼєкти, що пишуть кнопки Гаманця: newEnvelope і шторка конверта (08-finance.js), wlAccAdd (46-wallet.js),
+       accTransfer (08-finance.js), конверт цілі mrEnv/mrDeposit (57-my-plan.js). */
+    const caWalletOk=()=>!(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted());
+    const caEnv=id=>(envelopes||[]).find(e=>e&&e.id!=null&&String(e.id)===String(id))||null;
+    const caEnvName=(v,n)=>String(v==null?'':v).replace(/[\r\n\t]+/g,' ').trim().slice(0,n||60);
+    const caEnvCurs=()=>[mainCur()].concat(typeof wlCurList==='function'?wlCurList():[]);
+
+    ACTIONS['envelope.create']={
+      id:'envelope.create', fields:{name:'text≤60', emoji:'emoji?', goal:'number?', cur:'code?'}, keys:['envelopes','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const name=caEnvName(inp.name,60); if(!name) return {why:caL('Дай конверту назву','Name the envelope')};
+        if((envelopes||[]).some(e=>e&&String(e.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Конверт «'+caFlowTxt(name,40)+'» уже є','Envelope “'+caFlowTxt(name,40)+'” already exists')};
+        const goal=(inp.goal==null||inp.goal==='')?0:Math.round(+inp.goal);
+        if(!(goal>=0&&goal<1e9)) return {why:caL('Ціль конверта — сума від 0','Goal must be 0 or more')};
+        let cur='';
+        if(inp.cur!=null&&inp.cur!==''){ if(caEnvCurs().indexOf(inp.cur)<0) return {why:caL('Валюта конверта — одна з: '+caEnvCurs().join(', '),'Envelope currency — one of: '+caEnvCurs().join(', '))};
+          if(inp.cur!==mainCur()) cur=String(inp.cur); }
+        const emoji=(inp.emoji!=null&&inp.emoji!=='')?safeEmoji(inp.emoji,'✉️'):'✉️';
+        return {val:{name, emoji, goal, cur}};
+      },
+      say(v){ return caL('Створити конверт '+v.emoji+' «'+caFlowTxt(v.name,40)+'»'+(v.goal?' · ціль '+money(v.goal,v.cur||undefined):''),'Create envelope '+v.emoji+' “'+caFlowTxt(v.name,40)+'”'+(v.goal?' · goal '+money(v.goal,v.cur||undefined):'')); },
+      run(v){
+        const colors=['#5b8def','#34c77b','#e8843c','#c77dff','#f0b429','#4ecdc4'];
+        const e={ id:'env_'+Date.now()+'_'+caRnd(), name:v.name, emoji:v.emoji, color:colors[(envelopes||[]).length%colors.length], goal:v.goal, saved:0, ops:[], kind:'ціль',
+          link:'main', linkLabel:'головна папка' };
+        if(v.cur) e.cur=v.cur;
+        envelopes.push(e); saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(v.name)+'» створено','Envelope “'+caOne(v.name)+'” created'), key:e.id,
+          undo(){ if(!caReady(['envelopes'])) return; const x=caEnv(e.id); if(!x||(x.ops||[]).length) return;   // уже поклали гроші — лишаємо
+            envelopes=envelopes.filter(y=>y!==x); saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    ACTIONS['envelope.edit']={
+      id:'envelope.edit', fields:{envId:'id', name:'text≤60?', emoji:'emoji?', goal:'number?'}, keys:['envelopes'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Це скарбничка призу — її змінюють у призі','This is a prize piggy bank — edit it in the prize')};
+        const has=k=>inp[k]!=null&&inp[k]!=='';
+        if(!has('name')&&!has('emoji')&&!has('goal')) return {why:caL('Нічого не змінюється: дай name, emoji чи goal','Nothing to change: give name, emoji or goal')};
+        const name=has('name')?caEnvName(inp.name,60):null; if(has('name')&&!name) return {why:caL('Порожня назва','Empty name')};
+        if(name&&(envelopes||[]).some(x=>x&&x!==e&&String(x.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Конверт «'+caFlowTxt(name,40)+'» уже є','Envelope “'+caFlowTxt(name,40)+'” already exists')};
+        const goal=has('goal')?Math.round(+inp.goal):null; if(goal!==null&&!(goal>=0&&goal<1e9)) return {why:caL('Ціль — сума від 0','Goal must be 0 or more')};
+        return {val:{eid:String(e.id), was:String(e.name||''), name, emoji:has('emoji')?safeEmoji(inp.emoji,'✉️'):null, goal}};
+      },
+      say(v){ const p=[]; if(v.name&&v.name!==v.was) p.push('«'+caFlowTxt(v.was,40)+'» → «'+caFlowTxt(v.name,40)+'»'); if(v.emoji) p.push(v.emoji); if(v.goal!==null) p.push(caL('ціль ','goal ')+v.goal);
+        return caL('Змінити конверт «'+caFlowTxt(v.was,40)+'»: ','Change envelope “'+caFlowTxt(v.was,40)+'”: ')+p.join(', '); },
+      run(v){
+        const e=caEnv(v.eid); if(!e) throw new Error(caT('noEnv'));
+        const before={name:e.name, emoji:e.emoji, goal:e.goal};
+        if(v.name) e.name=v.name; if(v.emoji) e.emoji=v.emoji; if(v.goal!==null) e.goal=v.goal;
+        const after={name:e.name, emoji:e.emoji, goal:e.goal};
+        saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(e.name)+'» змінено','Envelope “'+caOne(e.name)+'” changed'), key:v.eid,
+          undo(){ if(!caReady(['envelopes'])) return; const x=caEnv(v.eid); if(!x||x.name!==after.name||x.emoji!==after.emoji||x.goal!==after.goal) return;
+            x.name=before.name; x.emoji=before.emoji; x.goal=before.goal; saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    /* прибрати конверт — як «Видалити» в шторці конверта: залишок повертається у вільні переказом (_tr, envBack),
+       історія витрат лишається. Шторка в застосунку для Claude (ask), бо це гроші. Скарбничка призу — ні. */
+    ACTIONS['envelope.remove']={
+      id:'envelope.remove', ask:true, fields:{envId:'id'}, keys:['envelopes','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Це скарбничка призу — її прибирають у призі','This is a prize piggy bank')};
+        return {val:{eid:String(e.id), name:String(e.name||''), sv:Math.round(envSaved(e)*100)/100, cur:envCur(e)}};
+      },
+      say(v){ return caL('Видалити конверт «'+caFlowTxt(v.name,40)+'»'+(v.sv>0?' — '+money(v.sv,v.cur||undefined)+' повернуться у вільні гроші':' (він порожній)')+'. Історія витрат лишиться',
+        'Delete envelope “'+caFlowTxt(v.name,40)+'”'+(v.sv>0?' — '+money(v.sv,v.cur||undefined)+' go back to free money':' (it is empty)')+'. Spending history stays'); },
+      run(v){
+        const e=caEnv(v.eid); if(!e) throw new Error(caT('noEnv'));
+        const sv=Math.round(envSaved(e)*100)/100, i=envelopes.indexOf(e); let bo=null;
+        if(sv>0){ let card; try{ card=mainCard().id; }catch(_){}
+          bo={id:'fin_'+Date.now()+Math.random().toString(36).slice(2,6), type:'in', amount:sv, label:'З конверта: '+e.name, date:ymdLocal(), env:e.name, card, _tr:true, envBack:true};
+          if(envCur(e)) bo.cur=envCur(e); finOps.push(bo); saveFinOps(); }
+        envelopes.splice(i,1); saveEnvelopes(); caFresh();
+        return { msg:caL('Конверт «'+caOne(v.name)+'» видалено'+(sv>0?' · '+money(sv,v.cur||undefined)+' у вільних':''),'Envelope “'+caOne(v.name)+'” deleted'), key:v.eid,
+          undo(){ if(!caReady(['envelopes','fin_ops'])||caEnv(v.eid)) return;
+            if(bo){ const j=finOps.findIndex(o=>o&&o.id===bo.id); if(j<0) return; finOps.splice(j,1); saveFinOps(); }
+            envelopes.splice(Math.min(i,envelopes.length),0,e); saveEnvelopes(); caFresh(); } };
+      }
+    };
+
+    // привʼязати конверт до цілі — як конверт «Мого року» (mrEnv): тоді гроші в ньому — гроші цілі
+    ACTIONS['envelope.link_goal']={
+      id:'envelope.link_goal', fields:{envId:'id', goalId:'id'}, keys:['envelopes','goals_data'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Скарбничку призу не привʼязують до іншої цілі','A prize piggy bank cannot be linked')};
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g||g.id==null) return {why:caT('noGoal')};
+        // конверт уже гроші ІНШОЇ цілі — відмова: mrEnv шукає спершу за money.envId, і сума рахувалась би обом (рецензент даних 06.12.2026)
+        const owner=(goalsData.goals||[]).find(x=>x&&x!==g&&((x.money&&String(x.money.envId||'')===String(e.id))||String(e.goalId||'')===String(x.id)));
+        if(owner) return {why:caL('Конверт «'+caFlowTxt(e.name,40)+'» уже належить цілі «'+caFlowTxt(owner.name,40)+'»','Envelope “'+caFlowTxt(e.name,40)+'” already belongs to goal “'+caFlowTxt(owner.name,40)+'”')};
+        const cur=typeof mrEnv==='function'?mrEnv(g):null;
+        if(cur&&cur!==e&&envSaved(cur)>0) return {why:caL('У цілі вже є конверт «'+caFlowTxt(cur.name,40)+'» з грошима — спершу поверни їх','The goal already has envelope “'+caFlowTxt(cur.name,40)+'” with money')};
+        return {val:{eid:String(e.id), gid:String(g.id), en:String(e.name||''), gn:String(g.name||'')}};
+      },
+      say(v){ return caL('Привʼязати конверт «'+caFlowTxt(v.en,40)+'» до цілі «'+caFlowTxt(v.gn,40)+'»','Link envelope “'+caFlowTxt(v.en,40)+'” to goal “'+caFlowTxt(v.gn,40)+'”'); },
+      run(v){
+        const e=caEnv(v.eid), g=jnGoalById(v.gid); if(!e) throw new Error(caT('noEnv')); if(!g) throw new Error(caT('noGoal'));
+        const be={kind:e.kind, goalId:e.goalId}, hadMoney=!!(g.money&&typeof g.money==='object'), bm=hadMoney?JSON.parse(JSON.stringify(g.money)):null;
+        // попередній ПОРОЖНІЙ конверт цілі більше не її: інакше запасний пошук за goalId (mrEnv) міг би знайти його
+        const old=typeof mrEnv==='function'?mrEnv(g):null, oldGid=(old&&old!==e)?old.goalId:undefined;
+        if(old&&old!==e&&String(old.goalId||'')===String(g.id)) delete old.goalId;
+        e.kind='ціль'; e.goalId=String(g.id);
+        if(!hadMoney) g.money={}; g.money.envId=e.id;
+        if(!(+g.money.sum>0)&&+e.goal>0) g.money.sum=+e.goal;   // сума-мета конверта стає метою цілі (як навпаки робить «Мій рік»)
+        saveEnvelopes(); saveGoals(); caFresh(); caGoalsFresh();
+        return { msg:caL('Конверт «'+caOne(v.en)+'» тепер гроші цілі «'+caOne(v.gn)+'»','Envelope “'+caOne(v.en)+'” now belongs to goal “'+caOne(v.gn)+'”'), key:v.eid,
+          undo(){ if(!caReady(['envelopes','goals_data'])) return; const x=caEnv(v.eid), q=jnGoalById(v.gid);
+            if(x&&x.goalId===String(v.gid)){ if(be.kind===undefined) delete x.kind; else x.kind=be.kind; if(be.goalId===undefined) delete x.goalId; else x.goalId=be.goalId; }
+            if(q&&q.money&&String(q.money.envId)===String(v.eid)){ if(bm) q.money=bm; else delete q.money; }
+            if(old&&old!==e&&oldGid!==undefined&&!old.goalId) old.goalId=oldGid;
+            saveEnvelopes(); saveGoals(); caFresh(); caGoalsFresh(); } };
+      }
+    };
+
+    ACTIONS['account.create']={
+      id:'account.create', fields:{name:'text≤30', kind:'spend|save?'}, keys:['fin_accounts','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const name=caEnvName(inp.name,30); if(!name) return {why:caL('Дай рахунку назву','Name the account')};
+        if(accounts.filter(a=>a.id!=='main'&&!a.hidden).length>=15) return {why:caL('Рахунків уже 15 — більше не треба','Already 15 accounts')};
+        if(accList().some(a=>String(a.name||'').trim().toLowerCase()===name.toLowerCase())) return {why:caL('Рахунок «'+caFlowTxt(name,30)+'» уже є','Account “'+caFlowTxt(name,30)+'” already exists')};
+        return {val:{name, kind:inp.kind==='save'?'save':'spend'}};
+      },
+      say(v){ return caL('Додати рахунок «'+caFlowTxt(v.name,30)+'» ('+(v.kind==='save'?'накопичення':'на витрати')+')','Add account “'+caFlowTxt(v.name,30)+'” ('+(v.kind==='save'?'savings':'spending')+')'); },
+      run(v){
+        const na={id:'acc_'+Date.now().toString(36)+caRnd().slice(0,3), name:v.name, kind:v.kind, emoji:''};
+        try{ const nb=bookActive(); if(booksOn()&&nb!=='personal') na.book=nb; }catch(_){}
+        accounts.push(na); saveAccounts(); caFresh();
+        return { msg:caL('Рахунок «'+caOne(v.name)+'» додано','Account “'+caOne(v.name)+'” added'), key:na.id,
+          undo(){ if(!caReady(['fin_accounts','fin_ops'])) return;
+            if((finOps||[]).some(o=>o&&accOf(o)===na.id)) return;   // на нього вже переказали — лишаємо
+            const x=accounts.find(a=>a&&a.id===na.id); if(!x||x.hidden) return; x.hidden=true; saveAccounts(); caFresh(); } };   // як «Видалити» рахунку: сховати, id живий
+      }
+    };
+
+    /* переказ між рахунками — пара _tr-записів, як accTransfer (не дохід і не витрата);
+       fee — комісія: окрема ВИТРАТА з рахунку «звідки» (вона справді зменшує гроші) */
+    ACTIONS['money.transfer']={
+      id:'money.transfer', fields:{from:'id', to:'id', amount:'number>0', fee:'number?', date:'YYYY-MM-DD?'}, keys:['fin_ops','fin_accounts'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const a=accById(String(inp.from)), b=accById(String(inp.to));
+        if(!a||!b||a.id===b.id||a.ghost||b.ghost) return {why:caL('Обери два різні рахунки. Є: ','Pick two different accounts. Available: ')+accList().filter(x=>!x.ghost).map(x=>x.id+' «'+caFlowTxt(x.name,20)+'»').join(', ')};
+        const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+        const fee=(inp.fee==null||inp.fee==='')?0:caAmt(inp.fee); if(!(fee>=0&&fee<1e9)) return {why:caL('Комісія — сума від 0','Fee must be 0 or more')};
+        const td=ymdLocal(), date=(inp.date==null||inp.date==='')?td:String(inp.date);
+        if(!caDayOk(date)||date>td||date<'2000-01-01') return {why:caL('Дата — минулий день РРРР-ММ-ДД','Date must be a past day YYYY-MM-DD')};
+        return {val:{from:a.id, to:b.id, fn:String(a.name||''), tn:String(b.name||''), amount, fee, date}};
+      },
+      say(v){ return caL('Переказ '+money(v.amount)+' «'+caFlowTxt(v.fn,20)+'» → «'+caFlowTxt(v.tn,20)+'»'+(v.fee?' + комісія '+money(v.fee):''),'Transfer '+money(v.amount)+' “'+caFlowTxt(v.fn,20)+'” → “'+caFlowTxt(v.tn,20)+'”'+(v.fee?' + fee '+money(v.fee):'')); },
+      run(v){
+        const id='xf_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+        const out={id:id+'o', type:'out', amount:v.amount, label:'→ '+v.tn, date:v.date, card:WALLET_ID, _tr:true, _xfer:id};
+        const inn={id:id+'i', type:'in', amount:v.amount, label:'← '+v.fn, date:v.date, card:WALLET_ID, _tr:true, _xfer:id};
+        if(v.from!=='main') out.acc=v.from; if(v.to!=='main') inn.acc=v.to;
+        const ops=[out,inn];
+        if(v.fee>0){ const fo={id:id+'f', type:'out', amount:v.fee, label:'Комісія: '+v.fn+' → '+v.tn, date:v.date, card:WALLET_ID};
+          if(v.from!=='main') fo.acc=v.from; ops.push(fo); }
+        ops.forEach(o=>finOps.push(o)); saveFinOps(); caFresh();
+        return { msg:caL('Переказано '+money(v.amount)+' «'+caOne(v.fn)+'» → «'+caOne(v.tn)+'»'+(v.fee?' · комісія '+money(v.fee):''),'Transferred '+money(v.amount)), key:id,
+          undo(){ if(!caReady(['fin_ops'])) return; const ids=new Set(ops.map(o=>o.id)); const n0=finOps.length;
+            finOps=finOps.filter(o=>!(o&&ids.has(o.id))); if(finOps.length!==n0){ saveFinOps(); caFresh(); } } };
       }
     };
 
@@ -48631,7 +49003,10 @@
      Нові необовʼязкові поля: star (у Головному), q (клітинка квадрата 1–4), folder у справ без часу.
      Нема поля — означає «не вибрано», тож старі записи працюють без міграції. Пишемо лише після дії людини. */
   const PN_TXT={
-    uk:{day:'День',week:'Тиждень',month:'Місяць',year:'Рік',main:'Головне',hours:'Години',quad:'Квадрат',
+    uk:{now:'Зараз',nowDone:'Зроблено',nowStart:'Почати',nowMin:'хв',nowRest:'Ще головне сьогодні',nowOf:(d,n)=>d+' з '+n+' зроблено',
+      nowRun:'Іде таймер',nowOpen:'Відкрити Фокус',nowWait:'Дані ще звіряються — спробуй за хвилину',nowStar:'Познач ☆ до трьох головних справ дня — у «Головне».',nowAll:'На сьогодні все зроблено. Можна відпочити або додати справу.',
+      nowNone:'На сьогодні справ нема. Додай одну — і вона стане тут головною.',nowPlan:'Решта — у Плані',nowOther:'Цей вигляд — лише для сьогодні.',
+      day:'День',week:'Тиждень',month:'Місяць',year:'Рік',main:'Головне',hours:'Години',quad:'Квадрат',
       today:'Сьогодні',top:'Головне сьогодні',topDay:'Головне',rest:'Решта',noTop:'Познач до трьох головних справ — торкнись ☆ біля справи.',
       suggest:'Пропоную',empty:'На цей день справ нема.',add:'Нова справа…',free:'Не розписано',freeNone:'Усе розписано по годинах.',
       tapHour:'Торкнись години, щоб додати справу',q1:'Зараз',q2:'Запланувати',q3:'Делегувати',q4:'Відпустити',
@@ -48642,7 +49017,10 @@
       starOn:'У головне',starOff:'Прибрати з головного',starMax:'Головних уже три — спершу прибери одну',putQ:'Покласти в квадрат',qNone:'Прибрати з квадрата',
       folder:'Папка',noFolder:'Без папки',toHour:'Поставити на час',details:'Час і деталі',del:'Видалити',deleted:'Справу видалено',
       old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?'},
-    en:{day:'Day',week:'Week',month:'Month',year:'Year',main:'Focus',hours:'Hours',quad:'Matrix',
+    en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
+      nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
+      nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
+      day:'Day',week:'Week',month:'Month',year:'Year',main:'Focus',hours:'Hours',quad:'Matrix',
       today:'Today',top:'Today’s focus',topDay:'Focus',rest:'Everything else',noTop:'Mark up to three key tasks — tap ☆ next to a task.',
       suggest:'Suggested',empty:'Nothing planned for this day.',add:'New task…',free:'Not scheduled',freeNone:'Everything has a time.',
       tapHour:'Tap an hour to add a task',q1:'Do now',q2:'Schedule',q3:'Delegate',q4:'Let go',
@@ -48679,11 +49057,12 @@
   function pnT(k){ const L=PN_TXT[pnLang()]; return (L&&L[k]!=null)?L[k]:PN_TXT.uk[k]; }
 
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
-  let pnPer='day', pnView='main', pnDs='', pnYm='';
+  let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
     if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
-    if(['main','hours','quad'].includes(u.view)) pnView=u.view; }catch(_){}
-  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView})); }catch(_){} }
+    // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
+    if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
+  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
 
   function pnToday(){ return ymdLocal(); }
   function pnDay(){ return pnDs||pnToday(); }
@@ -48767,6 +49146,60 @@
     const rest=all.filter(x=>!x.ref.star);
     if(rest.length) html+=`<div class="pn-lbl"><span>${esc(pnT('rest'))}</span><span>${rest.length}</span></div><div class="pn-list pn-glass">${rest.map(x=>pnRow(x,false)).join('')}</div>`;
     return html+pnAddHTML(ds);
+  }
+  /* ─── «Зараз» у Планері (06.12.2026, варіант А «Одна дія»: полотно JgazY7YsTwzsik55pMy16B) ───
+     ОДНА ЛОГІКА з карткою «Зараз» на Огляді (78-now.js, nwHTML) — рішення Ярослава «Б»: обидва місця
+     завжди показують ту саму наступну дію і роблять ті самі дії:
+       наступна дія — fcCands()[0] «Фокусу» (55-focus.js: блок зараз → далі → пропущені → крок місії),
+       розкладу нема — перша невиконана ☆ справа дня; іде таймер «Фокусу» — його справа;
+       «Почати · N хв» — fcStart / fcStartTimer (той самий таймер, досвід і серія), «Зроблено» — fcDone
+       або Core.run('plan.done') для ☆ справи без часу. Нових даних нема; пише лише тап людини.
+     Під карткою — решта ☆ головних дня (до 3), звичайними рядками Плану з галочкою. */
+  function pnNowStars(ds){ return pnItems(ds).filter(x=>x.ref.star).slice(0,3); }
+  function pnNowPick(ds){
+    const run=typeof fcRun==='function'?fcRun():null;
+    if(run) return {run};
+    let c=null; try{ c=((typeof fcReady!=='function'||fcReady())&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
+    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done); if(s0) c={kind:'star', s:s0, t:s0.t}; }
+    return {c};
+  }
+  let pnNowC=null;
+  function pnNowHTML(ds){
+    if(ds!==pnToday()) return `<div class="pn-hint pn-glass">${esc(pnT('nowOther'))}</div>`+pnMainHTML(ds);
+    const pk=pnNowPick(ds), c=pk.c||null; pnNowC=c;
+    const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
+    const stars=pnNowStars(ds), rest=stars.filter(x=>x.id!==mainId), dur=typeof fcDur!=='undefined'?fcDur:15;
+    let html='';
+    if(pk.run) html+=`<section class="pn-nx pn-glass" aria-label="${esc(pnT('now'))}">
+        <span class="pn-nx-s">◎ ${esc(pnT('nowRun'))}</span>
+        <b class="pn-nx-t">${esc(String(pk.run.t||''))}</b>
+        <div class="pn-nx-act"><button type="button" class="pn-nx-do" data-pnfocus>${esc(pnT('nowOpen'))}</button></div></section>`;
+    else if(c) html+=`<section class="pn-nx pn-glass" aria-label="${esc(pnT('now'))}">
+        ${c.kind==='star'?pnMeta(c.s):(c.sub?`<span class="pn-nx-s">${esc(String(c.sub))}</span>`:'')}
+        <b class="pn-nx-t">${esc(String(c.t||''))}</b>
+        <div class="pn-nx-act">
+          <button type="button" class="pn-nx-do" data-pnnowgo>${esc(pnT('nowStart'))} · ${dur} ${esc(pnT('nowMin'))}</button>
+          <button type="button" class="pn-nx-later" data-pnnowdone>${esc(pnT('nowDone'))}</button>
+        </div></section>`;
+    else html+=`<div class="pn-hint pn-glass">${esc(pnItems(ds).some(x=>!x.done)?pnT('nowStar'):pnItems(ds).length?pnT('nowAll'):pnT('nowNone'))}</div>`;
+    if(rest.length) html+=`<div class="pn-lbl"><span>${esc(pnT('nowRest'))}</span><span class="pn-sm">${esc(pnT('nowOf')(stars.filter(x=>x.done).length,stars.length))}</span></div>
+      <div class="pn-list pn-glass">${rest.map(x=>pnRow(x,false)).join('')}</div>`;
+    else if(c&&!stars.length) html+=`<p class="pn-nx-note">${esc(pnT('nowStar'))}</p>`;
+    html+=`<button type="button" class="pn-nx-plan" data-pnview="main">${esc(pnT('nowPlan'))}</button>`;
+    return html+pnAddHTML(ds);
+  }
+  function pnNowWait(){ try{ plToast(pnT('nowWait')); }catch(_){} }
+  function pnNowGo(){
+    const c=pnNowC; if(!c||(typeof fcReady==='function'&&!fcReady())) return pnNowWait();
+    try{ if(c.kind==='star'){ const s=c.s;   // ☆ без часу: лише таймер, без нового блоку — як на Огляді (інакше справа задвоїлась би)
+        if(s.kind==='b') fcStart({kind:'block', b:s.ref}); else fcStartTimer({id:'task:'+s.id, ds:pnToday(), recur:'', t:String(s.t||'')}); }
+      else fcStart(c); }catch(err){ console.error('pnNowGo',err); }
+    try{ openFocus(); }catch(_){} pnRender();
+  }
+  function pnNowDone(){
+    const c=pnNowC; if(!c||(typeof fcReady==='function'&&!fcReady())) return pnNowWait();
+    if(c.kind==='star'){ window.Core.run('plan.done',{ds:pnToday(), blockId:c.s.id, done:true}).then(()=>pnRender()).catch(()=>{}); return; }
+    try{ fcDone(c); }catch(err){ console.error('pnNowDone',err); } pnRender();
   }
   function pnShort(ds){ const d=new Date(ds+'T12:00:00'), L=pnLang(); return L==='en'?PN_MON.en[d.getMonth()].slice(0,3)+' '+d.getDate():d.getDate()+' '+PN_MONG.uk[d.getMonth()].slice(0,4)+'.'; }
   function pnAddHTML(ds){
@@ -48874,11 +49307,11 @@
     const box=document.getElementById('pnBody'); if(!box) return;
     const [sm,bg]=pnHead();
     const per=[['day','day'],['week','week'],['month','month'],['year','year']].map(([k])=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
-    const views=['main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
+    const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
     try{
-      if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnMainHTML(pnDay());
+      if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnView==='now'?pnNowHTML(pnDay()):pnMainHTML(pnDay());
       else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
@@ -48963,6 +49396,9 @@
     on('[data-pnchk]',el=>{ const [k,id]=pnSplit(el.dataset.pnchk);
       if(k==='w'){ const t=(plData().tasks||[]).find(x=>x&&String(x.id)===id); if(t){ t.done=!t.done; pnSave(); pnRender(); } return; }
       pnToggleDone(k,id); });
+    on('[data-pnnowgo]',()=>pnNowGo());
+    on('[data-pnnowdone]',()=>pnNowDone());
+    on('[data-pnfocus]',()=>{ try{ openFocus(); }catch(_){} });
     on('[data-pnstar]',el=>{ const [k,id]=pnSplit(el.dataset.pnstar); pnToggleStar(k,id); });
     on('[data-pnopen]',el=>{ const [k,id]=pnSplit(el.dataset.pnopen); pnOpen(k,id); });
     on('[data-pnmx]',el=>{ const [k,id]=pnSplit(el.dataset.pnmx); const p=plData(), m=(p.matrix[k]||[]).find(x=>x&&String(x.id)===id); if(m){ m.done=!m.done; pnSave(); pnRender(); } });
@@ -51641,8 +52077,8 @@
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
-      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', date:'ds?'},
-      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?'},
+      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', cat:'text≤30?', date:'ds?', acc:IDQ},
+      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?', acc:IDQ},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
       // видалення й порядок (06.12.2026); goal.remove ядро питає шторкою (ask:true)
       'goal.remove':{goalId:ID},
@@ -51662,7 +52098,14 @@
       // етап 2: Планер
       'plan.add':{t:'text≤200', ds:'ds?', h:'hour?', endH:'hour?', goalId:IDQ, size:'size?'},
       'plan.done':{ds:'ds', blockId:ID, done:'bool'},
-      'plan.edit':{ds:'ds', blockId:ID, t:'text≤200?', h:'hour?', endH:'hour?', toDs:'ds?'}
+      'plan.edit':{ds:'ds', blockId:ID, t:'text≤200?', h:'hour?', endH:'hour?', toDs:'ds?'},
+      // етап 3: конверти, рахунки, переказ (envelope.remove ядро питає шторкою)
+      'envelope.create':{name:'text≤60', emoji:'emoji?', goal:'num0?', cur:'cur?'},
+      'envelope.edit':{envId:ID, name:'text≤60?', emoji:'emoji?', goal:'num0?'},
+      'envelope.remove':{envId:ID},
+      'envelope.link_goal':{envId:ID, goalId:ID},
+      'account.create':{name:'text≤30', kind:'acckind?'},
+      'money.transfer':{from:ID, to:ID, amount:'num>0', fee:'num0?', date:'ds?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -51681,6 +52124,8 @@
       if(t==='ds') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?'':'не день';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
       if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
+      if(t==='num0') return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<1e9?'':'не сума';
+      if(t==='acckind') return v==='spend'||v==='save'?'':'вид рахунку spend чи save';
       if(t==='hour') return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24?'':'година 0–24';
       if(t==='size') return ['S','M','L'].indexOf(v)>=0?'':'розмір S, M чи L';
       if(t==='gkey') return typeof v==='string'&&/^g_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ цілі g_c_…';
@@ -51693,8 +52138,14 @@
       return 'невідомий тип';
     }
     // {op, args} — чисті, скопійовані наново; або {why}
+    /* Розділи, закриті людиною в «Ще → AI і приватність» (37-ai-privacy.js), закриті й для Claude — і на читання
+       (воркер), і на запис (тут). Дія → розділ: гроші й конверти — finance, щоденник — diary. */
+    const MC_SECTION=op=>/^(money|envelope|account)\./.test(op)?'finance':/^diary\./.test(op)?'diary':'';
     function mcCheck(it){
       if(!it||typeof it!=='object'||typeof it.op!=='string'||!own(MCP_OPS,it.op)) return {why:'невідома дія'};
+      // ШІ вимкнено повністю (Ще → AI і приватність) — і конектор Claude теж (рішення Ярослава 06.12.2026)
+      try{ if(typeof aiPrivGet==='function'&&aiPrivGet().off) return {why:'людина вимкнула ШІ у Frequency повністю (Ще → AI і приватність) — нічого не змінено'}; }catch(_){}
+      { const sec=MC_SECTION(it.op); if(sec&&typeof aiSectionOff==='function'&&aiSectionOff(sec)) return {why:'розділ «'+(sec==='finance'?'Фінанси':'Щоденник')+'» закрито від ШІ (Ще → AI і приватність)'}; }
       const spec=MCP_OPS[it.op], a=it.args&&typeof it.args==='object'&&!Array.isArray(it.args)?it.args:{};
       for(const k of Object.keys(a)) if(!own(spec,k)) return {why:'зайве поле «'+String(k).slice(0,30)+'»'};
       const args={};
@@ -51772,6 +52223,8 @@
           &&typeof window.sbUser==='function'&&window.sbUser()
           &&typeof window.sbDataTrusted==='function'&&window.sbDataTrusted()===true
           &&foldersLoaded===true&&!window.__flowWriteLock
+          // перемикачі «AI і приватність» уже прочитано (новий пристрій: інакше пропустили б закритий розділ)
+          &&(typeof window.storeKeyReady!=='function'||window.storeKeyReady('ai_privacy_v1')===true)
           &&document.visibilityState==='visible');
       }catch(_){ return false; }
     }
@@ -51861,13 +52314,17 @@
       const said='Claude: '+(n?n+' '+(n===1?'зміна':n<5?'зміни':'змін'):'нічого не змінено')+(fails?' · '+fails+' не вийшло':'')+(note?' — '+note.slice(0,60):'');
       const isGone=fk=>!own(folders,fk)||(typeof folderVisible==='function'&&!folderVisible(fk));
       let undone=false;
-      if(n&&typeof window.flowUndoToast==='function'){
-        window.flowUndoToast(said, ()=>{ undone=true; undos.slice().reverse().forEach(x=>{ try{ x.u(); }catch(_){} });
+      let dropJournal=()=>{};
+      const restoreAll=()=>{ if(undone) return; undone=true; dropJournal(); undos.slice().reverse().forEach(x=>{ try{ x.u(); }catch(_){} });
           const late=new Set(removed.filter(x=>isGone(x.fk)).map(x=>x.id));   // таймер уже стер — повернути не вдалося
           const at=new Date().toISOString();
           const rr=blank(); Object.keys(res).forEach(k=>{ rr[k]=res[k].st!=='ok'?res[k]:late.has(k)
             ?{st:'ok', msg:res[k].msg+' (повернути не встигли — папку вже стерто)'}:{st:'undone', msg:'людина натиснула «Повернути»'}; });
-          mcSaveResults(rr, dev, ids); }, removed.length?5000:8000);
+          mcSaveResults(rr, dev, ids); };
+      if(n){
+        // журнал дій ШІ (вкладка AI Core): той самий відкат, що й тост — і після того, як тост зник
+        try{ if(typeof window.aiJournalAdd==='function') dropJournal=window.aiJournalAdd(said, restoreAll)||dropJournal; }catch(_){}
+        if(typeof window.flowUndoToast==='function') window.flowUndoToast(said, restoreAll, removed.length?5000:8000);
       } else if(fails){ try{ plToast(said); }catch(_){} }
       // прибрана папка стирається за 5,6 с — «зроблено» лише коли справді стерта
       if(removed.length){ await new Promise(r=>setTimeout(r,6200));
@@ -51899,6 +52356,223 @@
     }catch(_){}
     window.__mcpInbox={ tick:()=>mcTick(true), check:mcCheck, ops:()=>Object.keys(MCP_OPS) };   // для перевірок
   })();
+  /* ════════ «Зараз» на Огляді (78-now.js, 06.12.2026, варіант А) ════════
+     Перше, що видно на Огляді: ОДНА наступна дія великим планом, до трьох ☆ головних справ дня з Плану
+     і «N прострочених · розібрати ›». Задум — з огляду «незрозуміло, що робити далі»; макет — у чаті 06.12.
+     Нових даних нема — лише читання:
+       наступна дія — fcCands() «Фокусу» (55-focus.js): за розкладом зараз → далі сьогодні → пропущені → крок місії;
+       ☆ — поле star блоків і справ Плану (65-plan.js), як у «Головне сьогодні»;
+       прострочені — блоки минулих 30 днів і справи «на день» з датою до сьогодні, не виконані.
+     Пише лише після тапу людини і тими самими шляхами, що й деінде:
+       «Почати» / «✓» — fcStart / fcDone «Фокусу» (той самий таймер, досвід і серія);
+       ☆-рядок і розбір прострочених — Core.run('plan.done' | 'plan.edit' toDs | 'plan.remove') з «Скасувати».
+     Обов'язкового ранкового розбору нема — свідомо (аудит СДВГ 12.10: без бар'єрів і докорів).
+     Увечері (з 19:00, година — на пристрої) картка стає «Підсумком дня» — див. nwEveHTML нижче. */
+
+  const NW_T={
+    uk:{now:'Наступна дія', focus:'Фокус', start:'Почати', min:'хв', done:'Зроблено', running:'Іде таймер',
+      open:'Відкрити', empty:'Що одне зробиш зараз?', pick:'Обрати', starHint:'Познач ☆ до трьох головних у Плані',
+      topSub:'головне сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
+      odTitle:'Прострочене', odSub:'Що з кожною: ↷ на сьогодні · ✓ уже зроблено · ✕ прибрати',
+      odToday:'На сьогодні', odDone:'Зроблено', odDel:'Прибрати', odAll:'Усе на сьогодні', odEmpty:'Усе розібрано 🙌',
+      allMoved:n=>'На сьогодні перенесено: '+n, skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
+      eve:'Підсумок дня', since:h=>'з '+h+':00', back:'← Зараз', eveLink:'🌙 Підсумок дня', doneOf:(a,b)=>'Зроблено '+a+' з '+b,
+      notDone:'Не зроблено', tmr:'↷ завтра', restTmr:'↷ Решту на завтра', spent:'Витрачено', perDay:'на день ≈ ', noSpend:'Сьогодні без витрат',
+      diaPh:'Один рядок у щоденник…', finish:'Завершити день', finished:'День завершено ✓', night:'Добраніч. Завтра картка знову покаже, що далі.',
+      movedTmr:n=>'На завтра: '+n, hourQ:'З котрої години показувати підсумок? (0–23)', hourBad:'Година від 0 до 23', nothing:'Сьогодні в Плані справ не було', more:n=>'і ще '+n},
+    en:{now:'Next action', focus:'Focus', start:'Start', min:'min', done:'Done', running:'Timer running',
+      open:'Open', empty:'What one thing will you do now?', pick:'Choose', starHint:'Star up to three key tasks in the Plan',
+      topSub:'key task today', over:n=>n+' overdue', sort:'sort out',
+      odTitle:'Overdue', odSub:'For each: ↷ to today · ✓ already done · ✕ remove',
+      odToday:'To today', odDone:'Done', odDel:'Remove', odAll:'All to today', odEmpty:'All sorted 🙌',
+      allMoved:n=>'Moved to today: '+n, skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
+      eve:'Day review', since:h=>'from '+h+':00', back:'← Now', eveLink:'🌙 Day review', doneOf:(a,b)=>'Done '+a+' of '+b,
+      notDone:'Not done', tmr:'↷ tomorrow', restTmr:'↷ Rest to tomorrow', spent:'Spent', perDay:'a day ≈ ', noSpend:'No spending today',
+      diaPh:'One line for the diary…', finish:'Finish the day', finished:'Day finished ✓', night:'Good night. Tomorrow the card will show what’s next.',
+      movedTmr:n=>'To tomorrow: '+n, hourQ:'From what hour to show the review? (0–23)', hourBad:'An hour from 0 to 23', nothing:'No Plan tasks today', more:n=>'and '+n+' more'}};
+  const nwT=k=>{ let l='uk'; try{ l=(window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){} return (NW_T[l]||NW_T.uk)[k]; };
+
+  function nwReady(){ try{ return typeof fcReady!=='function'||fcReady(); }catch(_){ return false; } }
+
+  /* ☆ головні на сьогодні — лише читання (без plBlocksFor: той створює порожній масив дня) */
+  function nwStars(){
+    const td=ymdLocal(), p=plData(), out=[];
+    (((p.blocksByDay||{})[td])||[]).forEach(b=>{ if(b&&b.star&&String(b.t||'').trim()) out.push({kind:'b', id:String(b.id), ds:td, t:b.t, done:!!b.done, ref:b}); });
+    (p.tasks||[]).forEach(t=>{ try{ if(t&&t.star&&pnTaskOn(t,td)) out.push({kind:'t', id:String(t.id), ds:pnTaskDate(t)||td, t:t.t, done:!!t.done, ref:t}); }catch(_){} });
+    return out.slice(0,3);
+  }
+  /* прострочене: блоки минулих 30 днів (без повторів із шаблону — їх не переносять) і справи «на день» з минулою датою */
+  function nwOverdue(){
+    const td=ymdLocal(), from=ymdLocal(new Date(Date.now()-30*864e5)), p=plData(), out=[];
+    const bbd=p.blocksByDay||{};
+    Object.keys(bbd).forEach(ds=>{ if(!(ds<td&&ds>=from)) return;
+      (Array.isArray(bbd[ds])?bbd[ds]:[]).forEach(b=>{ if(b&&!b.done&&!b.fromRecur&&typeof b.id==='string'&&String(b.t||'').trim()) out.push({kind:'b', ds, id:b.id, t:String(b.t)}); }); });
+    (p.tasks||[]).forEach(t=>{ if(!t||t.done||t.scope!=='day'||t.slotted||t.id==null) return;
+      const d=typeof pnTaskDate==='function'?pnTaskDate(t):String(t.date||''); if(d&&d<td) out.push({kind:'t', ds:d, id:String(t.id), t:String(t.t||'')}); });
+    return out.sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:0);
+  }
+
+  let nwMain=null;   // справа, що зараз на картці (для «Почати» / «✓»)
+  function nwHTML(){
+    const r=typeof fcRun==='function'?fcRun():null;
+    let c=null; try{ c=(!r&&nwReady()&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
+    // розкладу нема — наступною дією стає перша невиконана ☆ справа Плану
+    const allStars=nwStars();
+    if(!c&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
+    nwMain=c;
+    const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
+    const stars=allStars.filter(s=>s.id!==mainId), od=nwOverdue().length;
+    const dur=typeof fcDur!=='undefined'?fcDur:15;
+    let main;
+    if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
+      <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('open'))}</button></div>`;
+    else if(c) main=`<b class="nw-t">${esc(String(c.t||''))}</b>${c.sub?`<small class="nw-s">${esc(String(c.sub))}</small>`:''}
+      <div class="nw-acts"><button class="nw-go" data-nwgo>${esc(nwT('start'))} · ${dur} ${esc(nwT('min'))}</button><button class="nw-ok" data-nwdone aria-label="${esc(nwT('done')+': '+String(c.t||''))}">✓</button></div>`;
+    else main=`<b class="nw-t">${esc(nwT('empty'))}</b>
+      <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('pick'))}</button></div>`;
+    const starRows=stars.length?`<ul class="nw-top">${stars.map(s=>`<li><button class="nw-st${s.done?' on':''}" data-nwst="${s.kind}:${esc(s.id)}" data-ds="${esc(s.ds)}" aria-pressed="${s.done}" aria-label="${esc((s.done?nwT('done')+': ':'☆ ')+String(s.t||''))}"><i aria-hidden="true">${s.done?'✓':'☆'}</i><span>${esc(String(s.t||''))}</span></button></li>`).join('')}</ul>`
+      :`<button class="nw-lnk" data-nwplan>☆ ${esc(nwT('starHint'))} ›</button>`;
+    return `<div class="nw-h"><span>${esc(nwT('now'))}</span><button class="nw-fc" data-nwfocus>◎ ${esc(nwT('focus'))}</button></div>
+      ${main}${starRows}
+      ${od?`<button class="nw-lnk nw-over" data-nwover>${esc(nwT('over')(od))} · ${esc(nwT('sort'))} ›</button>`:''}
+      ${new Date().getHours()>=nwEveH()?`<button class="nw-lnk" data-nweve>${esc(nwT('eveLink'))} ›</button>`:''}`;
+  }
+  /* ── Вечір (06.12.2026, варіант Б): після години H (типово 19) картка стає «Підсумком дня» ──
+     Стан — лише цього пристрою (localStorage, як focus_run): година, «← Зараз» на сьогодні, «день завершено».
+     Записи — лише після тапу і лише через ядро: plan.edit toDs (на завтра), diary.add (дописує рядок, «Скасувати»). */
+  const nwLS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k)||''; if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,String(v)); }catch(_){ return ''; } };
+  function nwEveH(){ const h=parseInt(nwLS('nw_eve_h'),10); return h>=0&&h<=23?h:19; }
+  function nwEveOn(){ const td=ymdLocal(); return new Date().getHours()>=nwEveH()&&nwLS('nw_eve_off')!==td; }
+  function nwTmr(){ const d=new Date(); d.setDate(d.getDate()+1); return ymdLocal(d); }
+  // справи сьогодні — лише читання: блоки дня і справи «на день» (разом із тими, що прийшли з минулих днів)
+  function nwDayItems(){
+    const td=ymdLocal(), p=plData(), out=[];
+    (((p.blocksByDay||{})[td])||[]).forEach(b=>{ if(b&&String(b.t||'').trim()&&b.id!=null) out.push({kind:'b', id:String(b.id), ds:td, t:String(b.t), done:!!b.done, fixed:!!b.fromRecur||typeof b.id!=='string'}); });
+    (p.tasks||[]).forEach(t=>{ try{ if(t&&t.id!=null&&pnTaskOn(t,td)) out.push({kind:'t', id:String(t.id), ds:pnTaskDate(t)||td, t:String(t.t||''), done:!!t.done, fixed:false}); }catch(_){} });
+    return out;
+  }
+  function nwDayMoney(){
+    let ops=[]; try{ ops=wlDayOps(ymdLocal()).filter(o=>_isRealExpense(o)&&opInBook(o,'personal')); }catch(_){}
+    const sum=Math.round(ops.reduce((a,o)=>a+(+o.amount||0),0)*100)/100, by=new Map();
+    ops.forEach(o=>{ const c=typeof wlCat==='function'?wlCat(o.cat):null, k=c?wlT(c.uk,c.en):String(o.label||'').slice(0,24)||'—'; by.set(k,(by.get(k)||0)+(+o.amount||0)); });
+    let per=0; try{ per=wlCanSpend(wlYm()).perDay||0; }catch(_){}
+    return {sum, per, top:[...by.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3)};
+  }
+  function nwEveHTML(){
+    const td=ymdLocal(), items=nwDayItems(), done=items.filter(x=>x.done), open=items.filter(x=>!x.done), m=nwDayMoney();
+    const head=`<div class="nw-h"><span>🌙 ${esc(nwT('eve'))} <button class="nw-fc nw-hr" data-nwhour>${esc(nwT('since')(nwEveH()))}</button></span><button class="nw-fc" data-nwback>${esc(nwT('back'))}</button></div>`;
+    const sumLine=items.length?`${esc(nwT('doneOf')(done.length,items.length))}`:esc(nwT('nothing'));
+    const money=m.sum>0?`<div class="nw-ev-m"><b>${esc(nwT('spent'))} ${esc(wlMoney(m.sum))}</b>${m.per>0?`<small>${esc(nwT('perDay'))}${esc(wlMoney(m.per))}</small>`:''}
+        ${m.top.length?`<small>${m.top.map(([k,v])=>esc(k)+' '+esc(wlMoney(v))).join(' · ')}</small>`:''}</div>`
+      :`<div class="nw-ev-m"><small>${esc(nwT('noSpend'))}</small></div>`;
+    if(nwLS('nw_eve_done')===td)
+      return head+`<b class="nw-t">${esc(nwT('finished'))}</b><small class="nw-s">${sumLine}${m.sum>0?' · '+esc(nwT('spent').toLowerCase())+' '+esc(wlMoney(m.sum)):''}</small><p class="nw-ev-n">${esc(nwT('night'))}</p>`;
+    const movable=open.filter(x=>!x.fixed);
+    return head+`<b class="nw-t">${sumLine}</b>
+      ${done.length?`<small class="nw-s">✓ ${done.slice(0,4).map(x=>esc(x.t)).join(' · ')}</small>`:''}
+      ${open.length?`<ul class="nw-top">${open.slice(0,4).map(x=>`<li class="nw-ev-r"><span>${esc(x.t)}</span>${x.fixed?'':`<button class="nw-fc" data-nwtmr="${esc(x.id)}" data-ds="${esc(x.ds)}" aria-label="${esc(nwT('tmr')+': '+x.t)}">${esc(nwT('tmr'))}</button>`}</li>`).join('')}</ul>
+        ${open.length>4?`<small class="nw-s">${esc(nwT('more')(open.length-4))}</small>`:''}
+        ${movable.length>1?`<button class="nw-lnk nw-over" data-nwrest>${esc(nwT('restTmr'))}${movable.length>4?' · '+movable.length:''}</button>`:''}`:''}
+      ${money}
+      <label class="nw-ev-d"><span class="sr-only">${esc(nwT('diaPh'))}</span><input id="nwDia" maxlength="600" placeholder="${esc(nwT('diaPh'))}" autocomplete="off"></label>
+      <div class="nw-acts"><button class="nw-go" data-nwfin>${esc(nwT('finish'))}</button></div>`;
+  }
+  function nwEveBind(card){
+    const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
+    on('[data-nwback]',()=>{ nwLS('nw_eve_off',ymdLocal()); nwRender(); });
+    on('[data-nwhour]',()=>{ try{ inputModal({title:nwT('hourQ'), value:String(nwEveH()), placeholder:'19', onOk:v=>{
+      const h=parseInt(String(v||'').trim(),10); if(!(h>=0&&h<=23)){ try{ plToast(nwT('hourBad')); }catch(_){} return; } nwLS('nw_eve_h',h); nwRender(); }}); }catch(_){} });
+    on('[data-nwtmr]',b=>{ if(b.disabled) return; b.disabled=true;
+      window.Core.run('plan.edit',{ds:b.dataset.ds, blockId:b.dataset.nwtmr, toDs:nwTmr()}).then(()=>nwRender()).catch(()=>{ b.disabled=false; }); });
+    on('[data-nwrest]',async b=>{ if(b.disabled) return; b.disabled=true; let ok=0, bad=0;
+      for(const x of nwDayItems().filter(y=>!y.done&&!y.fixed)){   // по одному: кожна дія ядра перевіряє свіжі дані
+        let r=null; try{ r=await window.Core.run('plan.edit',{ds:x.ds, blockId:x.id, toDs:nwTmr()},{undo:false, quiet:true}); }catch(_){}
+        if(r&&r.ok) ok++; else bad++; }
+      try{ plToast(nwT('movedTmr')(ok)+(bad?nwT('skipped')(bad):'')); }catch(_){} nwRender(); });
+    on('[data-nwfin]',async b=>{ if(b.disabled) return;
+      const inp=card.querySelector('#nwDia'), text=String(inp&&inp.value||'').trim(), day=card.dataset.day||ymdLocal();
+      b.disabled=true;
+      if(text){ let r=null; try{ r=await window.Core.run('diary.add',{ds:day, text}); }catch(_){}
+        if(!(r&&r.ok)){ b.disabled=false; return; } }   // не записалось (дані ще не прочитано) — рядок лишається в полі
+      if(inp) inp.value='';   // збережено — чернетку не повертаємо
+      nwLS('nw_eve_done',day); nwRender(); });
+    const inp=card.querySelector('#nwDia'); if(inp) inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); try{ inp.blur(); }catch(_){} const f=card.querySelector('[data-nwfin]'); if(f) f.click(); } };
+  }
+  function nwRender(){
+    const host=document.getElementById('summaryCard'); if(!host||!host.parentNode) return;
+    let card=document.getElementById('nowCard');
+    if(!card){ card=document.createElement('section'); card.id='nowCard'; card.className='nw-card'; card.setAttribute('aria-label',nwT('now'));
+      host.parentNode.insertBefore(card,host); }
+    // поле щоденника не перемальовуємо під пальцями (оновлення раз на хвилину / з ядра)
+    const ae=document.activeElement; if(ae&&ae.id==='nwDia'&&card.contains(ae)) return;
+    const eve=nwEveOn();
+    const draft=(card.querySelector('#nwDia')||{}).value||'';   // набраний, але ще не збережений рядок — не губимо при перемальовуванні
+    card.classList.toggle('nw-eve',eve);
+    try{ card.innerHTML=eve?nwEveHTML():nwHTML(); }catch(err){ console.error('nwRender',err); card.innerHTML=''; return; }
+    card.dataset.day=ymdLocal();   // день, за який показано підсумок (рядок після півночі піде в цей день, а не в новий)
+    { const di=card.querySelector('#nwDia'); if(di&&draft) di.value=draft; }
+    if(eve) nwEveBind(card); else nwBind(card);
+  }
+  function nwBind(card){
+    const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
+    on('[data-nwfocus]',()=>{ try{ openFocus(); }catch(_){} });
+    on('[data-nwgo]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
+      try{ if(nwMain.kind==='star'){ const s=nwMain.s;   // ☆ без часу: лише таймер, без нового блоку (інакше справа задвоїлась би)
+          if(s.kind==='b') fcStart({kind:'block', b:s.ref}); else fcStartTimer({id:'task:'+s.id, ds:s.ds, recur:'', t:String(s.t||'')}); }
+        else fcStart(nwMain); }catch(err){ console.error('nwStart',err); }
+      try{ openFocus(); }catch(_){} nwRender(); });
+    on('[data-nwdone]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
+      if(nwMain.kind==='star'){ window.Core.run('plan.done',{ds:nwMain.s.ds, blockId:nwMain.s.id, done:true}).then(()=>nwRender()).catch(()=>{}); return; }
+      try{ fcDone(nwMain); }catch(err){ console.error('nwDone',err); } nwRender(); });
+    on('[data-nwst]',b=>{ const v=b.dataset.nwst, i=v.indexOf(':'), id=v.slice(i+1), done=b.getAttribute('aria-pressed')!=='true';
+      window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRender()).catch(()=>{}); });
+    on('[data-nwplan]',()=>{ try{ window.goPlan(); }catch(_){} });
+    on('[data-nwover]',()=>nwOverdueSheet());
+    on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRender(); });
+  }
+
+  /* ── шторка «Прострочене» ── */
+  function nwOdRow(x){
+    const d=typeof jnDateTxt==='function'?jnDateTxt(x.ds):x.ds;
+    return `<div class="nw-od" data-k="${x.kind}" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}">
+      <span class="nw-od-t"><b>${esc(x.t)}</b><small>${esc(d)}</small></span>
+      <button data-nwod="today" aria-label="${esc(nwT('odToday')+': '+x.t)}">↷</button>
+      <button data-nwod="done" aria-label="${esc(nwT('odDone')+': '+x.t)}">✓</button>
+      <button data-nwod="del" aria-label="${esc(nwT('odDel')+': '+x.t)}">✕</button></div>`;
+  }
+  function nwOdAct(act,row,opts){
+    const ds=row.dataset.ds, id=row.dataset.id, td=ymdLocal();
+    if(act==='today') return window.Core.run('plan.edit',{ds, blockId:id, toDs:td},opts);
+    if(act==='done') return window.Core.run('plan.done',{ds, blockId:id, done:true},opts);
+    return window.Core.run('plan.remove',{ds, blockId:id},opts);
+  }
+  function nwOverdueSheet(){
+    const L=nwOverdue(); if(!L.length){ nwRender(); return; }
+    jnOverlay(`<div class="jn-ed-h"><b>${esc(nwT('odTitle'))} · ${L.length}</b><button data-jnx aria-label="Закрити">✕</button></div>
+      <small class="dy-fm-sub">${esc(nwT('odSub'))}</small>
+      <div class="nw-ods">${L.map(nwOdRow).join('')}</div>
+      <div class="jn-ed-foot"><button class="jn-btn" data-nwodall>↷ ${esc(nwT('odAll'))}</button></div>`, ov=>{
+      const left=()=>{ const n=ov.querySelectorAll('.nw-od').length, h=ov.querySelector('.jn-ed-h b'); if(h) h.textContent=nwT('odTitle')+' · '+n;
+        if(!n){ const box=ov.querySelector('.nw-ods'); if(box) box.innerHTML=`<p class="nw-od-empty">${esc(nwT('odEmpty'))}</p>`; const f=ov.querySelector('.jn-ed-foot'); if(f) f.remove(); }
+        nwRender(); };
+      ov.querySelectorAll('[data-nwod]').forEach(b=>b.onclick=()=>{ const row=b.closest('.nw-od'); if(!row||row.dataset.busy) return; row.dataset.busy='1';
+        nwOdAct(b.dataset.nwod,row).then(r=>{ delete row.dataset.busy; if(r&&r.ok){ row.remove(); left(); } }).catch(()=>{ delete row.dataset.busy; }); });
+      const all=ov.querySelector('[data-nwodall]');
+      if(all) all.onclick=async()=>{ if(all.disabled) return; all.disabled=true;
+        let ok=0, bad=0;
+        for(const row of [...ov.querySelectorAll('.nw-od')]){   // по одному: кожна дія ядра перевіряє свіжі дані
+          let r=null; try{ r=await nwOdAct('today',row,{undo:false, quiet:true}); }catch(_){}
+          if(r&&r.ok){ ok++; row.remove(); } else bad++; }
+        all.disabled=false; left();
+        try{ plToast(nwT('allMoved')(ok)+(bad?nwT('skipped')(bad):'')); }catch(_){} };
+    });
+  }
+
+  // оновлення: після змін через ядро, раз на хвилину (справа «зараз» залежить від часу) і коли дані дочитались
+  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ try{ nwRender(); }catch(_){} }); }catch(_){}
+  try{ setInterval(()=>{ if(!document.hidden&&document.getElementById('scr-home')?.classList.contains('active')) nwRender(); },60000); }catch(_){}
+  try{ let n=0; const w=setInterval(()=>{ n++; if(nwReady()){ clearInterval(w); nwRender(); } else if(n>300) clearInterval(w); },400); }catch(_){}
+  try{ window.nwRender=nwRender; }catch(_){}
 </script>
 <div class="pg-backdrop" id="pgBackdrop"></div>
 <div class="pg-slash" id="pgSlash">
