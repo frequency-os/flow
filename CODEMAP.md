@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 120 |
-| Рядків JS | 52490 |
+| Рядків JS | 52510 |
 | Файлів CSS | 58 |
 | Рядків CSS | 13724 |
 | Сутностей верхнього рівня | 4142 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/core/77-mcp-inbox.js` | 333 | 32 |
+| `src/scripts/core/77-mcp-inbox.js` | 335 | 32 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -139,9 +139,9 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 746 | 36 |
-| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 909 | — |
+| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 917 | — |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 505 | 42 |
+| `worker/test-mcp-worker.mjs` | 515 | 42 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -4039,23 +4039,23 @@
 | `mcField` | функція | `src/scripts/core/77-mcp-inbox.js:91` |
 | `MC_SECTION` | функція | `src/scripts/core/77-mcp-inbox.js:120` |
 | `mcCheck` | функція | `src/scripts/core/77-mcp-inbox.js:121` |
-| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:133` |
-| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:137` |
-| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:147` |
-| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:153` |
-| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:167` |
-| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:168` |
-| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:173` |
-| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:181` |
-| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:194` |
-| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:195` |
-| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:206` |
-| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:213` |
-| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:312` |
-| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:319` |
-| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:320` |
-| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:322` |
-| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:332` |
+| `mcDev` | функція | `src/scripts/core/77-mcp-inbox.js:135` |
+| `mcRest` | функція | `src/scripts/core/77-mcp-inbox.js:139` |
+| `mcRead` | функція | `src/scripts/core/77-mcp-inbox.js:149` |
+| `mcWriteDone` | функція | `src/scripts/core/77-mcp-inbox.js:155` |
+| `blank` | функція | `src/scripts/core/77-mcp-inbox.js:169` |
+| `doneMap` | функція | `src/scripts/core/77-mcp-inbox.js:170` |
+| `mcTrim` | функція | `src/scripts/core/77-mcp-inbox.js:175` |
+| `mcUpdateDone` | функція | `src/scripts/core/77-mcp-inbox.js:183` |
+| `busy` | значення | `src/scripts/core/77-mcp-inbox.js:196` |
+| `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:197` |
+| `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:208` |
+| `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:215` |
+| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:314` |
+| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:321` |
+| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:322` |
+| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:324` |
+| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:334` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
@@ -4906,10 +4906,10 @@
 | `n0` | значення | `worker/test-mcp-worker.mjs:314` |
 | `big1` | обʼєкт | `worker/test-mcp-worker.mjs:370` |
 | `ids3` | функція | `worker/test-mcp-worker.mjs:384` |
-| `all` | масив | `worker/test-mcp-worker.mjs:489` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:490` |
-| `src` | значення | `worker/test-mcp-worker.mjs:499` |
-| `writes` | функція | `worker/test-mcp-worker.mjs:500` |
+| `all` | масив | `worker/test-mcp-worker.mjs:499` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:500` |
+| `src` | значення | `worker/test-mcp-worker.mjs:509` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:510` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 
