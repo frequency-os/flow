@@ -122,6 +122,9 @@
              а Claude чи Флоу — пишуть словами: шукаємо конверт без різниці в регістрі, «Інше» — без категорії */
           if(by!=='human'&&inp.cur!=null&&inp.cur!==''&&!curOk(inp.cur))
             return {why:caL('Валюти «'+caFlowTxt(inp.cur,5)+'» нема. Є: '+Object.keys(CUR_LIST).join(', '),'No currency “'+caFlowTxt(inp.cur,5)+'”. Available: '+Object.keys(CUR_LIST).join(', '))};
+          if(by!=='human'&&inp.acc!=null&&inp.acc!==''&&inp.acc!=='main'&&!(typeof accById==='function'&&accById(String(inp.acc))&&!accById(String(inp.acc)).ghost))
+            return {why:caL('Рахунку «'+caFlowTxt(inp.acc,40)+'» нема. Є: ','No account “'+caFlowTxt(inp.acc,40)+'”. Available: ')+(typeof accList==='function'?accList().filter(a=>!a.ghost).map(a=>a.id+' «'+caFlowTxt(a.name,20)+'»').join(', '):'main')};
+          if(by!=='human'&&inp.acc&&inp.acc!=='main'&&inp.cur&&inp.cur!==mainCur()) return {why:caL('Рахунок — лише для головної валюти','Accounts work only in the main currency')};
           let envIn=inp.env;
           if(by!=='human'&&envIn!=null&&String(envIn).trim()!==''){
             const w=String(envIn).trim().toLowerCase();
@@ -1233,6 +1236,15 @@
         const g=(inp.goalId!=null&&inp.goalId!=='')?jnGoalById(inp.goalId):null;
         if(inp.goalId!=null&&inp.goalId!==''&&!g) return {why:caT('noGoal')};
         const size=['S','M','L'].indexOf(inp.size)>=0?inp.size:'';
+        if(by==='claude'||by==='flow'){
+          const P=plData(), low=((inp.h==null||inp.h==='')?t:t.slice(0,80)).toLowerCase();
+          const day=[].concat(((P.blocksByDay||{})[ds]||[]).filter(Boolean), (P.tasks||[]).filter(x=>x&&x.date===ds));
+          // той самий запис того ж дня (невиконаний) — дубль: ШІ часто повторює вже додане
+          if(day.some(x=>!x.done&&String(x.t||'').trim().toLowerCase()===low)) return {why:caL('«'+t+'» уже є в Плані на '+ds+' — дубль не додаю','“'+t+'” is already in the Plan on '+ds)};
+          // ліміт Ярослава (06.12.2026): не більше 3 нових задач від ШІ на день — на всі цілі разом
+          const mine=day.filter(x=>x._src==='claude'||x._src==='ai').length;
+          if(mine>=3) return {why:caL('На '+ds+' уже 3 задачі від ШІ — більше не додаю (ліміт). Зміни чи прибери наявні','Already 3 AI tasks on '+ds+' (limit)')};
+        }
         if(inp.h==null||inp.h===''){
           if(inp.endH!=null&&inp.endH!=='') return {why:caL('endH — лише разом із h','endH needs h')};
           return {val:{kind:'t', t, ds, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', size}};
@@ -1301,13 +1313,16 @@
 
     ACTIONS['plan.edit']={
       id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?'}, keys:['goals_data'],
-      check(inp){
+      check(inp,by){
         if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
         const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
         const has=k=>inp[k]!=null&&inp[k]!=='';
         if(!has('t')&&!has('h')&&!has('endH')&&!has('toDs')) return {why:caL('Нічого не змінюється: дай t, h/endH чи toDs','Nothing to change: give t, h/endH or toDs')};
         const t=has('t')?caFlowTxt(inp.t,f.kind==='b'?80:200):null; if(has('t')&&!t) return {why:caL('Порожня назва','Empty name')};
         const toDs=has('toDs')?String(inp.toDs):null; if(toDs!==null&&!caDayOk(toDs)) return {why:caL('toDs — день РРРР-ММ-ДД','toDs must be YYYY-MM-DD')};
+        if(toDs!==null&&toDs!==inp.ds&&(f.x._src==='claude'||f.x._src==='ai')&&by!=='human'){
+          const P=plData(), day=[].concat(((P.blocksByDay||{})[toDs]||[]).filter(Boolean),(P.tasks||[]).filter(x=>x&&x.date===toDs));
+          if(day.filter(x=>x._src==='claude'||x._src==='ai').length>=3) return {why:caL('На '+toDs+' уже 3 задачі від ШІ — не переношу (ліміт)','Already 3 AI tasks on '+toDs+' (limit)')}; }
         if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
         if(f.kind==='t'){
           if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};

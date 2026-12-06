@@ -95,8 +95,8 @@ const OPS = {
   "milestone.add":   { d: "Додати крок (віху) у ціль на місяць ym", f: { goalId: ID_T, t: "text≤80", ym: "ym?" } },
   "milestone.done":  { d: "Відмітити крок (віху) цілі зробленим", f: { goalId: ID_T, msId: ID_T } },
   "step.done":       { d: "Відмітити зробленим старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
-  "money.expense":   { d: "Записати витрату в Гаманець. cur — валюта (без неї — головна, main_cur); env — категорія: назва наявного конверта витрат (envelopes) або «Інше»; date — день РРРР-ММ-ДД (без неї — сьогодні, майбутній — ні)", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", env: "text≤60?", date: "ds?" } },
-  "money.income":    { d: "Записати дохід у Гаманець. cur — валюта (без неї — головна); date — день РРРР-ММ-ДД", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", date: "ds?" } },
+  "money.expense":   { d: "Записати витрату в Гаманець. acc — рахунок (id з fin_accounts; без нього — основний main; лише головна валюта); cur — валюта (без неї — головна, main_cur); env — категорія: назва наявного конверта витрат (envelopes) або «Інше»; date — день РРРР-ММ-ДД (без неї — сьогодні, майбутній — ні)", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", env: "text≤60?", date: "ds?", acc: IDQ } },
+  "money.income":    { d: "Записати дохід у Гаманець. acc — рахунок (id з fin_accounts); cur — валюта (без неї — головна); date — день РРРР-ММ-ДД", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", date: "ds?", acc: IDQ } },
   "envelope.add":    { d: "Покласти гроші в конверт", f: { envId: ID_T, amount: "num>0", label: "text≤60" } },
   // видалення й порядок (06.12.2026). «Повернути» в застосунку відкочує всю пачку; ціль — лише після «Так» у застосунку
   "goal.remove":     { d: "Видалити ціль разом із її кроками, трекером і невиконаними блоками Плану від сьогодні. Застосунок спитає людину. Ціль із грошима в конверті — ні (спершу людина повертає гроші)", f: { goalId: ID_T }, ask: true },
@@ -111,7 +111,7 @@ const OPS = {
   "folder.order":    { d: "Поставити папку на місце to (з 0) серед папок того самого рівня", f: { folderKey: ID_T, to: "int" } },
   "table.row_move":  { d: "Переставити рядок таблиці row на місце to (обидва з 0)", f: { folderKey: ID_T, blockId: ID_T, row: "int", to: "int" } },
   "diary.add":       { d: "Запис у щоденник за день ds (без нього — сьогодні; майбутній — ні). Є текст дня — дописується через порожній рядок", f: { ds: "ds?", text: "text≤4000" } },
-  "plan.add":        { d: "Додати в План на день ds (без нього — сьогодні): з h — блок у сітці дня (h, endH — години 0–24 кроком 0.25, 19.5 = 19:30; без endH — година); без h — справа дня без часу. goalId — привʼязати до цілі (тоді «виконано» додає крок цілі); size S|M|L — розмір справи цілі. Зайнятий час — відмова зі списком. Результат key — id нового запису", f: { t: "text≤200", ds: "ds?", h: "hour?", endH: "hour?", goalId: IDQ, size: "size?" } },
+  "plan.add":        { d: "Додати в План на день ds (без нього — сьогодні): з h — блок у сітці дня (h, endH — години 0–24 кроком 0.25, 19.5 = 19:30; без endH — година); без h — справа дня без часу. goalId — привʼязати до цілі (тоді «виконано» додає крок цілі); size S|M|L — розмір справи цілі. Зайнятий час — відмова зі списком. Дубль (та сама назва того ж дня) — відмова. Ліміт людини: не більше 3 задач від ШІ на день. Результат key — id нового запису", f: { t: "text≤200", ds: "ds?", h: "hour?", endH: "hour?", goalId: IDQ, size: "size?" } },
   "plan.done":       { d: "Відмітити блок чи справу Плану виконаним (done true) або зняти відмітку (false) — як галочка людини: привʼязана звичка чи крок цілі запишуться/знімуться. Блок, що записує дохід (link fin), — лише людина в застосунку", f: { ds: "ds", blockId: ID_T, done: "bool" } },
   "plan.edit":       { d: "Змінити запис Плану дня ds: t — назва; h/endH — час блоку; toDs — перенести на інший день (виконане й повтор із шаблону — ні)", f: { ds: "ds", blockId: ID_T, t: "text≤200?", h: "hour?", endH: "hour?", toDs: "ds?" } },
   "envelope.create": { d: "Новий конверт (envelopes): goal — сума-мета, cur — валюта конверта (без неї — головна). Результат key — id конверта", f: { name: "text≤60", emoji: "emoji?", goal: "num0?", cur: "cur?" } },
@@ -539,6 +539,45 @@ const toolText = (text, isError = false) => ({ content: [{ type: "text", text }]
 const cloudFail = (res) => toolText("Хмара Frequency не відповіла (код " + res.status + "). Спробуй пізніше.", true);
 const badKey = () => toolText("Потрібна назва розділу з frequency_sections, наприклад goals_data або photo:….", true);
 
+/* Розділи, які людина закрила від ШІ в застосунку («Ще → AI і приватність», ключ ai_privacy_v1, deny: {diary, finance, photos}),
+   закриті й для Claude: на читання (тут) і на запис (frequency_do тут і ще раз у застосунку, 77-mcp-inbox.js). Пакет А, 06.12.2026. */
+const PRIV_KEYS = {
+  // ті самі дані, що описує шторка в застосунку (37-ai-privacy.js): записи, зошити, настрій, листи собі, ментор щоденника
+  diary: (k) => /^diary_/.test(k) || ["moods_v1", "time_capsule_v1", "ai_mentor_v1"].includes(k),
+  // Гаманець, конверти, борги, витрати — і зарплата з Роботи, налаштування Гаманця, ціни мрій
+  finance: (k) => /^(fin_|work_)/.test(k) || ["envelopes", "debts", "income_cards", "main_cur", "fx_cfg", "spend", "wl_prefs", "wish_price"].includes(k),
+  photos: (k) => k.startsWith("photo:"),
+};
+const PRIV_NAME = { diary: "Щоденник", finance: "Фінанси", photos: "Фото" };
+const PRIV_OP = (op) => (/^(money|envelope|account)\./.test(op) ? "finance" : /^diary\./.test(op) ? "diary" : "");
+async function privDeny(ctx) {
+  if (ctx._deny) return ctx._deny;
+  const res = await cloudGet(ctx, "?select=value&key=eq.ai_privacy_v1&limit=1");
+  if (res.status === 401) return { expired: true };
+  // база не відповіла ≠ «нічого не закрито»: тоді вважаємо закритим УСЕ (fail-closed). Відкрито лише коли рядка справді нема.
+  if (!res.ok) { ctx._deny = { set: new Set(Object.keys(PRIV_KEYS)), unsure: true }; return ctx._deny; }
+  let v = res.rows[0] ? res.rows[0].value : null;
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  const deny = v && typeof v === "object" && v.deny && typeof v.deny === "object" ? v.deny : {};
+  ctx._deny = { set: new Set(Object.keys(PRIV_KEYS).filter((k) => !!deny[k])) };
+  return ctx._deny;
+}
+// гроші цілей у goals_data (як ховає Флоу, 12-ai-agent.js): конверт цілі, суми, бюджет, нагорода
+function stripGoalMoney(v) {
+  if (!v || typeof v !== "object") return v;
+  const c = JSON.parse(JSON.stringify(v));
+  const goals = Array.isArray(c) ? c : Array.isArray(c.goals) ? c.goals : null;
+  if (goals) for (const g of goals) {
+    if (!g || typeof g !== "object") continue;
+    delete g.money; delete g.saved; delete g.ops;
+    if (g.budget && typeof g.budget === "object") delete g.budget.money;
+    if (g.reward && typeof g.reward === "object") { delete g.reward.sum; delete g.reward.envId; }
+  }
+  return c;
+}
+const privOf = (key) => Object.keys(PRIV_KEYS).find((s) => PRIV_KEYS[s](key)) || "";
+const privClosed = (sec) => toolText("Розділ «" + PRIV_NAME[sec] + "» людина закрила від ШІ в Frequency (Ще → AI і приватність). Не читай і не змінюй його; попроси людину відкрити, якщо треба.", true);
+
 async function readRow(ctx, key) {
   const res = await cloudGet(ctx, "?select=value,updated_at&key=eq." + encodeURIComponent(key) + "&limit=1");
   return res;
@@ -552,10 +591,13 @@ async function callTool(name, args, ctx) {
     if (!res.ok) return cloudFail(res);
     const ph = await cloudGet(ctx, "?select=key,updated_at&key=like.photo:*&order=key&limit=500");
     if (ph.status === 401) return { expired: true };
-    const sections = res.rows.map((r) => ({ key: r.key, updated_at: r.updated_at }));
-    const photos = ph.ok ? ph.rows.map((r) => ({ key: r.key, updated_at: r.updated_at })) : [];
+    const pd = await privDeny(ctx); if (pd.expired) return { expired: true };
+    const open = (k) => { const s = privOf(k); return !s || !pd.set.has(s); };
+    const sections = res.rows.filter((r) => open(r.key)).map((r) => ({ key: r.key, updated_at: r.updated_at }));
+    const photos = ph.ok && open("photo:") ? ph.rows.map((r) => ({ key: r.key, updated_at: r.updated_at })) : [];
+    const closed = [...pd.set].map((s) => PRIV_NAME[s]);
     if (!sections.length && !photos.length) return toolText("Відкритих розділів нема: або у Frequency ще порожньо, або доступ до розділів не надано.");
-    let text = JSON.stringify({ sections, photos });
+    let text = JSON.stringify({ sections, photos, ...(closed.length ? { closed_by_person: closed } : {}) });
     if (text.length > MAX_RESULT) text = text.slice(0, MAX_RESULT) + "\n…[обрізано]";
     return toolText(text);
   }
@@ -564,6 +606,7 @@ async function callTool(name, args, ctx) {
     if (!KEY_RE.test(key)) return badKey();
     if (key.startsWith("photo:")) return toolText("Це фото — подивитись його можна через frequency_image з key=" + key + ".", true);
     const part = args && typeof args.part === "string" ? args.part : "";
+    { const pd = await privDeny(ctx); if (pd.expired) return { expired: true }; const sec = privOf(key); if (sec && pd.set.has(sec)) return privClosed(sec); }
     const res = await readRow(ctx, key);
     if (res.status === 401) return { expired: true };
     if (!res.ok) return cloudFail(res);
@@ -578,6 +621,7 @@ async function callTool(name, args, ctx) {
       }
       value = value[part];
     }
+    { const pd = await privDeny(ctx); if (!pd.expired && pd.set.has("finance") && key === "goals_data") value = stripGoalMoney(value); }
     const st = stripImages(value, key);
     const out = { key, updated_at: row.updated_at, value: st.value };
     if (part) out.part = part;
@@ -598,6 +642,9 @@ async function callTool(name, args, ctx) {
     if (!KEY_RE.test(key)) return badKey();
     const n = args && Number.isInteger(args.n) ? args.n : 1;
     if (n < 1 || n > 10000) return toolText("n — номер картинки з позначки «[картинка N …]», від 1.", true);
+    { const pd = await privDeny(ctx); if (pd.expired) return { expired: true };
+      if (pd.set.has("photos")) return privClosed("photos");
+      const sec = privOf(key); if (sec && pd.set.has(sec)) return privClosed(sec); }
     const res = await readRow(ctx, key);
     if (res.status === 401) return { expired: true };
     if (!res.ok) return cloudFail(res);
@@ -684,6 +731,9 @@ async function callTool(name, args, ctx) {
     if (!actions || !actions.length) return toolText("Потрібен список actions: [{op, args}].", true);
     if (actions.length > DO_MAX) return toolText("Забагато доручень за раз — до " + DO_MAX + ".", true);
     const note = args && typeof args.note === "string" ? args.note.slice(0, 200) : "";
+    { const pd = await privDeny(ctx); if (pd.expired) return { expired: true };
+      for (let i = 0; i < actions.length; i++) { const sec = actions[i] && typeof actions[i].op === "string" ? PRIV_OP(actions[i].op) : "";
+        if (sec && pd.set.has(sec)) return toolText("Доручення " + (i + 1) + " не прийнято, нічого не записано: розділ «" + PRIV_NAME[sec] + "» людина закрила від ШІ (Ще → AI і приватність).", true); } }
     for (let i = 0; i < actions.length; i++) {
       const e = checkAction(actions[i]);   // застосунок (етап 4) перевіряє кожне доручення ЗАНОВО: у базу можна писати й повз воркер
       if (e) return toolText("Доручення " + (i + 1) + " не прийнято, нічого не записано: " + e, true);

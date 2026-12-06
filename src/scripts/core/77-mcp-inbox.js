@@ -54,8 +54,8 @@
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
-      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', date:'ds?'},
-      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?'},
+      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', date:'ds?', acc:IDQ},
+      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?', acc:IDQ},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
       // видалення й порядок (06.12.2026); goal.remove ядро питає шторкою (ask:true)
       'goal.remove':{goalId:ID},
@@ -115,8 +115,12 @@
       return 'невідомий тип';
     }
     // {op, args} — чисті, скопійовані наново; або {why}
+    /* Розділи, закриті людиною в «Ще → AI і приватність» (37-ai-privacy.js), закриті й для Claude — і на читання
+       (воркер), і на запис (тут). Дія → розділ: гроші й конверти — finance, щоденник — diary. */
+    const MC_SECTION=op=>/^(money|envelope|account)\./.test(op)?'finance':/^diary\./.test(op)?'diary':'';
     function mcCheck(it){
       if(!it||typeof it!=='object'||typeof it.op!=='string'||!own(MCP_OPS,it.op)) return {why:'невідома дія'};
+      { const sec=MC_SECTION(it.op); if(sec&&typeof aiSectionOff==='function'&&aiSectionOff(sec)) return {why:'розділ «'+(sec==='finance'?'Фінанси':'Щоденник')+'» закрито від ШІ (Ще → AI і приватність)'}; }
       const spec=MCP_OPS[it.op], a=it.args&&typeof it.args==='object'&&!Array.isArray(it.args)?it.args:{};
       for(const k of Object.keys(a)) if(!own(spec,k)) return {why:'зайве поле «'+String(k).slice(0,30)+'»'};
       const args={};
@@ -194,6 +198,8 @@
           &&typeof window.sbUser==='function'&&window.sbUser()
           &&typeof window.sbDataTrusted==='function'&&window.sbDataTrusted()===true
           &&foldersLoaded===true&&!window.__flowWriteLock
+          // перемикачі «AI і приватність» уже прочитано (новий пристрій: інакше пропустили б закритий розділ)
+          &&(typeof window.storeKeyReady!=='function'||window.storeKeyReady('ai_privacy_v1')===true)
           &&document.visibilityState==='visible');
       }catch(_){ return false; }
     }
@@ -283,13 +289,17 @@
       const said='Claude: '+(n?n+' '+(n===1?'зміна':n<5?'зміни':'змін'):'нічого не змінено')+(fails?' · '+fails+' не вийшло':'')+(note?' — '+note.slice(0,60):'');
       const isGone=fk=>!own(folders,fk)||(typeof folderVisible==='function'&&!folderVisible(fk));
       let undone=false;
-      if(n&&typeof window.flowUndoToast==='function'){
-        window.flowUndoToast(said, ()=>{ undone=true; undos.slice().reverse().forEach(x=>{ try{ x.u(); }catch(_){} });
+      let dropJournal=()=>{};
+      const restoreAll=()=>{ if(undone) return; undone=true; dropJournal(); undos.slice().reverse().forEach(x=>{ try{ x.u(); }catch(_){} });
           const late=new Set(removed.filter(x=>isGone(x.fk)).map(x=>x.id));   // таймер уже стер — повернути не вдалося
           const at=new Date().toISOString();
           const rr=blank(); Object.keys(res).forEach(k=>{ rr[k]=res[k].st!=='ok'?res[k]:late.has(k)
             ?{st:'ok', msg:res[k].msg+' (повернути не встигли — папку вже стерто)'}:{st:'undone', msg:'людина натиснула «Повернути»'}; });
-          mcSaveResults(rr, dev, ids); }, removed.length?5000:8000);
+          mcSaveResults(rr, dev, ids); };
+      if(n){
+        // журнал дій ШІ (вкладка AI Core): той самий відкат, що й тост — і після того, як тост зник
+        try{ if(typeof window.aiJournalAdd==='function') dropJournal=window.aiJournalAdd(said, restoreAll)||dropJournal; }catch(_){}
+        if(typeof window.flowUndoToast==='function') window.flowUndoToast(said, restoreAll, removed.length?5000:8000);
       } else if(fails){ try{ plToast(said); }catch(_){} }
       // прибрана папка стирається за 5,6 с — «зроблено» лише коли справді стерта
       if(removed.length){ await new Promise(r=>setTimeout(r,6200));

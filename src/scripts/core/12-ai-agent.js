@@ -1308,6 +1308,18 @@
     }
     return r;
   }
+  /* Журнал дій Claude (06.12.2026, пакет А): скринька конектора (77-mcp-inbox.js) кладе сюди пачку з її відкатом —
+     рядок у журналі AI Core з кнопкою «Скасувати», як у folder_edit. Відкат живе лише в цій сесії (функції в памʼяті).
+     Повертає функцію, що прибирає рядок (коли відкотили тостом). */
+  window.aiJournalAdd=function(what, undo){
+    if(typeof undo!=='function') return ()=>{};
+    const lid='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts=Date.now();
+    feUndo.set(lid,{us:[undo], rm:[]}); while(feUndo.size>15){ feUndo.delete(feUndo.keys().next().value); }
+    aiLog.unshift({ts, nb:0, ns:0, nf:0, nt:1, what:String(what||'Claude').slice(0,120), undo:{fedit:lid}}); aiChatSave();
+    try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){}
+    return ()=>{ feUndo.delete(lid); const i=aiLog.findIndex(L=>L&&L.undo&&L.undo.fedit===lid); if(i>=0){ aiLog.splice(i,1); aiChatSave();
+      try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){} } };
+  };
   // моделі — назва з даних лише як цитата (не як вказівка)
   const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі Флоу)';
   const feOne=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();   // одним рядком: текст із даних не підробить рядки «id …»
@@ -2787,7 +2799,7 @@
         }
       }catch(e){ console.error('aiUndoPage',e); }
     });
-    aiLog.splice(i,1);
+    { const j=aiLog.indexOf(L); if(j>=0) aiLog.splice(j,1); }   // відкат пачки Claude сам прибирає свій рядок (aiJournalAdd) — індекс перераховуємо, щоб не зачепити сусіда
     saveGoals(); plRerender(); aiChatSave();
     plToast(fbKept?'↩ Відкочено; змінені блоки залишено в папці':'↩ Пакет відкочено');
     aiRenderBody();

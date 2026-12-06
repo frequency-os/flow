@@ -50,6 +50,7 @@ const DATA = {                 // що «база» віддала б цьому
   [UBIG]: [{ key: "goals_data", value: { a: "я".repeat(80000), b: "ю".repeat(80000) }, updated_at: "2026-12-04T10:00:00+00:00" }],
   [UARR]: [{ key: "fin_ops", value: ["я".repeat(150000)], updated_at: "2026-12-04T10:00:00+00:00" }],
 };
+let privFail = false;          // імітація: база не відповіла саме на ai_privacy_v1
 let raceOnce = false;           // імітація: хтось змінив скриньку між читанням і записом воркера
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
@@ -61,6 +62,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (url.startsWith(SB + "/rest/v1/user_data")) {
     if (cloudStatus !== 200) return new Response(JSON.stringify({ message: "x" }), { status: cloudStatus });
+    if (privFail && url.includes("ai_privacy_v1")) return new Response(JSON.stringify({ message: "x" }), { status: 503 });
     const tok = String((init.headers || {}).authorization || "").replace(/^Bearer /, "");
     const sub = JSON.parse(Buffer.from(tok.split(".")[1], "base64url").toString()).sub;
     const q = new URL(url).searchParams;
@@ -230,7 +232,7 @@ check("інша адреса → 404", r.status === 404, r.status);
 console.log("\n── Інструменти ──");
 r = await tool(T, "frequency_sections");
 check("список розділів", !r.isError && /"key":"goals_data"/.test(r.toolText) && !/"value"/.test(r.toolText), r.toolText);
-check("у хмару пішов пропуск ЛЮДИНИ і публічний ключ", toCloud().length === 2 && toCloud().every((c) => c.headers.authorization === "Bearer " + T && c.headers.apikey === ENV.SUPABASE_ANON));
+check("у хмару пішов пропуск ЛЮДИНИ і публічний ключ (3 запити: розділи, фото, перемикачі приватності)", toCloud().length === 3 && toCloud().every((c) => c.headers.authorization === "Bearer " + T && c.headers.apikey === ENV.SUPABASE_ANON));
 check("розділи окремо від фото, фото — лише назви", /key=not\.like\.photo/.test(toCloud()[0].url) && /key=like\.photo/.test(toCloud()[1].url) && /"photos":\[\{"key":"photo:ph_f_1"/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));
 check("воркер просить лише рядки власника пропуску (user_id)", toCloud()[0].url.endsWith("&user_id=eq." + UA), toCloud()[0].url);
 r = await tool(T, "frequency_read", { key: "goals_data" });
@@ -452,6 +454,35 @@ check("пошук знаходить назву папки", /"match":"назв�
 r = await tool(T, "frequency_search", { query: "x" });
 check("закороткий запит — відмова", r.isError);
 DATA[UA] = DATA[UA].filter((x) => x.key !== "folders_cfg");
+
+console.log("\n── Пакет А: розділи, закриті людиною (AI і приватність) ──");
+DATA[UA].push({ key: "fin_ops", value: [{ id: "o1", amount: 5 }], updated_at: "2026-12-06T10:00:00+00:00" },
+  { key: "ai_privacy_v1", value: { off: false, consent: 2, deny: { finance: true, photos: true } }, updated_at: "2026-12-06T10:00:00+00:00" });
+r = await tool(T, "frequency_sections");
+check("закриті розділи не видно в sections (fin_ops, фото) і названо, що закрито", !/"fin_ops"/.test(r.toolText) && !/photo:ph_f_1/.test(r.toolText) && /closed_by_person/.test(r.toolText) && /goals_data/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_read", { key: "fin_ops" });
+check("читання закритого розділу — відмова з поясненням", r.isError && /закрила від ШІ/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_image", { key: "photo:ph_f_1" });
+check("фото закрито — картинку не віддає", r.isError && /Фото/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "money.expense", args: { amount: 5, label: "x" } }] });
+check("запис у закритий розділ — відмова, нічого не записано", r.isError && /Фінанси/.test(r.toolText) && !inboxOf(UA), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "goal.create", args: { name: "x" } }], dry_run: true });
+check("відкритий розділ працює далі", !r.isError, r.toolText.slice(0, 200));
+DATA[UA].push({ key: "moods_v1", value: { "2026-12-01": 4 }, updated_at: "2026-12-06T10:00:00+00:00" });
+DATA[UA] = DATA[UA].map((x) => x.key === "goals_data" ? { ...x, value: { goals: [{ id: 1, name: "Марафон", money: { envId: "e1", sum: 900 }, budget: { hWeek: 3, money: 500 } }] } } : x);
+r = await tool(T, "frequency_read", { key: "goals_data" });
+check("Фінанси закрито: goals_data без грошей цілей (назва лишилась)", !r.isError && /Марафон/.test(r.toolText) && !/900|500|envId/.test(r.toolText) && /hWeek/.test(r.toolText), r.toolText.slice(0, 300));
+DATA[UA] = DATA[UA].map((x) => x.key === "ai_privacy_v1" ? { ...x, value: { deny: { diary: true } } } : x);
+r = await tool(T, "frequency_read", { key: "moods_v1" });
+check("Щоденник закрито: настрої (moods_v1) теж закрито", r.isError && /Щоденник/.test(r.toolText), r.toolText.slice(0, 200));
+privFail = true;
+r = await tool(T, "frequency_read", { key: "fin_ops" });
+check("перемикачі не прочиталися (503) — закрито все (fail-closed)", r.isError && /закрила від ШІ/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_read", { key: "board", part: "f_1" });
+check("…а незакриваний розділ читається", !r.isError, r.toolText.slice(0, 200));
+privFail = false;
+DATA[UA] = DATA[UA].map((x) => x.key === "goals_data" ? { ...x, value: { goals: [{ id: 1, name: "Марафон" }] } } : x);
+DATA[UA] = DATA[UA].filter((x) => x.key !== "fin_ops" && x.key !== "ai_privacy_v1" && x.key !== "moods_v1");
 
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.
