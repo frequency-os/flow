@@ -6,7 +6,10 @@
      Нові необовʼязкові поля: star (у Головному), q (клітинка квадрата 1–4), folder у справ без часу.
      Нема поля — означає «не вибрано», тож старі записи працюють без міграції. Пишемо лише після дії людини. */
   const PN_TXT={
-    uk:{day:'День',week:'Тиждень',month:'Місяць',year:'Рік',main:'Головне',hours:'Години',quad:'Квадрат',
+    uk:{now:'Зараз',nowDone:'Зроблено',nowStart:'Почати',nowMin:'хв',nowRest:'Ще головне сьогодні',nowOf:(d,n)=>d+' з '+n+' зроблено',
+      nowRun:'Іде таймер',nowOpen:'Відкрити Фокус',nowWait:'Дані ще звіряються — спробуй за хвилину',nowStar:'Познач ☆ до трьох головних справ дня — у «Головне».',nowAll:'На сьогодні все зроблено. Можна відпочити або додати справу.',
+      nowNone:'На сьогодні справ нема. Додай одну — і вона стане тут головною.',nowPlan:'Решта — у Плані',nowOther:'Цей вигляд — лише для сьогодні.',
+      day:'День',week:'Тиждень',month:'Місяць',year:'Рік',main:'Головне',hours:'Години',quad:'Квадрат',
       today:'Сьогодні',top:'Головне сьогодні',topDay:'Головне',rest:'Решта',noTop:'Познач до трьох головних справ — торкнись ☆ біля справи.',
       suggest:'Пропоную',empty:'На цей день справ нема.',add:'Нова справа…',free:'Не розписано',freeNone:'Усе розписано по годинах.',
       tapHour:'Торкнись години, щоб додати справу',q1:'Зараз',q2:'Запланувати',q3:'Делегувати',q4:'Відпустити',
@@ -17,7 +20,10 @@
       starOn:'У головне',starOff:'Прибрати з головного',starMax:'Головних уже три — спершу прибери одну',putQ:'Покласти в квадрат',qNone:'Прибрати з квадрата',
       folder:'Папка',noFolder:'Без папки',toHour:'Поставити на час',details:'Час і деталі',del:'Видалити',deleted:'Справу видалено',
       old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?'},
-    en:{day:'Day',week:'Week',month:'Month',year:'Year',main:'Focus',hours:'Hours',quad:'Matrix',
+    en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
+      nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
+      nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
+      day:'Day',week:'Week',month:'Month',year:'Year',main:'Focus',hours:'Hours',quad:'Matrix',
       today:'Today',top:'Today’s focus',topDay:'Focus',rest:'Everything else',noTop:'Mark up to three key tasks — tap ☆ next to a task.',
       suggest:'Suggested',empty:'Nothing planned for this day.',add:'New task…',free:'Not scheduled',freeNone:'Everything has a time.',
       tapHour:'Tap an hour to add a task',q1:'Do now',q2:'Schedule',q3:'Delegate',q4:'Let go',
@@ -54,11 +60,12 @@
   function pnT(k){ const L=PN_TXT[pnLang()]; return (L&&L[k]!=null)?L[k]:PN_TXT.uk[k]; }
 
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
-  let pnPer='day', pnView='main', pnDs='', pnYm='';
+  let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
     if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
-    if(['main','hours','quad'].includes(u.view)) pnView=u.view; }catch(_){}
-  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView})); }catch(_){} }
+    // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
+    if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
+  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
 
   function pnToday(){ return ymdLocal(); }
   function pnDay(){ return pnDs||pnToday(); }
@@ -142,6 +149,60 @@
     const rest=all.filter(x=>!x.ref.star);
     if(rest.length) html+=`<div class="pn-lbl"><span>${esc(pnT('rest'))}</span><span>${rest.length}</span></div><div class="pn-list pn-glass">${rest.map(x=>pnRow(x,false)).join('')}</div>`;
     return html+pnAddHTML(ds);
+  }
+  /* ─── «Зараз» у Планері (06.12.2026, варіант А «Одна дія»: полотно JgazY7YsTwzsik55pMy16B) ───
+     ОДНА ЛОГІКА з карткою «Зараз» на Огляді (78-now.js, nwHTML) — рішення Ярослава «Б»: обидва місця
+     завжди показують ту саму наступну дію і роблять ті самі дії:
+       наступна дія — fcCands()[0] «Фокусу» (55-focus.js: блок зараз → далі → пропущені → крок місії),
+       розкладу нема — перша невиконана ☆ справа дня; іде таймер «Фокусу» — його справа;
+       «Почати · N хв» — fcStart / fcStartTimer (той самий таймер, досвід і серія), «Зроблено» — fcDone
+       або Core.run('plan.done') для ☆ справи без часу. Нових даних нема; пише лише тап людини.
+     Під карткою — решта ☆ головних дня (до 3), звичайними рядками Плану з галочкою. */
+  function pnNowStars(ds){ return pnItems(ds).filter(x=>x.ref.star).slice(0,3); }
+  function pnNowPick(ds){
+    const run=typeof fcRun==='function'?fcRun():null;
+    if(run) return {run};
+    let c=null; try{ c=((typeof fcReady!=='function'||fcReady())&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
+    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done); if(s0) c={kind:'star', s:s0, t:s0.t}; }
+    return {c};
+  }
+  let pnNowC=null;
+  function pnNowHTML(ds){
+    if(ds!==pnToday()) return `<div class="pn-hint pn-glass">${esc(pnT('nowOther'))}</div>`+pnMainHTML(ds);
+    const pk=pnNowPick(ds), c=pk.c||null; pnNowC=c;
+    const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
+    const stars=pnNowStars(ds), rest=stars.filter(x=>x.id!==mainId), dur=typeof fcDur!=='undefined'?fcDur:15;
+    let html='';
+    if(pk.run) html+=`<section class="pn-nx pn-glass" aria-label="${esc(pnT('now'))}">
+        <span class="pn-nx-s">◎ ${esc(pnT('nowRun'))}</span>
+        <b class="pn-nx-t">${esc(String(pk.run.t||''))}</b>
+        <div class="pn-nx-act"><button type="button" class="pn-nx-do" data-pnfocus>${esc(pnT('nowOpen'))}</button></div></section>`;
+    else if(c) html+=`<section class="pn-nx pn-glass" aria-label="${esc(pnT('now'))}">
+        ${c.kind==='star'?pnMeta(c.s):(c.sub?`<span class="pn-nx-s">${esc(String(c.sub))}</span>`:'')}
+        <b class="pn-nx-t">${esc(String(c.t||''))}</b>
+        <div class="pn-nx-act">
+          <button type="button" class="pn-nx-do" data-pnnowgo>${esc(pnT('nowStart'))} · ${dur} ${esc(pnT('nowMin'))}</button>
+          <button type="button" class="pn-nx-later" data-pnnowdone>${esc(pnT('nowDone'))}</button>
+        </div></section>`;
+    else html+=`<div class="pn-hint pn-glass">${esc(pnItems(ds).some(x=>!x.done)?pnT('nowStar'):pnItems(ds).length?pnT('nowAll'):pnT('nowNone'))}</div>`;
+    if(rest.length) html+=`<div class="pn-lbl"><span>${esc(pnT('nowRest'))}</span><span class="pn-sm">${esc(pnT('nowOf')(stars.filter(x=>x.done).length,stars.length))}</span></div>
+      <div class="pn-list pn-glass">${rest.map(x=>pnRow(x,false)).join('')}</div>`;
+    else if(c&&!stars.length) html+=`<p class="pn-nx-note">${esc(pnT('nowStar'))}</p>`;
+    html+=`<button type="button" class="pn-nx-plan" data-pnview="main">${esc(pnT('nowPlan'))}</button>`;
+    return html+pnAddHTML(ds);
+  }
+  function pnNowWait(){ try{ plToast(pnT('nowWait')); }catch(_){} }
+  function pnNowGo(){
+    const c=pnNowC; if(!c||(typeof fcReady==='function'&&!fcReady())) return pnNowWait();
+    try{ if(c.kind==='star'){ const s=c.s;   // ☆ без часу: лише таймер, без нового блоку — як на Огляді (інакше справа задвоїлась би)
+        if(s.kind==='b') fcStart({kind:'block', b:s.ref}); else fcStartTimer({id:'task:'+s.id, ds:pnToday(), recur:'', t:String(s.t||'')}); }
+      else fcStart(c); }catch(err){ console.error('pnNowGo',err); }
+    try{ openFocus(); }catch(_){} pnRender();
+  }
+  function pnNowDone(){
+    const c=pnNowC; if(!c||(typeof fcReady==='function'&&!fcReady())) return pnNowWait();
+    if(c.kind==='star'){ window.Core.run('plan.done',{ds:pnToday(), blockId:c.s.id, done:true}).then(()=>pnRender()).catch(()=>{}); return; }
+    try{ fcDone(c); }catch(err){ console.error('pnNowDone',err); } pnRender();
   }
   function pnShort(ds){ const d=new Date(ds+'T12:00:00'), L=pnLang(); return L==='en'?PN_MON.en[d.getMonth()].slice(0,3)+' '+d.getDate():d.getDate()+' '+PN_MONG.uk[d.getMonth()].slice(0,4)+'.'; }
   function pnAddHTML(ds){
@@ -249,11 +310,11 @@
     const box=document.getElementById('pnBody'); if(!box) return;
     const [sm,bg]=pnHead();
     const per=[['day','day'],['week','week'],['month','month'],['year','year']].map(([k])=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
-    const views=['main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
+    const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
     try{
-      if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnMainHTML(pnDay());
+      if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnView==='now'?pnNowHTML(pnDay()):pnMainHTML(pnDay());
       else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
@@ -338,6 +399,9 @@
     on('[data-pnchk]',el=>{ const [k,id]=pnSplit(el.dataset.pnchk);
       if(k==='w'){ const t=(plData().tasks||[]).find(x=>x&&String(x.id)===id); if(t){ t.done=!t.done; pnSave(); pnRender(); } return; }
       pnToggleDone(k,id); });
+    on('[data-pnnowgo]',()=>pnNowGo());
+    on('[data-pnnowdone]',()=>pnNowDone());
+    on('[data-pnfocus]',()=>{ try{ openFocus(); }catch(_){} });
     on('[data-pnstar]',el=>{ const [k,id]=pnSplit(el.dataset.pnstar); pnToggleStar(k,id); });
     on('[data-pnopen]',el=>{ const [k,id]=pnSplit(el.dataset.pnopen); pnOpen(k,id); });
     on('[data-pnmx]',el=>{ const [k,id]=pnSplit(el.dataset.pnmx); const p=plData(), m=(p.matrix[k]||[]).find(x=>x&&String(x.id)===id); if(m){ m.done=!m.done; pnSave(); pnRender(); } });

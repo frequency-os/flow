@@ -194,3 +194,17 @@
   .bsw-tks i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;opacity:.5;box-sizing:border-box;}
   .bsw-tks .on{text-decoration:line-through;opacity:.6;}
   .bsw-tks .on i{border:0;opacity:1;}
+
+  /* ─── «Зараз» (06.12.2026, варіант А «Одна дія», 65-plan.js pnNowHTML) ───
+     Сміливість — одна: велика назва наступної справи. Решта — звичайні рядки Плану.
+     Та сама наступна дія й ті самі кнопки, що в картці «Зараз» на Огляді (78-now.js). */
+  .pn-nx{border-radius:24px;padding:20px 18px 18px;margin:4px 0 6px;display:flex;flex-direction:column;gap:12px;}
+  .pn-nx .pn-meta{margin:0;}
+  .pn-nx-s{font-size:13px;font-weight:650;color:var(--pn-acc);}
+  .pn-nx-t{display:block;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.4px;color:var(--pn-tx);overflow-wrap:anywhere;}
+  .pn-nx-act{display:flex;gap:10px;margin-top:4px;}
+  .pn-nx-do{flex:1 1 auto;min-height:52px;border:0;border-radius:16px;background:var(--pn-acc);color:#fff;font-size:17px;font-weight:700;cursor:pointer;}
+  html:not(.t-light) .pn-nx-do{color:#0b0b14;}   /* темна: світлий акцент #9d8bff — білий текст лише 2,6:1, темний ≈ 7,5:1 */
+  .pn-nx-later{min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--pn-sep);background:transparent;color:var(--pn-tx);font-size:16px;font-weight:650;cursor:pointer;}
+  .pn-nx-note{margin:12px 6px 0;font-size:14px;line-height:1.45;color:var(--pn-tx2);}
+  .pn-nx-plan{display:block;margin:10px 0 0;min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--pn-acc);font-size:15px;font-weight:650;cursor:pointer;}
