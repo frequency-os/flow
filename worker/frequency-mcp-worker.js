@@ -91,12 +91,12 @@ const OPS = {
   "table.col_add":   { d: "Додати колонку (ty: text|num|check|date|status, за замовчуванням text; at — позиція з 0)", f: { folderKey: ID_T, blockId: ID_T, t: "text≤40", ty: "colty?", at: "int?" } },
   "table.col_set":   { d: "Змінити назву (t) і/або тип (ty) колонки col (з 0). Тип міняється, лише якщо всі наявні значення переходять БЕЗ ВТРАТ (напр. «0501234567» числом не стане)", f: { folderKey: ID_T, blockId: ID_T, col: "int", t: "text≤40?", ty: "colty?" } },
   "table.col_remove":{ d: "Прибрати колонку col (з 0); значення лишаються в даних невидимими, як при ручному видаленні (останню — ні)", f: { folderKey: ID_T, blockId: ID_T, col: "int" } },
-  "goal.create":     { d: "Створити ціль", f: { name: "text≤80", emoji: "emoji?", main: "bool?" } },
+  "goal.create":     { d: "Створити ціль. key — свій ключ g_c_… (тоді в тій самій пачці можна одразу додати кроки з goalId = key)", f: { name: "text≤80", emoji: "emoji?", main: "bool?", key: "gkey?" } },
   "milestone.add":   { d: "Додати крок (віху) у ціль на місяць ym", f: { goalId: ID_T, t: "text≤80", ym: "ym?" } },
   "milestone.done":  { d: "Відмітити крок (віху) цілі зробленим", f: { goalId: ID_T, msId: ID_T } },
   "step.done":       { d: "Відмітити зробленим старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
-  "money.expense":   { d: "Записати витрату в Гаманець", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ } },
-  "money.income":    { d: "Записати дохід у Гаманець", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ } },
+  "money.expense":   { d: "Записати витрату в Гаманець. cur — валюта (без неї — головна, main_cur); env — категорія: назва наявного конверта витрат (envelopes) або «Інше»; date — день РРРР-ММ-ДД (без неї — сьогодні, майбутній — ні)", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", env: "text≤60?", date: "ds?" } },
+  "money.income":    { d: "Записати дохід у Гаманець. cur — валюта (без неї — головна); date — день РРРР-ММ-ДД", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", date: "ds?" } },
   "envelope.add":    { d: "Покласти гроші в конверт", f: { envId: ID_T, amount: "num>0", label: "text≤60" } },
   // видалення й порядок (06.12.2026). «Повернути» в застосунку відкочує всю пачку; ціль — лише після «Так» у застосунку
   "goal.remove":     { d: "Видалити ціль разом із її кроками, трекером і невиконаними блоками Плану від сьогодні. Застосунок спитає людину. Ціль із грошима в конверті — ні (спершу людина повертає гроші)", f: { goalId: ID_T }, ask: true },
@@ -110,6 +110,8 @@ const OPS = {
   "milestone.move":  { d: "Перенести крок (віху) цілі на інший місяць ym", f: { goalId: ID_T, msId: ID_T, ym: "ym" } },
   "folder.order":    { d: "Поставити папку на місце to (з 0) серед папок того самого рівня", f: { folderKey: ID_T, to: "int" } },
   "table.row_move":  { d: "Переставити рядок таблиці row на місце to (обидва з 0)", f: { folderKey: ID_T, blockId: ID_T, row: "int", to: "int" } },
+  "diary.add":       { d: "Запис у щоденник за день ds (без нього — сьогодні; майбутній — ні). Є текст дня — дописується через порожній рядок", f: { ds: "ds?", text: "text≤4000" } },
+  "money.start_set": { d: "Змінити суму стартового залишку (рукою його не видаляють — лише міняють суму, > 0). Без opId — залишок головної валюти", f: { amount: "num>0", opId: IDQ } },
 };
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
 // (1795940787442.9094 — старі блоки з Date.now()+Math.random()). Службові назви JS — ні.
@@ -157,6 +159,8 @@ function checkField(type, v) {
   if (t === "ym") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? null : "місяць РРРР-ММ";
   if (t === "ds") return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? null : "день РРРР-ММ-ДД";
   if (t === "colty") return COL_TY.includes(v) ? null : "тип колонки — " + COL_TY.join(", ");
+  if (t === "gkey") return typeof v === "string" && /^g_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ цілі — g_c_ і латинські літери чи цифри (до 36), напр. g_c_porsche";
+  if (t === "cur") return typeof v === "string" && /^[A-Z]{3}$/.test(v) ? null : "валюта — три великі літери, напр. UAH, EUR";
   if (t === "fkey") return typeof v === "string" && /^f_c_[A-Za-z0-9]{1,36}$/.test(v) ? null : "свій ключ папки — f_c_ і латинські літери чи цифри (до 36), напр. f_c_koncerty";
   if (t === "cells") return Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((x) => typeof x === "string" && x.length <= 500) ? null : "1–20 текстів до 500 символів";
   if (t === "blocks") {
@@ -167,7 +171,7 @@ function checkField(type, v) {
   }
   return "невідомий тип поля";
 }
-const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", colty: "text|num|check|date|status" };
+const HINT = { id: "id", "text≤": "текст ≤", int: "ціле число", bool: "true/false", "num>0": "число > 0", emoji: "емодзі", ym: "місяць РРРР-ММ", ds: "день РРРР-ММ-ДД", cells: "масив текстів клітинок", blocks: "масив блоків", fkey: "свій ключ f_c_…", gkey: "свій ключ цілі g_c_…", cur: "валюта UAH/EUR/…", colty: "text|num|check|date|status" };
 const hint = (t) => { const b = t.replace(/\?$/, ""); return b.startsWith("text≤") ? "текст ≤" + b.slice(5) : (HINT[b] || b); };
 // усі поля дії одним рядком: обовʼязкові й необовʼязкові — щоб модель не вгадувала по одному
 function describeOp(op) {
@@ -184,6 +188,8 @@ function fieldSchema(t) {
   if (b === "emoji") return { type: "string", maxLength: 16 };
   if (b === "ym") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" };
   if (b === "ds") return { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" };
+  if (b === "gkey") return { type: "string", pattern: "^g_c_[A-Za-z0-9]{1,36}$" };
+  if (b === "cur") return { type: "string", pattern: "^[A-Z]{3}$" };
   if (b === "fkey") return { type: "string", pattern: "^f_c_[A-Za-z0-9]{1,36}$" };
   if (b === "colty") return { enum: COL_TY };
   if (b === "cells") return { type: "array", minItems: 1, maxItems: 20, items: { type: "string", maxLength: 500 } };

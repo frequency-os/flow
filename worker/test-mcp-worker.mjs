@@ -355,7 +355,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 34
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 36
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -414,6 +414,18 @@ r = await tool(T, "frequency_do", { actions: [{ op: "plan.remove", args: { ds: "
 check("plan.remove: невірний день — відмова «день РРРР-ММ-ДД»", r.isError && /день РРРР-ММ-ДД/.test(r.toolText), r.toolText.slice(0, 200));
 r = await tool(T, "frequency_do", { actions: [{ op: "goal.remove", args: { goalId: "__proto__" } }] });
 check("goal.remove: службова назва замість id — відмова", r.isError, r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [
+  { op: "goal.create", args: { name: "Подушка", key: "g_c_podushka" } },
+  { op: "milestone.add", args: { goalId: "g_c_podushka", t: "Перші 500", ym: "2027-01" } },
+  { op: "money.expense", args: { amount: 120, label: "Кава", cur: "UAH", env: "Їжа", date: "2026-12-05" } },
+  { op: "money.income", args: { amount: 900, label: "Зарплата", cur: "EUR", date: "2026-12-01" } },
+  { op: "diary.add", args: { text: "Підсумок дня" } },
+  { op: "money.start_set", args: { amount: 920 } }], dry_run: true });
+check("етап 1: key цілі, валюта, категорія, дата, diary.add, start_set — поля проходять", !r.isError && /"valid":6/.test(r.toolText), r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "money.expense", args: { amount: 5, label: "x", cur: "uah" } }] });
+check("валюта малими літерами — відмова", r.isError && /три великі літери/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "goal.create", args: { name: "x", key: "g_m_1" } }] });
+check("чужий формат ключа цілі — відмова", r.isError && /g_c_/.test(r.toolText), r.toolText.slice(0, 200));
 DATA[UA].push({ key: "folders_cfg", value: { f_1: { name: "Подорожі" }, f_2: { name: "Робота" } }, updated_at: "2026-12-05T10:00:00+00:00" });
 r = await tool(T, "frequency_search", { query: "друга" });
 check("пошук знаходить текст блоку: папка, id, уривок", !r.isError && /"folderKey":"f_2"/.test(r.toolText) && /"folder":"Робота"/.test(r.toolText) && /Друга папка/.test(r.toolText) && !/base64/.test(r.toolText), r.toolText.slice(0, 200));

@@ -109,10 +109,28 @@
     function caMoney(type){
       return {
         id: type==='in'?'money.income':'money.expense',
-        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?'},
+        fields:{amount:'number>0', label:'text≤80', goalId:'id?', folderKey:'id?', cur:'code?', src:'code?', env:'text?', acc:'id?', date:'YYYY-MM-DD?'},
         keys:['fin_ops','envelopes'],
-        check(inp){
+        check(inp,by){
           const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+          /* дата запису (етап 1 побажань Claude, 06.12.2026): за замовчуванням — сьогодні; майбутня — ні (як op_edit) */
+          const td=ymdLocal(), date=(inp.date==null||inp.date==='')?td:String(inp.date);
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||ymdLocal(new Date(date+'T12:00:00'))!==date) return {why:caL('Дата — у форматі РРРР-ММ-ДД','Date must be YYYY-MM-DD')};
+          if(date>td) return {why:caL('Дата не може бути в майбутньому','Date cannot be in the future')};
+          if(date<'2000-01-01') return {why:caL('Дата — не раніше 2000 року','Date must be 2000 or later')};
+          /* категорія витрати = назва наявного конверта витрат (як вибір у шторці Гаманця). Людина бере її зі списку,
+             а Claude чи Флоу — пишуть словами: шукаємо конверт без різниці в регістрі, «Інше» — без категорії */
+          if(by!=='human'&&inp.cur!=null&&inp.cur!==''&&!curOk(inp.cur))
+            return {why:caL('Валюти «'+caFlowTxt(inp.cur,5)+'» нема. Є: '+Object.keys(CUR_LIST).join(', '),'No currency “'+caFlowTxt(inp.cur,5)+'”. Available: '+Object.keys(CUR_LIST).join(', '))};
+          let envIn=inp.env;
+          if(by!=='human'&&envIn!=null&&String(envIn).trim()!==''){
+            const w=String(envIn).trim().toLowerCase();
+            if(/^(інше|other)$/.test(w)) envIn='';
+            else{ const es=(typeof wlSpendEnvs==='function'?wlSpendEnvs():(envelopes||[])).filter(e=>e&&e.name);
+              const hit=es.find(e=>String(e.name).toLowerCase()===w);
+              if(!hit) return {why:caL('Категорії «'+caFlowTxt(envIn,40)+'» нема. Є: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'жодної')+' (або «Інше»)',
+                'No category “'+caFlowTxt(envIn,40)+'”. Available: '+(es.map(e=>caFlowTxt(e.name,30)).join(', ')||'none')+' (or “Other”)')};
+              envIn=hit.name; } }
           const label=caStr(inp.label,80)||caStr(inp.env,60)||caT(type);
           const cur=(inp.cur&&curOk(inp.cur)&&inp.cur!==mainCur())?String(inp.cur):'';
           const goalId=(!cur&&inp.goalId&&wlGoal(inp.goalId))?String(inp.goalId):'';
@@ -121,12 +139,13 @@
           // env — дослівно як назва конверта (без trim): за нею wlMonthCats збирає категорію місяця
           // рахунок (fin_accounts) — лише для головної валюти; невідомий чи основний — без поля
           const acc=(!cur&&inp.acc&&inp.acc!=='main'&&typeof accById==='function'&&accById(String(inp.acc)))?String(inp.acc):'';
-          return {val:{amount, label, cur, goalId, folderKey, src, acc, env:String(inp.env==null?'':inp.env).slice(0,60)}};
+          return {val:{amount, label, cur, goalId, folderKey, src, acc, date, env:String(envIn==null?'':envIn).slice(0,60)}};
         },
-        say(v){ const m=money(v.amount,v.cur||undefined); return type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label); },
+        say(v){ const m=money(v.amount,v.cur||undefined), x=(v.env?' · '+caFlowTxt(v.env,30):'')+(v.date&&v.date!==ymdLocal()?' · '+v.date:'');
+          return (type==='in'?caT('sayIn')(m,v.label):caT('sayOut')(m,v.label))+x; },
         run(v,by){
           // той самий обʼєкт, що й шторка Гаманця (46-wallet.js, wlOpSheet) — порядок полів теж
-          const op={ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type, amount:v.amount, label:v.label, date:ymdLocal(), card:mainCard().id };
+          const op={ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type, amount:v.amount, label:v.label, date:v.date||ymdLocal(), card:mainCard().id };
           if(v.env) op.env=v.env;
           if(v.cur) op.cur=v.cur; else if(v.goalId) op.goalId=v.goalId;
           if(v.folderKey) op.folderKey=v.folderKey;
@@ -210,7 +229,7 @@
     const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
 
     ACTIONS['goal.create']={
-      id:'goal.create', fields:{name:'text≤80', emoji:'emoji?', color:'color?', main:'bool?'}, keys:['goals_data'],
+      id:'goal.create', fields:{name:'text≤80', emoji:'emoji?', color:'color?', main:'bool?', key:'g_c_…?'}, keys:['goals_data'],
       check(inp,by){
         const name=by==='flow'?caFlowTxt(inp.name,80):caStr(inp.name,80); if(!name) return {why:caT('goalName')};
         const n=Array.isArray(goalsData.goals)?goalsData.goals.length:0;
@@ -218,7 +237,14 @@
         const main=typeof inp.main==='boolean'?inp.main:!caHasMain();
         const emoji=(inp.emoji!==undefined&&inp.emoji!==null&&inp.emoji!=='')?safeEmoji(inp.emoji,'🎯'):'🎯';
         const color=safeColor(inp.color||JN_COLORS[n%JN_COLORS.length],JN_COLORS[0]);
-        return {val:{name, emoji, color, main}};
+        // свій ключ (як key у folder.create): тоді в тій самій пачці можна одразу додати кроки до цієї цілі
+        let key='';
+        if(inp.key!=null&&inp.key!==''){
+          key=String(inp.key);
+          if(!/^g_c_[A-Za-z0-9]{1,36}$/.test(key)) return {why:caL('Свій ключ цілі — g_c_ і латинські літери чи цифри (до 36)','Own goal key — g_c_ and Latin letters or digits (up to 36)')};
+          if(jnGoalById(key)) return {why:caL('Такий ключ цілі вже зайнятий','This goal key is taken')};
+        }
+        return {val:{name, emoji, color, main, key}};
       },
       say(v){ return caT('sayGoal')(v.name, v.main, v.emoji); },
       run(v,by){
@@ -226,7 +252,8 @@
         // Флоу ніколи не знімає «головну» з наявної цілі: якщо поки висіла шторка, головна зʼявилась
         // (синк з іншого пристрою) — нова стає побічною. Людина вибирає сама перемикачем у формі.
         const main=by==='flow'?(v.main&&!caHasMain()):v.main;
-        const g={ id:'g_m_'+Date.now()+'_'+caRnd(), steps:[], track:{}, days:{}, open:true, ms:[],
+        if(v.key&&jnGoalById(v.key)) throw new Error(caL('Такий ключ цілі вже зайнятий','This goal key is taken'));
+        const g={ id:v.key||('g_m_'+Date.now()+'_'+caRnd()), steps:[], track:{}, days:{}, open:true, ms:[],
           name:v.name, emoji:v.emoji, color:v.color, role:main?'main':'side', status:'active', from:'', to:'',
           sched:{dows:[], min:45, h:18, start:ymdLocal(), end:'', plan:false}, budget:{hWeek:0, money:0}, reward:null, folderKey:null };
         if(by==='flow') g._src='ai';
@@ -1093,6 +1120,58 @@
         caShift(L,i,v.to); ceSave(v.fk);
         return { msg:caL('Рядок переставлено в «'+ceFName(v.fk)+'»','Row moved in “'+ceFName(v.fk)+'”'), key:v.fk,
           undo(){ const x=ceFind(v.fk,v.bid), M=x&&x.b.rows, j=M?M.findIndex(r=>r&&r.id===v.rowId):-1; if(j<0) return; caShift(M,j,i); ceSave(v.fk); } };
+      }
+    };
+
+    /* ══ Етап 1 побажань Claude (06.12.2026) ══ */
+    /* diary.add — запис щоденника за день: як «запиши в щоденник» Флоу (12-ai-agent.js, add_entry) —
+       є текст дня — дописуємо через порожній рядок, не затираємо. «Повернути» — попередній текст. */
+    ACTIONS['diary.add']={
+      id:'diary.add', fields:{ds:'YYYY-MM-DD?', text:'text≤4000'}, keys:['diary_entries_v1'],
+      check(inp,by){
+        if(by!=='human'&&typeof aiSectionOff==='function'&&aiSectionOff('diary')) return {why:caL('Щоденник закрито від ШІ (Ще → AI і приватність)','The diary is closed to AI (More → AI & privacy)')};
+        const td=ymdLocal(), ds=(inp.ds==null||inp.ds==='')?td:String(inp.ds);
+        if(!caDs(ds)||ymdLocal(new Date(ds+'T12:00:00'))!==ds) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(ds>td) return {why:caL('Запис за майбутній день — ні','No entries for future days')};
+        const text=String(inp.text==null?'':inp.text).replace(/\r/g,'').trim().slice(0,4000);
+        if(!text) return {why:caL('Порожній запис','Empty entry')};
+        return {val:{ds, text}};
+      },
+      say(v){ return caL('Записати в щоденник за '+v.ds+': «'+caFlowTxt(v.text,140)+'»','Write to the diary for '+v.ds+': “'+caFlowTxt(v.text,140)+'”'); },
+      run(v){
+        const had=ceOwn(diaryEntries,v.ds)&&diaryEntries[v.ds]?diaryEntries[v.ds]:null;
+        const prev=had?{text:had.text, ts:had.ts}:null;
+        const e=had||{text:'', ts:Date.now()};
+        e.text=(e.text&&e.text.trim())?(String(e.text).replace(/\s+$/,'')+'\n\n'+v.text):v.text;
+        e.ts=Date.now(); diaryEntries[v.ds]=e; saveDiaryEntries(); const after=e.text;
+        try{ if(diaInsights.mood&&diaInsights.mood[v.ds]){ delete diaInsights.mood[v.ds]; saveDiaInsights(); } }catch(_){}   // настрій ШІ рахувався зі старого тексту
+        try{ renderDiary(); }catch(_){}
+        return { msg:caL('Записано в щоденник за '+v.ds,'Saved to the diary for '+v.ds), key:v.ds,
+          undo(){ if(!caReady(['diary_entries_v1'])) return; const cur=ceOwn(diaryEntries,v.ds)?diaryEntries[v.ds]:null; if(!cur||cur!==e||cur.text!==after) return;   // людина вже дописала своє — не чіпаємо
+            if(prev){ cur.text=prev.text; cur.ts=prev.ts; } else delete diaryEntries[v.ds];
+            saveDiaryEntries(); try{ renderDiary(); }catch(_){} } };
+      }
+    };
+    /* money.start_set — стартовий залишок: рукою його не видаляють, а міняють суму («Змінити суму», wlStartEdit
+       у 46-wallet.js) — та сама межа: сума > 0. Без opId — стартовий залишок головної валюти. */
+    ACTIONS['money.start_set']={
+      id:'money.start_set', fields:{amount:'number>0', opId:'id?'}, keys:['fin_ops'],
+      check(inp){
+        if(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted()) return {why:caT('wait')};
+        const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
+        const isStart=o=>o&&String(o.id||'').startsWith('start_');
+        const o=(inp.opId!=null&&inp.opId!=='')?(finOps||[]).find(x=>isStart(x)&&String(x.id)===String(inp.opId))
+          :(typeof fsStartOp==='function'?fsStartOp():(finOps||[]).find(x=>isStart(x)&&!opCur(x)));
+        if(!o) return {why:caL('Стартового залишку нема','No starting balance')};
+        return {val:{oid:String(o.id), amount, was:+o.amount||0, cur:o.cur||''}};
+      },
+      say(v){ return caL('Стартовий залишок: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)); },
+      run(v){
+        const o=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!o) throw new Error(caL('Стартового залишку нема','No starting balance'));
+        const was=o.amount; o.amount=v.amount; saveFinOps(); caFresh();
+        return { msg:caL('Стартовий залишок: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)), key:v.oid,
+          undo(){ if(!caReady(['fin_ops'])) return; const q=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!q||q.amount!==v.amount) return;
+            q.amount=was; saveFinOps(); caFresh(); } };
       }
     };
 

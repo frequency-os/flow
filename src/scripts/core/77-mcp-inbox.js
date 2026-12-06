@@ -50,12 +50,12 @@
       'table.col_add':{folderKey:ID, blockId:ID, t:'text≤40', ty:'colty?', at:'int?'},
       'table.col_set':{folderKey:ID, blockId:ID, col:'int', t:'text≤40?', ty:'colty?'},
       'table.col_remove':{folderKey:ID, blockId:ID, col:'int'},
-      'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?'},
+      'goal.create':{name:'text≤80', emoji:'emoji?', main:'bool?', key:'gkey?'},
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
-      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
-      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ},
+      'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', date:'ds?'},
+      'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?'},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
       // видалення й порядок (06.12.2026); goal.remove ядро питає шторкою (ask:true)
       'goal.remove':{goalId:ID},
@@ -68,7 +68,10 @@
       'step.move':{goalId:ID, stepId:ID, to:'int'},
       'milestone.move':{goalId:ID, msId:ID, ym:'ym'},
       'folder.order':{folderKey:ID, to:'int'},
-      'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'}
+      'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'},
+      // етап 1 побажань Claude (06.12.2026)
+      'diary.add':{ds:'ds?', text:'text≤4000'},
+      'money.start_set':{amount:'num>0', opId:IDQ}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -87,6 +90,8 @@
       if(t==='ds') return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?'':'не день';
       if(t==='cells') return Array.isArray(v)&&v.length>=1&&v.length<=20&&v.every(x=>typeof x==='string'&&x.length<=500)?'':'не клітинки';
       if(t==='colty') return ['text','num','check','date','status'].indexOf(v)>=0?'':'тип колонки';
+      if(t==='gkey') return typeof v==='string'&&/^g_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ цілі g_c_…';
+      if(t==='cur') return typeof v==='string'&&/^[A-Z]{3}$/.test(v)?'':'валюта — три великі літери';
       if(t==='fkey') return typeof v==='string'&&/^f_c_[A-Za-z0-9]{1,36}$/.test(v)?'':'свій ключ папки f_c_…';
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
@@ -241,9 +246,9 @@
       for(const it of mine){
         if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);
-        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&it.op==='folder.create'&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
-        const refs=['folderKey','toFolder','parent'].map(f=>c.args[f]).filter(v=>typeof v==='string');
-        if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
+        const refs=['folderKey','toFolder','parent','goalId'].map(f=>c.args[f]).filter(v=>typeof v==='string');
+        if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку чи ціль з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
         let r;
         try{ r=await window.Core.run(c.op, c.args, {by:'claude', undo:false, quiet:true, wantUndo:true}); }
         catch(err){ r={ok:false, why:String(err&&err.message||err)}; }
@@ -255,7 +260,7 @@
         else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
         else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
         else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
-        if(!(r&&r.ok)&&c.op==='folder.create'&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
+        if(!(r&&r.ok)&&(c.op==='folder.create'||c.op==='goal.create')&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
       }
       // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
       //    Є прибрана папка — тост 5 с: її стирання за 5,6 с від запуску, «Повернути» мусить встигнути.
