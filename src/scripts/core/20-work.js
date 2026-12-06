@@ -4,11 +4,23 @@
   let workCur='UAH';            // остання валюта
   let workMonth=(()=>{ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; })(); // YYYY-MM для календаря (локально)
   let workPayday=31;            // число місяця — день зарплати
+  let workLag=0;                // через скільки місяців платять за відпрацьований (0 — того ж; 2 — за жовтень у грудні), 06.12.2026
+  let workAcc='';               // рахунок Гаманця для зарплати ('' — головний «Картка»), 06.12.2026
   const WORKKEY='work_sessions', WORKCFGKEY='work_cfg';
+  // усе налаштування Роботи одним рядком — пишуть saveWork і «Почати фінанси з нуля» (51-money-reset.js), щоб жодне поле не загубилось
+  function workCfgJson(){ return JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,lag:workLag,acc:workAcc,postedSal:workPostedSal,cardId:workCardId}); }
   function saveWork(){
     try{ const p=window.storage.set(WORKKEY,JSON.stringify(workSessions),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){}
-    try{ const q=window.storage.set(WORKCFGKEY,JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,postedSal:workPostedSal,cardId:workCardId}),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
+    try{ const q=window.storage.set(WORKCFGKEY,workCfgJson(),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
   }
+  // коли приходить зарплата ЗА місяць ym: число workPayday у місяці ym+workLag (у короткому місяці — останній день)
+  function workPayDate(ym){
+    const pym=ymOffset(ym, workLag||0), [y,m]=pym.split('-').map(Number), dim=new Date(y,m,0).getDate();
+    return pym+'-'+String(Math.min(Math.max(parseInt(workPayday)||dim,1),dim)).padStart(2,'0');
+  }
+  // рахунок для зарплати, якщо він ще живий у Гаманці; інакше головний
+  function workAccList(){ try{ return accList().filter(a=>a&&!a.ghost); }catch(_){ return []; } }
+  function workAccId(){ return workAccList().some(a=>a.id===workAcc)?workAcc:'main'; }
   function workHoursOn(ds){ return workSessions.filter(w=>w.date===ds).reduce((s,w)=>s+(+w.hours||0),0); }
   function workSessionsIn(ym){ return workSessions.filter(w=>String(w.date).slice(0,7)===ym); }
 
@@ -138,13 +150,11 @@
     const box=document.querySelector('#scr-work .wk-salary');
     if(!amtEl) return;
     amtEl.textContent=fmt(monthEarned)+' '+sym;
-    const [yy,mm]=workMonth.split('-').map(Number);
-    const dim=new Date(yy,mm,0).getDate();
-    const pday=Math.min(Math.max(parseInt(workPayday)||dim,1),dim);
-    const ds=`${String(pday).padStart(2,'0')}.${String(mm).padStart(2,'0')}.${yy}`;
-    const now=new Date(); const cY=now.getFullYear(), cMN=now.getMonth();
-    const isCur=(yy===cY&&mm===cMN+1), isFuture=(yy>cY)||(yy===cY&&mm>cMN+1);
-    const isPast=(yy<cY)||(yy===cY&&mm<cMN+1);
+    // дата виплати — з урахуванням затримки (за жовтень можуть платити в грудні)
+    const [py,pm,pd]=workPayDate(workMonth).split('-').map(Number);
+    const ds=`${String(pd).padStart(2,'0')}.${String(pm).padStart(2,'0')}.${py}`;
+    const t0=new Date(); t0.setHours(0,0,0,0);
+    const left=Math.round((new Date(py,pm-1,pd)-t0)/864e5);   // днів до виплати; <0 — дата минула
 
     // стан місяця: зароблено · прийшло · чекаємо (лише показ — у Гаманець тут нічого не пишеться)
     const st=salState(workMonth);
@@ -155,9 +165,8 @@
       if(labEl) labEl.innerHTML='<span class="dot ok"></span>ЗАРПЛАТА ОТРИМАНА';
       subEl.textContent=`Прийшло ${fmt(came)} ${sym}`+(st.parts.length>1?` · ${st.parts.length} ${pluralUk(st.parts.length,'частина','частини','частин')}`:'');
     } else {
-      const left = isCur ? (pday-now.getDate()) : null;
       if(labEl) labEl.innerHTML='<span class="dot"></span>ОЧІКУЄТЬСЯ ЗАРПЛАТА';
-      subEl.textContent=`${ds}${(left!==null&&left>=0)?` · через ${left} ${pluralDaysWk(left)}`:''}`
+      subEl.textContent=(workLag?'Прийде ':'')+ds+(left>0?` · через ${left} ${pluralDaysWk(left)}`:left===0?' · сьогодні':' · уже мала прийти — познач «Прийшла»')
         +(came>0?` · прийшло ${fmt(came)}, чекаємо ${fmt(st.left)} ${sym}`:'')
         +(planned>0?` · у конверти заплановано ${fmt(planned)} ${sym}`:(came>0?'':' · плануй конверти заздалегідь'));
     }
@@ -275,9 +284,11 @@
     const wcode=finCurCode(workCur), mcode=mainCur();
     let curs=[wcode,mcode]; try{ curs=curs.concat(wlCurList()); }catch(_){}
     curs=[...new Set(curs.map(c=>finCurCode(c)))].filter(c=>curOk(c));
+    const accs=workAccList(), acc0=workAccId();
     jnOverlay(`<div class="jn-ed-h"><b>Прийшла зарплата</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">За ${esc(mn.toLowerCase())}: зароблено ${esc(fmt(st.earned))} ${esc(sym)} · прийшло ${esc(fmt(st.got+st.pushed))} · чекаємо ${esc(fmt(st.left))}</small>
       ${curs.length>1?`<div class="jn-f"><span>Валюта</span><div class="wl-chips" id="salCur">${curs.map(c=>`<button type="button" data-salcur="${esc(c)}"${c===wcode?' class="on"':''}>${esc(curSym(c))} ${esc(CUR_LIST[c].n)}${c===mcode?' · головна':''}</button>`).join('')}</div></div>`:''}
+      ${accs.length>1?`<div class="jn-f"><span>На рахунок</span><div class="wl-chips" id="salAcc">${accs.map(a=>`<button type="button" data-salacc="${esc(a.id)}"${a.id===acc0?' class="on"':''}>${esc((a.emoji?a.emoji+' ':'')+(a.name||'Рахунок'))}</button>`).join('')}</div></div>`:''}
       <label class="jn-f"><span id="salAmtLab">Скільки прийшло, ${esc(sym)}</span><input id="salAmt" type="number" inputmode="decimal" min="0" step="any" value="${st.left>0?esc(String(st.left)):''}" placeholder="Напр. 5000"></label>
       <small class="sal-eq" id="salEq" aria-live="polite"></small>
       <label class="jn-f"><span>Коли</span><input id="salDate" type="date" value="${esc(td)}" max="${esc(td)}"></label>
@@ -285,6 +296,8 @@
         return `<label class="sal-env"><span>${esc(safeEmoji(e.emoji,'✉️'))} ${esc(String(e.name||'Конверт'))}${p?`<small>заплановано ${esc(fmt(p))}</small>`:''}</span><input type="number" inputmode="decimal" min="0" step="any" data-salenv="${esc(String(e.id))}" value="${p?esc(String(p)):''}" placeholder="0"></label>`; }).join('')}</div></div>`:''}
       <div class="jn-ed-foot"><button class="jn-btn" data-salok>Записати в Гаманець</button></div>`, ov=>{
       let pc=wcode;   // валюта, у якій прийшла ця частина
+      let pa=acc0;    // рахунок, на який прийшла
+      ov.querySelectorAll('[data-salacc]').forEach(b=>b.onclick=()=>{ pa=b.dataset.salacc; ov.querySelectorAll('[data-salacc]').forEach(x=>x.classList.toggle('on',x===b)); });
       // підказка: скільки це у валюті Роботи (за останнім курсом — точний курс спитаємо при записі)
       const eqUpd=()=>{ const el=ov.querySelector('#salEq'); if(!el) return;
         const v=parseFloat(String(ov.querySelector('#salAmt').value||'').replace(',','.'))||0;
@@ -310,6 +323,8 @@
           const n=salPartsIn(ym).length;
           let _wc; try{ ensureCards(); _wc=workCard().id; }catch(_){}
           const op=finOpFx({ id:Date.now()+'_'+Math.random().toString(36).slice(2,6), type:'in', label:'Зарплата · '+mn+' '+ym.slice(0,4)+(n?' · частина '+(n+1):''), date, card:_wc, _salPart:true, _salYM:ym, _mc:mainCur(), _salW:salW }, amt, code, code===mainCur()?1:rate);
+          if(pa&&pa!=='main') op.acc=pa;
+          if(pa!==acc0){ workAcc=pa==='main'?'':pa; saveWork(); }   // наступного разу — той самий рахунок
           // рядок «Зарплата» у Плані місяця стає ✓ (47-rules.js) — як було з автозаписом
           try{ const pl=typeof rlPlan==='function'?rlPlan(ym,false):null; const row=pl&&pl.in.find(r=>!rlRowCur(r)&&/зарплат|(^|[^а-яіїєґ])зп([^а-яіїєґ]|$)|salary/i.test(String(r.t||''))&&!rlPlanFact(ym,r.id)); if(row) op.planId=row.id; }catch(_){}
           finOps.push(op); saveFinOps();
@@ -428,6 +443,10 @@
     const rt=document.getElementById('wkRate'); if(rt && !rt.value) rt.value=workRate||'';
     const cu=document.getElementById('wkCur'); if(cu) cu.value=workCur||'UAH';
     const pd=document.getElementById('wkPayday'); if(pd && !pd.value) pd.value=workPayday||'';
+    const lg=document.getElementById('wkLag'); if(lg) lg.value=String(workLag||0);
+    const ac=document.getElementById('wkAcc'); if(ac){ const L=workAccList();
+      ac.innerHTML=L.map(a=>`<option value="${esc(a.id)}">${esc((a.emoji?a.emoji+' ':'')+(a.name||'Рахунок'))}</option>`).join('');
+      ac.value=workAccId(); }
     const dt=document.getElementById('wkDate'); if(dt && !dt.value) dt.value=ymdLocal();
     const sym=CUR[workCur]||workCur;
 
@@ -520,6 +539,12 @@
       let net=0; try{ net=extrasNet(workMonth); }catch(_){}
       renderWorkSalary(me+net,sym);   // як у renderWork: без авансів зарплата на мить «зменшувалась» і перезаписувалась
     }); }
+  { const el=document.getElementById('wkLag'); if(el) el.addEventListener('change',()=>{
+      const v=parseInt(el.value,10); workLag=v>=0&&v<=3?v:0; saveWork(); renderWork();
+    }); }
+  { const el=document.getElementById('wkAcc'); if(el) el.addEventListener('change',()=>{
+      workAcc=el.value==='main'?'':el.value; saveWork();
+    }); }
   { const el=document.getElementById('wkCur'); if(el) el.addEventListener('change',()=>{
       workCur=el.value; saveWork(); renderWork();
     }); }
@@ -570,7 +595,9 @@
     }
     const opId=Date.now()+'_'+Math.random().toString(36).slice(2,6);
     const lbl='Робота · '+fmt(w.hours)+' год'+(w.note?' · '+w.note:'');
-    finOps.push(finOpFx({ id:opId, type:'in', label:lbl, date:w.date, card:WALLET_ID }, w.amount, code, code===mainCur()?1:rates[code]));
+    const op=finOpFx({ id:opId, type:'in', label:lbl, date:w.date, card:WALLET_ID }, w.amount, code, code===mainCur()?1:rates[code]);
+    const acc=workAccId(); if(acc!=='main') op.acc=acc;
+    finOps.push(op);
     w.pushed=true; w.opId=opId;
     saveFinOps(); saveWork();
     if(!batch){ renderWork(); try{ renderFinance(); }catch(_){} 

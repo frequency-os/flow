@@ -79,7 +79,7 @@
     // борги: самі борги лишаються, а позначка «записано в Гаманець» знімається — операцій уже нема, можна провести знову
     try{ let ch=false; (debtItems||[]).forEach(i=>{ if(i&&(i.synced||i.finOpId)){ i.synced=false; i.finOpId=null; ch=true; } }); if(ch) debtSave(); }catch(_){}
     // години Роботи (work_sessions) не переписуємо — лише налаштування з позначками зарплат (work_cfg)
-    try{ const q=window.storage.set(WORKCFGKEY,JSON.stringify({rate:workRate,cur:workCur,payday:workPayday,postedSal:workPostedSal,cardId:workCardId}),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
+    try{ const q=window.storage.set(WORKCFGKEY,workCfgJson(),false); if(q&&q.catch)q.catch(()=>{}); }catch(_){}
     try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
     return true;
   }

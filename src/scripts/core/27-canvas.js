@@ -488,7 +488,7 @@
     }catch(_){}
     try{ const raw=__RAW[FINOPKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) finOps=d; }catch(_){}
     try{ const raw=__RAW[WORKKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) workSessions=d; }catch(_){}
-    try{ const raw=__RAW[WORKCFGKEY]; const c=raw?JSON.parse(raw):null; if(c&&typeof c==='object'){ if(c.rate) workRate=c.rate; if(c.cur) workCur=c.cur; if(c.payday) workPayday=c.payday; if(c.postedSal&&typeof c.postedSal==='object') workPostedSal=c.postedSal; if(c.cardId) workCardId=c.cardId; } }catch(_){}
+    try{ const raw=__RAW[WORKCFGKEY]; const c=raw?JSON.parse(raw):null; if(c&&typeof c==='object'){ if(c.rate) workRate=c.rate; if(c.cur) workCur=c.cur; if(c.payday) workPayday=c.payday; if(c.postedSal&&typeof c.postedSal==='object') workPostedSal=c.postedSal; if(c.cardId) workCardId=c.cardId; if(+c.lag>=0&&+c.lag<=3) workLag=Math.floor(+c.lag); if(typeof c.acc==='string'&&/^[\w-]{0,40}$/.test(c.acc)) workAcc=c.acc; } }catch(_){}
     try{ const raw=__RAW[WKEXTRAKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) workExtras=d; }catch(_){}
     try{ const raw=__RAW[WKBLKKEY]; const d=raw?JSON.parse(raw):null; if(d&&typeof d==='object') wkBlocks=Object.assign(wkBlocks,d); }catch(_){}
     try{ const raw=__RAW[RECKEY]; const d=raw?JSON.parse(raw):null; if(Array.isArray(d)) recurring=d; }catch(_){}
