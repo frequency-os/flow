@@ -15,9 +15,7 @@
     uk:{now:'Наступна дія', focus:'Фокус', start:'Почати', min:'хв', done:'Зроблено', running:'Іде таймер',
       open:'Відкрити', empty:'Що одне зробиш зараз?', pick:'Обрати', starHint:'Познач ☆ до трьох головних у Плані',
       topSub:'головне сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
-      odTitle:'Прострочене', odSub:'Що з кожною: ↷ на сьогодні · ✓ уже зроблено · ✕ прибрати',
-      odToday:'На сьогодні', odDone:'Зроблено', odDel:'Прибрати', odAll:'Усе на сьогодні', odEmpty:'Усе розібрано 🙌',
-      allMoved:n=>'На сьогодні перенесено: '+n, skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
+      skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
       eve:'Підсумок дня', since:h=>'з '+h+':00', back:'← Зараз', eveLink:'🌙 Підсумок дня', doneOf:(a,b)=>'Зроблено '+a+' з '+b,
       notDone:'Не зроблено', tmr:'↷ завтра', restTmr:'↷ Решту на завтра', spent:'Витрачено', perDay:'на день ≈ ', noSpend:'Сьогодні без витрат',
       diaPh:'Один рядок у щоденник…', finish:'Завершити день', finished:'День завершено ✓', night:'Добраніч. Завтра картка знову покаже, що далі.',
@@ -25,9 +23,7 @@
     en:{now:'Next action', focus:'Focus', start:'Start', min:'min', done:'Done', running:'Timer running',
       open:'Open', empty:'What one thing will you do now?', pick:'Choose', starHint:'Star up to three key tasks in the Plan',
       topSub:'key task today', over:n=>n+' overdue', sort:'sort out',
-      odTitle:'Overdue', odSub:'For each: ↷ to today · ✓ already done · ✕ remove',
-      odToday:'To today', odDone:'Done', odDel:'Remove', odAll:'All to today', odEmpty:'All sorted 🙌',
-      allMoved:n=>'Moved to today: '+n, skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
+      skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
       eve:'Day review', since:h=>'from '+h+':00', back:'← Now', eveLink:'🌙 Day review', doneOf:(a,b)=>'Done '+a+' of '+b,
       notDone:'Not done', tmr:'↷ tomorrow', restTmr:'↷ Rest to tomorrow', spent:'Spent', perDay:'a day ≈ ', noSpend:'No spending today',
       diaPh:'One line for the diary…', finish:'Finish the day', finished:'Day finished ✓', night:'Good night. Tomorrow the card will show what’s next.',
@@ -173,45 +169,8 @@
     on('[data-nwst]',b=>{ const v=b.dataset.nwst, i=v.indexOf(':'), id=v.slice(i+1), done=b.getAttribute('aria-pressed')!=='true';
       window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRender()).catch(()=>{}); });
     on('[data-nwplan]',()=>{ try{ window.goPlan(); }catch(_){} });
-    on('[data-nwover]',()=>nwOverdueSheet());
+    on('[data-nwover]',()=>{ try{ window.goPlanInbox(); }catch(_){} });
     on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRender(); });
-  }
-
-  /* ── шторка «Прострочене» ── */
-  function nwOdRow(x){
-    const d=typeof jnDateTxt==='function'?jnDateTxt(x.ds):x.ds;
-    return `<div class="nw-od" data-k="${x.kind}" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}">
-      <span class="nw-od-t"><b>${esc(x.t)}</b><small>${esc(d)}</small></span>
-      <button data-nwod="today" aria-label="${esc(nwT('odToday')+': '+x.t)}">↷</button>
-      <button data-nwod="done" aria-label="${esc(nwT('odDone')+': '+x.t)}">✓</button>
-      <button data-nwod="del" aria-label="${esc(nwT('odDel')+': '+x.t)}">✕</button></div>`;
-  }
-  function nwOdAct(act,row,opts){
-    const ds=row.dataset.ds, id=row.dataset.id, td=ymdLocal();
-    if(act==='today') return window.Core.run('plan.edit',{ds, blockId:id, toDs:td},opts);
-    if(act==='done') return window.Core.run('plan.done',{ds, blockId:id, done:true},opts);
-    return window.Core.run('plan.remove',{ds, blockId:id},opts);
-  }
-  function nwOverdueSheet(){
-    const L=nwOverdue(); if(!L.length){ nwRender(); return; }
-    jnOverlay(`<div class="jn-ed-h"><b>${esc(nwT('odTitle'))} · ${L.length}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">${esc(nwT('odSub'))}</small>
-      <div class="nw-ods">${L.map(nwOdRow).join('')}</div>
-      <div class="jn-ed-foot"><button class="jn-btn" data-nwodall>↷ ${esc(nwT('odAll'))}</button></div>`, ov=>{
-      const left=()=>{ const n=ov.querySelectorAll('.nw-od').length, h=ov.querySelector('.jn-ed-h b'); if(h) h.textContent=nwT('odTitle')+' · '+n;
-        if(!n){ const box=ov.querySelector('.nw-ods'); if(box) box.innerHTML=`<p class="nw-od-empty">${esc(nwT('odEmpty'))}</p>`; const f=ov.querySelector('.jn-ed-foot'); if(f) f.remove(); }
-        nwRender(); };
-      ov.querySelectorAll('[data-nwod]').forEach(b=>b.onclick=()=>{ const row=b.closest('.nw-od'); if(!row||row.dataset.busy) return; row.dataset.busy='1';
-        nwOdAct(b.dataset.nwod,row).then(r=>{ delete row.dataset.busy; if(r&&r.ok){ row.remove(); left(); } }).catch(()=>{ delete row.dataset.busy; }); });
-      const all=ov.querySelector('[data-nwodall]');
-      if(all) all.onclick=async()=>{ if(all.disabled) return; all.disabled=true;
-        let ok=0, bad=0;
-        for(const row of [...ov.querySelectorAll('.nw-od')]){   // по одному: кожна дія ядра перевіряє свіжі дані
-          let r=null; try{ r=await nwOdAct('today',row,{undo:false, quiet:true}); }catch(_){}
-          if(r&&r.ok){ ok++; row.remove(); } else bad++; }
-        all.disabled=false; left();
-        try{ plToast(nwT('allMoved')(ok)+(bad?nwT('skipped')(bad):'')); }catch(_){} };
-    });
   }
 
   // оновлення: після змін через ядро, раз на хвилину (справа «зараз» залежить від часу) і коли дані дочитались

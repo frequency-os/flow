@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 121 |
-| Рядків JS | 52992 |
+| Рядків JS | 52961 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13837 |
-| Сутностей верхнього рівня | 4182 |
+| Рядків CSS | 13830 |
+| Сутностей верхнього рівня | 4180 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -97,7 +97,7 @@
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
-| `src/scripts/core/65-plan.js` | 502 | 73 |
+| `src/scripts/core/65-plan.js` | 512 | 74 |
 | `src/scripts/core/66-year-planner.js` | 1240 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
@@ -110,7 +110,7 @@
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/core/77-mcp-inbox.js` | 336 | 32 |
-| `src/scripts/core/78-now.js` | 221 | 20 |
+| `src/scripts/core/78-now.js` | 180 | 17 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -199,7 +199,7 @@
 | `src/styles/core/39-folder-canvas.css` | 43 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 200 | 0 |
-| `src/styles/core/42-plan.css` | 238 | 2 |
+| `src/styles/core/42-plan.css` | 240 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 279 | 0 |
@@ -208,7 +208,7 @@
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
 | `src/styles/core/49-rit-history.css` | 44 | 0 |
 | `src/styles/core/50-capsule.css` | 30 | 0 |
-| `src/styles/core/51-now.css` | 46 | 0 |
+| `src/styles/core/51-now.css` | 37 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (94)
 
@@ -3658,7 +3658,7 @@
 | `txLead` | функція | `src/scripts/core/64-rich-text.js:149` |
 | `txChipCard` | функція | `src/scripts/core/64-rich-text.js:156` |
 
-### `src/scripts/core/65-plan.js` — 73 сутностей
+### `src/scripts/core/65-plan.js` — 74 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3732,9 +3732,10 @@
 | `pnAddTask` | функція | `src/scripts/core/65-plan.js:439` |
 | `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:447` |
 | `pnBind` | функція | `src/scripts/core/65-plan.js:451` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:484` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:485` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:488` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:493` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:494` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:497` |
+| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:511` |
 
 ### `src/scripts/core/66-year-planner.js` — 138 сутностей
 
@@ -4079,30 +4080,27 @@
 | `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:325` |
 | `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:335` |
 
-### `src/scripts/core/78-now.js` — 20 сутностей
+### `src/scripts/core/78-now.js` — 17 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `NW_T` | обʼєкт | `src/scripts/core/78-now.js:14` |
-| `nwT` | функція | `src/scripts/core/78-now.js:35` |
-| `nwReady` | функція | `src/scripts/core/78-now.js:37` |
-| `nwStars` | функція | `src/scripts/core/78-now.js:40` |
-| `nwOverdue` | функція | `src/scripts/core/78-now.js:47` |
-| `nwMain` | значення | `src/scripts/core/78-now.js:61` |
-| `nwHTML` | функція | `src/scripts/core/78-now.js:62` |
-| `nwLS` | функція | `src/scripts/core/78-now.js:89` |
-| `nwEveH` | функція | `src/scripts/core/78-now.js:90` |
-| `nwEveOn` | функція | `src/scripts/core/78-now.js:91` |
-| `nwTmr` | функція | `src/scripts/core/78-now.js:92` |
-| `nwDayItems` | функція | `src/scripts/core/78-now.js:94` |
-| `nwDayMoney` | функція | `src/scripts/core/78-now.js:100` |
-| `nwEveHTML` | функція | `src/scripts/core/78-now.js:107` |
-| `nwEveBind` | функція | `src/scripts/core/78-now.js:126` |
-| `nwRender` | функція | `src/scripts/core/78-now.js:147` |
-| `nwBind` | функція | `src/scripts/core/78-now.js:162` |
-| `nwOdRow` | функція | `src/scripts/core/78-now.js:181` |
-| `nwOdAct` | функція | `src/scripts/core/78-now.js:189` |
-| `nwOverdueSheet` | функція | `src/scripts/core/78-now.js:195` |
+| `nwT` | функція | `src/scripts/core/78-now.js:31` |
+| `nwReady` | функція | `src/scripts/core/78-now.js:33` |
+| `nwStars` | функція | `src/scripts/core/78-now.js:36` |
+| `nwOverdue` | функція | `src/scripts/core/78-now.js:43` |
+| `nwMain` | значення | `src/scripts/core/78-now.js:57` |
+| `nwHTML` | функція | `src/scripts/core/78-now.js:58` |
+| `nwLS` | функція | `src/scripts/core/78-now.js:85` |
+| `nwEveH` | функція | `src/scripts/core/78-now.js:86` |
+| `nwEveOn` | функція | `src/scripts/core/78-now.js:87` |
+| `nwTmr` | функція | `src/scripts/core/78-now.js:88` |
+| `nwDayItems` | функція | `src/scripts/core/78-now.js:90` |
+| `nwDayMoney` | функція | `src/scripts/core/78-now.js:96` |
+| `nwEveHTML` | функція | `src/scripts/core/78-now.js:103` |
+| `nwEveBind` | функція | `src/scripts/core/78-now.js:122` |
+| `nwRender` | функція | `src/scripts/core/78-now.js:143` |
+| `nwBind` | функція | `src/scripts/core/78-now.js:158` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 

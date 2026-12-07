@@ -22,16 +22,7 @@
   .nw-st.on span{text-decoration:line-through;color:var(--muted);}
   .nw-lnk{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:40px;padding-top:10px;font-size:13px;font-weight:700;color:var(--muted);}
   .nw-over{color:var(--accent);}
-  .nw-go:focus-visible,.nw-ok:focus-visible,.nw-st:focus-visible,.nw-lnk:focus-visible,.nw-fc:focus-visible,.nw-od button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  /* шторка «Прострочене» */
-  .nw-ods{display:flex;flex-direction:column;margin:8px 0 4px;}
-  .nw-od{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);}
-  .nw-od-t{flex:1;min-width:0;display:flex;flex-direction:column;}
-  .nw-od-t b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .nw-od-t small{font-size:12px;color:var(--muted);}
-  .nw-od button{all:unset;cursor:pointer;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
-    background:var(--field,var(--bg));border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--text);}
-  .nw-od-empty{margin:14px 0;text-align:center;font-weight:700;}
+  .nw-go:focus-visible,.nw-ok:focus-visible,.nw-st:focus-visible,.nw-lnk:focus-visible,.nw-fc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* вечірній підсумок (06.12.2026) */
   .nw-hr{margin-left:4px;min-height:28px;padding:0 6px;color:var(--muted);}
   .nw-ev-r{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
