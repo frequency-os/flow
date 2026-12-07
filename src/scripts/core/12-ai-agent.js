@@ -33,8 +33,9 @@
   function aiAgentSetStatus(s){
     aiAgentStatus=s||'';
     if(typeof document==='undefined') return;
-    const el=document.getElementById('aiStreamTxt');
-    if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
+    // великий чат (#aiStreamTxt) або мінівікно звірка (#fsStream) — відповідає лише одне з них
+    const el=document.getElementById('aiStreamTxt')||document.getElementById('fsStream');
+    if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody')||document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }
   }
   /* ═══ DEV-РЕЖИМ (Нокс): технічний асистент розробника ═══ */
   /* Dev-режим — лише для власника і лише у веб-збірці (APP-5, SEC-7).

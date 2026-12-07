@@ -1,5 +1,5 @@
   /* ════════ ФЛОУ-СПОТ: міні-простір поверх поточного екрана ════════ */
-  let spotMsgs=[], spotBusy=false, spotRec=null;
+  let spotRec=null;
   function spotCtx(){
     const scr=(document.querySelector('.screen.active')||{}).id||'scr-home';
     const br=window.__flowPageBridge;
@@ -20,52 +20,6 @@
     if(key==='goals') return ['Розбий ціль на кроки','Що головне цього тижня?'];
     if(key==='projects') return ['Який проєкт зараз просідає?','Наступний крок по проєкту','Розбий проєкт на кроки'];
     return ['Що зараз головне?','План на сьогодні','Додай блок у планер'];
-  }
-  function spotAddon(ctx){
-    let a='МІНІ-РЕЖИМ: ти працюєш у маленькому вікні поверх екрана «'+ctx.label+'». Відповідай КОРОТКО: 1-3 речення. Максимум ОДИН JSON-маркер на відповідь, завжди в самому кінці.';
-    if(ctx.canWrite){
-      a+='\n\nЯкщо користувач просить додати контент у поточну папку/сторінку (текст, список, план, таблицю, чекліст) — після короткої фрази додай маркер FLOW_PAGE: з JSON:'
-      +'\nFLOW_PAGE:{"page":[{"type":"h2","text":"Заголовок"},{"type":"note","text":"абзац"},{"type":"bullet","text":"пункт"},{"type":"num","text":"крок"},{"type":"task","text":"завдання"},{"type":"quote","text":"цитата"},{"type":"callout","text":"порада","emo":"💡"},{"type":"divider"},{"type":"table","cols":["Колонка1","Колонка2"],"rows":[["a","b"]]}]}'
-      +'\nДозволені type лише з прикладу. Не описуй JSON словами і не обгортай у ```.';
-    } else {
-      a+='\nЗапис у сторінки тут недоступний — для планера використовуй стандартний рядок FLOW_OPS.';
-    }
-    a+='\nЗмінювати самі фінансові записи ти поки не вмієш — якщо просять, чесно скажи і запропонуй блок у планер чи нотатку.';
-    return a;
-  }
-  function aiParsePage(txt){
-    const i=String(txt||'').indexOf('FLOW_PAGE:');
-    if(i<0) return {text:txt||'',list:[]};
-    let list=[];
-    try{ const j=JSON.parse(String(txt).slice(i+10).trim()); if(j&&Array.isArray(j.page)) list=j.page; }catch(e){ console.error('FLOW_PAGE parse',e); }
-    return {text:String(txt).slice(0,i).trim(),list};
-  }
-  function applyPageBlocks(list){
-    const br=window.__flowPageBridge; if(!br||!list.length) return {n:0,ids:[]};
-    let arr; try{ arr=br.getBlocks(); }catch(_){ return {n:0,ids:[]}; }
-    const ids=[]; const T={h1:1,h2:1,h3:1,note:1,bullet:1,num:1,task:1,quote:1,callout:1,divider:1,table:1};
-    list.forEach(it=>{
-      if(!it||!T[it.type]) return;
-      const b={id:'aib'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:it.type};
-      if(it.type==='table'){ b.cols=Array.isArray(it.cols)&&it.cols.length?it.cols.map(String):['Назва','Значення'];
-        b.rows=Array.isArray(it.rows)?it.rows.map(r=>Array.isArray(r)?r.map(String):[String(r)]):[]; b.title=it.text||''; }
-      else if(it.type==='divider'){}
-      // значок виноски пише модель — пропускаємо лише емодзі, не HTML (див. safeEmoji)
-      else { b.text=String(it.text||''); if(it.type==='callout') b.emo=safeEmoji(it.emo,'💡'); if(it.type==='task') b.done=false; }
-      arr.push(b); ids.push(b.id);
-    });
-    if(!ids.length) return {n:0,ids:[]};
-    try{ br.save(); }catch(_){}
-    const scr=(document.querySelector('.screen.active')||{}).id;
-    try{
-      if(scr==='scr-page'&&window.__pgRender) window.__pgRender();
-      else if(typeof renderBoard==='function') renderBoard();
-    }catch(_){}
-    setTimeout(()=>{ ids.forEach(id=>{
-      const el=document.querySelector(`[data-edit="${id}"]`)||document.querySelector(`[data-id="${id}"]`)||document.querySelector(`[data-block="${id}"]`);
-      if(el){ const w=el.closest('.pg-block')||el.closest('[data-id]')||el; w.classList.add('ai-born'); }
-    }); },60);
-    return {n:ids.length,ids};
   }
   function flowSpotEl(){
     let el=document.getElementById('flowSpot');
@@ -152,57 +106,59 @@
     ch.innerHTML=spotChips(ctx.key).slice(0,2).map(c=>`<span class="fs-chip">${c}</span>`).join('');   // дві підказки, не три
     ch.querySelectorAll('.fs-chip').forEach(c=>c.onclick=()=>flowSpotSend(c.textContent));
     document.body.classList.add('spot-open');
+    spotRender();   // одразу те, що вже в пам'яті; а коли сховище прочитане — остаточна історія (та сама, що у великому чаті)
+    aiChatLoad().then(()=>{ if(document.body.classList.contains('spot-open')) spotRender(); }).catch(()=>{});
     setTimeout(()=>{ try{ el.querySelector('#fsInput').focus(); }catch(_){} },250);
   }
   function flowSpotClose(){ document.body.classList.remove('spot-open'); if(spotRec){ try{ spotRec.stop(); }catch(_){} } }
-  async function flowSpotSend(q){
-    q=String(q||'').trim(); if(!q||spotBusy) return;
-    const el=flowSpotEl(); const body=el.querySelector('#fsBody'); const p=FLOW_PETS[petCur()];
-    el.querySelector('#fsInput').value='';
-    body.insertAdjacentHTML('beforeend',`<div class="fs-msg u">${q.replace(/</g,'&lt;')}</div>`);
-    body.insertAdjacentHTML('beforeend',`<div class="fs-gen" id="fsGen"><div style="width:26px;height:26px;animation:petGlow 1s infinite">${petSVG(petCur(),26)}</div><small>${p.name} генерує…</small><div class="fs-bar"></div></div>`);
+  /* ШКІРА МІНІВІКНА (07.12.2026, крок Г-2 «один Спарк»). Раніше тут була власна flowSpotSend з окремою
+     історією spotMsgs і окремим викликом моделі. Тепер мінівікно — лише інша шкіра двигуна aiEngineSend:
+     та сама історія aiChatMsgs, ті самі шторки, ліміт змін і «Скасувати», той самий aiBusy (два вікна
+     не відповідають одночасно). Блоки на сторінку папки додає агент (folder_build), тож FLOW_PAGE не потрібен. */
+  function spotRender(){
+    const body=document.querySelector('#flowSpot #fsBody'); if(!body) return;
+    const en=(window.flowLang&&window.flowLang())==='en';
+    const msgs=aiChatMsgs.filter(m=>!(m.role==='assistant'&&m.streaming)).slice(-4);   // остання пара-дві реплік, не вся історія
+    let h=msgs.map(m=>{
+      if(m.role==='user') return `<div class="fs-msg u">${esc(m.content)}</div>`;
+      const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
+      let s='';
+      // слід дій і картки (день, цілі, гаманець, папка) мають кнопки лише у великому чаті — тут тільки вказівка туди
+      if(m.trace&&m.trace.steps&&m.trace.steps.length) s+=`<div class="fs-done">⚡ ${aiPlz(m.trace.steps.length,'крок','кроки','кроків')}</div>`;
+      s+=`<div class="fs-msg">${aiMD(pr.text)}</div>`;
+      if(m.fcard||m.gcard||m.dcard||m.wcard||(m.trace&&m.trace.steps&&m.trace.steps.length)) s+=`<button type="button" class="fs-chip" data-spotfull="1">${en?'Show in chat':'Показати в чаті'} ›</button>`;
+      return s;
+    }).join('');
+    if(aiBusy) h+=`<div class="fs-msg" id="fsStream">${aiBusyHTML()}</div>`;
+    body.innerHTML=h;
+    body.querySelectorAll('[data-spotfull]').forEach(b=>b.onclick=()=>{ const c=spotCtx(); flowSpotClose(); setTimeout(()=>spotOpenFull(c),120); });
+    const ch=document.querySelector('#flowSpot #fsChips'); if(ch) ch.style.display=aiChatMsgs.length?'none':'';   // підказки — лише на порожньому чаті
     body.scrollTop=body.scrollHeight;
-    spotBusy=true; const cap=document.getElementById('flowCap'); if(cap) cap.classList.add('busy');
-    const ctx=spotCtx();
-    try{
-      // памʼять Флоу — у контекст і для звірки фактів; до читання Спот не пише ні ai_chat, ні ai_memory
-      try{ await aiChatLoad(); }catch(_){}
-      const sys=AI_CHAT_SYS+'\n\n'+petPersona()+'\n\n'+spotAddon(ctx)+'\n\nКОНТЕКСТ:\n'+aiCtx();
-      spotMsgs.push({role:'user',content:q});
-      const raw=await aiCall(sys,spotMsgs.slice(-6));
-      /* Знімаємо одразу: шторка нижче чекає людину, а фоновий aiCall (стискання чату, настрій
-         щоденника) тим часом перезапише глобальний aiLastStop. */
-      const stop=aiLastStop;
-      spotMsgs.push({role:'assistant',content:raw});
-      const pg=aiParsePage(raw);
-      const pr=aiParseBlocks(pg.text);
-      let done='';
-      if(pg.list.length){ const r=applyPageBlocks(pg.list); if(r.n) done+=`<div class="fs-done">✨ Додав ${r.n} блок(и) → ${esc(ctx.label)}</div>`; }
-      // факти FLOW_MEM — як у чаті: шторка і ліміт змін (раніше Спот їх мовчки губив, хоч модель казала «запамʼятав»)
-      let usedW=0;
-      if(pr.mem.length){ usedW=await aiMemGate(pr.mem); if(usedW) done+=`<div class="fs-done">🧠 Запамʼятав</div>`; }
-      /* Додане (блоки, кроки, папки) — одразу, як і було. Перенести/закрити/видалити НАЯВНЕ —
-         лише через шторку з реальними блоками і в межах ліміту: раніше голосове «прибери
-         зайве» видаляло блоки мовчки (AI-3). */
-      if(aiOpsCount(pr)){
-        const g=await aiGateOps(pr,{room:AI_WRITE_LIMIT-usedW});
-        if(!g.pr) done+=`<div class="fs-done">✋ Скасовано — нічого не змінив</div>`;
-        else if(aiOpsCount(g.pr)){ try{ aiCommit(g.pr); done+=`<div class="fs-done">📅 Оновив планер</div>`; }catch(e){ console.error(e); } }
-        g.notes.forEach(n=>{ done+=`<div class="fs-done">⚠️ ${esc(n)}</div>`; });
-      }
-      const g=document.getElementById('fsGen'); if(g) g.remove();
-      let say=(pr.text||pg.text||(stop==='refusal'?'':'Готово.')).trim();
-      if(stop==='max_tokens') say+=AI_CUT_NOTE;   // обрубок не має виглядати повною відповіддю (AI-8)
-      else if(stop==='refusal') say=(say+AI_REFUSAL_NOTE).trim();   // не «Готово.» на відмову
-      body.insertAdjacentHTML('beforeend',done+(say?`<div class="fs-msg">${say.replace(/</g,'&lt;')}</div>`:''));
-      body.scrollTop=body.scrollHeight;
-      try{ aiSpeak(say); }catch(_){}
-    }catch(e){
-      const g=document.getElementById('fsGen'); if(g) g.remove();
-      body.insertAdjacentHTML('beforeend',`<div class="fs-msg">${esc(aiHumanError(e))}</div>`);   // без «HTTP 529» і «Failed to fetch» (GAP2-4)
-    }finally{
-      spotBusy=false; if(cap) cap.classList.remove('busy');   // що б не сталось — спот знову приймає питання
-    }
+  }
+  const AI_UI_SPOT={
+    attach:false,   // у мінівікні вкладень нема (двигун: ui.attach)
+    // c.label містить назву папки — це дані людини (могла прийти з імпорту): без переносів рядків і коротко, щоб не стала вказівкою моделі
+    sysAddon(){ const c=spotCtx(); const lb=String(c.label||'').replace(/[\r\n]+/g,' ').slice(0,40); return 'МІНІ-ВІКНО: людина пише з маленького вікна поверх екрана «'+lb+'». Відповідай КОРОТКО: 1–3 речення.'; },
+    beforeSend(){
+      if(aiActionReceipt) aiActionReceipt.remove();
+      aiActionReceipt=null;
+      const inp=document.getElementById('fsInput'); if(inp) inp.value='';
+    },
+    render(){ spotRender(); },
+    head(){},
+    busy(on){ const cap=document.getElementById('flowCap'); if(cap) cap.classList.toggle('busy',!!on); },
+    delta(){
+      const el=document.getElementById('fsStream');
+      if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }
+      else spotRender();
+    },
+    toTop(){ const b=document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }   // у мінівікні завжди до кінця
+  };
+  async function flowSpotSend(q){
+    q=String(q||'').trim(); if(!q) return;
+    if(aiBusy){ try{ plToast(flowLang()==='en'?'Still answering — one moment':'Флоу ще відповідає — за мить'); }catch(_){} return; }   // не мовчки: інакше людина не бачить реакції
+    try{ await aiChatLoad(); }catch(_){}   // історія має бути прочитана до відповіді: інакше стара історія затре нову (як і у великому чаті)
+    return aiEngineSend(q,AI_UI_SPOT);
   }
   async function spotMicToggle(){
     const btn=document.querySelector('#flowSpot .fs-mic');
@@ -1581,10 +1537,13 @@
   })();
   function aiChatSend(q){ return aiEngineSend(q,AI_UI_FULL); }
   async function aiEngineSend(q,ui){
-    q=(q||'').trim(); if(!q&&!aiAttach.length) return; if(aiBusy) return;
+    /* ui.attach===false (мінівікно): вкладень у ньому нема і їх не видно — тож і чужі, прикріплені в
+       великому чаті, не підхоплюємо: інакше фото з поля вводу пішло б у модель непомітно */
+    const useAtt=ui.attach!==false;
+    q=(q||'').trim(); if(!q&&!(useAtt&&aiAttach.length)) return; if(aiBusy) return;
     /* фото прикріпили ще до того, як закрили розділ «Фото»: не шлемо і кажемо
        про це — інакше AI отримав би «прочитай вкладення» без вкладення */
-    if(aiSectionOff('photos') && aiAttach.some(a=>a.kind==='image')){
+    if(useAtt && aiSectionOff('photos') && aiAttach.some(a=>a.kind==='image')){
       for(let i=aiAttach.length-1;i>=0;i--) if(aiAttach[i].kind==='image') aiAttach.splice(i,1);
       aiAttachRender();
       plToast('🔒 Фото закрито від AI — знімок не надіслано');
@@ -1592,7 +1551,7 @@
     }
     ui.beforeSend();
     /* коротка команда («покажи мій день», «світла тема») — правилом, без ШІ (71-lenses.js) */
-    if(!aiAttach.length && typeof window.tdIntent==='function'){
+    if(!(useAtt&&aiAttach.length) && typeof window.tdIntent==='function'){
       const hit=window.tdIntent(q);
       if(hit){
         const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
@@ -1613,7 +1572,7 @@
       const cp=aiPrompts.find(p=>w&&p.name.toLowerCase().startsWith(w));
       if(cp){ q=cp.text; }
     }
-    const att=aiAttach.splice(0,aiAttach.length); aiAttachRender();
+    const att=useAtt?aiAttach.splice(0,aiAttach.length):[]; if(useAtt) aiAttachRender();
     const shown=(sk?(sk.rest||AI_SKILLS[sk.key].q):q)||'Прочитай вкладення і скажи головне';
     const histShown=att.length?shown+' 📎 '+att.map(a=>a.name||'файл').join(', '):shown;
     aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
@@ -1626,7 +1585,9 @@
     aiChatMsgs.push(m);
     let lastPaint=0, viaAgent=false;
     try{
+      const addon=ui.sysAddon?ui.sysAddon():'';   // приписка шкіри: напр. «ти в мінівікні — відповідай коротко»
       let sys=AI_CHAT_SYS+'\n\n'+petPersona();
+      if(addon) sys+='\n\n'+addon;
       if(sk) sys+='\n\n'+AI_SKILLS[sk.key].sys;
       sys+='\n\nКОНТЕКСТ:\n'+aiCtx(sk?AI_SKILLS[sk.key].ctx:null);
       const msgs=aiChatMsgs.slice(-13,-1).map(x=>({role:x.role==='user'?'user':'assistant',
@@ -1660,6 +1621,7 @@
         /* @dev-only:end */
           sysStable=AI_CORE_SYS+AI_AGENT_ADDON;   // без мертвого FLOW_OPS/FLOW_MEM (AI-5)
           sysDyn=petPersona();
+          if(addon) sysDyn+='\n\n'+addon;
           if(sk) sysDyn+='\n\n'+AI_SKILLS[sk.key].sys;
           sysDyn+='\n\nКОНТЕКСТ:\n'+aiCtx(sk?AI_SKILLS[sk.key].ctx:null);
         }
