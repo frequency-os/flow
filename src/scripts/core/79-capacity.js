@@ -33,5 +33,46 @@
   function weekPlanned(ds,goalId){ const mon=addDays(ds,-dowI(ds)); let s=0; for(let i=0;i<7;i++) s+=planned(addDays(mon,i),goalId); return s; }
   /* вільно на цілі в цей день: норма − розписано; null — норму не задано */
   function free(ds){ const n=norm(); return n?Math.round((n[dowI(ds)]-planned(ds))*2)/2:null; }
-  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI};
+  /* Статистика тижня для екрана «Тиждень»: по днях (розписано, зроблено, норма, перевантаження, години за цілями)
+     і по цілях із бюджетом goal.weekH. Лише читання. */
+  function weekStats(ds){
+    const mon=addDays(ds,-dowI(ds)), td=ymdLocal(), n=norm(), p=plData();
+    const days=[], by={}, doneBy={}; let cap=n?0:null, tot=0, dn=0;
+    for(let i=0;i<7;i++){
+      const d=addDays(mon,i), L=Array.isArray((p.blocksByDay||{})[d])?p.blocksByDay[d]:[], g={}; let pl=0, dd=0;
+      L.forEach(b=>{ const h=bh(b); if(!h) return; const id=String(b.link.goalId);
+        g[id]=(g[id]||0)+h; pl+=h; by[id]=(by[id]||0)+h; if(b.done){ dd+=h; doneBy[id]=(doneBy[id]||0)+h; } });
+      const nm=n?n[i]:null; if(n) cap+=nm; tot+=pl; dn+=dd;
+      days.push({ds:d,i,planned:pl,done:dd,norm:nm,over:nm!=null&&pl>nm?pl-nm:0,free:nm!=null?Math.max(0,nm-pl):null,byGoal:g,past:d<td,today:d===td});
+    }
+    const goals=(goalsData.goals||[]).filter(g=>g&&+g.weekH>0).map(g=>{ const id=String(g.id||g.name);
+      return {id,name:String(g.name||''),target:+g.weekH,planned:by[id]||0,done:doneBy[id]||0}; });
+    return {mon,days,cap,planned:tot,done:dn,goals};
+  }
+  /* Пропозиція «розписати з цілей»: НІЧОГО не пише, лише повертає [{ds,h,endH,goalId,name}].
+     Правила: від сьогодні до неділі; не більше однієї години цілі на день; не перевищуючи норму дня
+     (якщо норму задано); лише вільні години між 9:00 і 21:00 у межах «дня з … до …». */
+  function firstFree(ds,lo,hi,extra){
+    const L=(plData().blocksByDay||{})[ds], bl=(Array.isArray(L)?L:[]).filter(b=>b&&num(b.h)&&num(b.endH)&&b.endH>b.h).concat(extra);
+    for(let h=lo;h+1<=hi;h++){ if(!bl.some(b=>h<b.endH&&h+1>b.h)) return h; }
+    return -1;
+  }
+  function suggest(ds){
+    const st=weekStats(ds), n=norm(), td=ymdLocal(), p=plData(), out=[];
+    const lo=Math.max(9,num(p.dayStart)?p.dayStart:0), hi=Math.min(21,num(p.dayEnd)?p.dayEnd:24);
+    const used={};
+    st.goals.forEach(g=>{
+      let need=Math.round((g.target-g.planned)*2)/2;
+      st.days.forEach(d=>{
+        if(need<=0||d.ds<td) return;
+        if(n&&d.planned+(used[d.ds]||0)+1>n[d.i]) return;
+        if((d.byGoal[g.id]||0)>0||out.some(o=>o.ds===d.ds&&o.goalId===g.id)) return;
+        const h=firstFree(d.ds,lo,hi,out.filter(o=>o.ds===d.ds));
+        if(h<0) return;
+        out.push({ds:d.ds,h,endH:h+1,goalId:g.id,name:g.name}); used[d.ds]=(used[d.ds]||0)+1; need-=1;
+      });
+    });
+    return out;
+  }
+  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest};
 })();
