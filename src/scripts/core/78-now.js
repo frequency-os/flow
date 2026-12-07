@@ -63,7 +63,7 @@
     if(!c&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
-    const stars=allStars.filter(s=>s.id!==mainId), od=nwOverdue().length;
+    const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;
     const dur=typeof fcDur!=='undefined'?fcDur:15;
     let main;
     if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>

@@ -22,9 +22,9 @@
       old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?',
       inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
       inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
-      inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDone:'Зроблено',inboxAllToday:'Усе на сьогодні',inboxMoved:n=>'На сьогодні перенесено: '+n,inboxSkipped:n=>' · не вийшло: '+n,inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
+      inboxBack:'Планер',inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDone:'Зроблено',inboxAllToday:'Усе на сьогодні',inboxMoved:n=>'На сьогодні перенесено: '+n,inboxSkipped:n=>' · не вийшло: '+n,inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
       inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
-      inboxAge:n=>n<=0?'сьогодні':n>=7?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
+      inboxAge:n=>n<=0?'сьогодні':n>=pnInboxOld()?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
       nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
@@ -41,9 +41,9 @@
       old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?',
       inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
       inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
-      inboxToday:'Today',inboxTom:'Tomorrow',inboxDone:'Done',inboxAllToday:'All to today',inboxMoved:n=>'Moved to today: '+n,inboxSkipped:n=>' · failed: '+n,inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
+      inboxBack:'Planner',inboxToday:'Today',inboxTom:'Tomorrow',inboxDone:'Done',inboxAllToday:'All to today',inboxMoved:n=>'Moved to today: '+n,inboxSkipped:n=>' · failed: '+n,inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
       inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
-      inboxAge:n=>n<=0?'today':n>=7?n+' days — decide':n+(n===1?' day':' days')}
+      inboxAge:n=>n<=0?'today':n>=pnInboxOld()?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
   const PN_DOWL={uk:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']};
@@ -53,6 +53,7 @@
   const PN_QC={1:'#ff453a',2:'#30c48d',3:'#ff9f0a',4:'#8e8e93'};
   const PN_FC=['#ff6b5a','#34c77b','#f0b429','#5b8def','#c77dff','#2fb6c4','#ff6b9d'];
   const PN_ICO={
+    tray:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.2-7.2A2 2 0 0 1 7.1 4.4h9.8a2 2 0 0 1 1.9 1.4L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5l1.3 2.4h5.4L16 13h5"/></svg>',
     star:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     starF:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     grid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
@@ -72,10 +73,14 @@
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
   let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
-    if(['day','week','month','year','inbox'].includes(u.per)) pnPer=u.per;
+    if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
     // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
     if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
-  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
+  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer==='inbox'?pnBack:pnPer,view:pnView,v2:1})); }catch(_){} }
+  /* налаштування «Вхідні» — лише цього пристрою (як pn_ui): показувати кнопку і з якого дня справа «давно» */
+  let pnBack='day';   // куди повертає «‹» зі Вхідних
+  function pnInboxOn(){ try{ return localStorage.getItem('pn_inbox_on')!=='0'; }catch(_){ return true; } }
+  function pnInboxOld(){ try{ const n=parseInt(localStorage.getItem('pn_inbox_old'),10); return [3,7,14].includes(n)?n:7; }catch(_){ return 7; } }
 
   function pnToday(){ return ymdLocal(); }
   function pnDay(){ return pnDs||pnToday(); }
@@ -328,14 +333,14 @@
     return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
   }
   function pnInboxRow(x){
-    const n=pnDaysBetween(x.ds,pnToday()), old=n>=7, g=pnInboxGoal(x);
+    const n=pnDaysBetween(x.ds,pnToday()), old=n>=pnInboxOld(), g=pnInboxGoal(x);
     return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
       <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
       <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
       <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="ok" data-pnib="done" aria-label="${esc(pnT('inboxDone')+': '+x.t)}">✓</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
   }
   function pnInboxHTML(){
-    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=7), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<7);
+    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=pnInboxOld()), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<pnInboxOld());
     const cap=`<div class="pn-add pn-glass"><input id="pnIbIn" maxlength="200" placeholder="${esc(pnT('inboxCap'))}" aria-label="${esc(pnT('inboxCap'))}"><button class="pn-ib-go" data-pnibadd>${esc(pnT('inboxAdd'))}</button></div>`;
     let list=L.length>1?`<button class="pn-ib-all" data-pnibtoday>↷ ${esc(pnT('inboxAllToday'))} · ${L.length}</button>`:'';
     if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
@@ -368,9 +373,14 @@
   }
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
+    if(pnPer==='inbox'&&!pnInboxOn()) pnPer=pnBack||'day';   // вимкнули в налаштуваннях, поки було відкрито
     const [sm,bg]=pnHead();
     let ibN=0; try{ ibN=pnInboxList().length; }catch(_){}
-    const per=[['day','day'],['week','week'],['month','month'],['year','year'],['inbox','inbox']].map(([k])=>`<button class="${pnPer===k?'on':''}${k==='inbox'&&ibN&&pnPer!=='inbox'?' has':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}${k==='inbox'&&ibN?`<i class="pn-cnt">${ibN}</i>`:''}</button>`).join('');
+    const per=['day','week','month','year'].map(k=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
+    const ibBtn=pnInboxOn()?`<button class="pn-ibbtn pn-glass${ibN?' has':''}" data-pnibopen aria-label="${esc(pnT('inbox')+': '+ibN)}">${PN_ICO.tray}<b>${ibN}</b></button>`:'';
+    const bar=pnPer==='inbox'
+      ?`<div class="pn-tools"><button class="pn-ibback pn-glass" data-pnibclose aria-label="${esc(pnT('inboxBack'))}">${PN_ICO.prev}<span>${esc(pnT('inboxBack'))}</span></button></div>`
+      :`<div class="pn-tools"><div class="pn-seg pn-glass" role="group">${per}</div>${ibBtn}</div>`;
     const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
@@ -379,7 +389,7 @@
       else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else if(pnPer==='inbox') body=pnInboxHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
-    box.innerHTML=`<div class="pn-seg pn-glass" role="group">${per}</div>
+    box.innerHTML=`${bar}
       <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong></div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
       ${pnPer==='day'?pnStrip()+`<div class="pn-chips" role="group">${views}</div>`:''}
       ${body}<div class="pn-pad"></div>`;
@@ -450,6 +460,8 @@
   }
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
+    on('[data-pnibopen]',()=>{ if(pnPer!=='inbox') pnBack=pnPer; pnPer='inbox'; pnRender(); pnTop(); });
+    on('[data-pnibclose]',()=>{ pnPer=pnBack||'day'; pnRender(); pnTop(); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });
     on('[data-pnib]',el=>{ const row=el.closest('[data-pnibrow]'); if(!row) return; const a=el.dataset.pnib;
       if(a==='today') pnInboxAct('edit',row,pnToday());
@@ -497,6 +509,7 @@
   function goPlan(keepDay){ try{
     const p=plData();
     pnDs=(keepDay&&p.selDate&&p.selDate!==pnToday())?p.selDate:'';
+    if(pnPer==='inbox') pnPer=pnBack||'day';   // Вхідні відкриває лише кнопка (або goPlanInbox)
     if(keepDay) pnPer='day';
     pnYm=''; pnRender(); show('scr-plan'); pnTop();
   }catch(e){ console.error('goPlan',e); } }
@@ -508,5 +521,5 @@
      Цей файл іде після 41-journal.js, тож обробник тут перекриває старий. */
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=()=>goPlan(); }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=()=>goPlan(); }
-  function goPlanInbox(){ pnPer='inbox'; pnRemember(); goPlan(); }
-  try{ window.goPlanInbox=goPlanInbox; window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
+  function goPlanInbox(){ if(!pnInboxOn()){ goPlan(); return; } if(pnPer!=='inbox') pnBack=pnPer; goPlan(); pnPer='inbox'; pnRender(); }
+  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}

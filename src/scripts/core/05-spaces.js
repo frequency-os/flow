@@ -260,6 +260,8 @@
     const set=themeSetOf(theme), dark=themeIsDark(theme);
     const um=(window.uiMode==='lite')?'lite':'pro';
     const petOn=!(typeof window.petHidden==='function' && window.petHidden());
+    const ibOn=!(typeof window.pnInboxOn==='function')||window.pnInboxOn();
+    const ibOld=(typeof window.pnInboxOld==='function')?window.pnInboxOld():7;
     /* AI-проксі — для розробника: адреса за замовчуванням уже вшита (09-goals.js).
        Показуємо лише власнику (aiProxyUiOn → upDevOn: акаунт розробника чи flow_dev=1,
        лише веб) або коли людина колись поставила свою адресу — щоб могла її повернути. */
@@ -296,6 +298,12 @@
         <div class="mr-row" data-pref="pet">${stgIco('paw','orange')}
           <span class="mr-tx"><b>Показувати котика</b><small>на Огляді й у списках</small></span>
           <button class="mr-tg ${petOn?'on':''}" id="stgPetSw" role="switch" aria-checked="${petOn}" aria-label="Показувати котика"></button></div>
+        <div class="mr-row" data-pref="inbox">${stgIco('mode','amber')}
+          <span class="mr-tx"><b>Вхідні</b><small>кнопка в Планері й «прострочені» на Огляді</small></span>
+          <button class="mr-tg ${ibOn?'on':''}" id="stgInboxSw" role="switch" aria-checked="${ibOn}" aria-label="Показувати Вхідні"></button></div>
+        ${ibOn?`<div class="mr-row" data-pref="inboxold">${stgIco('mode','amber')}
+          <span class="mr-tx"><b>Вхідні: «давно»</b><small>через скільки днів справа стає помаранчевою</small></span>
+          ${seg('ibold',[['3','3'],['7','7'],['14','14']],String(ibOld))}</div>`:''}
       </div>
       ${(showProxy||devOn)?`<div class="mr-grp" data-sec="adv">`:''}
         ${showProxy?`<div class="mr-row">${stgIco('code','slate')}
@@ -328,6 +336,15 @@
       try{ if(typeof window.petHiddenSet==='function') window.petHiddenSet(!window.petHidden()); }catch(_){}
       renderSettingsCard();
     };
+    const refreshInbox=()=>{ try{ if(window.pnIsOpen&&window.pnIsOpen()&&window.pnRender) window.pnRender(); }catch(_){} try{ if(window.nwRender) window.nwRender(); }catch(_){} };
+    const isw=document.getElementById('stgInboxSw'); if(isw) isw.onclick=()=>{
+      try{ localStorage.setItem('pn_inbox_on',window.pnInboxOn()?'0':'1'); }catch(_){}
+      renderSettingsCard(); refreshInbox();
+    };
+    host.querySelectorAll('[data-ibold]').forEach(b=>b.onclick=()=>{
+      try{ localStorage.setItem('pn_inbox_old',b.dataset.ibold); }catch(_){}
+      renderSettingsCard(); refreshInbox();
+    });
     // «AI і приватність» переїхало в «Дані і приватність» (29-more-screen.js, 15.11.2026)
     const fv=document.getElementById('stgFolderView'); if(fv) fv.onclick=()=>{ try{ openFolderViewSheet(); }catch(e){ console.error('openFolderViewSheet',e); } };
     const pb=document.getElementById('stgProxyBtn'); if(pb) pb.onclick=()=>{ if(typeof aiConfig==='function') aiConfig(()=>{ renderSettingsCard(); }); };
