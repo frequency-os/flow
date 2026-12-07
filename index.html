@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-06-1259-0512d6c';
+  var BUILD='2026-12-07-2008-1c98624';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -3800,6 +3800,31 @@
   .wal-env .n{flex:1;min-width:0;font-weight:700;}
   .wal-env .n s{display:block;text-decoration:none;font-weight:500;font-size:11px;color:var(--muted);margin-top:1px;}
   .wal-env b{font-weight:800;font-variant-numeric:tabular-nums;}
+
+/* ── Карта звичок (Цілі, 07.12.2026) ── */
+.hb-wrap{margin:14px 0;display:flex;flex-direction:column;gap:10px;}
+.hb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hb-head>b{font-size:16px;font-weight:700;}
+.hb-mo{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;}
+.hb-mo button{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd,rgba(128,128,150,.28));background:transparent;color:inherit;font-size:18px;cursor:pointer;}
+.hb-card{--c:#5b8def;border:1px solid var(--bd,rgba(128,128,150,.22));border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;background:var(--card,rgba(128,128,150,.06));}
+.hb-top{display:flex;align-items:center;gap:8px;}
+.hb-top b{flex:1;min-width:0;font-size:14px;font-weight:650;overflow-wrap:anywhere;}
+.hb-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);}
+.hb-sum{flex:none;font-size:12px;opacity:.7;white-space:nowrap;}
+.hb-goal{font-size:11px;opacity:.6;padding-left:18px;margin-top:-4px;}
+.hb-scr{overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;}
+.hb-dn,.hb-cells{display:flex;gap:3px;width:max-content;}
+.hb-dn span{width:24px;flex:none;text-align:center;font-size:9px;opacity:.5;}
+.hb-dn span.td{opacity:1;font-weight:700;}
+.hb-c{flex:none;width:24px;height:24px;padding:0;border-radius:7px;border:1px solid rgba(128,128,150,.28);background:transparent;cursor:pointer;}
+.hb-c.on{background:var(--c);border-color:var(--c);}
+.hb-c.pre{background:rgba(128,128,150,.2);border-color:transparent;cursor:default;}
+.hb-c.fut{border-style:dashed;opacity:.45;cursor:default;}
+.hb-c.td{box-shadow:0 0 0 2px #5B54E0;}
+.hb-big{min-height:44px;border-radius:12px;border:0;background:rgba(91,84,224,.14);color:inherit;font-weight:650;font-size:14px;cursor:pointer;}
+.hb-big.on{background:var(--c);color:#111;}
+.hb-empty{font-size:13px;line-height:1.45;opacity:.7;padding:14px;border:1px dashed rgba(128,128,150,.35);border-radius:16px;}
   /* ===== work tracker rows ===== */
   .wk-row{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
     border-radius:13px;padding:12px 13px;margin-bottom:8px;}
@@ -10223,6 +10248,11 @@
   .pn-seg{display:flex;gap:2px;padding:3px;border-radius:16px;margin-bottom:14px;}
   .pn-seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:13px;font-size:14px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
   .pn-seg button.on{background:var(--pn-on);color:var(--pn-tx);box-shadow:0 1px 4px rgba(0,0,0,.14);}
+  /* п'ять вкладок (День · Тиждень · Місяць · Рік · Вхідні): на вузькому екрані трохи дрібніше, лічильник — кружечок */
+  .pn-seg button{padding:0 2px;white-space:nowrap;}
+  @media (max-width:420px){.pn-seg button{font-size:12.5px;}}
+  .pn-cnt{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--pn-acc);color:#fff;font-size:11px;font-weight:700;line-height:1.35;}
+  .pn-seg button.has{color:var(--pn-tx);}
   .pn-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 4px 12px;}
   .pn-top small{display:block;font-size:12px;font-weight:650;color:var(--pn-tx2);text-transform:uppercase;letter-spacing:.06em;}
   .pn-top strong{display:block;font-size:28px;font-weight:750;letter-spacing:-.025em;line-height:1.12;}
@@ -10399,6 +10429,29 @@
   .pn-nx-later{min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--pn-sep);background:transparent;color:var(--pn-tx);font-size:16px;font-weight:650;cursor:pointer;}
   .pn-nx-note{margin:12px 6px 0;font-size:14px;line-height:1.45;color:var(--pn-tx2);}
   .pn-nx-plan{display:block;margin:10px 0 0;min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--pn-acc);font-size:15px;font-weight:650;cursor:pointer;}
+
+  /* ── Вхідні (07.12.2026) ── */
+  .pn-ib-hint{margin:0 0 4px;}
+  .pn-ib-go{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--pn-tx);color:var(--pn-wall-c,#fff);font-weight:650;font-size:14px;cursor:pointer;}
+  html:not(.t-light) .pn-ib-go{color:#111;}
+  .pn-ib-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .pn-ib-g{font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--pn-tx3);margin:6px 2px -2px;}
+  .pn-ib-g.old{color:#ff9f0a;}
+  .pn-ib{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+  .pn-ib.old{border-color:rgba(255,159,10,.55);}
+  .pn-ib-t{display:flex;align-items:center;gap:9px;}
+  .pn-ib-t b{flex:1;min-width:0;font-size:15px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;}
+  .pn-ib-t .pn-dot{flex:none;width:9px;height:9px;border-radius:50%;}
+  .pn-ib-age{flex:none;font-size:11.5px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--pn-on);color:var(--pn-tx2);white-space:nowrap;}
+  .pn-ib.old .pn-ib-age{background:rgba(255,159,10,.18);color:#ff9f0a;}
+  .pn-ib-s{font-size:12px;color:var(--pn-tx2);padding-left:18px;margin-top:-4px;}
+  .pn-ib-a{display:flex;gap:6px;}
+  .pn-ib-a button{min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 12px;font-size:13px;font-weight:600;color:var(--pn-tx);cursor:pointer;}
+  .pn-ib-a button.p{background:var(--pn-acc);border-color:var(--pn-acc);color:#fff;}
+  .pn-ib-a button.x{margin-left:auto;width:44px;padding:0;color:var(--pn-tx2);}
+  .pn-ib-empty{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center;padding:26px 16px;}
+  .pn-ib-empty b{font-size:16px;color:var(--pn-tx);}
+  .pn-ib-note{font-size:12px;line-height:1.4;color:var(--pn-tx2);margin:14px 2px 0;padding:10px 12px;border-radius:12px;background:var(--pn-on);}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Вигляд Н1 «Герой цілі» (етап 6): яскраве одне — фото мрії в героях; пігулки, плитки, дорога й Флоу — тихі, на токенах.
      Телефон — одна колонка; ≥1024px — дві: ліворуч герой і плитки, праворуч темп, трекери, тиждень, дорога. */
@@ -20119,6 +20172,41 @@
   function dgWeekDates(){ const out=[]; const now=new Date(); const dow=(now.getDay()+6)%7; // Mon=0
     const mon=new Date(now); mon.setDate(now.getDate()-dow);
     for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); out.push(ymdLocal(d)); } return out; }
+  /* ═══ Карта звичок (07.12.2026) ═══
+     Звичка = поле цілі habit:{name,start}. Відмітки — ті самі gl.track[ds]=true, що й у сітці картки цілі й у автозасвітці
+     dgSync: одне джерело, тож дві сітки не розходяться, а Журнал далі рахує досвід за track. Пишемо лише після тапу. */
+  let hmYm='';   // місяць, який показано (лише цього пристрою, у дані не пишеться)
+  function hmStreak(gl,todayStr){
+    const st=(gl.habit&&gl.habit.start)||''; let n=0, d=new Date(todayStr+'T12:00:00');
+    for(let i=0;i<400;i++){ const ds=ymdLocal(d); if(st&&ds<st) break;
+      if(gl.track&&gl.track[ds]) n++; else if(ds!==todayStr) break;   // сьогодні ще можна відмітити — серію не рве
+      d.setDate(d.getDate()-1); }
+    return n;
+  }
+  function hmHTML(goals,todayStr){
+    const ym=hmYm||todayStr.slice(0,7), y=+ym.slice(0,4), m=+ym.slice(5,7), days=new Date(y,m,0).getDate();
+    const names=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+    const rows=(goals||[]).filter(gl=>gl&&gl.habit&&String(gl.habit.name||'').trim()).map(gl=>{
+      const st=gl.habit.start||todayStr, col=safeColor(gl.color,'#5b8def'); let on=0, tot=0, cells='', dn='';
+      for(let d=1;d<=days;d++){
+        const ds=ym+'-'+String(d).padStart(2,'0'), pre=ds<st, fut=ds>todayStr, done=!!(gl.track&&gl.track[ds]);
+        if(!pre&&!fut){ tot++; if(done) on++; }
+        dn+=`<span class="${ds===todayStr?'td':''}">${d}</span>`;
+        const cls=pre?'pre':fut?'fut':done?'on':'';
+        cells+=`<button type="button" class="hb-c ${cls}${ds===todayStr?' td':''}" ${pre||fut?'disabled':`data-hbm="${esc(gl.id)}|${ds}"`} aria-pressed="${done}" aria-label="${esc(gl.habit.name)}, ${d} ${names[m-1].toLowerCase()}"></button>`;
+      }
+      const isNow=ym===todayStr.slice(0,7), tdOn=!!(gl.track&&gl.track[todayStr]), canToday=isNow&&todayStr>=st;
+      return `<div class="hb-card" style="--c:${col}">
+        <div class="hb-top"><span class="hb-dot"></span><b>${esc(gl.habit.name)}</b><span class="hb-sum">${on} з ${tot}${ym===todayStr.slice(0,7)?' · серія '+hmStreak(gl,todayStr):''}</span></div>
+        <small class="hb-goal">${esc(gl.name||'')}</small>
+        <div class="hb-scr" data-hbscr="${isNow?'1':''}"><div class="hb-dn">${dn}</div><div class="hb-cells">${cells}</div></div>
+        ${canToday?`<button type="button" class="hb-big${tdOn?' on':''}" data-hbm="${esc(gl.id)}|${todayStr}">${tdOn?'✓ Сьогодні зроблено':'Відмітити сьогодні'}</button>`:''}
+      </div>`; }).join('');
+    const empty=`<div class="hb-empty">Додай звичку до цілі — кнопка «+ Звичка» в її картці — і тут зʼявиться карта місяця.</div>`;
+    return `<div class="hb-wrap"><div class="hb-head"><b>Карта звичок</b>
+      <div class="hb-mo"><button type="button" data-hbstep="-1" aria-label="Попередній місяць">‹</button><span>${names[m-1]}${y!==+todayStr.slice(0,4)?' '+y:''}</span><button type="button" data-hbstep="1" aria-label="Наступний місяць">›</button></div></div>
+      ${rows||empty}</div>`;
+  }
   function dgListFor(gl,ds){ if(!gl.days) gl.days={}; if(!Array.isArray(gl.days[ds])) gl.days[ds]=[]; return gl.days[ds]; }
   // синхронізація: коли ВСІ денні цілі дня виконані → засвітити трекер today + 1 авто-крок (раз)
   function dgSync(gl,ds,todayStr){
@@ -20308,6 +20396,7 @@
           ${dayGoalsHtml}
           ${stepsHtml}
           <button class="b-add" data-addstep="${esc(gl.id)}">+ Крок</button>
+          <button class="b-add" data-habit="${esc(gl.id)}">${gl.habit&&gl.habit.name?'✎ Звичка: '+esc(gl.habit.name):'+ Звичка'}</button>
         </div>
       </div>`;
     }).join('');
@@ -20338,7 +20427,7 @@
       </div>`;
     }
 
-    c.innerHTML = rootHtml + wishStripHtml + `<div class="gnodes">${goalsHtml}</div>
+    c.innerHTML = rootHtml + wishStripHtml + hmHTML(g.goals,todayStr) + `<div class="gnodes">${goalsHtml}</div>
       <button class="newbtn" id="gNewGoal">+ Нова ціль</button>`;
 
     // стрічка бажань: тап по картці → відкрити карту (там видно фото+прогрес), кнопка → теж карта
@@ -20392,6 +20481,25 @@
         if(!gl.steps) gl.steps=[];
         gl.steps.push({id:'st_'+Date.now(), name:v, done:false});
         gl.open=true; saveGoals(); renderGoalsTab();
+      }});
+    });
+    // Карта звичок: місяць, відмітка дня, назва звички
+    c.querySelectorAll('[data-hbstep]').forEach(el=>el.onclick=()=>{
+      const ym=hmYm||todayStr.slice(0,7), d=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+(+el.dataset.hbstep), 1);
+      hmYm=ymdLocal(d).slice(0,7); renderGoalsTab(); });
+    c.querySelectorAll('[data-hbm]').forEach(el=>el.onclick=()=>{
+      const [gid,ds]=el.dataset.hbm.split('|'); const gl=g.goals.find(x=>x.id===gid); if(!gl||!gl.habit||ds>todayStr||ds<(gl.habit.start||'')) return;
+      if(!gl.track) gl.track={};
+      if(gl.track[ds]) delete gl.track[ds]; else gl.track[ds]=true;
+      saveGoals(); renderGoalsTab(); });
+    c.querySelectorAll('[data-hbscr="1"]').forEach(el=>{ const t=el.querySelector('.hb-c.td'); if(t) el.scrollLeft=Math.max(0,t.offsetLeft-el.clientWidth/2); });   // сьогодні — посередині
+    c.querySelectorAll('[data-habit]').forEach(el=>el.onclick=()=>{
+      const gl=g.goals.find(x=>x.id===el.dataset.habit); if(!gl) return;
+      inputModal({title:'Звичка до цілі «'+gl.name+'»', value:(gl.habit&&gl.habit.name)||'', placeholder:'Напр. 15 хв англійська (порожньо — прибрати звичку)', onOk:(v)=>{
+        v=String(v||'').trim().slice(0,60);
+        if(!v){ delete gl.habit; }   // відмітки в track не чіпаємо — вони й у сітці цілі
+        else gl.habit={ name:v, start:(gl.habit&&gl.habit.start)||todayStr };
+        saveGoals(); renderGoalsTab();
       }});
     });
     // weekly track toggle
@@ -46658,6 +46766,36 @@
       }
     };
 
+    /* ── habit.log (07.12.2026): відмітка звички цілі за день — «Карта звичок» у Цілях (09-goals.js) ──
+       Пишемо у той самий gl.track[ds], що й тап по клітинці людини, тож сітка картки цілі, автозасвітка дня й досвід
+       Журналу не розходяться. Звичка має бути задана (gl.habit.name); день — від старту звички до сьогодні. */
+    ACTIONS['habit.log']={
+      id:'habit.log', fields:{goalId:'id', ds:'YYYY-MM-DD', done:'bool'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const h=g.habit&&String(g.habit.name||'').trim()?g.habit:null;
+        if(!h) return {why:caL('У цілі «'+caFlowTxt(g.name||'',60)+'» нема звички — її задає людина в картці цілі («+ Звичка»)','This goal has no habit — the person sets it in the goal card')};
+        const ds=String(inp.ds||''); if(!caDayOk(ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(ds>ymdLocal()) return {why:caL('Майбутній день відмітити не можна','A future day cannot be marked')};
+        if(h.start&&ds<h.start) return {why:caL('Звичка почалась '+h.start+' — раніше дні не відмічають','The habit started '+h.start+' — earlier days are not marked')};
+        if(typeof inp.done!=='boolean') return {why:caL('done — true або false','done must be true or false')};
+        const was=!!(g.track&&g.track[ds]);
+        if(was===inp.done) return {why:inp.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), habit:String(h.name), ds, done:inp.done}};
+      },
+      say(v){ return (v.done?caL('Відмітити звичку «','Mark habit “'):caL('Зняти відмітку зі звички «','Unmark habit “'))+caFlowTxt(v.habit,60)+(caLang()==='en'?'”':'»')+' · '+v.ds; },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g||!g.habit) throw new Error(caT('noGoal'));
+        if(!g.track||typeof g.track!=='object') g.track={};
+        if(!!g.track[v.ds]===v.done) throw new Error(v.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway'));
+        if(v.done) g.track[v.ds]=true; else delete g.track[v.ds];
+        saveGoals(); caGoalsFresh();
+        return { msg:(v.done?caL('Звичку відмічено: «','Habit marked: “'):caL('Відмітку знято: «','Habit unmarked: “'))+caOne(v.habit)+(caLang()==='en'?'”':'»')+' · '+v.ds, key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q) return; if(!q.track) q.track={};
+            if(!!q.track[v.ds]!==v.done) return; if(v.done) delete q.track[v.ds]; else q.track[v.ds]=true; saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
     /* ── goal.create і milestone.add (ядро, етап 3 — «Мої цілі», 04.12.2026) ──
        До цього ціль складали у восьми місцях, і кожне по-своєму: кнопка «＋ Нова ціль» писала роль, статус,
        розклад і бюджет, а Флоу — лише назву й колір. Тепер склад цілі описано тут один раз, і його кличуть
@@ -49016,7 +49154,12 @@
       flow:'Скажи Флоу…',flowDay:'Розпиши мені день',flowQuad:'Розклади мої справи по квадратах',flowWeek:'Сплануй мені тиждень',flowMonth:'Що головне цього місяця?',
       starOn:'У головне',starOff:'Прибрати з головного',starMax:'Головних уже три — спершу прибери одну',putQ:'Покласти в квадрат',qNone:'Прибрати з квадрата',
       folder:'Папка',noFolder:'Без папки',toHour:'Поставити на час',details:'Час і деталі',del:'Видалити',deleted:'Справу видалено',
-      old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?'},
+      old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?',
+      inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
+      inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
+      inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
+      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
+      inboxAge:n=>n<=0?'сьогодні':n>=7?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
       nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
@@ -49030,7 +49173,12 @@
       flow:'Ask Flow…',flowDay:'Plan my day',flowQuad:'Sort my tasks into the matrix',flowWeek:'Plan my week',flowMonth:'What matters most this month?',
       starOn:'Add to focus',starOff:'Remove from focus',starMax:'You already have three — remove one first',putQ:'Put in the matrix',qNone:'Remove from matrix',
       folder:'Folder',noFolder:'No folder',toHour:'Give it a time',details:'Time and details',del:'Delete',deleted:'Task deleted',
-      old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?'}
+      old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?',
+      inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
+      inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
+      inboxToday:'Today',inboxTom:'Tomorrow',inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
+      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
+      inboxAge:n=>n<=0?'today':n>=7?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
   const PN_DOWL={uk:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']};
@@ -49059,7 +49207,7 @@
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
   let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
-    if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
+    if(['day','week','month','year','inbox'].includes(u.per)) pnPer=u.per;
     // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
     if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
   function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
@@ -49091,10 +49239,14 @@
     if(!t||t.scope!=='day'||t.slotted) return null;
     const d=pnTaskDate(t), td=pnToday();
     if(d===ds) return {from:''};
+    // Вхідні (07.12.2026): справа без дати з inbox:true і прострочена невиконана живуть лише у вкладці «Вхідні»,
+    // на «Сьогодні» їх більше не тягнемо (раніше тягнули з міткою «з 4 гру»)
+    if(t.inbox&&!d) return null;
     if(ds===td&&!d) return {from:''};
-    if(ds===td&&d&&d<td&&!t.done) return {from:d};
     return null;
   }
+  // день, коли справу записали у Вхідні: з її id «t_<мс>_…» (дати в неї нема, а вік рахувати треба)
+  function pnInboxDay(t){ const m=/^t_(\d{10,})/.exec(String(t&&t.id||'')); return m?ymdLocal(new Date(+m[1])):pnToday(); }
   function pnItems(ds){
     const p=plData(), out=[];
     plBlocksFor(ds).forEach(b=>{ if(b) out.push({kind:'b',ref:b,id:String(b.id),t:b.t||'',done:!!b.done,folder:b.folder||'',h:+b.h||0,end:pnEnd(b)}); });
@@ -49285,6 +49437,8 @@
   }
   function pnHead(){
     const L=pnLang(), ds=pnDay();
+    if(pnPer==='inbox'){ const n=pnInboxList().length;
+      return [pnT('inboxHead'), n?n+' '+(L==='en'?(n===1?'item':'items'):pluralUk(n,'справа','справи','справ')):pnT('inboxAll')]; }
     if(pnPer==='day'){ const d=new Date(ds+'T12:00:00');
       return [ds===pnToday()?pnT('today')+' · '+PN_DOWL[L][pnDowI(ds)]:PN_DOWL[L][pnDowI(ds)], L==='en'?PN_MON.en[d.getMonth()]+' '+d.getDate():d.getDate()+' '+PN_MONG.uk[d.getMonth()]]; }
     if(pnPer==='week'){ const mon=pnMon(ds), sun=pnAdd(mon,6), a=new Date(mon+'T12:00:00'), b=new Date(sun+'T12:00:00');
@@ -49293,6 +49447,50 @@
     const ym=pnYm||pnToday().slice(0,7);
     if(pnPer==='month') return [ym.slice(0,4), PN_MON[L][+ym.slice(5,7)-1]];
     return [pnT('yearSoon'), ym.slice(0,4)];
+  }
+  /* ─── Вхідні (07.12.2026) ───
+     НІЧОГО НЕ ПЕРЕНОСИМО при старті: «Вхідні» = прострочені справи й блоки (їх уже рахує nwOverdue, 78-now.js)
+     плюс справи, швидко записані сюди (inbox:true, без дати). Пишемо лише після дії людини, через ядро:
+     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.remove (обидва з «Скасувати»). */
+  function pnInboxList(){
+    let L=[]; try{ L=(typeof nwOverdue==='function'?nwOverdue():[]).slice(); }catch(e){ console.error('pnInboxList',e); }
+    return L.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);   // найстаріші зверху
+  }
+  function pnDaysBetween(a,b){ return Math.max(0,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)); }
+  function pnInboxGoal(x){
+    const r=x.ref||{}, gid=x.kind==='b'?(r.link&&r.link.goalId):r.goalId; let g=null;
+    try{ g=gid!=null&&gid!==''&&typeof jnGoalById==='function'?jnGoalById(gid):null; }catch(_){}
+    return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
+  }
+  function pnInboxRow(x){
+    const n=pnDaysBetween(x.ds,pnToday()), old=n>=7, g=pnInboxGoal(x);
+    return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
+      <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
+      <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
+      <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
+  }
+  function pnInboxHTML(){
+    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=7), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<7);
+    const cap=`<div class="pn-add pn-glass"><input id="pnIbIn" maxlength="200" placeholder="${esc(pnT('inboxCap'))}" aria-label="${esc(pnT('inboxCap'))}"><button class="pn-ib-go" data-pnibadd>${esc(pnT('inboxAdd'))}</button></div>`;
+    let list='';
+    if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
+    if(fresh.length) list+=`<div class="pn-ib-g">${esc(pnT('inboxNew'))}</div>`+fresh.map(pnInboxRow).join('');
+    if(!L.length) list=`<div class="pn-empty pn-glass pn-ib-empty"><b>${esc(pnT('inboxEmpty'))}</b><span>${esc(pnT('inboxEmptySub'))}</span></div>`;
+    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div><p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
+  }
+  function pnInboxAdd(v){
+    v=String(v||'').trim().slice(0,200);
+    if(!v){ const i=document.getElementById('pnIbIn'); if(i){ i.placeholder=pnT('inboxEmptyIn'); try{ i.focus({preventScroll:true}); }catch(_){} } return; }
+    const p=plData();
+    p.tasks.push({id:'t_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),scope:'day',t:v,c:'val',p:2,tag:'',done:false,open:false,subs:[],inbox:true});
+    pnSave(); pnRender(); try{ if(typeof nwRender==='function') nwRender(); }catch(_){}
+    const i=document.getElementById('pnIbIn'); if(i) try{ i.focus({preventScroll:true}); }catch(_){}
+  }
+  function pnInboxAct(act,row,toDs){
+    if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+    const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
+    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
+    Promise.resolve(run).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
   }
   function pnStrip(){
     const ds=pnDay(), mon=pnMon(ds), td=pnToday(), L=pnLang();
@@ -49306,13 +49504,14 @@
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
     const [sm,bg]=pnHead();
-    const per=[['day','day'],['week','week'],['month','month'],['year','year']].map(([k])=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
+    let ibN=0; try{ ibN=pnInboxList().length; }catch(_){}
+    const per=[['day','day'],['week','week'],['month','month'],['year','year'],['inbox','inbox']].map(([k])=>`<button class="${pnPer===k?'on':''}${k==='inbox'&&ibN&&pnPer!=='inbox'?' has':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}${k==='inbox'&&ibN?`<i class="pn-cnt">${ibN}</i>`:''}</button>`).join('');
     const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
     try{
       if(pnPer==='day') body=pnView==='hours'?pnHoursHTML(pnDay()):pnView==='quad'?pnQuadHTML(pnDay()):pnView==='now'?pnNowHTML(pnDay()):pnMainHTML(pnDay());
-      else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else body=pnYearHTML();
+      else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else if(pnPer==='inbox') body=pnInboxHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
     box.innerHTML=`<div class="pn-seg pn-glass" role="group">${per}</div>
@@ -49387,6 +49586,14 @@
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });
+    on('[data-pnib]',el=>{ const row=el.closest('[data-pnibrow]'); if(!row) return; const a=el.dataset.pnib;
+      if(a==='today') pnInboxAct('edit',row,pnToday());
+      else if(a==='tom') pnInboxAct('edit',row,pnAdd(pnToday(),1));
+      else if(a==='drop') pnInboxAct('drop',row);
+      else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
+        try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
+    on('[data-pnibadd]',()=>{ const i=document.getElementById('pnIbIn'); pnInboxAdd(i?i.value:''); });
+    { const i=c.querySelector('#pnIbIn'); if(i) i.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); pnInboxAdd(i.value); } }); }
     on('[data-pnview]',el=>{ pnView=el.dataset.pnview; pnRemember(); pnRender(); pnTop(); });
     on('[data-pngo]',el=>{ const d=el.dataset.pngo; pnDs=d===pnToday()?'':d; pnPer='day'; pnRemember(); pnRender(); });
     on('[data-pnstep]',el=>{ const d=pnAdd(pnDay(),+el.dataset.pnstep); pnDs=d===pnToday()?'':d; pnRender(); });
@@ -49421,6 +49628,7 @@
   }catch(e){ console.error('goPlan',e); } }
   // дані підтягнулись з хмари — якщо План відкритий, перемальовуємо
   try{ document.addEventListener('flowsync',()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}
+  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}   // «Скасувати» з тосту ядра теж перемальовує План
   /* 19.11.2026: кнопка «Журнал» у нижній панелі й бічному меню стала «Планер» і веде сюди (id лишились navJournal /
      data-dnav="journal" — на них спирається підсвітка в show()). Журнал героя відкривається з віджетів і посилань (goJournal).
      Цей файл іде після 41-journal.js, тож обробник тут перекриває старий. */
@@ -52077,6 +52285,7 @@
       'milestone.add':{goalId:ID, t:'text≤80', ym:'ym?'},
       'milestone.done':{goalId:ID, msId:ID},
       'step.done':{goalId:ID, stepId:ID},
+      'habit.log':{goalId:ID, ds:'ds', done:'bool'},
       'money.expense':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', env:'text≤60?', cat:'text≤30?', date:'ds?', acc:IDQ},
       'money.income':{amount:'num>0', label:'text≤80', goalId:IDQ, folderKey:IDQ, cur:'cur?', date:'ds?', acc:IDQ},
       'envelope.add':{envId:ID, amount:'num>0', label:'text≤60'},
@@ -52406,9 +52615,13 @@
     const td=ymdLocal(), from=ymdLocal(new Date(Date.now()-30*864e5)), p=plData(), out=[];
     const bbd=p.blocksByDay||{};
     Object.keys(bbd).forEach(ds=>{ if(!(ds<td&&ds>=from)) return;
-      (Array.isArray(bbd[ds])?bbd[ds]:[]).forEach(b=>{ if(b&&!b.done&&!b.fromRecur&&typeof b.id==='string'&&String(b.t||'').trim()) out.push({kind:'b', ds, id:b.id, t:String(b.t)}); }); });
+      // звичку не переносять: її пропуск видно в трекері цілі (блок із link.type 'habit')
+      (Array.isArray(bbd[ds])?bbd[ds]:[]).forEach(b=>{ if(b&&!b.done&&!b.fromRecur&&!(b.link&&b.link.type==='habit')&&typeof b.id==='string'&&String(b.t||'').trim()) out.push({kind:'b', ds, id:b.id, t:String(b.t), ref:b}); }); });
     (p.tasks||[]).forEach(t=>{ if(!t||t.done||t.scope!=='day'||t.slotted||t.id==null) return;
-      const d=typeof pnTaskDate==='function'?pnTaskDate(t):String(t.date||''); if(d&&d<td) out.push({kind:'t', ds:d, id:String(t.id), t:String(t.t||'')}); });
+      const d=typeof pnTaskDate==='function'?pnTaskDate(t):String(t.date||'');
+      if(d){ if(d<td) out.push({kind:'t', ds:d, id:String(t.id), t:String(t.t||''), ref:t}); }
+      // справа, швидко записана у «Вхідні» (inbox:true, без дати): ds — день запису, лише для віку
+      else if(t.inbox&&String(t.t||'').trim()) out.push({kind:'t', ds:pnInboxDay(t), id:String(t.id), t:String(t.t||''), cap:true, ref:t}); });
     return out.sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:0);
   }
 
