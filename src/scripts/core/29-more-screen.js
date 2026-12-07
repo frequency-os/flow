@@ -40,6 +40,28 @@
        кожен розділ — пара .mr-sl/.mr-grp з data-sec, а що видно на широкому
        екрані, вирішує атрибут data-msec на #scr-more (22-more-screen.css).
        «Інструменти» на комп'ютері стоять завжди — це дії, а не налаштування. */
+    /* «Мої години на цілі» (79-capacity.js): підпис рядка і шторка з числами на кожен день */
+    const CAP_D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+    function capSub(){ const n=window.Capacity&&window.Capacity.norm(); return n?CAP_D.map((d,i)=>d+' '+n[i]).join(' · ')+' год':'не задано — планер не рахує перевантаження'; }
+    function capSheet(){
+      const C=window.Capacity; if(!C||typeof jnOverlay!=='function') return;
+      let cur=C.norm()||[0,0,0,0,0,0,0];
+      jnOverlay(`<div class="jn-ed-h"><b>Мої години на цілі</b><button data-jnx aria-label="Закрити">✕</button></div>
+        <small class="dy-fm-sub">Скільки годин на день ти реально можеш віддати цілям. Планер порівнює це з блоками, привʼязаними до цілі.</small>
+        <div class="cap-grid" id="capGrid"></div>
+        <div class="cap-pre"><button class="jn-btn" data-cp="5,5,5,5,5,3,2">5 · 3 · 2</button><button class="jn-btn" data-cp="3,3,3,3,3,2,1">3 · 2 · 1</button><button class="jn-btn" data-cp="clear">Очистити</button></div>
+        <div class="jn-ed-foot"><button class="jn-btn jn-primary" data-cpok>Зберегти</button></div>`, ov=>{
+        const draw=()=>{ ov.querySelector('#capGrid').innerHTML=CAP_D.map((d,i)=>`<div class="cap-c"><small>${d}</small>
+          <button data-ci="${i}" data-cd="1" aria-label="${d}: більше">+</button><b>${cur[i]}</b><button data-ci="${i}" data-cd="-1" aria-label="${d}: менше">−</button></div>`).join('');
+          ov.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ci; cur[i]=Math.max(0,Math.min(12,cur[i]+(+b.dataset.cd)*0.5)); draw(); }); };
+        draw();
+        ov.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ cur=b.dataset.cp==='clear'?[0,0,0,0,0,0,0]:b.dataset.cp.split(',').map(Number); draw(); });
+        ov.querySelector('[data-cpok]').onclick=()=>{ C.setNorm(cur.some(x=>x>0)?cur:null); ov.remove();
+          try{ if(window.pnIsOpen&&window.pnIsOpen()&&window.pnRender) window.pnRender(); }catch(_){}
+          try{ const r=document.querySelector('[data-acc-capacity] .acc-rsub'); if(r) r.textContent=capSub(); }catch(_){} };
+      });
+    }
+    try{ window.openCapacitySheet=capSheet; }catch(_){}
     const MSEC=[['profile','Профіль'],['look','Вигляд'],['blocks','Блоки'],['day','Мій день'],['data','Дані і приватність'],
       ['about','Про застосунок'],['adv','Розширені'],['lite','Решта Frequency']];
     function moreIsWide(){ try{ return window.matchMedia('(min-width:1024px)').matches; }catch(_){ return false; } }
@@ -281,6 +303,11 @@
             <div class="acc-rtext"><div class="acc-rtitle">День з … до …</div><div class="acc-rsub">коли починається й закінчується твій день у Планері</div></div>
             ${chev()}
           </div>
+          <div class="acc-row" data-acc-capacity role="button" tabindex="0">
+            ${ico('timer','violet')}
+            <div class="acc-rtext"><div class="acc-rtitle">Мої години на цілі</div><div class="acc-rsub">${escA(capSub())}</div></div>
+            ${chev()}
+          </div>
           <div class="acc-row" data-acc-cur role="button" tabindex="0">
             ${ico('backup','green')}
             <div class="acc-rtext"><div class="acc-rtitle">Головна валюта</div><div class="acc-rsub">${escA(curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur()))} ${curLocked()?' · зафіксована':' · у ній Гаманець, віджети, призи, План'}</div></div>
@@ -412,6 +439,7 @@
       { const cr=host.querySelector('[data-acc-cur]'); if(cr) cr.onclick=()=>curPickSheet(()=>{ try{ renderAccount(); }catch(_){} }); }   // 08-finance.js
       // варіант A (15.11.2026): нові рядки ведуть у наявні шторки — своїх налаштувань у них нема
       { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }   // 62-block-store.js
+      { const cp=host.querySelector('[data-acc-capacity]'); if(cp) cp.onclick=()=>{ try{ capSheet(); }catch(e){ console.error('capSheet',e); } }; }
       { const dr=host.querySelector('[data-acc-dayrange]'); if(dr) dr.onclick=()=>{ try{ plRangeSheet(); }catch(e){ console.error('plRangeSheet',e); } }; }   // 15-flow-spot.js
       { const ap=host.querySelector('[data-acc-aipriv]'); if(ap) ap.onclick=()=>{ if(window.aiPrivacySheet) window.aiPrivacySheet(); }; }
       { const gr=host.querySelector('[data-acc-gamereset]'); if(gr) gr.onclick=()=>{ try{ jnSettings(); }catch(e){ console.error('jnSettings',e); } }; }   // 41-journal.js

@@ -371,6 +371,15 @@
     if(pnPer==='week') return pnT('flowWeek'); if(pnPer==='month'||pnPer==='year') return pnT('flowMonth');
     return pnView==='hours'?pnT('flowDay'):pnView==='quad'?pnT('flowQuad'):'';
   }
+  /* «Вільно N год на цілі» / «Перевантаження на N год» / посилання задати норму (79-capacity.js) */
+  function pnCapLine(ds){
+    const C=window.Capacity; if(!C) return '';
+    const f=C.free(ds), en=pnLang()==='en';
+    if(f===null) return `<button class="pn-cap pn-cap-set" data-pncap>${esc(en?'Set your goal hours ›':'Задай свої години на цілі ›')}</button>`;
+    const w=Math.abs(f)+(en?' h':' год');
+    return f<0?`<button class="pn-cap pn-cap-over" data-pncap>${esc(en?'Overloaded by '+w:'Перевантаження на '+w)}</button>`
+              :`<button class="pn-cap" data-pncap>${esc(en?w+' free for goals':'Вільно '+w+' на цілі')}</button>`;
+  }
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
     if(pnPer==='inbox'&&!pnInboxOn()) pnPer=pnBack||'day';   // вимкнули в налаштуваннях, поки було відкрито
@@ -390,7 +399,7 @@
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
     box.innerHTML=`${bar}
-      <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong></div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
+      <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong>${pnPer==='day'?pnCapLine(pnDay()):''}</div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
       ${pnPer==='day'?pnStrip()+`<div class="pn-chips" role="group">${views}</div>`:''}
       ${body}<div class="pn-pad"></div>`;
     // поле Флоу живе в body, а не в екрані: у .screen є анімація з transform, і position:fixed рахувався б від екрана
@@ -460,6 +469,7 @@
   }
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
+    on('[data-pncap]',()=>{ try{ if(window.openCapacitySheet) window.openCapacitySheet(); }catch(e){ console.error('pncap',e); } });
     on('[data-pnibopen]',()=>{ if(pnPer!=='inbox') pnBack=pnPer; pnPer='inbox'; pnRender(); pnTop(); });
     on('[data-pnibclose]',()=>{ pnPer=pnBack||'day'; pnRender(); pnTop(); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });

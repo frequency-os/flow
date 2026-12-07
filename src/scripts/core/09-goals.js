@@ -598,6 +598,7 @@
           ${dayGoalsHtml}
           ${stepsHtml}
           <button class="b-add" data-addstep="${esc(gl.id)}">+ Крок</button>
+          <button class="b-add" data-weekh="${esc(gl.id)}">${(+gl.weekH>0)?'⏱ '+gl.weekH+' год на тиждень'+(window.Capacity?' · зараз '+(Math.round(window.Capacity.weekPlanned(todayStr,gl.id||gl.name)*2)/2)+' год':''):'⏱ Годин на тиждень'}</button>
           <button class="b-add" data-habit="${esc(gl.id)}">${gl.habit&&gl.habit.name?'✎ Звичка: '+esc(gl.habit.name):'+ Звичка'}</button>
         </div>
       </div>`;
@@ -695,6 +696,14 @@
       if(gl.track[ds]) delete gl.track[ds]; else gl.track[ds]=true;
       saveGoals(); renderGoalsTab(); });
     c.querySelectorAll('[data-hbscr="1"]').forEach(el=>{ const t=el.querySelector('.hb-c.td'); if(t) el.scrollLeft=Math.max(0,t.offsetLeft-el.clientWidth/2); });   // сьогодні — посередині
+    c.querySelectorAll('[data-weekh]').forEach(el=>el.onclick=()=>{
+      const gl=g.goals.find(x=>x.id===el.dataset.weekh); if(!gl) return;
+      inputModal({title:'Годин на тиждень для «'+gl.name+'»', value:(+gl.weekH>0)?String(gl.weekH):'', placeholder:'Напр. 5 (порожньо — без бюджету)', onOk:(v)=>{
+        const n=parseFloat(String(v||'').replace(',','.'));
+        if(!(n>0)) delete gl.weekH; else gl.weekH=Math.min(80,Math.round(n*2)/2);
+        saveGoals(); renderGoalsTab();
+      }});
+    });
     c.querySelectorAll('[data-habit]').forEach(el=>el.onclick=()=>{
       const gl=g.goals.find(x=>x.id===el.dataset.habit); if(!gl) return;
       inputModal({title:'Звичка до цілі «'+gl.name+'»', value:(gl.habit&&gl.habit.name)||'', placeholder:'Напр. 15 хв англійська (порожньо — прибрати звичку)', onOk:(v)=>{
