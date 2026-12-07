@@ -1548,7 +1548,39 @@
     }catch(e){ if(!(e&&e.aiOff)) console.error('aiSum',e); }
     aiSumBusy=false;
   }
-  async function aiChatSend(q){
+  /* ДВИГУН І ШКІРА (07.12.2026). aiEngineSend — двигун: історія aiChatMsgs, виклик моделі, розбір,
+     шторки, ліміт змін, збереження. Усе, що торкається екрана, двигун робить через `ui` (шкіру):
+       beforeSend() — прибрати стару квитанцію, очистити поле, сховати підказки «/»
+       render() / head() — перемалювати повідомлення / шапку
+       busy(on) — позначити, що Флоу відповідає
+       delta() — домалювати потік відповіді
+       toTop() — показати лінзу НАГОРІ розмови
+     AI_UI_FULL — шкіра великого чату. Мінівікно звірка (flowSpot) отримає свою шкіру, а двигун той самий. */
+  const AI_UI_FULL=(function(){
+    let scrEl=null;   // той самий екран, що й на старті ходу: клас busy знімаємо саме з нього
+    return {
+      beforeSend(){
+        if(aiActionReceipt) aiActionReceipt.remove();
+        aiActionReceipt=null;
+        const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
+        aiSlashHide();
+      },
+      render(){ aiRenderBody(); },
+      head(){ aiRenderHead(); },
+      busy(on){
+        if(on){ scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy'); }
+        else if(scrEl){ scrEl.classList.remove('busy'); scrEl=null; }
+      },
+      delta(){
+        const el=document.getElementById('aiStreamTxt');
+        if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
+        else aiRenderBody();
+      },
+      toTop(){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
+    };
+  })();
+  function aiChatSend(q){ return aiEngineSend(q,AI_UI_FULL); }
+  async function aiEngineSend(q,ui){
     q=(q||'').trim(); if(!q&&!aiAttach.length) return; if(aiBusy) return;
     /* фото прикріпили ще до того, як закрили розділ «Фото»: не шлемо і кажемо
        про це — інакше AI отримав би «прочитай вкладення» без вкладення */
@@ -1558,10 +1590,7 @@
       plToast('🔒 Фото закрито від AI — знімок не надіслано');
       if(!q&&!aiAttach.length) return;
     }
-    if(aiActionReceipt) aiActionReceipt.remove();
-    aiActionReceipt=null;
-    const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
-    aiSlashHide();
+    ui.beforeSend();
     /* коротка команда («покажи мій день», «світла тема») — правилом, без ШІ (71-lenses.js) */
     if(!aiAttach.length && typeof window.tdIntent==='function'){
       const hit=window.tdIntent(q);
@@ -1571,9 +1600,9 @@
         if(hit.dcard) am.dcard=1;   // картка дня
         if(hit.wcard) am.wcard=1;   // картка гаманця
         aiChatMsgs.push({role:'user',content:q}, am);
-        aiChatSave(); aiRenderBody();
+        aiChatSave(); ui.render();
         // лінза відкрилась НАГОРІ розмови — показати її, а не кінець чату
-        if(hit.top){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
+        if(hit.top) ui.toTop();
         try{ window.platform.haptic('light'); }catch(_){}
         return;
       }
@@ -1590,8 +1619,8 @@
     aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
     aiChatMsgs.push({role:'user',content:histShown});
     aiBusy=true;
-    const scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy');
-    aiRenderBody();
+    ui.busy(true);
+    ui.render();
     try{ window.platform.haptic('light'); }catch(_){}
     const m={role:'assistant',content:'',streaming:true};
     aiChatMsgs.push(m);
@@ -1616,9 +1645,7 @@
       const onDelta=full=>{
         m.content=full;
         const now=Date.now(); if(now-lastPaint<90) return; lastPaint=now;
-        const el=document.getElementById('aiStreamTxt');
-        if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
-        else aiRenderBody();
+        ui.delta();
       };
       let txt, usedW=0;
       viaAgent=aiAgentOn();
@@ -1682,9 +1709,9 @@
     }finally{
       // що б не сталось (зависання, шторка, виняток) — чат знову приймає повідомлення (AI-8)
       aiBusy=false;
-      if(scrEl) scrEl.classList.remove('busy');
+      ui.busy(false);
     }
-    aiChatSave(); aiRenderHead(); aiRenderBody();
+    aiChatSave(); ui.head(); ui.render();
     aiMaybeSummarize();
   }
   /* ── голос: MediaRecorder → воркер /transcribe → Whisper ── */
