@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-07-2117-fc5c7f2';
+  var BUILD='2026-12-07-2250-d5e53e3';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10460,6 +10460,17 @@
   .pn-ib-empty{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center;padding:26px 16px;}
   .pn-ib-empty b{font-size:16px;color:var(--pn-tx);}
   .pn-ib-note{font-size:12px;line-height:1.4;color:var(--pn-tx2);margin:14px 2px 0;padding:10px 12px;border-radius:12px;background:var(--pn-on);}
+
+  /* години й ємність (79-capacity.js) */
+  .pn-cap{display:block;margin:4px 0 0;padding:0;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--pn-tx2);cursor:pointer;text-align:left;min-height:28px;}
+  .pn-cap-set{color:var(--pn-acc);}
+  .pn-cap-over{color:#e5484d;}
+  .cap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0;}
+  .cap-c{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .cap-c small{color:var(--muted);}
+  .cap-c b{font-size:16px;font-weight:700;min-height:24px;}
+  .cap-c button{width:100%;min-height:40px;border:1px solid var(--line);background:var(--field,var(--bg));border-radius:12px;font-size:18px;font-weight:700;color:var(--text);cursor:pointer;}
+  .cap-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Вигляд Н1 «Герой цілі» (етап 6): яскраве одне — фото мрії в героях; пігулки, плитки, дорога й Флоу — тихі, на токенах.
      Телефон — одна колонка; ≥1024px — дві: ліворуч герой і плитки, праворуч темп, трекери, тиждень, дорога. */
@@ -20412,6 +20423,7 @@
           ${dayGoalsHtml}
           ${stepsHtml}
           <button class="b-add" data-addstep="${esc(gl.id)}">+ Крок</button>
+          <button class="b-add" data-weekh="${esc(gl.id)}">${(+gl.weekH>0)?'⏱ '+gl.weekH+' год на тиждень'+(window.Capacity?' · зараз '+(Math.round(window.Capacity.weekPlanned(todayStr,gl.id||gl.name)*2)/2)+' год':''):'⏱ Годин на тиждень'}</button>
           <button class="b-add" data-habit="${esc(gl.id)}">${gl.habit&&gl.habit.name?'✎ Звичка: '+esc(gl.habit.name):'+ Звичка'}</button>
         </div>
       </div>`;
@@ -20509,6 +20521,14 @@
       if(gl.track[ds]) delete gl.track[ds]; else gl.track[ds]=true;
       saveGoals(); renderGoalsTab(); });
     c.querySelectorAll('[data-hbscr="1"]').forEach(el=>{ const t=el.querySelector('.hb-c.td'); if(t) el.scrollLeft=Math.max(0,t.offsetLeft-el.clientWidth/2); });   // сьогодні — посередині
+    c.querySelectorAll('[data-weekh]').forEach(el=>el.onclick=()=>{
+      const gl=g.goals.find(x=>x.id===el.dataset.weekh); if(!gl) return;
+      inputModal({title:'Годин на тиждень для «'+gl.name+'»', value:(+gl.weekH>0)?String(gl.weekH):'', placeholder:'Напр. 5 (порожньо — без бюджету)', onOk:(v)=>{
+        const n=parseFloat(String(v||'').replace(',','.'));
+        if(!(n>0)) delete gl.weekH; else gl.weekH=Math.min(80,Math.round(n*2)/2);
+        saveGoals(); renderGoalsTab();
+      }});
+    });
     c.querySelectorAll('[data-habit]').forEach(el=>el.onclick=()=>{
       const gl=g.goals.find(x=>x.id===el.dataset.habit); if(!gl) return;
       inputModal({title:'Звичка до цілі «'+gl.name+'»', value:(gl.habit&&gl.habit.name)||'', placeholder:'Напр. 15 хв англійська (порожньо — прибрати звичку)', onOk:(v)=>{
@@ -21831,8 +21851,9 @@
   function aiAgentSetStatus(s){
     aiAgentStatus=s||'';
     if(typeof document==='undefined') return;
-    const el=document.getElementById('aiStreamTxt');
-    if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
+    // великий чат (#aiStreamTxt) або мінівікно звірка (#fsStream) — відповідає лише одне з них
+    const el=document.getElementById('aiStreamTxt')||document.getElementById('fsStream');
+    if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody')||document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }
   }
   /* ═══ DEV-РЕЖИМ (Нокс): технічний асистент розробника ═══ */
   /* Dev-режим — лише для власника і лише у веб-збірці (APP-5, SEC-7).
@@ -25180,7 +25201,7 @@
     window.addEventListener('resize', sched);
   })();
   /* ════════ ФЛОУ-СПОТ: міні-простір поверх поточного екрана ════════ */
-  let spotMsgs=[], spotBusy=false, spotRec=null;
+  let spotRec=null;
   function spotCtx(){
     const scr=(document.querySelector('.screen.active')||{}).id||'scr-home';
     const br=window.__flowPageBridge;
@@ -25201,52 +25222,6 @@
     if(key==='goals') return ['Розбий ціль на кроки','Що головне цього тижня?'];
     if(key==='projects') return ['Який проєкт зараз просідає?','Наступний крок по проєкту','Розбий проєкт на кроки'];
     return ['Що зараз головне?','План на сьогодні','Додай блок у планер'];
-  }
-  function spotAddon(ctx){
-    let a='МІНІ-РЕЖИМ: ти працюєш у маленькому вікні поверх екрана «'+ctx.label+'». Відповідай КОРОТКО: 1-3 речення. Максимум ОДИН JSON-маркер на відповідь, завжди в самому кінці.';
-    if(ctx.canWrite){
-      a+='\n\nЯкщо користувач просить додати контент у поточну папку/сторінку (текст, список, план, таблицю, чекліст) — після короткої фрази додай маркер FLOW_PAGE: з JSON:'
-      +'\nFLOW_PAGE:{"page":[{"type":"h2","text":"Заголовок"},{"type":"note","text":"абзац"},{"type":"bullet","text":"пункт"},{"type":"num","text":"крок"},{"type":"task","text":"завдання"},{"type":"quote","text":"цитата"},{"type":"callout","text":"порада","emo":"💡"},{"type":"divider"},{"type":"table","cols":["Колонка1","Колонка2"],"rows":[["a","b"]]}]}'
-      +'\nДозволені type лише з прикладу. Не описуй JSON словами і не обгортай у ```.';
-    } else {
-      a+='\nЗапис у сторінки тут недоступний — для планера використовуй стандартний рядок FLOW_OPS.';
-    }
-    a+='\nЗмінювати самі фінансові записи ти поки не вмієш — якщо просять, чесно скажи і запропонуй блок у планер чи нотатку.';
-    return a;
-  }
-  function aiParsePage(txt){
-    const i=String(txt||'').indexOf('FLOW_PAGE:');
-    if(i<0) return {text:txt||'',list:[]};
-    let list=[];
-    try{ const j=JSON.parse(String(txt).slice(i+10).trim()); if(j&&Array.isArray(j.page)) list=j.page; }catch(e){ console.error('FLOW_PAGE parse',e); }
-    return {text:String(txt).slice(0,i).trim(),list};
-  }
-  function applyPageBlocks(list){
-    const br=window.__flowPageBridge; if(!br||!list.length) return {n:0,ids:[]};
-    let arr; try{ arr=br.getBlocks(); }catch(_){ return {n:0,ids:[]}; }
-    const ids=[]; const T={h1:1,h2:1,h3:1,note:1,bullet:1,num:1,task:1,quote:1,callout:1,divider:1,table:1};
-    list.forEach(it=>{
-      if(!it||!T[it.type]) return;
-      const b={id:'aib'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:it.type};
-      if(it.type==='table'){ b.cols=Array.isArray(it.cols)&&it.cols.length?it.cols.map(String):['Назва','Значення'];
-        b.rows=Array.isArray(it.rows)?it.rows.map(r=>Array.isArray(r)?r.map(String):[String(r)]):[]; b.title=it.text||''; }
-      else if(it.type==='divider'){}
-      // значок виноски пише модель — пропускаємо лише емодзі, не HTML (див. safeEmoji)
-      else { b.text=String(it.text||''); if(it.type==='callout') b.emo=safeEmoji(it.emo,'💡'); if(it.type==='task') b.done=false; }
-      arr.push(b); ids.push(b.id);
-    });
-    if(!ids.length) return {n:0,ids:[]};
-    try{ br.save(); }catch(_){}
-    const scr=(document.querySelector('.screen.active')||{}).id;
-    try{
-      if(scr==='scr-page'&&window.__pgRender) window.__pgRender();
-      else if(typeof renderBoard==='function') renderBoard();
-    }catch(_){}
-    setTimeout(()=>{ ids.forEach(id=>{
-      const el=document.querySelector(`[data-edit="${id}"]`)||document.querySelector(`[data-id="${id}"]`)||document.querySelector(`[data-block="${id}"]`);
-      if(el){ const w=el.closest('.pg-block')||el.closest('[data-id]')||el; w.classList.add('ai-born'); }
-    }); },60);
-    return {n:ids.length,ids};
   }
   function flowSpotEl(){
     let el=document.getElementById('flowSpot');
@@ -25333,57 +25308,59 @@
     ch.innerHTML=spotChips(ctx.key).slice(0,2).map(c=>`<span class="fs-chip">${c}</span>`).join('');   // дві підказки, не три
     ch.querySelectorAll('.fs-chip').forEach(c=>c.onclick=()=>flowSpotSend(c.textContent));
     document.body.classList.add('spot-open');
+    spotRender();   // одразу те, що вже в пам'яті; а коли сховище прочитане — остаточна історія (та сама, що у великому чаті)
+    aiChatLoad().then(()=>{ if(document.body.classList.contains('spot-open')) spotRender(); }).catch(()=>{});
     setTimeout(()=>{ try{ el.querySelector('#fsInput').focus(); }catch(_){} },250);
   }
   function flowSpotClose(){ document.body.classList.remove('spot-open'); if(spotRec){ try{ spotRec.stop(); }catch(_){} } }
-  async function flowSpotSend(q){
-    q=String(q||'').trim(); if(!q||spotBusy) return;
-    const el=flowSpotEl(); const body=el.querySelector('#fsBody'); const p=FLOW_PETS[petCur()];
-    el.querySelector('#fsInput').value='';
-    body.insertAdjacentHTML('beforeend',`<div class="fs-msg u">${q.replace(/</g,'&lt;')}</div>`);
-    body.insertAdjacentHTML('beforeend',`<div class="fs-gen" id="fsGen"><div style="width:26px;height:26px;animation:petGlow 1s infinite">${petSVG(petCur(),26)}</div><small>${p.name} генерує…</small><div class="fs-bar"></div></div>`);
+  /* ШКІРА МІНІВІКНА (07.12.2026, крок Г-2 «один Спарк»). Раніше тут була власна flowSpotSend з окремою
+     історією spotMsgs і окремим викликом моделі. Тепер мінівікно — лише інша шкіра двигуна aiEngineSend:
+     та сама історія aiChatMsgs, ті самі шторки, ліміт змін і «Скасувати», той самий aiBusy (два вікна
+     не відповідають одночасно). Блоки на сторінку папки додає агент (folder_build), тож FLOW_PAGE не потрібен. */
+  function spotRender(){
+    const body=document.querySelector('#flowSpot #fsBody'); if(!body) return;
+    const en=(window.flowLang&&window.flowLang())==='en';
+    const msgs=aiChatMsgs.filter(m=>!(m.role==='assistant'&&m.streaming)).slice(-4);   // остання пара-дві реплік, не вся історія
+    let h=msgs.map(m=>{
+      if(m.role==='user') return `<div class="fs-msg u">${esc(m.content)}</div>`;
+      const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
+      let s='';
+      // слід дій і картки (день, цілі, гаманець, папка) мають кнопки лише у великому чаті — тут тільки вказівка туди
+      if(m.trace&&m.trace.steps&&m.trace.steps.length) s+=`<div class="fs-done">⚡ ${aiPlz(m.trace.steps.length,'крок','кроки','кроків')}</div>`;
+      s+=`<div class="fs-msg">${aiMD(pr.text)}</div>`;
+      if(m.fcard||m.gcard||m.dcard||m.wcard||(m.trace&&m.trace.steps&&m.trace.steps.length)) s+=`<button type="button" class="fs-chip" data-spotfull="1">${en?'Show in chat':'Показати в чаті'} ›</button>`;
+      return s;
+    }).join('');
+    if(aiBusy) h+=`<div class="fs-msg" id="fsStream">${aiBusyHTML()}</div>`;
+    body.innerHTML=h;
+    body.querySelectorAll('[data-spotfull]').forEach(b=>b.onclick=()=>{ const c=spotCtx(); flowSpotClose(); setTimeout(()=>spotOpenFull(c),120); });
+    const ch=document.querySelector('#flowSpot #fsChips'); if(ch) ch.style.display=aiChatMsgs.length?'none':'';   // підказки — лише на порожньому чаті
     body.scrollTop=body.scrollHeight;
-    spotBusy=true; const cap=document.getElementById('flowCap'); if(cap) cap.classList.add('busy');
-    const ctx=spotCtx();
-    try{
-      // памʼять Флоу — у контекст і для звірки фактів; до читання Спот не пише ні ai_chat, ні ai_memory
-      try{ await aiChatLoad(); }catch(_){}
-      const sys=AI_CHAT_SYS+'\n\n'+petPersona()+'\n\n'+spotAddon(ctx)+'\n\nКОНТЕКСТ:\n'+aiCtx();
-      spotMsgs.push({role:'user',content:q});
-      const raw=await aiCall(sys,spotMsgs.slice(-6));
-      /* Знімаємо одразу: шторка нижче чекає людину, а фоновий aiCall (стискання чату, настрій
-         щоденника) тим часом перезапише глобальний aiLastStop. */
-      const stop=aiLastStop;
-      spotMsgs.push({role:'assistant',content:raw});
-      const pg=aiParsePage(raw);
-      const pr=aiParseBlocks(pg.text);
-      let done='';
-      if(pg.list.length){ const r=applyPageBlocks(pg.list); if(r.n) done+=`<div class="fs-done">✨ Додав ${r.n} блок(и) → ${esc(ctx.label)}</div>`; }
-      // факти FLOW_MEM — як у чаті: шторка і ліміт змін (раніше Спот їх мовчки губив, хоч модель казала «запамʼятав»)
-      let usedW=0;
-      if(pr.mem.length){ usedW=await aiMemGate(pr.mem); if(usedW) done+=`<div class="fs-done">🧠 Запамʼятав</div>`; }
-      /* Додане (блоки, кроки, папки) — одразу, як і було. Перенести/закрити/видалити НАЯВНЕ —
-         лише через шторку з реальними блоками і в межах ліміту: раніше голосове «прибери
-         зайве» видаляло блоки мовчки (AI-3). */
-      if(aiOpsCount(pr)){
-        const g=await aiGateOps(pr,{room:AI_WRITE_LIMIT-usedW});
-        if(!g.pr) done+=`<div class="fs-done">✋ Скасовано — нічого не змінив</div>`;
-        else if(aiOpsCount(g.pr)){ try{ aiCommit(g.pr); done+=`<div class="fs-done">📅 Оновив планер</div>`; }catch(e){ console.error(e); } }
-        g.notes.forEach(n=>{ done+=`<div class="fs-done">⚠️ ${esc(n)}</div>`; });
-      }
-      const g=document.getElementById('fsGen'); if(g) g.remove();
-      let say=(pr.text||pg.text||(stop==='refusal'?'':'Готово.')).trim();
-      if(stop==='max_tokens') say+=AI_CUT_NOTE;   // обрубок не має виглядати повною відповіддю (AI-8)
-      else if(stop==='refusal') say=(say+AI_REFUSAL_NOTE).trim();   // не «Готово.» на відмову
-      body.insertAdjacentHTML('beforeend',done+(say?`<div class="fs-msg">${say.replace(/</g,'&lt;')}</div>`:''));
-      body.scrollTop=body.scrollHeight;
-      try{ aiSpeak(say); }catch(_){}
-    }catch(e){
-      const g=document.getElementById('fsGen'); if(g) g.remove();
-      body.insertAdjacentHTML('beforeend',`<div class="fs-msg">${esc(aiHumanError(e))}</div>`);   // без «HTTP 529» і «Failed to fetch» (GAP2-4)
-    }finally{
-      spotBusy=false; if(cap) cap.classList.remove('busy');   // що б не сталось — спот знову приймає питання
-    }
+  }
+  const AI_UI_SPOT={
+    attach:false,   // у мінівікні вкладень нема (двигун: ui.attach)
+    // c.label містить назву папки — це дані людини (могла прийти з імпорту): без переносів рядків і коротко, щоб не стала вказівкою моделі
+    sysAddon(){ const c=spotCtx(); const lb=String(c.label||'').replace(/[\r\n]+/g,' ').slice(0,40); return 'МІНІ-ВІКНО: людина пише з маленького вікна поверх екрана «'+lb+'». Відповідай КОРОТКО: 1–3 речення.'; },
+    beforeSend(){
+      if(aiActionReceipt) aiActionReceipt.remove();
+      aiActionReceipt=null;
+      const inp=document.getElementById('fsInput'); if(inp) inp.value='';
+    },
+    render(){ spotRender(); },
+    head(){},
+    busy(on){ const cap=document.getElementById('flowCap'); if(cap) cap.classList.toggle('busy',!!on); },
+    delta(){
+      const el=document.getElementById('fsStream');
+      if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }
+      else spotRender();
+    },
+    toTop(){ const b=document.getElementById('fsBody'); if(b) b.scrollTop=b.scrollHeight; }   // у мінівікні завжди до кінця
+  };
+  async function flowSpotSend(q){
+    q=String(q||'').trim(); if(!q) return;
+    if(aiBusy){ try{ plToast(flowLang()==='en'?'Still answering — one moment':'Флоу ще відповідає — за мить'); }catch(_){} return; }   // не мовчки: інакше людина не бачить реакції
+    try{ await aiChatLoad(); }catch(_){}   // історія має бути прочитана до відповіді: інакше стара історія затре нову (як і у великому чаті)
+    return aiEngineSend(q,AI_UI_SPOT);
   }
   async function spotMicToggle(){
     const btn=document.querySelector('#flowSpot .fs-mic');
@@ -26762,10 +26739,13 @@
   })();
   function aiChatSend(q){ return aiEngineSend(q,AI_UI_FULL); }
   async function aiEngineSend(q,ui){
-    q=(q||'').trim(); if(!q&&!aiAttach.length) return; if(aiBusy) return;
+    /* ui.attach===false (мінівікно): вкладень у ньому нема і їх не видно — тож і чужі, прикріплені в
+       великому чаті, не підхоплюємо: інакше фото з поля вводу пішло б у модель непомітно */
+    const useAtt=ui.attach!==false;
+    q=(q||'').trim(); if(!q&&!(useAtt&&aiAttach.length)) return; if(aiBusy) return;
     /* фото прикріпили ще до того, як закрили розділ «Фото»: не шлемо і кажемо
        про це — інакше AI отримав би «прочитай вкладення» без вкладення */
-    if(aiSectionOff('photos') && aiAttach.some(a=>a.kind==='image')){
+    if(useAtt && aiSectionOff('photos') && aiAttach.some(a=>a.kind==='image')){
       for(let i=aiAttach.length-1;i>=0;i--) if(aiAttach[i].kind==='image') aiAttach.splice(i,1);
       aiAttachRender();
       plToast('🔒 Фото закрито від AI — знімок не надіслано');
@@ -26773,7 +26753,7 @@
     }
     ui.beforeSend();
     /* коротка команда («покажи мій день», «світла тема») — правилом, без ШІ (71-lenses.js) */
-    if(!aiAttach.length && typeof window.tdIntent==='function'){
+    if(!(useAtt&&aiAttach.length) && typeof window.tdIntent==='function'){
       const hit=window.tdIntent(q);
       if(hit){
         const am={role:'assistant',content:hit.reply}; if(hit.fcard) am.fcard=hit.fcard;   // картка папки — лише в пам'яті сесії
@@ -26794,7 +26774,7 @@
       const cp=aiPrompts.find(p=>w&&p.name.toLowerCase().startsWith(w));
       if(cp){ q=cp.text; }
     }
-    const att=aiAttach.splice(0,aiAttach.length); aiAttachRender();
+    const att=useAtt?aiAttach.splice(0,aiAttach.length):[]; if(useAtt) aiAttachRender();
     const shown=(sk?(sk.rest||AI_SKILLS[sk.key].q):q)||'Прочитай вкладення і скажи головне';
     const histShown=att.length?shown+' 📎 '+att.map(a=>a.name||'файл').join(', '):shown;
     aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
@@ -26807,7 +26787,9 @@
     aiChatMsgs.push(m);
     let lastPaint=0, viaAgent=false;
     try{
+      const addon=ui.sysAddon?ui.sysAddon():'';   // приписка шкіри: напр. «ти в мінівікні — відповідай коротко»
       let sys=AI_CHAT_SYS+'\n\n'+petPersona();
+      if(addon) sys+='\n\n'+addon;
       if(sk) sys+='\n\n'+AI_SKILLS[sk.key].sys;
       sys+='\n\nКОНТЕКСТ:\n'+aiCtx(sk?AI_SKILLS[sk.key].ctx:null);
       const msgs=aiChatMsgs.slice(-13,-1).map(x=>({role:x.role==='user'?'user':'assistant',
@@ -26841,6 +26823,7 @@
         /* @dev-only:end */
           sysStable=AI_CORE_SYS+AI_AGENT_ADDON;   // без мертвого FLOW_OPS/FLOW_MEM (AI-5)
           sysDyn=petPersona();
+          if(addon) sysDyn+='\n\n'+addon;
           if(sk) sysDyn+='\n\n'+AI_SKILLS[sk.key].sys;
           sysDyn+='\n\nКОНТЕКСТ:\n'+aiCtx(sk?AI_SKILLS[sk.key].ctx:null);
         }
@@ -34787,6 +34770,28 @@
        кожен розділ — пара .mr-sl/.mr-grp з data-sec, а що видно на широкому
        екрані, вирішує атрибут data-msec на #scr-more (22-more-screen.css).
        «Інструменти» на комп'ютері стоять завжди — це дії, а не налаштування. */
+    /* «Мої години на цілі» (79-capacity.js): підпис рядка і шторка з числами на кожен день */
+    const CAP_D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+    function capSub(){ const n=window.Capacity&&window.Capacity.norm(); return n?CAP_D.map((d,i)=>d+' '+n[i]).join(' · ')+' год':'не задано — планер не рахує перевантаження'; }
+    function capSheet(){
+      const C=window.Capacity; if(!C||typeof jnOverlay!=='function') return;
+      let cur=C.norm()||[0,0,0,0,0,0,0];
+      jnOverlay(`<div class="jn-ed-h"><b>Мої години на цілі</b><button data-jnx aria-label="Закрити">✕</button></div>
+        <small class="dy-fm-sub">Скільки годин на день ти реально можеш віддати цілям. Планер порівнює це з блоками, привʼязаними до цілі.</small>
+        <div class="cap-grid" id="capGrid"></div>
+        <div class="cap-pre"><button class="jn-btn" data-cp="5,5,5,5,5,3,2">5 · 3 · 2</button><button class="jn-btn" data-cp="3,3,3,3,3,2,1">3 · 2 · 1</button><button class="jn-btn" data-cp="clear">Очистити</button></div>
+        <div class="jn-ed-foot"><button class="jn-btn jn-primary" data-cpok>Зберегти</button></div>`, ov=>{
+        const draw=()=>{ ov.querySelector('#capGrid').innerHTML=CAP_D.map((d,i)=>`<div class="cap-c"><small>${d}</small>
+          <button data-ci="${i}" data-cd="1" aria-label="${d}: більше">+</button><b>${cur[i]}</b><button data-ci="${i}" data-cd="-1" aria-label="${d}: менше">−</button></div>`).join('');
+          ov.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ci; cur[i]=Math.max(0,Math.min(12,cur[i]+(+b.dataset.cd)*0.5)); draw(); }); };
+        draw();
+        ov.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ cur=b.dataset.cp==='clear'?[0,0,0,0,0,0,0]:b.dataset.cp.split(',').map(Number); draw(); });
+        ov.querySelector('[data-cpok]').onclick=()=>{ C.setNorm(cur.some(x=>x>0)?cur:null); ov.remove();
+          try{ if(window.pnIsOpen&&window.pnIsOpen()&&window.pnRender) window.pnRender(); }catch(_){}
+          try{ const r=document.querySelector('[data-acc-capacity] .acc-rsub'); if(r) r.textContent=capSub(); }catch(_){} };
+      });
+    }
+    try{ window.openCapacitySheet=capSheet; }catch(_){}
     const MSEC=[['profile','Профіль'],['look','Вигляд'],['blocks','Блоки'],['day','Мій день'],['data','Дані і приватність'],
       ['about','Про застосунок'],['adv','Розширені'],['lite','Решта Frequency']];
     function moreIsWide(){ try{ return window.matchMedia('(min-width:1024px)').matches; }catch(_){ return false; } }
@@ -35028,6 +35033,11 @@
             <div class="acc-rtext"><div class="acc-rtitle">День з … до …</div><div class="acc-rsub">коли починається й закінчується твій день у Планері</div></div>
             ${chev()}
           </div>
+          <div class="acc-row" data-acc-capacity role="button" tabindex="0">
+            ${ico('timer','violet')}
+            <div class="acc-rtext"><div class="acc-rtitle">Мої години на цілі</div><div class="acc-rsub">${escA(capSub())}</div></div>
+            ${chev()}
+          </div>
           <div class="acc-row" data-acc-cur role="button" tabindex="0">
             ${ico('backup','green')}
             <div class="acc-rtext"><div class="acc-rtitle">Головна валюта</div><div class="acc-rsub">${escA(curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur()))} ${curLocked()?' · зафіксована':' · у ній Гаманець, віджети, призи, План'}</div></div>
@@ -35159,6 +35169,7 @@
       { const cr=host.querySelector('[data-acc-cur]'); if(cr) cr.onclick=()=>curPickSheet(()=>{ try{ renderAccount(); }catch(_){} }); }   // 08-finance.js
       // варіант A (15.11.2026): нові рядки ведуть у наявні шторки — своїх налаштувань у них нема
       { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }   // 62-block-store.js
+      { const cp=host.querySelector('[data-acc-capacity]'); if(cp) cp.onclick=()=>{ try{ capSheet(); }catch(e){ console.error('capSheet',e); } }; }
       { const dr=host.querySelector('[data-acc-dayrange]'); if(dr) dr.onclick=()=>{ try{ plRangeSheet(); }catch(e){ console.error('plRangeSheet',e); } }; }   // 15-flow-spot.js
       { const ap=host.querySelector('[data-acc-aipriv]'); if(ap) ap.onclick=()=>{ if(window.aiPrivacySheet) window.aiPrivacySheet(); }; }
       { const gr=host.querySelector('[data-acc-gamereset]'); if(gr) gr.onclick=()=>{ try{ jnSettings(); }catch(e){ console.error('jnSettings',e); } }; }   // 41-journal.js
@@ -49549,6 +49560,15 @@
     if(pnPer==='week') return pnT('flowWeek'); if(pnPer==='month'||pnPer==='year') return pnT('flowMonth');
     return pnView==='hours'?pnT('flowDay'):pnView==='quad'?pnT('flowQuad'):'';
   }
+  /* «Вільно N год на цілі» / «Перевантаження на N год» / посилання задати норму (79-capacity.js) */
+  function pnCapLine(ds){
+    const C=window.Capacity; if(!C) return '';
+    const f=C.free(ds), en=pnLang()==='en';
+    if(f===null) return `<button class="pn-cap pn-cap-set" data-pncap>${esc(en?'Set your goal hours ›':'Задай свої години на цілі ›')}</button>`;
+    const w=Math.abs(f)+(en?' h':' год');
+    return f<0?`<button class="pn-cap pn-cap-over" data-pncap>${esc(en?'Overloaded by '+w:'Перевантаження на '+w)}</button>`
+              :`<button class="pn-cap" data-pncap>${esc(en?w+' free for goals':'Вільно '+w+' на цілі')}</button>`;
+  }
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
     if(pnPer==='inbox'&&!pnInboxOn()) pnPer=pnBack||'day';   // вимкнули в налаштуваннях, поки було відкрито
@@ -49568,7 +49588,7 @@
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
     box.innerHTML=`${bar}
-      <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong></div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
+      <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong>${pnPer==='day'?pnCapLine(pnDay()):''}</div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
       ${pnPer==='day'?pnStrip()+`<div class="pn-chips" role="group">${views}</div>`:''}
       ${body}<div class="pn-pad"></div>`;
     // поле Флоу живе в body, а не в екрані: у .screen є анімація з transform, і position:fixed рахувався б від екрана
@@ -49638,6 +49658,7 @@
   }
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
+    on('[data-pncap]',()=>{ try{ if(window.openCapacitySheet) window.openCapacitySheet(); }catch(e){ console.error('pncap',e); } });
     on('[data-pnibopen]',()=>{ if(pnPer!=='inbox') pnBack=pnPer; pnPer='inbox'; pnRender(); pnTop(); });
     on('[data-pnibclose]',()=>{ pnPer=pnBack||'day'; pnRender(); pnTop(); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });
@@ -52811,6 +52832,43 @@
   try{ setInterval(()=>{ if(!document.hidden&&document.getElementById('scr-home')?.classList.contains('active')) nwRender(); },60000); }catch(_){}
   try{ let n=0; const w=setInterval(()=>{ n++; if(nwReady()){ clearInterval(w); nwRender(); } else if(n>300) clearInterval(w); },400); }catch(_){}
   try{ window.nwRender=nwRender; }catch(_){}
+/* ════════ Години й ємність (07.12.2026, крок 1 «одного планера») ════════
+   Скільки годин на цілі людина може віддати за день (planner.goalHours — 7 чисел Пн…Нд)
+   і скільки вже розписано блоками Плану, привʼязаними до цілі. Лише обчислення:
+   НІЧОГО не пишемо при старті — поле зʼявляється лише коли людина сама його задала.
+   Немає норми (goalHours порожнє) → null: планер мовчить про перевантаження, а не вгадує. */
+(function(){
+  const dowI=ds=>{ const d=new Date(ds+'T12:00:00').getDay(); return (d+6)%7; };      // Пн=0 … Нд=6
+  const num=x=>typeof x==='number'&&isFinite(x);
+  function norm(){
+    try{ const a=plData().goalHours;
+      if(!Array.isArray(a)||a.length!==7||!a.every(x=>num(x)&&x>=0&&x<=24)) return null;
+      return a.slice();
+    }catch(_){ return null; }
+  }
+  function setNorm(a){
+    const p=plData();
+    if(a===null){ delete p.goalHours; }
+    else p.goalHours=[0,1,2,3,4,5,6].map(i=>Math.max(0,Math.min(24,Math.round((+a[i]||0)*2)/2)));
+    saveGoals();
+  }
+  /* години блоку, привʼязаного до цілі; блок без часу чи без цілі — 0 */
+  function bh(b){
+    if(!b||!b.link||b.link.goalId==null||b.link.goalId==='') return 0;
+    if(b.link.type==='habit') return 0;                       // звичка — не години на ціль
+    const d=num(b.h)&&num(b.endH)?b.endH-b.h:0; return d>0&&d<=24?d:0;
+  }
+  function planned(ds,goalId){
+    let L=[]; try{ L=(plData().blocksByDay||{})[ds]; }catch(_){}
+    if(!Array.isArray(L)) return 0;
+    return L.reduce((s,b)=>{ if(goalId!=null&&String((b&&b.link&&b.link.goalId))!==String(goalId)) return s; return s+bh(b); },0);
+  }
+  const addDays=(ds,n)=>{ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return ymdLocal(d); };
+  function weekPlanned(ds,goalId){ const mon=addDays(ds,-dowI(ds)); let s=0; for(let i=0;i<7;i++) s+=planned(addDays(mon,i),goalId); return s; }
+  /* вільно на цілі в цей день: норма − розписано; null — норму не задано */
+  function free(ds){ const n=norm(); return n?Math.round((n[dowI(ds)]-planned(ds))*2)/2:null; }
+  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI};
+})();
 </script>
 <div class="pg-backdrop" id="pgBackdrop"></div>
 <div class="pg-slash" id="pgSlash">
