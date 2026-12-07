@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-07-2008-1c98624';
+  var BUILD='2026-12-07-2117-fc5c7f2';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10252,7 +10252,13 @@
   .pn-seg button{padding:0 2px;white-space:nowrap;}
   @media (max-width:420px){.pn-seg button{font-size:12.5px;}}
   .pn-cnt{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--pn-acc);color:#fff;font-size:11px;font-weight:700;line-height:1.35;}
-  .pn-seg button.has{color:var(--pn-tx);}
+  .pn-tools{display:flex;gap:8px;align-items:stretch;margin-bottom:14px;}
+  .pn-tools .pn-seg{flex:1;min-width:0;margin-bottom:0;}
+  .pn-ibbtn{flex:none;min-width:58px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid var(--pn-cbd);border-radius:16px;color:var(--pn-tx2);cursor:pointer;}
+  .pn-ibbtn b{font-size:14px;font-weight:700;}
+  .pn-ibbtn.has{color:var(--pn-tx);}
+  .pn-ibbtn.has b{background:var(--pn-acc);color:#fff;border-radius:999px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;text-align:center;}
+  .pn-ibback{display:flex;align-items:center;gap:4px;min-height:46px;padding:0 14px 0 8px;border:1px solid var(--pn-cbd);border-radius:16px;color:var(--pn-tx);font-size:14px;font-weight:650;cursor:pointer;}
   .pn-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 4px 12px;}
   .pn-top small{display:block;font-size:12px;font-weight:650;color:var(--pn-tx2);text-transform:uppercase;letter-spacing:.06em;}
   .pn-top strong{display:block;font-size:28px;font-weight:750;letter-spacing:-.025em;line-height:1.12;}
@@ -10446,9 +10452,11 @@
   .pn-ib.old .pn-ib-age{background:rgba(255,159,10,.18);color:#ff9f0a;}
   .pn-ib-s{font-size:12px;color:var(--pn-tx2);padding-left:18px;margin-top:-4px;}
   .pn-ib-a{display:flex;gap:6px;}
-  .pn-ib-a button{min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 12px;font-size:13px;font-weight:600;color:var(--pn-tx);cursor:pointer;}
+  .pn-ib-a button{min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 7px;flex:none;font-size:13px;font-weight:600;color:var(--pn-tx);cursor:pointer;}
   .pn-ib-a button.p{background:var(--pn-acc);border-color:var(--pn-acc);color:#fff;}
-  .pn-ib-a button.x{margin-left:auto;width:44px;padding:0;color:var(--pn-tx2);}
+  .pn-ib-a button.ok{margin-left:auto;width:40px;padding:0;}
+  .pn-ib-a button.x{width:40px;padding:0;color:var(--pn-tx2);}
+  .pn-ib-all{min-height:44px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 14px;font-size:14px;font-weight:650;color:var(--pn-tx);cursor:pointer;}
   .pn-ib-empty{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center;padding:26px 16px;}
   .pn-ib-empty b{font-size:16px;color:var(--pn-tx);}
   .pn-ib-note{font-size:12px;line-height:1.4;color:var(--pn-tx2);margin:14px 2px 0;padding:10px 12px;border-radius:12px;background:var(--pn-on);}
@@ -11509,16 +11517,7 @@
   .nw-st.on span{text-decoration:line-through;color:var(--muted);}
   .nw-lnk{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:40px;padding-top:10px;font-size:13px;font-weight:700;color:var(--muted);}
   .nw-over{color:var(--accent);}
-  .nw-go:focus-visible,.nw-ok:focus-visible,.nw-st:focus-visible,.nw-lnk:focus-visible,.nw-fc:focus-visible,.nw-od button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  /* шторка «Прострочене» */
-  .nw-ods{display:flex;flex-direction:column;margin:8px 0 4px;}
-  .nw-od{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);}
-  .nw-od-t{flex:1;min-width:0;display:flex;flex-direction:column;}
-  .nw-od-t b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .nw-od-t small{font-size:12px;color:var(--muted);}
-  .nw-od button{all:unset;cursor:pointer;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
-    background:var(--field,var(--bg));border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--text);}
-  .nw-od-empty{margin:14px 0;text-align:center;font-weight:700;}
+  .nw-go:focus-visible,.nw-ok:focus-visible,.nw-st:focus-visible,.nw-lnk:focus-visible,.nw-fc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* вечірній підсумок (06.12.2026) */
   .nw-hr{margin-left:4px;min-height:28px;padding:0 6px;color:var(--muted);}
   .nw-ev-r{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
@@ -16704,6 +16703,8 @@
     const set=themeSetOf(theme), dark=themeIsDark(theme);
     const um=(window.uiMode==='lite')?'lite':'pro';
     const petOn=!(typeof window.petHidden==='function' && window.petHidden());
+    const ibOn=!(typeof window.pnInboxOn==='function')||window.pnInboxOn();
+    const ibOld=(typeof window.pnInboxOld==='function')?window.pnInboxOld():7;
     /* AI-проксі — для розробника: адреса за замовчуванням уже вшита (09-goals.js).
        Показуємо лише власнику (aiProxyUiOn → upDevOn: акаунт розробника чи flow_dev=1,
        лише веб) або коли людина колись поставила свою адресу — щоб могла її повернути. */
@@ -16740,6 +16741,12 @@
         <div class="mr-row" data-pref="pet">${stgIco('paw','orange')}
           <span class="mr-tx"><b>Показувати котика</b><small>на Огляді й у списках</small></span>
           <button class="mr-tg ${petOn?'on':''}" id="stgPetSw" role="switch" aria-checked="${petOn}" aria-label="Показувати котика"></button></div>
+        <div class="mr-row" data-pref="inbox">${stgIco('mode','amber')}
+          <span class="mr-tx"><b>Вхідні</b><small>кнопка в Планері й «прострочені» на Огляді</small></span>
+          <button class="mr-tg ${ibOn?'on':''}" id="stgInboxSw" role="switch" aria-checked="${ibOn}" aria-label="Показувати Вхідні"></button></div>
+        ${ibOn?`<div class="mr-row" data-pref="inboxold">${stgIco('mode','amber')}
+          <span class="mr-tx"><b>Вхідні: «давно»</b><small>через скільки днів справа стає помаранчевою</small></span>
+          ${seg('ibold',[['3','3'],['7','7'],['14','14']],String(ibOld))}</div>`:''}
       </div>
       ${(showProxy||devOn)?`<div class="mr-grp" data-sec="adv">`:''}
         ${showProxy?`<div class="mr-row">${stgIco('code','slate')}
@@ -16772,6 +16779,15 @@
       try{ if(typeof window.petHiddenSet==='function') window.petHiddenSet(!window.petHidden()); }catch(_){}
       renderSettingsCard();
     };
+    const refreshInbox=()=>{ try{ if(window.pnIsOpen&&window.pnIsOpen()&&window.pnRender) window.pnRender(); }catch(_){} try{ if(window.nwRender) window.nwRender(); }catch(_){} };
+    const isw=document.getElementById('stgInboxSw'); if(isw) isw.onclick=()=>{
+      try{ localStorage.setItem('pn_inbox_on',window.pnInboxOn()?'0':'1'); }catch(_){}
+      renderSettingsCard(); refreshInbox();
+    };
+    host.querySelectorAll('[data-ibold]').forEach(b=>b.onclick=()=>{
+      try{ localStorage.setItem('pn_inbox_old',b.dataset.ibold); }catch(_){}
+      renderSettingsCard(); refreshInbox();
+    });
     // «AI і приватність» переїхало в «Дані і приватність» (29-more-screen.js, 15.11.2026)
     const fv=document.getElementById('stgFolderView'); if(fv) fv.onclick=()=>{ try{ openFolderViewSheet(); }catch(e){ console.error('openFolderViewSheet',e); } };
     const pb=document.getElementById('stgProxyBtn'); if(pb) pb.onclick=()=>{ if(typeof aiConfig==='function') aiConfig(()=>{ renderSettingsCard(); }); };
@@ -26713,7 +26729,39 @@
     }catch(e){ if(!(e&&e.aiOff)) console.error('aiSum',e); }
     aiSumBusy=false;
   }
-  async function aiChatSend(q){
+  /* ДВИГУН І ШКІРА (07.12.2026). aiEngineSend — двигун: історія aiChatMsgs, виклик моделі, розбір,
+     шторки, ліміт змін, збереження. Усе, що торкається екрана, двигун робить через `ui` (шкіру):
+       beforeSend() — прибрати стару квитанцію, очистити поле, сховати підказки «/»
+       render() / head() — перемалювати повідомлення / шапку
+       busy(on) — позначити, що Флоу відповідає
+       delta() — домалювати потік відповіді
+       toTop() — показати лінзу НАГОРІ розмови
+     AI_UI_FULL — шкіра великого чату. Мінівікно звірка (flowSpot) отримає свою шкіру, а двигун той самий. */
+  const AI_UI_FULL=(function(){
+    let scrEl=null;   // той самий екран, що й на старті ходу: клас busy знімаємо саме з нього
+    return {
+      beforeSend(){
+        if(aiActionReceipt) aiActionReceipt.remove();
+        aiActionReceipt=null;
+        const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
+        aiSlashHide();
+      },
+      render(){ aiRenderBody(); },
+      head(){ aiRenderHead(); },
+      busy(on){
+        if(on){ scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy'); }
+        else if(scrEl){ scrEl.classList.remove('busy'); scrEl=null; }
+      },
+      delta(){
+        const el=document.getElementById('aiStreamTxt');
+        if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
+        else aiRenderBody();
+      },
+      toTop(){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
+    };
+  })();
+  function aiChatSend(q){ return aiEngineSend(q,AI_UI_FULL); }
+  async function aiEngineSend(q,ui){
     q=(q||'').trim(); if(!q&&!aiAttach.length) return; if(aiBusy) return;
     /* фото прикріпили ще до того, як закрили розділ «Фото»: не шлемо і кажемо
        про це — інакше AI отримав би «прочитай вкладення» без вкладення */
@@ -26723,10 +26771,7 @@
       plToast('🔒 Фото закрито від AI — знімок не надіслано');
       if(!q&&!aiAttach.length) return;
     }
-    if(aiActionReceipt) aiActionReceipt.remove();
-    aiActionReceipt=null;
-    const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
-    aiSlashHide();
+    ui.beforeSend();
     /* коротка команда («покажи мій день», «світла тема») — правилом, без ШІ (71-lenses.js) */
     if(!aiAttach.length && typeof window.tdIntent==='function'){
       const hit=window.tdIntent(q);
@@ -26736,9 +26781,9 @@
         if(hit.dcard) am.dcard=1;   // картка дня
         if(hit.wcard) am.wcard=1;   // картка гаманця
         aiChatMsgs.push({role:'user',content:q}, am);
-        aiChatSave(); aiRenderBody();
+        aiChatSave(); ui.render();
         // лінза відкрилась НАГОРІ розмови — показати її, а не кінець чату
-        if(hit.top){ const cb=document.getElementById('aiChatBody'); if(cb) cb.scrollTop=0; }
+        if(hit.top) ui.toTop();
         try{ window.platform.haptic('light'); }catch(_){}
         return;
       }
@@ -26755,8 +26800,8 @@
     aiTurnTs=Date.now();   // усе, що Флоу змінить далі, — «зміни цього ходу» (aiLogHTML)
     aiChatMsgs.push({role:'user',content:histShown});
     aiBusy=true;
-    const scrEl=document.getElementById('aiScr'); if(scrEl) scrEl.classList.add('busy');
-    aiRenderBody();
+    ui.busy(true);
+    ui.render();
     try{ window.platform.haptic('light'); }catch(_){}
     const m={role:'assistant',content:'',streaming:true};
     aiChatMsgs.push(m);
@@ -26781,9 +26826,7 @@
       const onDelta=full=>{
         m.content=full;
         const now=Date.now(); if(now-lastPaint<90) return; lastPaint=now;
-        const el=document.getElementById('aiStreamTxt');
-        if(el){ el.innerHTML=aiBusyHTML(); const b=document.getElementById('aiChatBody'); if(b) b.scrollTop=b.scrollHeight; }
-        else aiRenderBody();
+        ui.delta();
       };
       let txt, usedW=0;
       viaAgent=aiAgentOn();
@@ -26847,9 +26890,9 @@
     }finally{
       // що б не сталось (зависання, шторка, виняток) — чат знову приймає повідомлення (AI-8)
       aiBusy=false;
-      if(scrEl) scrEl.classList.remove('busy');
+      ui.busy(false);
     }
-    aiChatSave(); aiRenderHead(); aiRenderBody();
+    aiChatSave(); ui.head(); ui.render();
     aiMaybeSummarize();
   }
   /* ── голос: MediaRecorder → воркер /transcribe → Whisper ── */
@@ -49157,9 +49200,9 @@
       old:'зі старого квадрата',of:'з',wk:'Тиждень',from:'з',move:'Перенести на інший день',moveQ:'На який день?',
       inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
       inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
-      inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
+      inboxBack:'Планер',inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDone:'Зроблено',inboxAllToday:'Усе на сьогодні',inboxMoved:n=>'На сьогодні перенесено: '+n,inboxSkipped:n=>' · не вийшло: '+n,inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
       inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
-      inboxAge:n=>n<=0?'сьогодні':n>=7?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
+      inboxAge:n=>n<=0?'сьогодні':n>=pnInboxOld()?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
       nowNone:'Nothing planned for today. Add one task and it becomes your focus here.',nowPlan:'The rest is in the Plan',nowOther:'This view is for today only.',
@@ -49176,9 +49219,9 @@
       old:'from the old matrix',of:'of',wk:'Week',from:'since',move:'Move to another day',moveQ:'Which day?',
       inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
       inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
-      inboxToday:'Today',inboxTom:'Tomorrow',inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
+      inboxBack:'Planner',inboxToday:'Today',inboxTom:'Tomorrow',inboxDone:'Done',inboxAllToday:'All to today',inboxMoved:n=>'Moved to today: '+n,inboxSkipped:n=>' · failed: '+n,inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
       inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
-      inboxAge:n=>n<=0?'today':n>=7?n+' days — decide':n+(n===1?' day':' days')}
+      inboxAge:n=>n<=0?'today':n>=pnInboxOld()?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
   const PN_DOWL={uk:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']};
@@ -49188,6 +49231,7 @@
   const PN_QC={1:'#ff453a',2:'#30c48d',3:'#ff9f0a',4:'#8e8e93'};
   const PN_FC=['#ff6b5a','#34c77b','#f0b429','#5b8def','#c77dff','#2fb6c4','#ff6b9d'];
   const PN_ICO={
+    tray:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.2-7.2A2 2 0 0 1 7.1 4.4h9.8a2 2 0 0 1 1.9 1.4L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5l1.3 2.4h5.4L16 13h5"/></svg>',
     star:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     starF:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     grid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
@@ -49207,10 +49251,14 @@
   // стан екрана — лише цього пристрою (який період і вигляд відкрито), у дані не пишеться
   let pnPer='day', pnView='now', pnDs='', pnYm='';
   try{ const u=JSON.parse(localStorage.getItem('pn_ui')||'{}');
-    if(['day','week','month','year','inbox'].includes(u.per)) pnPer=u.per;
+    if(['day','week','month','year'].includes(u.per)) pnPer=u.per;
     // до 06.12.2026 «Зараз» не було: старий збережений вигляд не перебиває нового першого (u.v2 — вибір уже після нього)
     if(['now','main','hours','quad'].includes(u.view)&&u.v2) pnView=u.view; }catch(_){}
-  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer,view:pnView,v2:1})); }catch(_){} }
+  function pnRemember(){ try{ localStorage.setItem('pn_ui',JSON.stringify({per:pnPer==='inbox'?pnBack:pnPer,view:pnView,v2:1})); }catch(_){} }
+  /* налаштування «Вхідні» — лише цього пристрою (як pn_ui): показувати кнопку і з якого дня справа «давно» */
+  let pnBack='day';   // куди повертає «‹» зі Вхідних
+  function pnInboxOn(){ try{ return localStorage.getItem('pn_inbox_on')!=='0'; }catch(_){ return true; } }
+  function pnInboxOld(){ try{ const n=parseInt(localStorage.getItem('pn_inbox_old'),10); return [3,7,14].includes(n)?n:7; }catch(_){ return 7; } }
 
   function pnToday(){ return ymdLocal(); }
   function pnDay(){ return pnDs||pnToday(); }
@@ -49463,16 +49511,16 @@
     return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
   }
   function pnInboxRow(x){
-    const n=pnDaysBetween(x.ds,pnToday()), old=n>=7, g=pnInboxGoal(x);
+    const n=pnDaysBetween(x.ds,pnToday()), old=n>=pnInboxOld(), g=pnInboxGoal(x);
     return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
       <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
       <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
-      <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
+      <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="ok" data-pnib="done" aria-label="${esc(pnT('inboxDone')+': '+x.t)}">✓</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
   }
   function pnInboxHTML(){
-    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=7), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<7);
+    const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=pnInboxOld()), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<pnInboxOld());
     const cap=`<div class="pn-add pn-glass"><input id="pnIbIn" maxlength="200" placeholder="${esc(pnT('inboxCap'))}" aria-label="${esc(pnT('inboxCap'))}"><button class="pn-ib-go" data-pnibadd>${esc(pnT('inboxAdd'))}</button></div>`;
-    let list='';
+    let list=L.length>1?`<button class="pn-ib-all" data-pnibtoday>↷ ${esc(pnT('inboxAllToday'))} · ${L.length}</button>`:'';
     if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
     if(fresh.length) list+=`<div class="pn-ib-g">${esc(pnT('inboxNew'))}</div>`+fresh.map(pnInboxRow).join('');
     if(!L.length) list=`<div class="pn-empty pn-glass pn-ib-empty"><b>${esc(pnT('inboxEmpty'))}</b><span>${esc(pnT('inboxEmptySub'))}</span></div>`;
@@ -49489,7 +49537,7 @@
   function pnInboxAct(act,row,toDs){
     if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
     const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
-    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
+    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):act==='done'?window.Core.run('plan.done',{ds,blockId:id,done:true}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
     Promise.resolve(run).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
   }
   function pnStrip(){
@@ -49503,9 +49551,14 @@
   }
   function pnRender(){
     const box=document.getElementById('pnBody'); if(!box) return;
+    if(pnPer==='inbox'&&!pnInboxOn()) pnPer=pnBack||'day';   // вимкнули в налаштуваннях, поки було відкрито
     const [sm,bg]=pnHead();
     let ibN=0; try{ ibN=pnInboxList().length; }catch(_){}
-    const per=[['day','day'],['week','week'],['month','month'],['year','year'],['inbox','inbox']].map(([k])=>`<button class="${pnPer===k?'on':''}${k==='inbox'&&ibN&&pnPer!=='inbox'?' has':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}${k==='inbox'&&ibN?`<i class="pn-cnt">${ibN}</i>`:''}</button>`).join('');
+    const per=['day','week','month','year'].map(k=>`<button class="${pnPer===k?'on':''}" data-pnper="${k}" aria-pressed="${pnPer===k}">${esc(pnT(k))}</button>`).join('');
+    const ibBtn=pnInboxOn()?`<button class="pn-ibbtn pn-glass${ibN?' has':''}" data-pnibopen aria-label="${esc(pnT('inbox')+': '+ibN)}">${PN_ICO.tray}<b>${ibN}</b></button>`:'';
+    const bar=pnPer==='inbox'
+      ?`<div class="pn-tools"><button class="pn-ibback pn-glass" data-pnibclose aria-label="${esc(pnT('inboxBack'))}">${PN_ICO.prev}<span>${esc(pnT('inboxBack'))}</span></button></div>`
+      :`<div class="pn-tools"><div class="pn-seg pn-glass" role="group">${per}</div>${ibBtn}</div>`;
     const views=['now','main','hours','quad'].map(k=>`<button class="${pnView===k?'on':''}" data-pnview="${k}" aria-pressed="${pnView===k}">${esc(pnT(k))}</button>`).join('');
     const nav=(pnPer==='month'||pnPer==='year')?`<div class="pn-mnav"><button data-pnmstep="-1" aria-label="‹">${PN_ICO.prev}</button><button data-pnmstep="1" aria-label="›">${PN_ICO.next}</button></div>`:'';
     let body='';
@@ -49514,7 +49567,7 @@
       else if(pnPer==='week') body=pnWeekHTML(); else if(pnPer==='month') body=pnMonthHTML(); else if(pnPer==='inbox') body=pnInboxHTML(); else body=pnYearHTML();
     }catch(e){ console.error('pnRender',e); body=''; }
     const hint=pnFlowHint();
-    box.innerHTML=`<div class="pn-seg pn-glass" role="group">${per}</div>
+    box.innerHTML=`${bar}
       <div class="pn-top"><div><small>${esc(sm)}</small><strong>${esc(bg)}</strong></div>${pnPer==='day'?pnRing(pnDay()):nav}</div>
       ${pnPer==='day'?pnStrip()+`<div class="pn-chips" role="group">${views}</div>`:''}
       ${body}<div class="pn-pad"></div>`;
@@ -49585,13 +49638,24 @@
   }
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
+    on('[data-pnibopen]',()=>{ if(pnPer!=='inbox') pnBack=pnPer; pnPer='inbox'; pnRender(); pnTop(); });
+    on('[data-pnibclose]',()=>{ pnPer=pnBack||'day'; pnRender(); pnTop(); });
     on('[data-pnper]',el=>{ pnPer=el.dataset.pnper; if(pnPer==='month'||pnPer==='year') pnYm=pnDay().slice(0,7); pnRemember(); pnRender(); pnTop(); });
     on('[data-pnib]',el=>{ const row=el.closest('[data-pnibrow]'); if(!row) return; const a=el.dataset.pnib;
       if(a==='today') pnInboxAct('edit',row,pnToday());
       else if(a==='tom') pnInboxAct('edit',row,pnAdd(pnToday(),1));
       else if(a==='drop') pnInboxAct('drop',row);
+      else if(a==='done') pnInboxAct('done',row);
       else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
         try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
+    on('[data-pnibtoday]',async el=>{ if(el.disabled) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      el.disabled=true; let ok=0, bad=0;
+      for(const row of [...c.querySelectorAll('[data-pnibrow]')]){   // по одному: кожна дія ядра перевіряє свіжі дані
+        const [,id]=pnSplit(row.dataset.pnibrow); let r=null;
+        try{ r=await window.Core.run('plan.edit',{ds:row.dataset.ds,blockId:id,toDs:pnToday()},{undo:false,quiet:true}); }catch(_){}
+        if(r&&r.ok) ok++; else bad++; }
+      try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad):'')); }catch(_){}
+      pnRender(); });
     on('[data-pnibadd]',()=>{ const i=document.getElementById('pnIbIn'); pnInboxAdd(i?i.value:''); });
     { const i=c.querySelector('#pnIbIn'); if(i) i.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); pnInboxAdd(i.value); } }); }
     on('[data-pnview]',el=>{ pnView=el.dataset.pnview; pnRemember(); pnRender(); pnTop(); });
@@ -49623,6 +49687,7 @@
   function goPlan(keepDay){ try{
     const p=plData();
     pnDs=(keepDay&&p.selDate&&p.selDate!==pnToday())?p.selDate:'';
+    if(pnPer==='inbox') pnPer=pnBack||'day';   // Вхідні відкриває лише кнопка (або goPlanInbox)
     if(keepDay) pnPer='day';
     pnYm=''; pnRender(); show('scr-plan'); pnTop();
   }catch(e){ console.error('goPlan',e); } }
@@ -49634,7 +49699,8 @@
      Цей файл іде після 41-journal.js, тож обробник тут перекриває старий. */
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=()=>goPlan(); }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=()=>goPlan(); }
-  try{ window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
+  function goPlanInbox(){ if(!pnInboxOn()){ goPlan(); return; } if(pnPer!=='inbox') pnBack=pnPer; goPlan(); pnPer='inbox'; pnRender(); }
+  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Банер Карти бажань на Огляді відкриває цей екран; сама Карта (колаж) — кнопкою «Усі мрії».
      Обрано збірку A з полотна: стрічка цілей-мрій → ланцюжок зв'язків вибраної цілі →
@@ -52582,9 +52648,7 @@
     uk:{now:'Наступна дія', focus:'Фокус', start:'Почати', min:'хв', done:'Зроблено', running:'Іде таймер',
       open:'Відкрити', empty:'Що одне зробиш зараз?', pick:'Обрати', starHint:'Познач ☆ до трьох головних у Плані',
       topSub:'головне сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
-      odTitle:'Прострочене', odSub:'Що з кожною: ↷ на сьогодні · ✓ уже зроблено · ✕ прибрати',
-      odToday:'На сьогодні', odDone:'Зроблено', odDel:'Прибрати', odAll:'Усе на сьогодні', odEmpty:'Усе розібрано 🙌',
-      allMoved:n=>'На сьогодні перенесено: '+n, skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
+      skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
       eve:'Підсумок дня', since:h=>'з '+h+':00', back:'← Зараз', eveLink:'🌙 Підсумок дня', doneOf:(a,b)=>'Зроблено '+a+' з '+b,
       notDone:'Не зроблено', tmr:'↷ завтра', restTmr:'↷ Решту на завтра', spent:'Витрачено', perDay:'на день ≈ ', noSpend:'Сьогодні без витрат',
       diaPh:'Один рядок у щоденник…', finish:'Завершити день', finished:'День завершено ✓', night:'Добраніч. Завтра картка знову покаже, що далі.',
@@ -52592,9 +52656,7 @@
     en:{now:'Next action', focus:'Focus', start:'Start', min:'min', done:'Done', running:'Timer running',
       open:'Open', empty:'What one thing will you do now?', pick:'Choose', starHint:'Star up to three key tasks in the Plan',
       topSub:'key task today', over:n=>n+' overdue', sort:'sort out',
-      odTitle:'Overdue', odSub:'For each: ↷ to today · ✓ already done · ✕ remove',
-      odToday:'To today', odDone:'Done', odDel:'Remove', odAll:'All to today', odEmpty:'All sorted 🙌',
-      allMoved:n=>'Moved to today: '+n, skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
+      skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
       eve:'Day review', since:h=>'from '+h+':00', back:'← Now', eveLink:'🌙 Day review', doneOf:(a,b)=>'Done '+a+' of '+b,
       notDone:'Not done', tmr:'↷ tomorrow', restTmr:'↷ Rest to tomorrow', spent:'Spent', perDay:'a day ≈ ', noSpend:'No spending today',
       diaPh:'One line for the diary…', finish:'Finish the day', finished:'Day finished ✓', night:'Good night. Tomorrow the card will show what’s next.',
@@ -52634,7 +52696,7 @@
     if(!c&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
-    const stars=allStars.filter(s=>s.id!==mainId), od=nwOverdue().length;
+    const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;
     const dur=typeof fcDur!=='undefined'?fcDur:15;
     let main;
     if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
@@ -52740,45 +52802,8 @@
     on('[data-nwst]',b=>{ const v=b.dataset.nwst, i=v.indexOf(':'), id=v.slice(i+1), done=b.getAttribute('aria-pressed')!=='true';
       window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRender()).catch(()=>{}); });
     on('[data-nwplan]',()=>{ try{ window.goPlan(); }catch(_){} });
-    on('[data-nwover]',()=>nwOverdueSheet());
+    on('[data-nwover]',()=>{ try{ window.goPlanInbox(); }catch(_){} });
     on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRender(); });
-  }
-
-  /* ── шторка «Прострочене» ── */
-  function nwOdRow(x){
-    const d=typeof jnDateTxt==='function'?jnDateTxt(x.ds):x.ds;
-    return `<div class="nw-od" data-k="${x.kind}" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}">
-      <span class="nw-od-t"><b>${esc(x.t)}</b><small>${esc(d)}</small></span>
-      <button data-nwod="today" aria-label="${esc(nwT('odToday')+': '+x.t)}">↷</button>
-      <button data-nwod="done" aria-label="${esc(nwT('odDone')+': '+x.t)}">✓</button>
-      <button data-nwod="del" aria-label="${esc(nwT('odDel')+': '+x.t)}">✕</button></div>`;
-  }
-  function nwOdAct(act,row,opts){
-    const ds=row.dataset.ds, id=row.dataset.id, td=ymdLocal();
-    if(act==='today') return window.Core.run('plan.edit',{ds, blockId:id, toDs:td},opts);
-    if(act==='done') return window.Core.run('plan.done',{ds, blockId:id, done:true},opts);
-    return window.Core.run('plan.remove',{ds, blockId:id},opts);
-  }
-  function nwOverdueSheet(){
-    const L=nwOverdue(); if(!L.length){ nwRender(); return; }
-    jnOverlay(`<div class="jn-ed-h"><b>${esc(nwT('odTitle'))} · ${L.length}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">${esc(nwT('odSub'))}</small>
-      <div class="nw-ods">${L.map(nwOdRow).join('')}</div>
-      <div class="jn-ed-foot"><button class="jn-btn" data-nwodall>↷ ${esc(nwT('odAll'))}</button></div>`, ov=>{
-      const left=()=>{ const n=ov.querySelectorAll('.nw-od').length, h=ov.querySelector('.jn-ed-h b'); if(h) h.textContent=nwT('odTitle')+' · '+n;
-        if(!n){ const box=ov.querySelector('.nw-ods'); if(box) box.innerHTML=`<p class="nw-od-empty">${esc(nwT('odEmpty'))}</p>`; const f=ov.querySelector('.jn-ed-foot'); if(f) f.remove(); }
-        nwRender(); };
-      ov.querySelectorAll('[data-nwod]').forEach(b=>b.onclick=()=>{ const row=b.closest('.nw-od'); if(!row||row.dataset.busy) return; row.dataset.busy='1';
-        nwOdAct(b.dataset.nwod,row).then(r=>{ delete row.dataset.busy; if(r&&r.ok){ row.remove(); left(); } }).catch(()=>{ delete row.dataset.busy; }); });
-      const all=ov.querySelector('[data-nwodall]');
-      if(all) all.onclick=async()=>{ if(all.disabled) return; all.disabled=true;
-        let ok=0, bad=0;
-        for(const row of [...ov.querySelectorAll('.nw-od')]){   // по одному: кожна дія ядра перевіряє свіжі дані
-          let r=null; try{ r=await nwOdAct('today',row,{undo:false, quiet:true}); }catch(_){}
-          if(r&&r.ok){ ok++; row.remove(); } else bad++; }
-        all.disabled=false; left();
-        try{ plToast(nwT('allMoved')(ok)+(bad?nwT('skipped')(bad):'')); }catch(_){} };
-    });
   }
 
   // оновлення: після змін через ядро, раз на хвилину (справа «зараз» залежить від часу) і коли дані дочитались
