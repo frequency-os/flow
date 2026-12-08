@@ -808,6 +808,26 @@
 
   // перемалювати після дії: сторінка (розмір клітинки міг змінитись) + усі видимі віджети
   function wdRedraw(){ try{ if(window.__pgWidgetsSync) window.__pgWidgetsSync(); }catch(_){} wgRefresh(); }
+  /* ── «Планер папки»: Час ⇄ Справи ⇄ Місяць (08.12.2026) ──
+     Три блоки (dtime, dtasks, dcal) читають одне й те саме — Планер за міткою папки, тож у меню лишився один пункт,
+     а вигляд перемикається в налаштуваннях віджета. Ключі типів НЕ змінились: старі дані, шаблони сфер, «Звʼязки папки»,
+     Флоу й конектор працюють як були. Міняється лише b.type (дія людини, зі «Повернути»). Період підлаштовує wdPer
+     (недійсний для вигляду — стає першим дійсним), решта налаштувань лишається, тож «назад» нічого не губить. */
+  const WD_PLAN=[['dtime','Час'],['dtasks','Справи'],['dcal','Місяць']];
+  function wdPlanSwitch(id,to){
+    if(!WD_PLAN.some(x=>x[0]===to)) return false;
+    const b=getBlock(id); if(!b||b.type===to||!WD_PLAN.some(x=>x[0]===b.type)) return false;
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ try{ if(window.__flowToast) window.__flowToast('Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }   // як в усіх діях, що пишуть дошку
+    const was={type:b.type, sz:b.sz, gw:b.gw, gh:b.gh}, hadWs=!!b.ws;
+    b.type=to;
+    if(!hadWs){ const z=to==='dcal'?'l':'m'; b.sz=z; b.gw=WD_SZ[z].gw; b.gh=WD_SZ[z].gh; }   // власного розміру нема — календарю даємо «великий», решті «широкий»
+    saveBoard(); wdRedraw();
+    const undo=()=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true) return;   // як і сам запис: поки хмара звіряється, не пишемо
+      const q=getBlock(id); if(!q) return; q.type=was.type; if(!hadWs){ ['sz','gw','gh'].forEach(k=>{ if(was[k]===undefined) delete q[k]; else q[k]=was[k]; }); } saveBoard(); wdRedraw(); };
+    try{ const nm=WD_PLAN.find(x=>x[0]===to)[1]; if(window.flowUndoToast) window.flowUndoToast('Вигляд: «'+nm+'»',undo,7000); }catch(_){}
+    return true;
+  }
+  try{ window.wdPlanSwitch=wdPlanSwitch; window.WD_PLAN=WD_PLAN; }catch(_){}
   function wdAct(a,el,b,fk,id){
     if(!b||!wdIs(b.type)) return;
     if(a==='wdcfg') b.type==='dhabit'?wdSheet(id,{tab:'own'}):wdCfg(id);   // у трекера головне — на вкладці «Звичка»

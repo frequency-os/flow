@@ -157,6 +157,8 @@
           +(c.dir==='down'?grp('Коли настане',`<div class="ws-it">${seg('end',[['conf','🎉 Святкувати'],['quiet','Тихо'],['up','Рахувати «від»']],d.end==='quiet'||d.end==='up'?d.end:'conf')}</div>`):'');
       }
       let h='';
+      // «Планер папки» (08.12.2026): Час · Справи · Місяць — один блок, три вигляди (wdPlanSwitch, 48-widgets.js)
+      if(WD_PLAN.some(x=>x[0]===t)) h+=grp('Вигляд',`<span class="ws-seg">${WD_PLAN.map(([k,l])=>`<button data-wsplan="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</span>`);
       if(t!=='dtime'&&t!=='dcal'&&t!=='dtasks'&&!trkCal){   // трекер місії завжди про свою місію — «Джерело» не міняється
         const goals=wlMissions(), fm=wgFolderMission(fk), gid=d.goalId&&goals.some(g=>String(g.id)===String(d.goalId))?String(d.goalId):'';
         h+=grp('Джерело',`<div class="ws-chips">
@@ -248,6 +250,8 @@
       if(x.dataset.wscancel!==undefined){ close(); return; }
       if(x.dataset.wstab){ tab=x.dataset.wstab; draw(); return; }
       if(x.dataset.wscc!==undefined){ if(x.dataset.wscc) d.cc=x.dataset.wscc; else delete d.cc; draw(); return; }
+      // вигляд Планера папки: спершу зберігаємо те, що людина вже змінила у шторці (старий тип), потім міняємо тип і відкриваємо шторку наново
+      if(x.dataset.wsplan){ const to=x.dataset.wsplan; if(to!==d.type){ close(true); if(wdPlanSwitch(id,to)) wdSheet(id,{tab:'own'}); } return; }
       if(x.dataset.wsset){ const k=x.dataset.wsset, v=x.dataset.v;
         if(k==='bg'){ if(v==='glass') delete d.bg; else d.bg=v; }
         else if(k==='money-size'){

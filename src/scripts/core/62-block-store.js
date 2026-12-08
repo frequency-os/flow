@@ -15,15 +15,9 @@
     countdown:{sp:['goals','health','home'],ic:'⏳',pv:'cd',ln:['Сам по собі','Standalone'],
       uk:{s:'До дати чи від дати — роки … секунди',d:'Рахує час до події або від неї: Новий рік, відпустка, «скільки не палю». Цифри тікають щосекунди, три стилі: флип 3D, велике число, кільця.',st:['Назви й обери дату (з часом, «щороку»)','Вибери одиниці: роки … секунди','Дивись, як тікає — у документі й у чаті']},
       en:{s:'To a date or since a date — years … seconds',d:'Counts time to an event or since it: New Year, a trip, days without smoking. Digits tick every second, three styles: 3D flip, big number, rings.',st:['Name it and pick a date (time, yearly)','Choose units: years … seconds','Watch it tick — in documents and chats']}},
-    dcal:{sp:['work','study','home'],ic:'📅',pv:'cal',ln:['Планер','Planner'],
-      uk:{s:'Місяць справ цієї папки з Планера',d:'Показує місяць: у які дні в папці є справи з Планера й події. Тап по дню — що заплановано.',st:['Додай у папку','Плануй як завжди — справи з міткою папки стають крапками','Тап по дню — список і перехід у День']},
-      en:{s:'This folder’s month from the Planner',d:'A month view: which days have this folder’s Planner blocks and events. Tap a day to see the plan.',st:['Add it to a folder','Plan as usual — tagged blocks become dots','Tap a day for its list']}},
     dtime:{sp:['work','study'],ic:'⏱',pv:'time',ln:['Планер','Planner'],
-      uk:{s:'Скільки годин папки сьогодні',d:'Смуга дня з блоками Планера цієї папки й рискою «зараз». Скільки заплановано й зроблено — за день, тиждень чи місяць.',st:['Додай у папку','«＋ блок» прямо з віджета','Тиждень — стовпчики по днях']},
-      en:{s:'Hours of this folder today',d:'A day strip with this folder’s Planner blocks and a “now” line. Planned and done — per day, week or month.',st:['Add it to a folder','“+ block” right from the widget','Week view — bars by day']}},
-    dtasks:{sp:['work','study','home','goals'],ic:'✅',pv:'tasks',ln:['План','Plan'],since:'2026-11-19',
-      uk:{s:'Що зробити сьогодні в цій папці',d:'Справи на сьогодні з міткою папки — і з часом, і без. Галочка прямо у віджеті, ☆ — у Головне, «＋ справа» одразу з міткою папки. Тап — відкриває План.',st:['Додай у папку','«＋ справа» прямо з віджета','Відмічай — План знає одразу']},
-      en:{s:'What to do today in this folder',d:'Today’s tasks tagged with this folder — timed or not. Tick right in the widget, ☆ adds to Focus, “+ task” comes tagged with the folder. Tap opens Plan.',st:['Add it to a folder','“+ task” right from the widget','Tick it — Plan knows at once']}},
+      uk:{s:'День, справи чи місяць папки з Планера',d:'Один блок, три вигляди: «Час» — смуга дня з рискою «зараз», «Справи» — що зробити сьогодні з галочками, «Місяць» — календар справ папки. Вигляд перемикається в налаштуваннях віджета.',st:['Додай у папку','«＋ блок» прямо з віджета','Тиждень — стовпчики по днях']},
+      en:{s:'Day, tasks or month of this folder from the Planner',d:'One block, three looks: “Time” — a day strip with a “now” line, “Tasks” — today’s checklist, “Month” — a calendar of the folder’s plan. Switch the look in the widget settings.',st:['Add it to a folder','“+ block” right from the widget','Week view — bars by day']}},
     dmission:{sp:['goals','work'],ic:'🎯',pv:'mis',ln:['Місія','Mission'],
       uk:{s:'Прогрес, наступний крок, дедлайн',d:'Кільце прогресу місії, наступний крок і скільки днів до дедлайну. Тап — сторінка місії.',st:['Повʼяжи місію','Відмічай віхи — кільце росте','Наступний крок завжди зверху']},
       en:{s:'Progress, next step, deadline',d:'Mission progress ring, the next step and days to the deadline. Tap to open the mission.',st:['Link a mission','Tick milestones — the ring grows','The next step is always on top']}},
@@ -93,7 +87,9 @@
   function bsIsNew(k){ const it=bsReady()?BS_ITEMS[k]:null; return !!(it&&it.since&&String(it.since)>BS_BASE); }
   // збережений вибір; null — людина ще не тапала (тоді все нинішнє взято)
   function bsRaw(){ try{ const v=JSON.parse(localStorage.getItem(BS_KEY)||'null'); return v&&typeof v==='object'&&Array.isArray(v.got)?v:null; }catch(_){ return null; } }
-  function bsGot(k){ if(!bsInStore(k)) return true; const r=bsRaw(); return r?r.got.indexOf(k)>=0:!bsIsNew(k); }
+  /* «Планер папки» (dtime) поглинув «Справи» і «Календар» (dtasks, dcal — з 08.12.2026 лише вигляди, з Магазину прибрані):
+     хто їх брав, той має й «Планер папки» — інакше такому користувачу нове меню не показало б жодного з трьох (рецензія даних) */
+  function bsGot(k){ if(!bsInStore(k)) return true; const r=bsRaw(); if(!r) return !bsIsNew(k); if(r.got.indexOf(k)>=0) return true; return k==='dtime'&&(r.got.indexOf('dtasks')>=0||r.got.indexOf('dcal')>=0); }
   function bsNewCount(){ if(!bsReady()) return 0; return Object.keys(BS_ITEMS).filter(k=>bsIsNew(k)&&!bsGot(k)).length; }
   function bsSet(k,on){
     if(!bsInStore(k)) return;
