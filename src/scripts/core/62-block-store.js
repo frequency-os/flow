@@ -19,23 +19,8 @@
       uk:{s:'День, справи чи місяць папки з Планера',d:'Один блок, три вигляди: «Час» — смуга дня з рискою «зараз», «Справи» — що зробити сьогодні з галочками, «Місяць» — календар справ папки. Вигляд перемикається в налаштуваннях віджета.',st:['Додай у папку','«＋ блок» прямо з віджета','Тиждень — стовпчики по днях']},
       en:{s:'Day, tasks or month of this folder from the Planner',d:'One block, three looks: “Time” — a day strip with a “now” line, “Tasks” — today’s checklist, “Month” — a calendar of the folder’s plan. Switch the look in the widget settings.',st:['Add it to a folder','“+ block” right from the widget','Week view — bars by day']}},
     dmission:{sp:['goals','work'],ic:'🎯',pv:'mis',ln:['Місія','Mission'],
-      uk:{s:'Прогрес, наступний крок, дедлайн',d:'Кільце прогресу місії, наступний крок і скільки днів до дедлайну. Тап — сторінка місії.',st:['Повʼяжи місію','Відмічай віхи — кільце росте','Наступний крок завжди зверху']},
-      en:{s:'Progress, next step, deadline',d:'Mission progress ring, the next step and days to the deadline. Tap to open the mission.',st:['Link a mission','Tick milestones — the ring grows','The next step is always on top']}},
-    dhabit:{sp:['health','goals','study','trk'],ic:'🔥',pv:'hab',ln:['Місія','Mission'],
-      uk:{s:'Позначка щодня · 5 виглядів',d:'Повʼяжи ціль із папкою — і щодня один тап «зробив». Ланцюг, Шлях, Сезон, Росток чи Кільце: вигляд міняється будь-коли, позначки ті самі. Ритм і вихідні — у налаштуваннях.',st:['Додай у папку з ціллю','Вибери вигляд','Тапай «✓» щодня']},
-      en:{s:'A daily check · 5 looks',d:'Link a goal to a folder and tap “done” once a day. Chain, Path, Season, Sprout or Ring: switch the look any time, the marks stay. Rhythm and rest days are in the settings.',st:['Add it to a goal folder','Pick a look','Tap “✓” every day']}},
-    dcount:{sp:['goals','trk'],ic:'🏁',pv:'dcount',ln:['Місія','Mission'],
-      uk:{s:'Скільки днів до фінішу місії',d:'Дні до останньої віхи місії і найближчий крок.',st:['Повʼяжи місію з датою фінішу','Дивись, скільки лишилось','Наступна віха — під числом']},
-      en:{s:'Days until the mission finish',d:'Days to the mission’s last milestone and the next step.',st:['Link a mission with a finish date','See what’s left','Next milestone under the number']}},
-    dsave:{sp:['money','goals','trk'],ic:'🐷',pv:'save',ln:['Гаманець','Wallet'],
-      uk:{s:'Скільки зібрано на мету',d:'Доходи з міткою місії складаються в суму, смужка — скільки лишилось до цілі. «＋ ₴» — відкласти з віджета.',st:['Задай ціль','«＋ ₴» — дохід у Гаманець','«Зібрано ✓», коли дійшов']},
-      en:{s:'How much is saved for the goal',d:'Mission-tagged income adds up, the bar shows what’s left. “+ ₴” saves right from the widget.',st:['Set a target','“+ ₴” records income in the Wallet','“Saved ✓” when you get there']}},
-    dcounter:{sp:['health','study','goals','trk'],ic:'🔢',pv:'cnt',ln:['Місія','Mission'],
-      uk:{s:'Будь-яке число з метою',d:'Слова, кілограми, сторінки, кілометри: число, мета й смужка, «−» і «＋» на віджеті.',st:['Назви лічильник і мету','Тисни «＋» або впиши число','Відсоток і смужка']},
-      en:{s:'Any number with a target',d:'Words, kilos, pages, kilometres: a number, a target and a bar, “−” and “+” on the widget.',st:['Name it and set a target','Tap “+” or type a value','Percent and bar']}},
-    dphoto:{sp:['health','home','goals','trk'],ic:'📸',pv:'photo',ln:['Місія','Mission'],
-      uk:{s:'Було → стало',d:'Перше й останнє фото місії поруч — видно зміну, якої не помічаєш щодня.',st:['Додай перше фото','Фотографуй час від часу','Порівнюй «було → стало»']},
-      en:{s:'Before → after',d:'The first and latest mission photos side by side — change you don’t notice day to day.',st:['Add the first photo','Take photos now and then','Compare before → after']}},
+      uk:{s:'Одна ціль — шість виглядів',d:'Прогрес, звичка, відлік до фінішу, скарбничка, лічильник чи фото-прогрес — той самий блок, вигляд міняється в налаштуваннях віджета. Дані беруться з місії, тап — сторінка місії.',st:['Повʼяжи місію','Відмічай віхи — кільце росте','Наступний крок завжди зверху']},
+      en:{s:'One goal — six looks',d:'Progress, habit, countdown to the finish, savings, counter or photo progress — one block, the look changes in the widget settings. Data comes from the mission, tap opens the mission page.',st:['Link a mission','Tick milestones — the ring grows','The next step is always on top']}},
     wgin:{sp:['money','work'],ic:'💚',pv:'in',ln:['Гаманець','Wallet'],
       uk:{s:'Гроші цієї папки з ціллю',d:'Доходи з міткою папки цього місяця: основний, додатковий чи пасивний. Ціль місяця і «＋».',st:['Вибери тип доходу','«＋» — дохід у Гаманці з міткою','Смужка до цілі місяця']},
       en:{s:'This folder’s money with a target',d:'This month’s folder-tagged income: main, side or passive. Monthly target and “+”.',st:['Choose the income type','“+” adds tagged income','Bar to the monthly target']}},
@@ -77,6 +62,9 @@
     var b=window.Blocks?window.Blocks.get(k):null, it=BS_ITEMS[k];
     it.c=b?b.c:'#9b8cff'; it.uk.n=b?b.uk[0]:k; it.en.n=b?b.en[0]:k;
   });
+  /* dhabit (з 08.12.2026) — вигляд «Цілі папки», у Магазині окремого пункту нема. Але вкладка «Трекери» й сторінка «Цілі папки» показують
+     п'ять його малюнків — їм потрібні колір, значок і тип прев'ю, тож тримаємо їх тут (лише для bsPv, у список Магазину не входить) */
+  var BS_GHOST={dhabit:{c:'#ff8a4c',ic:'🔥',pv:'hab',uk:{n:'Звичка'},en:{n:'Habit'}}};
   var BS_REL={countdown:['dcount','dmission','dcal'],dcal:['dtime','tbl','countdown'],dtime:['dcal','tbl','dmission'],dtasks:['dtime','dcal','dmission'],dmission:['dhabit','dsave','countdown'],dhabit:['dmission','dcounter','dphoto'],dcount:['countdown','dmission'],dsave:['wgin','dmission','wgenv'],dcounter:['dhabit','tbl','dphoto'],dphoto:['dhabit','dcounter','dmission'],wgin:['wgout','dsave','wgwallet'],wgout:['wgin','wgenv','wgdebt'],wgwallet:['wgin','wgout','wgenv'],wgwork:['wgin','wgwallet','dtime'],wgworkpanel:['wgwork','wgenv','wgwallet'],wgmission:['dsave','dmission','wgin'],wgenv:['wgout','wgdebt','wgwallet'],wgdebt:['wgenv','wgout'],tbl:['dcal','dcounter','weekreview'],weekreview:['tbl','dmission'],ai:['weekreview','tbl']};
   function bsLang(){ try{ return (window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){ return 'uk'; } }
   function bsT(it){ return it[bsLang()]||it.uk; }
@@ -89,7 +77,9 @@
   function bsRaw(){ try{ const v=JSON.parse(localStorage.getItem(BS_KEY)||'null'); return v&&typeof v==='object'&&Array.isArray(v.got)?v:null; }catch(_){ return null; } }
   /* «Планер папки» (dtime) поглинув «Справи» і «Календар» (dtasks, dcal — з 08.12.2026 лише вигляди, з Магазину прибрані):
      хто їх брав, той має й «Планер папки» — інакше такому користувачу нове меню не показало б жодного з трьох (рецензія даних) */
-  function bsGot(k){ if(!bsInStore(k)) return true; const r=bsRaw(); if(!r) return !bsIsNew(k); if(r.got.indexOf(k)>=0) return true; return k==='dtime'&&(r.got.indexOf('dtasks')>=0||r.got.indexOf('dcal')>=0); }
+  function bsGot(k){ if(!bsInStore(k)) return true; const r=bsRaw(); if(!r) return !bsIsNew(k); if(r.got.indexOf(k)>=0) return true; if(k==='dtime') return r.got.indexOf('dtasks')>=0||r.got.indexOf('dcal')>=0;
+    if(k==='dmission') return ['dhabit','dcount','dsave','dcounter','dphoto'].some(x=>r.got.indexOf(x)>=0);   /* «Ціль папки» поглинула п'ять блоків (з 08.12.2026 вони лише вигляди) */
+    return false; }
   function bsNewCount(){ if(!bsReady()) return 0; return Object.keys(BS_ITEMS).filter(k=>bsIsNew(k)&&!bsGot(k)).length; }
   function bsSet(k,on){
     if(!bsInStore(k)) return;
@@ -116,7 +106,7 @@
   var BS_LOOKS=[['chain','Ланцюг','Chain','Серія днів поспіль','Days in a row'],['path','Шлях','Path','66 днів клітинками, віхи','66 days in cells, milestones'],
     ['grid','Сезон','Season','Сітка тижнів, ритм','Weeks grid, your rhythm'],['plant','Росток','Sprout','Росте з кожним днем','Grows every day'],['ring','Кільце','Ring','Тиждень кільцем, тап — ✓','Week as a ring, tap — ✓']];
   function bsPv(k,sz,lk){
-    const it=BS_ITEMS[k], t=bsT(it), en=bsLang()==='en', c=it.c, s=sz==='s';
+    const it=BS_ITEMS[k]||BS_GHOST[k], t=bsT(it), en=bsLang()==='en', c=it.c, s=sz==='s';
     const h=(a)=>`<span class="bsw-h"><i style="background:${c}"></i>${a||esc(t.n)}</span>`;
     const big=(v,u)=>`<b class="bsw-big">${v}<small>${u||''}</small></b>`, sub=v=>`<small class="bsw-sub">${v}</small>`;
     const bar=p=>`<span class="bsw-bar"><i style="width:${p}%;background:${c}"></i></span>`;
@@ -182,13 +172,11 @@
       h+=`<div class="bs-sh"><b>${title}</b><button data-bssph="${s}">${en?'All ›':'Усі ›'}</button></div><div class="bs-shelf">${L.map(bsRow).join('')}</div>`; });
     return h;
   }
-  // вкладка «Трекери»: один блок «Трекер цілі» і його пʼять виглядів, нижче — інші блоки прогресу місії
+  // вкладка «Трекери»: один блок «Ціль папки» і п'ять малюнків звички-трекера (вигляд «Звичка»)
   function bsTrkHTML(en){
-    const L=['dcounter','dphoto','dcount','dsave'].filter(bsInStore);
-    return `<p class="bs-lead">${en?'Link a goal to a folder and mark each day with one tap. One tracker — five looks, switch any time.':'Повʼяжи ціль із папкою — і щодня один тап. Один трекер — пʼять виглядів, міняються будь-коли.'}</p>
-      <div class="bs-shelf">${bsRow('dhabit')}</div>
-      <div class="bs-looks">${BS_LOOKS.map(l=>`<button class="bs-look" data-bsopen="dhabit" data-bslook="${l[0]}"><span class="bs-lkt"><b>${en?l[2]:l[1]}</b><small>${esc(en?l[4]:l[3])}</small></span>${bsPv('dhabit','s',l[0])}</button>`).join('')}</div>
-      ${L.length?`<div class="bs-sh"><b>${en?'More for progress':'Ще для прогресу'}</b></div><div class="bs-shelf">${L.map(bsRow).join('')}</div>`:''}`;
+    return `<p class="bs-lead">${en?'Link a goal to a folder and mark each day with one tap. One block — six looks (progress, habit, countdown, savings, counter, photo); the habit has five drawings, switch any time.':'Повʼяжи ціль із папкою — і щодня один тап. Один блок — шість виглядів (прогрес, звичка, відлік, скарбничка, лічильник, фото); у звички пʼять малюнків, міняються будь-коли.'}</p>
+      <div class="bs-shelf">${bsRow('dmission')}</div>
+      <div class="bs-looks">${BS_LOOKS.map(l=>`<button class="bs-look" data-bsopen="dmission" data-bslook="${l[0]}"><span class="bs-lkt"><b>${en?l[2]:l[1]}</b><small>${esc(en?l[4]:l[3])}</small></span>${bsPv('dhabit','s',l[0])}</button>`).join('')}</div>`;
   }
   function bsPageHTML(k){
     const it=BS_ITEMS[k], t=bsT(it), en=bsLang()==='en', g=bsGot(k), sp=BS_SPH.find(s=>s[0]===it.sp[0])||BS_SPH[0];
@@ -198,7 +186,7 @@
         <div class="bs-acts">${bsBtn(k,true)}${g?`<button class="bs-rm" data-bsrm="${esc(k)}">${en?'Remove from menu':'Прибрати з меню'}</button>`:''}</div></div></div>
       <div class="bs-info"><div><small>${en?'Area':'Сфера'}</small><b>${en?sp[2]:sp[1]}</b></div><div><small>${en?'Linked to':'Звʼязок'}</small><b>${esc(it.ln[en?1:0])}</b></div><div><small>${en?'Sizes':'Розміри'}</small><b>S·M·L</b></div><div><small>${en?'Offline':'Офлайн'}</small><b>✓</b></div></div>
       <div class="bs-sec"><b>${en?'How it looks':'Як виглядає'}</b><small>${en?'Example data':'Приклад, не твої дані'}</small></div>
-      <div class="bs-shots">${k==='dhabit'?looks.map(l=>`<div class="bs-shot"><small>${en?l[2]:l[1]}</small>${bsPv(k,'s',l[0])}</div>`).join('')
+      <div class="bs-shots">${(k==='dmission'&&bsState.look)?looks.map(l=>`<div class="bs-shot"><small>${en?l[2]:l[1]}</small>${bsPv('dhabit','s',l[0])}</div>`).join('')
         :`<div class="bs-shot"><small>${en?'Small':'Малий'}</small>${bsPv(k,'s')}</div><div class="bs-shot m"><small>${en?'Wide':'Широкий'}</small>${bsPv(k,'m')}</div><div class="bs-shot m"><small>${en?'Large':'Великий'}</small>${bsPv(k,'l')}</div>`}</div>
       <div class="bs-sec"><b>${en?'What it does':'Що робить'}</b></div><p class="bs-desc">${esc(t.d)}</p>
       <div class="bs-sec"><b>${en?'How it works':'Як працює'}</b></div><div class="bs-steps">${t.st.map((s,i)=>`<div><i style="--c:${it.c}">${i+1}</i><span>${esc(s)}</span></div>`).join('')}</div>

@@ -189,14 +189,14 @@
      Вставка в дошку віджетів (board з wboard:true) — page-editor/03-premium-pack.js → pgDataInsert. */
   const WD_SZ={s:{gw:6,gh:2,t:'S',d:'Половина'}, m:{gw:12,gh:2,t:'M',d:'Широкий'}, l:{gw:12,gh:4,t:'L',d:'Великий'}};
   const WD_META={
-    dmission:{t:'Місія папки', h:'Місія', ic:'🎯', per:null, show:[['next','Наступний крок'],['due','Дедлайн'],['ring','Кільце прогресу']]},
+    dmission:{t:'Ціль папки', h:'Прогрес', ic:'🎯', per:null, show:[['next','Наступний крок'],['due','Дедлайн'],['ring','Кільце прогресу']]},
     dhabit:{t:'Трекер цілі', h:'Звичка', ic:'🔥', per:[['week','Тиждень'],['month','Місяць']], show:[['streak','Серія'],['count','Скільки днів'],['days','Дні періоду']]},
     dtime:{t:'Час папки', h:'Час', ic:'⏱', per:[['day','День'],['week','Тиждень'],['month','Місяць']], show:[['hours','Години'],['done','Виконані блоки'],['add','Кнопка «＋ блок»']]},
     /* «Справи папки» (19.11.2026, етап 2 нового Плану, 65-plan.js): справи сьогодні з міткою папки — і з часом, і без */
     dtasks:{t:'Справи папки', h:'Справи', ic:'✅', per:[['day','Сьогодні'],['week','Тиждень']], show:[['done','Виконані справи'],['add','Кнопка «＋ справа»'],['star','Зірочки «Головне»']]},
     dcal:{t:'Календар папки', h:'Календар', ic:'📅', per:null, show:[['hint','Підказка «тап по дню»']]},
     /* прогрес місії (15.11.2026): Відлік · Скарбничка · Лічильник — так само вікна в місію, даних одна копія */
-    dcount:{t:'Відлік до мети', h:'Відлік', ic:'⏳', per:null, show:[['date','Дата'],['next','Наступна віха']]},
+    dcount:{t:'Відлік до мети', h:'До фінішу', ic:'⏳', per:null, show:[['date','Дата'],['next','Наступна віха']]},
     dsave:{t:'Скарбничка місії', h:'Скарбничка', ic:'🐷', per:null, show:[['bar','Смужка'],['spent','Витрачено на місію'],['add','Кнопка «＋ ₴»']]},
     dcounter:{t:'Лічильник місії', h:'Лічильник', ic:'🔢', per:null, show:[['bar','Смужка'],['minus','Кнопка «−»']]},
     dphoto:{t:'Фото-прогрес', h:'Фото', ic:'📸', per:null, show:[['dates','Дати під фото'],['count','Скільки фото й днів']]},
@@ -808,26 +808,31 @@
 
   // перемалювати після дії: сторінка (розмір клітинки міг змінитись) + усі видимі віджети
   function wdRedraw(){ try{ if(window.__pgWidgetsSync) window.__pgWidgetsSync(); }catch(_){} wgRefresh(); }
-  /* ── «Планер папки»: Час ⇄ Справи ⇄ Місяць (08.12.2026) ──
-     Три блоки (dtime, dtasks, dcal) читають одне й те саме — Планер за міткою папки, тож у меню лишився один пункт,
-     а вигляд перемикається в налаштуваннях віджета. Ключі типів НЕ змінились: старі дані, шаблони сфер, «Звʼязки папки»,
-     Флоу й конектор працюють як були. Міняється лише b.type (дія людини, зі «Повернути»). Період підлаштовує wdPer
-     (недійсний для вигляду — стає першим дійсним), решта налаштувань лишається, тож «назад» нічого не губить. */
+  /* ── Родини віджетів: один пункт у меню, кілька виглядів (08.12.2026) ──
+     «Планер папки»: Час ⇄ Справи ⇄ Місяць — три блоки читають одне й те саме, Планер за міткою папки.
+     «Ціль папки»: Прогрес ⇄ Звичка ⇄ До фінішу ⇄ Скарбничка ⇄ Лічильник ⇄ Фото — шість вікон в одну місію (дані лежать у місії).
+     Ключі типів НЕ змінились: старі дані, шаблони сфер, «Звʼязки папки», Флоу й конектор працюють як були. Міняється лише b.type
+     (дія людини, зі «Повернути»). Період підлаштовує wdPer (недійсний для вигляду — стає першим дійсним), решта налаштувань і
+     вибрана місія (goalId) лишаються, тож «назад» нічого не губить. Розмір, якщо власного (b.ws) нема, — типовий для вигляду. */
   const WD_PLAN=[['dtime','Час'],['dtasks','Справи'],['dcal','Місяць']];
+  const WD_GOAL=[['dmission','Прогрес'],['dhabit','Звичка'],['dcount','До фінішу'],['dsave','Скарбничка'],['dcounter','Лічильник'],['dphoto','Фото']];
+  const WD_FAMS=[WD_PLAN,WD_GOAL];
+  const WD_FAM_SZ={dcal:'l', dtime:'m', dtasks:'m', dphoto:'m'};   // решта — 's'
+  function wdFamOf(t){ return WD_FAMS.find(f=>f.some(x=>x[0]===t))||null; }
   function wdPlanSwitch(id,to){
-    if(!WD_PLAN.some(x=>x[0]===to)) return false;
-    const b=getBlock(id); if(!b||b.type===to||!WD_PLAN.some(x=>x[0]===b.type)) return false;
+    const b=getBlock(id); if(!b||b.type===to) return false;
+    const fam=wdFamOf(b.type); if(!fam||!fam.some(x=>x[0]===to)) return false;
     if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ try{ if(window.__flowToast) window.__flowToast('Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }   // як в усіх діях, що пишуть дошку
     const was={type:b.type, sz:b.sz, gw:b.gw, gh:b.gh}, hadWs=!!b.ws;
     b.type=to;
-    if(!hadWs){ const z=to==='dcal'?'l':'m'; b.sz=z; b.gw=WD_SZ[z].gw; b.gh=WD_SZ[z].gh; }   // власного розміру нема — календарю даємо «великий», решті «широкий»
+    if(!hadWs){ const z=WD_FAM_SZ[to]||'s'; b.sz=z; b.gw=WD_SZ[z].gw; b.gh=WD_SZ[z].gh; }
     saveBoard(); wdRedraw();
     const undo=()=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true) return;   // як і сам запис: поки хмара звіряється, не пишемо
       const q=getBlock(id); if(!q) return; q.type=was.type; if(!hadWs){ ['sz','gw','gh'].forEach(k=>{ if(was[k]===undefined) delete q[k]; else q[k]=was[k]; }); } saveBoard(); wdRedraw(); };
-    try{ const nm=WD_PLAN.find(x=>x[0]===to)[1]; if(window.flowUndoToast) window.flowUndoToast('Вигляд: «'+nm+'»',undo,7000); }catch(_){}
+    try{ const nm=fam.find(x=>x[0]===to)[1]; if(window.flowUndoToast) window.flowUndoToast('Вигляд: «'+nm+'»',undo,7000); }catch(_){}
     return true;
   }
-  try{ window.wdPlanSwitch=wdPlanSwitch; window.WD_PLAN=WD_PLAN; }catch(_){}
+  try{ window.wdPlanSwitch=wdPlanSwitch; window.WD_PLAN=WD_PLAN; window.WD_GOAL=WD_GOAL; }catch(_){}
   function wdAct(a,el,b,fk,id){
     if(!b||!wdIs(b.type)) return;
     if(a==='wdcfg') b.type==='dhabit'?wdSheet(id,{tab:'own'}):wdCfg(id);   // у трекера головне — на вкладці «Звичка»

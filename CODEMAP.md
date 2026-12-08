@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 123 |
-| Рядків JS | 53382 |
+| Рядків JS | 53378 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13893 |
-| Сутностей верхнього рівня | 4235 |
+| Сутностей верхнього рівня | 4240 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -78,7 +78,7 @@
 | `src/scripts/core/46-wallet.js` | 1144 | 98 |
 | `src/scripts/core/47-rules.js` | 363 | 31 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
-| `src/scripts/core/48-widgets.js` | 1016 | 109 |
+| `src/scripts/core/48-widgets.js` | 1021 | 113 |
 | `src/scripts/core/49-calendar.js` | 339 | 39 |
 | `src/scripts/core/49-finlit.js` | 151 | 18 |
 | `src/scripts/core/50-quickadd.js` | 66 | 5 |
@@ -94,8 +94,8 @@
 | `src/scripts/core/58-moods.js` | 364 | 41 |
 | `src/scripts/core/60-core-actions.js` | 1618 | 68 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
-| `src/scripts/core/62-block-store.js` | 244 | 27 |
-| `src/scripts/core/63-widget-sheet.js` | 378 | 22 |
+| `src/scripts/core/62-block-store.js` | 232 | 28 |
+| `src/scripts/core/63-widget-sheet.js` | 381 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
 | `src/scripts/core/65-plan.js` | 605 | 81 |
 | `src/scripts/core/66-year-planner.js` | 1240 | 138 |
@@ -2941,7 +2941,7 @@
 | `heroWardItem` | функція | `src/scripts/core/48-hero.js:286` |
 | `heroWardrobe` | функція | `src/scripts/core/48-hero.js:294` |
 
-### `src/scripts/core/48-widgets.js` — 109 сутностей
+### `src/scripts/core/48-widgets.js` — 113 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3028,32 +3028,36 @@
 | `wdTasksAct` | функція | `src/scripts/core/48-widgets.js:773` |
 | `wdTasksAddSheet` | функція | `src/scripts/core/48-widgets.js:793` |
 | `wdRedraw` | функція | `src/scripts/core/48-widgets.js:810` |
-| `WD_PLAN` | масив | `src/scripts/core/48-widgets.js:816` |
-| `wdPlanSwitch` | функція | `src/scripts/core/48-widgets.js:817` |
-| `wdAct` | функція | `src/scripts/core/48-widgets.js:831` |
-| `wdCfg` | функція | `src/scripts/core/48-widgets.js:864` |
-| `wdPickMission` | функція | `src/scripts/core/48-widgets.js:866` |
-| `TM_U` | масив | `src/scripts/core/48-widgets.js:886` |
-| `TM_N` | обʼєкт | `src/scripts/core/48-widgets.js:887` |
-| `TM_SH` | обʼєкт | `src/scripts/core/48-widgets.js:889` |
-| `TM_MS` | обʼєкт | `src/scripts/core/48-widgets.js:890` |
-| `TM_STY` | масив | `src/scripts/core/48-widgets.js:891` |
-| `tmCfgOf` | функція | `src/scripts/core/48-widgets.js:892` |
-| `tmAt` | функція | `src/scripts/core/48-widgets.js:899` |
-| `tmAddM` | функція | `src/scripts/core/48-widgets.js:901` |
-| `tmParts` | функція | `src/scripts/core/48-widgets.js:904` |
-| `tmState` | функція | `src/scripts/core/48-widgets.js:918` |
-| `tmDateTxt` | функція | `src/scripts/core/48-widgets.js:926` |
-| `tmPad` | функція | `src/scripts/core/48-widgets.js:927` |
-| `tmInner` | функція | `src/scripts/core/48-widgets.js:929` |
-| `tmHTML` | функція | `src/scripts/core/48-widgets.js:958` |
-| `tmTimer` | значення | `src/scripts/core/48-widgets.js:968` |
-| `tmTickAll` | функція | `src/scripts/core/48-widgets.js:969` |
-| `tmStart` | функція | `src/scripts/core/48-widgets.js:979` |
-| `tmCfg` | функція | `src/scripts/core/48-widgets.js:981` |
-| `WG_OLD` | обʼєкт | `src/scripts/core/48-widgets.js:987` |
-| `wgOldScan` | функція | `src/scripts/core/48-widgets.js:988` |
-| `wgOldCleanup` | функція | `src/scripts/core/48-widgets.js:995` |
+| `WD_PLAN` | масив | `src/scripts/core/48-widgets.js:817` |
+| `WD_GOAL` | масив | `src/scripts/core/48-widgets.js:818` |
+| `WD_FAMS` | масив | `src/scripts/core/48-widgets.js:819` |
+| `WD_FAM_SZ` | обʼєкт | `src/scripts/core/48-widgets.js:820` |
+| `wdFamOf` | функція | `src/scripts/core/48-widgets.js:821` |
+| `wdPlanSwitch` | функція | `src/scripts/core/48-widgets.js:822` |
+| `wdAct` | функція | `src/scripts/core/48-widgets.js:836` |
+| `wdCfg` | функція | `src/scripts/core/48-widgets.js:869` |
+| `wdPickMission` | функція | `src/scripts/core/48-widgets.js:871` |
+| `TM_U` | масив | `src/scripts/core/48-widgets.js:891` |
+| `TM_N` | обʼєкт | `src/scripts/core/48-widgets.js:892` |
+| `TM_SH` | обʼєкт | `src/scripts/core/48-widgets.js:894` |
+| `TM_MS` | обʼєкт | `src/scripts/core/48-widgets.js:895` |
+| `TM_STY` | масив | `src/scripts/core/48-widgets.js:896` |
+| `tmCfgOf` | функція | `src/scripts/core/48-widgets.js:897` |
+| `tmAt` | функція | `src/scripts/core/48-widgets.js:904` |
+| `tmAddM` | функція | `src/scripts/core/48-widgets.js:906` |
+| `tmParts` | функція | `src/scripts/core/48-widgets.js:909` |
+| `tmState` | функція | `src/scripts/core/48-widgets.js:923` |
+| `tmDateTxt` | функція | `src/scripts/core/48-widgets.js:931` |
+| `tmPad` | функція | `src/scripts/core/48-widgets.js:932` |
+| `tmInner` | функція | `src/scripts/core/48-widgets.js:934` |
+| `tmHTML` | функція | `src/scripts/core/48-widgets.js:963` |
+| `tmTimer` | значення | `src/scripts/core/48-widgets.js:973` |
+| `tmTickAll` | функція | `src/scripts/core/48-widgets.js:974` |
+| `tmStart` | функція | `src/scripts/core/48-widgets.js:984` |
+| `tmCfg` | функція | `src/scripts/core/48-widgets.js:986` |
+| `WG_OLD` | обʼєкт | `src/scripts/core/48-widgets.js:992` |
+| `wgOldScan` | функція | `src/scripts/core/48-widgets.js:993` |
+| `wgOldCleanup` | функція | `src/scripts/core/48-widgets.js:1000` |
 
 ### `src/scripts/core/49-calendar.js` — 39 сутностей
 
@@ -3590,37 +3594,38 @@
 | `fcvBindDrag` | функція | `src/scripts/core/61-folder-canvas.js:112` |
 | `fcRz` | значення | `src/scripts/core/61-folder-canvas.js:152` |
 
-### `src/scripts/core/62-block-store.js` — 27 сутностей
+### `src/scripts/core/62-block-store.js` — 28 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `BS_KEY` | значення | `src/scripts/core/62-block-store.js:9` |
 | `BS_SPH` | масив | `src/scripts/core/62-block-store.js:10` |
 | `BS_ITEMS` | обʼєкт | `src/scripts/core/62-block-store.js:14` |
-| `BS_REL` | обʼєкт | `src/scripts/core/62-block-store.js:80` |
-| `bsLang` | функція | `src/scripts/core/62-block-store.js:81` |
-| `bsT` | функція | `src/scripts/core/62-block-store.js:82` |
-| `bsReady` | функція | `src/scripts/core/62-block-store.js:85` |
-| `bsInStore` | функція | `src/scripts/core/62-block-store.js:86` |
-| `bsIsNew` | функція | `src/scripts/core/62-block-store.js:87` |
-| `bsRaw` | функція | `src/scripts/core/62-block-store.js:89` |
-| `bsGot` | функція | `src/scripts/core/62-block-store.js:92` |
-| `bsNewCount` | функція | `src/scripts/core/62-block-store.js:93` |
-| `bsSet` | функція | `src/scripts/core/62-block-store.js:94` |
-| `bsCatchAt` | значення | `src/scripts/core/62-block-store.js:107` |
-| `bsCatchup` | функція | `src/scripts/core/62-block-store.js:108` |
-| `bsTrusted` | функція | `src/scripts/core/62-block-store.js:112` |
-| `BS_LOOKS` | масив | `src/scripts/core/62-block-store.js:116` |
-| `bsPv` | функція | `src/scripts/core/62-block-store.js:118` |
-| `bsState` | обʼєкт | `src/scripts/core/62-block-store.js:159` |
-| `bsBtn` | функція | `src/scripts/core/62-block-store.js:160` |
-| `bsRow` | функція | `src/scripts/core/62-block-store.js:164` |
-| `bsHomeHTML` | функція | `src/scripts/core/62-block-store.js:166` |
-| `bsTrkHTML` | функція | `src/scripts/core/62-block-store.js:186` |
-| `bsPageHTML` | функція | `src/scripts/core/62-block-store.js:193` |
-| `bsRedraw` | функція | `src/scripts/core/62-block-store.js:208` |
-| `bsToast` | функція | `src/scripts/core/62-block-store.js:218` |
-| `bsOpen` | функція | `src/scripts/core/62-block-store.js:219` |
+| `BS_GHOST` | обʼєкт | `src/scripts/core/62-block-store.js:67` |
+| `BS_REL` | обʼєкт | `src/scripts/core/62-block-store.js:68` |
+| `bsLang` | функція | `src/scripts/core/62-block-store.js:69` |
+| `bsT` | функція | `src/scripts/core/62-block-store.js:70` |
+| `bsReady` | функція | `src/scripts/core/62-block-store.js:73` |
+| `bsInStore` | функція | `src/scripts/core/62-block-store.js:74` |
+| `bsIsNew` | функція | `src/scripts/core/62-block-store.js:75` |
+| `bsRaw` | функція | `src/scripts/core/62-block-store.js:77` |
+| `bsGot` | функція | `src/scripts/core/62-block-store.js:80` |
+| `bsNewCount` | функція | `src/scripts/core/62-block-store.js:83` |
+| `bsSet` | функція | `src/scripts/core/62-block-store.js:84` |
+| `bsCatchAt` | значення | `src/scripts/core/62-block-store.js:97` |
+| `bsCatchup` | функція | `src/scripts/core/62-block-store.js:98` |
+| `bsTrusted` | функція | `src/scripts/core/62-block-store.js:102` |
+| `BS_LOOKS` | масив | `src/scripts/core/62-block-store.js:106` |
+| `bsPv` | функція | `src/scripts/core/62-block-store.js:108` |
+| `bsState` | обʼєкт | `src/scripts/core/62-block-store.js:149` |
+| `bsBtn` | функція | `src/scripts/core/62-block-store.js:150` |
+| `bsRow` | функція | `src/scripts/core/62-block-store.js:154` |
+| `bsHomeHTML` | функція | `src/scripts/core/62-block-store.js:156` |
+| `bsTrkHTML` | функція | `src/scripts/core/62-block-store.js:176` |
+| `bsPageHTML` | функція | `src/scripts/core/62-block-store.js:181` |
+| `bsRedraw` | функція | `src/scripts/core/62-block-store.js:196` |
+| `bsToast` | функція | `src/scripts/core/62-block-store.js:206` |
+| `bsOpen` | функція | `src/scripts/core/62-block-store.js:207` |
 
 ### `src/scripts/core/63-widget-sheet.js` — 22 сутностей
 
@@ -3641,13 +3646,13 @@
 | `WS_PAL` | масив | `src/scripts/core/63-widget-sheet.js:44` |
 | `wsName` | функція | `src/scripts/core/63-widget-sheet.js:45` |
 | `wdSheet` | функція | `src/scripts/core/63-widget-sheet.js:50` |
-| `wsGoal` | функція | `src/scripts/core/63-widget-sheet.js:339` |
-| `wsQ` | функція | `src/scripts/core/63-widget-sheet.js:340` |
-| `wdDup` | функція | `src/scripts/core/63-widget-sheet.js:343` |
-| `wdRemove` | функція | `src/scripts/core/63-widget-sheet.js:349` |
-| `t` | значення | `src/scripts/core/63-widget-sheet.js:366` |
-| `hostOf` | функція | `src/scripts/core/63-widget-sheet.js:367` |
-| `stop` | функція | `src/scripts/core/63-widget-sheet.js:368` |
+| `wsGoal` | функція | `src/scripts/core/63-widget-sheet.js:342` |
+| `wsQ` | функція | `src/scripts/core/63-widget-sheet.js:343` |
+| `wdDup` | функція | `src/scripts/core/63-widget-sheet.js:346` |
+| `wdRemove` | функція | `src/scripts/core/63-widget-sheet.js:352` |
+| `t` | значення | `src/scripts/core/63-widget-sheet.js:369` |
+| `hostOf` | функція | `src/scripts/core/63-widget-sheet.js:370` |
+| `stop` | функція | `src/scripts/core/63-widget-sheet.js:371` |
 
 ### `src/scripts/core/64-rich-text.js` — 23 сутностей
 
