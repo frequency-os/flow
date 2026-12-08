@@ -52,14 +52,16 @@
   /* Пропозиція «розписати з цілей»: НІЧОГО не пише, лише повертає [{ds,h,endH,goalId,name}].
      Правила: від сьогодні до неділі; не більше однієї години цілі на день; не перевищуючи норму дня
      (якщо норму задано); лише вільні години між 9:00 і 21:00 у межах «дня з … до …». */
-  function firstFree(ds,lo,hi,extra){
-    const L=(plData().blocksByDay||{})[ds], bl=(Array.isArray(L)?L:[]).filter(b=>b&&num(b.h)&&num(b.endH)&&b.endH>b.h).concat(extra);
-    for(let h=lo;h+1<=hi;h++){ if(!bl.some(b=>h<b.endH&&h+1>b.h)) return h; }
+  function firstFree(ds,lo,hi,extra,len){
+    len=len||1;
+    const L=(plData().blocksByDay||{})[ds], bl=(Array.isArray(L)?L:[]).filter(b=>b&&num(b.h)&&num(b.endH)&&b.endH>b.h).concat(extra||[]);
+    for(let h=lo;h+len<=hi;h++){ if(!bl.some(b=>h<b.endH&&h+len>b.h)) return h; }
     return -1;
   }
+  function win(){ const p=plData(); return {lo:Math.max(9,num(p.dayStart)?p.dayStart:0), hi:Math.min(21,num(p.dayEnd)?p.dayEnd:24)}; }
   function suggest(ds){
     const st=weekStats(ds), n=norm(), td=ymdLocal(), p=plData(), out=[];
-    const lo=Math.max(9,num(p.dayStart)?p.dayStart:0), hi=Math.min(21,num(p.dayEnd)?p.dayEnd:24);
+    const {lo,hi}=win();
     const used={};
     st.goals.forEach(g=>{
       let need=Math.round((g.target-g.planned)*2)/2;
@@ -74,5 +76,24 @@
     });
     return out;
   }
-  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest};
+  /* Що перенести з перевантаженого дня: останній невиконаний блок цілі (не повтор із шаблону) на день, де вистачає
+     вільних годин за нормою і є вільне вікно. НІЧОГО не пише. Без норми — порожньо. */
+  function moveSuggest(ds){
+    const n=norm(); if(!n) return [];
+    const st=weekStats(ds), td=ymdLocal(), p=plData(), {lo,hi}=win(), out=[], plus={};
+    const room=t=>n[t.i]-t.planned-(plus[t.ds]||0);
+    st.days.forEach(d=>{
+      if(!d.over||d.ds<td) return;
+      const L=(Array.isArray((p.blocksByDay||{})[d.ds])?p.blocksByDay[d.ds]:[]).filter(b=>bh(b)>0&&!b.done&&!b.fromRecur&&b.id!=null).sort((a,b)=>b.h-a.h);
+      for(const b of L){
+        const len=bh(b), tgt=st.days.filter(t=>t.ds>=td&&t.ds!==d.ds&&room(t)>=len).sort((a,c)=>room(c)-room(a))[0];
+        if(!tgt) continue;
+        const h=firstFree(tgt.ds,lo,hi,[],len); if(h<0) continue;
+        plus[tgt.ds]=(plus[tgt.ds]||0)+len;
+        out.push({ds:d.ds,blockId:String(b.id),toDs:tgt.ds,h,endH:h+len,name:String(b.t||''),hours:len}); break;
+      }
+    });
+    return out;
+  }
+  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest,moveSuggest};
 })();

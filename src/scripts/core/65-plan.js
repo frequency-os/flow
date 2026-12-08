@@ -284,14 +284,17 @@
     }
     const goalsH=st.goals.length?`<div class="pn-list pn-glass">${st.goals.map(g=>{ const a=g.planned+prop.filter(p=>p.goalId===g.id).length, c=pnWkColor(g.id);
       return `<div class="pn-wk-g"><span class="pn-dot" style="background:${c}"></span><span class="pn-wk-gn">${esc(g.name)}</span><span class="pn-wk-bar"><i style="width:${Math.min(100,a/g.target*100)}%;background:${c}"></i></span><em class="${a>g.target?'over':a>=g.target?'ok':''}">${a}/${g.target}${hh}</em></div>`; }).join('')}</div>`:'';
-    const over=st.days.filter(d=>d.over&&d.ds>=td).map(d=>`<div class="pn-wk-over">${esc(pnShort(d.ds)+': '+(en?'overloaded by ':'перевантаження на ')+d.over+hh)}</div>`).join('');
+    const mvs=C.moveSuggest(pnDay());
+    const over=st.days.filter(d=>d.over&&d.ds>=td).map(d=>{ const m=mvs.find(x=>x.ds===d.ds);
+      return `<div class="pn-wk-over"><span>${esc(pnShort(d.ds)+': '+(en?'overloaded by ':'перевантаження на ')+d.over+hh)}</span>`
+        +(m?`<button data-pnwkmv="${esc(m.ds+'|'+m.blockId)}">${esc((en?'Move “':'Перенести «')+m.name.slice(0,26)+(en?'” to ':'» на ')+pnShort(m.toDs)+' '+m.h+':00')}</button>`:'')+`</div>`; }).join('');
     const sd=st.days.find(d=>d.ds===sel);
     const sb=((plData().blocksByDay||{})[sel]||[]).filter(b=>b&&b.link&&b.link.goalId!=null&&b.link.type!=='habit'&&typeof b.h==='number').sort((a,b)=>a.h-b.h);
     const detail=`<div class="pn-list pn-glass"><div class="pn-wk-dh"><b>${esc(pnShort(sel))}</b><span>${sd.planned}${sd.norm!=null?' / '+sd.norm:''}${hh}</span><button data-pngo="${sel}">${esc(en?'Open day ›':'Відкрити день ›')}</button></div>`
       +(sb.length?sb.map(b=>`<div class="pn-wk-b${b.done?' done':''}"><span class="pn-dot" style="background:${pnWkColor(String(b.link.goalId))}"></span><span>${esc(b.t||'')}</span><small>${b.h}:00–${b.endH}:00</small></div>`).join(''):`<div class="pn-wk-b"><small>${esc(en?'No goal blocks this day':'У цей день блоків цілей нема')}</small></div>`)+`</div>`;
     const deficit=st.goals.some(g=>g.planned<g.target);
     const act=prop.length
-      ?`<div class="pn-wk-prop pn-glass"><b>${esc(en?'Proposal: +'+prop.length+hh:'Пропозиція: +'+prop.length+hh)}</b><small>${esc(prop.map(p=>pnShort(p.ds)+' '+p.h+':00 · '+p.name).join('  ·  '))}</small><div class="pn-wk-pa"><button data-pnwkclose>${esc(en?'Close':'Закрити')}</button></div></div>`
+      ?`<div class="pn-wk-prop pn-glass"><b>${esc(en?'Proposal: +'+prop.length+hh:'Пропозиція: +'+prop.length+hh)}</b><small>${esc(prop.map(p=>pnShort(p.ds)+' '+p.h+':00 · '+p.name).join('  ·  '))}</small><div class="pn-wk-pa"><button class="p" data-pnwkok>${esc(en?'Accept':'Прийняти')}</button><button data-pnwkclose>${esc(en?'Close':'Закрити')}</button></div></div>`
       :(deficit?`<button class="pn-wk-auto" data-pnwkauto>${esc(en?'Plan from goals':'Розписати з цілей')}</button>`:'');
     const rev=`<button class="pn-wk-revb" data-pnwkrev aria-expanded="${pnWkRev}">${esc(pnWkRev?(en?'Hide summary':'Сховати підсумок'):(en?'Week summary':'Підсумок тижня'))}</button>`
       +(pnWkRev?`<div class="pn-wk-rev pn-glass"><b>${esc((en?'Done ':'Зроблено ')+st.done+(en?' of ':' з ')+st.planned+hh)}${st.planned?' · '+Math.round(st.done/st.planned*100)+'%':''}</b>${st.goals.map(g=>`<div class="pn-wk-g"><span class="pn-dot" style="background:${pnWkColor(g.id)}"></span><span class="pn-wk-gn">${esc(g.name)}</span><em>${g.done}/${g.planned}${hh}</em></div>`).join('')}</div>`:'');
@@ -514,6 +517,26 @@
     on('[data-pnwkauto]',()=>{ const C=window.Capacity; const r=C?C.suggest(pnDay()):[];
       if(!r.length){ try{ plToast(pnLang()==='en'?'No free hours left this week':'Для цього тижня вільних годин не лишилось'); }catch(_){} return; }
       pnWkProp=r; pnWkPropMon=C.weekStats(pnDay()).mon; pnRender(); });
+    on('[data-pnwkok]',async el=>{ const C=window.Capacity, prop=pnWkProp; if(!C||!prop||!prop.length||el.disabled) return;
+      if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      const key=a=>a.map(x=>x.ds+'|'+x.h+'|'+x.goalId).join(';');
+      if(key(C.suggest(pnDay()))!==key(prop)){   // поки пропозиція висіла, години змінились (інший пристрій, інша правка) — показуємо свіжу
+        pnWkProp=C.suggest(pnDay()); if(!pnWkProp.length) pnWkProp=null; pnRender();
+        try{ plToast(pnLang()==='en'?'The plan changed — check the new proposal':'План змінився — перевір нову пропозицію'); }catch(_){} return; }
+      el.disabled=true; const undos=[]; let bad=0, hrs=0;
+      for(const x of prop){   // по одному: кожна дія ядра сама перевіряє зайнятий час і свіжі дані
+        let r=null; try{ r=await window.Core.run('plan.add',{t:x.name,ds:x.ds,h:x.h,endH:x.endH,goalId:x.goalId},{undo:false,quiet:true,wantUndo:true}); }catch(_){}
+        if(r&&r.ok){ hrs+=(x.endH-x.h); if(typeof r.undo==='function') undos.push(r.undo); } else bad++; }
+      pnWkProp=null; pnRender();
+      const en=pnLang()==='en', n=undos.length;
+      if(n&&typeof flowUndoToast==='function') flowUndoToast((en?'Added to the Planner: ':'Додано в План: ')+hrs+(en?' h':' год')+(bad?(en?' · skipped: ':' · не вийшло: ')+bad:''),
+        ()=>{ undos.slice().reverse().forEach(f=>{ try{ f(); }catch(_){} }); pnRender(); }, 8000);
+      else if(bad){ try{ plToast(en?'Nothing was added':'Нічого не додано'); }catch(_){} } });
+    on('[data-pnwkmv]',async el=>{ const C=window.Capacity; if(!C) return; const [ds,bid]=String(el.dataset.pnwkmv).split('|');
+      const m=C.moveSuggest(pnDay()).find(x=>x.ds===ds&&x.blockId===bid); if(!m){ pnRender(); return; }
+      if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      try{ await window.Core.run('plan.edit',{ds:m.ds,blockId:m.blockId,toDs:m.toDs,h:m.h,endH:m.endH}); }catch(_){}
+      pnRender(); });
     on('[data-pnwkclose]',()=>{ pnWkProp=null; pnRender(); });
     on('[data-pnwkrev]',()=>{ pnWkRev=!pnWkRev; pnRender(); });
     on('[data-pncap]',()=>{ try{ if(window.openCapacitySheet) window.openCapacitySheet(); }catch(e){ console.error('pncap',e); } });

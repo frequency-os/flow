@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 123 |
-| Рядків JS | 53167 |
+| Рядків JS | 53219 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13887 |
-| Сутностей верхнього рівня | 4214 |
+| Рядків CSS | 13888 |
+| Сутностей верхнього рівня | 4220 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -97,7 +97,7 @@
 | `src/scripts/core/62-block-store.js` | 248 | 27 |
 | `src/scripts/core/63-widget-sheet.js` | 374 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
-| `src/scripts/core/65-plan.js` | 582 | 81 |
+| `src/scripts/core/65-plan.js` | 605 | 81 |
 | `src/scripts/core/66-year-planner.js` | 1240 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
@@ -111,7 +111,7 @@
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
 | `src/scripts/core/77-mcp-inbox.js` | 336 | 32 |
 | `src/scripts/core/78-now.js` | 180 | 17 |
-| `src/scripts/core/79-capacity.js` | 78 | 13 |
+| `src/scripts/core/79-capacity.js` | 99 | 15 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
@@ -135,7 +135,7 @@
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 83 | 5 |
 | `tools/sync-fake-cloud.js` | 250 | 24 |
-| `tools/test-capacity.mjs` | 41 | 12 |
+| `tools/test-capacity.mjs` | 49 | 16 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 198 | 7 |
 | `tools/test-oauth-lock.mjs` | 345 | 26 |
@@ -201,7 +201,7 @@
 | `src/styles/core/39-folder-canvas.css` | 43 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 200 | 0 |
-| `src/styles/core/42-plan.css` | 297 | 2 |
+| `src/styles/core/42-plan.css` | 298 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 279 | 0 |
@@ -3717,36 +3717,36 @@
 | `pnWkView` | значення | `src/scripts/core/65-plan.js:261` |
 | `pnWkColor` | функція | `src/scripts/core/65-plan.js:262` |
 | `pnWkCapHTML` | функція | `src/scripts/core/65-plan.js:263` |
-| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:300` |
-| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:315` |
-| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:331` |
-| `pnRing` | функція | `src/scripts/core/65-plan.js:344` |
-| `pnHead` | функція | `src/scripts/core/65-plan.js:348` |
-| `pnInboxList` | функція | `src/scripts/core/65-plan.js:365` |
-| `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:369` |
-| `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:370` |
-| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:375` |
-| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:382` |
-| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:391` |
-| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:399` |
-| `pnStrip` | функція | `src/scripts/core/65-plan.js:405` |
-| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:410` |
-| `pnCapLine` | функція | `src/scripts/core/65-plan.js:415` |
-| `pnRender` | функція | `src/scripts/core/65-plan.js:423` |
-| `pnSave` | функція | `src/scripts/core/65-plan.js:453` |
-| `pnSplit` | функція | `src/scripts/core/65-plan.js:454` |
-| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:455` |
-| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:461` |
-| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:467` |
-| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:474` |
-| `pnOpen` | функція | `src/scripts/core/65-plan.js:480` |
-| `pnAddTask` | функція | `src/scripts/core/65-plan.js:498` |
-| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:506` |
-| `pnBind` | функція | `src/scripts/core/65-plan.js:510` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:562` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:563` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:566` |
-| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:581` |
+| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:303` |
+| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:318` |
+| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:334` |
+| `pnRing` | функція | `src/scripts/core/65-plan.js:347` |
+| `pnHead` | функція | `src/scripts/core/65-plan.js:351` |
+| `pnInboxList` | функція | `src/scripts/core/65-plan.js:368` |
+| `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:372` |
+| `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:373` |
+| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:378` |
+| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:385` |
+| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:394` |
+| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:402` |
+| `pnStrip` | функція | `src/scripts/core/65-plan.js:408` |
+| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:413` |
+| `pnCapLine` | функція | `src/scripts/core/65-plan.js:418` |
+| `pnRender` | функція | `src/scripts/core/65-plan.js:426` |
+| `pnSave` | функція | `src/scripts/core/65-plan.js:456` |
+| `pnSplit` | функція | `src/scripts/core/65-plan.js:457` |
+| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:458` |
+| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:464` |
+| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:470` |
+| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:477` |
+| `pnOpen` | функція | `src/scripts/core/65-plan.js:483` |
+| `pnAddTask` | функція | `src/scripts/core/65-plan.js:501` |
+| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:509` |
+| `pnBind` | функція | `src/scripts/core/65-plan.js:513` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:585` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:586` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:589` |
+| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:604` |
 
 ### `src/scripts/core/66-year-planner.js` — 138 сутностей
 
@@ -4113,7 +4113,7 @@
 | `nwRender` | функція | `src/scripts/core/78-now.js:143` |
 | `nwBind` | функція | `src/scripts/core/78-now.js:158` |
 
-### `src/scripts/core/79-capacity.js` — 13 сутностей
+### `src/scripts/core/79-capacity.js` — 15 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4128,8 +4128,10 @@
 | `free` | функція | `src/scripts/core/79-capacity.js:35` |
 | `weekStats` | функція | `src/scripts/core/79-capacity.js:38` |
 | `firstFree` | функція | `src/scripts/core/79-capacity.js:55` |
-| `suggest` | функція | `src/scripts/core/79-capacity.js:60` |
-| `window.Capacity` | обʼєкт | `src/scripts/core/79-capacity.js:77` |
+| `win` | функція | `src/scripts/core/79-capacity.js:61` |
+| `suggest` | функція | `src/scripts/core/79-capacity.js:62` |
+| `moveSuggest` | функція | `src/scripts/core/79-capacity.js:81` |
+| `window.Capacity` | обʼєкт | `src/scripts/core/79-capacity.js:98` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
@@ -4680,7 +4682,7 @@
 | `window.supabase` | обʼєкт | `tools/sync-fake-cloud.js:240` |
 | `writePreload` | функція | `tools/sync-fake-cloud.js:244` |
 
-### `tools/test-capacity.mjs` — 12 сутностей
+### `tools/test-capacity.mjs` — 16 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4696,6 +4698,10 @@
 | `st` | значення | `tools/test-capacity.mjs:25` |
 | `s` | значення | `tools/test-capacity.mjs:31` |
 | `busy` | обʼєкт | `tools/test-capacity.mjs:38` |
+| `p2` | обʼєкт | `tools/test-capacity.mjs:42` |
+| `C2` | значення | `tools/test-capacity.mjs:43` |
+| `mv` | значення | `tools/test-capacity.mjs:44` |
+| `C3` | значення | `tools/test-capacity.mjs:48` |
 
 ### `tools/test-migrations.js` — 58 сутностей
 
