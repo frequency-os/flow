@@ -21,6 +21,8 @@
   /* Валюта конверта (етап 3 валют, 10.10.2026): e.cur — код неголовної валюти; без нього (усі старі) — головна.
      Рух конверта йде в баланс ТІЄЇ Ж валюти: op.cur на віддзеркаленні у finOps. */
   function envCur(e){ const c=e&&e.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }
+  // конверт у валюті, якої Гаманець не веде (08.12.2026: «одна валюта — конверти лише в ній»)
+  function envCurOdd(e){ const c=envCur(e); if(!c) return false; try{ return !wlCurList().includes(c); }catch(_){ return false; } }
   // вільні гроші у валюті c ('' — головна)
   function curFree(c){ try{ return c?curBalance(c):walletBalance(); }catch(_){ return 0; } }
   // додати рух у конверт + віддзеркалити у finOps (вплив на Дохід/Розхід/Баланс)
@@ -830,7 +832,7 @@
         const col=safeColor(e.color,'#5b8def');
         const outs=(e.ops||[]).filter(o=>o.t==='out'&&!o.back).length;
         const kind=e.kind||(e.wishId?'мрія':'ціль');
-        const tags=[`🎯 ${esc(kind)}`]; if(outs) tags.push(`${outs} витрат`); if(envCur(e)) tags.unshift(esc(curSym(envCur(e))));
+        const tags=[`🎯 ${esc(kind)}`]; if(outs) tags.push(`${outs} витрат`); if(envCur(e)) tags.unshift((envCurOdd(e)?'⚠ ':'')+esc(curSym(envCur(e))));
         const cover=e.cover||e.wishImg||'';
         return `<div class="env2 ${(e.wishId||cover)?'wishlinked':''}" style="--ec:${col}" data-envopen="${esc(e.id)}">
           ${cover?`<div class="e2cover" style="background-image:url('${safeImg(cover)}')"></div>`:''}
@@ -963,6 +965,7 @@
         </div>
       </div>
       <div class="e2body">
+        ${envCurOdd(e)?`<div class="e2warn" role="note"><span>Конверт у ${esc(curSym(ec))}, а Гаманець веде лише ${esc(curSym())}.${e.ops.length?' У конверті вже є рухи — створи новий конверт у '+esc(curSym())+' і перенеси гроші.':''}</span>${e.ops.length?'':`<button id="e2CurFix">Перевести в ${esc(curSym())}</button>`}</div>`:''}
         <div class="e2acts">
           <button class="in" id="e2In">+ Поповнити<small>з картки → у конверт</small></button>
           <button class="out" id="e2Out">− Витрата на ціль<small>піде в Розходи</small></button>
@@ -980,6 +983,18 @@
           <button id="e2Del" class="e2del">Видалити</button>
         </div>
       </div>`;
+    { const fx=s.querySelector('#e2CurFix'); if(fx) fx.onclick=()=>{
+      if(e.ops.length){ renderEnvSheet(); return; }
+      // ціль — у старій валюті: перераховуємо за курсом (₴50 000 ≠ €50 000), без курсу — людина вводить сама
+      const was=e.cur, wasGoal=+e.goal||0, r=finLastRate(was)||0;
+      const apply=g=>{ if(e.ops.length||e.cur!==was) return; delete e.cur; e.goal=Math.max(0,Math.round(+g||0)); saveEnvelopes(); renderEnvSheet(); renderFinance();
+        try{ if(typeof flowUndoToast==='function') flowUndoToast('Конверт тепер у '+curSym(),()=>{ if(!e.ops.length&&!e.cur){ e.cur=was; e.goal=wasGoal; saveEnvelopes(); renderEnvSheet(); renderFinance(); } }); }catch(_){} };
+      if(!(wasGoal>0)){ apply(0); return; }
+      const conv=r>0?Math.round(wasGoal*r):0;
+      inputModal({title:conv?'Ціль у '+curSym()+': було '+money(wasGoal,was)+' ≈ '+money(conv)+' за курсом — можна виправити':'Ціль у '+curSym()+' (було '+money(wasGoal,was)+', курсу нема)',
+        value:conv?String(conv):'', placeholder:conv?String(conv):'0',
+        onOk:v=>{ const n=Math.round(parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))); if(!(n>=0&&n<1e9)){ plToast('Введи суму числом'); return; } apply(n); }});
+    }; }
     s.querySelector('#e2In').onclick=()=>{
       const ask=(c)=>inputModal({title:'Поповнити «'+e.name+'» ('+curSym(ec)+')', placeholder:'Сума · вільно '+money(curFree(ec),ec), onOk:(v)=>{
         const n=parseFloat((v||'').replace(',','.').replace(/[^\d.]/g,'')); if(!(n>0)) return;

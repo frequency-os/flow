@@ -138,8 +138,12 @@
           let cat='';
           if(type==='out'&&inp.cat!=null&&String(inp.cat).trim()!==''&&typeof wlCatKey==='function'){
             const ck=wlCatKey(inp.cat);
-            if(ck===null){ if(by!=='human') return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+WL_CATS.map(c=>c.k+' ('+c.uk+')').join(', '),'No category “'+caFlowTxt(inp.cat,30)+'”. Available: '+WL_CATS.map(c=>c.k).join(', '))}; }
+            if(ck===null){ if(by!=='human') return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+caCatList(),'No category “'+caFlowTxt(inp.cat,30)+'”. Available: '+caCatList())}; }
             else cat=ck; }
+          /* категорія обовʼязкова (08.12.2026): Флоу чи Claude без cat — здогадка з підпису, не вийшло — помилка з переліком */
+          if(type==='out'&&!cat&&typeof wlCatGuess==='function'){
+            cat=wlCatGuess(caStr(inp.label,80)||'');
+            if(!cat&&by!=='human') return {why:caL('Вкажи категорію витрати (cat): '+caCatList(),'Set the expense category (cat): '+caCatList())}; }
           const label=caStr(inp.label,80)||caStr(inp.env,60)||(cat?wlCatName(cat):'')||caT(type);
           const cur=(inp.cur&&curOk(inp.cur)&&inp.cur!==mainCur())?String(inp.cur):'';
           const goalId=(!cur&&inp.goalId&&wlGoal(inp.goalId))?String(inp.goalId):'';
@@ -173,6 +177,8 @@
         }
       };
     }
+    // перелік категорій для помилок: «food (Продукти), …» — з усіма своїми категоріями
+    function caCatList(){ try{ return wlCatsAll().map(c=>c.k+' ('+caFlowTxt(c.uk,20)+')').join(', '); }catch(_){ return ''; } }
     ACTIONS['money.income']=caMoney('in');
     ACTIONS['money.expense']=caMoney('out');
 
@@ -1579,12 +1585,45 @@
         const inn={id:id+'i', type:'in', amount:v.amount, label:'← '+v.fn, date:v.date, card:WALLET_ID, _tr:true, _xfer:id};
         if(v.from!=='main') out.acc=v.from; if(v.to!=='main') inn.acc=v.to;
         const ops=[out,inn];
-        if(v.fee>0){ const fo={id:id+'f', type:'out', amount:v.fee, label:'Комісія: '+v.fn+' → '+v.tn, date:v.date, card:WALLET_ID};
+        if(v.fee>0){ const fo={id:id+'f', type:'out', amount:v.fee, label:'Комісія: '+v.fn+' → '+v.tn, date:v.date, card:WALLET_ID, cat:'fee'};   // комісія — витрата з категорією «Комісія»
           if(v.from!=='main') fo.acc=v.from; ops.push(fo); }
         ops.forEach(o=>finOps.push(o)); saveFinOps(); caFresh();
         return { msg:caL('Переказано '+money(v.amount)+' «'+caOne(v.fn)+'» → «'+caOne(v.tn)+'»'+(v.fee?' · комісія '+money(v.fee):''),'Transferred '+money(v.amount)), key:id,
           undo(){ if(!caReady(['fin_ops'])) return; const ids=new Set(ops.map(o=>o.id)); const n0=finOps.length;
             finOps=finOps.filter(o=>!(o&&ids.has(o.id))); if(finOps.length!==n0){ saveFinOps(); caFresh(); } } };
+      }
+    };
+
+    /* money.reconcile — «Звірити баланс» (08.12.2026): людина каже, скільки насправді на рахунку (acc) чи в балансі валюти (cur),
+       застосунок пише різницю одним записом-коригуванням (_adj, _tr: не дохід і не витрата місяця — лише вирівнює баланс).
+       Різниці нема — нічого не пише. «Скасувати» прибирає коригування. */
+    ACTIONS['money.reconcile']={
+      id:'money.reconcile', fields:{real:'number', acc:'id?', cur:'code?'}, keys:['fin_ops','fin_accounts'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const real=Math.round((+inp.real)*100)/100; if(!Number.isFinite(real)||Math.abs(real)>=1e9) return {why:caL('Вкажи реальну суму','Enter the real amount')};
+        const cur=inp.cur?String(inp.cur).toUpperCase():'';
+        if(cur&&cur!==mainCur()){
+          if(typeof wlCurList!=='function'||!wlCurList().includes(cur)) return {why:caL('Такого балансу нема','No such balance')};
+          const was=Math.round(curBalance(cur)*100)/100;
+          return {val:{real, was, diff:Math.round((real-was)*100)/100, acc:'', cur, name:curSym(cur)+' '+((CUR_LIST[cur]||{}).n||cur)}};
+        }
+        const a=accById(String(inp.acc||'main')); if(!a||a.ghost) return {why:caL('Рахунку нема. Є: ','No such account. Available: ')+accList().filter(x=>!x.ghost).map(x=>x.id+' «'+caFlowTxt(x.name,20)+'»').join(', ')};
+        const was=Math.round(accBalance(a.id)*100)/100;
+        return {val:{real, was, diff:Math.round((real-was)*100)/100, acc:a.id, cur:'', name:String(a.name||'')}};
+      },
+      say(v){ const c=v.cur||undefined;
+        return v.diff===0?caL('«'+caFlowTxt(v.name,20)+'»: '+money(v.real,c)+' — уже збігається','“'+caFlowTxt(v.name,20)+'” already matches')
+          :caL('Звірка «'+caFlowTxt(v.name,20)+'»: було '+money(v.was,c)+', насправді '+money(v.real,c)+' → коригування '+(v.diff>0?'+':'−')+money(Math.abs(v.diff),c),
+            'Reconcile “'+caFlowTxt(v.name,20)+'”: '+money(v.was,c)+' → '+money(v.real,c)); },
+      run(v){
+        if(v.diff===0){ return {msg:this.say(v), key:''}; }
+        const op={id:'adj_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), type:v.diff>0?'in':'out', amount:Math.abs(v.diff),
+          label:'Звірка балансу', date:ymdLocal(), card:WALLET_ID, _tr:true, _adj:true};
+        if(v.acc&&v.acc!=='main') op.acc=v.acc; if(v.cur) op.cur=v.cur;
+        finOps.push(op); saveFinOps(); caFresh();
+        return { msg:this.say(v), key:op.id,
+          undo(){ if(!caReady(['fin_ops'])) return; const n0=finOps.length; finOps=finOps.filter(o=>!(o&&o.id===op.id)); if(finOps.length!==n0){ saveFinOps(); caFresh(); } } };
       }
     };
 

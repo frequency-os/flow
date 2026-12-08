@@ -93,6 +93,8 @@ async function pageMain() {
     if (o.env) { const b = [...ov.querySelectorAll('[data-wlenvp]')].find(b => b.textContent.includes(o.env)); if (b) b.click(); await W(30); }
     if (o.src) { const b = ov.querySelector(`[data-wlsrc="${o.src}"]`); if (b) b.click(); await W(30); }
     if (o.mis) { const b = [...ov.querySelectorAll('[data-wlg]')].find(b => b.textContent.includes(o.mis)); if (b) b.click(); await W(30); }
+    // категорія витрати обовʼязкова (08.12.2026) — вибираємо чип, як людина
+    if (type === 'out') { const b = q(`[data-wlct="${o.cat || 'other'}"]`); if (b) b.click(); await W(30); }
     q('[data-wlok]').click(); await W(300); closeAll(); };
   await op('in', 30000, 'Зарплата', { src: 'main' });
   envelopes.push({ id: 'env_t_food', name: 'Продукти', emoji: '🛒', color: '#5b8def', goal: 3000, saved: 0, ops: [], kind: 'витрати' });
@@ -106,8 +108,8 @@ async function pageMain() {
   for (const ds of days) { setDay(ds);
     for (const b of jnDayBlocks(ds)) { const g = jnBlockGoal(b), name = ((goalsData.goals || []).find(x => String(x.id) === g) || {}).name;
       if (name === 'Бренд') { flip = !flip; if (!flip) continue; } jnToggleBlock(b); }
-    if (ds === '2026-11-03') await op('out', 200, 'Продукти', { env: 'Продукти' });
-    if (ds === '2026-11-04') await op('out', 1200, 'Ремонт крана', { env: 'Житло' });   // конверт порожній
+    if (ds === '2026-11-03') await op('out', 200, 'Продукти', { env: 'Продукти', cat: 'food' });
+    if (ds === '2026-11-04') await op('out', 1200, 'Ремонт крана', { env: 'Житло', cat: 'home' });   // конверт порожній
     if (ds === '2026-11-06') { await op('out', 500, 'Реклама', { mis: 'Бренд' }); await op('in', 1800, 'Продаж 1', { src: 'extra', mis: 'Shopify' }); }
     if (ds === '2026-11-08') await op('in', 2400, 'Продаж 2', { src: 'extra', mis: 'Shopify' });
   }

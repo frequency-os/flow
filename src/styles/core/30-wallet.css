@@ -329,3 +329,8 @@
   .wl-rem-a button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 8px;display:grid;place-items:center;text-align:center;border-radius:13px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--text);}
   .wl-rem-a button.pri{background:var(--text);color:var(--bg,#0b0f17);border-color:var(--text);}
   .wl-rem-a button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* категорія обовʼязкова (08.12.2026): без вибору — ряд чипів коротко підсвічується */
+  .wl-need{animation:wlNeed .9s ease 2;border-radius:14px;}
+  @keyframes wlNeed{0%,100%{box-shadow:0 0 0 0 transparent;}50%{box-shadow:0 0 0 2px var(--accent);}}
+  @media (prefers-reduced-motion:reduce){ .wl-need{animation:none;box-shadow:0 0 0 2px var(--accent);} }

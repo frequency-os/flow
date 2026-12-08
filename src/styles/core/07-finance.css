@@ -617,3 +617,8 @@
 .hb-big{min-height:44px;border-radius:12px;border:0;background:rgba(91,84,224,.14);color:inherit;font-weight:650;font-size:14px;cursor:pointer;}
 .hb-big.on{background:var(--c);color:#111;}
 .hb-empty{font-size:13px;line-height:1.45;opacity:.7;padding:14px;border:1px dashed rgba(128,128,150,.35);border-radius:16px;}
+
+  /* конверт у валюті, якої Гаманець не веде (08.12.2026) */
+  .e2warn{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);font:600 12.5px/1.4 Manrope;color:var(--text);}
+  .e2warn span{flex:1;}
+  .e2warn button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--text);font:700 12px Manrope;cursor:pointer;}
