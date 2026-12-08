@@ -810,6 +810,14 @@
     else if(act==='hstyle'){var hid=bmId;closeBmenu();openHeadingStyleSheet(hid);return;}
     else if(act==='layout'){var lid=bmId;closeBmenu();openLayoutSheet(lid);return;}
     /* «Копія в іншу папку…» (01.12.2026): шторка вибору з 36-chats.js; поточну папку (і її підсторінки __sp_) не пропонуємо */
+    /* «Перенести в папку…» (08.12.2026): та сама шторка-дерево з 36-chats.js, але блок не копіюється, а переїжджає
+       (той самий обʼєкт — id лишаються). Перенос і «Скасувати» робить 36-chats.js: тут лише віддаємо масив і блок */
+    else if(act==='movefolder'){
+      var mvBlk=loc.block, mvArr=loc.arr, mvKey=''; try{ mvKey=String(bridge().curKey()||'').split('__sp_')[0]; }catch(_){}
+      closeBmenu();
+      if(typeof window.__fhMoveToFolder==='function') setTimeout(function(){ window.__fhMoveToFolder(mvKey,mvArr,mvBlk); },200);
+      return;
+    }
     else if(act==='tofolder'){
       var cBlk=loc.block, ck=''; try{ ck=String(bridge().curKey()||'').split('__sp_')[0]; }catch(_){}
       closeBmenu();

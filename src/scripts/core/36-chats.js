@@ -1436,6 +1436,58 @@
   const FH_COPY_MAX=400000;
   /* «Копія в іншу папку…» з меню блока в «Документі» (03-premium-pack.js, bmRun) — та сама шторка, що й у вигляді «Чат» */
   window.__fhCopyToFolder=function(fk,b){ if(b) fhPickFolder(fk,b); };
+  /* ── «Перенести в папку…» (08.12.2026) ──
+     Не копія, а переїзд: той самий обʼєкт блока (id, час, звʼязки з Планером лишаються), у вихідній папці його більше нема.
+     Усе в одному saveBoard(): fhCommit() пише ВСЮ дошку, тож блок не може опинитись «ні там, ні там» —
+     у гіршому разі (хмара підмінила дошку) лишається дубль, а не втрата. Підпапки показуємо деревом із відступом. */
+  function fhTreeKeys(skip){
+    const all=[...new Set([...orderedFolderKeys(),...Object.keys(folders)])]
+      .filter(k=>k!==skip&&folders[k]&&String(k).indexOf('__sp_')<0&&(typeof folderVisible!=='function'||folderVisible(k)));
+    const set=new Set(all), kids={}, roots=[];
+    all.forEach(k=>{ const p=folders[k].parent; if(p&&p!==k&&set.has(p)) (kids[p]=kids[p]||[]).push(k); else roots.push(k); });
+    const out=[], seen=new Set();
+    const walk=(k,d)=>{ if(seen.has(k)||d>12) return; seen.add(k); out.push([k,d]); (kids[k]||[]).forEach(c=>walk(c,d+1)); };
+    // підпапки самої папки, з якої переносимо, — найімовірніша ціль: першими й з «↳» (батька в списку нема, тож інакше вони стояли б серед кореневих)
+    const own=new Set(skip?all.filter(k=>folders[k].parent===skip):[]);
+    own.forEach(k=>walk(k,1));
+    roots.filter(k=>!own.has(k)).forEach(k=>walk(k,0));
+    return out;
+  }
+  function fhArrLive(root,arr){ if(!root||!arr) return false; if(root===arr) return true; let ok=false; fhWalk(root,x=>{ if(x.children===arr) ok=true; }); return ok; }
+  function fhMovePick(fk,arr,b){
+    const rows=fhTreeKeys(fk);
+    if(!rows.length){ chToast('Інших папок ще нема'); return; }
+    chSheet('Перенести в папку',`<div class="ch-pick fh-list">${rows.map(([k,d])=>`<button class="ch-sheet-row" data-pick="${esc(k)}" style="padding-left:${14+d*20}px"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${d?'↳ ':''}${esc(folders[k].name)}</span></button>`).join('')}</div>`,
+      (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); fhMoveBlock(fk,arr,b,x.dataset.pick); }));
+  }
+  function fhMoveBlock(fk,arr,b,to){
+    if(!to||!folders[to]||!b||!Array.isArray(arr)) return;
+    // пишемо лише в прочитану дошку (як fhAiMove): інакше звірка з хмарою «воскресить» блок у вихідній папці
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+    const root=fhBridge()&&fhBridge().getBlocks();
+    const at=arr.indexOf(b);
+    if(!root||!fhArrLive(root,arr)||at<0){ chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; }
+    const wasRoot=(root===arr), toName=folders[to].name;
+    let ck=''; try{ ck=fhBridge().curKey(); }catch(_){}
+    const cv=b.cv; delete b.cv;   // cv — місце на полотні вихідної папки (61-folder-canvas.js): у новій папці блок ляже сам
+    if(!Array.isArray(boards[to])) boards[to]=[];
+    boards[to].push(b); arr.splice(at,1);
+    fhCommit(); chHaptic('medium');
+    const undo=()=>{
+      const t=boards[to], j=Array.isArray(t)?t.indexOf(b):-1;
+      // хмара за ці секунди підмінила дошку — блок лишився там, де його показує хмара; кажемо чесно
+      if(j<0){ chToast('Не вдалося повернути — запис лишився в «'+toName+'»'); return; }
+      let open=''; try{ open=fhBridge().curKey(); }catch(_){}
+      const cur=fhBridge()&&fhBridge().getBlocks();
+      if(open===ck&&cur&&fhArrLive(cur,arr)){ t.splice(j,1); arr.splice(Math.min(at,arr.length),0,b); if(cv!=null) b.cv=cv; fhCommit(); return; }
+      if(wasRoot&&ck&&Array.isArray(boards[ck])){   // відкрито іншу сторінку — повертаємо у верхній рівень вихідної дошки
+        t.splice(j,1); boards[ck].splice(Math.min(at,boards[ck].length),0,b); if(cv!=null) b.cv=cv;
+        saveBoard(); try{ if(window.__pgRender) window.__pgRender(); }catch(_){} fhSoon(); return; }
+      chToast('Відкрий вихідну папку й поверни вручну — запис у «'+toName+'»');   // вкладений блок: куди класти, уже не видно
+    };
+    try{ if(window.flowUndoToast) window.flowUndoToast('Перенесено в «'+toName+'»',undo,7000); else chToast('Перенесено в «'+toName+'»'); }catch(_){}
+  }
+  window.__fhMoveToFolder=function(fk,arr,b){ if(b) fhMovePick(fk,arr,b); };
   function fhPickChat(b){
     if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
     chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,

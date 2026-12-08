@@ -271,7 +271,7 @@
       // повне меню блока: перенос (01.12.2026)
       'Вгору':'Move up', 'Вниз':'Move down', 'На початок':'Move to top', 'В кінець':'Move to bottom',
       'Блок уже нагорі':'Already at the top', 'Блок уже внизу':'Already at the bottom',
-      'Копія в іншу папку…':'Copy to another folder…',
+      'Копія в іншу папку…':'Copy to another folder…', 'Перенести в папку…':'Move to folder…', 'Перенести в папку':'Move to folder',
       'Редагувати':'Edit', 'Додати':'Add', 'Назад':'Back', 'Закрити':'Close',
       'Так':'Yes', 'Ні':'No', 'Підтвердити':'Confirm',
       // ── дашборд ──

@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 123 |
-| Рядків JS | 53219 |
+| Рядків JS | 53279 |
 | Файлів CSS | 59 |
 | Рядків CSS | 13888 |
-| Сутностей верхнього рівня | 4220 |
+| Сутностей верхнього рівня | 4225 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -66,7 +66,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 709 | 65 |
-| `src/scripts/core/36-chats.js` | 1524 | 171 |
+| `src/scripts/core/36-chats.js` | 1576 | 176 |
 | `src/scripts/core/37-ai-privacy.js` | 204 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
@@ -114,7 +114,7 @@
 | `src/scripts/core/79-capacity.js` | 99 | 15 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1219 | 63 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1227 | 63 |
 | `src/scripts/page-editor/04-table.js` | 224 | 25 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 858 | 48 |
@@ -2256,7 +2256,7 @@
 | `chVoice` | функція | `src/scripts/core/35-channel.js:664` |
 | `chSheet` | функція | `src/scripts/core/35-channel.js:695` |
 
-### `src/scripts/core/36-chats.js` — 171 сутностей
+### `src/scripts/core/36-chats.js` — 176 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2425,12 +2425,17 @@
 | `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1423` |
 | `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1436` |
 | `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1438` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1439` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1448` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1466` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1475` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1490` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1500` |
+| `fhTreeKeys` | функція | `src/scripts/core/36-chats.js:1443` |
+| `fhArrLive` | функція | `src/scripts/core/36-chats.js:1456` |
+| `fhMovePick` | функція | `src/scripts/core/36-chats.js:1457` |
+| `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1463` |
+| `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1490` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1491` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1500` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1518` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1527` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1542` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1552` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 20 сутностей
 
@@ -4278,24 +4283,24 @@
 | `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:748` |
 | `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:758` |
 | `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:763` |
-| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:825` |
-| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:831` |
-| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:844` |
-| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:877` |
-| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:878` |
-| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:883` |
-| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:892` |
-| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:893` |
-| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:907` |
-| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:910` |
-| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:929` |
-| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:931` |
-| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:934` |
-| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:941` |
-| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:956` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1198` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1199` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1204` |
+| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:833` |
+| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:839` |
+| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:852` |
+| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:885` |
+| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:886` |
+| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:891` |
+| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:900` |
+| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:901` |
+| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:915` |
+| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:918` |
+| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:937` |
+| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:939` |
+| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:942` |
+| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:949` |
+| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:964` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1206` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1207` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1212` |
 
 ### `src/scripts/page-editor/04-table.js` — 25 сутностей
 
