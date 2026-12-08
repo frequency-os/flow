@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-07-2250-d5e53e3';
+  var BUILD='2026-12-08-0928-e8c1de9';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10471,6 +10471,47 @@
   .cap-c b{font-size:16px;font-weight:700;min-height:24px;}
   .cap-c button{width:100%;min-height:40px;border:1px solid var(--line);background:var(--field,var(--bg));border-radius:12px;font-size:18px;font-weight:700;color:var(--text);cursor:pointer;}
   .cap-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+  /* Тиждень: години й ємність (крок 2) */
+  .pn-wk{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .pn-wk-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .pn-wk-chips span{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--pn-on);color:var(--pn-tx);}
+  .pn-wk-cols{display:flex;gap:6px;padding:12px 10px 8px;}
+  .pn-wk-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer;padding:0;min-height:44px;color:var(--pn-tx2);}
+  .pn-wk-in{position:relative;width:100%;height:132px;display:flex;align-items:flex-end;}
+  .pn-wk-in u{position:absolute;left:-3px;right:-3px;border-top:1px dashed var(--pn-tx3);}
+  .pn-wk-st{width:100%;max-height:132px;border-radius:6px;overflow:hidden;display:flex;flex-direction:column-reverse;}
+  .pn-wk-st.over{box-shadow:0 0 0 1.5px #e5484d;}
+  .pn-wk-st i{display:block;}
+  .pn-wk-p{opacity:.45;border-top:1px dashed #fff;}
+  .pn-wk-col b{font-size:11px;font-weight:600;}
+  .pn-wk-col.td b{color:var(--pn-acc);}
+  .pn-wk-col.sel .pn-wk-st{outline:2px solid var(--pn-acc);outline-offset:2px;}
+  .pn-wk-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:5px 14px;border:0;background:transparent;cursor:pointer;text-align:left;}
+  .pn-wk-row.sel{background:var(--pn-on);}
+  .pn-wk-tl{position:relative;flex:1;height:22px;border-radius:7px;background:var(--pn-on);}
+  .pn-wk-tl i{position:absolute;top:0;bottom:0;border-radius:6px;}
+  .pn-ct.over{color:#e5484d;font-weight:650;}
+  .pn-wk-g{display:flex;align-items:center;gap:8px;padding:8px 14px;}
+  .pn-wk-g+.pn-wk-g{border-top:1px solid var(--pn-sep);}
+  .pn-wk-gn{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pn-wk-bar{width:84px;height:6px;border-radius:3px;background:var(--pn-on);overflow:hidden;flex:none;}
+  .pn-wk-bar i{display:block;height:100%;}
+  .pn-wk-g em{font-style:normal;font-size:12.5px;color:var(--pn-tx2);min-width:62px;text-align:right;}
+  .pn-wk-g em.over{color:#e5484d;} .pn-wk-g em.ok{color:#2f9e44;}
+  .pn-wk-over{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(229,72,77,.12);color:#e5484d;font-size:13.5px;font-weight:600;}
+  .pn-wk-over button{align-self:flex-start;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:#e5484d;color:#fff;font-weight:650;font-size:13px;cursor:pointer;}
+  .pn-wk-dh{display:flex;align-items:center;gap:8px;padding:10px 14px;}
+  .pn-wk-dh span{flex:1;font-size:12.5px;color:var(--pn-tx2);}
+  .pn-wk-dh button{border:0;background:transparent;color:var(--pn-acc);font-weight:650;font-size:13px;cursor:pointer;min-height:36px;}
+  .pn-wk-b{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--pn-sep);font-size:14px;}
+  .pn-wk-b.done{opacity:.55;}
+  .pn-wk-b span:nth-child(2){flex:1;min-width:0;}
+  .pn-wk-auto{min-height:46px;border:0;border-radius:14px;background:var(--pn-acc);color:#fff;font-weight:650;font-size:14px;cursor:pointer;}
+  .pn-wk-prop{display:flex;flex-direction:column;gap:6px;padding:12px 14px;}
+  .pn-wk-prop small{color:var(--pn-tx2);line-height:1.5;}
+  .pn-wk-pa{display:flex;gap:8px;} .pn-wk-pa button.p{background:var(--pn-acc);border-color:var(--pn-acc);color:#fff;} .pn-wk-pa button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--pn-cbd);background:var(--pn-card);color:var(--pn-tx);font-weight:600;cursor:pointer;}
+  .pn-wk-revb{min-height:44px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:14px;color:var(--pn-tx);font-weight:650;cursor:pointer;}
+  .pn-wk-rev{padding:10px 0 4px;} .pn-wk-rev>b{display:block;padding:0 14px 4px;}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Вигляд Н1 «Герой цілі» (етап 6): яскраве одне — фото мрії в героях; пігулки, плитки, дорога й Флоу — тихі, на токенах.
      Телефон — одна колонка; ≥1024px — дві: ліворуч герой і плитки, праворуч темп, трекери, тиждень, дорога. */
@@ -49446,10 +49487,53 @@
   }
 
   /* ─── Тиждень · Місяць · Рік ─── */
+  /* ─── Тиждень: години й ємність (07.12.2026, крок 2 «одного планера», частина 1 — лише перегляд) ─── */
+  let pnWkView='goals', pnWkSel='', pnWkProp=null, pnWkPropMon='', pnWkRev=false;
+  function pnWkColor(id){ try{ const g=jnGoalById(id); return g?safeColor(g.color,'#8e8e93'):'#8e8e93'; }catch(_){ return '#8e8e93'; } }
+  function pnWkCapHTML(){
+    const C=window.Capacity; if(!C) return '';
+    const L=pnLang(), en=L==='en', hh=en?' h':' год', st=C.weekStats(pnDay()), td=pnToday();
+    if(st.cap===null&&!st.goals.length) return `<button class="pn-cap pn-cap-set" data-pncap>${esc(en?'Set your goal hours ›':'Задай свої години на цілі ›')}</button>`;
+    if(pnWkProp&&pnWkPropMon!==st.mon){ pnWkProp=null; }
+    const prop=pnWkProp||[], sel=(pnWkSel&&st.days.some(d=>d.ds===pnWkSel))?pnWkSel:(st.days.find(d=>d.today)||st.days[0]).ds;
+    const U=14, free=st.cap!==null?Math.max(0,st.cap-st.planned-prop.length):null;
+    const chips=`<div class="pn-wk-chips">${free!==null?`<span>${esc(en?'Free ':'Вільно ')}${free}${hh}</span>`:''}<span>${esc(en?'Done ':'Зроблено ')}${st.done}${hh}</span></div>`;
+    const seg=`<div class="pn-chips" role="group">${[['goals',en?'By goals':'За цілями'],['hours',en?'By hours':'По годинах']].map(([k,t])=>`<button class="${pnWkView===k?'on':''}" data-pnwkvw="${k}" aria-pressed="${pnWkView===k}">${esc(t)}</button>`).join('')}</div>`;
+    let body;
+    if(pnWkView==='goals'){
+      body=`<div class="pn-wk-cols pn-glass">${st.days.map((d,i)=>{
+        const segs=Object.keys(d.byGoal).map(id=>`<i style="height:${d.byGoal[id]*U}px;background:${pnWkColor(id)};opacity:${d.past?.55:1}"></i>`).join('')
+          +prop.filter(p=>p.ds===d.ds).map(p=>`<i class="pn-wk-p" style="height:${U}px;background:${pnWkColor(p.goalId)}"></i>`).join('');
+        return `<button class="pn-wk-col${d.ds===sel?' sel':''}${d.today?' td':''}" data-pnwkd="${d.ds}" aria-label="${esc(PN_DOW[L][i]+' '+(+d.ds.slice(8))+': '+d.planned+hh)}"><span class="pn-wk-in">${d.norm!=null?`<u style="bottom:${d.norm*U}px"></u>`:''}<span class="pn-wk-st${d.over?' over':''}">${segs}</span></span><b>${PN_DOW[L][i]}</b></button>`; }).join('')}</div>`;
+    }else{
+      body=`<div class="pn-list pn-glass">${st.days.map((d,i)=>{
+        const bl=((plData().blocksByDay||{})[d.ds]||[]).filter(b=>b&&typeof b.h==='number'&&typeof b.endH==='number'&&b.endH>b.h);
+        const strip=bl.map(b=>`<i style="left:${Math.max(0,(b.h-8)/14*100)}%;width:${Math.max(2,(b.endH-b.h)/14*100)}%;background:${b.link&&b.link.goalId!=null?pnWkColor(String(b.link.goalId)):'var(--pn-tx3)'};opacity:${(b.done||d.past)?.55:1}"></i>`).join('')
+          +prop.filter(p=>p.ds===d.ds).map(p=>`<i class="pn-wk-p" style="left:${Math.max(0,(p.h-8)/14*100)}%;width:${100/14}%;background:${pnWkColor(p.goalId)}"></i>`).join('');
+        return `<button class="pn-wk-row${d.ds===sel?' sel':''}${d.today?' td':''}" data-pnwkd="${d.ds}"><span class="pn-dn">${PN_DOW[L][i]}<b>${+d.ds.slice(8)}</b></span><span class="pn-wk-tl">${strip}</span><span class="pn-ct${d.over?' over':''}">${d.planned}${d.norm!=null?'/'+d.norm:''}</span></button>`; }).join('')}</div>`;
+    }
+    const goalsH=st.goals.length?`<div class="pn-list pn-glass">${st.goals.map(g=>{ const a=g.planned+prop.filter(p=>p.goalId===g.id).length, c=pnWkColor(g.id);
+      return `<div class="pn-wk-g"><span class="pn-dot" style="background:${c}"></span><span class="pn-wk-gn">${esc(g.name)}</span><span class="pn-wk-bar"><i style="width:${Math.min(100,a/g.target*100)}%;background:${c}"></i></span><em class="${a>g.target?'over':a>=g.target?'ok':''}">${a}/${g.target}${hh}</em></div>`; }).join('')}</div>`:'';
+    const mvs=C.moveSuggest(pnDay());
+    const over=st.days.filter(d=>d.over&&d.ds>=td).map(d=>{ const m=mvs.find(x=>x.ds===d.ds);
+      return `<div class="pn-wk-over"><span>${esc(pnShort(d.ds)+': '+(en?'overloaded by ':'перевантаження на ')+d.over+hh)}</span>`
+        +(m?`<button data-pnwkmv="${esc(m.ds+'|'+m.blockId)}">${esc((en?'Move “':'Перенести «')+m.name.slice(0,26)+(en?'” to ':'» на ')+pnShort(m.toDs)+' '+m.h+':00')}</button>`:'')+`</div>`; }).join('');
+    const sd=st.days.find(d=>d.ds===sel);
+    const sb=((plData().blocksByDay||{})[sel]||[]).filter(b=>b&&b.link&&b.link.goalId!=null&&b.link.type!=='habit'&&typeof b.h==='number').sort((a,b)=>a.h-b.h);
+    const detail=`<div class="pn-list pn-glass"><div class="pn-wk-dh"><b>${esc(pnShort(sel))}</b><span>${sd.planned}${sd.norm!=null?' / '+sd.norm:''}${hh}</span><button data-pngo="${sel}">${esc(en?'Open day ›':'Відкрити день ›')}</button></div>`
+      +(sb.length?sb.map(b=>`<div class="pn-wk-b${b.done?' done':''}"><span class="pn-dot" style="background:${pnWkColor(String(b.link.goalId))}"></span><span>${esc(b.t||'')}</span><small>${b.h}:00–${b.endH}:00</small></div>`).join(''):`<div class="pn-wk-b"><small>${esc(en?'No goal blocks this day':'У цей день блоків цілей нема')}</small></div>`)+`</div>`;
+    const deficit=st.goals.some(g=>g.planned<g.target);
+    const act=prop.length
+      ?`<div class="pn-wk-prop pn-glass"><b>${esc(en?'Proposal: +'+prop.length+hh:'Пропозиція: +'+prop.length+hh)}</b><small>${esc(prop.map(p=>pnShort(p.ds)+' '+p.h+':00 · '+p.name).join('  ·  '))}</small><div class="pn-wk-pa"><button class="p" data-pnwkok>${esc(en?'Accept':'Прийняти')}</button><button data-pnwkclose>${esc(en?'Close':'Закрити')}</button></div></div>`
+      :(deficit?`<button class="pn-wk-auto" data-pnwkauto>${esc(en?'Plan from goals':'Розписати з цілей')}</button>`:'');
+    const rev=`<button class="pn-wk-revb" data-pnwkrev aria-expanded="${pnWkRev}">${esc(pnWkRev?(en?'Hide summary':'Сховати підсумок'):(en?'Week summary':'Підсумок тижня'))}</button>`
+      +(pnWkRev?`<div class="pn-wk-rev pn-glass"><b>${esc((en?'Done ':'Зроблено ')+st.done+(en?' of ':' з ')+st.planned+hh)}${st.planned?' · '+Math.round(st.done/st.planned*100)+'%':''}</b>${st.goals.map(g=>`<div class="pn-wk-g"><span class="pn-dot" style="background:${pnWkColor(g.id)}"></span><span class="pn-wk-gn">${esc(g.name)}</span><em>${g.done}/${g.planned}${hh}</em></div>`).join('')}</div>`:'');
+    return `<div class="pn-wk">${chips}${seg}${body}${act}${goalsH}${over}${detail}${rev}</div>`;
+  }
   function pnWeekHTML(){
     const p=plData(), mon=pnMon(pnDay()), td=pnToday(), L=pnLang();
+    let html=pnWkCapHTML();
     const wt=(p.tasks||[]).filter(t=>t&&t.scope==='week'&&!t.slotted);
-    let html='';
     if(wt.length) html+=`<div class="pn-lbl"><span>${esc(pnT('weekTasks'))}</span><span>${wt.filter(t=>t.done).length}/${wt.length}</span></div>
       <div class="pn-list pn-glass">${wt.map(t=>{ const it={kind:'w',ref:t,id:String(t.id),t:t.t||'',done:!!t.done,folder:t.folder||'',h:null};
         return `<div class="pn-row${it.done?' done':''}">${pnCheck(it)}<span class="pn-tx"><span class="pn-t">${esc(it.t)}</span>${pnMeta(it)}</span></div>`; }).join('')}</div>`;
@@ -49658,6 +49742,33 @@
   }
   function pnBind(c){
     const on=(sel,fn)=>c.querySelectorAll(sel).forEach(el=>el.onclick=e=>{ e.stopPropagation(); fn(el,e); });
+    on('[data-pnwkvw]',el=>{ pnWkView=el.dataset.pnwkvw; pnRender(); });
+    on('[data-pnwkd]',el=>{ pnWkSel=el.dataset.pnwkd; pnRender(); });
+    on('[data-pnwkauto]',()=>{ const C=window.Capacity; const r=C?C.suggest(pnDay()):[];
+      if(!r.length){ try{ plToast(pnLang()==='en'?'No free hours left this week':'Для цього тижня вільних годин не лишилось'); }catch(_){} return; }
+      pnWkProp=r; pnWkPropMon=C.weekStats(pnDay()).mon; pnRender(); });
+    on('[data-pnwkok]',async el=>{ const C=window.Capacity, prop=pnWkProp; if(!C||!prop||!prop.length||el.disabled) return;
+      if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      const key=a=>a.map(x=>x.ds+'|'+x.h+'|'+x.goalId).join(';');
+      if(key(C.suggest(pnDay()))!==key(prop)){   // поки пропозиція висіла, години змінились (інший пристрій, інша правка) — показуємо свіжу
+        pnWkProp=C.suggest(pnDay()); if(!pnWkProp.length) pnWkProp=null; pnRender();
+        try{ plToast(pnLang()==='en'?'The plan changed — check the new proposal':'План змінився — перевір нову пропозицію'); }catch(_){} return; }
+      el.disabled=true; const undos=[]; let bad=0, hrs=0;
+      for(const x of prop){   // по одному: кожна дія ядра сама перевіряє зайнятий час і свіжі дані
+        let r=null; try{ r=await window.Core.run('plan.add',{t:x.name,ds:x.ds,h:x.h,endH:x.endH,goalId:x.goalId},{undo:false,quiet:true,wantUndo:true}); }catch(_){}
+        if(r&&r.ok){ hrs+=(x.endH-x.h); if(typeof r.undo==='function') undos.push(r.undo); } else bad++; }
+      pnWkProp=null; pnRender();
+      const en=pnLang()==='en', n=undos.length;
+      if(n&&typeof flowUndoToast==='function') flowUndoToast((en?'Added to the Planner: ':'Додано в План: ')+hrs+(en?' h':' год')+(bad?(en?' · skipped: ':' · не вийшло: ')+bad:''),
+        ()=>{ undos.slice().reverse().forEach(f=>{ try{ f(); }catch(_){} }); pnRender(); }, 8000);
+      else if(bad){ try{ plToast(en?'Nothing was added':'Нічого не додано'); }catch(_){} } });
+    on('[data-pnwkmv]',async el=>{ const C=window.Capacity; if(!C) return; const [ds,bid]=String(el.dataset.pnwkmv).split('|');
+      const m=C.moveSuggest(pnDay()).find(x=>x.ds===ds&&x.blockId===bid); if(!m){ pnRender(); return; }
+      if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      try{ await window.Core.run('plan.edit',{ds:m.ds,blockId:m.blockId,toDs:m.toDs,h:m.h,endH:m.endH}); }catch(_){}
+      pnRender(); });
+    on('[data-pnwkclose]',()=>{ pnWkProp=null; pnRender(); });
+    on('[data-pnwkrev]',()=>{ pnWkRev=!pnWkRev; pnRender(); });
     on('[data-pncap]',()=>{ try{ if(window.openCapacitySheet) window.openCapacitySheet(); }catch(e){ console.error('pncap',e); } });
     on('[data-pnibopen]',()=>{ if(pnPer!=='inbox') pnBack=pnPer; pnPer='inbox'; pnRender(); pnTop(); });
     on('[data-pnibclose]',()=>{ pnPer=pnBack||'day'; pnRender(); pnTop(); });
@@ -52867,7 +52978,69 @@
   function weekPlanned(ds,goalId){ const mon=addDays(ds,-dowI(ds)); let s=0; for(let i=0;i<7;i++) s+=planned(addDays(mon,i),goalId); return s; }
   /* вільно на цілі в цей день: норма − розписано; null — норму не задано */
   function free(ds){ const n=norm(); return n?Math.round((n[dowI(ds)]-planned(ds))*2)/2:null; }
-  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI};
+  /* Статистика тижня для екрана «Тиждень»: по днях (розписано, зроблено, норма, перевантаження, години за цілями)
+     і по цілях із бюджетом goal.weekH. Лише читання. */
+  function weekStats(ds){
+    const mon=addDays(ds,-dowI(ds)), td=ymdLocal(), n=norm(), p=plData();
+    const days=[], by={}, doneBy={}; let cap=n?0:null, tot=0, dn=0;
+    for(let i=0;i<7;i++){
+      const d=addDays(mon,i), L=Array.isArray((p.blocksByDay||{})[d])?p.blocksByDay[d]:[], g={}; let pl=0, dd=0;
+      L.forEach(b=>{ const h=bh(b); if(!h) return; const id=String(b.link.goalId);
+        g[id]=(g[id]||0)+h; pl+=h; by[id]=(by[id]||0)+h; if(b.done){ dd+=h; doneBy[id]=(doneBy[id]||0)+h; } });
+      const nm=n?n[i]:null; if(n) cap+=nm; tot+=pl; dn+=dd;
+      days.push({ds:d,i,planned:pl,done:dd,norm:nm,over:nm!=null&&pl>nm?pl-nm:0,free:nm!=null?Math.max(0,nm-pl):null,byGoal:g,past:d<td,today:d===td});
+    }
+    const goals=(goalsData.goals||[]).filter(g=>g&&+g.weekH>0).map(g=>{ const id=String(g.id||g.name);
+      return {id,name:String(g.name||''),target:+g.weekH,planned:by[id]||0,done:doneBy[id]||0}; });
+    return {mon,days,cap,planned:tot,done:dn,goals};
+  }
+  /* Пропозиція «розписати з цілей»: НІЧОГО не пише, лише повертає [{ds,h,endH,goalId,name}].
+     Правила: від сьогодні до неділі; не більше однієї години цілі на день; не перевищуючи норму дня
+     (якщо норму задано); лише вільні години між 9:00 і 21:00 у межах «дня з … до …». */
+  function firstFree(ds,lo,hi,extra,len){
+    len=len||1;
+    const L=(plData().blocksByDay||{})[ds], bl=(Array.isArray(L)?L:[]).filter(b=>b&&num(b.h)&&num(b.endH)&&b.endH>b.h).concat(extra||[]);
+    for(let h=lo;h+len<=hi;h++){ if(!bl.some(b=>h<b.endH&&h+len>b.h)) return h; }
+    return -1;
+  }
+  function win(){ const p=plData(); return {lo:Math.max(9,num(p.dayStart)?p.dayStart:0), hi:Math.min(21,num(p.dayEnd)?p.dayEnd:24)}; }
+  function suggest(ds){
+    const st=weekStats(ds), n=norm(), td=ymdLocal(), p=plData(), out=[];
+    const {lo,hi}=win();
+    const used={};
+    st.goals.forEach(g=>{
+      let need=Math.round((g.target-g.planned)*2)/2;
+      st.days.forEach(d=>{
+        if(need<=0||d.ds<td) return;
+        if(n&&d.planned+(used[d.ds]||0)+1>n[d.i]) return;
+        if((d.byGoal[g.id]||0)>0||out.some(o=>o.ds===d.ds&&o.goalId===g.id)) return;
+        const h=firstFree(d.ds,lo,hi,out.filter(o=>o.ds===d.ds));
+        if(h<0) return;
+        out.push({ds:d.ds,h,endH:h+1,goalId:g.id,name:g.name}); used[d.ds]=(used[d.ds]||0)+1; need-=1;
+      });
+    });
+    return out;
+  }
+  /* Що перенести з перевантаженого дня: останній невиконаний блок цілі (не повтор із шаблону) на день, де вистачає
+     вільних годин за нормою і є вільне вікно. НІЧОГО не пише. Без норми — порожньо. */
+  function moveSuggest(ds){
+    const n=norm(); if(!n) return [];
+    const st=weekStats(ds), td=ymdLocal(), p=plData(), {lo,hi}=win(), out=[], plus={};
+    const room=t=>n[t.i]-t.planned-(plus[t.ds]||0);
+    st.days.forEach(d=>{
+      if(!d.over||d.ds<td) return;
+      const L=(Array.isArray((p.blocksByDay||{})[d.ds])?p.blocksByDay[d.ds]:[]).filter(b=>bh(b)>0&&!b.done&&!b.fromRecur&&b.id!=null).sort((a,b)=>b.h-a.h);
+      for(const b of L){
+        const len=bh(b), tgt=st.days.filter(t=>t.ds>=td&&t.ds!==d.ds&&room(t)>=len).sort((a,c)=>room(c)-room(a))[0];
+        if(!tgt) continue;
+        const h=firstFree(tgt.ds,lo,hi,[],len); if(h<0) continue;
+        plus[tgt.ds]=(plus[tgt.ds]||0)+len;
+        out.push({ds:d.ds,blockId:String(b.id),toDs:tgt.ds,h,endH:h+len,name:String(b.t||''),hours:len}); break;
+      }
+    });
+    return out;
+  }
+  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest,moveSuggest};
 })();
 </script>
 <div class="pg-backdrop" id="pgBackdrop"></div>
