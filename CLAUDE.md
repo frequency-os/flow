@@ -123,6 +123,8 @@ npm run check
 
 ## Бібліотека промптів
 
+**Куди йдемо** — `prompts/00-yadro-frequency.md`: продукт, шість кроків, порядок етапів. Читай перед великою задачею чи новою ідеєю: якщо вона поза цим курсом — спершу нагадай про порядок і спитай мене.
+
 Готові шаблони задач, аудитів і робочих процесів — у `prompts/` (почни з `prompts/README.md`).
 Скіли (`/frequency-verify`, `/frequency-deploy`, `/frequency-migration`…) — у `.claude/skills/`, рецензенти — у `.claude/agents/`.
 Нова задача — за шаблоном `prompts/00-yak-stavyty-zadachu.md`.

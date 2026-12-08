@@ -31,6 +31,9 @@ Frequency за нашими правилами з першого повідом�
 
 ## Зміст
 
+### Куди йдемо
+- [`00-yadro-frequency.md`](00-yadro-frequency.md) — продукт, шість кроків, порядок етапів, правила
+
 ### Постановка задачі
 - [`00-yak-stavyty-zadachu.md`](00-yak-stavyty-zadachu.md) — шаблон і 3 приклади
 
