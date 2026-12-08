@@ -1869,7 +1869,10 @@
         type:(a==='add_income'?'in':'out'), amount:amt,
         label:label||(a==='add_income'?'Дохід':'Витрата'), date:ymdLocal(), _src:'ai' };
       try{ if(cards.length) fo.card=mainCard().id; }catch(_){}
+      // категорія витрати (09.12.2026): здогадка з підпису; не вгадали — запис піде в «без категорії» на розбір у Гаманці
+      try{ if(a==='add_expense'&&typeof wlCatGuess==='function'){ const ck=wlCatGuess(fo.label); if(ck) fo.cat=ck; } }catch(_){}
       finOps.push(fo); saveFinOps();
+      try{ if(fo.cat&&typeof wiLimitCheck==='function') wiLimitCheck(fo); }catch(_){}
       try{ renderFinance(); }catch(_){}
       try{ flowReact(a==='add_income'?'save':'spend',{amount:amt}); }catch(_){}
       try{ plToast('🤖 '+(a==='add_income'?'+':'-')+amt+' · '+fo.label); }catch(_){}

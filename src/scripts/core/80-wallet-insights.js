@@ -189,19 +189,33 @@
       <div class="wi-un-l">${L.map((o,i)=>`<div class="wi-un-r"><button class="wi-un-b" data-wiupick="${i}"><b>${esc(String(o.label||'—'))}</b><small>${esc(jnDateTxt(String(o.date||''))+' · −'+wlMoney(+o.amount||0))}</small></button>${guess[i]?`<button class="wi-un-g" data-wiuok="${i}" aria-label="${esc(wlT('Погодитись: ','Accept: ')+wlCatName(guess[i]))}">✓ ${esc(wiCatLabel(guess[i]))}</button>`:''}</div>`).join('')}</div>`, ov=>{
       const set=(pairs)=>{
         if(!accTrusted()){ plToast(wlT('Гаманець ще звіряється з хмарою — спробуй за хвилину','Still syncing')); return false; }
-        let n=0; pairs.forEach(([o,k])=>{ const q=(finOps||[]).find(x=>x&&String(x.id)===String(o.id)); if(q&&!wiCatOk(q)&&wlCat(k)){ q.cat=k; n++; } });
+        // той самий обʼєкт, якщо він ще в масиві; інакше (масив перечитано синком) — за id, і лише якщо id є й один (рецензія 09.12)
+        let n=0; pairs.forEach(([o,k])=>{ let q=(finOps||[]).includes(o)?o:null;
+          if(!q&&o&&o.id!=null&&String(o.id)!==''){ const hs=(finOps||[]).filter(x=>x&&String(x.id)===String(o.id)); if(hs.length===1) q=hs[0]; }
+          if(q&&!wiCatOk(q)&&wlCat(k)){ q.cat=k; n++; } });
         if(n){ saveFinOps(); try{ renderFinance(); }catch(_){} }
         return n; };
       ov.querySelectorAll('[data-wiuok]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.wiuok; if(set([[L[i],guess[i]]])!==false){ ov.remove(); wiUncatSheet(); } });
       ov.querySelectorAll('[data-wiupick]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.wiupick;
         actionSheet({title:String(L[i].label||'')+' · −'+wlMoney(+L[i].amount||0), items:wlCatsAll().map(c=>({ic:'target', label:safeEmoji(c.e,'🏷')+' '+wlT(c.uk,c.en), onClick:()=>{ if(set([[L[i],c.k]])!==false){ ov.remove(); wiUncatSheet(); } }}))}); });
-      { const all=ov.querySelector('[data-wiuall]'); if(all) all.onclick=()=>{ const n=set(L.map((o,i)=>[o,guess[i]]).filter(p=>p[1])); if(n!==false){ ov.remove(); plToast(wlT('Розібрано: ','Sorted: ')+n); wiUncatSheet(); } }; }
+      // «усі» — спершу свіжі записи з хмари (видалене на іншому пристрої не повернеться через нашу правку); далі ті самі записи за id
+      { const all=ov.querySelector('[data-wiuall]'); if(all) all.onclick=async ()=>{ all.disabled=true;
+        if(!(await wiPull())){ all.disabled=false; return; }
+        const n=set(L.map((o,i)=>[{id:o.id},guess[i]]).filter(p=>p[1]&&p[0].id!=null)); if(n!==false){ ov.remove(); plToast(wlT('Розібрано: ','Sorted: ')+n); wiUncatSheet(); } }; }
     });
   }
 
   /* ════ «Готівка»: рахунок видно одразу; зняття = переказ + комісія (ядро money.transfer) ════ */
+  // свіжі дані з хмари перед правкою, яку інший пристрій міг щойно зробити по-своєму (як «Звірити баланс»); гість — без пулу
+  async function wiPull(){
+    try{ if(window.sbUser&&window.sbUser()&&typeof window.sbPullAndLoad==='function'){ const ok=await window.sbPullAndLoad(); if(!ok){ plToast(wlT('Хмара не відповіла — нічого не змінено. Перевір звʼязок.','Cloud did not answer — nothing changed.')); return false; } } }
+    catch(_){ plToast(wlT('Хмара не відповіла — нічого не змінено.','Cloud did not answer.')); return false; }
+    return true;
+  }
   function wiCashAcc(){ try{ return accList().find(a=>a&&!a.ghost&&/^(готівка|cash)$/i.test(String(a.name||'').trim()))||null; }catch(_){ return null; } }
-  function wiCashCreate(then){
+  async function wiCashCreate(then){
+    if(!(await wiPull())) return;   // інший пристрій міг щойно створити «Готівку» — тоді не дублюємо
+    { const c=wiCashAcc(); if(c){ try{ renderFinance(); }catch(_){} if(typeof then==='function') then(c.id); return; } }
     window.Core.run('account.create',{name:wlT('Готівка','Cash'), kind:'spend'},{undo:false}).then(r=>{ try{ renderFinance(); }catch(_){} if(r&&r.ok&&typeof then==='function') then(r.key); }).catch(e=>console.error('cash create',e));
   }
   function wiWithdraw(){

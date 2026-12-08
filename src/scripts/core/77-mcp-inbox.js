@@ -72,7 +72,7 @@
       'table.row_move':{folderKey:ID, blockId:ID, row:'int', to:'int'},
       // етап 1 побажань Claude (06.12.2026)
       'diary.add':{ds:'ds?', text:'text≤4000'},
-      'money.start_set':{amount:'num>0', opId:IDQ},
+      'money.start_set':{amount:'num>0', opId:IDQ, cur:'cur?', date:'ds?'},
       // етап 2: Планер
       'plan.add':{t:'text≤200', ds:'ds?', h:'hour?', endH:'hour?', goalId:IDQ, size:'size?'},
       'plan.done':{ds:'ds', blockId:ID, done:'bool'},
@@ -83,7 +83,14 @@
       'envelope.remove':{envId:ID},
       'envelope.link_goal':{envId:ID, goalId:ID},
       'account.create':{name:'text≤30', kind:'acckind?'},
-      'money.transfer':{from:ID, to:ID, amount:'num>0', fee:'num0?', date:'ds?'}
+      'money.transfer':{from:ID, to:ID, amount:'num>0', fee:'num0?', date:'ds?'},
+      // пакет 3 огляду Гаманця (09.12.2026): Claude виправляє й прибирає сам
+      'money.edit':{opId:ID, amount:'num>0?', label:'text≤80?', cat:'text≤30?', date:'ds?', acc:IDQ},
+      'money.start_remove':{cur:'cur?'},
+      'transfer.remove':{xferId:ID},
+      'envelope.op_remove':{envId:ID, eopId:ID},
+      'budget.set':{cat:'text≤30', limit:'num0', month:'ym?'},
+      'category.create':{name:'text≤12', emoji:'emoji?', risk:'bool?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -118,7 +125,7 @@
     // {op, args} — чисті, скопійовані наново; або {why}
     /* Розділи, закриті людиною в «Ще → AI і приватність» (37-ai-privacy.js), закриті й для Claude — і на читання
        (воркер), і на запис (тут). Дія → розділ: гроші й конверти — finance, щоденник — diary. */
-    const MC_SECTION=op=>/^(money|envelope|account)\./.test(op)?'finance':/^diary\./.test(op)?'diary':'';
+    const MC_SECTION=op=>/^(money|envelope|account|transfer|budget|category)\./.test(op)?'finance':/^diary\./.test(op)?'diary':'';
     function mcCheck(it){
       if(!it||typeof it!=='object'||typeof it.op!=='string'||!own(MCP_OPS,it.op)) return {why:'невідома дія'};
       // ШІ вимкнено повністю (Ще → AI і приватність) — і конектор Claude теж (рішення Ярослава 06.12.2026)

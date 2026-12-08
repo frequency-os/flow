@@ -1068,6 +1068,7 @@
     };
     // що видаляють лише вручну у своєму розділі — як «Видалити операцію» (46-wallet.js) і op_edit Флоу
     function caOpLocked(o){
+        if(o._adj) return '';   // звірка балансу — просте коригування: прибрати можна (09.12.2026)
         if(o.envId) return caL('Це рух конверта — його видаляють у самому конверті, щоб суми не розійшлись','This is an envelope move — delete it in the envelope');
         if(o._tr) return caL('Це частина переказу — його видаляють вручну','This is part of a transfer — delete it by hand');
         // запис боргу, Роботи (зарплата), стартовий залишок чи обмін валют — живе у своєму розділі, як і для op_edit Флоу:
@@ -1625,6 +1626,147 @@
         finOps.push(op); saveFinOps(); caFresh();
         return { msg:this.say(v), key:op.id,
           undo(){ if(!caReady(['fin_ops'])) return; const n0=finOps.length; finOps=finOps.filter(o=>!(o&&o.id===op.id)); if(finOps.length!==n0){ saveFinOps(); caFresh(); } } };
+      }
+    };
+
+    /* ══ Конектор: Claude виправляє й прибирає сам (09.12.2026, пакет 3 огляду Гаманця) ══
+       Усе — через ті самі правила, що й руки людини, з «Скасувати». Записи Боргів/Роботи, обмін, старт, конверт — не тут. */
+    // money.edit — виправити звичайну операцію: сума, підпис, категорія (лише витрата), дата, рахунок (лише головна валюта)
+    ACTIONS['money.edit']={
+      id:'money.edit', fields:{opId:'id', amount:'number>0?', label:'text≤80?', cat:'code?', date:'YYYY-MM-DD?', acc:'id?'}, keys:['fin_ops','fin_accounts'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const hits=(finOps||[]).filter(o=>o&&o.id!=null&&String(o.id)===String(inp.opId));
+        if(!hits.length) return {why:caL('Такої операції нема','No such entry')};
+        if(hits.length>1) return {why:caL('Під цим id кілька записів — виправ вручну','Several entries share this id')};
+        const o=hits[0]; if(o._tr||o._adj||o._xfer) return {why:caL('Це переказ чи звірка — їх не правлять, а прибирають (transfer.remove / money.remove)','Transfers and reconciliations are removed, not edited')};
+        const no=caOpLocked(o); if(no) return {why:no};
+        const ch={};
+        if(inp.amount!=null&&inp.amount!==''){ const a=caAmt(inp.amount); if(!(a>0&&a<1e9)) return {why:caT('amount')}; if(a!==+o.amount) ch.amount=a; }
+        if(inp.label!=null&&inp.label!==''){ const l=caStr(inp.label,80); if(l&&l!==o.label) ch.label=l; }
+        if(inp.cat!=null&&inp.cat!==''){ if(o.type!=='out') return {why:caL('Категорія — лише у витрати','Only expenses have a category')};
+          const ck=wlCatKey(inp.cat); if(!ck) return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+caCatList(),'No such category. Available: '+caCatList())}; if(ck!==o.cat) ch.cat=ck; }
+        if(inp.date!=null&&inp.date!==''){ const d=String(inp.date); if(!caDayOk(d)||d>ymdLocal()||d<'2000-01-01') return {why:caL('Дата — минулий день РРРР-ММ-ДД','Date must be a past day YYYY-MM-DD')}; if(d!==o.date) ch.date=d; }
+        if(inp.acc!=null&&inp.acc!==''){ if(!opMain(o)) return {why:caL('Рахунок — лише для головної валюти','Accounts are for the main currency only')};
+          const a=accById(String(inp.acc)); if(!a||a.ghost) return {why:caL('Рахунку нема. Є: ','No such account. Available: ')+accList().filter(x=>!x.ghost).map(x=>x.id+' «'+caFlowTxt(x.name,20)+'»').join(', ')};
+          if(a.id!==accOf(o)) ch.acc=a.id; }
+        if(!Object.keys(ch).length) return {why:caL('Нічого не змінюється — значення ті самі','Nothing to change')};
+        const was={}; Object.keys(ch).forEach(k=>{ was[k]=Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined; });
+        return {val:{oid:String(o.id), ch, was, label:String(o.label||''), type:o.type==='in'?'in':'out', cur:o.cur||''}};
+      },
+      say(v){ const c=v.cur||undefined, parts=[];
+        if('amount' in v.ch) parts.push(money(v.was.amount,c)+' → '+money(v.ch.amount,c));
+        if('label' in v.ch) parts.push('«'+caFlowTxt(v.ch.label,40)+'»');
+        if('cat' in v.ch) parts.push(caL('категорія ','category ')+(wlCatName(v.ch.cat)||v.ch.cat));
+        if('date' in v.ch) parts.push(caFlowTxt(v.was.date||'',10)+' → '+v.ch.date);
+        if('acc' in v.ch) parts.push(caL('рахунок ','account ')+caFlowTxt((accById(v.ch.acc)||{}).name||v.ch.acc,20));
+        return caL('Виправити «'+caFlowTxt(v.label,40)+'»: ','Fix “'+caFlowTxt(v.label,40)+'”: ')+parts.join(' · '); },
+      run(v){
+        const o=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!o) throw new Error(caL('Такої операції нема','No such entry'));
+        const no=caOpLocked(o); if(no) throw new Error(no);
+        Object.keys(v.ch).forEach(k=>{ if(k==='acc'){ if(v.ch.acc==='main') delete o.acc; else o.acc=v.ch.acc; } else o[k]=v.ch[k]; });
+        saveFinOps(); caFresh();
+        try{ if(o.type==='out'&&('amount' in v.ch||'cat' in v.ch)&&typeof wiLimitCheck==='function') wiLimitCheck(o); }catch(_){}
+        return { msg:caL('Виправлено «'+caOne(o.label||v.label)+'»','Fixed “'+caOne(o.label||v.label)+'”'), key:v.oid,
+          undo(){ if(!caReady(['fin_ops'])) return; const q=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!q) return;
+            // інший пристрій уже правив те саме поле — не перетираємо
+            if(Object.keys(v.ch).some(k=>k==='acc'?accOf(q)!==v.ch.acc:q[k]!==v.ch[k])) return;
+            Object.keys(v.was).forEach(k=>{ if(v.was[k]===undefined) delete q[k]; else q[k]=v.was[k]; }); saveFinOps(); caFresh(); } };
+      }
+    };
+    // transfer.remove — скасувати переказ між рахунками: обидва записи й комісію (id переказу _xfer чи id будь-якого його запису)
+    ACTIONS['transfer.remove']={
+      id:'transfer.remove', fields:{xferId:'id'}, keys:['fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const key=String(inp.xferId||''), o=(finOps||[]).find(x=>x&&(String(x._xfer||'')===key||String(x.id)===key)&&x._xfer);
+        if(!o) return {why:caL('Такого переказу нема (потрібен _xfer чи id запису переказу)','No such transfer')};
+        // рівно дві половини переказу (_tr) і, можливо, одна комісія — інакше дані дивні, і мовчки прибрати більше, ніж видно в шторці, не можна
+        const xid=String(o._xfer), halves=(finOps||[]).filter(x=>x&&String(x._xfer||'')===xid&&x._tr), feeOps=(finOps||[]).filter(x=>x&&String(x.id)===xid+'f'&&x.type==='out'&&!x._tr&&!x._xfer);   // комісія — і старі, ще без cat:'fee'
+        if(halves.length!==2||feeOps.length>1) return {why:caL('Переказ виглядає незвично — скасуй його вручну в застосунку','This transfer looks unusual — cancel it by hand')};
+        const legs=halves.concat(feeOps);
+        return {val:{xid, ids:legs.map(x=>String(x.id)), amount:+o.amount||0, fee:+((legs.find(x=>String(x.id)===xid+'f')||{}).amount)||0,
+          from:String(((legs.find(x=>x.type==='out'&&x._xfer)||{}).label)||''), to:String(((legs.find(x=>x.type==='in'&&x._xfer)||{}).label)||'')}};
+      },
+      say(v){ return caL('Скасувати переказ '+money(v.amount)+(v.fee?' і комісію '+money(v.fee):'')+' ('+caFlowTxt(v.to,30)+') — обидва рахунки повернуться як були','Cancel the transfer of '+money(v.amount)+(v.fee?' and fee '+money(v.fee):'')); },
+      run(v){
+        const ids=new Set(v.ids), gone=(finOps||[]).filter(o=>o&&ids.has(String(o.id)));
+        if(!gone.length) throw new Error(caL('Такого переказу нема','No such transfer'));
+        finOps=finOps.filter(o=>!(o&&ids.has(String(o.id)))); saveFinOps(); caFresh();
+        return { msg:caL('Переказ скасовано','Transfer cancelled'), key:v.xid,
+          undo(){ if(!caReady(['fin_ops'])) return; const have=new Set((finOps||[]).map(o=>o&&String(o.id))); const back=gone.filter(o=>!have.has(String(o.id)));
+            if(back.length){ finOps.push(...back); saveFinOps(); caFresh(); } } };
+      }
+    };
+    // envelope.op_remove — прибрати рух конверта (поповнення чи витрату з нього) разом із його віддзеркаленням у fin_ops
+    ACTIONS['envelope.op_remove']={
+      id:'envelope.op_remove', fields:{envId:'id', eopId:'id'}, keys:['envelopes','fin_ops'],
+      check(inp){
+        if(!caWalletOk()) return {why:caT('wait')};
+        const e=caEnv(inp.envId); if(!e) return {why:caT('noEnv')};
+        if(e.kind==='приз') return {why:caL('Скарбничку призу правлять лише в самому призі','A prize piggy bank is edited in the prize itself')};
+        envMigrate(e); const op=(e.ops||[]).find(o=>o&&String(o.id)===String(inp.eopId));
+        if(!op) return {why:caL('Такого руху в конверті нема. Є: ','No such move. Available: ')+(e.ops||[]).slice(0,10).map(o=>o.id+' ('+(o.t==='in'?'+':'−')+money(o.amount,envCur(e)||undefined)+')').join(', ')};
+        if(op.t!=='in'&&op.t!=='out') return {why:caL('Це службовий рух (повернення) — його не прибирають','This is a service move — it cannot be removed')};
+        if(op.t==='out'&&envSaved(e)<0) return {why:caL('Конверт уже в мінусі — розбери вручну','Envelope is negative — fix it by hand')};
+        if(op.t==='in'&&envSaved(e)-op.amount<-0.004) return {why:caL('Після цього конверт піде в мінус — спершу прибери витрати з нього','This would make the envelope negative')};
+        return {val:{eid:String(e.id), oid:String(op.id), en:String(e.name||''), t:op.t, amount:+op.amount||0, label:String(op.label||''), cur:envCur(e)}};
+      },
+      say(v){ const c=v.cur||undefined; return caL('Прибрати з конверта «'+caFlowTxt(v.en,40)+'» рух '+(v.t==='in'?'+':'−')+money(v.amount,c)+' «'+caFlowTxt(v.label,40)+'»'+(v.t==='in'?' — гроші повернуться у вільні':' — витрата зникне з місяця'),
+        'Remove '+(v.t==='in'?'+':'−')+money(v.amount,c)+' from “'+caFlowTxt(v.en,40)+'”'); },
+      run(v){
+        const e=caEnv(v.eid); if(!e) throw new Error(caT('noEnv'));
+        const op=(e.ops||[]).find(o=>o&&String(o.id)===v.oid); if(!op) throw new Error(caL('Такого руху нема','No such move'));
+        const at=e.ops.indexOf(op), fo=op.finOpId?(finOps||[]).find(o=>o&&String(o.id)===String(op.finOpId)):null, fi=fo?finOps.indexOf(fo):-1;
+        const keepOp=JSON.parse(JSON.stringify(op)), keepFo=fo?JSON.parse(JSON.stringify(fo)):null;
+        envDelOp(e, op.id); caFresh();
+        return { msg:caL('Рух прибрано з «'+caOne(v.en)+'»','Move removed from “'+caOne(v.en)+'”'), key:v.oid,
+          undo(){ if(!caReady(['envelopes','fin_ops'])) return; const x=caEnv(v.eid); if(!x||(x.ops||[]).some(o=>o&&String(o.id)===v.oid)) return;
+            x.ops.splice(Math.min(at,x.ops.length),0,keepOp); x.saved=x.ops.reduce((s,o)=>s+(o.t==='in'?o.amount:-o.amount),0);
+            if(keepFo&&!(finOps||[]).some(o=>o&&String(o.id)===String(keepFo.id))) finOps.splice(Math.min(fi<0?finOps.length:fi,finOps.length),0,keepFo);
+            saveEnvelopes(); saveFinOps(); caFresh(); } };
+      }
+    };
+    /* budget.set — місячний ліміт категорії (wl_prefs.lim; 80-wallet-insights.js попереджає на 80 і 100 %). Ліміт діє щомісяця,
+       доки не змінять; month — лише поточний чи пропущений (окремих лімітів на інші місяці нема). limit 0 — прибрати. */
+    ACTIONS['budget.set']={
+      id:'budget.set', fields:{cat:'code', limit:'number', month:'YYYY-MM?'}, keys:[],
+      check(inp){
+        if(typeof window.prefsCaught==='function'&&!window.prefsCaught()) return {why:caT('wait')};
+        const ck=wlCatKey(inp.cat); if(!ck) return {why:caL('Категорії «'+caFlowTxt(inp.cat,30)+'» нема. Є: '+caCatList(),'No such category. Available: '+caCatList())};
+        const lim=Math.round(+inp.limit); if(!(lim>=0&&lim<1e7)) return {why:caL('Ліміт — сума від 0 (0 — прибрати)','Limit must be 0 or more')};
+        const m=inp.month?String(inp.month):''; if(m&&m!==ymdLocal().slice(0,7)) return {why:caL('Ліміт діє щомісяця від поточного — month лише '+ymdLocal().slice(0,7)+' або без нього','Limits are monthly from now — month must be '+ymdLocal().slice(0,7))};
+        const L=Object.assign({},wlPrefs().lim||{}); if(lim>0) L[ck]=lim; else delete L[ck];
+        if(Object.keys(L).length>12) return {why:caL('Лімітів уже 12 — прибери якийсь','Too many limits')};
+        return {val:{ck, lim, was:+((wlPrefs().lim||{})[ck])||0}};
+      },
+      say(v){ const n=wlCatName(v.ck)||v.ck; return v.lim?caL('Ліміт «'+n+'» на місяць: '+(v.was?money(v.was)+' → ':'')+money(v.lim),'Monthly limit “'+n+'”: '+money(v.lim)):caL('Прибрати ліміт «'+n+'»','Remove limit “'+n+'”'); },
+      run(v){
+        const L=Object.assign({},wlPrefs().lim||{}); if(v.lim>0) L[v.ck]=v.lim; else delete L[v.ck];
+        if(wlPrefSave({lim:L})===false) throw new Error(caT('wait')); caFresh();
+        return { msg:this.say(v), key:v.ck,
+          undo(){ const N=Object.assign({},wlPrefs().lim||{}); if((+N[v.ck]||0)!==v.lim) return; if(v.was>0) N[v.ck]=v.was; else delete N[v.ck]; wlPrefSave({lim:N}); caFresh(); } };
+      }
+    };
+    // category.create — своя категорія витрат (до 5, назва ≤12); risk — позначити ризиковою («старий патерн»)
+    ACTIONS['category.create']={
+      id:'category.create', fields:{name:'text≤12', emoji:'emoji?', risk:'bool?'}, keys:[],
+      check(inp){
+        if(typeof window.prefsCaught==='function'&&!window.prefsCaught()) return {why:caT('wait')};
+        const n=caStr(inp.name,12); if(!n) return {why:caL('Дай категорії назву (до 12 літер)','Name the category')};
+        if(wlCatKey(n)) return {why:caL('Категорія «'+caFlowTxt(n,12)+'» уже є (ключ '+wlCatKey(n)+')','Category already exists: '+wlCatKey(n))};
+        if((wlPrefs().cats||[]).length>=5) return {why:caL('Своїх категорій уже 5 — більше не влазить','Already 5 own categories')};
+        const em=typeof inp.emoji==='string'&&inp.emoji?inp.emoji.slice(0,4):'🏷';
+        return {val:{n, em, risk:inp.risk===true, k:'c_'+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,4)}};
+      },
+      say(v){ return caL('Нова категорія «'+caFlowTxt(v.n,12)+'»'+(v.risk?' (ризикова)':''),'New category “'+caFlowTxt(v.n,12)+'”'+(v.risk?' (risky)':'')); },
+      run(v){
+        const P=wlPrefs(), patch={cats:(P.cats||[]).concat({k:v.k, e:v.em, n:v.n})};
+        if(v.risk){ const keys=wlCatsAll().filter(c=>wlCatRisk(c.k)).map(c=>c.k); patch.risk=keys.concat(v.k); }
+        if(wlPrefSave(patch)===false) throw new Error(caT('wait')); caFresh();
+        return { msg:caL('Категорію «'+caOne(v.n)+'» додано · ключ '+v.k,'Category “'+caOne(v.n)+'” added · key '+v.k), key:v.k,
+          undo(){ const Q=wlPrefs(); if(!(Q.cats||[]).some(c=>c.k===v.k)) return;
+            const p2={cats:(Q.cats||[]).filter(c=>c.k!==v.k)}; if(Array.isArray(Q.risk)) p2.risk=Q.risk.filter(k=>k!==v.k); wlPrefSave(p2); caFresh(); } };
       }
     };
 
