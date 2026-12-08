@@ -96,7 +96,7 @@ const OPS = {
   "milestone.done":  { d: "Відмітити крок (віху) цілі зробленим", f: { goalId: ID_T, msId: ID_T } },
   "step.done":       { d: "Відмітити зробленим старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
   "habit.log":       { d: "Відмітити (done:true) чи зняти відмітку (done:false) звички цілі за день ds (РРРР-ММ-ДД): від старту звички до сьогодні. Звичку задає людина в картці цілі (goals_data → goals[].habit {name,start}); відмітки — goals[].track {'РРРР-ММ-ДД': true}", f: { goalId: ID_T, ds: "ds", done: "bool" } },
-  "money.expense":   { d: "Записати витрату в Гаманець. acc — рахунок (id з fin_accounts; без нього — основний main; лише головна валюта); cur — валюта (без неї — головна, main_cur); cat — категорія витрати: food (Їжа), snack (Перекус), transport (Транспорт), fee (Комісія), subs (Підписки) — ключ або назва; env — витрата З КОНВЕРТА: назва наявного конверта (envelopes) або «Інше»; date — день РРРР-ММ-ДД (без неї — сьогодні, майбутній — ні)", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", env: "text≤60?", cat: "text≤30?", date: "ds?", acc: IDQ } },
+  "money.expense":   { d: "Записати витрату в Гаманець. acc — рахунок (id з fin_accounts; без нього — основний main; лише головна валюта); cur — валюта (без неї — головна, main_cur); cat — категорія витрати, ОБОВʼЯЗКОВА (без неї застосунок спробує вгадати з label, не вийде — відмовить): food (Продукти), snack (Перекус), transport (Транспорт), home (Житло), fun (Розваги), subs (Підписки), fee (Комісія), gamble (Азартні ігри), alcohol (Алкоголь), other (Інше) або своя c_… (wl_prefs.cats) — ключ або назва; env — витрата З КОНВЕРТА: назва наявного конверта (envelopes) або «Інше»; date — день РРРР-ММ-ДД (без неї — сьогодні, майбутній — ні)", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", env: "text≤60?", cat: "text≤30?", date: "ds?", acc: IDQ } },
   "money.income":    { d: "Записати дохід у Гаманець. acc — рахунок (id з fin_accounts); cur — валюта (без неї — головна); date — день РРРР-ММ-ДД", f: { amount: "num>0", label: "text≤80", goalId: IDQ, folderKey: IDQ, cur: "cur?", date: "ds?", acc: IDQ } },
   "envelope.add":    { d: "Покласти гроші в конверт", f: { envId: ID_T, amount: "num>0", label: "text≤60" } },
   // видалення й порядок (06.12.2026). «Повернути» в застосунку відкочує всю пачку; ціль — лише після «Так» у застосунку
@@ -104,7 +104,7 @@ const OPS = {
   "milestone.remove":{ d: "Прибрати крок (віху) з цілі", f: { goalId: ID_T, msId: ID_T } },
   "step.remove":     { d: "Прибрати старий крок цілі (steps)", f: { goalId: ID_T, stepId: ID_T } },
   "plan.remove":     { d: "Прибрати з Плану: блок дня ds (лише невиконаний і не повтор із шаблону; id з goals_data → planner.blocksByDay[ds]) або справу без часу (id з planner.tasks, ds — її день)", f: { ds: "ds", blockId: ID_T } },
-  "money.remove":    { d: "Видалити операцію Гаманця (fin_ops) за id. Рух конверта й переказ — лише вручну в застосунку", f: { opId: ID_T } },
+  "money.remove":    { d: "Видалити операцію Гаманця (fin_ops) за id. Звірку балансу (_adj) теж можна. Переказ — transfer.remove, рух конверта — envelope.op_remove, стартовий залишок — money.start_remove", f: { opId: ID_T } },
   "diary.remove":    { d: "Видалити запис щоденника за день ds (diary_entries_v1). Застосунок спитає людину", f: { ds: "ds" }, ask: true },
   "goal.move":       { d: "Поставити ціль на місце to (з 0) у списку цілей", f: { goalId: ID_T, to: "int" } },
   "step.move":       { d: "Поставити старий крок цілі (steps) на місце to (з 0)", f: { goalId: ID_T, stepId: ID_T, to: "int" } },
@@ -121,7 +121,14 @@ const OPS = {
   "envelope.link_goal": { d: "Привʼязати конверт до цілі — гроші в ньому стануть грошима цілі (як конверт «Мого року»); сума-мета конверта стане метою цілі, якщо її ще нема. Конверт іншої цілі — ні", f: { envId: ID_T, goalId: ID_T } },
   "account.create":  { d: "Новий рахунок Гаманця (fin_accounts), напр. «Готівка»: kind spend — на витрати, save — накопичення. Результат key — id рахунку", f: { name: "text≤30", kind: "acckind?" } },
   "money.transfer":  { d: "Переказ між рахунками (from, to — id рахунків; основний — main): не дохід і не витрата. fee — комісія, пишеться окремою витратою з рахунку from. Напр. зняття готівки: from main, to id «Готівки»", f: { from: ID_T, to: ID_T, amount: "num>0", fee: "num0?", date: "ds?" } },
-  "money.start_set": { d: "Змінити суму стартового залишку (рукою його не видаляють — лише міняють суму, > 0). Без opId — залишок головної валюти", f: { amount: "num>0", opId: IDQ } },
+  "money.start_set": { d: "Задати чи змінити стартовий залишок валюти (один на валюту; це НЕ дохід — точка відліку балансу). Живе в fin_accounts[].start = {КОД: {a — сума, d — дата, src}}; записи start_… у fin_ops — лише його тіні для старих версій застосунку, рахувати їх окремо не треба. cur — валюта (без неї — головна), date — від якого дня; opId — старий id start_… (сумісність)", f: { amount: "num>0", opId: IDQ, cur: "cur?", date: "ds?" } },
+  "money.start_remove": { d: "Прибрати зайвий стартовий залишок валюти (cur; без неї — головна). Баланс зменшиться на його суму. Застосунок спитає людину", f: { cur: "cur?" }, ask: true },
+  // пакет 3 огляду Гаманця (09.12.2026): виправляти й прибирати самому
+  "money.edit":      { d: "Виправити звичайну операцію fin_ops за id: amount, label, cat (лише витрата; ключ чи назва категорії), date (минулий день), acc (рахунок; лише головна валюта). Переказ, звірку, рух конверта, борг, зарплату, старт — ні (їх прибирають своїми діями)", f: { opId: ID_T, amount: "num>0?", label: "text≤80?", cat: "text≤30?", date: "ds?", acc: IDQ } },
+  "transfer.remove": { d: "Скасувати переказ між рахунками: прибирає обидва його записи (поле _xfer однакове) і комісію. xferId — значення _xfer або id будь-якого з двох записів", f: { xferId: ID_T } },
+  "envelope.op_remove": { d: "Прибрати рух конверта (envelopes[].ops[].id) разом із його записом у fin_ops: поповнення — гроші повертаються у вільні, витрата з конверта — зникає з місяця", f: { envId: ID_T, eopId: ID_T } },
+  "budget.set":      { d: "Місячний ліміт категорії витрат (wl_prefs.lim): застосунок попереджає на 80 % і 100 %. Діє щомісяця, доки не змінять; limit 0 — прибрати; month — лише поточний місяць або без нього", f: { cat: "text≤30", limit: "num0", month: "ym?" } },
+  "category.create": { d: "Своя категорія витрат (до 5, назва до 12 літер). risk: true — ризикова (старий патерн: окрема сума за місяць і «днів без них»). Результат key — ключ c_… для cat", f: { name: "text≤12", emoji: "emoji?", risk: "bool?" } },
 };
 // id у Frequency бувають рядками (f_1795…, pgmx…, g_m_…) і числами, зокрема дробовими
 // (1795940787442.9094 — старі блоки з Date.now()+Math.random()). Службові назви JS — ні.
@@ -308,6 +315,17 @@ const TOOLS = [
       "Плюс старі блоки, що лишились у даних. Прочитай перед тим, як розбирати чи додавати блоки. Лише читання.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Довідник блоків Frequency", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: "frequency_fin_summary",
+    title: "Гаманець Frequency: підсумок",
+    description:
+      "Готові цифри Гаманця, порахувані за тими самими правилами, що в застосунку: баланс кожного рахунку (зі стартовим " +
+      "залишком), баланси інших валют, гроші в конвертах, а за місяць month (РРРР-ММ, без нього — поточний) — дохід, витрати " +
+      "й витрати за категоріями з лімітами (wl_prefs.lim) і позначкою ризикових. Стартовий залишок — не дохід; перекази й " +
+      "звірки балансу — не дохід і не витрата. Рахуй з цього, а не з сирих fin_ops. Лише читання.",
+    inputSchema: { type: "object", properties: { month: { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$", description: "Місяць РРРР-ММ (необовʼязково)" } }, additionalProperties: false },
+    annotations: { title: "Гаманець Frequency: підсумок", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: "frequency_search",
@@ -550,7 +568,7 @@ const PRIV_KEYS = {
   photos: (k) => k.startsWith("photo:"),
 };
 const PRIV_NAME = { diary: "Щоденник", finance: "Фінанси", photos: "Фото" };
-const PRIV_OP = (op) => (/^(money|envelope|account)\./.test(op) ? "finance" : /^diary\./.test(op) ? "diary" : "");
+const PRIV_OP = (op) => (/^(money|envelope|account|transfer|budget|category)\./.test(op) ? "finance" : /^diary\./.test(op) ? "diary" : "");
 async function privDeny(ctx) {
   if (ctx._deny) return ctx._deny;
   const res = await cloudGet(ctx, "?select=value&key=eq.ai_privacy_v1&limit=1");
@@ -582,6 +600,70 @@ const privClosed = (sec) => toolText("Розділ «" + PRIV_NAME[sec] + "» л
 async function readRow(ctx, key) {
   const res = await cloudGet(ctx, "?select=value,updated_at&key=eq." + encodeURIComponent(key) + "&limit=1");
   return res;
+}
+
+/* Підсумок Гаманця для frequency_fin_summary (09.12.2026) — ті самі правила, що в застосунку:
+   08-finance.js (opMain, walletOps, accList, стартовий залишок — поле fin_accounts[].start, тіні start_… пропускаємо)
+   і 46-wallet.js (wlMonthOps, _isRealExpense, категорії). Міняєш правило там — міняй і тут. */
+const FIN_CURS = ["UAH", "EUR", "USD", "PLN", "GBP"];
+const FIN_CATS = { food: "Продукти", snack: "Перекус", transport: "Транспорт", home: "Житло", fun: "Розваги", subs: "Підписки", fee: "Комісія", gamble: "Азартні ігри", alcohol: "Алкоголь", other: "Інше" };
+const FIN_RISK = ["gamble", "alcohol"];
+function finSummary(rows, month) {
+  const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+  const ops = Array.isArray(rows.fin_ops) ? rows.fin_ops.filter((o) => o && typeof o === "object") : [];
+  const accs = Array.isArray(rows.fin_accounts) ? rows.fin_accounts.filter((a) => a && typeof a === "object" && typeof a.id === "string") : [];
+  const envs = Array.isArray(rows.envelopes) ? rows.envelopes.filter((e) => e && typeof e === "object") : [];
+  const prefs = rows.wl_prefs && typeof rows.wl_prefs === "object" ? rows.wl_prefs : {};
+  let main = typeof rows.main_cur === "string" && FIN_CURS.includes(rows.main_cur) ? rows.main_cur : "";
+  if (!main) main = ops.some((o) => !String(o.id || "").startsWith("start_")) ? "UAH" : "EUR";
+  const curOk = (c) => FIN_CURS.includes(c);
+  const opMain = (o) => !o.cur || o.cur === main || !curOk(o.cur);
+  const isStart = (o) => String(o.id || "").startsWith("start_");
+  const accOf = (o) => (typeof o.acc === "string" && o.acc !== "main" && /^[\w-]{1,40}$/.test(o.acc) ? o.acc : "main");
+  // стартові залишки з поля рахунку; тіні (id у src) не рахуємо окремо
+  const starts = [], moved = new Set();
+  for (const a of accs) { const st = a.start; if (!st || typeof st !== "object") continue;
+    for (const c of Object.keys(st)) { const x = st[c]; if (!curOk(c) || !x || !(+x.a > 0)) continue;
+      starts.push({ acc: a.id, cur: c, amount: r2(x.a), date: typeof x.d === "string" ? x.d : "" }); (Array.isArray(x.src) ? x.src : []).forEach((i) => moved.add(String(i))); } }
+  const live = ops.filter((o) => !(isStart(o) && moved.has(String(o.id))));
+  const sgn = (o) => (o.type === "in" ? +o.amount || 0 : -(+o.amount || 0));
+  // рахунки головної валюти
+  const bal = {};
+  live.forEach((o) => { if (o.envSpend || !opMain(o)) return; const id = accOf(o); bal[id] = (bal[id] || 0) + sgn(o); });
+  starts.forEach((s) => { if (s.cur === main) bal[s.acc] = (bal[s.acc] || 0) + s.amount; });
+  const known = new Map(accs.map((a) => [a.id, a]));
+  const ids = ["main", ...accs.map((a) => a.id).filter((i) => i !== "main"), ...Object.keys(bal).filter((i) => i !== "main" && !known.has(i))];
+  const accounts = [...new Set(ids)].filter((id) => id === "main" || !(known.get(id) || {}).hidden || Math.abs(bal[id] || 0) > 0.004).map((id) => {
+    const a = known.get(id) || {}; const s = starts.find((x) => x.acc === id && x.cur === main);
+    return { id, name: String(a.name || (id === "main" ? "Картка" : known.has(id) ? "Рахунок" : "Рахунок з іншого пристрою")).slice(0, 30),
+      kind: a.kind === "save" ? "save" : "spend", balance: r2(bal[id]), ...(s ? { start: { amount: s.amount, date: s.date } } : {}) }; });
+  // інші валюти
+  const other = {};
+  live.forEach((o) => { if (o.envSpend || opMain(o)) return; other[o.cur] = (other[o.cur] || 0) + sgn(o); });
+  starts.forEach((s) => { if (s.cur !== main) other[s.cur] = (other[s.cur] || 0) + s.amount; });
+  const currencies = Object.keys(other).map((c) => ({ cur: c, balance: r2(other[c]), ...(starts.find((s) => s.cur === c) ? { start: starts.find((s) => s.cur === c).amount } : {}) }));
+  // конверти
+  const envSaved = (e) => (Array.isArray(e.ops) ? e.ops.reduce((t, o) => t + (o && o.t === "in" ? +o.amount || 0 : -(+(o && o.amount) || 0)), 0) : +e.saved || 0);
+  const envelopes = envs.map((e) => ({ id: String(e.id).slice(0, 80), name: String(e.name || "").slice(0, 60), cur: e.cur && curOk(e.cur) && e.cur !== main ? e.cur : main, saved: r2(envSaved(e)), goal: r2(e.goal) }));
+  const inEnv = envelopes.filter((e) => e.cur === main).reduce((t, e) => t + Math.max(0, e.saved), 0);
+  const free = Object.values(bal).reduce((t, v) => t + v, 0);
+  // місяць
+  const today = new Date(); const ym = month || today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
+  const mo = live.filter((o) => String(o.date || "").slice(0, 7) === ym && !isStart(o) && opMain(o));
+  const isExp = (o) => o.type === "out" && !o._tr && !(o.envId && !o.envSpend);
+  const isInc = (o) => o.type === "in" && !o._tr;
+  const own = Array.isArray(prefs.cats) ? prefs.cats.filter((c) => c && /^c_[a-z0-9]{2,10}$/.test(String(c.k || ""))) : [];
+  const catName = (k) => (Object.hasOwn(FIN_CATS, k) ? FIN_CATS[k] : (own.find((c) => c.k === k) || {}).n) || "";
+  const riskKeys = Array.isArray(prefs.risk) ? prefs.risk.filter((k) => typeof k === "string") : FIN_RISK;
+  const lim = prefs.lim && typeof prefs.lim === "object" ? prefs.lim : {};
+  const byCat = {};
+  mo.filter(isExp).forEach((o) => { const k = o.cat && catName(o.cat) ? o.cat : "_none"; byCat[k] = (byCat[k] || 0) + (+o.amount || 0); });
+  Object.keys(lim).forEach((k) => { if (catName(k) && !(k in byCat)) byCat[k] = 0; });
+  const categories = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]).map((k) => ({ cat: k === "_none" ? null : k, name: k === "_none" ? "Без категорії" : catName(k), spent: r2(byCat[k]),
+    ...(Object.hasOwn(lim, k) && +lim[k] > 0 ? { limit: +lim[k], pct: Math.round(byCat[k] / lim[k] * 100) } : {}), ...(riskKeys.includes(k) ? { risky: true } : {}) }));
+  return { main_cur: main, total: r2(free + inEnv), free: r2(free), in_envelopes: r2(inEnv), accounts, other_currencies: currencies, envelopes,
+    month: { ym, income: r2(mo.filter(isInc).reduce((t, o) => t + (+o.amount || 0), 0)), expense: r2(mo.filter(isExp).reduce((t, o) => t + (+o.amount || 0), 0)),
+      risky: r2(categories.filter((c) => c.risky).reduce((t, c) => t + c.spent, 0)), categories } };
 }
 
 async function callTool(name, args, ctx) {
@@ -671,6 +753,18 @@ async function callTool(name, args, ctx) {
         "board.children і показують дані застосунку. Додати блок — frequency_do з op block.add і k звідси.",
       ...BLOCKS_INFO,
     }));
+  }
+  if (name === "frequency_fin_summary") {
+    const month = args && typeof args.month === "string" ? args.month : "";
+    if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return toolText("month — РРРР-ММ, напр. 2026-12.", true);
+    { const pd = await privDeny(ctx); if (pd.expired) return { expired: true }; if (pd.set.has("finance")) return privClosed("finance"); }
+    const rows = {};
+    for (const k of ["fin_ops", "fin_accounts", "main_cur", "envelopes", "wl_prefs"]) {
+      const r = await readRow(ctx, k); if (r.status === 401) return { expired: true }; if (!r.ok) return cloudFail(r);
+      let v = r.rows[0] ? r.rows[0].value : null; if (typeof v === "string" && k !== "main_cur") { try { v = JSON.parse(v); } catch (_) { v = null; } }
+      rows[k] = v;
+    }
+    return toolText(JSON.stringify(finSummary(rows, month)));
   }
   if (name === "frequency_search") {
     const q = args && typeof args.query === "string" ? args.query.trim().toLowerCase() : "";

@@ -208,7 +208,7 @@ r = await call({ token: T, rpc: { method: "ping" } });
 check("ping", r.status === 200 && r.j.result && Object.keys(r.j.result).length === 0);
 r = await call({ token: T, rpc: { method: "tools/list" } });
 const tools = (r.j.result && r.j.result.tools) || [];
-check("7 інструментів: 5 «лише читання» + frequency_queue + frequency_do", tools.length === 7 && tools.filter((t) => t.name !== "frequency_do" && t.name !== "frequency_queue").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
+check("8 інструментів: 6 «лише читання» + frequency_queue + frequency_do", tools.length === 8 && tools.filter((t) => t.name !== "frequency_do" && t.name !== "frequency_queue").every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false && t.title && t.name.length <= 64) && tools.find((t) => t.name === "frequency_do")?.annotations.readOnlyHint === false, tools.map((t) => t.name).join());
 r = await call({ token: T, rpc: { method: "resources/list" } });
 check("невідомий метод → помилка -32601", r.j && r.j.error && r.j.error.code === -32601, r.text);
 r = await call({ token: T, raw: "{не json" });
@@ -357,7 +357,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 46
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 52
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -503,6 +503,45 @@ check("…а незакриваний розділ читається", !r.isErr
 privFail = false;
 DATA[UA] = DATA[UA].map((x) => x.key === "goals_data" ? { ...x, value: { goals: [{ id: 1, name: "Марафон" }] } } : x);
 DATA[UA] = DATA[UA].filter((x) => x.key !== "fin_ops" && x.key !== "ai_privacy_v1" && x.key !== "moods_v1");
+
+console.log("\n── Пакет 3 огляду Гаманця: fin_summary і нові дії (09.12.2026) ──");
+DATA[UA].push(
+  { key: "main_cur", value: "EUR", updated_at: "2026-12-09T10:00:00+00:00" },
+  { key: "fin_accounts", value: [{ id: "main", name: "Картка", kind: "spend", start: { EUR: { a: 308.13, d: "2026-12-02", src: ["start_cur_x1"] } } }, { id: "acc_cash", name: "Готівка", kind: "spend" }], updated_at: "2026-12-09T10:00:00+00:00" },
+  { key: "fin_ops", value: [
+    { id: "start_cur_x1", _tr: true, cur: "EUR", date: "2026-12-02", type: "in", label: "Стартовий залишок", amount: 308.13 },
+    { id: "a1", date: "2026-12-06", type: "out", label: "Програш", amount: 264.79, cat: "gamble" },
+    { id: "a2", date: "2026-12-06", type: "out", label: "Продукти", amount: 18.19, cat: "food" },
+    { id: "a3", date: "2026-12-07", type: "out", label: "без кат", amount: 5 },
+    { id: "xf1o", type: "out", amount: 100, date: "2026-12-06", _tr: true, _xfer: "xf1", label: "→ Готівка" },
+    { id: "xf1i", type: "in", amount: 100, date: "2026-12-06", _tr: true, _xfer: "xf1", acc: "acc_cash", label: "← Картка" },
+    { id: "adj1", type: "in", amount: 3, date: "2026-12-07", _tr: true, _adj: true, label: "Звірка балансу" },
+    { id: "u1", type: "in", amount: 1000, cur: "UAH", date: "2026-12-05", label: "гривні" }], updated_at: "2026-12-09T10:00:00+00:00" },
+  { key: "envelopes", value: [{ id: "e1", name: "Подушка", goal: 5000, ops: [] }], updated_at: "2026-12-09T10:00:00+00:00" },
+  { key: "wl_prefs", value: { lim: { food: 25 } }, updated_at: "2026-12-09T10:00:00+00:00" });
+r = await tool(T, "frequency_fin_summary", { month: "2026-12" });
+{ let j = null; try { j = JSON.parse(r.toolText); } catch (_) {}
+  const main = j && j.accounts.find((a) => a.id === "main"), cash = j && j.accounts.find((a) => a.id === "acc_cash"), food = j && j.month.categories.find((c) => c.cat === "food");
+  check("fin_summary: старт рахується раз (тінь не вдруге), переказ і звірка — не дохід/витрата",
+    !!j && main.balance === Math.round((308.13 - 264.79 - 18.19 - 5 - 100 + 3) * 100) / 100 && cash.balance === 100 && j.month.income === 0 && j.month.expense === 287.98 && main.start.amount === 308.13, r.toolText.slice(0, 300));
+  check("fin_summary: категорії, ліміт і ризикові; «без категорії» окремо; гривні — окремий баланс",
+    !!j && food.limit === 25 && food.pct === 73 && j.month.risky === 264.79 && j.month.categories.some((c) => c.cat === null && c.spent === 5) && j.other_currencies[0].cur === "UAH" && j.other_currencies[0].balance === 1000, r.toolText.slice(0, 300)); }
+r = await tool(T, "frequency_fin_summary", { month: "2026-13" });
+check("fin_summary: кривий місяць — відмова", r.isError);
+r = await tool(T, "frequency_do", { actions: [
+  { op: "money.edit", args: { opId: "a3", cat: "food", amount: 6 } }, { op: "transfer.remove", args: { xferId: "xf1" } },
+  { op: "envelope.op_remove", args: { envId: "e1", eopId: "eop1" } }, { op: "budget.set", args: { cat: "gamble", limit: 0 } },
+  { op: "category.create", args: { name: "Кафе", risk: false } }, { op: "money.start_set", args: { amount: 300, cur: "EUR", date: "2026-12-01" } },
+  { op: "money.start_remove", args: { cur: "UAH" } }], dry_run: true });
+check("нові дії Гаманця проходять перевірку полів (dry_run)", !r.isError, r.toolText.slice(0, 300));
+r = await tool(T, "frequency_do", { actions: [{ op: "budget.set", args: { cat: "food" } }], dry_run: true });
+check("budget.set без limit — відмова з переліком полів", r.isError && /limit/.test(r.toolText), r.toolText.slice(0, 200));
+DATA[UA].push({ key: "ai_privacy_v1", value: { deny: { finance: true } }, updated_at: "2026-12-09T10:00:00+00:00" });
+r = await tool(T, "frequency_fin_summary", {});
+check("fin_summary: «Фінанси» закрито — відмова", r.isError && /Фінанси/.test(r.toolText), r.toolText.slice(0, 200));
+r = await tool(T, "frequency_do", { actions: [{ op: "budget.set", args: { cat: "food", limit: 10 } }] });
+check("budget.set / category.create теж під перемикачем «Фінанси»", r.isError && /Фінанси/.test(r.toolText), r.toolText.slice(0, 200));
+DATA[UA] = DATA[UA].filter((x) => !["main_cur", "fin_accounts", "fin_ops", "envelopes", "wl_prefs", "ai_privacy_v1"].includes(x.key));
 
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.
