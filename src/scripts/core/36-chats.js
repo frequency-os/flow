@@ -1493,6 +1493,74 @@
   window.__fhMoveToFolder=function(fk,arr,b){ if(b) fhMovePick(fk,arr,b); };
   // скинули блок на кружечок підпапки (03-premium-pack.js, dend): та сама функція, без шторки вибору
   window.__fhMoveToKey=function(arr,b,to){ if(b&&to) fhMoveBlock('',arr,b,to); };
+
+  /* ── «Скинути на сторінку» (08.12.2026): картинка з Finder / Ctrl+V → блок «Фото», текст → нотатки, посилання → вкладення ──
+     Лише КАРТИНКИ й ТЕКСТ (рішення Ярослава: великі файли — окремий крок через PhotoDB). Фото стискаємо як у чаті (chShrink 1100px,
+     JPEG .72), бо все лежить у ключі board (≈5 МБ на весь застосунок): не більше 4 фото й ~0,8 млн знаків за одне скидання.
+     SVG/PDF/відео не беремо. Текст, скинутий чи вставлений У текстове поле, обробляє rbIn (08b-rich-text.js) — тут його не чіпаємо.
+     Внутрішні перетягування (дерево папок кладе назву в text/plain) відсіюємо через dragstart. Пишемо лише в прочитану дошку. */
+  const FH_IMG_OK=/^image\/(png|jpe?g|gif|webp|bmp)$/i, FH_DROP_IMGS=4, FH_DROP_CHARS=800000, FH_DROP_FILE=25*1024*1024, FH_DROP_PARAS=20, FH_PARA_MAX=5000, FH_BOARD_CAP=3500000;
+  let fhIntDrag=false, fhDropT=0;
+  function fhDropScr(){ const s=document.getElementById('scr-page'); return (s&&s.classList.contains('active')&&fhBridge()&&fhBridge().getBlocks())?s:null; }
+  function fhInField(t){ return !!(t&&t.closest&&t.closest('input,textarea,[data-edit],[contenteditable="true"],[contenteditable=""]')); }
+  function fhDropKinds(dt){ const t=Array.from((dt&&dt.types)||[]); return {files:t.indexOf('Files')>=0, text:t.indexOf('text/plain')>=0}; }
+  function fhShrinkP(f){ return new Promise(res=>{ let done=false; const t=setTimeout(()=>{ if(!done){ done=true; res(null); } },8000);
+    try{ chShrink(f,1100,1100,d=>{ if(done) return; done=true; clearTimeout(t); res(d); }); }catch(_){ done=true; clearTimeout(t); res(null); } }); }
+  async function fhDropTake(files,text){
+    const root=fhBridge()&&fhBridge().getBlocks(); if(!root) return;
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+    const add=[]; let skipped=0, chars=0;
+    const imgs=files.filter(f=>FH_IMG_OK.test(f.type||'')), other=files.length-imgs.length;
+    for(const f of imgs){
+      if(add.length>=FH_DROP_IMGS||f.size>FH_DROP_FILE){ skipped++; continue; }
+      const data=await fhShrinkP(f);
+      if(!data||chars+data.length>FH_DROP_CHARS){ skipped++; continue; }
+      chars+=data.length; add.push({id:chUid(),type:'photo',data,at:Date.now()});
+    }
+    if(!files.length&&text){
+      const ps=String(text).replace(/\r/g,'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+      ps.slice(0,FH_DROP_PARAS).forEach(p=>{ p=p.slice(0,FH_PARA_MAX);
+        add.push(/^https?:\/\/\S+$/i.test(p)?{id:chUid(),type:'attach',sub:'link',url:p,title:'',at:Date.now()}:{id:chUid(),type:'note',text:p,title:'',at:Date.now()}); });
+      if(ps.length>FH_DROP_PARAS) skipped+=ps.length-FH_DROP_PARAS;
+    }
+    if(!add.length){ chToast(other?'Поки лише картинки й текст':(skipped?'Забагато або завелике — спробуй менше':'')); return; }
+    // поки стискали фото, хмара чи людина могли змінити сторінку — пишемо лише в ту саму прочитану дошку
+    const live=fhBridge()&&fhBridge().getBlocks();
+    if(live!==root||(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true)){ chToast('⚠️ Сторінка змінилась — скинь ще раз'); return; }
+    // загальна стеля: ключ board цілком лежить у localStorage (≈5 МБ на весь застосунок) — коли папки вже важкі, нових фото не беремо (рецензія даних 08.12)
+    if(chars>0){ let sz=0; try{ sz=JSON.stringify(boards).length; }catch(_){}
+      if(sz+chars>FH_BOARD_CAP){ chToast('У папках уже багато фото — нових не беру. Видали зайві й спробуй ще'); return; } }
+    add.forEach(b=>root.push(b)); fhCommit(); chHaptic('medium');
+    const n=add.length, rest=skipped+other;
+    const msg='Додано '+n+' '+pluralUk(n,'блок','блоки','блоків')+(rest?' · не взято '+rest+' (поки лише картинки й текст, до 4 фото)':'');
+    const undo=()=>{ add.forEach(b=>{ const j=root.indexOf(b); if(j>-1) root.splice(j,1); });
+      if(fhBridge()&&fhBridge().getBlocks()===root) fhCommit(); else { saveBoard(); try{ if(window.__pgRender) window.__pgRender(); }catch(_){} } };
+    try{ if(window.flowUndoToast) window.flowUndoToast(msg,undo,7000); else chToast(msg); }catch(_){}
+  }
+  document.addEventListener('dragstart',()=>{ fhIntDrag=true; },true);
+  document.addEventListener('dragend',()=>{ fhIntDrag=false; },true);
+  // dragend міг не прийти (елемент зник при перемалюванні) — прапорець не має застрягти: скидаємо після будь-якого drop і на новому дотику
+  document.addEventListener('drop',()=>{ setTimeout(()=>{ fhIntDrag=false; },0); },true);
+  document.addEventListener('pointerdown',()=>{ fhIntDrag=false; },true);
+  document.addEventListener('dragover',e=>{
+    const s=fhDropScr(); if(!s||fhIntDrag) return;
+    const k=fhDropKinds(e.dataTransfer); if(!k.files&&!(k.text&&!fhInField(e.target))) return;
+    e.preventDefault(); try{ e.dataTransfer.dropEffect='copy'; }catch(_){}
+    s.classList.add('fh-dropping'); clearTimeout(fhDropT); fhDropT=setTimeout(()=>s.classList.remove('fh-dropping'),250);
+  });
+  document.addEventListener('drop',e=>{
+    const s=fhDropScr(); if(!s||fhIntDrag||!e.dataTransfer||e.defaultPrevented) return;   // defaultPrevented: rbIn уже вставив текст у поле — не дублюємо блоком
+    const k=fhDropKinds(e.dataTransfer); if(!k.files&&!(k.text&&!fhInField(e.target))) return;
+    e.preventDefault(); s.classList.remove('fh-dropping');
+    fhDropTake(k.files?Array.from(e.dataTransfer.files||[]):[], k.files?'':String(e.dataTransfer.getData('text/plain')||''));
+  });
+  document.addEventListener('paste',e=>{   // лише картинка з буфера; текст вставляє сам редактор
+    if(!fhDropScr()) return; const cd=e.clipboardData; if(!cd) return;
+    if(e.target&&e.target.closest&&e.target.closest('input,textarea')) return;
+    const fs=Array.from(cd.files||[]).filter(f=>FH_IMG_OK.test(f.type||'')); if(!fs.length) return;
+    if(fhInField(e.target)&&(cd.getData('text/plain')||cd.getData('text/html'))) return;   // у полі є текст — його вставить сам редактор (rbIn)
+    e.preventDefault(); fhDropTake(fs,'');
+  },true);
   function fhPickChat(b){
     if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
     chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,

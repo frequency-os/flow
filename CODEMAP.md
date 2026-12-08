@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 123 |
-| Рядків JS | 53294 |
+| Рядків JS | 53362 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13891 |
-| Сутностей верхнього рівня | 4226 |
+| Рядків CSS | 13893 |
+| Сутностей верхнього рівня | 4233 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -66,7 +66,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 709 | 65 |
-| `src/scripts/core/36-chats.js` | 1581 | 177 |
+| `src/scripts/core/36-chats.js` | 1649 | 184 |
 | `src/scripts/core/37-ai-privacy.js` | 204 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
@@ -179,7 +179,7 @@
 | `src/styles/core/12-pets-more-planner.css` | 1236 | 0 |
 | `src/styles/core/13-search-capture.css` | 84 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
-| `src/styles/core/19-chats.css` | 409 | 0 |
+| `src/styles/core/19-chats.css` | 411 | 0 |
 | `src/styles/core/21-spheres.css` | 81 | 0 |
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 79 | 0 |
@@ -2256,7 +2256,7 @@
 | `chVoice` | функція | `src/scripts/core/35-channel.js:664` |
 | `chSheet` | функція | `src/scripts/core/35-channel.js:695` |
 
-### `src/scripts/core/36-chats.js` — 177 сутностей
+### `src/scripts/core/36-chats.js` — 184 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2431,12 +2431,19 @@
 | `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1466` |
 | `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1493` |
 | `window.__fhMoveToKey` | функція | `src/scripts/core/36-chats.js:1495` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1496` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1505` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1523` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1532` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1547` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1557` |
+| `FH_IMG_OK` | значення | `src/scripts/core/36-chats.js:1502` |
+| `fhIntDrag` | значення | `src/scripts/core/36-chats.js:1503` |
+| `fhDropScr` | функція | `src/scripts/core/36-chats.js:1504` |
+| `fhInField` | функція | `src/scripts/core/36-chats.js:1505` |
+| `fhDropKinds` | функція | `src/scripts/core/36-chats.js:1506` |
+| `fhShrinkP` | функція | `src/scripts/core/36-chats.js:1507` |
+| `fhDropTake` | функція | `src/scripts/core/36-chats.js:1509` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1564` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1573` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1591` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1600` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1615` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1625` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 20 сутностей
 
