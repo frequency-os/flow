@@ -101,12 +101,19 @@
     const row=(lbl,ctl,cls)=>`<div class="ws-it${cls?' '+cls:''}"><span>${lbl}</span>${ctl}</div>`;
     const grp=(t,inner)=>`<div class="ws-grp">${t?`<div class="ws-gt">${t}</div>`:''}${inner}</div>`;
 
+    // чипи «Вигляд» для родин «Планер папки» / «Ціль папки» / «Гроші папки» (wdPlanSwitch, 48-widgets.js); трекер місії (блок calendar) — не вигляд цілі
+    function looksGrp(){
+      const cur=wdLookKey(d), fam=trkCal?null:wdFamOf(cur); if(!fam) return '';
+      return grp('Вигляд',fam.length>3
+        ?`<div class="ws-chips">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`
+        :`<span class="ws-seg">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${l}</button>`).join('')}</span>`);
+    }
     function genHTML(){
       const c=wdCell(d,dev), cols=wdCols(dev);
       const bg=d.bg==='frost'||d.bg==='solid'?d.bg:'glass';
       if(finance){
         const size=c[1]>=4?'large':c[0]<cols?'small':'wide';
-        return grp('',`<label class="ws-it"><span>Назва</span><input class="ws-in" data-wsname maxlength="40" value="${escAttr(wsName(d))}" placeholder="${escAttr(m.t)}"></label>`
+        return looksGrp()+grp('',`<label class="ws-it"><span>Назва</span><input class="ws-in" data-wsname maxlength="40" value="${escAttr(wsName(d))}" placeholder="${escAttr(m.t)}"></label>`
           +row('Фон',seg('bg',WS_PAL,bg))
           +row(dev==='d'?'Розмір на компʼютері':'Розмір на телефоні',seg('money-size',[['small','Малий'],['wide','Широкий'],['large','Великий']],size),'wrap'));
       }
@@ -158,10 +165,7 @@
       }
       let h='';
       // «Планер папки» (Час · Справи · Місяць) і «Ціль папки» (шість виглядів) — один блок, кілька виглядів (wdPlanSwitch, 48-widgets.js)
-      const fam=trkCal?null:wdFamOf(t);   // трекер місії (блок calendar) — не вигляд цілі: перемикати нічого
-      if(fam) h+=grp('Вигляд',fam.length>3
-        ?`<div class="ws-chips">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`
-        :`<span class="ws-seg">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</span>`);
+      h+=looksGrp();
       if(t!=='dtime'&&t!=='dcal'&&t!=='dtasks'&&!trkCal){   // трекер місії завжди про свою місію — «Джерело» не міняється
         const goals=wlMissions(), fm=wgFolderMission(fk), gid=d.goalId&&goals.some(g=>String(g.id)===String(d.goalId))?String(d.goalId):'';
         h+=grp('Джерело',`<div class="ws-chips">
@@ -254,7 +258,7 @@
       if(x.dataset.wstab){ tab=x.dataset.wstab; draw(); return; }
       if(x.dataset.wscc!==undefined){ if(x.dataset.wscc) d.cc=x.dataset.wscc; else delete d.cc; draw(); return; }
       // вигляд Планера папки: спершу зберігаємо те, що людина вже змінила у шторці (старий тип), потім міняємо тип і відкриваємо шторку наново
-      if(x.dataset.wsplan){ const to=x.dataset.wsplan; if(to!==d.type){ close(true); if(wdPlanSwitch(id,to)) wdSheet(id,{tab:'own'}); } return; }
+      if(x.dataset.wsplan){ const to=x.dataset.wsplan; if(to!==wdLookKey(d)){ close(true); if(wdPlanSwitch(id,to)) wdSheet(id,{tab:wgHasSettings(String(to).split(':')[0])?'gen':'own'}); } return; }   // грошові віджети мають чипи на «Загальних», решта — на власній вкладці
       if(x.dataset.wsset){ const k=x.dataset.wsset, v=x.dataset.v;
         if(k==='bg'){ if(v==='glass') delete d.bg; else d.bg=v; }
         else if(k==='money-size'){
