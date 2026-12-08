@@ -487,7 +487,8 @@
     asRaf=requestAnimationFrame(asTick);
   }
   function ghostKill(g){ try{ if(g&&g.parentNode) g.parentNode.removeChild(g); }catch(_){} }
-  function clearMarks(){editor.querySelectorAll('.drop-before,.drop-after,.drop-into,.drop-left,.drop-right').forEach(function(el){el.classList.remove('drop-before','drop-after','drop-into','drop-left','drop-right');});}
+  function clearMarks(){editor.querySelectorAll('.drop-before,.drop-after,.drop-into,.drop-left,.drop-right').forEach(function(el){el.classList.remove('drop-before','drop-after','drop-into','drop-left','drop-right');});
+    document.querySelectorAll('.fhk.fhk-drop').forEach(function(el){el.classList.remove('fhk-drop');});}
   function dmove(e){
     if(!drag)return;
     var y=e.touches?e.touches[0].clientY:e.clientY,x=e.touches?e.touches[0].clientX:e.clientX;
@@ -505,6 +506,11 @@
   /* куди ляже блок під точкою x,y — лінія до/після, «всередину» чи колонка */
   function dtrack(x,y){
     if(!drag)return; clearMarks();
+    /* (08.12.2026) блок над кружечком підпапки (.fhk над документом) — скидання в цю підпапку; привид pointer-events:none, тож точка бачить плитку.
+       Плитки «＋ Підпапка» (.add) не ціль. Поки над плиткою — лінії до/після не показуємо */
+    drag.folder=null;
+    try{ var fe=document.elementFromPoint(x,y), ft=fe&&fe.closest&&fe.closest('.fhk[data-fhk]');
+      if(ft&&!ft.classList.contains('add')&&ft.dataset.fhk){ ft.classList.add('fhk-drop'); drag.folder=ft.dataset.fhk; drag.target=null; drag.mode=null; return; } }catch(_){}
     /* дошка віджетів — окремий світ: текст у неї не падає, а віджет не випадає з неї (19.11.2026) */
     var wbOwn=drag.row.closest('.pg-board.wboard');
     var rows=[].slice.call(editor.querySelectorAll('.pgb')).filter(function(r){return r!==drag.row&&r.closest('.pg-board.wboard')===wbOwn;});
@@ -537,7 +543,11 @@
       if(!d.lifted){ drag=d; liftOn(); drag=null; }
       return;
     }
-    if(d.target&&d.id!==d.target){
+    if(d.folder){   /* скинули на плитку підпапки: переносить 36-chats.js (той самий перенос і «Повернути», що в меню «Перенести в папку…») */
+      var fl=locate(d.id);
+      if(fl&&typeof window.__fhMoveToKey==='function') window.__fhMoveToKey(fl.arr,fl.block,d.folder);
+    }
+    else if(d.target&&d.id!==d.target){
       var pos=d.mode==='into'?'inside':d.mode;
       var rD=moveBlock(d.id,d.target,pos);
       if(rD){pushOp(function(){undoMove(rD);},function(){redoMove(rD);});save();}

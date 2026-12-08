@@ -362,6 +362,9 @@
     background:color-mix(in srgb,var(--c,var(--accent)) 30%,var(--pg-surface,var(--card))) center/cover no-repeat;color:var(--c,var(--accent));}
   .fhk-cv .ico{width:22px;height:22px;}
   .fhk.full .fhk-cv{box-shadow:0 0 0 2px var(--pg-bg,var(--bg)),0 0 0 4px var(--c,var(--accent));}
+  /* блок із документа несуть над плиткою підпапки (03-premium-pack.js, dtrack): плитка збільшується й світиться — «сюди ляже» */
+  .fhk.fhk-drop .fhk-cv{transform:scale(1.18);box-shadow:0 0 0 3px var(--pg-bg,var(--bg)),0 0 0 6px var(--c,var(--accent));transition:transform .12s;}
+  .fhk.fhk-drop .fhk-n{font-weight:600;}
   .fhk-n{width:68px;font-size:12px;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pg-mut,var(--muted));}
   .fhk.add .fhk-cv{background:transparent;border:1.5px dashed var(--pg-edge,var(--line));color:var(--pg-mut,var(--muted));}
   .fhk.add .fhk-cv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}

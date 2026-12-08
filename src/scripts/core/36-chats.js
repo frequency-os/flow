@@ -1491,6 +1491,8 @@
     try{ if(window.flowUndoToast) window.flowUndoToast('Перенесено в «'+toName+'»',undo,7000); else chToast('Перенесено в «'+toName+'»'); }catch(_){}
   }
   window.__fhMoveToFolder=function(fk,arr,b){ if(b) fhMovePick(fk,arr,b); };
+  // скинули блок на кружечок підпапки (03-premium-pack.js, dend): та сама функція, без шторки вибору
+  window.__fhMoveToKey=function(arr,b,to){ if(b&&to) fhMoveBlock('',arr,b,to); };
   function fhPickChat(b){
     if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
     chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
