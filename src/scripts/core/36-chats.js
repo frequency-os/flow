@@ -1402,7 +1402,8 @@
     // контейнер (колонки, тогл, картка…) несе вкладені записи — зі стрічки його не видаляємо (рецензія даних 15.11)
     let kids=0; if(Array.isArray(b.children)) fhWalk(b.children,()=>{ kids++; });
     chSheet(b.type==='photo'?'Фото':(isTask?'Завдання':'Запис'),
-      `<button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>В іншу папку<small>Копія запису</small></span></button>
+      `<button class="ch-sheet-row" data-fx="move"><span class="ic">${chI('folderPlus')}</span><span>Перенести в папку<small>Запис переїде, зі «Повернути»</small></span></button>
+       <button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>В іншу папку<small>Копія запису</small></span></button>
        <button class="ch-sheet-row" data-fx="chat"><span class="ic">${chI('chat')}</span><span>Переслати в чат</span></button>
        ${b.type==='note'?`<button class="ch-sheet-row" data-fx="task"><span class="ic">${chI('task')}</span><span>Зробити завданням</span></button>`:''}
        ${(b.type==='photo'||FH_TEXTY[b.type])?`<button class="ch-sheet-row" data-fx="edit"><span class="ic">${chI('edit')}</span><span>${b.type==='photo'?'Підпис до фото':'Редагувати'}</span></button>`:''}
@@ -1411,6 +1412,8 @@
       (ov,close)=>{
         const q=s=>ov.querySelector(s);
         q('[data-fx="folder"]').onclick=()=>{ close(); setTimeout(()=>fhPickFolder(fk,b),200); };
+        // перенос: масив і запис беремо заново в момент тапу — поки шторка була відкрита, хмара могла підмінити дошку
+        q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast('⚠️ Запис уже змінився — відкрий ще раз'); },200); };
         q('[data-fx="chat"]').onclick=()=>{ close(); setTimeout(()=>fhPickChat(b),200); };
         const tk=q('[data-fx="task"]'); if(tk) tk.onclick=()=>{ close(); const x=fhFind(id); if(!x) return; x.b.type='task'; x.b.done=false; fhCommit(); };
         const ed=q('[data-fx="edit"]'); if(ed) ed.onclick=()=>{ close(); setTimeout(()=>fhEdit(id),200); };
