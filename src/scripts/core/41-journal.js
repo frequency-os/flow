@@ -751,7 +751,7 @@
           const bi=q('#jsBal'), amount=bi?parseFloat(String(bi.value||'').replace(',','.')):0;
           // стартовий залишок — лише в прочитаний і порожній Гаманець (інакше задвоїли б хмарні записи)
           if(amount>0 && window.sbUser && window.sbUser() && window.storeKeyReady && window.storeKeyReady('fin_ops') && !walletOps().length){
-            try{ ensureCards(); finOps.push({ id:'start_'+Date.now(), type:'in', amount:Math.round(amount*100)/100, label:'Стартовий залишок', date:ymdLocal(), card:mainCard().id }); saveFinOps(); }
+            try{ const r=startSet(mainCur(), amount); if(r&&r.why) plToast('Стартовий залишок не записано: '+r.why+' Додай його потім у Гаманці.'); }   // поле рахунку, один на валюту (08-finance.js, 08.12.2026)
             catch(e){ console.error('start balance',e); }
           }
         } else if(step===5){

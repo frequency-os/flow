@@ -221,6 +221,8 @@
     // спершу гаманець — йому потрібні СТАРІ картки й курси зі сховища (ctx), які ensureCards() затирає.
     // Порожня книга → false: на новому пристрої операції ще можуть не дійти
     { id:'wallet',          flag:WALLET_MIG_FLAG,                  run: ctx=>migrateToWallet(ctx.rawCards, ctx.rawFx).ops>0 },   // 08-finance.js
+    // стартовий залишок start_… → поле рахунку fin_accounts[].start (08.12.2026); пише лише fin_accounts і лише за зміни
+    { id:'fin_start',       every:true,                            run: ()=>startMigrate() },   // 08-finance.js
     { id:'folder_photos',   every:true,                            run: ()=>migrateFolderPhotosOnce() },   // async, у фоні
     { id:'wish_photos',     every:true,                            run: ()=>migrateWishPhotosOnce() },     // 06-wishes.js, async
     { id:'seed_folders',    flag:'flowapp_seedfolders_removed_v1', run: removeSystemSeedFoldersOnce },

@@ -53,7 +53,7 @@
   // довіра: хмара реально відповіла (sbDataTrusted) і ключі прочитано — інакше стара локальна копія (офлайн) затерла б чужі правки
   function finResetReady(){
     if(window.sbDataTrusted&&!window.sbDataTrusted()) return false;
-    return !(window.storeKeyReady&&!['fin_ops',ENVKEY,'goals_data','work_cfg','debts','fin_tomb'].every(k=>window.storeKeyReady(k)));
+    return !(window.storeKeyReady&&!['fin_ops',ENVKEY,'goals_data','work_cfg','debts','fin_tomb','fin_accounts'].every(k=>window.storeKeyReady(k)));
   }
   // перед стиранням — свіжі дані з хмари в памʼять (з входом); гість — лише локальні дані, звіряти нема з чим
   async function finResetAll(){
@@ -69,6 +69,8 @@
     // «надгробки» — ДО стирання: id усього, що зараз зникне, щоб стара копія з іншого пристрою цього не повернула
     finTombAdd();
     finOps=[]; saveFinOps();
+    // стартовий залишок — поле рахунку (08.12.2026): обнулення прибирає і його (самі рахунки лишаються)
+    try{ let ch=false; (accounts||[]).forEach(a=>{ if(a&&a.start){ delete a.start; ch=true; } }); if(ch) saveAccounts(); }catch(_){}
     envelopes=[]; saveEnvelopes();
     try{ recurring=[]; saveRecurring(); }catch(_){}
     const h=jnHero(); delete h.plan; delete h.money; delete h.salarySplit; saveGoals();

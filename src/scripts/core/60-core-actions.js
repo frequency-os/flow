@@ -1202,26 +1202,46 @@
             saveDiaryEntries(); try{ renderDiary(); }catch(_){} } };
       }
     };
-    /* money.start_set — стартовий залишок: рукою його не видаляють, а міняють суму («Змінити суму», wlStartEdit
-       у 46-wallet.js) — та сама межа: сума > 0. Без opId — стартовий залишок головної валюти. */
+    /* money.start_set — стартовий залишок валюти (08.12.2026: поле рахунку fin_accounts[].start, 08-finance.js startSet).
+       Один на валюту: є — міняємо суму (і дату), нема — записуємо. cur — валюта (без неї — головна); opId — старий id start_…
+       (сумісність: з нього береться валюта). Скасувати — повернути як було (чи прибрати, якщо старту не було). */
     ACTIONS['money.start_set']={
-      id:'money.start_set', fields:{amount:'number>0', opId:'id?'}, keys:['fin_ops'],
+      id:'money.start_set', fields:{amount:'number>0', opId:'id?', cur:'code?', date:'YYYY-MM-DD?'}, keys:['fin_ops','fin_accounts'],
       check(inp){
-        if(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted()) return {why:caT('wait')};
+        if(typeof accTrusted==='function'&&!accTrusted()) return {why:caT('wait')};
         const amount=caAmt(inp.amount); if(!(amount>0&&amount<1e9)) return {why:caT('amount')};
-        const isStart=o=>o&&String(o.id||'').startsWith('start_');
-        const o=(inp.opId!=null&&inp.opId!=='')?(finOps||[]).find(x=>isStart(x)&&String(x.id)===String(inp.opId))
-          :(typeof fsStartOp==='function'?fsStartOp():(finOps||[]).find(x=>isStart(x)&&!opCur(x)));
-        if(!o) return {why:caL('Стартового залишку нема','No starting balance')};
-        return {val:{oid:String(o.id), amount, was:+o.amount||0, cur:o.cur||''}};
+        let cur=inp.cur?String(inp.cur).toUpperCase():'';
+        if(!cur&&inp.opId!=null&&inp.opId!==''){ const o=(finOps||[]).find(x=>opIsStart(x)&&String(x.id)===String(inp.opId)); if(!o) return {why:caL('Стартового залишку нема','No starting balance')}; cur=o.cur&&curOk(o.cur)?o.cur:mainCur(); }
+        cur=cur||mainCur(); if(!curOk(cur)) return {why:caL('Невідома валюта','Unknown currency')};
+        const date=inp.date?String(inp.date):''; if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)) return {why:caL('Дата — РРРР-ММ-ДД','Date is YYYY-MM-DD')}; if(date&&date>ymdLocal()) return {why:caL('Дата в майбутньому','Date is in the future')};
+        const st=startOf(cur), had=startHas(cur);   // лише читання: переніс зробить сам startSet у run
+        return {val:{cur, amount, date, was:had?startAmt(cur):0, wasD:st?st.d:'', had}};
       },
-      say(v){ return caL('Стартовий залишок: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(v.was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)); },
+      say(v){ const c=v.cur===mainCur()?undefined:v.cur;
+        return v.had?caL('Стартовий залишок: '+money(v.was,c)+' → '+money(v.amount,c)+(v.date?' · від '+v.date:''),'Starting balance: '+money(v.was,c)+' → '+money(v.amount,c)+(v.date?' · from '+v.date:''))
+          :caL('Стартовий залишок: '+money(v.amount,c)+(v.date?' · від '+v.date:''),'Starting balance: '+money(v.amount,c)+(v.date?' · from '+v.date:'')); },
       run(v){
-        const o=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!o) throw new Error(caL('Стартового залишку нема','No starting balance'));
-        const was=o.amount; o.amount=v.amount; saveFinOps(); caFresh();
-        return { msg:caL('Стартовий залишок: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined),'Starting balance: '+money(was,v.cur||undefined)+' → '+money(v.amount,v.cur||undefined)), key:v.oid,
-          undo(){ if(!caReady(['fin_ops'])) return; const q=(finOps||[]).find(x=>x&&String(x.id)===v.oid); if(!q||q.amount!==v.amount) return;
-            q.amount=was; saveFinOps(); caFresh(); } };
+        const r=startSet(v.cur, v.amount, v.date); if(r.why) throw new Error(r.why); caFresh();
+        return { msg:this.say(v), key:'start:'+v.cur,
+          undo(){ if(!caReady(['fin_ops','fin_accounts'])) return; const now=startOf(v.cur); if(!now||Math.abs(now.a-v.amount)>0.004) return;
+            if(v.had) startSet(v.cur, v.was, v.wasD); else startRemove(v.cur); caFresh(); } };
+      }
+    };
+    /* money.start_remove — прибрати зайвий стартовий залишок валюти (поле й старі записи-тіні). Застосунок спитає людину;
+       «Скасувати» повертає як було. */
+    ACTIONS['money.start_remove']={
+      id:'money.start_remove', ask:true, fields:{cur:'code?'}, keys:['fin_ops','fin_accounts'],
+      check(inp){
+        if(typeof accTrusted==='function'&&!accTrusted()) return {why:caT('wait')};
+        const cur=inp.cur?String(inp.cur).toUpperCase():mainCur(); if(!curOk(cur)) return {why:caL('Невідома валюта','Unknown currency')};
+        if(!startHas(cur)) return {why:caL('Стартового залишку нема','No starting balance')};
+        return {val:{cur, was:startAmt(cur)}};
+      },
+      say(v){ const c=v.cur===mainCur()?undefined:v.cur; return caL('Видалити стартовий залишок '+money(v.was,c)+' — баланс зменшиться на цю суму','Remove starting balance '+money(v.was,c)); },
+      run(v){
+        startMigrate(); const r=startRemove(v.cur); if(r.why) throw new Error(r.why); caFresh();
+        return { msg:caL('Стартовий залишок видалено','Starting balance removed'), key:'start:'+v.cur,
+          undo(){ if(!caReady(['fin_ops','fin_accounts'])) return; startRestore(r.snap); caFresh(); } };
       }
     };
 

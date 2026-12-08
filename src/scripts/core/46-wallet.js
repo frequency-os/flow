@@ -656,9 +656,7 @@
     if(o._xid){ items.push({ic:'trash', label:'Скасувати обмін', sub:'прибере обидва записи обміну', danger:true, onClick:()=>confirmSheet({title:'Скасувати обмін?', sub:'Обидва баланси повернуться як були.', okLabel:'Скасувати обмін', onOk:()=>{
       finOps=finOps.filter(x=>!(x&&x._xid===o._xid)); saveFinOps(); renderFinance(); }})});
       actionSheet({title:o.label||'Обмін', sub:money(o.amount,o.cur||''), items}); return; }
-    if(String(o.id||'').startsWith('start_')) items.push({ic:'edit', label:'Змінити суму', sub:'стартовий залишок — не дохід місяця', onClick:()=>wlStartEdit(o.id)});
-    if(String(o.id||'').startsWith('start_cur_')) items.push({ic:'trash', label:'Видалити стартовий залишок', danger:true, onClick:()=>confirmSheet({title:'Видалити стартовий залишок?', sub:money(o.amount,o.cur||''), onOk:()=>{
-      const i=finOps.indexOf(o); if(i>=0){ finOps.splice(i,1); saveFinOps(); } renderFinance(); }})});
+    if(opIsStart(o)){ wlStartSheet(wlStartCur(o.id)); return; }   // стартовий залишок — своя шторка (поле рахунку, 08.12.2026)
     if(!o.envId&&!o._tr&&opMain(o)&&wlMissions().length) items.push({ic:'target', label:g?'Інша місія':'Привʼязати до місії', sub:g?'зараз: '+(g.name||''):'', onClick:()=>{
       const ms=wlMissions();
       actionSheet({title:'До якої місії?', sub:o.label||'', items:ms.map(m=>({ic:'target', label:(m.emoji?String(m.emoji)+' ':'')+(m.name||'Місія'), onClick:()=>{ const q=(finOps||[]).find(x=>String(x.id)===String(id)); if(q){ q.goalId=String(m.id); saveFinOps(); renderFinance(); } }}))
@@ -839,7 +837,9 @@
         if(c>=d0&&c<nx&&r.lastYM!==ymOf(c)) rec+=+r.amount||0; }); }); }catch(_){}
     return {nx, ymd:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0'), left:Math.max(1,Math.round((nx-d0)/864e5)), rec:Math.round(rec*100)/100};
   }
-  function curBalance(c){ return (finOps||[]).filter(o=>o&&o.cur===c&&!o.envSpend).reduce((s,o)=>s+(o.type==='in'?+o.amount||0:-(+o.amount||0)),0); }
+  // баланс валюти c: її операції + стартовий залишок із поля рахунку (перенесений старий start_… пропускаємо — 08-finance.js)
+  function curBalance(c){ const mv=startSrcSet(), st=startOf(c);
+    return (finOps||[]).filter(o=>o&&o.cur===c&&!o.envSpend&&!startMoved(o,mv)).reduce((s,o)=>s+(o.type==='in'?+o.amount||0:-(+o.amount||0)),0)+(st?st.a:0); }
   function wlTotalApprox(){ let t=0; try{ t=booksOn()?bookBalance('personal'):walletBalance(); }catch(_){} wlCurList().forEach(c=>{ t+=curBalance(c)*(finLastRate(c)||0); }); return t; }
   try{ prefCatchup('fin_curs', ()=>{ try{ renderFinance(); }catch(_){} }); }catch(_){}
   /* ── Рахунки (01.12.2026): список на «Детально», «+ Рахунок», «⇄ Переказ» ── */
@@ -900,7 +900,7 @@
   function wlAccSheet(id){
     const a=accById(id); if(!a) return;
     const used=(finOps||[]).some(o=>o&&o.acc===id), save=a.kind==='save', bal=accBalance(id);
-    const n=walletOps().filter(o=>accOf(o)===id).length, bk=booksOn()?((bookList().find(b=>b.id===bookOf(a))||{}).name||''):'';
+    const n=walletOps().filter(o=>accOf(o)===id&&!o._startF).length, ast=startList().find(s=>s.acc===id&&s.cur===mainCur())||null, bk=booksOn()?((bookList().find(b=>b.id===bookOf(a))||{}).name||''):'';
     const busy=()=>{ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); };
     const upd=fn=>{ if(!accTrusted()){ busy(); return false; }
       let ex=accounts.find(x=>x.id===id); if(!ex&&id==='main'){ ex={id:'main', name:a.name, kind:'spend', emoji:''}; accounts.unshift(ex); } if(!ex) return false; fn(ex); saveAccounts(); renderFinance(); return true; };
@@ -917,15 +917,17 @@
     if(id!=='main'&&!a.ghost) rows.push(`<div class="wl-set-r wl-ar"><span>Тип<small>впливає на «Можна витратити»</small></span>
       <span class="wl-seg" role="group" aria-label="Тип рахунку"><button data-wlak="spend"${save?'':' class="on" aria-pressed="true"'}>на витрати</button><button data-wlak="save"${save?' class="on" aria-pressed="true"':''}>накопичення</button></span></div>`);
     if(!a.ghost) rows.push(`<button class="wl-set-r" data-wlan role="switch" aria-checked="${a.nochip?'false':'true'}"><span>Показувати на головній<small>${a.nochip?'зараз сховано — гроші рахуються як і були':'у ряду рахунків під карткою'}</small></span><span class="wl-tg${a.nochip?'':' on'}" aria-hidden="true"></span></button>`);
+    if(ast||(id==='main'&&!startOf())) rows.push(`<button class="wl-set-r" data-wlast><span>Стартовий залишок<small>${ast?(ast.d?'від '+esc(jnDateTxt(ast.d))+' · ':'')+'не дохід, точка відліку':'скільки було, коли почав вести Гаманець'}</small></span><i>${ast?esc(wlMoney(ast.a)):'＋'} ›</i></button>`);
     rows.push(`<button class="wl-set-r" data-wlah><span>Записи цього рахунку</span><i>${n} ›</i></button>`);
     if(id!=='main'&&!a.ghost&&booksOn()) rows.push(`<button class="wl-set-r" data-wlab><span>Книга</span><i>${esc(bk)} ›</i></button>`);
-    if(id!=='main'&&!used&&!a.ghost) rows.push(`<button class="wl-set-r wl-ar-del" data-wlad><span>Прибрати рахунок<small>на ньому нема жодного запису</small></span></button>`);
+    if(id!=='main'&&!used&&!ast&&!a.ghost) rows.push(`<button class="wl-set-r wl-ar-del" data-wlad><span>Прибрати рахунок<small>на ньому нема жодного запису</small></span></button>`);
     jnOverlay(`<div class="wl-ah"><div class="wl-ah-n"><small class="${save?'save':''}">${esc(a.name)} · ${save?'накопичення':'на витрати'}</small><b>${esc(wlMoney(bal))}</b></div>
         <div class="wl-ah-b"><button data-wlar>Змінити</button><button data-jnx aria-label="Закрити">✕</button></div></div>
       ${goalHTML}
       <div class="wl-acts">${acts}</div>
       <div class="wl-set-g">${rows.join('')}</div>`, ov=>{
       const again=()=>{ ov.remove(); wlAccSheet(id); };
+      { const sb=ov.querySelector('[data-wlast]'); if(sb) sb.onclick=()=>{ ov.remove(); wlStartSheet(mainCur()); }; }
       ov.querySelector('[data-wlar]').onclick=()=>inputModal({title:'Назва рахунку', value:a.name, onOk:v=>{
         const name=String(v||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,30); if(!name) return;
         if(!accTrusted()){ busy(); return; }
@@ -982,19 +984,21 @@
         inputModal({title:'Скільки зараз на ньому, '+CUR_LIST[c].s+'? (можна 0)', value:'0', placeholder:'0', onOk:v=>{
           const a=Math.round(parseFloat(String(v||'0').replace(',','.'))*100)/100;
           const l=wlCurList(); if(!l.includes(c)) l.push(c); wlCurSave(l);
-          if(a>0){ finOps.push({id:'start_cur_'+Date.now().toString(36), type:'in', amount:a, cur:c, label:'Стартовий залишок', date:ymdLocal(), card:WALLET_ID, _tr:true}); saveFinOps(); }
+          if(a>0){ wlStartAsk(c,a); return; }
           renderFinance(); plToast(CUR_LIST[c].s+' баланс додано'); }}); }}))});
   }
   function wlCurSheet(c){
-    const ops=(finOps||[]).filter(o=>o&&o.cur===c).slice(-30).reverse(), ym=wlYm();
+    const ops=(finOps||[]).filter(o=>o&&o.cur===c&&!opIsStart(o)).slice(-30).reverse(), ym=wlYm(), cst=startOf(c);
     const mo=ops.filter(o=>String(o.date||'').slice(0,7)===ym), inc=mo.filter(_isIncAny).reduce((s,o)=>s+(+o.amount||0),0), out=mo.filter(_isExpAny).reduce((s,o)=>s+(+o.amount||0),0);
     const r=finLastRate(c);
     jnOverlay(`<div class="jn-ed-h"><b>${esc(curSym(c))} ${esc((CUR_LIST[c]||{}).n||c)}</b><button data-jnx aria-label="Закрити">✕</button></div>
       <div class="wl-cbig"><b>${esc(money(curBalance(c),c))}</b><small>≈ ${esc(money(curBalance(c)*(r||0)))} · курс 1 ${esc(curSym(c))} = ${esc(String(r||'—'))} ${esc(curSym())}</small></div>
       <small class="dy-fm-sub">${esc(MO_NAMES[+ym.slice(5,7)-1])}: дохід ${esc(money(inc,c))} · витрати ${esc(money(out,c))}</small>
       <div class="wl-acts"><button class="pri" data-wlcop="out">− Витрата</button><button data-wlcop="in">＋ Дохід</button><button data-wlcx>⇄ Обмін</button></div>
+      <div class="wl-set-g"><button class="wl-set-r" data-wlcst><span>Стартовий залишок<small>${cst?(cst.d?'від '+esc(jnDateTxt(cst.d))+' · ':'')+'не дохід':'точка відліку балансу'}</small></span><i>${cst?esc(money(cst.a,c)):'＋'} ›</i></button></div>
       <div class="wl-ops">${ops.length?ops.map(wlOpRow).join(''):'<div class="dy-empty"><span>Записів ще нема.</span></div>'}</div>
-      ${ops.length?'':`<button class="mo-set" data-wlcdel>Прибрати цей баланс</button>`}`, ov=>{
+      ${ops.length||cst?'':`<button class="mo-set" data-wlcdel>Прибрати цей баланс</button>`}`, ov=>{
+      ov.querySelector('[data-wlcst]').onclick=()=>{ ov.remove(); wlStartSheet(c); };
       ov.querySelectorAll('[data-wlcop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpSheet(b.dataset.wlcop,'',{cur:c}); });
       ov.querySelector('[data-wlcx]').onclick=()=>{ ov.remove(); wlExchange(c); };
       ov.querySelectorAll('[data-wlop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpMenu(b.dataset.wlop); });
@@ -1131,14 +1135,40 @@
       ov.querySelectorAll('[data-wlop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpMenu(b.dataset.wlop); });
     });
   }
-  // стартовий залишок — змінити суму (помилка «120000 замість 12000» більше не лікується лише обнуленням)
-  function wlStartEdit(id){
-    const o=(finOps||[]).find(x=>x&&String(x.id)===String(id)); if(!o) return;
-    // fin_ops ще не звірено з хмарою — правку переміг би хмарний варіант, і сума «повернулась» би без пояснення
-    if((typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted())||(window.storeKeyReady&&!window.storeKeyReady('fin_ops'))){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return; }
-    inputModal({title:'Стартовий залишок, '+curSym(o.cur||''), value:String(o.amount), placeholder:String(o.amount), onOk:v=>{
+  /* ════ Стартовий залишок — поле рахунку (08.12.2026, 08-finance.js startSet/startRemove) ════
+     Один на валюту. Не дохід, не в історії операцій — окремий рядок у шторці рахунку чи валюти. */
+  function wlStartCur(x){ if(x&&/^start_/.test(String(x))){ const o=(finOps||[]).find(q=>q&&String(q.id)===String(x)); return o&&o.cur&&curOk(o.cur)?o.cur:mainCur(); } return x&&curOk(x)?x:mainCur(); }
+  // змінити суму (помилка «120000 замість 12000» лікується правкою, а не обнуленням); старий виклик з id start_… теж працює
+  function wlStartEdit(x){
+    const cur=wlStartCur(x), st=startOf(cur)||(startLegacy(cur)[0]?{a:+startLegacy(cur)[0].amount||0}:null);
+    if(!accTrusted()){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return; }
+    inputModal({title:'Стартовий залишок, '+curSym(cur), value:st?String(st.a):'', placeholder:st?String(st.a):'0', onOk:v=>{
       const a=Math.round(parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))*100)/100;
       if(!(Number.isFinite(a)&&a>0&&a<1e9)){ plToast('Введи суму числом'); return; }
-      const q=(finOps||[]).find(x=>x&&String(x.id)===String(id)); if(!q) return;
-      q.amount=a; saveFinOps(); renderFinance(); plToast('Стартовий залишок: '+money(a,q.cur||'')); }});
+      const r=startSet(cur,a); if(r.why){ plToast(r.why); return; }
+      renderFinance(); plToast('Стартовий залишок: '+money(a,cur)); }});
+  }
+  // «додають другий»: старт цієї валюти вже є — не створюємо ще один, а пропонуємо змінити наявний
+  function wlStartAsk(cur, amount, done){
+    cur=cur||mainCur(); amount=Math.round((+amount||0)*100)/100;
+    const fin=()=>{ try{ renderFinance(); }catch(_){} if(typeof done==='function') done(); };
+    const put=()=>{ const r=startSet(cur,amount); if(r.why){ plToast(r.why); return; } plToast('💰 Старт: '+money(amount,cur)); fin(); };
+    if(!startHas(cur)){ put(); return; }
+    startMigrate();
+    const st=startOf(cur), was=st?st.a:0;
+    if(st&&Math.abs(st.a-amount)<0.005){ fin(); return; }
+    confirmSheet({title:'Стартовий залишок уже є', sub:'Зараз: '+money(was,cur)+'. Другий не додаємо — він задвоїв би гроші. Замінити на '+money(amount,cur)+'?',
+      okLabel:'Замінити', onOk:put});
+  }
+  function wlStartSheet(cur){
+    cur=cur||mainCur(); startMigrate();
+    const st=startOf(cur);
+    if(!st){ wlStartEdit(cur); return; }
+    const items=[{ic:'edit', label:'Змінити суму', sub:'зараз '+money(st.a,cur), onClick:()=>wlStartEdit(cur)},
+      {ic:'trash', label:'Видалити стартовий залишок', sub:'баланс зменшиться на '+money(st.a,cur), danger:true, onClick:()=>confirmSheet({title:'Видалити стартовий залишок?', sub:money(st.a,cur)+' зникне з балансу. Можна буде скасувати.', okLabel:'Видалити', onOk:()=>{
+        const r=startRemove(cur); if(r.why){ plToast(r.why); return; }
+        renderFinance();
+        try{ if(typeof flowUndoToast==='function'){ flowUndoToast('Стартовий залишок видалено',()=>{ if(startRestore(r.snap)) renderFinance(); else plToast('Не вдалось повернути — спробуй за хвилину'); },7000); return; } }catch(_){}
+        plToast('Стартовий залишок видалено'); }})}];
+    actionSheet({title:'Стартовий залишок · '+money(st.a,cur), sub:(st.d?'від '+jnDateTxt(st.d)+' · ':'')+'не дохід, точка відліку балансу'+(st.n>1?' · зведено з '+st.n+' записів — перевір суму':''), items});
   }

@@ -79,7 +79,126 @@
      Без cur (усі старі) — головна. Підсумки місяця, План, правила, призи, місії — лише головна валюта. */
   function opCur(o){ const c=o&&o.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }   // '' — головна валюта (для порівнянь «та сама валюта»)
   function opMain(o){ return !(o&&o.cur)||o.cur===mainCur()||!curOk(o.cur); }   // невідомий код — у головному, гроші не губляться
-  function walletOps(){ return finOps.filter(o=>!o.envSpend&&opMain(o)); }
+  /* Баланс головної валюти: операції + стартовий залишок із поля рахунку (рядок _startF — лише в памʼяті, у fin_ops його нема).
+     Старий запис start_…, уже перенесений у рахунок (його id є в start[cur].src), пропускаємо — його гроші рахує поле. */
+  function walletOps(){
+    const mv=startSrcSet(), m=mainCur();
+    const ops=finOps.filter(o=>!o.envSpend&&opMain(o)&&!(mv.size&&startMoved(o,mv)));
+    startList().forEach(s=>{ if(s.cur!==m) return; const r={id:'stf_'+s.acc, type:'in', amount:s.a, date:s.d, label:'Стартовий залишок', _startF:true}; if(s.acc!=='main') r.acc=s.acc; ops.push(r); });
+    return ops;
+  }
+  /* ════ Стартовий залишок — поле рахунку (08.12.2026, рішення «Б») ════
+     acc.start = { EUR:{a:308.13, d:'2026-12-02', src:['start_cur_…']} } — один запис на валюту на весь Гаманець.
+     Код валюти явний: зміна головної валюти дорогою «Б» не чіпає старту (він уже позначений, як позначаються операції).
+     src — id старих записів start_… у fin_ops, з яких перенесено: робить переніс повторюваним без подвоєння,
+     а нова збірка за ним пропускає старий запис. Сам старий запис лишається для старих збірок (Mac до 08.12) — прибрати
+     окремим кроком через ≥2 публікації. Нові стартові залишки пишуться лише в поле. */
+  function opIsStart(o){ return !!o&&String(o.id||'').startsWith('start_'); }
+  function startClean(v){
+    if(!v||typeof v!=='object'||Array.isArray(v)) return null;
+    const out={}; let n=0;
+    Object.keys(v).forEach(c=>{ if(n>=6||!/^[A-Z]{3}$/.test(c)||!Object.prototype.hasOwnProperty.call(CUR_LIST,c)) return;
+      const x=v[c]; if(!x||typeof x!=='object') return;
+      const a=Math.round((+x.a||0)*100)/100; if(!(a>0&&a<1e9)) return;
+      const r={a}; if(/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||''))) r.d=String(x.d);
+      if(Array.isArray(x.src)){ const s=x.src.filter(i=>typeof i==='string'&&/^start_[\w-]{1,40}$/.test(i)).slice(0,8); if(s.length) r.src=s; }
+      out[c]=r; n++; });
+    return n?out:null;
+  }
+  function startSrcSet(){ const s=new Set(); (accounts||[]).forEach(a=>{ const st=a&&a.start; if(st&&typeof st==='object') Object.keys(st).forEach(c=>((st[c]&&st[c].src)||[]).forEach(i=>s.add(i))); }); return s; }
+  function startMoved(o,set){ return opIsStart(o)&&(set||startSrcSet()).has(String(o.id)); }
+  // [{acc, cur, a, d, n}] — n: зі скількох старих записів зведено (>1 — було кілька стартів однієї валюти)
+  function startList(){ const out=[]; (accounts||[]).forEach(a=>{ const st=a&&a.start; if(!st||typeof st!=='object') return;
+    Object.keys(st).forEach(c=>{ const x=st[c]; if(x&&+x.a>0) out.push({acc:a.id, cur:c, a:+x.a, d:String(x.d||''), n:((x.src||[]).length)}); }); }); return out; }
+  function startOf(cur){ cur=cur||mainCur(); return startList().find(s=>s.cur===cur)||null; }
+  // старі записи start_…, ще не перенесені (стара збірка чи цей пристрій до переносу)
+  function startLegacy(cur){ const mv=startSrcSet(); return (finOps||[]).filter(o=>opIsStart(o)&&!mv.has(String(o.id))&&(!cur||(o.cur&&curOk(o.cur)?o.cur:mainCur())===cur)); }
+  // запис «старт» будь-якого виду для валюти: поле або ще не перенесений старий запис
+  function startHas(cur){ cur=cur||mainCur(); return !!startOf(cur)||startLegacy(cur).length>0; }
+  function startAccRec(id){ let a=accounts.find(x=>x&&x.id===id); if(!a){ a={id, name:id==='main'?'Картка':'Рахунок', kind:'spend', emoji:''}; accounts.unshift(a); } return a; }
+  /* Переніс start_… → поле рахунку + звірка поля з тінями (реєстр MIGRATIONS_ONCE, every:true, 27-canvas.js).
+     Пише ЛИШЕ fin_accounts і лише за зміни; запуск — лише коли обидва ключі прочитано довірено.
+     Тінь — запис start_… у fin_ops, чий id у src: її бачить стара збірка (Mac до 08.12). Поки тіні живуть, сума поля = сума тіней:
+       • тіней поля вже нема (стара збірка «Видалити» чи «Скинути», обрив посеред startRemove) — старт прибираємо;
+       • стара збірка змінила суму тіні — поле бере її суму.
+     Два старти однієї валюти — сума в один (баланс не змінюється). src тримає до 8 id: запис, що не влазить, лишається старим
+     і рахується напряму, як і досі (рецензія даних 08.12: інакше сума без id в src подвоювалась би щоразу). */
+  const START_SRC_MAX=8, START_ID_RE=/^start_[\w-]{1,40}$/;
+  function startMigrate(){
+    if(typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted()) return false;
+    if(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady(ACCKEY))) return false;
+    let ch=false;
+    (accounts||[]).forEach(a=>{ const st=a&&a.start; if(!st||typeof st!=='object') return;
+      Object.keys(st).forEach(c=>{ const x=st[c], src=(x&&Array.isArray(x.src))?x.src:[]; if(!src.length) return;
+        const sh=(finOps||[]).filter(o=>o&&src.includes(String(o.id)));
+        if(!sh.length){ delete st[c]; ch=true; return; }
+        const sum=Math.round(sh.reduce((t,o)=>t+(+o.amount||0),0)*100)/100;
+        if(Math.abs(sum-(+x.a||0))>0.004){ if(sum>0) x.a=sum; else delete st[c]; ch=true; } });
+      if(!Object.keys(st).length){ delete a.start; ch=true; } });
+    startLegacy().filter(o=>+o.amount>0&&START_ID_RE.test(String(o.id))).forEach(o=>{   // нульовий старий старт на баланс не впливає
+      const cur=o.cur&&curOk(o.cur)?o.cur:mainCur(), a=Math.round((+o.amount||0)*100)/100, d=/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||''))?String(o.date):ymdLocal();
+      const have=startList().find(s=>s.cur===cur);
+      const rec=startAccRec(have?have.acc:accOf(o));
+      const st=rec.start&&typeof rec.start==='object'?rec.start:(rec.start={});
+      const x=st[cur]||(st[cur]={a:0});
+      const src=Array.isArray(x.src)?x.src:(x.src=[]);
+      if(src.length>=START_SRC_MAX) return;   // не влазить — лишається старим записом
+      x.a=Math.round(((+x.a||0)+a)*100)/100;
+      if(!x.d||d<x.d) x.d=d;
+      src.push(String(o.id)); ch=true;
+    });
+    if(ch){ accounts=accClean(accounts); saveAccounts(); }
+    return true;
+  }
+  // скільки зараз старт валюти (поле чи ще не перенесені старі записи) — без запису, для перевірок і питань
+  function startAmt(cur){ cur=cur||mainCur(); const s=startOf(cur); if(s) return s.a; return Math.round(startLegacy(cur).reduce((t,o)=>t+(+o.amount||0),0)*100)/100; }
+  /* Записати/змінити старт валюти (людина, «Новий старт», Журнал, ядро money.start_set). Порядок: спершу тінь у fin_ops
+     (стара збірка бачить ту саму суму, а обрив після цього кроку звірка вище доробить), потім поле. Тіней кілька (зведені) —
+     уся сума в першій, решта 0. Повертає {ok, was, had} або {why}. */
+  function startSet(cur, amount, date){
+    cur=cur||mainCur(); amount=Math.round((+amount||0)*100)/100;
+    if(!curOk(cur)) return {why:'Невідома валюта'};
+    if(!(amount>0&&amount<1e9)) return {why:'Вкажи суму'};
+    if(!accTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    startMigrate();
+    const have=startOf(cur), rec=startAccRec(have?have.acc:'main');
+    const st=rec.start&&typeof rec.start==='object'?rec.start:(rec.start={});
+    const was=have?have.a:0, x=st[cur]||(st[cur]={a:0});
+    const d=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?date:(x.d||ymdLocal());
+    let src=(Array.isArray(x.src)?x.src:[]).filter(id=>(finOps||[]).some(o=>o&&String(o.id)===id));
+    const shs=src.map(id=>finOps.find(o=>o&&String(o.id)===id));
+    if(shs.length) shs.forEach((o,i)=>{ o.amount=i?0:amount; if(!i) o.date=d; });
+    else { const id='start_cur_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      finOps.push({id, type:'in', amount, cur, label:'Стартовий залишок', date:d, card:WALLET_ID, _tr:true}); src=[id]; }
+    saveFinOps();
+    x.a=amount; x.d=d; x.src=src;
+    accounts=accClean(accounts); saveAccounts();
+    return {ok:true, was, had:!!have};
+  }
+  // прибрати старт валюти: поле і старі записи-тіні (стара збірка теж побачить, що старту нема)
+  function startRemove(cur){
+    cur=cur||mainCur();
+    if(!accTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    startMigrate();
+    const have=startOf(cur); if(!have) return {why:'Стартового залишку нема'};
+    const rec=accounts.find(a=>a&&a.id===have.acc), x=rec&&rec.start&&rec.start[cur], src=new Set((x&&x.src)||[]);
+    const snap={acc:have.acc, cur, x:JSON.parse(JSON.stringify(x||{})), ops:(finOps||[]).filter(o=>o&&src.has(String(o.id))).map(o=>JSON.parse(JSON.stringify(o)))};
+    // спершу тіні: обірветься після цього — поле без тіней звірка прибере сама (а навпаки старт повернувся б переносом)
+    if(snap.ops.length){ finOps=finOps.filter(o=>!(o&&src.has(String(o.id)))); saveFinOps(); }
+    delete rec.start[cur]; if(!Object.keys(rec.start).length) delete rec.start;
+    accounts=accClean(accounts); saveAccounts();
+    return {ok:true, was:have.a, snap};
+  }
+  // «Скасувати» видалення: повернути поле й тіні як були
+  function startRestore(snap){
+    if(!snap||!accTrusted()) return false;
+    const rec=startAccRec(snap.acc); rec.start=rec.start&&typeof rec.start==='object'?rec.start:{};
+    if(rec.start[snap.cur]||startLegacy(snap.cur).length) return false;   // за цей час записали новий — не перетираємо
+    const ids=new Set((finOps||[]).map(o=>o&&String(o.id))); const back=(snap.ops||[]).filter(o=>!ids.has(String(o.id)));
+    if(back.length){ finOps.push(...back); saveFinOps(); }   // спершу тіні (як у startSet)
+    rec.start[snap.cur]=snap.x; accounts=accClean(accounts); saveAccounts();
+    return true;
+  }
   /* ════ Рахунки (крок 2 переробки Гаманця, 01.12.2026, рішення «Б»: рахунки в головній валюті, інші валюти — окремо) ════
      Ключ fin_accounts (НЕ старий income_cards: ensureCards старих збірок перезаписує його одним гаманцем).
      Операція знає свій рахунок полем acc; без поля або з невідомим рахунком — основний ('main'), гроші не губляться.
@@ -104,11 +223,13 @@
     }
     return dst;
   }
-  const ACC_KNOWN=['id','name','kind','emoji','hidden','nochip','goal','book'];
+  const ACC_KNOWN=['id','name','kind','emoji','hidden','nochip','goal','book','start'];
   function accClean(d){ return (Array.isArray(d)?d:[]).filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&/^[\w-]{1,40}$/.test(a.id))
     .map(a=>{ const x={id:a.id, name:String(a.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)||'Рахунок', kind:a.kind==='save'?'save':'spend', emoji:String(a.emoji||'').slice(0,16)}; if(a.hidden) x.hidden=true; if(a.nochip) x.nochip=true;
       if(a.goal&&typeof a.goal==='object'&&+a.goal.amt>0&&+a.goal.amt<1e9) x.goal={amt:Math.round(+a.goal.amt), name:String(a.goal.name||'').replace(/[\r\n\t]+/g,' ').slice(0,30)};   // ціль накопичення (налаштування 01.12)
-      if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book; return keepExtras(a,ACC_KNOWN,x); }).slice(0,40); }
+      if(typeof a.book==='string'&&/^[\w-]{1,40}$/.test(a.book)&&a.book!=='personal') x.book=a.book;
+      { const st=startClean(a.start); if(st) x.start=st; }   // стартовий залишок (08.12.2026)
+      return keepExtras(a,ACC_KNOWN,x); }).slice(0,40); }
   function saveAccounts(){ try{ const p=window.storage.set(ACCKEY,JSON.stringify(accounts),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
   /* Звірка перед записом (02-storage.js → SB_MERGE, 03.12.2026): записи й рахунки, які змінив лише ІНШИЙ пристрій
      (додав, виправив, видалив), кладемо в памʼять — інакше наступне saveFinOps()/saveAccounts() відправило б
@@ -281,6 +402,21 @@
     if(!curOk(to)||to===mainCur()) return {n:0};
     if(curMvGuest()) return {why:'Увійди в акаунт — тоді зможеш змінити валюту'};
     if(!curMvTrusted()) return {why:'Гаманець ще звіряється з хмарою — спробуй за хвилину'};
+    // лише значок: старт старої головної валюти (у нього явний код) переходить на нову — як записи без cur
+    try{ const from=mainCur(); if(accTrusted()){ startMigrate(); const sf=startOf(from);
+      if(sf){ const rf=accounts.find(a=>a&&a.id===sf.acc), xf=rf.start[from], st0=startOf(to);
+        const rt=st0?accounts.find(a=>a&&a.id===st0.acc):null, xt=rt?rt.start[to]:null;
+        // зводимо в один, лише якщо всі тіні з сумою влазять у src — інакше та, що випала, рахувалась би двічі
+        const live=id=>{ const o=(finOps||[]).find(q=>q&&String(q.id)===id); return !!o&&+o.amount>0; };
+        const both=xt?[...new Set((xt.src||[]).concat(xf.src||[]))].filter(live):null;
+        if(!xt||both.length<=START_SRC_MAX){
+          const ids=new Set(xf.src||[]); (finOps||[]).forEach(o=>{ if(o&&ids.has(String(o.id))) o.cur=to; }); saveFinOps();   // тіні — теж у нову валюту
+          if(xt){ xt.a=Math.round(((+xt.a||0)+(+xf.a||0))*100)/100; if(xf.d&&(!xt.d||xf.d<xt.d)) xt.d=xf.d; xt.src=both; }   // у новій валюті вже є старт
+          else rf.start[to]=xf;
+          delete rf.start[from]; if(!Object.keys(rf.start).length) delete rf.start;
+          accounts=accClean(accounts); saveAccounts();
+        } else { try{ const l=wlCurList(); if(!l.includes(from)){ l.push(from); wlCurSave(l); } }catch(_){} }   // лишається окремим балансом — видно в Гаманці
+      } } }catch(e){ console.error('curRelabel start',e); }
     curSetMainRaw(to); curMvRerender(); return {n:1};
   }
   // остання зміна «Б», яку ще можна повернути: її мітка закінчується на поточну головну валюту
@@ -582,7 +718,7 @@
 
 
   let finView='dash'; // 'dash' | 'envelopes'
-  function finBalance(){ return finOps.reduce((s,o)=>s+(!opMain(o)?0:o.type==='in'?o.amount:(o.envSpend?0:-o.amount)),0); }
+  function finBalance(){ return walletBalance(); }   // = баланс головної валюти зі стартом (08.12.2026: старт — поле рахунку)
 
   function renderFinance(){
     try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}   // віджети «Гроші» в папці й на Огляді бачать ту саму зміну

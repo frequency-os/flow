@@ -26,7 +26,8 @@
     return !(window.storeKeyReady&&!(keys||['fin_ops']).every(k=>window.storeKeyReady(k)));
   }
   const fsBusy=()=>plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину');
-  function fsStartOp(){ return (finOps||[]).find(o=>o&&String(o.id||'').startsWith('start_')&&!opCur(o))||null; }   // стартовий залишок головної валюти (і після зміни валюти)
+  // стартовий залишок головної валюти: поле рахунку (08.12.2026) або ще не перенесений старий запис start_…; {a} або null
+  function fsStartOp(){ const s=startOf(mainCur()); if(s) return s; const o=startLegacy(mainCur())[0]; return o?{a:+o.amount||0}:null; }   // стартовий залишок головної валюти (і після зміни валюти)
   // «порожньо» = нема конвертів і нема записів, крім самого стартового залишку
   function fsWalletEmpty(){ return !(envelopes||[]).length&&!(finOps||[]).some(o=>o&&!String(o.id||'').startsWith('start_')); }
   // майстер показується: почато й не закінчено — або Гаманець порожній і майстра тут ще не проходили
@@ -78,18 +79,17 @@
     if(fsNeedCur()) return fsStep0();
     const st=fsStartOp();
     jnOverlay(`${fsHead(1)}<small class="dy-fm-sub">Скільки грошей зараз на картці й готівкою разом? Це стартова точка — вона не рахується як дохід місяця.</small>
-      ${st?`<div class="wl-start-ok">✓ Записано: ${esc(money(st.amount))}<button class="fs-edit" data-fsedit>змінити</button></div>`:`<label class="jn-f"><span>Зараз на рахунку, ${esc(curSym())}</span><input id="fsBal" type="text" inputmode="decimal" placeholder="Напр. 12000" autocomplete="off"></label>`}
+      ${st?`<div class="wl-start-ok">✓ Записано: ${esc(money(st.a))}<button class="fs-edit" data-fsedit>змінити</button></div>`:`<label class="jn-f"><span>Зараз на рахунку, ${esc(curSym())}</span><input id="fsBal" type="text" inputmode="decimal" placeholder="Напр. 12000" autocomplete="off"></label>`}
       <button class="mo-set" data-fscur>＋ Є ще гроші в іншій валюті</button>
       <div class="jn-ed-foot"><button class="jn-btn" data-fsok>${st?'Далі':'Записати і далі'}</button></div>`, ov=>{
       ov.querySelector('[data-fscur]').onclick=()=>{ ov.remove(); try{ wlCurAdd(); }catch(_){} };
-      { const ed=ov.querySelector('[data-fsedit]'); if(ed) ed.onclick=()=>{ ov.remove(); try{ wlStartEdit(fsStartOp().id); }catch(_){} }; }
+      { const ed=ov.querySelector('[data-fsedit]'); if(ed) ed.onclick=()=>{ ov.remove(); try{ wlStartEdit(mainCur()); }catch(_){} }; }
       ov.querySelector('[data-fsok]').onclick=()=>{
         if(!fsStartOp()){
           const a=fsNum((ov.querySelector('#fsBal')||{}).value); if(!a){ plToast('Введи суму числом, напр. 12000'); return; }
           if(!fsTrusted()) return fsBusy();
-          let card; try{ ensureCards(); card=mainCard().id; }catch(_){}
-          finOps.push({id:'start_'+Date.now(), type:'in', amount:a, label:'Стартовий залишок', date:ymdLocal(), card});
-          saveFinOps(); plToast('💰 Старт: '+money(a));
+          const r=startSet(mainCur(),a); if(r.why){ plToast(r.why); return; }   // поле рахунку (08-finance.js), один на валюту
+          plToast('💰 Старт: '+money(a));
         }
         ov.remove(); fsGo(2);
       };
