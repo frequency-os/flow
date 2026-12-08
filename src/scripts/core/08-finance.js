@@ -21,6 +21,11 @@
   /* Валюта конверта (етап 3 валют, 10.10.2026): e.cur — код неголовної валюти; без нього (усі старі) — головна.
      Рух конверта йде в баланс ТІЄЇ Ж валюти: op.cur на віддзеркаленні у finOps. */
   function envCur(e){ const c=e&&e.cur; return c&&curOk(c)&&c!==mainCur()?c:''; }
+  // порожній конверт без цілі (08.12.2026): нічого не зібрано, ні до цілі, ні до мрії, ні приз — підказка «привʼязати чи видалити»
+  function envIdle(e){ if(!e||e.kind==='приз'||e.wishId||(e.ops||[]).length) return false;
+    try{ if(e.goalId&&(goalsData.goals||[]).some(g=>g&&String(g.id)===String(e.goalId))) return false;
+      if((goalsData.goals||[]).some(g=>g&&g.money&&String(g.money.envId||'')===String(e.id))) return false; }catch(_){}
+    return envSaved(e)<=0; }
   // конверт у валюті, якої Гаманець не веде (08.12.2026: «одна валюта — конверти лише в ній»)
   function envCurOdd(e){ const c=envCur(e); if(!c) return false; try{ return !wlCurList().includes(c); }catch(_){ return false; } }
   // вільні гроші у валюті c ('' — головна)
@@ -832,7 +837,7 @@
         const col=safeColor(e.color,'#5b8def');
         const outs=(e.ops||[]).filter(o=>o.t==='out'&&!o.back).length;
         const kind=e.kind||(e.wishId?'мрія':'ціль');
-        const tags=[`🎯 ${esc(kind)}`]; if(outs) tags.push(`${outs} витрат`); if(envCur(e)) tags.unshift((envCurOdd(e)?'⚠ ':'')+esc(curSym(envCur(e))));
+        const tags=[`🎯 ${esc(kind)}`]; if(outs) tags.push(`${outs} витрат`); if(envCur(e)) tags.unshift((envCurOdd(e)?'⚠ ':'')+esc(curSym(envCur(e)))); if(envIdle(e)) tags.push('без цілі');
         const cover=e.cover||e.wishImg||'';
         return `<div class="env2 ${(e.wishId||cover)?'wishlinked':''}" style="--ec:${col}" data-envopen="${esc(e.id)}">
           ${cover?`<div class="e2cover" style="background-image:url('${safeImg(cover)}')"></div>`:''}
@@ -965,6 +970,7 @@
         </div>
       </div>
       <div class="e2body">
+        ${envIdle(e)?`<div class="e2warn" role="note"><span>Порожній і не привʼязаний до цілі. Привʼяжи до цілі — гроші в ньому стануть її грошима — або видали.</span><button id="e2Link">До цілі</button></div>`:''}
         ${envCurOdd(e)?`<div class="e2warn" role="note"><span>Конверт у ${esc(curSym(ec))}, а Гаманець веде лише ${esc(curSym())}.${e.ops.length?' У конверті вже є рухи — створи новий конверт у '+esc(curSym())+' і перенеси гроші.':''}</span>${e.ops.length?'':`<button id="e2CurFix">Перевести в ${esc(curSym())}</button>`}</div>`:''}
         <div class="e2acts">
           <button class="in" id="e2In">+ Поповнити<small>з картки → у конверт</small></button>
@@ -983,8 +989,15 @@
           <button id="e2Del" class="e2del">Видалити</button>
         </div>
       </div>`;
+    { const lk=s.querySelector('#e2Link'); if(lk) lk.onclick=()=>{
+      const gs=(goalsData.goals||[]).filter(g=>g&&g.id!=null&&!(g.money&&g.money.envId&&(envelopes||[]).some(x=>x&&x!==e&&String(x.id)===String(g.money.envId)&&envSaved(x)>0)));
+      if(!gs.length){ plToast('Цілей ще нема — створи ціль, і тоді привʼяжи конверт'); return; }
+      actionSheet({title:'До якої цілі «'+e.name+'»?', items:gs.slice(0,30).map(g=>({ic:'target', label:(g.emoji?String(g.emoji)+' ':'')+String(g.name||'Ціль'), onClick:()=>{
+        window.Core.run('envelope.link_goal',{envId:String(e.id), goalId:String(g.id)}).then(()=>{ try{ renderEnvSheet(); renderFinance(); }catch(_){} }).catch(err=>console.error('link_goal',err)); }}))
+        .concat([{ic:'trash', label:'Ні, видалити конверт', danger:true, onClick:()=>{ const d=s.querySelector('#e2Del'); if(d) d.click(); }}])}); }; }
     { const fx=s.querySelector('#e2CurFix'); if(fx) fx.onclick=()=>{
-      if(e.ops.length){ renderEnvSheet(); return; }
+      if(e.ops.length||(finOps||[]).some(o=>o&&o.envId===e.id)){ renderEnvSheet(); return; }
+      if(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady(ENVKEY))){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return; }
       // ціль — у старій валюті: перераховуємо за курсом (₴50 000 ≠ €50 000), без курсу — людина вводить сама
       const was=e.cur, wasGoal=+e.goal||0, r=finLastRate(was)||0;
       const apply=g=>{ if(e.ops.length||e.cur!==was) return; delete e.cur; e.goal=Math.max(0,Math.round(+g||0)); saveEnvelopes(); renderEnvSheet(); renderFinance();

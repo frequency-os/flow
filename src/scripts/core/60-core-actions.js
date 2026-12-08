@@ -171,6 +171,7 @@
           finOps.push(op); saveFinOps(); caFresh();
           try{ flowReact(type==='in'?'income':'spend',{amount:v.amount}); }catch(_){}
           try{ if(typeof rlOnOp==='function') rlOnOp(op); }catch(err){ console.error('rlOnOp',err); }   // правила: скарбничка / зарплата / бюджет
+          try{ if(typeof wiLimitCheck==='function') wiLimitCheck(op); }catch(_){}   // ліміт категорії 80/100 % (80-wallet-insights.js)
           const m=money(v.amount,v.cur||undefined);
           return { msg: type==='in'?caT('doneIn')(m):caT('doneOut')(m), op,
             undo(){ const i=finOps.indexOf(op); if(i>=0){ finOps.splice(i,1); saveFinOps(); } caFresh(); } };   // саме цей обʼєкт
