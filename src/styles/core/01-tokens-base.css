@@ -288,3 +288,18 @@
   .nyl-row.today{border-color:var(--skl);box-shadow:0 0 0 2px rgba(200,120,255,.25);}
   .nyl-row.today .chk{border-color:var(--skl);}
 
+
+  /* ═══ Плашки під час старту (09.12.2026, аудит «місяць»): поки html.fq-boot (04-boot-skeleton.js) —
+     імʼя профілю й головні цифри не показують «Гість» і нулі, а сірі плашки того самого розміру.
+     Токен --text у кожній темі свій, тож плашка видна і в темній, і в світлій. Список — тут:
+     новий «головний» лічильник, який вантажиться з хмари, дописати сюди. */
+  html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){
+    color:transparent!important; -webkit-text-fill-color:transparent; text-shadow:none!important;
+    background:color-mix(in srgb, var(--text) 11%, transparent)!important; border-radius:7px;
+    animation:fqSkel 1.3s ease-in-out infinite; user-select:none; }
+  html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b) *{
+    color:transparent!important; -webkit-text-fill-color:transparent; visibility:hidden; }
+  /* на фото Огляду (текст білий поверх знімка) — світла плашка завширшки з текст, а не на весь рядок */
+  html.fq-boot :is(#heroPctBig, #heroLab b, #heroPctHint){ background:rgba(255,255,255,.26)!important; width:fit-content; min-width:2.6em; }
+  @keyframes fqSkel{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+  @media (prefers-reduced-motion:reduce){ html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){animation:none;} }
