@@ -121,7 +121,8 @@ try{
             if(!b||b.size<600) throw new Error('empty');
             stopA();
             curA=new Audio(URL.createObjectURL(b));
-            curA.onended=function(){ if(my===seq) curA=null; };
+            // кінець озвучення — і тому, хто кликав (u.onend), як у системного голосу: «Розмова голосом» (09.12.2026) після цього знову слухає
+            curA.onended=function(){ if(my===seq) curA=null; try{ if(my===seq&&u&&typeof u.onend==='function') u.onend(); }catch(_){} };
             var pp=curA.play();
             if(pp&&pp.catch) pp.catch(function(){ if(my===seq) origSpeak(u); });
           })

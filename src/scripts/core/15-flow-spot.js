@@ -236,6 +236,7 @@
   }
   function aiClose(){
     if(aiDict){ try{ aiDict.cancel(); }catch(_){} aiDict=null; }   // закрили чат — мікрофон вимикаємо одразу (BUGP-2, рецензія 09.12)
+    try{ aiTalkClose(); }catch(_){}   // і «Розмову голосом», якщо йшла
     try{ aiThreadExit(); }catch(e){ console.error('aiThreadExit',e); }   // чат зі списку — назад у сховище, загальна — на місце
     let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
     if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}   // рядок «Ментор» у папці — свіжа кількість
@@ -777,6 +778,7 @@
       ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
       ${(aiChatMsgs.length>=2&&!aiBusy)?`<button data-m="sum" role="menuitem"><span class="ic t1">${aiIco('target',17)}</span><div>${en?'Summarize chat':'Підсумок чату'}<small>${en?'main points and what is left':'головне, рішення, що лишилось'}</small></div></button>
       <button data-m="cont" role="menuitem"><span class="ic t3" aria-hidden="true">↪</span><div>${en?'Continue in a new chat':'Продовжити в новому чаті'}<small>${en?'the helper keeps the gist':'Спарк памʼятає головне'}</small></div></button>`:''}
+      <button data-m="talk" role="menuitem"><span class="ic t1" aria-hidden="true">🎙</span><div>${en?'Voice conversation':'Розмова голосом'}<small>${en?'talk, it answers aloud':'говориш — відповідає голосом'}</small></div></button>
       <button data-m="settings" role="menuitem"><span class="ic t2" aria-hidden="true">⚙︎</span><div>${en?'Settings':'Налаштування'}<small>${en?'what it sees, mode, voice':'що бачить, режим, голос'}</small></div></button>
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
     const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore,[data-aitab="menu"]'))) close(); };
@@ -791,6 +793,7 @@
       }
       else if(m==='prompts') aiPromptsSheet();
       else if(m==='settings'){ if(window.aiPrivacySheet) window.aiPrivacySheet(); }
+      else if(m==='talk') aiTalkOpen();
       else if(m==='mem') aiMemSheet();
       else if(m==='voice') aiVoiceToggle();
       else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
@@ -1880,6 +1883,141 @@
       }
     });
   }
+  /* ══════════ «РОЗМОВА ГОЛОСОМ» (09.12.2026, план Спарка, макет V9RuEHuxtar5487iUxZra7 екран 7) ══════════
+     Екран поверх чату: слухаю → думаю → говорю → знову слухаю.
+     Слухає спільна диктовка Voice (14a-voice.js); кінець фрази — 1,3 с без нових слів від розпізнавача
+     (на Mac, де живого тексту нема, — кнопка ✓). Питання йде звичайним aiChatSend, тож розмова лягає
+     в поточний чат, а шторки «Питати» й згода на AI діють як завжди. Відповідь читає той самий голос,
+     що й кнопка «Озвучувати» (speechSynthesis → ElevenLabs через 42-voice-island.js), а коли договорив —
+     знову слухаємо. «Перебити» — тиша й одразу слухати; «Мікрофон» — пауза; «Завершити» — назад у чат.
+     Нічого нового не зберігає: усе в чаті, як звичайні повідомлення. */
+  let aiTalk=null;
+  const AI_TALK_IDLE=1300;
+  const AI_TALK_HANDS_FREE=3;   // стільки ходів поспіль без дотику — далі пауза: телевізор поруч не говоритиме з моделлю сам (рецензія 09.12)
+  function aiTalkT(uk,en){ try{ return (typeof flowLang==='function'&&flowLang()==='en')?en:uk; }catch(_){ return uk; } }
+  function aiTalkSpeakText(content){
+    return aiStreamText(content).replace(/```[\s\S]*?```/g,' ').replace(/\[([^\]\n]{1,200})\]\((\S{1,500}?)\)/g,'$1')
+      .replace(/[*_`]+/g,'').replace(/[#>|]+/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').replace(/\s+([,.!?:;])/g,'$1').trim().slice(0,700);
+  }
+  function aiTalkPaint(){
+    const t=aiTalk; if(!t||!t.el) return;
+    const st={listen:aiTalkT('Слухаю','Listening'), think:aiTalkT('Думаю','Thinking'), speak:aiTalkT('Говорю','Speaking'), pause:aiTalkT('Пауза','Paused')}[t.state]||'';
+    t.el.dataset.st=t.state;
+    t.el.querySelector('[data-tk-st]').textContent=st;
+    const cap=t.el.querySelector('[data-tk-cap]');
+    cap.textContent=t.state==='listen'?(t.heard||aiTalkT('Говори — я слухаю…','Go ahead — I’m listening…'))
+      :t.state==='think'?aiTalkT('Секунду…','One moment…')
+      :t.state==='pause'?(t.rest?aiTalkT('Я на паузі після кількох відповідей поспіль. Натисни 🎙, щоб говорити далі.','Paused after a few answers in a row. Tap 🎙 to keep talking.'):aiTalkT('Мікрофон на паузі. Натисни 🎙, щоб продовжити.','Mic paused. Tap 🎙 to continue.'))
+      :(t.reply||'');
+    const you=t.el.querySelector('[data-tk-you]');
+    you.hidden=!t.said; you.querySelector('span').textContent=t.said?'«'+t.said+'»':'';
+    const mic=t.el.querySelector('[data-tk-mic]');
+    mic.setAttribute('aria-pressed',String(t.state==='pause'));
+    mic.setAttribute('aria-label',t.state==='pause'?aiTalkT('Увімкнути мікрофон','Turn mic on'):aiTalkT('Пауза мікрофона','Pause mic'));
+    const go=t.el.querySelector('[data-tk-go]');
+    go.hidden=!(t.state==='listen'&&!t.live);   // без живого тексту (Mac) кінець фрази — кнопкою
+  }
+  function aiTalkListen(){
+    const t=aiTalk; if(!t||!t.el) return;
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(_){}
+    if(t.dict){ try{ t.dict.cancel(); }catch(_){} t.dict=null; }
+    if(!window.Voice){ plToast(aiTalkT('🎙 Мікрофон недоступний тут','🎙 Microphone is not available here')); aiTalkClose(); return; }
+    t.state='listen'; t.heard=''; aiTalkPaint();
+    let idle=null;
+    const liveOk=!(typeof window.aiAllowed==='function'&&!window.aiAllowed());
+    t.dict=window.Voice.dictate({
+      live:liveOk,
+      onText:txt=>{ if(aiTalk!==t) return; t.heard=txt; aiTalkPaint();
+        clearTimeout(idle); if(txt) idle=setTimeout(()=>{ if(aiTalk===t&&t.dict) t.dict.stop(); },AI_TALK_IDLE); },
+      onState:s=>{ if(aiTalk!==t) return; if(s==='refine'){ t.state='think'; aiTalkPaint(); } },
+      onError:msg=>{ try{ plToast(msg); }catch(_){} },
+      onDone:txt=>{ clearTimeout(idle); if(aiTalk!==t) return; t.dict=null;
+        if(t.state==='pause') return;
+        if(!txt){ t.state='pause'; aiTalkPaint(); return; }   // не розчув — пауза, а не нескінченне слухання
+        aiTalkAsk(txt); }
+    });
+    t.live=!!(t.dict&&t.dict.live); aiTalkPaint();
+  }
+  async function aiTalkAsk(txt){
+    const t=aiTalk; if(!t) return;
+    if(aiBusy){ plToast('Зачекай — Спарк ще відповідає'); t.state='pause'; aiTalkPaint(); return; }
+    t.said=txt; t.state='think'; t.reply=''; t.hands++; const turn=++t.turn; aiTalkPaint();
+    const before=aiChatMsgs.length;
+    // «Обери дії» (режим «Питати») малюється в чаті під цим екраном — поки чекає рішення, ховаємо розмову (рецензія 09.12)
+    const peek=setInterval(()=>{ if(aiTalk!==t||!t.el) return clearInterval(peek); t.el.hidden=!!(typeof aiActionReview!=='undefined'&&aiActionReview); },300);
+    try{ await aiChatSend(txt); }catch(err){ console.error('aiTalk send',err); }
+    clearInterval(peek); if(t.el) t.el.hidden=false;
+    if(aiTalk!==t) return;   // поки думав — розмову завершили
+    let m=null; for(let i=aiChatMsgs.length-1;i>=before;i--){ const x=aiChatMsgs[i]; if(x&&x.role==='assistant'&&!x.streaming){ m=x; break; } }
+    const say=m&&!m.folderPrivate?aiTalkSpeakText(m.content):'';
+    if(!say){ t.state='pause'; aiTalkPaint(); return; }
+    t.reply=say; t.state='speak'; aiTalkPaint();
+    aiTalkSay(say,()=>{ if(aiTalk!==t||t.turn!==turn||t.state!=='speak') return;   // старий таймер чи вже інша відповідь — не чіпаємо
+      if(t.hands>=AI_TALK_HANDS_FREE){ t.state='pause'; t.rest=true; aiTalkPaint(); return; }
+      aiTalkListen(); });
+  }
+  function aiTalkSay(text,done){
+    let fired=false; const fin=()=>{ if(fired) return; fired=true; done(); };
+    try{
+      if(!('speechSynthesis' in window)){ setTimeout(fin,1500); return; }
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=aiTalkT('uk-UA','en-US'); u.rate=1.04;
+      u.onend=fin; u.onerror=fin;
+      speechSynthesis.speak(u);
+      // запасний таймер: якщо жоден голос так і не скаже «кінець» — не зависаємо (≈ 14 символів на секунду)
+      setTimeout(fin, 4000+Math.round(text.length/14*1000));
+    }catch(err){ console.error('aiTalkSay',err); fin(); }
+  }
+  function aiTalkClose(){
+    const t=aiTalk; if(!t) return; aiTalk=null;
+    if(t.dict){ try{ t.dict.cancel(); }catch(_){} }
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(_){}
+    if(t.el) t.el.remove();
+    document.removeEventListener('visibilitychange',t.onVis);
+    try{ aiRenderBody(); }catch(_){}
+  }
+  function aiTalkOpen(){
+    const scr=document.getElementById('aiScr'); if(!scr) return;
+    if(aiTalk) return;
+    if(aiDict){ try{ aiDict.cancel(); }catch(_){} }
+    const el=document.createElement('section'); el.className='ai-talk'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+    el.setAttribute('aria-label',aiTalkT('Розмова голосом','Voice conversation'));
+    const I=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    el.innerHTML=`<div class="tk-head">
+        <button type="button" class="tk-back" data-tk-x aria-label="${aiTalkT('Назад до чату','Back to chat')}">${I('<path d="M15 5l-7 7 7 7"/>')}</button>
+        <div class="tk-ttl"><b>${aiTalkT('Розмова','Talk')} · ${esc(FLOW_PETS[petCur()].name)}</b><small>${esc(aiConvTitle())}</small></div>
+      </div>
+      <div class="tk-mid">
+        <span class="tk-st" data-tk-st aria-live="polite"></span>
+        <div class="tk-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="tk-cap" data-tk-cap aria-live="polite"></p>
+        <div class="tk-you" data-tk-you hidden><small>${aiTalkT('ТВОЇ СЛОВА','YOUR WORDS')}</small><span></span></div>
+      </div>
+      <div class="tk-foot">
+        <button type="button" class="tk-go" data-tk-go hidden>${I('<path d="M5 12l5 5 9-10"/>')}<span>${aiTalkT('Готово','Done')}</span></button>
+        <div class="tk-btns">
+          <button type="button" class="tk-b" data-tk-mic aria-pressed="false">${I('<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>')}<small>${aiTalkT('мікрофон','mic')}</small></button>
+          <button type="button" class="tk-b tk-main" data-tk-cut aria-label="${aiTalkT('Перебити й говорити','Interrupt and speak')}">${I('<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>')}<small>${aiTalkT('перебити','interrupt')}</small></button>
+          <button type="button" class="tk-b tk-end" data-tk-x2 aria-label="${aiTalkT('Завершити розмову','End conversation')}">${I('<path d="M6 6l12 12M18 6L6 18"/>')}<small>${aiTalkT('завершити','end')}</small></button>
+        </div>
+      </div>`;
+    scr.appendChild(el);
+    aiTalk={el, state:'listen', heard:'', said:'', reply:'', dict:null, live:true, hands:0, turn:0, rest:false,
+      onVis:()=>{ if(document.hidden) aiTalkClose(); }};   // згорнули застосунок — розмову завершуємо, мікрофон не лишаємо
+    document.addEventListener('visibilitychange',aiTalk.onVis);
+    el.querySelector('[data-tk-x]').onclick=aiTalkClose;
+    el.querySelector('[data-tk-x2]').onclick=aiTalkClose;
+    const touched=()=>{ if(aiTalk){ aiTalk.hands=0; aiTalk.rest=false; } };   // людина поруч — знову можна кілька ходів без рук
+    el.querySelector('[data-tk-cut]').onclick=()=>{ if(!aiTalk) return; if(aiTalk.state==='think') return; touched(); aiTalkListen(); };
+    el.querySelector('[data-tk-go]').onclick=()=>{ touched(); if(aiTalk&&aiTalk.dict) aiTalk.dict.stop(); };
+    el.querySelector('[data-tk-mic]').onclick=()=>{ const t=aiTalk; if(!t) return; touched();
+      if(t.state==='pause'){ aiTalkListen(); return; }
+      if(t.state==='listen'){ t.state='pause'; if(t.dict){ try{ t.dict.cancel(); }catch(_){} t.dict=null; } aiTalkPaint(); } };
+    aiTalkListen();
+    try{ el.querySelector('[data-tk-cut]').focus({preventScroll:true}); }catch(_){}
+  }
+  try{ window.aiTalkOpen=aiTalkOpen; }catch(_){}
   // спільний розпізнавач: blob → текст (base64 JSON у воркер)
   try{ window.__flowTranscribe=aiTranscribeBlob; }catch(_){}
   // o.quiet — без підказок (тихе уточнення після живої диктовки); o.lang — 'uk' | 'en'

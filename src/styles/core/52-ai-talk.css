@@ -1,0 +1,46 @@
+  /* ════════ «Розмова голосом» (15-flow-spot.js aiTalkOpen, 09.12.2026) ════════
+     Екран поверх чату Спарка: стан великим словом, смужки голосу, субтитри відповіді, три кнопки.
+     Кольори — лише з токенів теми (--bg, --card, --text, --muted, --accent, --line): живе в білій і чорній. */
+  .ai-talk{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--text);
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box;animation:aiTalkIn .22s ease-out;}
+  .ai-talk[hidden]{display:none;}
+  @keyframes aiTalkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .ai-talk .tk-head{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-shrink:0;}
+  .ai-talk .tk-back{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);
+    display:grid;place-items:center;cursor:pointer;}
+  .ai-talk .tk-back svg{width:20px;height:20px;}
+  .ai-talk .tk-ttl{display:flex;flex-direction:column;min-width:0;}
+  .ai-talk .tk-ttl b{font-size:16px;font-weight:800;}
+  .ai-talk .tk-ttl small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ai-talk .tk-mid{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:24px;padding:12px 26px;text-align:center;}
+  .ai-talk .tk-st{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);}
+  .ai-talk .tk-bars{height:64px;display:flex;align-items:center;gap:6px;}
+  .ai-talk .tk-bars i{display:block;width:6px;height:52px;border-radius:3px;background:var(--accent);transform:scaleY(.18);opacity:.55;}
+  .ai-talk[data-st="listen"] .tk-bars i,.ai-talk[data-st="speak"] .tk-bars i{opacity:1;animation:aiTalkBar 1.1s ease-in-out infinite;}
+  .ai-talk[data-st="think"] .tk-bars i{animation:aiTalkBar 1.6s ease-in-out infinite;opacity:.6;}
+  .ai-talk .tk-bars i:nth-child(2){animation-delay:.18s}.ai-talk .tk-bars i:nth-child(3){animation-delay:.36s}
+  .ai-talk .tk-bars i:nth-child(4){animation-delay:.08s}.ai-talk .tk-bars i:nth-child(5){animation-delay:.28s}
+  .ai-talk .tk-bars i:nth-child(6){animation-delay:.46s}.ai-talk .tk-bars i:nth-child(7){animation-delay:.14s}
+  @keyframes aiTalkBar{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
+  .ai-talk .tk-cap{margin:0;max-width:520px;font-size:21px;line-height:1.45;font-weight:700;}
+  .ai-talk[data-st="listen"] .tk-cap,.ai-talk[data-st="pause"] .tk-cap{color:var(--muted);font-weight:600;font-size:18px;}
+  .ai-talk .tk-you{width:100%;max-width:520px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:4px;}
+  .ai-talk .tk-you[hidden]{display:none;}
+  .ai-talk .tk-you small{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);}
+  .ai-talk .tk-you span{font-size:15px;line-height:1.4;font-weight:600;}
+  .ai-talk .tk-foot{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 20px 22px;}
+  .ai-talk .tk-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:0;
+    background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+  .ai-talk .tk-go[hidden]{display:none;}
+  .ai-talk .tk-go svg{width:18px;height:18px;}
+  .ai-talk .tk-btns{display:flex;align-items:flex-start;justify-content:center;gap:26px;}
+  .ai-talk .tk-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;color:var(--muted);}
+  .ai-talk .tk-b svg{box-sizing:content-box;width:24px;height:24px;padding:16px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);}
+  .ai-talk .tk-b.tk-main svg{padding:22px;background:var(--accent);border-color:transparent;color:#fff;}
+  .ai-talk .tk-b.tk-end svg{color:#c2272d;background:color-mix(in srgb,#c2272d 10%,var(--card));}
+  .ai-talk .tk-b[aria-pressed="true"] svg{background:var(--accent);color:#fff;border-color:transparent;}
+  .ai-talk .tk-b:focus-visible svg,.ai-talk .tk-back:focus-visible,.ai-talk .tk-go:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  @media (min-width:1024px){ .ai-talk .tk-cap{font-size:24px;} }
+  @media (prefers-reduced-motion:reduce){ .ai-talk,.ai-talk .tk-bars i{animation:none!important;} .ai-talk .tk-bars i{transform:scaleY(.5);} }
