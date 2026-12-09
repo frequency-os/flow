@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1143-eb97d00';
+  var BUILD='2026-12-09-1156-a78b33a';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -515,6 +515,9 @@
   .nyl-row.today{border-color:var(--skl);box-shadow:0 0 0 2px rgba(200,120,255,.25);}
   .nyl-row.today .chk{border-color:var(--skl);}
 
+/* єдиний радіус контейнерів блоків папки (09.12.2026): плитки віджетів, Картка, Таблиця, Код, Календар годин — усі беруть його;
+   дрібне всередині (кнопки, чипи, смужки) має свої, менші */
+:root{--r-block:20px;}
   /* ═══ РЕДАКТОР СТОРІНКИ «Студія блоків» (Paper/Ink) ═══ */
   #scr-page{padding:0;}
   #scr-page.active{display:block;}
@@ -833,7 +836,7 @@
   .pg-db-add:active{background:var(--pg-field);}
   /* ── блок «Код» ── */
   .pgc-code{background:color-mix(in srgb,var(--pg-fg) 4%,transparent);border:1px solid var(--pg-line);
-    border-radius:12px;overflow:hidden;}
+    border-radius:var(--r-block,20px);overflow:hidden;}
   .pgcode-h{display:flex;align-items:center;padding:7px 11px;border-bottom:1px solid var(--pg-line);
     background:color-mix(in srgb,var(--pg-fg) 2%,transparent);}
   .pgcode-lang{flex:1;font:700 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pg-mut);
@@ -1650,7 +1653,7 @@
   .pglay-hint{display:block;font-size:12px;color:var(--pg-mut,var(--muted));margin:2px 0 10px;line-height:1.35;}
 
   /* ── «Таблиця» (04-table.js) ── */
-  #scr-page .tb{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:12px;border-radius:18px;
+  #scr-page .tb{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:12px;border-radius:var(--r-block,20px);
     background:color-mix(in srgb,var(--pg-fg,#888) 4%,transparent);border:1px solid var(--pg-edge,var(--line));color:var(--pg-fg,var(--text));box-sizing:border-box;}
   .tb-top{display:flex;align-items:center;gap:8px;min-width:0;}
   .tb-name{flex:1;min-width:0;font-size:17px;font-weight:800;outline:none;}
@@ -4054,7 +4057,7 @@
   .wkp-st span.wkp-free{color:#1f9d5c;}
   .wkp-ar{width:16px;height:16px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
   .wkp-ar.hr{stroke:#5b8def;} .wkp-ar.env{stroke:#f0b429;}
-  .wkp-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .wkp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block,20px);padding:12px;display:flex;flex-direction:column;gap:10px;}
   .wkp-hd{display:flex;align-items:center;justify-content:space-between;}
   .wkp-hd b{font-size:16px;font-weight:800;}
   .wkp .wkp-nav{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:22px;font-weight:700;color:var(--muted);}
@@ -8339,7 +8342,7 @@
   .wg-host{min-width:0;}
   .pgwg{padding:4px 0;}
   .pgwg .wg-t{max-width:520px;}
-  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:13px 13px 12px;border-radius:24px;color:#fff;
+  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:13px 13px 12px;border-radius:var(--r-block,20px);color:#fff;
     display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 24px rgba(0,0,0,.18);}
   .wg-t::after{content:"";position:absolute;right:-36px;top:-36px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
   .wg-t.c-wallet{background:linear-gradient(135deg,#3a4cff,#7f8cff 50%,#c48cff);}
@@ -8687,7 +8690,7 @@
      Без розмиття (старий рушій чи «Зменшити прозорість» в iOS) — звичайна суцільна поверхня. */
   .wg-t.c-wallet{--wc:#7f8cff;} .wg-t.c-mission{--wc:var(--mc,#34c77b);} .wg-t.c-env{--wc:#f0a020;} .wg-t.c-debt{--wc:#ff4d6d;}
   .wg-t.c-in{--wc:#22b573;} .wg-t.c-out{--wc:#ff6a3d;} .wg-t.c-work{--wc:#3aa6c9;}
-  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:26px;
+  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:var(--r-block,20px);
     background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,transparent),transparent 42%),color-mix(in srgb,var(--pg-surface,var(--card)) 74%,transparent);
     -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
     box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--gl-fg) 9%,transparent),0 10px 26px -16px rgba(0,0,0,.5);}
@@ -59517,7 +59520,7 @@ html.home-glass #scr-home .summary.has-wish .wishbg-ov{
   #scr-page .pg-es-last b{color:var(--pg-fg);font-weight:700;}
 
   /* ══════════ БЛОК «ВІКНО» ══════════ */
-  .pgwin{margin:6px 0;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;
+  .pgwin{margin:6px 0;border:1px solid var(--pg-line);border-radius:var(--r-block,20px);overflow:hidden;
     background:color-mix(in srgb,var(--pg-fg) 3%,transparent);}
   .pgwin-b{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--pg-hair);}
   .pgwin-d{width:7px;height:7px;border-radius:50%;flex:none;cursor:pointer;background:var(--pg-acc);transition:background .2s;}
