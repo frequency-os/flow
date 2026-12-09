@@ -1034,6 +1034,20 @@
   .tb-st.none{color:var(--pg-mut,var(--muted));background:transparent;border:1px dashed var(--pg-edge,var(--line));}
   .tb-dt{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:30px;font:600 13px inherit;font-family:inherit;color:var(--pg-fg,var(--text));color-scheme:light dark;}
   .tb-plan{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;} .tb-plan i{font-style:normal;font-size:11px;opacity:.7;}
+  /* колонка «Час» і звʼязок рядка з Планером (09.12.2026): пігулка — «рідке скло», як панель Спарка */
+  .tb-td:has(.tb-lk){flex-wrap:wrap;gap:4px 6px;padding-top:4px;padding-bottom:4px;}
+  .tb-tm{all:unset;cursor:pointer;min-height:30px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pg-fg,var(--text));}
+  .tb-tm.none{color:var(--pg-mut,var(--muted));}
+  .tb-lk{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;
+    color:var(--pg-acc,var(--accent));background:color-mix(in srgb,var(--pg-surface,var(--card)) 55%,transparent);border:1px solid color-mix(in srgb,var(--pg-acc,var(--accent)) 35%,transparent);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 4px rgba(0,0,0,.08);}
+  .tb-lk.on{min-width:30px;padding:0;justify-content:center;color:#fff;background:var(--pg-acc,var(--accent));border-color:transparent;}
+  .tb-lk:disabled{opacity:.5;}
+  .tb-lk:focus-visible,.tb-tm:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:1px;}
+  .tb-tr.lk-off>.tb-td:first-child::after{content:"від'єднано";margin-left:6px;font-size:11px;font-weight:700;color:var(--pg-mut,var(--muted));white-space:nowrap;}
+  .tbsheet .tbs-tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .tbsheet .tbs-tm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--pg-mut,var(--muted));}
+  .tbsheet .tbs-tm input{box-sizing:border-box;width:100%;min-height:46px;padding:0 10px;border-radius:12px;border:1px solid var(--pg-edge,var(--line));background:var(--pg-field,var(--field));color:var(--pg-fg,var(--text));font:600 16px inherit;font-family:inherit;color-scheme:light dark;}
   .tb-rx{all:unset;cursor:pointer;display:grid;place-items:center;border-bottom:1px solid var(--pg-edge,var(--line));color:var(--pg-mut,var(--muted));font-size:16px;min-height:44px;}
   .tb-sum>.tb-td{font-size:13px;font-weight:800;color:var(--pg-mut,var(--muted));border-bottom:0;}
   .tb-sum::after{content:"";}
@@ -1277,6 +1291,10 @@
   #pgComposer .pg-rbar button.on{color:var(--pg-acc);}
   /* пишеш на сторінці — у картці лише кнопки (вони діють на текст сторінки) */
   #pgComposer.pgc-pageedit .pgc-plus,#pgComposer.pgc-pageedit .pgc-field{display:none;}
+  /* клавіатура відкрита для тексту сторінки, а не для поля — поле плавно ховається (03-premium-pack.js, pgc-away) */
+  #pgComposer{transition:opacity .18s ease,transform .18s ease;}
+  #pgComposer.pgc-away:not(.pgc-pageedit){opacity:0;transform:translateY(12px);pointer-events:none;}
+  @media (prefers-reduced-motion: reduce){ #pgComposer{transition:none;} }
   /* ＋ — пошук блоків прямо в полі (те саме меню, що «/») */
   #pgComposer.pgc-search{gap:6px;padding:5px;border-radius:24px;background:color-mix(in srgb,var(--pgsheet,var(--pg-bg)) 92%,transparent);
     -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid color-mix(in srgb,var(--pg-fg) 12%,transparent);box-shadow:0 12px 32px -14px rgba(0,0,0,.6);}

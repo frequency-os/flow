@@ -1,10 +1,14 @@
   /* ════════ Блок «Таблиця» (тип tbl, 10.10.2026 — обʼєднання макетів A·B·C, етап 1) ════════
-     b.cols  = [{id, t, ty}]  ty: text · num · check · date · status · plan («🔗 з Планера» — нічого не зберігає)
+     b.cols  = [{id, t, ty}]  ty: text · num · check · date · status · time («20:00–21:00») · plan («🔗 з Планера» — нічого не зберігає)
+     row.plan = {ds, bid}  — рядок поставлено в Планер кнопкою «🔗 У Планер» (09.12.2026, варіант Б):
+       джерело правди — блок planner.blocksByDay[ds] з link {type:'tbl', folderKey, tblId, rowId}; дата, час і «Готово»
+       такого рядка показуються з блоку, а правка йде через Core.run (plan.edit / plan.done). Блок видалено — рядок
+       «від'єднано» і показує свої останні значення (row.c).
      b.rows  = [{id, c:{colId:значення}}]            — режим «вільні рядки»
      b.mode  = 'days' → рядки = дні місяця b.ym ('YYYY-MM'), значення в b.days = {'YYYY-MM-DD': {colId:значення}}
      b.chart = colId числової колонки для графіка в режимі днів.
      Таблиця — звичайний блок документа (ключ board), нового ключа нема. Структурні зміни — з «Скасувати» редактора. */
-  var TB_TY={text:['Текст','Тт'],num:['Число','#'],check:['Галочка','☑'],date:['Дата','📅'],status:['Статус','◔'],plan:['🔗 з Планера','🔗']};
+  var TB_TY={text:['Текст','Тт'],num:['Число','#'],check:['Галочка','☑'],date:['Дата','📅'],status:['Статус','◔'],time:['Час','🕘'],plan:['🔗 з Планера','🔗']};
   var TB_ST=['Заплановано','У роботі','Готово'], TB_STC={'Заплановано':'#f0a020','У роботі':'#5b8def','Готово':'#34c77b'};
   var TB_MAXC=20, TB_MAXR=500;
   function tbId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
@@ -23,6 +27,35 @@
     return Math.round(bl.filter(function(x){ return x&&x.done&&x.folder===fk; }).reduce(function(s,x){ return s+Math.max(0,Math.min(plBlockEnd(x),24)-(+x.h||0)); },0)*60);
   }
   function tbRowDate(b,row,cols){ if(row.ds) return row.ds; var dc=cols.find(function(c){ return c.ty==='date'; }); return dc?String(row.c[dc.id]||''):''; }
+  /* ── колонка «Час» і звʼязок рядка з Планером ── */
+  function tbHM(h){ var m=Math.round(h*60); return (m<600?'0':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60); }
+  // «20:00–21:00» → {h:20, endH:21}; крок 15 хв, як у Планері (19.5 = 19:30)
+  function tbTime(v){ var m=/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/.exec(String(v||'').trim()); if(!m) return null;
+    var h=+m[1]+(+m[2])/60, e=+m[3]+(+m[4])/60;
+    if(!(h>=0&&h<24&&e>h&&e<=24)||Math.round(h*4)!==h*4||Math.round(e*4)!==e*4) return null; return {h:h,endH:e}; }
+  function tbTimeTxt(h,e){ return tbHM(h)+'–'+tbHM(e); }
+  // блоки Планера, привʼязані до рядків таблиць: {bid: {ds, b}} — один прохід на малювання
+  function tbPlanIdx(){ var out=Object.create(null); try{ var bd=plData().blocksByDay||{};
+    Object.keys(bd).forEach(function(ds){ (Array.isArray(bd[ds])?bd[ds]:[]).forEach(function(x){ if(x&&typeof x.id==='string'&&x.link&&x.link.type==='tbl') out[x.id]={ds:ds,b:x}; }); }); }catch(_){}
+    return out; }
+  function tbLink(b,r,idx){ if(!r||!r.plan||typeof r.plan.bid!=='string') return null; var L=idx[r.plan.bid];
+    return L&&L.b&&L.b.link&&String(L.b.link.tblId)===String(b.id)&&String(L.b.link.rowId)===String(r.id)?L:null; }
+  /* рядок для показу: у привʼязаного дата, час і «Готово» — з блоку Планера (копія, row.c не змінюється) */
+  function tbEff(b,r,cols,idx){
+    if(!r.plan) return r;
+    var L=tbLink(b,r,idx), o={id:r.id, c:Object.assign({},r.c), lk:L?'on':'off'};
+    if(!L) return o;
+    var dc=cols.find(function(c){ return c.ty==='date'; }), tc=cols.find(function(c){ return c.ty==='time'; }), sc=cols.find(function(c){ return c.ty==='status'; });
+    var e=typeof plBlockEnd==='function'?plBlockEnd(L.b):(+L.b.endH||(+L.b.h+1));
+    if(dc) o.c[dc.id]=L.ds; if(tc) o.c[tc.id]=tbTimeTxt(+L.b.h,e);
+    if(sc) o.c[sc.id]=L.b.done?'Готово':(o.c[sc.id]==='Готово'?'Заплановано':o.c[sc.id]);
+    /* запасна копія рядка — свіжа в памʼяті (без окремого запису: поїде з наступною правкою людини), щоб після
+       «від'єднано» повторне «↻ У Планер» ставило на той час, де блок був востаннє, а не на старий з таблиці */
+    /* лише коли Планер уже звірено з хмарою — інакше в копію ляже стара дата з незвіреного goals_data (рецензент даних 09.12) */
+    var ok=false; try{ ok=typeof window.storeKeyReady!=='function'||window.storeKeyReady('goals_data')===true; }catch(_){}
+    if(ok){ r.plan.ds=L.ds; if(dc) r.c[dc.id]=L.ds; if(tc) r.c[tc.id]=o.c[tc.id]; if(sc){ if(o.c[sc.id]) r.c[sc.id]=o.c[sc.id]; else delete r.c[sc.id]; } }
+    o.lkDs=L.ds; o.lkDone=!!L.b.done; return o;
+  }
   function tbNum(v){ var n=parseFloat(String(v==null?'':v).replace(',','.').replace(/\s/g,'')); return isFinite(n)?n:0; }
   function tbFmt(n){ return String(Math.round(n*100)/100).replace('.',','); }
   function tbCellHTML(b,row,col,fk,cols){
@@ -30,19 +63,26 @@
     if(col.ty==='check') return '<button class="tb-ck'+(v?' on':'')+'" data-tcheck="'+key+'" role="checkbox" aria-checked="'+(!!v)+'" aria-label="Галочка">'+(v?'✓':'')+'</button>';
     if(col.ty==='status'){ var s=TB_ST.indexOf(v)>=0?v:''; return '<button class="tb-st'+(s?'':' none')+'" data-tstat="'+key+'" style="--sc:'+(TB_STC[s]||'#8b93a3')+'">'+(s?esc(s):'—')+'</button>'; }
     if(col.ty==='date') return '<input class="tb-dt" type="date" data-tdate="'+key+'" value="'+esc(/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'')+'" aria-label="Дата">';
+    if(col.ty==='time'){ var tm=tbTime(v), out='<button class="tb-tm'+(tm?'':' none')+'" data-ttime="'+key+'" aria-label="Час">'+(tm?esc(tbTimeTxt(tm.h,tm.endH)):'—')+'</button>';
+      if(cols.find(function(c){ return c.ty==='time'; })!==col||b.mode==='days') return out;   // кнопка — лише в першій колонці «Час»
+      if(row.lk==='on') return out+'<button class="tb-lk on" data-tlkgo="'+esc(row.lkDs)+'" aria-label="Відкрити в Планері" title="Стоїть у Планері">'+(row.lkDone?'✓':'🔗')+'</button>';
+      var dc=cols.find(function(c){ return c.ty==='date'; }), d=dc?String(row.c[dc.id]||''):'';
+      if(!tm||!/^\d{4}-\d{2}-\d{2}$/.test(d)) return out;
+      return out+'<button class="tb-lk" data-tlink="'+key+'"'+(row.lk==='off'?' title="Блок у Планері видалено — поставити знову"':'')+'>'+(row.lk==='off'?'↻ У Планер':'🔗 У Планер')+'</button>'; }
     if(col.ty==='plan'){ var ds=tbRowDate(b,row,cols), m=tbPlanMin(ds,fk); return '<span class="tb-plan" title="Хвилини виконаних блоків папки в Планері">'+(ds?(m?m+' хв':'0'):'—')+' <i>🔗</i></span>'; }
     return '<div class="tb-tx'+(col.ty==='num'?' num':'')+'" contenteditable="true"'+(col.ty==='num'?' inputmode="decimal"':'')+' data-tc="'+key+'">'+esc(v==null?'':String(v))+'</div>';
   }
   function tbHTML(b){
     var cols=tbCols(b), fk=tbFolder(), days=b.mode==='days';
-    var rows=days?tbDays(b).map(function(ds){ var c=(b.days&&typeof b.days==='object'&&b.days[ds]&&typeof b.days[ds]==='object'&&!Array.isArray(b.days[ds]))?b.days[ds]:{}; return {id:ds,ds:ds,c:c}; }):tbRows(b);
+    var idx=days?{}:tbPlanIdx();
+    var rows=days?tbDays(b).map(function(ds){ var c=(b.days&&typeof b.days==='object'&&b.days[ds]&&typeof b.days[ds]==='object'&&!Array.isArray(b.days[ds]))?b.days[ds]:{}; return {id:ds,ds:ds,c:c}; }):tbRows(b).map(function(r){ return tbEff(b,r,cols,idx); });
     var td=ymdLocal();
     var head='<div class="tb-tr tb-hd">'+(days?'<div class="tb-th tb-day">День</div>':'')+cols.map(function(c){
         return '<button class="tb-th" data-tbcol="'+esc(b.id)+'|'+esc(c.id)+'"><i>'+TB_TY[c.ty][1]+'</i><span data-i18n-skip="1">'+esc(String(c.t||'').slice(0,40))+'</span></button>'; }).join('')
       +(cols.length<TB_MAXC?'<button class="tb-th tb-addc" data-taddcol="'+esc(b.id)+'" aria-label="Додати колонку">＋</button>':'<div class="tb-th"></div>')+'</div>';
     var body=rows.map(function(r){
       var dlab=days?('<div class="tb-td tb-day">'+esc(['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(r.ds+'T12:00:00').getDay()])+' <b>'+(+r.ds.slice(8))+'</b></div>'):'';
-      return '<div class="tb-tr'+(r.ds===td?' today':'')+'">'+dlab+cols.map(function(c){ return '<div class="tb-td">'+tbCellHTML(b,r,c,fk,cols)+'</div>'; }).join('')
+      return '<div class="tb-tr'+(r.ds===td?' today':'')+(r.lk?' lk-'+r.lk:'')+'">'+dlab+cols.map(function(c){ return '<div class="tb-td">'+tbCellHTML(b,r,c,fk,cols)+'</div>'; }).join('')
         +(days?'<div class="tb-td"></div>':'<button class="tb-rx" data-trowdel="'+esc(b.id)+'|'+esc(r.id)+'" aria-label="Видалити рядок">✕</button>')+'</div>'; }).join('');
     // «Разом»: числа — сума, галочки — «n з m», Планер — сума хвилин
     var sum='<div class="tb-tr tb-sum">'+(days?'<div class="tb-td tb-day">Разом</div>':'')+cols.map(function(c,ci){
@@ -110,6 +150,18 @@
     var put=function(v,h){ if(h) obj[k]=v; else delete obj[k]; };
     put(nv,nv!==''&&nv!=null&&nv!==false);
     pushOp(function(){ put(ov,had); },function(){ put(nv,nv!==''&&nv!=null&&nv!==false); }); }
+  /* привʼязаний рядок (етап 1 шкали часу): справжній рядок і його блок у Планері — або null */
+  function tbRowReal(b,rid){ return b.mode==='days'?null:tbRows(b).find(function(x){ return String(x.id)===String(rid); })||null; }
+  function tbLinked(b,rid){ var r=tbRowReal(b,rid); if(!r||!r.plan) return null; var L=tbLink(b,r,tbPlanIdx()); return L?{r:r,ds:L.ds,bid:L.b.id,b:L.b}:null; }
+  function tbToast(t){ try{ if(typeof window.__flowToast==='function') window.__flowToast(t); }catch(_){} }
+  function tbCore(id,inp){ if(!window.Core||typeof window.Core.run!=='function') return Promise.resolve({ok:false}); return window.Core.run(id,inp).catch(function(){ return {ok:false}; }); }
+  /* дія ядра деінде («Повернути» в тості, галочка в Планері поруч на ноутбуці) — перемалювати таблиці зі звʼязками,
+     але не посеред введення в клітинку */
+  document.addEventListener('flowcorechange',function(){
+    if(!editor.querySelector('.tb-tr.lk-on,.tb-tr.lk-off')) return;
+    var a=document.activeElement; if(a&&a.closest&&a.closest('.tb')&&a.matches('[contenteditable],input')) return;
+    setTimeout(function(){ try{ render(); }catch(_){} },0);
+  });
   editor.addEventListener('input',function(e){
     var c=e.target.closest&&e.target.closest('[data-tc]');
     if(c){ var p=c.dataset.tc.split('|'), b=tbLoc(p[0]); if(!b) return; var o=tbCellObj(b,p[1]); if(!o) return;
@@ -130,16 +182,39 @@
   editor.addEventListener('change',function(e){
     var d=e.target.closest&&e.target.closest('[data-tdate]'); if(!d) return;
     var p=d.dataset.tdate.split('|'), b=tbLoc(p[0]); if(!b) return; var o=tbCellObj(b,p[1]); if(!o) return;
-    var v=/^\d{4}-\d{2}-\d{2}$/.test(d.value)?d.value:''; tbSetUndo(o,p[2],v); save(); render();
+    var v=/^\d{4}-\d{2}-\d{2}$/.test(d.value)?d.value:'';
+    var lk=tbLinked(b,p[1]);
+    if(lk){   // дата привʼязаного рядка — це день блоку в Планері: переносимо блок через ядро
+      if(!v||v===lk.ds){ if(!v) tbToast('Рядок стоїть у Планері — дату не прибрати, лише змінити'); render(); return; }
+      tbCore('plan.edit',{ds:lk.ds, blockId:lk.bid, toDs:v}).then(function(r){ if(r&&r.ok){ lk.r.plan.ds=v; o[p[2]]=v; save(); } render(); }); return; }
+    tbSetUndo(o,p[2],v); save(); render();
   });
   editor.addEventListener('click',function(e){
-    var t=e.target.closest&&e.target.closest('[data-tcheck],[data-tstat],[data-taddrow],[data-taddcol],[data-trowdel],[data-tbcol],[data-tcfg],[data-tmon],[data-tview],[data-taddst],[data-tcalday],[data-taddtype]'); if(!t) return;
+    var t=e.target.closest&&e.target.closest('[data-tcheck],[data-tstat],[data-taddrow],[data-taddcol],[data-trowdel],[data-tbcol],[data-tcfg],[data-tmon],[data-tview],[data-taddst],[data-tcalday],[data-taddtype],[data-ttime],[data-tlink],[data-tlkgo]'); if(!t) return;
     e.preventDefault(); e.stopPropagation();
     var ds=t.dataset;
     if(ds.tcheck||ds.tstat){ var p=(ds.tcheck||ds.tstat).split('|'), b=tbLoc(p[0]); if(!b) return; var o=tbCellObj(b,p[1]); if(!o) return;
       if(ds.tcheck) tbSetUndo(o,p[2],!o[p[2]]);
-      else { var i=TB_ST.indexOf(o[p[2]]); tbSetUndo(o,p[2],i>=TB_ST.length-1?'':TB_ST[i+1]); }
+      else {
+        var lk=tbLinked(b,p[1]), cur=lk?(lk.b.done?'Готово':(o[p[2]]==='Готово'?'Заплановано':o[p[2]])):o[p[2]];
+        var i=TB_ST.indexOf(cur), nx=i>=TB_ST.length-1?'':TB_ST[i+1];
+        if(lk&&(nx==='Готово')!==!!lk.b.done){   // «Готово» привʼязаного рядка = галочка блоку в Планері
+          var col=p[2]; tbCore('plan.done',{ds:lk.ds, blockId:lk.bid, done:nx==='Готово'}).then(function(r){ if(r&&r.ok){ if(nx) o[col]=nx; else delete o[col]; save(); } render(); }); return; }
+        tbSetUndo(o,p[2],nx); }
       save(); render(); return; }
+    if(ds.ttime){ var pq=ds.ttime.split('|'); tbTimeSheet(pq[0],pq[1],pq[2]); return; }
+    if(ds.tlkgo){ if(!/^\d{4}-\d{2}-\d{2}$/.test(ds.tlkgo)) return; try{ plData().selDate=ds.tlkgo; if(typeof goPlanner==='function') goPlanner(true); }catch(_){} return; }
+    if(ds.tlink){ var pl=ds.tlink.split('|'), bl=tbLoc(pl[0]); if(!bl) return; var rr=tbRowReal(bl,pl[1]); if(!rr) return;
+      var cl=tbCols(bl), tcl=tbTitleCol(cl), dcl=cl.find(function(c){ return c.ty==='date'; }), mcl=cl.find(function(c){ return c.ty==='time'; });
+      var nm=tcl?String(rr.c[tcl.id]||'').trim():'', dd=dcl?String(rr.c[dcl.id]||''):'', tm=mcl?tbTime(rr.c[mcl.id]):null, fk=tbFolder();
+      if(!nm){ tbToast('Спершу впиши назву в першу текстову колонку'); return; }
+      if(!tm||!/^\d{4}-\d{2}-\d{2}$/.test(dd)) return;
+      if(!fk){ tbToast('Таблиця не в папці — Планер не знає, куди її привʼязати'); return; }
+      t.disabled=true;
+      tbCore('plan.add',{t:nm.slice(0,80), ds:dd, h:tm.h, endH:tm.endH, row:{fk:fk, tid:String(bl.id), rid:String(rr.id)}}).then(function(r){
+        if(r&&r.ok&&typeof r.key==='string'){ rr.plan={ds:dd, bid:r.key}; save(); }
+        render(); });
+      return; }
     if(ds.taddrow){ var b2=tbLoc(ds.taddrow); if(!b2) return; if(!Array.isArray(b2.rows)) b2.rows=[]; if(b2.rows.length>=TB_MAXR) return;
       var row={id:tbId('r'),c:{}}, arr=b2.rows; arr.push(row);
       pushOp(function(){ var i=arr.indexOf(row); if(i>=0) arr.splice(i,1); },function(){ if(arr.indexOf(row)<0) arr.push(row); });
@@ -148,7 +223,7 @@
       var arr3=b3.rows, idx=arr3.findIndex(function(x){ return x&&String(x.id)===p2[1]; }); if(idx<0) return;
       var gone=arr3.splice(idx,1)[0];
       pushOp(function(){ if(arr3.indexOf(gone)<0) arr3.splice(Math.min(idx,arr3.length),0,gone); },function(){ var j=arr3.indexOf(gone); if(j>=0) arr3.splice(j,1); });
-      save(); render(); try{ if(typeof window.__flowToast==='function') window.__flowToast('Рядок видалено — «Скасувати» вгорі поверне'); }catch(_){} return; }
+      save(); render(); tbToast(gone&&gone.plan?'Рядок видалено — блок у Планері лишився':'Рядок видалено — «Скасувати» вгорі поверне'); return; }
     if(ds.tview){ var pv=ds.tview.split('|'), bv=tbLoc(pv[0]); if(!bv) return; if(['table','board','cal'].indexOf(pv[1])<0) return; var ov=bv.view, nv=pv[1]==='table'?undefined:pv[1];
       if(nv) bv.view=nv; else delete bv.view;
       pushOp(function(){ if(ov) bv.view=ov; else delete bv.view; },function(){ if(nv) bv.view=nv; else delete bv.view; });
@@ -170,6 +245,32 @@
     if(ds.tmon){ var p4=ds.tmon.split('|'), b4=tbLoc(p4[0]); if(!b4) return; var ym=tbYm(b4), y=+ym.slice(0,4), m=+ym.slice(5,7)+(+p4[1]||0);
       if(m<1){ m=12; y--; } if(m>12){ m=1; y++; } b4.ym=y+'-'+(m<10?'0':'')+m; save(); render(); return; }
   });
+  // клітинка «Час»: початок і кінець кроком 15 хв; у привʼязаного рядка — переносить блок у Планері (plan.edit)
+  function tbTimeSheet(bid,rid,cid){
+    var b=tbLoc(bid); if(!b) return; var o=tbCellObj(b,rid); if(!o) return;
+    var lk=tbLinked(b,rid), cur=lk?{h:+lk.b.h, endH:(typeof plBlockEnd==='function'?plBlockEnd(lk.b):+lk.b.endH)}:tbTime(o[cid]);
+    var ov=document.createElement('div'); ov.className='pgask-ov';
+    ov.innerHTML='<div class="pgask cond-card tbsheet"><div class="pgask-t">Час</div>'
+      +'<div class="tbs-tm"><label>Початок<input type="time" step="900" id="tbTmA" value="'+(cur?tbHM(cur.h):'')+'"></label>'
+      +'<label>Кінець<input type="time" step="900" id="tbTmB" value="'+(cur?tbHM(cur.endH===24?23.75:cur.endH):'')+'"></label></div>'
+      +(lk?'<small class="pglay-hint">Рядок стоїть у Планері — новий час переставить і блок там.</small>':'<small class="pglay-hint">Крок — 15 хвилин, як у Планері.</small>')
+      +(cur&&!lk?'<button class="tbs-del" data-tmclr>Прибрати час</button>':'')
+      +'<div class="pgask-b"><button class="c">Скасувати</button><button class="ok">Зберегти</button></div></div>';
+    var close=function(){ ov.remove(); };
+    ov.onclick=function(e){ if(e.target===ov) close(); };
+    ov.querySelector('.c').onclick=close;
+    var clr=ov.querySelector('[data-tmclr]'); if(clr) clr.onclick=function(){ close(); tbSetUndo(o,cid,''); save(); render(); };
+    ov.querySelector('.ok').onclick=function(){
+      var a=plHMtoDec(ov.querySelector('#tbTmA').value), e=plHMtoDec(ov.querySelector('#tbTmB').value);
+      if(a!=null&&e===0&&a>0) e=24;   // кінець «00:00» — до півночі
+      if(a!=null&&(e==null||e<=a)) e=Math.min(24,a+1);   // без кінця чи кінець раніше — година, як у Планері
+      var tm=a==null?null:tbTime(tbTimeTxt(a,e));
+      if(!tm){ tbToast('Час — від 00:00 до 24:00 кроком 15 хвилин'); return; }
+      close(); var txt=tbTimeTxt(tm.h,tm.endH);
+      if(lk){ tbCore('plan.edit',{ds:lk.ds, blockId:lk.bid, h:tm.h, endH:tm.endH}).then(function(r){ if(r&&r.ok){ o[cid]=txt; save(); } render(); }); return; }
+      tbSetUndo(o,cid,txt); save(); render(); };
+    document.body.appendChild(ov);
+  }
   // колонка: назва + тип; нова — додається в кінець; видалити — зі «Скасувати»
   function tbColSheet(bid,cid){
     var b=tbLoc(bid); if(!b) return; var col=cid?tbCols(b).find(function(c){ return c.id===cid; }):null;
@@ -179,6 +280,7 @@
       ov.innerHTML='<div class="pgask cond-card tbsheet"><div class="pgask-t">'+(col?'Колонка':'Нова колонка')+'</div>'
         +'<input class="tbs-in" id="tbColT" maxlength="40" placeholder="Назва колонки" value="'+esc(col?col.t:'')+'">'
         +'<div class="cond-lbl">Тип</div><div class="tbs-ty">'+Object.keys(TB_TY).map(function(k){ return '<button data-tty="'+k+'" class="'+(k===ty?'on':'')+'"><i>'+TB_TY[k][1]+'</i>'+TB_TY[k][0]+'</button>'; }).join('')+'</div>'
+        +(ty==='time'?'<small class="pglay-hint">Час події, напр. 20:00–21:00. Коли в рядку є дата й час, зʼявиться кнопка «🔗 У Планер».</small>':'')
         +(ty==='plan'?'<small class="pglay-hint">Хвилини виконаних блоків цієї папки за дату рядка — рахуються з Планера самі.'+(b.mode==='days'?'':' Потрібна колонка «Дата».')+'</small>':'')
         +(col?'<button class="tbs-del" data-tcoldel>Видалити колонку</button>':'')
         +'<div class="pgask-b"><button class="c">Скасувати</button><button class="ok">Зберегти</button></div></div>';

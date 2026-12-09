@@ -58,7 +58,10 @@
     const ua = navigator.userAgent || '';
     // iPad у режимі «як комп'ютер» назветься MacIntel, але має дотик; Android — ніколи не iOS
     const ios = !/Android/.test(ua) && (/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1));
-    window.KB_ACC_PX = 52;   // висота острівця (~44pt) + повітря; підкручувати тут
+    // 09.12.2026 (два знімки з iPhone — Safari і з іконки): поле стояло рівно на 52+8 px вище за смужку.
+    // Тепер iOS сама віднімає смужку від visualViewport, і наш запас рахував її вдруге. Тому 0;
+    // функцію лишаємо — якщо iOS знову перестане рахувати смужку, підкручувати тут, в одному місці.
+    window.KB_ACC_PX = 0;
     window.kbAcc = function(kb){ return (ios && kb >= 40) ? window.KB_ACC_PX : 0; };
   })();
 

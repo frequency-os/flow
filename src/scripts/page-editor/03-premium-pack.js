@@ -1192,6 +1192,9 @@
         if(h!==kbH){ kbH=h;
           wrap.style.maxHeight = h ? Math.max(76, Math.round(vv.height*0.5)-60-acc)+'px' : '';
           document.body.style.setProperty('--pgc-kb', (h+acc)+'px'); }
+        // 09.12.2026: клавіатура відкрита для тексту сторінки (заголовок, таблиця, блок) — поле «Написати…»
+        // ховаємо, щоб не висіло посеред документа. Картка з кнопками оформлення (.pgc-pageedit) лишається — у CSS
+        box.classList.toggle('pgc-away', !!h && !box.contains(document.activeElement));
         var target=null;
         if(!h){ if(box.style.bottom) box.style.bottom=''; }
         else if(!box.hidden){

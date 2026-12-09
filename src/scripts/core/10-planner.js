@@ -63,6 +63,40 @@
   function plBlocksFor(ds){ const p=plData(); if(!Array.isArray(p.blocksByDay[ds])) p.blocksByDay[ds]=[];
     const list=p.blocksByDay[ds]; plMaterializeRecurring(ds,list); return list; }
 
+  /* ══ Шкала часу, етап 2а (09.12.2026): ОДНЕ правило зайнятості — для ядра (caBusy), шторки блоку й переносу ══
+     Блок займає мій час, якщо: не виконаний · виконую я (нема who) · не з тієї самої пари «Обʼєднати» (pair) · не він сам.
+     who:'ai'|'team' — «це не мій час» (мітка, нічого не запускає). Повтори з шаблону, ще не записані в день, теж рахуються. */
+  function plWho(b){ return b&&(b.who==='ai'||b.who==='team')?b.who:''; }
+  function plBusy(ds,h,endH,o){
+    o=o||{}; if(plWho(o)) return [];   // нова справа не моя — мого часу не займає
+    let L=[]; try{ L=plBlocksDisplay(ds); }catch(_){ L=(plData().blocksByDay||{})[ds]||[]; }
+    const self=o.self!=null?String(o.self):'', pair=o.pair?String(o.pair):'';
+    return L.filter(b=>b&&!b.done&&!plWho(b)&&(self===''||String(b.id)!==self)&&!(pair&&b.pair===pair)&&h<plBlockEnd(b)&&endH>+b.h);
+  }
+  /* пара «Обʼєднати» справжня, лише коли в тому самому дні є другий блок з тим самим pair.
+     Одинокий pair (партнера видалили, старіша збірка переносила) — нічого не означає: не блокує й не малюється. */
+  function plPairMate(ds,b){ if(!b||!b.pair) return null; const L=(plData().blocksByDay||{})[ds]||[];
+    return L.find(x=>x&&x!==b&&x.pair===b.pair&&String(x.id)!==String(b.id))||null; }
+  function plNextDs(ds){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+1); return ymdLocal(d); }
+  /* n вільних вікон тієї ж тривалості: крок 15 хв, у годинах розкладу Планера (0–24 = не задано → 08:00–23:00);
+     спершу день ds від fromH (сьогодні — не раніше, ніж зараз), потім наступний; вікна не налазять одне на одне */
+  function plFreeSlots(ds,dur,fromH,o){
+    o=o||{}; const n=o.n||3, p=plData(), td=plTodayStr(), out=[];
+    let S=+p.dayStart||0, E=+p.dayEnd||24; if(!(E>S)||(S===0&&E===24)){ S=8; E=23; }
+    if(!(dur>0)||dur>E-S) return out;
+    for(const d of [ds, plNextDs(ds)]){
+      if(d<td) continue;
+      let start=d===ds?Math.max(S,+fromH||S):S;
+      if(d===td){ const now=new Date(); start=Math.max(start,now.getHours()+now.getMinutes()/60); }
+      start=Math.ceil(start*4-1e-9)/4;
+      for(let h=start; h+dur<=E+1e-9&&out.length<n; h+=0.25){
+        if(!plBusy(d,h,h+dur,{self:o.self}).length){ out.push({ds:d, h, endH:h+dur}); h+=dur-0.25; }
+      }
+      if(out.length>=n) break;
+    }
+    return out;
+  }
+
   /* ===== Календар місяця: бюджет годин + сітка днів з закритими (шаблонними) блоками ===== */
   const PL_MONTH_NAMES=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
   // клітинки місяця, згруповані по тижнях (Пн-першим) — для табличної сітки
