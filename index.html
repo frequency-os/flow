@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1255-9e6d5a6';
+  var BUILD='2026-12-09-1450-6298576';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -153,6 +153,32 @@
     add('promise', m);
     report('Promise: '+m);
   });
+})();
+</script>
+<script>/* ═══ Плашки під час старту (аудит «місяць» 09.12.2026, п.2 «Порожній стан при завантаженні») ═══
+   Першу секунду людина з входом бачила «Гість» і нулі на Огляді — схоже на втрату даних:
+   імʼя чекає відповіді Supabase, а цифри на браузері без локальної копії — хмари.
+   Тут, у <head>, ще до першого малювання: якщо сесія збережена (ключ sb-…-auth-token) —
+   на <html> позначка fq-boot, і CSS (01-tokens-base.css) показує імʼя й головні цифри
+   сірими плашками. Знімаємо, щойно хмара відповіла (sbDataTrusted), або зʼясувалось, що
+   сесії вже нема (гість), або за 6 с — запобіжник, щоб плашки не висіли офлайн.
+   Гість без входу плашок не бачить ніколи: його локальні дані і є правда.
+   Нічого не пише й не читає, крім наявності ключа сесії. */
+(function(){
+  var html=document.documentElement, MAX=6000, t0=Date.now();
+  var hasSession=false;
+  try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i)||''; if(/^sb-.+-auth-token$/.test(k)){ hasSession=true; break; } } }catch(_){}
+  if(!hasSession) return;
+  html.classList.add('fq-boot');
+  html.setAttribute('aria-busy','true');
+  function done(){ html.classList.remove('fq-boot'); html.removeAttribute('aria-busy'); clearInterval(timer); }
+  var timer=setInterval(function(){
+    try{
+      if(Date.now()-t0>MAX) return done();
+      if(typeof window.sbDataTrusted==='function' && window.sbDataTrusted()===true) return done();
+      if(window.__sbReady===true && !(typeof window.sbUser==='function' && window.sbUser())) return done();   // сесія недійсна — це гість
+    }catch(_){ done(); }
+  },120);
 })();
 </script>
 <!-- шрифти вбудовані в код (див. tools/build-fonts.py) — інтернет не потрібен -->
@@ -515,6 +541,21 @@
   .nyl-row.today{border-color:var(--skl);box-shadow:0 0 0 2px rgba(200,120,255,.25);}
   .nyl-row.today .chk{border-color:var(--skl);}
 
+
+  /* ═══ Плашки під час старту (09.12.2026, аудит «місяць»): поки html.fq-boot (04-boot-skeleton.js) —
+     імʼя профілю й головні цифри не показують «Гість» і нулі, а сірі плашки того самого розміру.
+     Токен --text у кожній темі свій, тож плашка видна і в темній, і в світлій. Список — тут:
+     новий «головний» лічильник, який вантажиться з хмари, дописати сюди. */
+  html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){
+    color:transparent!important; -webkit-text-fill-color:transparent; text-shadow:none!important;
+    background:color-mix(in srgb, var(--text) 11%, transparent)!important; border-radius:7px;
+    animation:fqSkel 1.3s ease-in-out infinite; user-select:none; }
+  html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b) *{
+    color:transparent!important; -webkit-text-fill-color:transparent; visibility:hidden; }
+  /* на фото Огляду (текст білий поверх знімка) — світла плашка завширшки з текст, а не на весь рядок */
+  html.fq-boot :is(#heroPctBig, #heroLab b, #heroPctHint){ background:rgba(255,255,255,.26)!important; width:fit-content; min-width:2.6em; }
+  @keyframes fqSkel{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+  @media (prefers-reduced-motion:reduce){ html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){animation:none;} }
 /* єдиний радіус контейнерів блоків папки (09.12.2026): плитки віджетів, Картка, Таблиця, Код, Календар годин — усі беруть його;
    дрібне всередині (кнопки, чипи, смужки) має свої, менші */
 :root{--r-block:20px;}
@@ -10127,6 +10168,48 @@
   .ai-talk .tk-b:focus-visible svg,.ai-talk .tk-back:focus-visible,.ai-talk .tk-go:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
   @media (min-width:1024px){ .ai-talk .tk-cap{font-size:24px;} }
   @media (prefers-reduced-motion:reduce){ .ai-talk,.ai-talk .tk-bars i{animation:none!important;} .ai-talk .tk-bars i{transform:scaleY(.5);} }
+  /* ════════ Капсула запису голосу (14a-voice.js Voice.capsule, 09.12.2026) ════════
+     Одна темна смужка для Спарка, Каналу й Щоденника: крапка · таймер · смужки · ✕ · ✓.
+     Темна в обох темах — щоб «іде запис» читалось одразу; у чорній темі тонка рамка відділяє від фону. */
+  .vcap{display:flex;align-items:center;gap:10px;height:54px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:27px;
+    background:#15161a;color:#fff;border:1px solid rgba(255,255,255,.08);animation:vcapIn .22s ease-out;}
+  @keyframes vcapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .vcap-dot{width:10px;height:10px;border-radius:50%;background:#ff4d4f;flex:none;animation:vcapDot 1s steps(1) infinite;}
+  @keyframes vcapDot{50%{opacity:.25}}
+  .vcap-tm{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;min-width:36px;}
+  .vcap-bars{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;overflow:hidden;}
+  .vcap-bars i{display:block;width:3px;height:22px;border-radius:2px;background:#8c86f0;transform:scaleY(.3);animation:vcapBar .9s ease-in-out infinite;}
+  .vcap-bars i:nth-child(2n){animation-delay:.15s}.vcap-bars i:nth-child(3n){animation-delay:.3s}.vcap-bars i:nth-child(5n){animation-delay:.45s}
+  @keyframes vcapBar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+  .vcap-st{display:none;flex:1;font-size:13px;font-weight:800;color:#c9c6ff;text-align:center;}
+  .vcap[data-st="refine"] .vcap-bars{display:none;}
+  .vcap[data-st="refine"] .vcap-st{display:block;}
+  .vcap button{width:42px;height:42px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;}
+  .vcap .vcap-x{background:rgba(255,255,255,.14);}
+  .vcap .vcap-ok{background:var(--accent,#5b54e0);}
+  .vcap button:disabled{opacity:.5;cursor:default;}
+  .vcap button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){ .vcap,.vcap-dot,.vcap-bars i{animation:none;} .vcap-bars i{transform:scaleY(.5);} }
+
+  /* Спарк: під час запису капсула стоїть над полем, «＋» і мікрофон ховаємо (поле показує живий текст) */
+  .aiscr .ai-dock > .vcap{margin:0 0 8px;}
+  .ai-in.ai-dict-cap .ai-plusb,.ai-in.ai-dict-cap #aiMic{display:none;}
+  /* Канал */
+  #chComposer > .vcap{margin:0 0 8px;}
+  #chComposer.ch-dict-cap .ch-mic{display:none;}
+  /* Щоденник: капсула на місці рядка «Розказати голосом» + перемикач «Зберегти й голос» */
+  .dia-mic-row .vcap{flex:1;}
+  .dia-mic-row.dia-dict > :not(.vcap){display:none;}
+  .dia-keep{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:6px;padding:0 2px;border:0;background:none;
+    color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+  .dia-keep[hidden]{display:none;}
+  .dia-keep b{display:block;font-size:14px;font-weight:800;}
+  .dia-keep small{display:block;font-size:12px;font-weight:600;color:var(--muted);}
+  .dia-keep .dia-keep-sw{margin-left:auto;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s;}
+  .dia-keep .dia-keep-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;}
+  .dia-keep[aria-checked="true"] .dia-keep-sw{background:var(--accent);}
+  .dia-keep[aria-checked="true"] .dia-keep-sw::after{left:21px;}
+  .dia-keep:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px;}
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -11434,7 +11517,8 @@
          fd_tts, fd_tts_voice, fd26t, flow_dev, dev_translate_content,
          flowPgLastBlock, flowPgRecentBlocks, flowPageThemeChoice, __flow_snapshot__,
          __flow_wipe_idb__, __flow_wipe_np__ (мітка скидання для npHydrate), __devtest. */
-  window.FLOW_RAW_KEYS = ['envfill_ask_ym',   // лише цей пристрій: «раз на місяць» пропозиції наповнити конверти (46-wallet.js)
+  window.FLOW_RAW_KEYS = ['dia_keep_voice', 'voice_par',   // лише цей пристрій: «Зберегти й голос» у Щоденнику (22-diary.js) і чи дає пристрій писати звук разом із розпізнаванням (14a-voice.js)
+    'envfill_ask_ym',   // лише цей пристрій: «раз на місяць» пропозиції наповнити конверти (46-wallet.js)
     'lang_pref','i18n_content_cache','goals_data','fin_ops','diary_entries_v1',
     'space_purge_v1','legacy_widgets_purge_v1','theme_flat_default_v1',
     'ai_agent','ai_dev','ai_usage','ai_brief_ds','ai_week_ds','pet3d','pet3d_fx','pet_say_i','rit_auto',
@@ -24173,7 +24257,8 @@
       o = o || {};
       if(cur) cur.cancel();
       const S = {
-        live: LIVE_OK && o.live !== false,
+        live: LIVE_OK && o.live !== false && !o.noAI,
+        noAI: !!o.noAI,   // лише записати звук: AI для цього розділу вимкнено (Щоденник, рецензія 09.12)
         text: '',            // підтверджені шматки фраз (Safari після паузи починає нову)
         interim: '',
         rec: null, stream: null, mrec: null, chunks: [], mime: '',
@@ -24187,10 +24272,10 @@
         S.stream = null;
       }
       function wakeResume(){ try{ if(window.__fdWake) window.__fdWake.resume(); }catch(_){} }
-      function finish(text){
+      function finish(text, blob){
         if(S.done) return; S.done = true;
         releaseMic(); if(cur === api) cur = null;
-        emit('onState', 'idle'); emit('onDone', String(text || '').trim());
+        emit('onState', 'idle'); emit('onDone', String(text || '').trim(), blob || null);   // blob — записаний звук, якщо був (для «Зберегти й голос» у Щоденнику)
         wakeResume();
       }
 
@@ -24215,6 +24300,8 @@
       }
       async function whisper(blob, quiet){
         if(!blob || blob.size < 1200 || typeof window.__flowTranscribe !== 'function') return '';
+        // тихе уточнення не відкриває шторку згоди: нема згоди на AI — лишається текст розпізнавача телефона
+        if(quiet && typeof window.aiAllowed === 'function' && !window.aiAllowed()) return '';
         try{ return String(await window.__flowTranscribe(blob, { quiet, lang: vLang() }) || '').trim(); }catch(_){ return ''; }
       }
 
@@ -24264,7 +24351,7 @@
         if(!blob){ finish(live); return; }
         emit('onState', 'refine');
         const w = await whisper(blob, true);
-        finish(w || live);
+        finish(w || live, blob);
       }
 
       /* ── запасний шлях: лише запис, текст після ✓ ── */
@@ -24290,10 +24377,11 @@
         (async () => {
           const blob = await stopRecorder(); releaseMic();
           if(!blob || blob.size < 1200){ emit('onError', '🎙 Занадто коротко — спробуй ще'); finish(''); return; }
+          if(S.noAI){ finish('', blob); return; }   // без AI — лише звук, текст не розпізнаємо
           emit('onState', 'refine');
           const t = await whisper(blob, false);
           if(!t) emit('onError', '🎙 Не розчув — скажи ще раз');
-          finish(t);
+          finish(t, blob);
         })();
       }
       function cancel(){
@@ -24327,7 +24415,45 @@
     // диктовка не пише у фоні: згорнули застосунок — зупиняємо, текст, що вже почули, лишається
     document.addEventListener('visibilitychange', () => { if(document.hidden && cur) cur.stop(); });
 
-    window.Voice = { dictate, liveSupported: LIVE_OK, active: () => !!cur };
+
+    /* ══════ Капсула запису — одна для всіх екранів (09.12.2026, макет V9RuEHuxtar5487iUxZra7, екран 9) ══════
+       Темна смужка: червона крапка · таймер · смужки голосу · ✕ · ✓. Екран кладе її, куди треба (o.mount),
+       і отримує текст: onText — живий, поки говорять; onDone(text, blob) — після ✓; onCancel — після ✕.
+       Смужки — лише знак «я слухаю», а не справжня гучність. Капсула сама прибирається після кінця. */
+    function capsule(o){
+      o = o || {};
+      const T = (uk, en) => vLang() === 'en' ? en : uk;
+      const el = document.createElement('div');
+      el.className = 'vcap'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', T('Запис голосу', 'Voice recording'));
+      const I = d => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+      el.innerHTML = '<span class="vcap-dot" aria-hidden="true"></span><span class="vcap-tm">0:00</span>'
+        + '<span class="vcap-bars" aria-hidden="true">' + '<i></i>'.repeat(12) + '</span>'
+        + '<span class="vcap-st" aria-live="polite"></span>'
+        + '<button type="button" class="vcap-x" aria-label="' + T('Скасувати запис', 'Cancel recording') + '">' + I('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>'
+        + '<button type="button" class="vcap-ok" aria-label="' + T('Готово — зупинити запис', 'Done — stop recording') + '">' + I('<path d="M5 12l5 5 9-10"/>') + '</button>';
+      const host = o.mount; if(!host){ return null; }
+      if(o.before && o.before.parentNode === host) host.insertBefore(el, o.before); else host.appendChild(el);
+      let sec = 0, gone = false;
+      const tm = el.querySelector('.vcap-tm'), st = el.querySelector('.vcap-st');
+      const tick = setInterval(() => { sec++; tm.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        // екран сховали чи прибрали (перейшли деінде) — запис не має тривати за кадром: скасовуємо, мікрофон відпускаємо
+        if(!el.isConnected || !el.getClientRects().length){ el.dataset.cancel = '1'; d.cancel(); } }, 1000);
+      const drop = () => { if(gone) return; gone = true; clearInterval(tick); el.remove(); };
+      const call = (fn, ...a) => { try{ if(typeof o[fn] === 'function') o[fn](...a); }catch(err){ console.error('vcap ' + fn, err); } };
+      const d = dictate({
+        live: o.live, noAI: o.noAI,
+        onText: t => call('onText', t),
+        onState: s => { el.dataset.st = s; if(s === 'refine'){ st.textContent = T('Уточнюю…', 'Refining…'); el.querySelector('.vcap-ok').disabled = true; } call('onState', s); },
+        onError: m => call('onError', m),
+        onDone: (t, blob) => { const cancelled = el.dataset.cancel === '1'; drop(); if(cancelled) call('onCancel'); else call('onDone', t, blob, sec); }
+      });
+      el.querySelector('.vcap-x').onclick = e => { e.stopPropagation(); el.dataset.cancel = '1'; d.cancel(); };
+      el.querySelector('.vcap-ok').onclick = e => { e.stopPropagation(); d.stop(); };
+      try{ el.querySelector('.vcap-ok').focus({ preventScroll: true }); }catch(_){}
+      return { el, stop: () => d.stop(), cancel: () => { el.dataset.cancel = '1'; d.cancel(); }, get live(){ return d.live; } };
+    }
+
+    window.Voice = { dictate, capsule, liveSupported: LIVE_OK, active: () => !!cur };
   })();
   /* ════════ ФЛОУ-СПОТ: міні-простір поверх поточного екрана ════════ */
   let spotRec=null;
@@ -26169,50 +26295,42 @@
      говорить; ✓ (та сама кнопка мікрофона) — кінець, ✕ — скасувати. Текст НЕ відправляється сам:
      людина бачить, виправляє і надсилає. Раніше: запис наосліп → 1,7 с тиші → Whisper → одразу в чат. */
   let aiDict=null, aiDictBase='';
+  /* 09.12.2026 (капсула, макет екран 9): під час запису над полем — спільна капсула Voice.capsule
+     (крапка · таймер · смужки · ✕ · ✓), поле показує живий текст, «＋» і мікрофон сховані. */
   function aiMicUI(st){
     const b=document.getElementById('aiMic'), row=b&&b.closest('.ai-in'), inp=document.getElementById('aiInput');
     if(!b||!row) return;
     const on=st==='listen'||st==='refine';
-    b.classList.toggle('rec',st==='listen');
-    row.classList.toggle('ai-dict',on);
-    row.dataset.st=st==='refine'?'Уточнюю текст…':st==='listen'?'Слухаю… натисни ✓, коли договориш':'';
-    b.innerHTML=st==='listen'?aiIco('check',18):AI_SVG.mic;
-    b.setAttribute('aria-label',st==='listen'?'Готово — зупинити диктовку':'Диктувати');
-    b.disabled=st==='refine';
-    if(inp){ inp.readOnly=on; if(st==='listen'&&!inp.value) inp.placeholder='Говори…'; }
-    let x=document.getElementById('aiDictX');
-    if(on&&!x){
-      x=document.createElement('button'); x.id='aiDictX'; x.className='ai-mic'; x.type='button';
-      x.setAttribute('aria-label','Скасувати диктовку'); x.innerHTML=aiIco('x',17);
-      x.onclick=e=>{ e.stopPropagation(); if(aiDict) aiDict.cancel(); const i=document.getElementById('aiInput'); if(i) i.value=aiDictBase; };
-      row.insertBefore(x,row.firstChild);
-    } else if(!on&&x) x.remove();
+    row.classList.toggle('ai-dict-cap',on);
+    if(inp){ inp.readOnly=on; if(on&&!inp.value) inp.placeholder='Говори…'; }
   }
   function aiMicToggle(){
     aiSpeakStop();
     if(aiDict){ aiDict.stop(); return; }
-    if(!window.Voice){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
-    const inp=document.getElementById('aiInput');
+    if(!window.Voice||!window.Voice.capsule){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
+    const inp=document.getElementById('aiInput'), row=inp&&inp.closest('.ai-in'), dock=row&&row.parentElement;
+    if(!dock) return;
     aiDictBase=inp?String(inp.value||'').trim():'';
     const put=t=>{ const i=document.getElementById('aiInput'); if(!i) return;
       i.value=(aiDictBase&&t?aiDictBase+' ':aiDictBase)+t;
       try{ i.scrollLeft=i.scrollWidth; }catch(_){} };
+    const end=()=>{ aiDict=null; aiMicUI('idle');
+      const i=document.getElementById('aiInput'); if(!i) return null;   // чат уже закрили
+      i.placeholder=aiInputPh(); return i; };
     // без згоди на AI голос не йде ні до Apple/Google (живий розпізнавач), ні до Whisper:
     // живий шлях вимкнено, а запис піде через aiFetch — там і спитає згоду (рецензія 09.12)
-    const liveOk=!(typeof window.aiAllowed==='function'&&!window.aiAllowed());
-    aiDict=window.Voice.dictate({
-      live:liveOk,
+    const liveOk=typeof window.aiAllowed==='function'&&window.aiAllowed();   // живий текст — лише коли згода точно є
+    aiMicUI('listen');
+    aiDict=window.Voice.capsule({
+      mount:dock, before:row, live:liveOk,
       onText:put,
-      onState:st=>aiMicUI(st),
       onError:msg=>{ try{ plToast(msg); }catch(_){} },
-      onDone:t=>{
-        aiDict=null; aiMicUI('idle');
-        const i=document.getElementById('aiInput'); if(!i) return;   // чат уже закрили
+      onCancel:()=>{ const i=end(); if(i) i.value=aiDictBase; },
+      onDone:t=>{ const i=end(); if(!i) return;
         if(t) put(t);
-        i.placeholder=aiInputPh();
-        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){}
-      }
+        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){} }
     });
+    if(!aiDict){ aiMicUI('idle'); }
   }
   /* ══════════ «РОЗМОВА ГОЛОСОМ» (09.12.2026, план Спарка, макет V9RuEHuxtar5487iUxZra7 екран 7) ══════════
      Екран поверх чату: слухаю → думаю → говорю → знову слухаю.
@@ -30046,6 +30164,8 @@
     const micEl=document.getElementById('diaMicBtn');
     const moodEl=document.getElementById('diaMoodRow');
     if(!dEl||!inp||!listEl) return;
+    // день змінили посеред голосового запису — запис скасовуємо, щоб текст одного дня не ліг у поле іншого (рецензія даних 09.12)
+    if(diaRec&&diaRecDs!==diaSelDate){ try{ diaRec.cancel(); }catch(_){} }
     const isToday = diaSelDate===plTodayStr();
     dEl.textContent = diaDayTitle(diaSelDate);
     const qEl=document.getElementById('diaQ'); if(qEl) qEl.textContent=diaQuestion(diaSelDate);
@@ -30787,42 +30907,78 @@
   }
 
   // 🎙 голосовий запис для поточного відкритого дня (той самий підхід, що й у «Ранковому ритуалі»)
-  let diaRec=null, diaRecT=null, diaRecSec=0;
+  /* «Розказати голосом» (09.12.2026, рішення Ярослава, макет екран 10): голос стає ТЕКСТОМ запису дня —
+     слова йдуть у поле, поки людина говорить (спільна капсула Voice.capsule), ✓ — зберегти, ✕ — повернути як було.
+     Звук — лише якщо ввімкнено «Зберегти й голос» (налаштування цього пристрою, dia_keep_voice).
+     Навіщо: текст видно в пошуку, його читають ментор і аналіз тижня, і синк легший (звук — base64 у записі).
+     Пишемо лише в прочитане сховище: інакше заглушка затре справжні записи (як і решта Щоденника). */
+  let diaRec=null, diaRecDs='';   // поточна капсула і день, за який вона пише; renderDiary показує стан кнопки за нею
   function diaFmtDur(sec){ sec=Math.max(0,sec|0); return (sec/60|0)+':'+String(sec%60).padStart(2,'0'); }
   function diaPlayAudio(a){ try{ const au=new Audio(a); au.play().catch(()=>{}); }catch(_){} }
-  async function diaRecord(){
-    if(diaRec){ try{ diaRec.stop(); }catch(_){} return; }
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      diaRec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-      const chunks=[]; diaRecSec=0;
-      diaRec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-      diaRec.onstop=()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        clearInterval(diaRecT); const sec=diaRecSec; const mt=diaRec.mimeType||'audio/mp4'; diaRec=null;
-        const tm=document.getElementById('diaRecTm'); if(tm) tm.textContent='';
-        const blob=new Blob(chunks,{type:mt});
-        if(blob.size<1200){ try{ flowAlert('🎙 Закоротко, спробуй ще раз.'); }catch(_){} renderDiary(); return; }
-        const fr=new FileReader();
-        fr.onload=()=>{
-          const rec={a:fr.result,dur:sec};
-          const e2=diaryEntries[diaSelDate]||{text:'',ts:Date.now()};
-          e2.audio=rec; e2.ts=Date.now();
-          diaryEntries[diaSelDate]=e2;
-          saveDiaryEntries(); renderDiary();
-          try{ window.platform.haptic('medium'); }catch(_){}
-        };
-        fr.readAsDataURL(blob);
-      };
-      diaRec.start();
-      diaRecT=setInterval(()=>{ diaRecSec++; const t=document.getElementById('diaRecTm'); if(t) t.textContent='● '+diaFmtDur(diaRecSec); },1000);
-      renderDiary();
-      try{ flowAlert('🎙 Говори — тап ще раз, щоб зупинити'); }catch(_){}
-    }catch(e){ diaRec=null; try{ flowAlert('⚠️ Нема доступу до мікрофона'); }catch(_){} }
+  const DIA_KEEP_KEY='dia_keep_voice';
+  function diaKeepOn(){ try{ return localStorage.getItem(DIA_KEEP_KEY)==='1'; }catch(_){ return false; } }
+  function diaKeepPaint(){
+    const row=document.querySelector('#scr-diary .dia-mic-row'); if(!row) return;
+    let b=document.getElementById('diaKeepBtn');
+    if(!b){ b=document.createElement('button'); b.type='button'; b.id='diaKeepBtn'; b.className='dia-keep'; b.setAttribute('role','switch');
+      b.onclick=()=>{ try{ localStorage.setItem(DIA_KEEP_KEY,diaKeepOn()?'0':'1'); }catch(_){} diaKeepPaint(); };
+      row.insertAdjacentElement('afterend',b); }
+    const on=diaKeepOn();
+    b.setAttribute('aria-checked',String(on));
+    b.innerHTML='<span><b>Зберегти й голос</b><small>'+(on?'збережу і текст, і звук запису':'лише текст — легше для синку')+'</small></span><span class="dia-keep-sw" aria-hidden="true"></span>';
+  }
+  function diaDiaryReady(){ return !(typeof window.storeKeyReady==='function'&&window.storeKeyReady(DIARY_KEY)!==true); }
+  function diaRecord(){
+    if(diaRec){ diaRec.stop(); return; }
+    const inp=document.getElementById('diaInput'), row=document.querySelector('#scr-diary .dia-mic-row');
+    if(!inp||!row) return;
+    if(!window.Voice||!window.Voice.capsule){ try{ flowAlert('⚠️ Нема доступу до мікрофона'); }catch(_){} return; }
+    const ds=diaSelDate, base=inp.value.replace(/\s+$/,'');
+    if(diaSaveTimer){ clearTimeout(diaSaveTimer); diaSaveTimer=null; if(base.trim()) diaVoiceSave(ds,base,null,0,true); }   // недозбережений набраний текст — спершу зберегти
+    const join=t=>(base&&t?base+' ':base)+t;
+    // перемкнули день посеред диктовки — поле іншого дня не чіпаємо; текст ляже в день, де почали (рецензія 09.12)
+    const put=t=>{ if(diaSelDate===ds) inp.value=join(t); };
+    const end=()=>{ diaRec=null; row.classList.remove('dia-dict'); inp.readOnly=false; const k=document.getElementById('diaKeepBtn'); if(k) k.hidden=false; };
+    // AI для Щоденника: загальна згода І розділ «Щоденник» увімкнений. Інакше — лише звук, як було раніше:
+    // голос не йде ні розпізнавачу Apple/Google, ні Whisper (рецензія безпеки 09.12)
+    const diaryAi=typeof window.aiAllowed==='function'&&window.aiAllowed('diary');
+    if(!diaryAi){ try{ flowAlert('AI для Щоденника вимкнено — збережу лише голос, без тексту'); }catch(_){} }
+    row.classList.add('dia-dict'); inp.readOnly=true;
+    { const k=document.getElementById('diaKeepBtn'); if(k) k.hidden=true; }
+    diaRecDs=ds;
+    diaRec=window.Voice.capsule({
+      mount:row, live:diaryAi, noAI:!diaryAi,
+      onText:put,
+      onError:m=>{ try{ flowAlert(m); }catch(_){} },
+      onCancel:()=>{ end(); if(diaSelDate===ds) inp.value=base; },
+      onDone:(t,blob,sec)=>{ end(); if(t) put(t); diaVoiceSave(ds,t?join(t):'',(diaKeepOn()||!diaryAi)?blob:null,sec); }
+    });
+    if(!diaRec){ end(); return; }
+    // рядок мікрофона низько на екрані — під нижньою панеллю й котиком; капсулу показуємо посередині
+    try{ diaRec.el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){ try{ diaRec.el.scrollIntoView(); }catch(__){} }
+  }
+  function diaVoiceSave(ds,text,blob,sec,quiet){
+    if(!diaDiaryReady()){ try{ flowAlert('Щоденник ще звіряється з хмарою — текст лишився в полі, збережу, щойно зміниш його'); }catch(_){} return; }
+    const v=String(text||'');
+    const prev=diaryEntries[ds];
+    if(v.trim()&&v!==((prev&&prev.text)||'')){
+      diaryEntries[ds]=Object.assign(prev||{},{text:v,ts:Date.now()});
+      if(diaInsights.mood&&diaInsights.mood[ds]){ delete diaInsights.mood[ds]; saveDiaInsights(); }   // текст змінився — стара оцінка настрою вже не та
+      saveDiaryEntries();
+    }
+    if(blob&&blob.size>=1200){
+      const fr=new FileReader();
+      fr.onload=()=>{ if(!diaDiaryReady()) return;
+        const e2=diaryEntries[ds]||{text:'',ts:Date.now()};
+        e2.audio={a:fr.result,dur:sec|0}; e2.ts=Date.now(); diaryEntries[ds]=e2;
+        saveDiaryEntries(); if(diaSelDate===ds) renderDiary(); };
+      fr.readAsDataURL(blob);
+    } else if(diaSelDate===ds&&!quiet) renderDiary();
+    if(!quiet) try{ window.platform.haptic('medium'); }catch(_){}
   }
   window.diaRecord=diaRecord;
   { const b=document.getElementById('diaMicBtn'); if(b) b.onclick=diaRecord; }
+  try{ diaKeepPaint(); }catch(_){}
 
   // 🎙 голос у зошиті: стоп → НОВИЙ запис зошита з аудіо (+текст з поля, якщо був)
   let diaBookRec=null, diaBookRecT=null, diaBookRecSec=0;
@@ -35134,7 +35290,7 @@
   let chFeedTail=null;     // хвіст намальованої стрічки: куди і з якою датою дописувати (chAppendFeed)
   let chOrigin=null;       // звідки прийшли: {scr:'home'} | {scr:'page', key:папка}
   let chMode='note';       // що створить рядок вводу: 'note' | 'task'
-  let chRec=null, chStream=null; // диктування
+  // диктування — спільна капсула (chCap нижче, біля chVoice)
   let chLongPressed=false; // довге утримання чипа: не вважати тапом
   let chAiBusy=false;      // AI-підсумок уже в дорозі — повторний тап ігноруємо
 
@@ -35778,36 +35934,28 @@
       img.src=rd.result; };
     rd.readAsDataURL(file);
   }
-  /* диктування: запис у браузері, розпізнавання — спільна window.__flowTranscribe */
-  async function chVoice(){
-    const comp=document.getElementById('chComposer');
-    if(chRec){ try{ chRec.stop(); }catch(_){} return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ chToast('⚠️ Мікрофон недоступний'); return; }
-    try{
-      chStream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      chRec=new MediaRecorder(chStream,mime?{mimeType:mime}:undefined);
-      const parts=[];
-      chRec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) parts.push(ev.data); };
-      chRec.onstop=async()=>{
-        try{ chStream.getTracks().forEach(x=>x.stop()); }catch(_){}
-        const blob=new Blob(parts,{type:mime||'audio/mp4'});
-        chRec=null; chStream=null; comp.classList.remove('live');
-        if(blob.size<1200){ chToast('🎙 Закоротко'); return; }
-        const tr=window.__flowTranscribe;
-        if(typeof tr!=='function'){ chToast('⚠️ Розпізнавання недоступне'); return; }
-        chToast('🎙 Розпізнаю…');
-        let txt=''; try{ txt=await tr(blob); }catch(_){ txt=''; }
-        if(!txt){ chToast('⚠️ Не розчув'); return; }
-        const inp=document.getElementById('chInput');
-        inp.value=(inp.value?inp.value.replace(/\s+$/,'')+' ':'')+txt;
-        chAutoGrow(); chSyncSend(); try{ inp.focus(); }catch(_){}
-      };
-      chRec.start(); comp.classList.add('live');
-      chToast('🎙 Говори — тапни ще раз, щоб зупинити');
-    }catch(err){ chRec=null; chStream=null; chToast('⚠️ Мікрофон недоступний'); }
+  /* диктування (09.12.2026): спільна капсула Voice.capsule — живий текст у полі, ✕ / ✓, без чекання тиші.
+     Без живого розпізнавача (Mac, без згоди на AI) — запис → ✓ → Whisper, як раніше. Текст сам не відправляється. */
+  let chCap=null;
+  function chVoice(){
+    const comp=document.getElementById('chComposer'), inp=document.getElementById('chInput');
+    if(chCap){ chCap.stop(); return; }
+    if(!comp||!inp) return;
+    if(!window.Voice||!window.Voice.capsule){ chToast('⚠️ Мікрофон недоступний'); return; }
+    const base=inp.value.replace(/\s+$/,'');
+    const put=t=>{ inp.value=(base&&t?base+' ':base)+t; chAutoGrow(); };
+    const end=()=>{ chCap=null; comp.classList.remove('ch-dict-cap'); inp.readOnly=false; chSyncSend(); };
+    const liveOk=typeof window.aiAllowed==='function'&&window.aiAllowed();   // живий текст — лише коли згода точно є
+    comp.classList.add('ch-dict-cap'); inp.readOnly=true;
+    chCap=window.Voice.capsule({
+      mount:comp, before:comp.firstElementChild, live:liveOk,
+      onText:put,
+      onError:m=>chToast(m),
+      onCancel:()=>{ end(); inp.value=base; chAutoGrow(); },
+      onDone:t=>{ end(); if(t) put(t); try{ inp.focus(); }catch(_){} }
+    });
+    if(!chCap) end();
   }
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&chRec){ try{ chRec.stop(); }catch(_){} } });
 
   /* ── шторка (проста, своя) ── */
   function chSheet(title, rowsHtml, bind){
@@ -45623,7 +45771,11 @@
        назвою, колонками й рядками, задача з галочкою, мова коду, вкладення, вкладки, тогл, картка, «Папка».
        Кожне поле перевіряємо й приводимо до формату, який пише сам редактор; невідоме поле — відмова. */
     const BA_FIELDS={ tbl:['title','cols','rows'], task:['done'], code:['lang'], attach:['sub','url','title'],
-      tabs:['title','tabs'], toggle:['open'], card:['title','bg'], fold:['folder'], page:['title'] };
+      tabs:['title','tabs'], toggle:['open','children'], card:['title','bg','children'], fold:['folder'], page:['title','children'] };
+    /* Вкладені блоки (children) у Тоглі, Сторінці й Картці (09.12.2026): один рівень, лише прості блоки з текстом
+       (без віджетів, таблиць і власних children) — щоб доручення не будувало дерево, яке людина не побачить цілим у шторці.
+       Задані children ЗАМІНЮЮТЬ порожню нотатку, яку кладе Blocks.make. */
+    const BA_KID={note:1,h1:1,h2:1,h3:1,task:1,bullet:1,num:1,code:1,divider:1}, BA_KID_MAX=20;
     const BA_TY=['text','num','check','date','status'];
     const BA_URL=/^(https?:\/\/|mailto:)[^\s<>"'`]{1,800}$/i;
     function baExtra(k,x){
@@ -45647,6 +45799,22 @@
         if(!Array.isArray(x.tabs)||!x.tabs.length||x.tabs.length>8||!x.tabs.every(t=>t&&typeof t==='object'&&typeof t.name==='string'&&t.name.length<=40&&(t.text===undefined||(typeof t.text==='string'&&t.text.length<=4000)))) return bad('tabs');
         out.tabs=x.tabs.map(t=>({name:caStr(t.name,40)||'—', text:String(t.text||'')}));
       }
+      if(x.children!==undefined){
+        if(!Array.isArray(x.children)||!x.children.length||x.children.length>BA_KID_MAX) return bad('children');
+        if(k==='card'&&x.bg!==undefined&&x.bg!=='plain') return {why:caL('Вкладені блоки має лише Картка з простим фоном (bg plain)','Only a plain card (bg plain) holds nested blocks')};
+        const kids=[];
+        for(const c of x.children){
+          if(!c||typeof c!=='object'||Array.isArray(c)) return bad('children');
+          const ck=String(c.k||'');
+          if(!BA_KID[ck]||!window.Blocks||!window.Blocks.get(ck)) return {why:caL('Усередині можна лише: '+Object.keys(BA_KID).join(', '),'Nested blocks can only be: '+Object.keys(BA_KID).join(', '))};
+          if(Object.keys(c).some(f=>f!=='k'&&f!=='text'&&!(ck==='task'&&f==='done'))) return bad('children');
+          if(c.text!==undefined&&(typeof c.text!=='string'||c.text.length>BA_TXT)) return bad('children');
+          if(c.done!==undefined&&typeof c.done!=='boolean') return bad('children');
+          const kid={k:ck, text:(ck!=='divider'&&c.text)?String(c.text):''}; if(ck==='task'&&c.done!==undefined) kid.done=c.done;
+          kids.push(kid);
+        }
+        out.children=kids;
+      }
       if(k==='tbl'){
         let cols=null;
         if(x.cols!==undefined){
@@ -45666,6 +45834,8 @@
     function baApply(b,k,ex){
       ['title','done','open','lang','bg','sub','url','folder'].forEach(f=>{ if(ex[f]!==undefined) b[f]=ex[f]; });
       if(ex.tabs){ b.tabs=ex.tabs; b.ti=0; }
+      if(ex.children){ b.children=ex.children.map(c=>{ const cb=window.Blocks.make(c.k, c.text?{text:c.text}:{}, {});
+        if(cb&&c.done!==undefined) cb.done=c.done; return cb; }).filter(Boolean); }
       if(k==='tbl'){
         if(ex.cols) b.cols=ex.cols;
         if(ex.rows){ b.rows=ex.rows.map(r=>{ const row={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), c:{}};
@@ -45707,9 +45877,10 @@
       say(v){
         const L=v.items.map(it=>{ const n=window.Blocks.name(it.k); const nm=(n&&n.n)||it.k;
           // людина бачить текст повністю до 160 знаків; довший — з позначкою, скільки ще не показано
-          if(!it.text) return nm;
+          const kids=it.ex&&it.ex.children?caL(' (+'+it.ex.children.length+' всередині)',' (+'+it.ex.children.length+' inside)'):'';
+          if(!it.text) return nm+kids;
           const t=caStr(it.text,160), rest=it.text.length-t.length;
-          return nm+' «'+t+(rest>0?'… (+'+rest+')':'')+'»'; }).join(', ');
+          return nm+' «'+t+(rest>0?'… (+'+rest+')':'')+'»'+kids; }).join(', ');
         return caT('sayBlocks')(v.fname, L);
       },
       run(v){
@@ -46476,7 +46647,8 @@
           // той самий запис того ж дня (невиконаний) — дубль: ШІ часто повторює вже додане
           if(day.some(x=>!x.done&&String(x.t||'').trim().toLowerCase()===low)) return {why:caL('«'+t+'» уже є в Плані на '+ds+' — дубль не додаю','“'+t+'” is already in the Plan on '+ds)};
           // ліміт Ярослава (06.12.2026): не більше 3 нових задач від ШІ на день — на всі цілі разом
-          const mine=day.filter(x=>x._src==='claude'||x._src==='ai').length;
+          // повтори з шаблону (fromRecur, plan.recur_add) у ліміт не рахуються — це розклад, а не нові задачі
+          const mine=day.filter(x=>!x.fromRecur&&(x._src==='claude'||x._src==='ai')).length;
           if(mine>=3) return {why:caL('На '+ds+' уже 3 задачі від ШІ — більше не додаю (ліміт). Зміни чи прибери наявні','Already 3 AI tasks on '+ds+' (limit)')};
         }
         if(inp.h==null||inp.h===''){
@@ -46556,7 +46728,7 @@
         const toDs=has('toDs')?String(inp.toDs):null; if(toDs!==null&&!caDayOk(toDs)) return {why:caL('toDs — день РРРР-ММ-ДД','toDs must be YYYY-MM-DD')};
         if(toDs!==null&&toDs!==inp.ds&&(f.x._src==='claude'||f.x._src==='ai')&&by!=='human'){
           const P=plData(), day=[].concat(((P.blocksByDay||{})[toDs]||[]).filter(Boolean),(P.tasks||[]).filter(x=>x&&x.date===toDs));
-          if(day.filter(x=>x._src==='claude'||x._src==='ai').length>=3) return {why:caL('На '+toDs+' уже 3 задачі від ШІ — не переношу (ліміт)','Already 3 AI tasks on '+toDs+' (limit)')}; }
+          if(day.filter(x=>!x.fromRecur&&(x._src==='claude'||x._src==='ai')).length>=3) return {why:caL('На '+toDs+' уже 3 задачі від ШІ — не переношу (ліміт)','Already 3 AI tasks on '+toDs+' (limit)')}; }
         if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
         if(f.kind==='t'){
           if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};
@@ -47040,6 +47212,355 @@
         return { msg:caL('Категорію «'+caOne(v.n)+'» додано · ключ '+v.k,'Category “'+caOne(v.n)+'” added · key '+v.k), key:v.k,
           undo(){ const Q=wlPrefs(); if(!(Q.cats||[]).some(c=>c.k===v.k)) return;
             const p2={cats:(Q.cats||[]).filter(c=>c.k!==v.k)}; if(Array.isArray(Q.risk)) p2.risk=Q.risk.filter(k=>k!==v.k); wlPrefSave(p2); caFresh(); } };
+      }
+    };
+
+    /* ══ Побажання Claude, 09.12.2026: вкладки Огляду, звичка, повтори Плану, правки цілі, вигляд папки ══
+       Ті самі правила: готовність ключів, check → say → run, «Повернути». Вкладки пишемо НАЯВНОЮ saveUTabs
+       (36-chats.js): вона спершу зводить список із хмарою, а надгробки (home_tabs_del) не дають видаленому воскреснути.
+       Тому «Повернути» видалення вкладки не знімає надгробок, а ставить вкладку наново з новим id. */
+    const caTabsOk=()=>{ try{ return typeof window.sbDataTrusted!=='function'||window.sbDataTrusted()===true; }catch(_){ return false; } };
+    const caTabNm=t=>caFlowTxt(t&&t.name||'',40);
+    const caTabFresh=()=>{ try{ renderDashboard(); }catch(_){} };
+    const caTabGone=id=>{ try{ if(homeTab===id) homeTab='folders'; if(homeStart===id){ homeStart=''; prefSet(HSTART_KEY,''); } }catch(_){} };
+    function caTabPut(t,pin){   // нова вкладка в кінець; pin — останньою серед закріплених (як 📌 у меню вкладки)
+      userTabs.push(t);
+      if(pin){ const pins=userTabs.filter(x=>x.pin&&x!==t), rest=userTabs.filter(x=>!x.pin&&x!==t);
+        if(!utApplyOrder(pins.concat([t],rest).map(x=>x.id),{[t.id]:true})) saveUTabs(); }
+      else saveUTabs();
+    }
+    const caTabNewId=()=>{ let id; do{ id='t'+Date.now().toString(36)+caRnd().slice(0,3); }while(utById(id)||utDel[id]); return id; };
+    function caTabKill(id){ userTabs=userTabs.filter(x=>x.id!==id); utDel[id]=Date.now(); caTabGone(id); saveUTabs(); }
+
+    ACTIONS['tab.create']={
+      id:'tab.create', fields:{name:'text≤40', emoji:'emoji?', pin:'bool?', key:'tc…?'}, keys:[], ready:caTabsOk,
+      check(inp){
+        const name=caFlowTxt(inp.name,40); if(!name) return {why:caL('Дай вкладці назву','Name the tab')};
+        if(userTabs.length>=UTAB_MAX) return {why:caL('Вже '+UTAB_MAX+' вкладок — це максимум','Already '+UTAB_MAX+' tabs — the maximum')};
+        let key='';
+        if(inp.key!=null&&inp.key!==''){
+          if(typeof inp.key!=='string'||!/^tc[a-z0-9]{1,21}$/.test(inp.key)) return {why:caL('Свій ключ вкладки — tc і малі латинські літери чи цифри (до 21)','Own tab key — tc and lowercase Latin letters or digits')};
+          if(utById(inp.key)||ceOwn(utDel,inp.key)) return {why:caL('Такий ключ вкладки вже зайнятий','This tab key is taken')};
+          key=inp.key;
+        }
+        const emoji=(inp.emoji!=null&&inp.emoji!=='')?safeEmoji(caStr(inp.emoji,16),''):'';
+        return {val:{name, emoji, pin:inp.pin===true, key}};
+      },
+      say(v){ return caL('Нова вкладка Огляду '+(v.emoji?v.emoji+' ':'')+'«'+v.name+'»'+(v.pin?' — закріплена, перед «Папками»':''),'New Overview tab '+(v.emoji?v.emoji+' ':'')+'“'+v.name+'”'+(v.pin?' — pinned':'')); },
+      run(v){
+        if(userTabs.length>=UTAB_MAX) throw new Error(caL('Вже '+UTAB_MAX+' вкладок','Already '+UTAB_MAX+' tabs'));
+        if(v.key&&(utById(v.key)||ceOwn(utDel,v.key))) throw new Error(caL('Такий ключ вкладки вже зайнятий','This tab key is taken'));
+        const t={id:v.key||caTabNewId(), name:v.name, emoji:v.emoji, at:Date.now()};
+        caTabPut(t,v.pin); caTabFresh();
+        return { msg:caL('Вкладку «'+caOne(v.name)+'» додано на Огляд','Tab “'+caOne(v.name)+'” added'), key:t.id,
+          undo(){ if(!caTabsOk()||!utById(t.id)) return; caTabKill(t.id); caTabFresh(); } };
+      }
+    };
+    ACTIONS['tab.rename']={
+      id:'tab.rename', fields:{tabId:'id', name:'text≤40', emoji:'emoji?'}, keys:[], ready:caTabsOk,
+      check(inp){
+        const t=utById(inp.tabId); if(!t) return {why:caL('Такої вкладки нема','No such tab')};
+        const name=caFlowTxt(inp.name,40); if(!name) return {why:caL('Дай вкладці назву','Name the tab')};
+        const emoji=(inp.emoji!=null&&inp.emoji!=='')?safeEmoji(caStr(inp.emoji,16),t.emoji||''):null;
+        if(name===t.name&&(emoji==null||emoji===t.emoji)) return {why:caL('Вкладка вже так називається','The tab already has this name')};
+        return {val:{id:t.id, old:t.name, name, emoji}};
+      },
+      say(v){ return caL('Перейменувати вкладку «'+caFlowTxt(v.old,40)+'» на «'+v.name+'»','Rename tab “'+caFlowTxt(v.old,40)+'” to “'+v.name+'”'); },
+      run(v){
+        const t=utById(v.id); if(!t) throw new Error(caL('Такої вкладки нема','No such tab'));
+        const prev={name:t.name, emoji:t.emoji};
+        t.name=v.name; if(v.emoji!=null) t.emoji=v.emoji; t.at=Date.now(); saveUTabs(); caTabFresh();
+        return { msg:caL('Вкладка тепер «'+caOne(v.name)+'»','Tab is now “'+caOne(v.name)+'”'), key:v.id,
+          undo(){ if(!caTabsOk()) return; const q=utById(v.id); if(!q||q.name!==v.name) return; q.name=prev.name; q.emoji=prev.emoji; q.at=Date.now(); saveUTabs(); caTabFresh(); } };
+      }
+    };
+    ACTIONS['tab.order']={
+      id:'tab.order', fields:{tabId:'id', to:'int'}, keys:[], ready:caTabsOk,
+      check(inp){
+        const t=utById(inp.tabId); if(!t) return {why:caL('Такої вкладки нема','No such tab')};
+        // закріплені 📌 завжди стоять першими: місце — лише в межах своєї групи (як ‹ / › у меню вкладки)
+        const P=userTabs.filter(x=>x.pin).length, lo=t.pin?0:P, hi=t.pin?P-1:userTabs.length-1;
+        if(!Number.isInteger(inp.to)||inp.to<lo||inp.to>hi) return {why:caL((t.pin?'Закріплена':'Незакріплена')+' вкладка може стояти на місці від '+lo+' до '+hi+' (закріплені 📌 — першими)','Position must be '+lo+'–'+hi+' (pinned tabs come first)')};
+        if(userTabs.indexOf(t)===inp.to) return {why:caL('Вкладка вже на цьому місці','The tab is already there')};
+        return {val:{id:t.id, name:t.name, to:inp.to}};
+      },
+      say(v){ return caL('Поставити вкладку «'+caFlowTxt(v.name,40)+'» на місце '+(v.to+1),'Put tab “'+caFlowTxt(v.name,40)+'” at position '+(v.to+1)); },
+      run(v){
+        const ids=userTabs.map(x=>x.id), i=ids.indexOf(v.id); if(i<0) throw new Error(caL('Такої вкладки нема','No such tab'));
+        const was=ids.slice(); ids.splice(i,1); ids.splice(v.to,0,v.id);
+        if(!utApplyOrder(ids)) throw new Error(caT('wait')); caTabFresh();
+        const set=userTabs.map(x=>x.id).join();
+        return { msg:caL('Вкладка «'+caOne(v.name)+'» тепер '+(v.to+1)+'-а','Tab “'+caOne(v.name)+'” is now #'+(v.to+1)), key:v.id,
+          // відкочуємо, лише якщо відтоді порядок ніхто не міняв (людина, інший пристрій) і хмара на звʼязку
+          undo(){ if(!caTabsOk()||userTabs.map(x=>x.id).join()!==set) return; utApplyOrder(was.filter(id=>utById(id))); caTabFresh(); } };
+      }
+    };
+    ACTIONS['tab.remove']={
+      id:'tab.remove', ask:true, fields:{tabId:'id'}, keys:['folders_cfg','chats_v1'], ready:()=>caTabsOk()&&foldersLoaded===true,
+      check(inp){
+        const t=utById(inp.tabId); if(!t) return {why:caL('Такої вкладки нема','No such tab')};
+        const nf=Object.keys(folders).filter(k=>folders[k]&&folders[k].tab===t.id).length, nc=chats.filter(c=>c&&c.tab===t.id).length;
+        return {val:{id:t.id, name:t.name, nf, nc}};
+      },
+      say(v){ const pu=(n,a,b,c,e)=>n+' '+(caLang()==='en'?e:(typeof pluralUk==='function'?pluralUk(n,a,b,c):c));
+        const what=[v.nf?pu(v.nf,'папка','папки','папок','folder(s)'):'', v.nc?pu(v.nc,'чат','чати','чатів','chat(s)'):''].filter(Boolean).join(caL(' і ',' and '));
+        return caL('Видалити вкладку Огляду «'+caFlowTxt(v.name,40)+'»'+(what?' — '+what+' без вкладки опиняться в загальних «Папках» і «Чатах», нічого не зникне':' (порожня)'),
+          'Delete Overview tab “'+caFlowTxt(v.name,40)+'”'+(what?' — '+what+' go back to Folders and Chats':' (empty)')); },
+      run(v){
+        const t=utById(v.id); if(!t) throw new Error(caL('Такої вкладки нема','No such tab'));
+        const keep={name:t.name, emoji:t.emoji, pin:!!t.pin, at:userTabs.indexOf(t), start:homeStart===v.id};
+        const fk=Object.keys(folders).filter(k=>folders[k]&&folders[k].tab===v.id), ck=chats.filter(c=>c&&c.tab===v.id).map(c=>c.id);
+        fk.forEach(k=>{ delete folders[k].tab; }); chats.forEach(c=>{ if(c&&c.tab===v.id) delete c.tab; });
+        if(fk.length) saveFolders(); if(ck.length) saveChats();
+        caTabKill(v.id); caTabFresh();
+        return { msg:caL('Вкладку «'+caOne(v.name)+'» видалено — вміст у «Папках»','Tab “'+caOne(v.name)+'” deleted'), key:v.id,
+          undo(){
+            if(!caTabsOk()||!caReady(['folders_cfg','chats_v1'])||userTabs.length>=UTAB_MAX) return;
+            // надгробок старої лишається (інакше злиття з хмарою все одно прибрало б її) — ставимо таку саму з новим id
+            const n={id:caTabNewId(), name:keep.name, emoji:keep.emoji, at:Date.now()};
+            if(keep.pin) n.pin=1;
+            userTabs.splice(Math.min(keep.at,userTabs.length),0,n);
+            if(!utApplyOrder(userTabs.map(x=>x.id))){ userTabs=userTabs.filter(x=>x!==n); return; }
+            if(keep.start){ try{ homeStart=n.id; prefSet(HSTART_KEY,n.id); }catch(_){} }
+            let f=0, c=0;
+            fk.forEach(k=>{ if(ceOwn(folders,k)&&!folders[k].parent&&!folders[k].tab){ folders[k].tab=n.id; f++; } });
+            chats.forEach(x=>{ if(x&&ck.indexOf(x.id)>=0&&!x.tab){ x.tab=n.id; c++; } });
+            if(f) saveFolders(); if(c) saveChats(); caTabFresh(); } };
+      }
+    };
+    ACTIONS['folder.tab']={
+      id:'folder.tab', fields:{folderKey:'id', tabId:'id?'}, keys:['folders_cfg','folders_order'], ready:()=>ceReady()&&caTabsOk(),
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        if(folders[fk].parent) return {why:caL('Це підпапка — вона йде за своєю батьківською папкою; переносити у вкладку треба батька','A subfolder follows its parent — move the parent')};
+        const tid=(inp.tabId==null||inp.tabId==='')?'':String(inp.tabId);
+        if(tid&&!utById(tid)) return {why:caL('Такої вкладки нема','No such tab')};
+        const cur=itemTab(folders[fk]);
+        if(cur===tid) return {why:tid?caL('Папка вже в цій вкладці','Already in this tab'):caL('Папка й так у загальних «Папках»','Already in Folders')};
+        return {val:{fk, tid, name:ceFName(fk), tname:tid?utById(tid).name:''}};
+      },
+      say(v){ return v.tid?caL('Перенести папку «'+caFlowTxt(v.name,60)+'» у вкладку «'+caFlowTxt(v.tname,40)+'»','Move folder “'+caFlowTxt(v.name,60)+'” to tab “'+caFlowTxt(v.tname,40)+'”')
+        :caL('Повернути папку «'+caFlowTxt(v.name,60)+'» у загальні «Папки»','Move folder “'+caFlowTxt(v.name,60)+'” back to Folders'); },
+      run(v){
+        const f=folders[v.fk]; if(!f||f.parent) throw new Error(caT('noFolder'));
+        if(v.tid&&!utById(v.tid)) throw new Error(caL('Такої вкладки нема','No such tab'));
+        const prev=ceOwn(f,'tab')?f.tab:undefined;
+        if(v.tid) f.tab=v.tid; else delete f.tab;
+        saveFolders(); caTabFresh();
+        return { msg:v.tid?caL('Папка «'+caOne(v.name)+'» тепер у «'+caOne(v.tname)+'»','Folder moved to “'+caOne(v.tname)+'”'):caL('Папка «'+caOne(v.name)+'» — у «Папках»','Folder back in Folders'), key:v.fk,
+          undo(){ const g=folders[v.fk]; if(!g||(g.tab||'')!==v.tid) return; if(prev===undefined) delete g.tab; else g.tab=prev; saveFolders(); caTabFresh(); } };
+      }
+    };
+
+    ACTIONS['habit.set']={
+      id:'habit.set', fields:{goalId:'id', name:'text≤60', start:'YYYY-MM-DD?'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const name=caFlowTxt(inp.name,60); if(!name) return {why:caL('Напиши, що за звичка (напр. «15 хв англійська»)','Say what the habit is')};
+        const td=ymdLocal(), old=g.habit&&typeof g.habit==='object'?g.habit:null;
+        let start=(inp.start==null||inp.start==='')?((old&&caDs(old.start))?old.start:td):String(inp.start);
+        if(!caDayOk(start)) return {why:caL('start — день РРРР-ММ-ДД','start must be YYYY-MM-DD')};
+        if(start>td) return {why:caL('Звичка не може починатись у майбутньому','A habit cannot start in the future')};
+        if(old&&old.name===name&&old.start===start) return {why:caL('У цілі вже така звичка','The goal already has this habit')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), name, start, old:old?old.name:''}};
+      },
+      say(v){ return caL((v.old?'Замінити звичку «'+caFlowTxt(v.old,60)+'» на «':'Задати звичку «')+v.name+'» цілі «'+caFlowTxt(v.gname,60)+'» з '+v.start,
+        (v.old?'Replace habit “'+caFlowTxt(v.old,60)+'” with “':'Set habit “')+v.name+'” for goal “'+caFlowTxt(v.gname,60)+'” from '+v.start); },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const prev=g.habit&&typeof g.habit==='object'?Object.assign({},g.habit):null;
+        g.habit={name:v.name, start:v.start}; saveGoals(); caGoalsFresh();   // відмітки (track) не чіпаємо — як кнопка «Звичка»
+        return { msg:caL('Звичка «'+caOne(v.name)+'» — у цілі «'+caOne(v.gname)+'»','Habit “'+caOne(v.name)+'” set'), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q||!q.habit||q.habit.name!==v.name) return;
+            if(prev) q.habit=prev; else delete q.habit; saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
+    /* ── повтори Плану (planner.recurring): шаблон на дні тижня, блоки дня Планер розставляє сам (plMaterializeRecurring) ──
+       Блоки з шаблону мають fromRecur і без _src — у ліміт «3 задачі від ШІ на день» не входять. Розклад цілі (rt_m_…)
+       веде картка цілі (jnSyncRecur, 41-journal.js) — його тут не чіпаємо. */
+    const CA_DOW_UK=['нд','пн','вт','ср','чт','пт','сб'], CA_DOW_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const caDows=L=>{ const o=[1,2,3,4,5,6,0].filter(d=>L.indexOf(d)>=0); return o.map(d=>(caLang()==='en'?CA_DOW_EN:CA_DOW_UK)[d]).join(', '); };
+    const caRecurList=()=>{ const p=plData(); if(!Array.isArray(p.recurring)) p.recurring=[]; return p.recurring; };
+    const CA_RECUR_DOW=3;    // повторів від ШІ на один день тижня
+    const CA_RECUR_MAX=20;   // своїх повторів від Claude — не більше (щоб помилкова пачка не засмітила кожен день)
+    ACTIONS['plan.recur_add']={
+      id:'plan.recur_add', fields:{t:'text≤60', h:'hour', endH:'hour', dows:'0–6[]', goalId:'id?'}, keys:['goals_data'],
+      check(inp,by){
+        const t=caFlowTxt(inp.t,60); if(!t) return {why:caL('Напиши, що це за блок','Say what the block is')};
+        const h=inp.h, endH=inp.endH;
+        if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25 (19.5 = 19:30), endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
+        const D=inp.dows;
+        if(!Array.isArray(D)||!D.length||D.length>7||!D.every(d=>Number.isInteger(d)&&d>=0&&d<=6)||new Set(D).size!==D.length)
+          return {why:caL('dows — дні тижня числами 0–6 без повторів (0 — неділя, 1 — понеділок … 6 — субота)','dows — weekdays 0–6 (0 = Sunday)')};
+        const g=(inp.goalId!=null&&inp.goalId!=='')?jnGoalById(inp.goalId):null;
+        if(inp.goalId!=null&&inp.goalId!==''&&!g) return {why:caT('noGoal')};
+        const R=caRecurList(), dows=D.slice().sort((a,b)=>a-b), sig=dows.join(',');
+        if(R.some(x=>x&&x.active!==false&&String(x.t||'').trim().toLowerCase()===t.toLowerCase()&&+x.h===h&&((x.repeat&&x.repeat.dows)||[]).slice().sort((a,b)=>a-b).join(',')===sig))
+          return {why:caL('Такий повтор уже є в Плані — дубль не додаю','This repeat already exists')};
+        if(by==='claude'&&R.filter(x=>x&&x._src==='claude').length>=CA_RECUR_MAX) return {why:caL('Повторів від Claude уже '+CA_RECUR_MAX+' — прибери зайві','Already '+CA_RECUR_MAX+' repeats from Claude')};
+        /* стеля Ярослава (09.12.2026): не більше 3 повторів від ШІ (Claude і Флоу разом) на один день тижня —
+           повтори не входять у денний ліміт «3 задачі від ШІ», тож без стелі одне «так» засипало б кожен день */
+        if(by==='claude'||by==='flow'){
+          const full=dows.filter(d=>R.filter(x=>x&&x.active!==false&&(x._src==='claude'||x._src==='ai')&&((x.repeat&&x.repeat.dows)||[]).indexOf(d)>=0).length>=CA_RECUR_DOW);
+          if(full.length) return {why:caL('На '+caDows(full)+' уже '+CA_RECUR_DOW+' повтори від ШІ — більше не додаю (стеля). Прибери чи зміни наявні','Already '+CA_RECUR_DOW+' AI repeats on '+caDows(full)+' (limit)')};
+        }
+        return {val:{t, h, endH, dows, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
+      },
+      say(v){ return caL('Повтор у Плані: «'+v.t+'» '+caHM(v.h)+'–'+caHM(v.endH)+' · '+caDows(v.dows)+' · з сьогодні'+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
+        'Repeat in the Planner: “'+v.t+'” '+caHM(v.h)+'–'+caHM(v.endH)+' · '+caDows(v.dows)+' · from today'+(v.gname?' · goal “'+caFlowTxt(v.gname,40)+'”':'')); },
+      run(v,by){
+        const g=v.gid?jnGoalById(v.gid):null; if(v.gid&&!g) throw new Error(caT('noGoal'));
+        const tpl={ id:'rt_c_'+Date.now()+'_'+caRnd(), h:v.h, endH:v.endH, t:v.t, c:g?String(g.color||''):'', tag:'', folder:g&&g.folderKey?String(g.folderKey):'',
+          link:g?{type:'habit', goalId:String(g.id||g.name), goalName:String(g.name||'')}:null,
+          repeat:{type:'custom', dows:v.dows.slice()}, startDate:ymdLocal(), active:true };
+        if(by==='claude') tpl._src='claude'; else if(by==='flow') tpl._src='ai';
+        caRecurList().push(tpl); saveGoals(); caPlanFresh();
+        return { msg:caL('Повтор «'+caOne(v.t)+'» додано · '+caDows(v.dows),'Repeat “'+caOne(v.t)+'” added · '+caDows(v.dows)), key:tpl.id,
+          undo(){ if(!caReady(['goals_data'])) return; const p=plData(), i=(p.recurring||[]).findIndex(x=>x&&x.id===tpl.id); if(i<0) return;
+            p.recurring.splice(i,1); try{ jnClearFuture(tpl.id); }catch(_){} saveGoals(); caPlanFresh(); } };
+      }
+    };
+    ACTIONS['plan.recur_remove']={
+      id:'plan.recur_remove', ask:true, fields:{recurId:'id'}, keys:['goals_data'],
+      check(inp){
+        const x=caRecurList().find(r=>r&&r.id!=null&&String(r.id)===String(inp.recurId));
+        if(!x) return {why:caL('Такого повтору нема (id — з goals_data → planner.recurring)','No such repeat')};
+        if(/^rt_m_/.test(String(x.id))) return {why:caL('Це розклад цілі — його змінюють у картці цілі («Розклад»)','This is a goal schedule — change it in the goal card')};
+        return {val:{rid:String(x.id), t:String(x.t||''), dows:((x.repeat&&x.repeat.dows)||[]).slice()}};
+      },
+      say(v){ return caL('Прибрати повтор «'+caFlowTxt(v.t,60)+'» з Плану: зникнуть його невиконані блоки від сьогодні; минулі й виконані лишаться',
+        'Remove repeat “'+caFlowTxt(v.t,60)+'”: its unfinished blocks from today disappear; past and done ones stay'); },
+      run(v){
+        const p=plData(), i=(p.recurring||[]).findIndex(x=>x&&String(x.id)===v.rid); if(i<0) throw new Error(caL('Повтору вже нема','The repeat is gone'));
+        const [tpl]=p.recurring.splice(i,1), td=ymdLocal(), gone=[];
+        Object.keys(p.blocksByDay||{}).forEach(ds=>{ const L=p.blocksByDay[ds]; if(ds<td||!Array.isArray(L)) return;
+          for(let j=L.length-1;j>=0;j--){ const b=L[j]; if(b&&b.fromRecur===v.rid&&!b.done){ gone.push({ds, j, b}); L.splice(j,1); } } });
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Повтор «'+caOne(v.t)+'» прибрано','Repeat “'+caOne(v.t)+'” removed'), key:v.rid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=plData(); if(!Array.isArray(q.recurring)) q.recurring=[];
+            if(q.recurring.some(x=>x&&String(x.id)===v.rid)) return;
+            q.recurring.splice(Math.min(i,q.recurring.length),0,tpl);
+            gone.slice().reverse().forEach(g=>{ const L=Array.isArray(q.blocksByDay[g.ds])?q.blocksByDay[g.ds]:(q.blocksByDay[g.ds]=[]);
+              if(!L.some(b=>b&&b.fromRecur===v.rid)) L.splice(Math.min(g.j,L.length),0,g.b); });
+            saveGoals(); caPlanFresh(); } };
+      }
+    };
+
+    /* ── правки цілі: назва, емодзі, фініш (due — як «Задати дату» на сторінці цілі, 57-my-plan.js), головна ── */
+    ACTIONS['goal.edit']={
+      id:'goal.edit', fields:{goalId:'id', name:'text≤80?', emoji:'emoji?', due:'YYYY-MM-DD?', main:'bool?'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const ch={};
+        if(inp.name!=null&&inp.name!==''){ const n=caFlowTxt(inp.name,80); if(!n) return {why:caT('goalName')}; if(n!==g.name) ch.name=n; }
+        if(inp.emoji!=null&&inp.emoji!==''){ const e=safeEmoji(caStr(inp.emoji,16),g.emoji||'🎯'); if(e!==g.emoji) ch.emoji=e; }
+        if(inp.due!=null&&inp.due!==''){ const d=String(inp.due);
+          if(!caDayOk(d)) return {why:caL('due — день РРРР-ММ-ДД','due must be YYYY-MM-DD')};
+          if(d<ymdLocal()) return {why:caL('Фініш цілі не може бути в минулому','The finish date cannot be in the past')};
+          if(d!==g.due) ch.due=d; }
+        if(typeof inp.main==='boolean'){ const isMain=jnRole(g)==='main';
+          if(inp.main!==isMain) ch.main=inp.main; }
+        if(!Object.keys(ch).length) return {why:caL('Нічого не змінюється — у цілі вже так','Nothing changes')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), ch}};
+      },
+      say(v){ const c=v.ch, L=[];
+        if(c.name) L.push(caL('назва «'+c.name+'»','name “'+c.name+'”'));
+        if(c.emoji) L.push(caL('емодзі ','emoji ')+c.emoji);
+        if(c.due) L.push(caL('фініш ','finish ')+c.due);
+        if(c.main===true) L.push(caL('стане головною ціллю року (інша головна — побічною)','becomes the main goal of the year'));
+        if(c.main===false) L.push(caL('більше не головна','no longer the main goal'));
+        return caL('Змінити ціль «'+caFlowTxt(v.gname,60)+'»: ','Change goal “'+caFlowTxt(v.gname,60)+'”: ')+L.join(', '); },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        const c=v.ch, prev={name:g.name, emoji:g.emoji, due:g.due, role:g.role}, demoted=[];
+        if(c.name) g.name=c.name;
+        if(c.emoji) g.emoji=c.emoji;
+        if(c.due) g.due=c.due;
+        if(c.main===true){ (goalsData.goals||[]).forEach(x=>{ if(x&&x!==g&&jnRole(x)==='main'){ x.role='side'; demoted.push(x); } }); g.role='main'; }
+        if(c.main===false) g.role='side';
+        saveGoals(); caGoalsFresh();
+        return { msg:caL('Ціль «'+caOne(g.name)+'» змінено','Goal “'+caOne(g.name)+'” changed'), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q) return;
+            if(c.name&&q.name===c.name) q.name=prev.name;
+            if(c.emoji&&q.emoji===c.emoji) q.emoji=prev.emoji;
+            if(c.due&&q.due===c.due){ if(prev.due===undefined) delete q.due; else q.due=prev.due; }
+            // роль — лише якщо її відтоді не міняли; понижену головну повертаємо, лише коли головної зараз нема (одна головна)
+            if(c.main!==undefined&&jnRole(q)===(c.main?'main':'side')){ q.role=prev.role;
+              if(c.main===true&&!caHasMain()) demoted.forEach(x=>{ if((goalsData.goals||[]).indexOf(x)>=0&&jnRole(x)==='side') x.role='main'; }); }
+            saveGoals(); caGoalsFresh(); } };
+      }
+    };
+    ACTIONS['goal.folder']={
+      id:'goal.folder', fields:{goalId:'id', folderKey:'id?'}, keys:['goals_data','folders_cfg'], ready:()=>foldersLoaded===true,
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const fk=(inp.folderKey==null||inp.folderKey==='')?'':ceFolder(inp.folderKey);
+        if(inp.folderKey!=null&&inp.folderKey!==''&&!fk) return {why:caT('noFolder')};
+        if((g.folderKey||'')===fk) return {why:fk?caL('Ціль уже привʼязана до цієї папки','Already linked'):caL('У цілі й так нема папки','The goal has no folder anyway')};
+        const other=fk?(goalsData.goals||[]).find(x=>x&&x!==g&&x.folderKey===fk):null;
+        if(other) return {why:caL('Папка вже привʼязана до цілі «'+caFlowTxt(other.name,60)+'»','The folder is already linked to another goal')};
+        return {val:{gid:String(g.id||g.name), gname:String(g.name||''), fk, fname:fk?ceFName(fk):''}};
+      },
+      say(v){ return v.fk?caL('Привʼязати ціль «'+caFlowTxt(v.gname,60)+'» до папки «'+caFlowTxt(v.fname,60)+'»','Link goal “'+caFlowTxt(v.gname,60)+'” to folder “'+caFlowTxt(v.fname,60)+'”')
+        :caL('Відвʼязати ціль «'+caFlowTxt(v.gname,60)+'» від папки (сама папка лишається)','Unlink goal “'+caFlowTxt(v.gname,60)+'” from its folder'); },
+      run(v){
+        const g=jnGoalById(v.gid); if(!g) throw new Error(caT('noGoal'));
+        if(v.fk&&!ceFolder(v.fk)) throw new Error(caT('noFolder'));
+        const prev=g.folderKey;
+        if(v.fk) g.folderKey=v.fk; else g.folderKey=null;   // null — як у нової цілі (goal.create)
+        saveGoals(); caGoalsFresh(); try{ renderDashboard(); }catch(_){}
+        return { msg:v.fk?caL('Ціль «'+caOne(v.gname)+'» — у папці «'+caOne(v.fname)+'»','Goal linked to “'+caOne(v.fname)+'”'):caL('Ціль «'+caOne(v.gname)+'» відвʼязано','Goal unlinked'), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid); if(!q||(q.folderKey||'')!==v.fk) return;
+            q.folderKey=prev===undefined?null:prev; saveGoals(); caGoalsFresh(); try{ renderDashboard(); }catch(_){} } };
+      }
+    };
+    ACTIONS['milestone.edit']={
+      id:'milestone.edit', fields:{goalId:'id', msId:'id', t:'text≤80'}, keys:['goals_data'],
+      check(inp){
+        const g=inp.goalId?jnGoalById(inp.goalId):null; if(!g) return {why:caT('noGoal')};
+        const m=caPick(g.ms,inp.msId); if(!m) return {why:caL('Такого кроку нема','No such step')};
+        const t=caFlowTxt(inp.t,80); if(!t) return {why:caT('msText')};
+        if(t===m.t) return {why:caL('Крок уже так називається','The step already has this text')};
+        return {val:{gid:String(g.id||g.name), mid:caSid(m), old:String(m.t||''), t}};
+      },
+      say(v){ return caL('Перейменувати крок «'+caFlowTxt(v.old,80)+'» на «'+v.t+'»','Rename step “'+caFlowTxt(v.old,80)+'” to “'+v.t+'”'); },
+      run(v){
+        const g=jnGoalById(v.gid), m=g?caPick(g.ms,v.mid):null; if(!m) throw new Error(caL('Такого кроку нема','No such step'));
+        const was=m.t; m.t=v.t; saveGoals(); caGoalsFresh();
+        return { msg:caL('Крок тепер «'+caOne(v.t)+'»','Step is now “'+caOne(v.t)+'”'), key:v.gid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=jnGoalById(v.gid), x=q?caPick(q.ms,v.mid):null; if(!x||x.t!==v.t) return; x.t=was; saveGoals(); caGoalsFresh(); } };
+      }
+    };
+
+    /* ── вигляд папки: колір лише з палітри папок (FOLDER_COLORS), іконка лише зі спрайта (ICON_ALL) — як у шторці папки ── */
+    ACTIONS['folder.style']={
+      id:'folder.style', fields:{folderKey:'id', color:'#hex?', icon:'fo-…?'}, keys:['folders_cfg','folders_order'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const f=folders[fk], ch={};
+        if(inp.color!=null&&inp.color!==''){ const c=String(inp.color).toLowerCase();
+          if(FOLDER_COLORS.indexOf(c)<0) return {why:caL('color — один із кольорів папок: ','color must be one of: ')+FOLDER_COLORS.join(', ')};
+          if(c!==String(f.c||'').toLowerCase()) ch.c=c; }
+        if(inp.icon!=null&&inp.icon!==''){ const ids=ICON_ALL.map(x=>x[0]);
+          if(ids.indexOf(inp.icon)<0) return {why:caL('icon — одна з іконок папок: ','icon must be one of: ')+ids.join(', ')};
+          if(inp.icon!==folderIcon(f)||!f.iconSet) ch.icon=inp.icon; }
+        if(!Object.keys(ch).length) return {why:caL('Нічого не змінюється — у папки вже такий вигляд','Nothing changes')};
+        return {val:{fk, name:ceFName(fk), ch}};
+      },
+      say(v){ return caL('Змінити вигляд папки «'+caFlowTxt(v.name,60)+'»: ','Restyle folder “'+caFlowTxt(v.name,60)+'”: ')+
+        [v.ch.c?caL('колір ','color ')+v.ch.c:'', v.ch.icon?caL('іконка ','icon ')+v.ch.icon:''].filter(Boolean).join(', '); },
+      run(v){
+        const f=folders[v.fk]; if(!f) throw new Error(caT('noFolder'));
+        const prev={c:f.c, icon:f.icon, iconSet:f.iconSet};
+        if(v.ch.c) f.c=v.ch.c;
+        if(v.ch.icon){ f.icon=v.ch.icon; f.iconSet=1; }   // iconSet — людина (тут Claude) вибрала сама: зміна емодзі іконку вже не перебʼє
+        saveFolders(); try{ renderDashboard(); }catch(_){}
+        return { msg:caL('Папку «'+caOne(v.name)+'» оновлено','Folder “'+caOne(v.name)+'” restyled'), key:v.fk,
+          undo(){ const g=folders[v.fk]; if(!g) return;
+            if(v.ch.c&&g.c===v.ch.c) g.c=prev.c;
+            if(v.ch.icon&&g.icon===v.ch.icon){ g.icon=prev.icon; if(prev.iconSet===undefined) delete g.iconSet; else g.iconSet=prev.iconSet; }
+            saveFolders(); try{ renderDashboard(); }catch(_){} } };
       }
     };
 
@@ -51366,7 +51887,11 @@
 
     /* Ті самі дії й поля, що OPS у воркері. tools/mcp-blocks.mjs (крок 13 npm run check) звіряє назви. */
     const ID='id', IDQ='id?';
-    const BLOCK_KEYS=new Set(['k','text','id','title','done','open','lang','bg','sub','url','folder','tabs','cols','rows']);
+    const BLOCK_KEYS=new Set(['k','text','id','title','done','open','lang','bg','sub','url','folder','tabs','cols','rows','children']);
+    // вкладені блоки (toggle, page, card): один рівень, лише k / text / done — глибше перевіряє ядро (baExtra)
+    const kidsOk=c=>c===undefined||(Array.isArray(c)&&c.length>=1&&c.length<=20&&c.every(x=>x&&typeof x==='object'&&!Array.isArray(x)
+      &&typeof x.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x.k)&&Object.keys(x).every(f=>f==='k'||f==='text'||f==='done')
+      &&(x.text===undefined||(typeof x.text==='string'&&x.text.length<=2000))&&(x.done===undefined||typeof x.done==='boolean')));
     const MCP_OPS={
       'folder.create':{name:'text≤60', emoji:'emoji?', parent:IDQ, key:'fkey?'},
       'folder.rename':{folderKey:ID, name:'text≤60', emoji:'emoji?'},
@@ -51424,7 +51949,20 @@
       'transfer.remove':{xferId:ID},
       'envelope.op_remove':{envId:ID, eopId:ID},
       'budget.set':{cat:'text≤30', limit:'num0', month:'ym?'},
-      'category.create':{name:'text≤12', emoji:'emoji?', risk:'bool?'}
+      'category.create':{name:'text≤12', emoji:'emoji?', risk:'bool?'},
+      // побажання Claude 09.12.2026: вкладки Огляду (tab.remove ядро питає шторкою), звичка, повтори Плану, правки цілі, вигляд папки
+      'tab.create':{name:'text≤40', emoji:'emoji?', pin:'bool?', key:'tkey?'},
+      'tab.rename':{tabId:ID, name:'text≤40', emoji:'emoji?'},
+      'tab.order':{tabId:ID, to:'int'},
+      'tab.remove':{tabId:ID},
+      'folder.tab':{folderKey:ID, tabId:IDQ},
+      'habit.set':{goalId:ID, name:'text≤60', start:'ds?'},
+      'plan.recur_add':{t:'text≤60', h:'hour', endH:'hour', dows:'dows', goalId:IDQ},
+      'plan.recur_remove':{recurId:ID},
+      'goal.edit':{goalId:ID, name:'text≤80?', emoji:'emoji?', due:'ds?', main:'bool?'},
+      'goal.folder':{goalId:ID, folderKey:IDQ},
+      'milestone.edit':{goalId:ID, msId:ID, t:'text≤80'},
+      'folder.style':{folderKey:ID, color:'fcolor?', icon:'ficon?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -51453,7 +51991,11 @@
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
         &&typeof b.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(b.k)&&(b.text===undefined||(typeof b.text==='string'&&b.text.length<=2000))
-        &&Object.keys(b).every(x=>BLOCK_KEYS.has(x))&&JSON.stringify(b).length<=60000)?'':'не блоки';
+        &&Object.keys(b).every(x=>BLOCK_KEYS.has(x))&&kidsOk(b.children)&&JSON.stringify(b).length<=60000)?'':'не блоки';
+      if(t==='tkey') return typeof v==='string'&&/^tc[a-z0-9]{1,21}$/.test(v)?'':'свій ключ вкладки tc…';
+      if(t==='dows') return Array.isArray(v)&&v.length>=1&&v.length<=7&&v.every(d=>Number.isInteger(d)&&d>=0&&d<=6)&&new Set(v).size===v.length?'':'дні тижня 0–6';
+      if(t==='fcolor') return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?'':'колір #rrggbb';
+      if(t==='ficon') return typeof v==='string'&&/^fo-[a-z]{1,20}$/.test(v)?'':'іконка fo-…';
       return 'невідомий тип';
     }
     // {op, args} — чисті, скопійовані наново; або {why}
