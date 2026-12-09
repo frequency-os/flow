@@ -126,9 +126,6 @@
 #scr-more .mr-grp .acc-expand{border-bottom:0;padding:2px 14px 14px;}
 
 /* ── небезпечна зона — окремо, червоним, у самому низу ── */
-#scr-more .mr-danger{margin-top:26px;background:transparent;box-shadow:none;
-  border:1.5px solid color-mix(in srgb,#ef5350 42%,transparent);}
-#scr-more .mr-danger .acc-rtitle{color:#ef5350;}
 #scr-more>.mr-grp:last-child,#scr-more [data-sec="danger"]{margin-bottom:8px;}
 
 /* ════════ КОМП'ЮТЕР · розділи ліворуч, вміст одного праворуч ════════ */

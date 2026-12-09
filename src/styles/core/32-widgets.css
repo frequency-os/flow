@@ -50,7 +50,6 @@
   .wg-li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .wg-li b{flex:none;font-variant-numeric:tabular-nums;}
   .wg-li i{font-style:normal;color:#9a1b00;font-weight:800;}
   .wg-li+.wg-li{margin-top:2px;} .wg-t.c-env .wg-big{margin-bottom:auto;}
-  .wg-t>.wg-cfg{position:absolute;right:8px;top:8px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(0,0,0,.18);font-size:14px;z-index:2;}
   .wg-two{display:flex;align-items:flex-end;gap:10px;margin-top:auto;}
   .wg-two>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;pointer-events:none;}
   .wg-rules{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-height:44px;justify-content:center;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.2);}
@@ -108,10 +107,6 @@
   .wd-h{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
     color:var(--pg-mut,var(--muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:76px;}
   .wd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fc);}
-  .wg-t.wd>.wd-cfg{all:unset;box-sizing:border-box;position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;z-index:3;}
-  .wd-cfg span{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;font-size:15px;line-height:1;color:var(--pg-fg,var(--text));
-    background:color-mix(in srgb,var(--pg-fg,#888) 8%,transparent);border:1px solid var(--pg-edge,var(--line));}
-  .wd-cfg:focus-visible span{outline:2px solid var(--pg-acc,var(--accent));}
   .wd-big{font-size:26px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--pg-fg,var(--text));}
   .wd-big span{font-size:13px;font-weight:700;letter-spacing:0;color:var(--pg-mut,var(--muted));}
   .wd-big.sm{font-size:17px;}
@@ -166,22 +161,6 @@
   /* L: вміст ділить висоту, кнопка — внизу */
   .wg-t.wd.sz-l{gap:7px;}
   /* шторка налаштувань віджета */
-  .wd-szs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-  .wd-szs button{all:unset;box-sizing:border-box;cursor:pointer;min-height:92px;padding:10px 8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;
-    border:1px solid var(--line);background:var(--field);color:var(--text);text-align:center;}
-  .wd-szs button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--field));}
-  .wd-szs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .wd-szs b{font-size:15px;font-weight:800;} .wd-szs small{font-size:12px;color:var(--muted);font-weight:700;}
-  .wd-szi{display:block;height:34px;width:52px;position:relative;}
-  .wd-szi::before{content:"";position:absolute;left:0;bottom:0;border-radius:5px;background:currentColor;opacity:.75;}
-  .wd-szi.s::before{width:24px;height:18px;} .wd-szi.m::before{width:52px;height:18px;} .wd-szi.l::before{width:52px;height:34px;}
-  .wd-tg{display:flex;flex-direction:column;gap:6px;}
-  .wd-tg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    background:var(--field);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:700;}
-  .wd-tg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .wd-tg i{flex:none;width:42px;height:26px;border-radius:99px;background:color-mix(in srgb,var(--text) 22%,transparent);position:relative;transition:background .15s;}
-  .wd-tg i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s;}
-  .wd-tg button.on i{background:var(--accent);} .wd-tg button.on i::after{transform:translateX(16px);}
   .wd-del{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;min-height:46px;margin-top:8px;text-align:center;border-radius:12px;
     font-size:14px;font-weight:800;color:var(--owe,#e5484d);border:1px solid color-mix(in srgb,var(--owe,#e5484d) 40%,transparent);}
   .wd-del:focus-visible{outline:2px solid var(--owe,#e5484d);outline-offset:2px;}
@@ -200,7 +179,6 @@
   .wd-h b{font-weight:800;color:var(--pg-fg,var(--text));}
   .wd-h span{font-weight:600;color:var(--pg-mut,var(--muted));}
   .wd-h span::before{content:"·";margin-right:6px;}
-  .wd-cfg span{background:none;border:0;font-size:17px;color:var(--pg-mut,var(--muted));}
   .wg-t.wd{padding:14px 14px 12px;gap:8px;}
   .wd-cap{font-size:13px;font-weight:600;line-height:1.3;color:var(--pg-mut,var(--muted));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .wg-t.wd.mis.sz-s .wd-cap{text-align:center;}
@@ -377,7 +355,6 @@
   .wg-t.wg-t.wd{padding:13px 13px 11px;}
   .wg-t.wg-t .wd-h{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;}
   .wg-t.wg-t .wd-big{font-size:32px;letter-spacing:-.02em;} .wg-t.wg-t .wd-big.sm{font-size:18px;}
-  .wg-t.wg-t .wd-cfg span{background:transparent;border:0;color:var(--gl-mut);}
   .wg-t.wg-t .wd-acts button{border:0;background:color-mix(in srgb,var(--fc,var(--accent)) 16%,transparent);}
   .wg-t.wg-t .wd-acts button.on{background:color-mix(in srgb,var(--fc,var(--accent)) 32%,transparent);}
   /* календар як в Apple: дні без квадратиків, сьогодні — світла таблетка, навігація прозора */
@@ -411,7 +388,6 @@
   .tm-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
   .tm-rest{font-variant-numeric:tabular-nums;}
   .tm-done{font-size:26px;}
-  .tm-dtrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;}
   @media (prefers-reduced-motion:reduce){ .tm-d.go{animation:none;} }
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .wg-t.wg-t{background:var(--pg-surface,var(--card));} }
   @media (prefers-reduced-transparency:reduce){ .wg-t.wg-t{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--pg-surface,var(--card));} }

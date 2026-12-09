@@ -21,7 +21,6 @@
     color:var(--text);font:800 15px Manrope;cursor:default;}
   .wk-cursel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;
     color:var(--text);font:700 14px Manrope;cursor:pointer;}
-  .wk-tophint{font:600 13px Manrope;color:var(--muted);}
 
   .wk-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;margin-bottom:13px;}
   .wk-inp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;}
@@ -108,19 +107,8 @@
   .wk-extra-row .del{width:24px;height:24px;border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;}
 
   /* пікер віджетів */
-  .wpk-item{display:flex;align-items:center;gap:12px;padding:13px;border-radius:14px;background:var(--field);border:1px solid var(--line);margin-bottom:9px;cursor:pointer;transition:.12s;}
-  .wpk-item:active{transform:scale(.98);}
-  .wpk-item:hover{border-color:var(--accent);}
-  .wpk-item .wpk-em{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--card);}
-  .wpk-item .wpk-mid{flex:1;min-width:0;}
-  .wpk-item .wpk-mid b{font:700 14px Manrope;display:block;}
-  .wpk-item .wpk-mid small{font:600 11px Manrope;color:var(--muted);}
-  .wpk-item .wpk-add{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,#6a7dff 16%,transparent);color:var(--accent);display:grid;place-items:center;font:700 20px Manrope;}
 
   .wk-headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}
-  .wk-spaces-btn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:11px;
-    padding:8px 13px;font:700 13px Manrope;cursor:pointer;}
-  .wk-spaces-btn:active{transform:scale(.97);}
 
   /* перемикачі блоків */
   .wk-toggles{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;}

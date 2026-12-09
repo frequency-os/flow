@@ -25,7 +25,6 @@ html.t-flat #scr-planner .logo,
 html.t-flat #scr-planner .seg .on,
 html.t-flat #scr-planner .pl-seg .on,
 html.t-flat #scr-planner .go{background:var(--accent);color:var(--bg-2);}
-html.t-flat #scr-planner .f26w-rit{background:var(--card-2);border-color:var(--line);}
 
 /* ── бульбашка свого повідомлення у Флоу ── */
 html.t-flat .ai-msg.u{background:var(--accent);color:var(--bg-2);box-shadow:none;}
@@ -38,39 +37,23 @@ html.t-flat .phone{background-image:none;}
    У нових наборах акцент один, тож замінюємо рівним var(--accent), а
    фіолетові тіні під ним гасимо. Список згенеровано обходом усіх CSS,
    тому нічого не пропущено — але кожен рядок звичайний і правиться руками. */
-html.t-flat .dia-ai-btn{background:var(--accent);background-image:none;}  /* 04-diary.css */
-html.t-flat #scr-page .pgsp-c.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 17-horizon.css */
-html.t-flat .coved-b.pri{background:var(--accent);background-image:none;}  /* 17-horizon.css */
-html.t-flat #scr-page .pg-es-qk button.pri{background:var(--accent);background-image:none;}  /* 17-horizon.css */
-html.t-flat .pgst-ins{background:var(--accent);background-image:none;}  /* 02-page-editor.css */
-html.t-flat .bkp-b{background:var(--accent);background-image:none;}  /* 02-page-editor.css */
-html.t-flat .stg-seg button.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 02-page-editor.css */
-html.t-flat .stg-sw.on{background:var(--accent);background-image:none;}  /* 02-page-editor.css */
-html.t-flat .pgsp-c.on{background:var(--accent);background-image:none;}  /* 02-page-editor.css */
-html.t-flat .pgcal-d.sel{background:var(--accent);background-image:none;}  /* 02-page-editor.css */
-html.t-flat .fc2-deck .fc2-prog i{background:var(--accent);background-image:none;}  /* 03-folders-projects.css */
+html.t-flat .dia-ai-btn{background:var(--accent);background-image:none;}  /* 04-diary.css */  /* 17-horizon.css */
+html.t-flat .coved-b.pri{background:var(--accent);background-image:none;}  /* 17-horizon.css */  /* 17-horizon.css */  /* 02-page-editor.css */  /* 02-page-editor.css */  /* 02-page-editor.css */  /* 02-page-editor.css */  /* 02-page-editor.css */
+html.t-flat .pgcal-d.sel{background:var(--accent);background-image:none;}  /* 02-page-editor.css */  /* 03-folders-projects.css */
 html.t-flat .im-ok{background:var(--accent);background-image:none;}  /* 03-folders-projects.css */
-html.t-flat .pgsz-bar{background:var(--accent);background-image:none;}  /* 04-menus.css */
-html.t-flat .wt-btn.on{background:var(--accent);background-image:none;}  /* 05-values-wishes.css */
+html.t-flat .pgsz-bar{background:var(--accent);background-image:none;}  /* 04-menus.css */  /* 05-values-wishes.css */
 html.t-flat .pth-seg button.on{background:var(--accent);background-image:none;}  /* 06-goals.css */
 html.t-flat .gtab.on{background:var(--accent);background-image:none;}  /* 06-goals.css */
 html.t-flat .nav #navAI .ni{background:var(--accent);background-image:none;box-shadow:none;}  /* 07-finance.css */  /* 09-board-canvas.css */  /* 09-board-canvas.css */  /* 10-reader-blocks.css */  /* 10-reader-blocks.css */  /* 10-reader-blocks.css */  /* 10-reader-blocks.css */
 html.t-flat .dsb-logo{background:var(--accent);background-image:none;box-shadow:none;}  /* 11-spaces-desktop.css */
 html.t-flat .dpr-av{background:var(--accent);background-image:none;}  /* 11-spaces-desktop.css */
 html.t-flat #flowSpot .fs-msg.u{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat #flowSpot .fs-send{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-cd.on{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-sheet-ok{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-seg button.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-toplvl button.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-fbtn{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-icst-b.on{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .pl-addblock{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .mh-mode-seg button.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
-html.t-flat .ai-startbtn{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
+html.t-flat #flowSpot .fs-send{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
+html.t-flat .pl-sheet-ok{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
+html.t-flat .pl-toplvl button.on{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
+html.t-flat .pl-icst-b.on{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
 html.t-flat .ai-actions .pri{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .ai-load .orb{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
-html.t-flat .ai-orb::before{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
+html.t-flat .ai-load .orb{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
 html.t-flat .acc-av{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
 html.t-flat .acc-head .acc-av{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
 
@@ -84,7 +67,6 @@ html.t-flat{--accent2:var(--accent);}
 /* ── чип фінансової грамотності ──
    Жовтий #f0b429 читався на темному, на світлому — ні. --bt-fin у світлих
    наборах уже приглушений до охри. */
-html.t-flat .fuz-lit{color:var(--bt-fin);background:color-mix(in srgb,var(--bt-fin) 12%,transparent);}
 
 /* ── кнопки в шапці Огляду ──
    16-mx.css освітлює їх під темну фото-шапку (color:#efedf7). У нових
@@ -107,8 +89,6 @@ html.t-flat #scr-home .top .icon-btn svg{color:var(--ico);}
 @media (max-width:420px){ .fic-grid{grid-template-columns:repeat(6,1fr);} }
 /* У меню папки іконка стоїть у рядку з написом. Базовий .ico має
    display:block — у кнопці це відкидало текст на новий рядок. */
-.fmi .ico.fmi-ic{width:18px;height:18px;display:inline-block;vertical-align:-4px;
-  flex:none;color:var(--muted);}
 
 /* ── екран «Гроші · Fusion» (styles/02-income-cards.css) ──
    Той файл написаний суцільними темними хексами: #12151f поверхня,
@@ -116,52 +96,17 @@ html.t-flat #scr-home .top .icon-btn svg{color:var(--ico);}
    темним островом. Нижче — ті самі правила з підставленими токенами.
    Згенеровано з оригіналу, тому нічого не пропущено; сам оригінал
    не чіпали — старі теми беруть його як є. */
-html.t-flat .incx-hero{background:linear-gradient(160deg,var(--card-2),#0e1017);}
-html.t-flat .incx-hero .l{color:var(--muted);}
-html.t-flat .incx-hero .v small{color:var(--muted);}
-html.t-flat .incx-styles button{border:1px solid var(--line);color:var(--muted);}
-html.t-flat .incx-styles button.on{color:var(--text);}
-html.t-flat .incx-addc{border:1.5px dashed var(--hair-2);color:var(--muted);}
-html.t-flat .incx-rail.v3 .incx-card{border:1px solid var(--line);}
 html.t-flat .incx-acts button{border:1px solid var(--line);background:var(--card-2);color:var(--text);}
 html.t-flat .incx-exp{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bt-fin);}
 html.t-flat .incx-exp small{color:var(--muted);}
-html.t-flat .incx-src{background:var(--card);border:1px solid var(--line);}
-html.t-flat .fuz-lab{color:var(--muted);}
-html.t-flat .fuz-total small{color:var(--muted);}
-html.t-flat .fuz-lit{border:1px solid var(--line);background:var(--card-2);color:var(--bt-fin);}
 html.t-flat .fuz-all{border:1.5px dashed var(--hair-2);color:var(--muted);}
 html.t-flat .fuz-sec{color:var(--muted);}
 html.t-flat .fuz-b{background:var(--card);border:1px solid var(--line);}
 html.t-flat .fuz-b s{color:var(--muted);}
-html.t-flat .fuz-bars i.o{background:var(--owe);}
-html.t-flat .fuz-dots i{background:var(--hair-2);}
-html.t-flat .fuz-dots i.on{background:var(--text);}
-html.t-flat .fuz-sub{color:var(--muted);}
-html.t-flat .lit-next .bar i{background:var(--bt-fin);}
-html.t-flat .lit-next small{color:var(--muted);}
-html.t-flat .lit-chips .chip{background:var(--card-2);border:1px solid var(--line);}
 html.t-flat .lit-act{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bt-fin);}
 html.t-flat .lit-act small{color:var(--muted);}
 html.t-flat .lit-act button{border:1px solid var(--hair-2);color:var(--text);}
-html.t-flat .lit-hist{background:var(--card);border:1px solid var(--line);}
-html.t-flat .lit-hist .bw i{background:var(--bt-fin);}
-html.t-flat .lit-hist s{color:var(--muted);}
-html.t-flat .ana-chart{background:var(--card);border:1px solid var(--line);}
-html.t-flat .ana-col .bars i.bout{background:var(--owe);}
-html.t-flat .ana-col s{color:var(--muted);}
-html.t-flat .ana-leg{color:var(--muted);}
-html.t-flat .ana-leg .bout{background:var(--owe);}
 html.t-flat .ana-row{background:var(--card);border:1px solid var(--line);}
-html.t-flat .ana-dn{color:var(--owe);}
-html.t-flat .lit-hero{border:1px solid var(--line);}
-html.t-flat .lit-sub{color:var(--muted);}
-html.t-flat .lit-part{background:var(--card);border:1px solid var(--line);}
-html.t-flat .lit-part .bar i{background:var(--bt-fin);}
-html.t-flat .lit-part small{color:var(--muted);}
-html.t-flat .lit-lesson{background:var(--card);border:1px solid var(--line);}
-html.t-flat .lit-lesson .ck{border:1.5px solid var(--hair-2);}
-html.t-flat .lit-lesson small{color:var(--muted);}
 
 /* ── кольорові акценти на світлому тлі ──
    Числа й підписи фарбуються кольором сутності (--c / --bc / --ec), який
@@ -193,12 +138,6 @@ html.t-light .rit-cal .cd.today s{color:color-mix(in srgb,var(--fin) 65%,var(--t
    Там, де в одному значенні їх кілька (градієнт із двох хексів), лишався
    «хвіст» — напр. linear-gradient(160deg,var(--card-2),#0e1017) тримав
    панель балансу майже чорною. Тут ці місця дописані повністю. */
-html.t-flat .incx-hero{background:var(--card);border-color:var(--line);}
-html.t-flat .incx-hero::before{display:none;}
-html.t-flat .incx-hero .v{color:var(--text);}
-html.t-flat .incx-hero .v .cur2{color:var(--muted);}
-html.t-flat .incx-styles button{background:var(--field);}
-html.t-flat .incx-styles button.on{background:var(--sel);color:var(--accent);border-color:var(--accent);}
 
 /* ── лічильник-бейдж на екрані «Ще» ──
    JS ставить inline і фон, і текст одного відтінку (бірюзовий на бірюзовому
@@ -206,7 +145,6 @@ html.t-flat .incx-styles button.on{background:var(--sel);color:var(--accent);bor
    вона майже біла, а цифра лишається блідою. Колір підкладки зберігаємо —
    він кодує розділ — а цифру робимо текстовою. !important тут єдиний спосіб
    перебити inline-стиль. */
-html.t-light .mh-row .mh-pill{color:var(--text)!important;}
 
 /* ═══ БАНЕР ОГЛЯДУ З ФОТО (.summary.has-wish) ═══
    Коли в Карті бажань є знімки, вони стають тлом картки. Рівні правила
@@ -264,11 +202,6 @@ html.t-flat #scr-home .summary .herocap{border-radius:0;}
 /* ═══ ФОТО ПАПКИ НА ВСЮ КАРТКУ ═══
    У сітці фото було обрізане смугою 58px зверху — «половинка». Тепер воно
    заповнює плитку, а назву тримає читабельною градієнт знизу. */
-html.t-flat .fc2-tile .fc2-bg{inset:0;height:auto;}
-html.t-flat .fc2-tile:not(.nocover) .fc2-veil{background:linear-gradient(transparent 38%,rgba(6,8,12,.82));}
-html.t-flat .fc2-tile:not(.nocover) .fc2-name{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);}
-html.t-flat .fc2-tile:not(.nocover) .fstat{color:rgba(255,255,255,.85);}
-html.t-flat .fc2-tile:not(.nocover) .fstat b{color:#fff;}
 html.t-flat .fc2:not(.nocover) .fc2-em{background:rgba(10,12,16,.42);border-color:rgba(255,255,255,.22);
   color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
 html.t-flat .fc2:not(.nocover) .fmenu{color:#fff;}
@@ -397,8 +330,6 @@ html.t-flat #scr-home .summary{padding-top:72px;}
 
 /* ═══ ПАПКИ: без кольорової смужки ═══
    Риска згори плитки дублювала те, що й так видно з іконки та назви. */
-html.t-flat .fc2-tile.nocover::before{display:none;}
-html.t-flat .fc2-deck.nocover::before{display:none;}
 
 /* ═══ ОДИН ВИГЛЯД ДЛЯ ВСІХ СВІТЛИХ ТЕМ (01.09.2026) ═══
    Класична світла тема (data-theme="light") тримала банер Огляду темним із білим

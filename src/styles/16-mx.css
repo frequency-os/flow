@@ -1,66 +1,7 @@
 
 /* ══ Flow 2026 · Матриця: повноекранне вікно (як у прототипі E) ══ */
-.pl-mq{cursor:pointer;}
-.fdx{position:fixed;inset:0;z-index:260;display:none;flex-direction:column;
-  background:radial-gradient(120% 60% at 50% -8%,#0d0a1c 0%,#07060e 58%);color:var(--text,#eceaf6);}
-.fdx.on{display:flex;animation:fdxIn .42s cubic-bezier(.22,1.36,.36,1);}
 @keyframes fdxIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.fdx-h{display:flex;align-items:center;gap:11px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;flex:none;}
-.fdx-back{width:38px;height:38px;border-radius:13px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.05);color:inherit;font-size:17px;font-weight:800;flex:none;cursor:pointer;font-family:inherit;}
-.fdx-t{flex:1;min-width:0;}
-.fdx-t b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.fdx-t small{display:block;font-size:11px;color:var(--muted,#8f8aa8);font-weight:800;
-  text-transform:uppercase;letter-spacing:.05em;margin-top:1px;}
-.fdx-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:4px 16px calc(60px + env(safe-area-inset-bottom) + var(--fdkb,0px));}
-.fdx-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 13px;}
-.fdx-tabs::-webkit-scrollbar{display:none;}
-.fdx-tabs button{flex:none;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
-  color:var(--muted,#8f8aa8);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800;
-  white-space:nowrap;cursor:pointer;font-family:inherit;transition:.2s;}
-.fdx-tabs button.on{background:var(--tc,#8b7cff);border-color:transparent;color:#0c0a14;}
-.fdx-add{display:flex;gap:8px;margin:4px 0 14px;}
-.fdx-add input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
-  border-radius:13px;padding:12px 14px;color:var(--text,#eceaf6);font-size:16px;font-weight:600;
-  outline:none;font-family:inherit;}
-.fdx-add input:focus{border-color:rgba(139,124,255,.5);}
-.fdx-add .go{border:0;border-radius:13px;padding:0 17px;font-weight:800;font-size:15px;color:#fff;
-  background:linear-gradient(135deg,#8b7cff,#6e5df0);cursor:pointer;font-family:inherit;}
-.fdx-it{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;margin-bottom:8px;
-  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
-  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
-.fdx-ck{width:27px;height:27px;border-radius:9px;border:1.8px solid rgba(255,255,255,.18);
-  background:transparent;color:transparent;font-size:12px;display:grid;place-items:center;flex:none;
-  cursor:pointer;transition:.35s cubic-bezier(.22,1.36,.36,1);}
-.fdx-it.done .fdx-ck{background:linear-gradient(135deg,#34c77b,#2aa869);border-color:transparent;
-  color:#06160e;transform:scale(1.08);}
-.fdx-tx{flex:1;min-width:0;font-size:14px;font-weight:800;overflow-wrap:break-word;cursor:pointer;
-  -webkit-user-select:none;user-select:none;}
-.fdx-it.done .fdx-tx{color:var(--muted,#8f8aa8);text-decoration:line-through;}
-.fdx-tx .fol{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:10px;font-weight:700;
-  color:var(--muted,#8f8aa8);background:rgba(255,255,255,.06);border-radius:12px;padding:3px 7px;}
-.fdx-act{display:flex;gap:5px;flex:none;}
-.fdx-act button{width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.06);
-  color:var(--muted,#8f8aa8);font-size:12px;display:grid;place-items:center;cursor:pointer;
-  font-family:inherit;transition:transform .35s cubic-bezier(.22,1.36,.36,1);}
-.fdx-act button:active{transform:scale(.88);}
-.fdx-empty{border:1.5px dashed rgba(139,124,255,.28);border-radius:16px;padding:16px;text-align:center;
-  font-size:12px;font-weight:700;color:var(--muted,#8f8aa8);}
-.fdx-more{margin:-3px 0 10px 38px;display:flex;flex-wrap:wrap;gap:5px;}
-.fdx-more button{padding:7px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.05);color:var(--muted,#8f8aa8);font-size:11px;font-weight:700;
-  cursor:pointer;font-family:inherit;}
-.fdx-more button.del{color:#ff6b7a;border-color:rgba(255,107,122,.3);}
-.fdx-foot{display:flex;gap:8px;margin-top:6px;}
-.fdx-foot button{flex:1;padding:11px;border-radius:13px;border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);color:var(--muted,#8f8aa8);font-size:12px;font-weight:700;
-  cursor:pointer;font-family:inherit;}
-.fdx-hint{font-size:11px;line-height:1.55;font-weight:600;color:var(--muted,#8f8aa8);margin-top:12px;}
-.fdx-hint b{color:#c4a8ff;}
 /* ── клавіатура не ховає поля вводу, iOS не зумить при фокусі ── */
-.fd-cab-b{padding-bottom:calc(50px + env(safe-area-inset-bottom) + var(--fdkb,0px))!important;}
-.fd-addrow input,.fd-note{font-size:16px!important;}
 @media (prefers-reduced-motion:reduce){.fdx,.fdx *{animation:none!important;transition:none!important}}
 
 /* ══════════════════════════════════════════════════════════════════
@@ -161,11 +102,6 @@ html.home-glass #scr-home .summary.has-wish .wishbg-ov{
    селектори стояли через кому в одному правилі, і коли кнопкам
    знадобився власний колір, разом із ними його втратили назва
    та велика цифра — вони просто зникли. */
-
-
-
-
-
 
 /* Копій під html.t-light тут свідомо НЕМАЄ.
    Правила вище — задум СТАРОЇ світлої теми: картка героя лишається темною,

@@ -16,7 +16,7 @@
 | Файлів JS | 124 |
 | Рядків JS | 53797 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13419 |
+| Рядків CSS | 12055 |
 | Сутностей верхнього рівня | 4205 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
@@ -154,44 +154,44 @@
 | Файл | Рядків | Селекторів |
 |---|---|---|
 | `src/styles/00-fonts.css` | 68 | 0 |
-| `src/styles/04-diary.css` | 305 | 0 |
+| `src/styles/04-diary.css` | 287 | 0 |
 | `src/styles/10-fd26.css` | 29 | 0 |
-| `src/styles/12-theme-nightfire.css` | 392 | 2 |
-| `src/styles/16-mx.css` | 240 | 2 |
-| `src/styles/17-horizon.css` | 244 | 1 |
+| `src/styles/12-theme-nightfire.css` | 356 | 2 |
+| `src/styles/16-mx.css` | 176 | 2 |
+| `src/styles/17-horizon.css` | 212 | 1 |
 | `src/styles/18-standalone.css` | 43 | 1 |
-| `src/styles/19-themes-flat.css` | 417 | 3 |
-| `src/styles/20-depth.css` | 129 | 8 |
+| `src/styles/19-themes-flat.css` | 348 | 3 |
+| `src/styles/20-depth.css` | 118 | 7 |
 | `src/styles/21-hero-week.css` | 133 | 2 |
-| `src/styles/22-more-screen.css` | 203 | 0 |
-| `src/styles/23-doc-readable.css` | 102 | 4 |
-| `src/styles/24-glass.css` | 226 | 3 |
+| `src/styles/22-more-screen.css` | 200 | 0 |
+| `src/styles/23-doc-readable.css` | 100 | 4 |
+| `src/styles/24-glass.css` | 225 | 3 |
 | `src/styles/core/01-tokens-base.css` | 290 | 5 |
-| `src/styles/core/02-page-editor.css` | 1482 | 9 |
-| `src/styles/core/03-folders-projects.css` | 713 | 0 |
+| `src/styles/core/02-page-editor.css` | 1343 | 8 |
+| `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 94 | 0 |
-| `src/styles/core/05-values-wishes.css` | 204 | 0 |
-| `src/styles/core/06-goals.css` | 206 | 0 |
-| `src/styles/core/07-finance.css` | 624 | 0 |
-| `src/styles/core/08-work.css` | 266 | 0 |
-| `src/styles/core/09-board-canvas.css` | 188 | 3 |
-| `src/styles/core/10-reader-blocks.css` | 448 | 4 |
+| `src/styles/core/05-values-wishes.css` | 187 | 0 |
+| `src/styles/core/06-goals.css` | 110 | 0 |
+| `src/styles/core/07-finance.css` | 515 | 0 |
+| `src/styles/core/08-work.css` | 254 | 0 |
+| `src/styles/core/09-board-canvas.css` | 178 | 3 |
+| `src/styles/core/10-reader-blocks.css` | 425 | 4 |
 | `src/styles/core/11-spaces-desktop.css` | 225 | 0 |
-| `src/styles/core/12-pets-more-planner.css` | 1242 | 0 |
-| `src/styles/core/13-search-capture.css` | 84 | 0 |
+| `src/styles/core/12-pets-more-planner.css` | 773 | 0 |
+| `src/styles/core/13-search-capture.css` | 83 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
 | `src/styles/core/19-chats.css` | 411 | 0 |
-| `src/styles/core/21-spheres.css` | 81 | 0 |
+| `src/styles/core/21-spheres.css` | 64 | 0 |
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
-| `src/styles/core/23-ritual-steps.css` | 79 | 0 |
-| `src/styles/core/24-home-gallery.css` | 419 | 0 |
+| `src/styles/core/23-ritual-steps.css` | 77 | 0 |
+| `src/styles/core/24-home-gallery.css` | 409 | 0 |
 | `src/styles/core/25-journal.css` | 133 | 0 |
 | `src/styles/core/26-day.css` | 36 | 0 |
 | `src/styles/core/27-month.css` | 118 | 0 |
 | `src/styles/core/28-prizes.css` | 41 | 0 |
-| `src/styles/core/30-wallet.css` | 382 | 0 |
+| `src/styles/core/30-wallet.css` | 353 | 0 |
 | `src/styles/core/31-rules.css` | 67 | 0 |
-| `src/styles/core/32-widgets.css` | 469 | 0 |
+| `src/styles/core/32-widgets.css` | 445 | 0 |
 | `src/styles/core/33-starter.css` | 63 | 0 |
 | `src/styles/core/34-intro.css` | 106 | 0 |
 | `src/styles/core/35-focus.css` | 117 | 0 |
@@ -203,7 +203,7 @@
 | `src/styles/core/42-plan.css` | 333 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 339 | 0 |
+| `src/styles/core/45-lenses.css` | 337 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |

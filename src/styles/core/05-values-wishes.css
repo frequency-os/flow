@@ -62,8 +62,6 @@
   .wcard-field{margin-bottom:16px;}
   .wcard-fl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:8px;}
   .wcard-link{color:var(--accent);}
-  .wcard-desc{font-size:14px;line-height:1.55;color:var(--text);cursor:pointer;padding:11px;background:var(--card);border-radius:12px;border:1px solid var(--line);}
-  .wcard-desc.empty{color:var(--muted);}
   .wcard-list{}
   .wc-li{display:flex;align-items:center;gap:11px;padding:11px;background:var(--card);border:1px solid var(--line);border-radius:11px;margin-bottom:7px;cursor:pointer;}
   .wc-li .wc-ck{width:20px;height:20px;border-radius:6px;border:2px solid var(--muted);flex-shrink:0;display:grid;place-items:center;font-size:12px;color:#fff;}
@@ -80,9 +78,6 @@
   .wc-proof .wc-ps{font-size:11px;color:var(--muted);margin-top:2px;}
   .wcard-cta{display:block;width:100%;border:none;background:var(--accent);color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:14px;border-radius:13px;cursor:pointer;margin-top:4px;}
   .wcard-cta.ghost{background:var(--card);border:1px solid var(--line);color:var(--accent);}
-  .wish-themes{display:inline-flex;gap:5px;background:var(--field);border-radius:11px;padding:4px;margin-top:14px;}
-  .wt-btn{border:none;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .15s;}
-  .wt-btn.on{background:linear-gradient(135deg,#6a7dff,#a06bff);color:#fff;}
   /* ===== AI-тема плиток ===== */
   .wm-theme-ai .wish-cell{border:1px solid rgba(127,255,212,.25);box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 0 1px rgba(127,255,212,.05);}
   .wm-theme-ai .wish-cell .sh{background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(8,12,20,.55));}
@@ -100,17 +95,6 @@
     background:rgba(0,0,0,.55);color:#fff;font-size:14px;cursor:pointer;z-index:3;display:grid;place-items:center;
     opacity:.85;transition:opacity .15s,background .15s;}
   .wish-cell .del:active{background:rgba(255,90,95,.85);}
-  .wish-cell .editcap{position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:8px;border:none;
-    background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer;z-index:3;display:grid;place-items:center;
-    opacity:.85;transition:opacity .15s;}
-  .wish-cell .sizebtn{position:absolute;top:7px;left:39px;width:26px;height:26px;border-radius:8px;border:none;
-    background:rgba(0,0,0,.55);color:#fff;font-size:14px;cursor:pointer;z-index:3;display:grid;place-items:center;
-    opacity:.85;transition:opacity .15s;}
-  .wish-cell .sizebtn:active,.wish-cell .editcap:active{background:rgba(91,141,239,.85);}
-  .wish-cell .coverbtn{position:absolute;top:7px;left:71px;width:26px;height:26px;border-radius:8px;border:none;
-    background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer;z-index:3;display:grid;place-items:center;
-    opacity:.85;transition:opacity .15s;}
-  .wish-cell .coverbtn:active{background:rgba(91,141,239,.85);}
   .wish-add{grid-row:span 1;border:1.5px dashed rgba(255,255,255,.22);border-radius:14px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     color:var(--val);background:rgba(255,255,255,.02);cursor:pointer;transition:background .18s;}
@@ -122,7 +106,6 @@
   .wish-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 16px;line-height:1.6;
     border:1px dashed var(--line);border-radius:16px;margin-top:10px;}
   .wish-empty .big{font-size:34px;margin-bottom:10px;}
-
 
   /* ── В1+ «Шлях мрії» у картці (28.11.2026): рейка з кружечками + крок ── */
   .wp{display:flex;flex-direction:column;}

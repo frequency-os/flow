@@ -134,27 +134,7 @@
   .pgm-c.cov.set{border-style:solid !important;
     background:color-mix(in srgb,var(--pg-acc) 10%,transparent) !important;}
   /* порожня сторінка — професійна, без емодзі */
-  #scr-page .pg-emptystate{border:1px solid var(--pg-line) !important;border-radius:20px !important;
-    padding:38px 24px !important;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--pg-fg) 3.5%,transparent),transparent 70%);}
-  #scr-page .pg-es-ic{font-size:0 !important;opacity:1 !important;width:46px;height:46px;margin:0 auto 16px !important;
-    border-radius:15px;display:grid;place-items:center;
-    background:color-mix(in srgb,var(--pg-acc) 13%,transparent);
-    border:1px solid color-mix(in srgb,var(--pg-acc) 26%,transparent);}
-  #scr-page .pg-es-ic::after{content:"";width:17px;height:17px;border-radius:5px;
-    border:1.7px solid var(--pg-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pg-acc) 9%,transparent);}
-  #scr-page .pg-es-t{font-size:17px !important;font-weight:800;letter-spacing:-.025em;margin-bottom:7px !important;}
-  #scr-page .pg-es-d{font-size:13px !important;line-height:1.6;color:var(--pg-mut);}
   /* простори — компактні пігулки, вирівняні по базовій лінії */
-  #scr-page .pgsp{gap:6px;margin:0 0 14px;align-items:center;}
-  #scr-page .pgsp-c{border-radius:13px !important;padding:7px 12px !important;font-size:13px !important;
-    line-height:1.15;background:color-mix(in srgb,var(--pg-fg) 5%,transparent) !important;
-    border:1px solid var(--pg-line) !important;color:var(--pg-mut) !important;}
-  #scr-page .pgsp-c span{font-size:13px;line-height:1;}
-  #scr-page .pgsp-c.on{background:linear-gradient(135deg,var(--pg-acc),#b48bff) !important;
-    color:#0d0f16 !important;border-color:transparent !important;
-    box-shadow:0 8px 20px -12px rgba(124,140,255,.8);}
-  #scr-page .pgsp-c.add{color:var(--pg-mut) !important;border-style:dashed !important;padding:7px 11px !important;}
 
   /* ══════════ РЕДАКТОР ОБКЛАДИНКИ ══════════ */
   #scr-page .pg-cover.has{height:var(--covh,176px) !important;}
@@ -208,20 +188,8 @@
   #scr-page .pgsg-b.on{color:var(--pg-fg);}
   #scr-page .pgsg-b .e{font-size:13px;line-height:1;flex:none;}
   #scr-page .pgsg-b .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  #scr-page .pgsg-b .bdg{flex:none;font-size:9px;font-weight:800;min-width:15px;height:15px;padding:0 4px;
-    border-radius:8px;display:grid;place-items:center;color:var(--pg-mut);
-    background:color-mix(in srgb,var(--pg-fg) 10%,transparent);}
-  #scr-page .pgsg-b.on .bdg{background:var(--pg-acc);color:#0c0e16;}
   #scr-page .pgsg-b.plus{flex:0 0 32px;color:var(--pg-mut2);font-size:15px;}
   /* ══════════ ПОРОЖНЯ СТОРІНКА ══════════ */
-  #scr-page .pg-es-qk{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:15px;}
-  #scr-page .pg-es-qk button{border:1px solid var(--pg-line);background:color-mix(in srgb,var(--pg-fg) 5%,transparent);
-    color:var(--pg-fg);font:inherit;font-size:12px;font-weight:700;border-radius:11px;padding:8px 13px;cursor:pointer;}
-  #scr-page .pg-es-qk button:active{transform:scale(.96);}
-  #scr-page .pg-es-qk button.pri{background:linear-gradient(135deg,var(--pg-acc),#b48bff);
-    color:#0c0e16;border-color:transparent;}
-  #scr-page .pg-es-last{margin-top:14px;font-size:11px;color:var(--pg-mut);cursor:pointer;}
-  #scr-page .pg-es-last b{color:var(--pg-fg);font-weight:700;}
 
   /* ══════════ БЛОК «ВІКНО» ══════════ */
   .pgwin{margin:6px 0;border:1px solid var(--pg-line);border-radius:var(--r-block,20px);overflow:hidden;

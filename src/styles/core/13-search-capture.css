@@ -37,7 +37,6 @@
   .srch-hit .sh-path{font-size:11px;color:var(--muted);opacity:.75;margin-top:4px;font-weight:600;}
   .srch-hit mark{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--text);border-radius:3px;padding:0 1px;}
   .srch-empty{text-align:center;color:var(--muted);font-size:13px;padding:36px 12px;line-height:1.6;}
-  .tile.flash-hit{animation:flashHit 1.6s ease;}
   @keyframes flashHit{0%,40%{box-shadow:0 0 0 3px var(--accent),0 0 22px color-mix(in srgb,var(--accent) 60%,transparent);}
     100%{box-shadow:none;}}
 

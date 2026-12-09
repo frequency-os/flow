@@ -26,8 +26,6 @@
 
   /* конструктор */
   .rit-ed .asheet-in{max-height:88vh;overflow-y:auto;overscroll-behavior:contain;}
-  .red-tpls{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px;}
-  .red-tpls::-webkit-scrollbar{display:none}
   .red-tpl{flex:none;font:inherit;font-size:13px;font-weight:800;padding:9px 13px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);cursor:pointer;}
   .red-tpl.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);}
   .red-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}

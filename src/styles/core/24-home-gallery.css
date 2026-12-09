@@ -296,7 +296,6 @@
   font:inherit;font-size:14px;font-weight:800;}
 .fmc-btn .pgb-ic{display:inline-grid;place-items:center;width:18px;height:18px;margin:0;background:none;color:inherit;}
 .fmc-main{flex:1.4;border:0;background:var(--text);color:var(--bg);}
-.fmc-del{flex:0 0 44px;padding:0;color:#c0392b;}
 .fmc-colors{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:12px 0 4px;}
 .fmc-colors>span{margin-right:6px;font-size:13px;font-weight:700;color:var(--muted);}
 .fmc-sw{width:36px;height:36px;padding:0;border-radius:50%;cursor:pointer;
@@ -360,8 +359,6 @@
 .fsp-cov{position:relative;height:168px;border-radius:24px;overflow:hidden;isolation:isolate;
   background:color-mix(in srgb,var(--c,#6a7dff) 40%,var(--card)) center/cover no-repeat;}
 .fsp-cov::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 40%,rgba(0,0,0,.62));}
-.fsp-top{position:absolute;left:12px;right:12px;top:12px;z-index:2;display:flex;gap:8px;}
-.fsp-top .ch-sp{flex:1;}
 .fsp-t{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;color:#fff;}
 .fsp-t b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1.05;text-shadow:0 2px 14px rgba(0,0,0,.6);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -369,13 +366,6 @@
 #fspGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px;}
 #fspGrid .fc3-add{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:3/4;border-radius:24px;display:grid;place-items:center;
   border:1.5px dashed var(--line);color:var(--muted);font-weight:700;font-size:14px;}
-.fsp-notes{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;
-  background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:700;}
-.fsp-notes .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;
-  background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent);color:var(--c,var(--accent));}
-.fsp-notes .ic svg{width:19px;height:19px;}
-.fsp-notes small{display:block;font-weight:600;color:var(--muted);font-size:13px;}
-.fsp-notes .go{margin-left:auto;color:var(--muted);font-size:20px;}
 @media (min-width:700px){ #fspGrid{grid-template-columns:repeat(3,minmax(0,1fr));} }
 @media (min-width:1024px){ .fsp-ov{left:248px;padding-top:28px;} #fspGrid{grid-template-columns:repeat(4,minmax(0,1fr));} .fsp-cov{height:200px;} }
 

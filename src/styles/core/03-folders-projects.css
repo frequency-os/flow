@@ -19,9 +19,7 @@
   .fprg i{display:block;height:100%;border-radius:99px;background:var(--c,#6a7dff);transition:width .3s;}
   .fprg-t{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;}
   .fdue{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;}
-  .fdue.late{color:#ff5a5f;}
-  .flay-c.has-photo .fprg-t,.flay-c.has-photo .fdue{color:rgba(255,255,255,.85);}
-  .frole-pick .flay-opt{gap:3px;} .frole-e{font-size:16px;line-height:1;}
+  .fdue.late{color:#ff5a5f;} .frole-e{font-size:16px;line-height:1;}
   .fstatus-pick{display:flex;gap:6px;padding:0 10px 4px;flex-wrap:wrap;}
   .fst-opt{border:1px solid color-mix(in srgb, var(--stc,#5b8def) 30%, transparent);background:transparent;color:var(--stc,#5b8def);font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px;cursor:pointer;}
   .fst-opt.on{background:var(--stc,#5b8def);color:#fff;border-color:transparent;}
@@ -45,9 +43,6 @@
     touch-action:none;-webkit-user-select:none;user-select:none;backdrop-filter:blur(3px);transition:background .15s,transform .1s;}
   .fdrag-handle:active{cursor:grabbing;transform:scale(.9);background:rgba(0,0,0,.5);color:#fff;}
   .fcard.fdrag-src .fdrag-handle{opacity:0;}
-  .fbanner .fpin{position:absolute;top:9px;right:40px;font-size:12px;z-index:4;}
-  .fbanner .fsub{position:absolute;top:8px;left:8px;z-index:4;font-size:11px;font-weight:700;
-    background:rgba(0,0,0,.45);color:#fff;border-radius:8px;padding:2px 7px;backdrop-filter:blur(4px);}
   /* drag & drop папок */
   #folderGrid.fdragging{touch-action:none;}
   .fcard.fdrag-src{opacity:.32;}
@@ -67,62 +62,18 @@
     box-shadow:0 0 8px color-mix(in srgb,var(--accent,#6a7dff) 60%,transparent);pointer-events:none;}
 
   /* A — side, narrow photo, text below emoji (more room) */
-  .flay-a{flex-direction:row;min-height:104px;}
-  .flay-a .fcover{width:64px;flex-shrink:0;}
-  .flay-a .fmeat{padding:12px 38px 12px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1;}
-  .flay-a .femoji{width:28px;height:28px;border-radius:9px;font-size:14px;background:color-mix(in srgb,var(--c,#6a7dff) 18%,transparent);margin-bottom:7px;}
 
   /* B — top banner, translucent dark bottom */
-  .flay-b{flex-direction:column;min-height:150px;}
-  .flay-b .fcover{height:88px;}
-  .flay-b .fcover-sh{background:linear-gradient(to bottom,rgba(0,0,0,0),var(--glass));}
-  .flay-b .femoji{position:absolute;left:16px;top:66px;width:44px;height:44px;border-radius:13px;background:var(--emoji-plate);
-    border:2px solid var(--emoji-plate);font-size:21px;z-index:3;box-shadow:0 3px 10px var(--shadow);}
-  .flay-b .fmeat{padding:26px 14px 14px;}
 
   /* C — photo fills card, glass bar bottom */
-  .flay-c{flex-direction:column;min-height:150px;justify-content:flex-end;background-size:cover;background-position:center;}
-  .flay-c.has-photo{background-color:#1b1f29;}
-  .flay-c .fbar{background:rgba(15,18,24,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    padding:12px 14px;display:flex;align-items:center;gap:10px;position:relative;z-index:2;}
-  .flay-c .femoji{width:36px;height:36px;border-radius:11px;font-size:18px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);flex-shrink:0;}
   /* білий текст лише коли під ним реальне фото */
-  .flay-c.has-photo .name{color:#fff;} .flay-c.has-photo .fstat{color:rgba(255,255,255,.85);}
   /* C without photo → fallback to color banner like B */
-  .flay-c:not(.has-photo){justify-content:flex-start;}
-  .flay-c:not(.has-photo) .name{color:var(--text);} .flay-c:not(.has-photo) .fstat{color:var(--muted);}
-  .flay-c:not(.has-photo) .fcover{height:88px;}
-  .flay-c:not(.has-photo) .femoji{position:absolute;left:16px;top:66px;width:44px;height:44px;border-radius:13px;background:var(--emoji-plate);border:2px solid var(--emoji-plate);font-size:21px;z-index:3;box-shadow:0 3px 10px var(--shadow);}
-  .flay-c:not(.has-photo) .fmeat{padding:26px 14px 14px;}
 
   /* D — side, photo fades into card */
-  .flay-d{flex-direction:row;min-height:104px;position:relative;}
-  .flay-d .fcover{width:120px;flex-shrink:0;position:relative;}
-  .flay-d .fcover-sh{background:linear-gradient(to right,rgba(27,31,41,0) 40%,rgba(27,31,41,1));}
-  .flay-d .fmeat{padding:12px;display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;margin-left:-34px;position:relative;z-index:2;}
-  .flay-d .femoji{width:30px;height:30px;border-radius:9px;font-size:15px;background:color-mix(in srgb,var(--c,#6a7dff) 18%,transparent);margin-bottom:7px;}
 
   /* ── Фото на весь рядок у малих (рядкових) розкладках A і D: замість вузького
      корінця фото стає тлом усієї картки з затемненням зліва, текст — білий поверх.
      Клас .has-photo тепер ставиться з JS для всіх розкладок, коли є f.photo. ── */
-  #folderGrid .fbanner.flay-a.has-photo .fcover,
-  #folderGrid .fbanner.flay-d.has-photo .fcover,
-  .fbanner.flay-a.has-photo .fcover,
-  .fbanner.flay-d.has-photo .fcover{position:absolute;inset:0;width:auto;z-index:0;}
-  #folderGrid.fv-compact .flay-a.has-photo .fcover,
-  #folderGrid.fv-compact .flay-d.has-photo .fcover{width:auto;}
-  .flay-a.has-photo .fcover-sh,
-  .flay-d.has-photo .fcover-sh{background:linear-gradient(90deg,rgba(8,9,14,.86) 30%,rgba(8,9,14,.44) 70%,rgba(8,9,14,.22));}
-  .flay-a.has-photo .femoji,
-  .flay-d.has-photo .femoji{position:relative;z-index:2;background:rgba(12,10,20,.55);
-    border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
-  .flay-a.has-photo .fmeat,
-  .flay-d.has-photo .fmeat{position:relative;z-index:2;}
-  .flay-d.has-photo .fmeat{margin-left:0;padding-left:14px;}
-  .flay-a.has-photo .name,.flay-d.has-photo .name{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);}
-  .flay-a.has-photo .fstat,.flay-d.has-photo .fstat{color:rgba(255,255,255,.82);}
-  .flay-a.has-photo .fmenu,.flay-d.has-photo .fmenu,
-  .flay-a.has-photo .fdrag-handle,.flay-d.has-photo .fdrag-handle{z-index:3;}
 
   /* ═══════════════════════════════════════════════════════════
      ПАПКИ v2 · три режими: Список (full-bleed) / Сітка / Колода
@@ -162,8 +113,6 @@
   .fc2 .fproj{margin-top:6px;}
   .fc2 .fmenu,.fc2 .fdrag-handle{z-index:5;}
   .fc2 .fpin{font-size:13px;z-index:5;}
-  .fc2 .fsub{z-index:5;font-size:11px;font-weight:700;background:rgba(0,0,0,.5);color:#fff;
-    border-radius:8px;padding:2px 7px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}
 
   /* ── Список: рядок на всю ширину екрана, фото — тло, затемнення зліва ── */
   .fc2-row{display:flex;align-items:center;gap:14px;min-height:118px;padding:18px 56px 18px 18px;}
@@ -178,7 +127,6 @@
   .fc2-row .fmenu{top:12px;right:14px;}
   .fc2-row .fdrag-handle{bottom:12px;right:12px;}
   .fc2-row .fpin{position:absolute;top:15px;right:48px;font-size:13px;}
-  .fc2-row .fsub{top:auto;bottom:12px;left:auto;right:48px;}
 
   /* ── Сітка: кришка зверху, назва — на суцільній підкладці ──
      Було: фото (або колір папки) заливало всю плитку, а назва лежала
@@ -190,47 +138,10 @@
      Плитка нижча (132 замість 158), тож у той самий екран влазить більше
      папок — це компенсує вищу картку героя. Мінус чесний: фото папки
      стало смужкою зверху замість цілої плитки. ── */
-  .fc2-tile{min-height:132px;border-radius:22px;border:1px solid var(--line);
-    background:var(--card);display:block;padding:0;}
-  .fc2-tile .fc2-bg{inset:0 0 auto 0;height:58px;}
-  .fc2-tile .fc2-veil{inset:0 0 auto 0;height:58px;
-    background:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.28));}
   /* без фото кришку малює сама вуаль — кольором папки */
-  .fc2-tile.nocover{background:var(--card);}
-  .fc2-tile.nocover .fc2-veil{background:linear-gradient(135deg,var(--c,#6a7dff),
-    color-mix(in srgb,var(--c,#6a7dff) 42%,#000));}
-  /* плашка емодзі звисає з кришки на підкладку */
-  .fc2-tile .fc2-em,
-  .fc2-tile.nocover .fc2-em{position:absolute;top:34px;left:12px;width:38px;height:38px;
-    border-radius:12px;font-size:18px;z-index:3;background:var(--card);border:2px solid var(--card);
-    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 12px var(--shadow);}
-  .fc2-tile .fc2-body{padding:82px 12px 12px;}
-  .fc2-tile .fc2-name{font-size:15px;color:var(--text);text-shadow:none;}
-  .fc2-tile .fstat{color:var(--muted);}
-  .fc2-tile .fstat b{color:var(--c,#6a7dff);}
-  .fc2-tile .fmenu{top:11px;right:11px;}
-  .fc2-tile .fdrag-handle{display:none;} /* у сітці перетягування — довгим дотиком, як у колоді */
-  .fc2-tile .fpin{position:absolute;top:15px;right:44px;font-size:12px;}
-  .fc2-tile .fsub{top:12px;left:56px;}
+  /* плашка емодзі звисає з кришки на підкладку */ /* у сітці перетягування — довгим дотиком, як у колоді */
 
-  /* ── Колода: горизонтальні постери зі snap ── */
-  .fc2-deck{flex:0 0 232px;scroll-snap-align:start;height:296px;border-radius:26px;
-    border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);
-    display:flex;flex-direction:column;justify-content:flex-end;padding:14px;}
-  .fc2-deck .fc2-veil{background:linear-gradient(transparent 34%,rgba(5,5,11,.92));}
-  .fc2-deck.nocover{background:radial-gradient(140% 100% at 20% 0%,color-mix(in srgb,var(--c,#6a7dff) 44%,#0b0b14),#0b0b14 76%);}
-  .fc2-deck.nocover .fc2-veil{background:linear-gradient(transparent 52%,rgba(5,5,11,.72));}
-  .fc2-deck .fc2-em{position:relative;width:42px;height:42px;border-radius:13px;font-size:20px;margin-bottom:10px;}
-  .fc2-deck .fc2-name{font-size:19px;}
-  .fc2-deck .fc2-prog{height:4px;border-radius:4px;background:rgba(255,255,255,.16);margin-top:11px;overflow:hidden;}
-  .fc2-deck .fc2-prog i{display:block;height:100%;border-radius:4px;
-    background:linear-gradient(90deg,var(--accent,#8c7bff),#ff6a4d);}
-  .fc2-deck .fmenu{top:12px;right:12px;width:30px;height:30px;font-size:14px;
-    background:rgba(10,8,18,.5);border:1px solid rgba(255,255,255,.16);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
-  .fc2-deck .fdrag-handle{display:none;} /* у колоді драг-хендл ховаємо, скрол по горизонталі */
-  .fc2-deck .fpin{position:absolute;top:14px;left:14px;font-size:14px;}
-  .fc2-deck .fsub{top:14px;left:44px;}
+  /* ── Колода: горизонтальні постери зі snap ── */ /* у колоді драг-хендл ховаємо, скрол по горизонталі */
 
   /* ── Журнал: окремі картки, фото-«корінець» зліва розчиняється в картку ── */
   #folderGrid.fv2-mag{display:block;margin:0 -18px;border-radius:26px 26px 0 0;overflow:hidden;
@@ -258,7 +169,6 @@
   .fc2-mag .fmenu{top:8px;right:38px;}
   .fc2-mag .fdrag-handle{bottom:8px;right:38px;}
   .fc2-mag .fpin{position:absolute;top:9px;right:70px;font-size:12px;}
-  .fc2-mag .fsub{position:absolute;bottom:9px;left:126px;}
 
   /* ── Картка «＋ Нова папка» під кожен режим ── */
   .fc2-add{border:1.5px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);
@@ -271,19 +181,10 @@
   .fc2-add .fc2-addt{font-size:13px;font-weight:800;}
 
   /* ── Сегментний перемикач режимів (3 кнопки) ── */
-  .fvseg{display:inline-flex;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;}
-  .fvseg button{width:38px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--muted);
-    display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;font-family:inherit;}
-  .fvseg button svg{width:16px;height:16px;display:block;}
-  .fvseg button.on{background:linear-gradient(135deg,rgba(106,125,255,.32),rgba(160,107,255,.2));color:#fff;
-    box-shadow:inset 0 0 0 1px rgba(140,123,255,.5);}
-  .fvseg button:active{transform:scale(.92);}
 
   /* add-folder card */
   .fadd{display:flex;align-items:center;gap:14px;padding:18px;border:1.5px dashed var(--line);min-height:104px;}
   .fadd:hover{border-color:var(--accent);}
-  .fadd .fadd-plus{width:46px;height:46px;border-radius:13px;background:var(--field);display:grid;place-items:center;font-size:24px;color:var(--muted);flex-shrink:0;}
-  .fadd .fadd-t{font-size:15px;font-weight:800;} .fadd .fadd-d{font-size:12px;color:var(--muted);margin-top:2px;}
   /* folder settings sheet */
   .fmenu-sheet{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:300;}
   /* шар «шторка над шторкою» (12.10.2026): вибір папки відкривається з вікна місії (.jn-ov 1200), а не лише з Огляду.
@@ -300,7 +201,6 @@
   .fmi{width:100%;text-align:left;background:none;border:none;color:var(--text);font-family:inherit;font-size:15px;font-weight:600;
     padding:13px 10px;border-radius:11px;cursor:pointer;display:block;}
   .fmi:hover{background:var(--hair);} .fmi b{color:var(--accent);}
-  .fmi .fmi-ic{width:18px;height:18px;vertical-align:-3.5px;margin-right:3px;color:var(--accent);}
   .fmi.danger{color:var(--owe);}
   /* input modal */
   .imodal{position:fixed;inset:0;z-index:1300;background:var(--scrim);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;}
@@ -365,8 +265,6 @@
   html.t-flat .fc2.nocover .fc2-em{background:transparent;border:1px solid var(--folder-line);
     color:var(--ico);-webkit-backdrop-filter:none;backdrop-filter:none;}
   html.t-flat .fc2.nocover .fc2-em .ico{width:56%;height:56%;}
-  html.t-flat .fc2.nocover .fsub{background:var(--card-2);color:var(--muted);
-    -webkit-backdrop-filter:none;backdrop-filter:none;}
 
   /* ── список: кольорова мітка зліва, шеврон у колір теми ── */
   html.t-flat .fc2-row.nocover .fc2-veil{background:none;}
@@ -377,25 +275,11 @@
   html.t-flat .fc2-row.nocover .fc2-em{border-radius:12px;}
 
   /* ── сітка: кольорова риска зверху плитки ── */
-  html.t-flat .fc2-tile{border-color:var(--folder-line);}
-  html.t-flat .fc2-tile.nocover::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;
-    background:var(--c,var(--accent));z-index:3;}
   /* У звичайних темах плитка має кришку 58px, і під неї відведено відступ
      зверху. Тут кришки немає — замість неї риска 2px, — тож іконка й текст
      піднімаються, щоб не висіти над порожнечею. */
-  html.t-flat .fc2-tile.nocover .fc2-em{top:12px;}
-  html.t-flat .fc2-tile.nocover .fc2-body{padding-top:60px;}
 
   /* ── колода: постер без радіального сяйва ── */
-  html.t-flat .fc2-deck{border-color:var(--folder-line);box-shadow:0 10px 26px -14px var(--shadow);}
-  html.t-flat .fc2-deck.nocover{background:var(--folder-fill);}
-  html.t-flat .fc2-deck.nocover .fc2-veil{background:none;}
-  html.t-flat .fc2-deck.nocover::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;
-    background:var(--c,var(--accent));z-index:3;}
-  html.t-flat .fc2-deck .fc2-prog{background:var(--field);}
-  html.t-flat .fc2-deck .fc2-prog i{background:var(--c,var(--accent));}
-  html.t-flat .fc2-deck .fmenu{background:transparent;border-color:var(--folder-line);
-    -webkit-backdrop-filter:none;backdrop-filter:none;}
 
   /* ── журнал: замість фото-корінця — рівна смуга кольору папки ── */
   html.t-flat .fc2-mag.nocover::before{width:3px;
@@ -403,7 +287,6 @@
   html.t-flat #folderGrid.fv2-mag .fc2-mag+.fc2-mag{border-top:1px solid var(--line);}
   html.t-flat .fc2-mag{padding-left:64px;}
   html.t-flat .fc2-mag .fc2-em{left:16px;}
-  html.t-flat .fc2-mag .fsub{left:64px;}
 
   /* ── картка «Нова папка» ── */
   html.t-flat .fc2-add{border:1px dashed var(--folder-line);background:transparent;color:var(--muted);}
@@ -428,39 +311,12 @@
   html.t-flat #scr-home .summary,
   html.t-flat .summary{background:var(--card);border:1px solid var(--line);box-shadow:none;}
   /* ── заголовок «Огляд»: тап згортає віджети, числа переїжджають сюди ── */
-  .ovhead{display:flex;align-items:center;gap:10px;width:100%;margin:16px 4px 0;padding:6px 0;
-    border:0;background:transparent;font:inherit;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent;}
-  .ovhead-t{flex:none;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted);}
-  .ovhead-mini{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;}
-  .ovhead-mini[hidden]{display:none;}
-  .ovhead-mini .ovm{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;
-    background:color-mix(in srgb,var(--ovc,var(--accent)) 14%,transparent);color:var(--ovc,var(--accent));
-    font-size:12px;font-weight:700;white-space:nowrap;}
   /* контур іконки зі спрайта: символи fo-* самі стилю не несуть, а правило для
      .hw-card .hw-ico (20-depth.css) сюди не дістає — без цього svg лягає чорним квадратом */
-  .ovhead-mini .ovm .hw-ico{width:13px;height:13px;flex:none;
-    fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-  .ovhead-mini .ovm-mut{background:var(--hair);color:var(--muted);}
-  .ovhead-chev{flex:none;width:18px;height:18px;margin-left:auto;transition:transform .2s ease;}
-  .ovhead.closed .ovhead-chev{transform:rotate(-90deg);}
   @media (prefers-reduced-motion: reduce){ .ovhead-chev{transition:none;} }
   /* ── живий Огляд: три віджети під hero (аудит Ф1) ── */
   #homeWidgetsRow{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px;}
   #homeWidgetsRow[hidden]{display:none!important;}
-  #homeWidgetsRow .hw-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .hw-card{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:13px 14px;cursor:pointer;font-family:inherit;color:var(--text);transition:.13s;}
-  .hw-card:active{transform:scale(.985);}
-  .hw-card .hw-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
-  .hw-card .hw-big{font-size:21px;font-weight:800;line-height:1.1;}
-  .hw-card .hw-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35;}
-  .hw-card .hw-blk{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;min-width:0;}
-  .hw-card .hw-blk i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;}
-  .hw-card .hw-blk b{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;}
-  .hw-card .hw-blk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .hw-card .hw-empty{font-size:13px;color:var(--muted);}
-  .hw-card .hw-cta{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--accent);
-    background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:99px;padding:5px 11px;}
   html.t-flat #scr-home .summary .wishgen{display:none;}
   html.t-flat.home-glass #scr-home .summary{box-shadow:none;}
 
@@ -525,28 +381,11 @@
      стилю, і в світлих наборах картка була темною з майже нечитабельним
      текстом — новою можливістю неможливо було скористатись. Тому переводимо
      її на токени разом з рештою. */
-  html.t-flat .stg-row{border-bottom:1px solid var(--line);}
-  html.t-flat .stg-tt{color:var(--text);}
-  html.t-flat .stg-sub{color:var(--muted);}
-  html.t-flat .stg-ic{background:var(--card-2);box-shadow:none;color:var(--ico);}
-  html.t-flat .stg-ic.c-lang,
-  html.t-flat .stg-ic.c-theme,
-  html.t-flat .stg-ic.c-ai,
-  html.t-flat .stg-ic.c-dev{background:var(--card-2);}
-  html.t-flat .stg-seg{background:var(--field);}
-  html.t-flat .stg-seg button{color:var(--muted);}
-  html.t-flat .stg-seg button.on{background:var(--accent);color:var(--bg-2);box-shadow:none;}
-  html.t-flat .stg-sw{background:var(--hair-2);}
-  html.t-flat .stg-sw.on{background:var(--accent);}
   /* Контейнер картки та тло сторінки. `html` має жорсткий #0b0d12 (лишався
      від часів, коли світлої теми не було), а `.phone` малює фонове сяйво —
      у рівних наборах і те, й те заважає. */
-  html.t-flat .bkp-card{background:var(--card);background-image:none;border:1px solid var(--line);
-    -webkit-backdrop-filter:none;backdrop-filter:none;}
   html.t-flat{background:var(--bg);}
   html.t-flat .phone{background-image:none;}
-  html.t-flat .stg-go{background:var(--field);color:var(--text);border:1px solid var(--line);}
-  html.t-flat .stg-go:active{background:var(--hair);}
 
   /* ════════ Групи папок (варіант A «Стос») ════════
      Група = папка, в якій лежать інші. На головній — стос карток (два шари
@@ -566,13 +405,6 @@
   .fc2-row .fgrp-mi,.fc2-mag .fgrp-mi{border-color:transparent;}
 
   /* кнопка «Обʼєднати» поруч із перемикачем вигляду */
-  .fv-row{display:flex;gap:8px;align-items:stretch;}
-  .fv-row .fvseg.fvseg-wide{flex:1;min-width:0;width:auto;}
-  .fv-merge{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;
-    border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
-  .fv-merge svg{width:16px;height:16px;color:var(--accent);}
-  .fv-merge:active{background:var(--hair);}
-  .fv-merge:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* на вузькому телефоні — менше відступів у перемикачі, щоб підпис «Обʼєднати» лишився видимим */
   @media (max-width:390px){ .fv-merge{padding:0 10px;gap:5px;} .fv-row .fvseg-wide button{gap:4px;font-size:12px;} .fv-row .fvseg-wide button svg{width:14px;height:14px;} }
   @media (max-width:340px){ .fv-merge span{display:none;} }
