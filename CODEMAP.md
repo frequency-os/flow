@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 125 |
-| Рядків JS | 55287 |
-| Файлів CSS | 60 |
-| Рядків CSS | 12435 |
-| Сутностей верхнього рівня | 4294 |
+| Файлів JS | 126 |
+| Рядків JS | 55505 |
+| Файлів CSS | 61 |
+| Рядків CSS | 12478 |
+| Сутностей верхнього рівня | 4304 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -42,13 +42,13 @@
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 1057 | 151 |
 | `src/scripts/core/09-goals.js` | 808 | 34 |
-| `src/scripts/core/10-planner.js` | 348 | 33 |
+| `src/scripts/core/10-planner.js` | 351 | 34 |
 | `src/scripts/core/11-ai-flow.js` | 869 | 108 |
 | `src/scripts/core/12-ai-agent.js` | 2927 | 133 |
 | `src/scripts/core/13-pets.js` | 271 | 26 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
-| `src/scripts/core/15-flow-spot.js` | 2771 | 172 |
+| `src/scripts/core/15-flow-spot.js` | 2809 | 172 |
 | `src/scripts/core/16-dashboard.js` | 1642 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -73,7 +73,7 @@
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
 | `src/scripts/core/41-journal.js` | 533 | 50 |
-| `src/scripts/core/42-day.js` | 181 | 25 |
+| `src/scripts/core/42-day.js` | 204 | 25 |
 | `src/scripts/core/43-month.js` | 211 | 29 |
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 27 | 4 |
@@ -93,7 +93,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 371 | 34 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 2350 | 88 |
+| `src/scripts/core/60-core-actions.js` | 2419 | 88 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 249 | 31 |
 | `src/scripts/core/63-widget-sheet.js` | 386 | 22 |
@@ -114,10 +114,11 @@
 | `src/scripts/core/78-now.js` | 200 | 20 |
 | `src/scripts/core/79-capacity.js` | 132 | 18 |
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
+| `src/scripts/core/81-timeline.js` | 67 | 8 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
-| `src/scripts/page-editor/04-table.js` | 326 | 36 |
+| `src/scripts/page-editor/04-table.js` | 344 | 37 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 867 | 48 |
 | `src/scripts/page-editor/08b-rich-text.js` | 618 | 102 |
@@ -168,7 +169,7 @@
 | `src/styles/23-doc-readable.css` | 100 | 4 |
 | `src/styles/24-glass.css` | 225 | 3 |
 | `src/styles/core/01-tokens-base.css` | 340 | 7 |
-| `src/styles/core/02-page-editor.css` | 1371 | 8 |
+| `src/styles/core/02-page-editor.css` | 1372 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
 | `src/styles/core/05-values-wishes.css` | 187 | 0 |
@@ -214,6 +215,7 @@
 | `src/styles/core/52-ai-talk.css` | 46 | 0 |
 | `src/styles/core/53-voice-capsule.css` | 42 | 0 |
 | `src/styles/core/54-ds-block.css` | 124 | 1 |
+| `src/styles/core/54-timeline.css` | 42 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 
@@ -1112,7 +1114,7 @@
 | `pickFolderForGoal` | функція | `src/scripts/core/09-goals.js:486` |
 | `renderGoalsTab` | функція | `src/scripts/core/09-goals.js:530` |
 
-### `src/scripts/core/10-planner.js` — 33 сутностей
+### `src/scripts/core/10-planner.js` — 34 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1130,25 +1132,26 @@
 | `plWho` | функція | `src/scripts/core/10-planner.js:69` |
 | `plBusy` | функція | `src/scripts/core/10-planner.js:70` |
 | `plPairMate` | функція | `src/scripts/core/10-planner.js:78` |
-| `plNextDs` | функція | `src/scripts/core/10-planner.js:80` |
-| `plFreeSlots` | функція | `src/scripts/core/10-planner.js:83` |
-| `PL_MONTH_NAMES` | масив | `src/scripts/core/10-planner.js:101` |
-| `plMonthWeeks` | функція | `src/scripts/core/10-planner.js:103` |
-| `plHM` | функція | `src/scripts/core/10-planner.js:115` |
-| `plHMtoDec` | функція | `src/scripts/core/10-planner.js:116` |
-| `plDurLabel` | функція | `src/scripts/core/10-planner.js:117` |
-| `PL_ICON_CORE` | обʼєкт | `src/scripts/core/10-planner.js:119` |
-| `PL_ICONS` | обʼєкт | `src/scripts/core/10-planner.js:152` |
-| `plIconStyle` | функція | `src/scripts/core/10-planner.js:160` |
-| `plIco` | функція | `src/scripts/core/10-planner.js:162` |
-| `goalPctP` | функція | `src/scripts/core/10-planner.js:171` |
-| `renderPath` | функція | `src/scripts/core/10-planner.js:172` |
-| `pathFlowHtml` | функція | `src/scripts/core/10-planner.js:197` |
-| `brdRing` | функція | `src/scripts/core/10-planner.js:248` |
-| `pathBridgeHtml` | функція | `src/scripts/core/10-planner.js:255` |
-| `plRerender` | функція | `src/scripts/core/10-planner.js:283` |
-| `plFmtMMSS` | функція | `src/scripts/core/10-planner.js:290` |
-| `plStartFocus` | функція | `src/scripts/core/10-planner.js:291` |
+| `plUnpair` | функція | `src/scripts/core/10-planner.js:81` |
+| `plNextDs` | функція | `src/scripts/core/10-planner.js:83` |
+| `plFreeSlots` | функція | `src/scripts/core/10-planner.js:86` |
+| `PL_MONTH_NAMES` | масив | `src/scripts/core/10-planner.js:104` |
+| `plMonthWeeks` | функція | `src/scripts/core/10-planner.js:106` |
+| `plHM` | функція | `src/scripts/core/10-planner.js:118` |
+| `plHMtoDec` | функція | `src/scripts/core/10-planner.js:119` |
+| `plDurLabel` | функція | `src/scripts/core/10-planner.js:120` |
+| `PL_ICON_CORE` | обʼєкт | `src/scripts/core/10-planner.js:122` |
+| `PL_ICONS` | обʼєкт | `src/scripts/core/10-planner.js:155` |
+| `plIconStyle` | функція | `src/scripts/core/10-planner.js:163` |
+| `plIco` | функція | `src/scripts/core/10-planner.js:165` |
+| `goalPctP` | функція | `src/scripts/core/10-planner.js:174` |
+| `renderPath` | функція | `src/scripts/core/10-planner.js:175` |
+| `pathFlowHtml` | функція | `src/scripts/core/10-planner.js:200` |
+| `brdRing` | функція | `src/scripts/core/10-planner.js:251` |
+| `pathBridgeHtml` | функція | `src/scripts/core/10-planner.js:258` |
+| `plRerender` | функція | `src/scripts/core/10-planner.js:286` |
+| `plFmtMMSS` | функція | `src/scripts/core/10-planner.js:293` |
+| `plStartFocus` | функція | `src/scripts/core/10-planner.js:294` |
 
 ### `src/scripts/core/11-ai-flow.js` — 108 сутностей
 
@@ -1670,8 +1673,8 @@
 | `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2455` |
 | `plToast` | функція | `src/scripts/core/15-flow-spot.js:2472` |
 | `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2480` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2717` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2720` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2755` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2758` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -2718,16 +2721,16 @@
 | `dyDropReminder` | функція | `src/scripts/core/42-day.js:56` |
 | `dyRemove` | функція | `src/scripts/core/42-day.js:59` |
 | `dyComplete` | функція | `src/scripts/core/42-day.js:71` |
-| `dyMoveTo` | функція | `src/scripts/core/42-day.js:80` |
-| `dyDayPicker` | функція | `src/scripts/core/42-day.js:94` |
-| `dyPickDay` | функція | `src/scripts/core/42-day.js:103` |
-| `dyMenu` | функція | `src/scripts/core/42-day.js:106` |
-| `dyFreeSlot` | функція | `src/scripts/core/42-day.js:124` |
-| `dyFromMissions` | функція | `src/scripts/core/42-day.js:131` |
-| `dyWk` | обʼєкт | `src/scripts/core/42-day.js:162` |
-| `dyMonday` | функція | `src/scripts/core/42-day.js:163` |
-| `dyWeekFind` | функція | `src/scripts/core/42-day.js:166` |
-| `dyTaskToDay` | функція | `src/scripts/core/42-day.js:173` |
+| `dyMoveTo` | функція | `src/scripts/core/42-day.js:82` |
+| `dyDayPicker` | функція | `src/scripts/core/42-day.js:117` |
+| `dyPickDay` | функція | `src/scripts/core/42-day.js:126` |
+| `dyMenu` | функція | `src/scripts/core/42-day.js:129` |
+| `dyFreeSlot` | функція | `src/scripts/core/42-day.js:147` |
+| `dyFromMissions` | функція | `src/scripts/core/42-day.js:154` |
+| `dyWk` | обʼєкт | `src/scripts/core/42-day.js:185` |
+| `dyMonday` | функція | `src/scripts/core/42-day.js:186` |
+| `dyWeekFind` | функція | `src/scripts/core/42-day.js:189` |
+| `dyTaskToDay` | функція | `src/scripts/core/42-day.js:196` |
 
 ### `src/scripts/core/43-month.js` — 29 сутностей
 
@@ -3542,29 +3545,29 @@
 | `caUnmark` | функція | `src/scripts/core/60-core-actions.js:1319` |
 | `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1327` |
 | `caRemind` | функція | `src/scripts/core/60-core-actions.js:1336` |
-| `caRelDays` | значення | `src/scripts/core/60-core-actions.js:1521` |
-| `caRelCut` | функція | `src/scripts/core/60-core-actions.js:1522` |
-| `caReinsert` | функція | `src/scripts/core/60-core-actions.js:1523` |
-| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1609` |
-| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1610` |
-| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1611` |
-| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1612` |
-| `caTabsOk` | функція | `src/scripts/core/60-core-actions.js:1958` |
-| `caTabNm` | функція | `src/scripts/core/60-core-actions.js:1959` |
-| `caTabFresh` | функція | `src/scripts/core/60-core-actions.js:1960` |
-| `caTabGone` | функція | `src/scripts/core/60-core-actions.js:1961` |
-| `caTabPut` | функція | `src/scripts/core/60-core-actions.js:1962` |
-| `caTabNewId` | функція | `src/scripts/core/60-core-actions.js:1968` |
-| `caTabKill` | функція | `src/scripts/core/60-core-actions.js:1969` |
-| `CA_DOW_UK` | масив | `src/scripts/core/60-core-actions.js:2118` |
-| `caDows` | функція | `src/scripts/core/60-core-actions.js:2119` |
-| `caRecurList` | функція | `src/scripts/core/60-core-actions.js:2120` |
-| `CA_RECUR_DOW` | значення | `src/scripts/core/60-core-actions.js:2121` |
-| `CA_RECUR_MAX` | значення | `src/scripts/core/60-core-actions.js:2122` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:2304` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:2306` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:2308` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:2336` |
+| `caRelDays` | значення | `src/scripts/core/60-core-actions.js:1574` |
+| `caRelCut` | функція | `src/scripts/core/60-core-actions.js:1575` |
+| `caReinsert` | функція | `src/scripts/core/60-core-actions.js:1576` |
+| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1662` |
+| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1663` |
+| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1664` |
+| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1665` |
+| `caTabsOk` | функція | `src/scripts/core/60-core-actions.js:2011` |
+| `caTabNm` | функція | `src/scripts/core/60-core-actions.js:2012` |
+| `caTabFresh` | функція | `src/scripts/core/60-core-actions.js:2013` |
+| `caTabGone` | функція | `src/scripts/core/60-core-actions.js:2014` |
+| `caTabPut` | функція | `src/scripts/core/60-core-actions.js:2015` |
+| `caTabNewId` | функція | `src/scripts/core/60-core-actions.js:2021` |
+| `caTabKill` | функція | `src/scripts/core/60-core-actions.js:2022` |
+| `CA_DOW_UK` | масив | `src/scripts/core/60-core-actions.js:2171` |
+| `caDows` | функція | `src/scripts/core/60-core-actions.js:2172` |
+| `caRecurList` | функція | `src/scripts/core/60-core-actions.js:2173` |
+| `CA_RECUR_DOW` | значення | `src/scripts/core/60-core-actions.js:2174` |
+| `CA_RECUR_MAX` | значення | `src/scripts/core/60-core-actions.js:2175` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:2357` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:2359` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:2361` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:2405` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -4200,6 +4203,19 @@
 | `wiWithdraw` | функція | `src/scripts/core/80-wallet-insights.js:221` |
 | `window.wiWithdraw` | значення | `src/scripts/core/80-wallet-insights.js:233` |
 
+### `src/scripts/core/81-timeline.js` — 8 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `tlL` | функція | `src/scripts/core/81-timeline.js:11` |
+| `tlHM` | функція | `src/scripts/core/81-timeline.js:12` |
+| `tlEnd` | функція | `src/scripts/core/81-timeline.js:13` |
+| `tlDayWord` | функція | `src/scripts/core/81-timeline.js:14` |
+| `tlCanMerge` | функція | `src/scripts/core/81-timeline.js:22` |
+| `tlOpen` | значення | `src/scripts/core/81-timeline.js:24` |
+| `tlConflict` | функція | `src/scripts/core/81-timeline.js:25` |
+| `window.tlConflict` | значення | `src/scripts/core/81-timeline.js:67` |
+
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
 | Імʼя | Вид | Де |
@@ -4373,7 +4389,7 @@
 | `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1238` |
 | `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1243` |
 
-### `src/scripts/page-editor/04-table.js` — 36 сутностей
+### `src/scripts/page-editor/04-table.js` — 37 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4393,26 +4409,27 @@
 | `tbHM` | функція | `src/scripts/page-editor/04-table.js:31` |
 | `tbTime` | функція | `src/scripts/page-editor/04-table.js:33` |
 | `tbTimeTxt` | функція | `src/scripts/page-editor/04-table.js:36` |
-| `tbPlanIdx` | функція | `src/scripts/page-editor/04-table.js:38` |
-| `tbLink` | функція | `src/scripts/page-editor/04-table.js:41` |
-| `tbEff` | функція | `src/scripts/page-editor/04-table.js:44` |
-| `tbNum` | функція | `src/scripts/page-editor/04-table.js:59` |
-| `tbFmt` | функція | `src/scripts/page-editor/04-table.js:60` |
-| `tbCellHTML` | функція | `src/scripts/page-editor/04-table.js:61` |
-| `tbHTML` | функція | `src/scripts/page-editor/04-table.js:75` |
-| `tbTitleCol` | функція | `src/scripts/page-editor/04-table.js:116` |
-| `tbBoardHTML` | функція | `src/scripts/page-editor/04-table.js:117` |
-| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:134` |
-| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:146` |
-| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:147` |
-| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:149` |
-| `tbRowReal` | функція | `src/scripts/page-editor/04-table.js:154` |
-| `tbLinked` | функція | `src/scripts/page-editor/04-table.js:155` |
-| `tbToast` | функція | `src/scripts/page-editor/04-table.js:156` |
-| `tbCore` | функція | `src/scripts/page-editor/04-table.js:157` |
-| `tbTimeSheet` | функція | `src/scripts/page-editor/04-table.js:249` |
-| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:275` |
-| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:304` |
+| `tbPlanIdx` | функція | `src/scripts/page-editor/04-table.js:41` |
+| `tbLink` | функція | `src/scripts/page-editor/04-table.js:52` |
+| `tbEff` | функція | `src/scripts/page-editor/04-table.js:56` |
+| `tbNum` | функція | `src/scripts/page-editor/04-table.js:72` |
+| `tbFmt` | функція | `src/scripts/page-editor/04-table.js:73` |
+| `tbCellHTML` | функція | `src/scripts/page-editor/04-table.js:74` |
+| `tbHTML` | функція | `src/scripts/page-editor/04-table.js:89` |
+| `tbTitleCol` | функція | `src/scripts/page-editor/04-table.js:130` |
+| `tbBoardHTML` | функція | `src/scripts/page-editor/04-table.js:131` |
+| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:148` |
+| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:160` |
+| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:161` |
+| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:163` |
+| `tbRowReal` | функція | `src/scripts/page-editor/04-table.js:168` |
+| `tbLinked` | функція | `src/scripts/page-editor/04-table.js:169` |
+| `tbFollow` | функція | `src/scripts/page-editor/04-table.js:171` |
+| `tbToast` | функція | `src/scripts/page-editor/04-table.js:172` |
+| `tbCore` | функція | `src/scripts/page-editor/04-table.js:173` |
+| `tbTimeSheet` | функція | `src/scripts/page-editor/04-table.js:266` |
+| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:293` |
+| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:322` |
 
 ### `src/scripts/page-editor/05-fold.js` — 8 сутностей
 

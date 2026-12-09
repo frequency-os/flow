@@ -1369,3 +1369,4 @@
   /* ноутбук: підказка клавіш під полем, поки в ньому пишеш */
   .pgc-keys{display:none;flex:1 0 100%;order:9;gap:12px;flex-wrap:wrap;padding:2px 10px 0;font-size:12px;font-weight:600;color:var(--pg-mut);}
   @media (min-width:1024px) and (hover:hover){ #pgComposer:focus-within .pgc-keys{display:flex;} }
+  .tb-lk.inb{color:var(--pg-mut,var(--muted));border-color:color-mix(in srgb,var(--pg-fg,var(--text)) 18%,transparent);}

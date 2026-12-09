@@ -77,6 +77,9 @@
      Одинокий pair (партнера видалили, старіша збірка переносила) — нічого не означає: не блокує й не малюється. */
   function plPairMate(ds,b){ if(!b||!b.pair) return null; const L=(plData().blocksByDay||{})[ds]||[];
     return L.find(x=>x&&x!==b&&x.pair===b.pair&&String(x.id)!==String(b.id))||null; }
+  // блок змінив час чи день — виходить із «поруч» і з пари (партнер, що лишився сам, теж); для шторки Планера й переносу
+  function plUnpair(b,ds){ if(!b) return; delete b.side; if(!b.pair) return; const g=b.pair;
+    ((plData().blocksByDay||{})[ds]||[]).forEach(x=>{ if(x&&x.pair===g) delete x.pair; }); delete b.pair; }
   function plNextDs(ds){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+1); return ymdLocal(d); }
   /* n вільних вікон тієї ж тривалості: крок 15 хв, у годинах розкладу Планера (0–24 = не задано → 08:00–23:00);
      спершу день ds від fromH (сьогодні — не раніше, ніж зараз), потім наступний; вікна не налазять одне на одне */

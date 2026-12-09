@@ -1344,7 +1344,7 @@
       try{ if(x.remindAt&&typeof plScheduleReminder==='function') plScheduleReminder(x); }catch(_){}
     }
     ACTIONS['plan.add']={
-      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?', onConflict:'side|merge?'}, keys:['goals_data'],
+      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?', onConflict:'side|merge?', inbox:'bool?'}, keys:['goals_data'],
       check(inp,by){
         const t=caFlowTxt(inp.t,200); if(!t) return {why:caL('Напиши, що це за справа','Say what the task is')};
         const ds=(inp.ds==null||inp.ds==='')?ymdLocal():String(inp.ds);
@@ -1361,6 +1361,16 @@
           // повтори з шаблону (fromRecur, plan.recur_add) у ліміт не рахуються — це розклад, а не нові задачі
           const mine=day.filter(x=>!x.fromRecur&&(x._src==='claude'||x._src==='ai')).length;
           if(mine>=3) return {why:caL('На '+ds+' уже 3 задачі від ШІ — більше не додаю (ліміт). Зміни чи прибери наявні','Already 3 AI tasks on '+ds+' (limit)')};
+        }
+        /* inbox (шкала часу 2б): «У Вхідні» зі шторки конфлікту — справа без дати й часу (inbox:true, як швидкий запис у Вхідні).
+           Лише людина; з row — справа тримає звʼязок із рядком таблиці (link tbl), і таблиця показує «у Вхідних». */
+        if(inp.inbox===true){
+          if(by!=='human') return {why:caL('У Вхідні зі шторки кладе людина','Only a person sends to the Inbox here')};
+          let rowI=null;
+          if(inp.row!=null){ const R=inp.row, okId=x=>typeof x==='string'&&x.length>0&&x.length<=64&&x.indexOf('|')<0;
+            if(!R||typeof R!=='object'||!okId(R.fk)||!okId(R.tid)||!okId(R.rid)||!Object.prototype.hasOwnProperty.call(folders,R.fk)) return {why:caL('Таблицю не знайдено','Table not found')};
+            rowI={fk:R.fk, tid:R.tid, rid:R.rid, fname:String(folders[R.fk].name||'').slice(0,40)}; }
+          return {val:{kind:'t', inbox:true, t:t.slice(0,200), ds, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', size, row:rowI}};
         }
         if(inp.h==null||inp.h===''){
           if(inp.endH!=null&&inp.endH!=='') return {why:caL('endH — лише разом із h','endH needs h')};
@@ -1390,6 +1400,8 @@
         let id, undoFn;
         if(v.kind==='t'){
           const x={ id:'t_'+Date.now()+'_'+caRnd(), scope:'day', t:v.t, date:v.ds, c:'val', p:2, tag:'', done:false, open:false, subs:[] };
+          if(v.inbox){ delete x.date; x.inbox=true; }
+          if(v.row){ x.link={type:'tbl', folderKey:v.row.fk, tblId:v.row.tid, rowId:v.row.rid, fname:v.row.fname}; x.folder=v.row.fk; }
           if(g){ x.goalId=String(g.id||g.name); try{ if(typeof ypSetSz==='function') ypSetSz(x,(v.size||'m').toLowerCase()); }catch(_){}
             try{ if(typeof moOwnFolder==='function'&&moOwnFolder(g.folderKey)) x.folder=g.folderKey; }catch(_){} }
           if(src) x._src=src;
@@ -1410,7 +1422,7 @@
           undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); unmark(); return true; };
         }
         saveGoals(); caPlanFresh();
-        return { msg:caL('«'+caOne(v.t)+'» додано в План на '+v.ds+(v.kind==='b'?' '+caHM(v.h):''),'“'+caOne(v.t)+'” added to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h):'')), key:id,
+        return { msg:v.inbox?caL('«'+caOne(v.t)+'» — у Вхідних','“'+caOne(v.t)+'” is in the Inbox'):caL('«'+caOne(v.t)+'» додано в План на '+v.ds+(v.kind==='b'?' '+caHM(v.h):''),'“'+caOne(v.t)+'” added to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h):'')), key:id, kind:v.kind,
           undo(){ if(!caReady(['goals_data'])) return; if(undoFn()){ saveGoals(); caPlanFresh(); } } };
       }
     };
@@ -1441,6 +1453,47 @@
         return { msg:(v.done?caL('Виконано: «','Done: “'):caL('Відмітку знято: «','Unchecked: “'))+caOne(v.t)+(caLang()==='en'?'”':'»'), key:v.bid,
           undo(){ if(!caReady(['goals_data'])) return; const q=caPlanFind(v.ds,v.bid); if(!q||!!q.x.done!==v.done) return;
             if(q.kind==='b') flip(); else { q.x.done=!v.done; saveGoals(); } caPlanFresh(); } };
+      }
+    };
+
+    /* plan.to_inbox (шкала часу 2б): «У Вхідні» зі шторки конфлікту для НАЯВНОГО блоку — блок прибрати, справа без часу у Вхідні.
+       Лише людина. Звʼязок із ціллю (goalstep) і з таблицею (tbl) переходить на справу; блок із доходом чи звичкою — ні (їх наслідки живуть у блоці).
+       Блок, поставлений із задачі (fromTask), просто знімається — задача повертається в список. «Скасувати» повертає як було. */
+    ACTIONS['plan.to_inbox']={
+      id:'plan.to_inbox', fields:{ds:'YYYY-MM-DD', blockId:'id'}, keys:['goals_data'],
+      check(inp,by){
+        if(by!=='human') return {why:caL('У Вхідні зі шторки кладе людина','Only a person sends to the Inbox here')};
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f||f.kind!=='b') return {why:caL('Такого блоку нема','No such block')};
+        if(f.x.done) return {why:caL('Виконане у Вхідні не кладуть','Done entries stay put')};
+        if(f.x.fromRecur) return {why:caL('Повтор із шаблону у Вхідні не кладуть — пропусти цей день у Планері','A repeat cannot go to the Inbox')};
+        const L=f.x.link; if(L&&(L.type==='fin'||L.type==='habit')) return {why:caL('Цей блок записує дохід чи звичку — його переносять у Планері','This block records income or a habit')};
+        return {val:{ds:inp.ds, bid:caSid(f.x), t:String(f.x.t||'')}};
+      },
+      say(v){ return caL('Перенести «'+caFlowTxt(v.t,60)+'» у Вхідні (без часу)','Move “'+caFlowTxt(v.t,60)+'” to the Inbox'); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!=='b') throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
+        const b=f.x, at=f.i, P=plData(); if(!Array.isArray(P.tasks)) P.tasks=[];
+        const reUn=caUnmark(b,v.ds);
+        f.list.splice(at,1);
+        try{ if(typeof reminderTimers!=='undefined'&&reminderTimers['pl_'+b.id]){ clearTimeout(reminderTimers['pl_'+b.id]); delete reminderTimers['pl_'+b.id]; } }catch(_){}
+        let tid='', origin=null;
+        if(b.fromTask){ origin=P.tasks.find(x=>x&&x.id===b.fromTask)||null; if(origin) origin.slotted=false; }
+        if(!origin){
+          const x={ id:'t_'+Date.now()+'_'+caRnd(), scope:'day', t:String(b.t||'').slice(0,200), c:b.c||'val', p:2, tag:'', done:false, open:false, subs:[], inbox:true };
+          if(b.folder) x.folder=b.folder;
+          if(b.link&&b.link.type==='tbl') x.link=Object.assign({},b.link);
+          if(b.link&&b.link.type==='goalstep'&&b.link.goalId) x.goalId=b.link.goalId;
+          if(b._src) x._src=b._src;
+          P.tasks.push(x); tid=x.id;
+        }
+        saveGoals(); caPlanFresh();
+        return { msg:caL('«'+caOne(b.t)+'» — у Вхідних','“'+caOne(b.t)+'” is in the Inbox'), key:tid||String(b.fromTask||''), kind:'t',
+          undo(){ if(!caReady(['goals_data'])) return; const Q=plData();
+            if(tid){ const j=(Q.tasks||[]).findIndex(x=>x&&x.id===tid); if(j<0||Q.tasks[j].done||Q.tasks[j].slotted) return; Q.tasks.splice(j,1); }   // уже поставлена на годину — не чіпаємо
+            else if(b.fromTask){ const o=(Q.tasks||[]).find(x=>x&&x.id===b.fromTask); if(o) o.slotted=true; }
+            const L=plBlocksFor(v.ds); if(!L.some(x=>x&&String(x.id)===v.bid)){ L.splice(Math.min(at,L.length),0,b); try{ if(b.remindAt&&!b.remindFired) plScheduleReminder(b); }catch(_){} }
+            reUn(); saveGoals(); caPlanFresh(); } };
       }
     };
 
@@ -2314,6 +2367,22 @@
       const ready=a.ready?a.ready(inp):true;
       if(!ready||!caReady(a.keys)){ if(!opts.quiet) try{ plToast(caT('wait')); }catch(_){} return {ok:false, why:caT('wait')}; }
       const c=a.check(inp,by);
+      /* шкала часу 2б: людина поставила чи перенесла блок на зайнятий час — замість відмови одна шторка (81-timeline.js):
+         інше вільне вікно · обʼєднати · поруч · у Вхідні. Тихі виклики (пачки, opts.quiet) і ШІ шторки не бачать — лише відмову. */
+      if(c&&c.conflict&&by==='human'&&!opts.quiet&&!opts.noConflict&&(id==='plan.add'||id==='plan.edit')&&typeof window.tlConflict==='function'){
+        const K=c.conflict, all=(()=>{ try{ return plBlocksDisplay(K.ds); }catch(_){ return []; } })();
+        const busy=K.ids.map(x=>all.find(b=>b&&caSid(b)===x)).filter(Boolean);
+        const me=id==='plan.edit'?caPlanFind(inp.ds,inp.blockId):null;
+        const t=id==='plan.add'?String(inp.t||''):String(me&&me.x&&me.x.t||'');
+        const ch=await window.tlConflict({t, ds:K.ds, h:K.h, endH:K.endH, busy, self:id==='plan.edit'?String(inp.blockId):''});
+        if(!ch) return {ok:false, why:caT('cancelled'), cancelled:true};
+        const o2=Object.assign({},opts,{noConflict:true});
+        if(ch.act==='move') return run(id, id==='plan.add'?Object.assign({},inp,{ds:ch.ds, h:ch.h, endH:ch.endH}):Object.assign({},inp,{toDs:ch.ds, h:ch.h, endH:ch.endH}), o2);
+        if(ch.act==='inbox') return id==='plan.add'
+          ? run('plan.add',{t:inp.t, inbox:true, row:inp.row, goalId:inp.goalId}, o2)
+          : run('plan.to_inbox',{ds:inp.ds, blockId:inp.blockId}, o2);
+        return run(id, Object.assign({},inp,{onConflict:ch.act}), o2);
+      }
       if(!c||!c.val){ const why=(c&&c.why)||caT('unknown'); if(!opts.quiet) try{ plToast(why); }catch(_){} return {ok:false, why}; }
       if(by==='flow'||(by==='claude'&&a.ask)){
         // без «Так» людини Флоу нічого не пише (етап 3 підключить сюди інструменти агента)
@@ -2329,7 +2398,7 @@
       }
       try{ window.platform.haptic('light'); }catch(_){}
       // wantUndo — віддати «відкат» тому, хто кликав (скринька Claude, 77-mcp-inbox.js, відкочує всю пачку одним тостом)
-      const out={ok:true, msg:r.msg||'', key:r.key, op:r.op, ids:r.ids};
+      const out={ok:true, msg:r.msg||'', key:r.key, op:r.op, ids:r.ids, kind:r.kind};
       if(opts.wantUndo&&typeof r.undo==='function') out.undo=()=>{ r.undo(); notify(); };
       return out;
     }

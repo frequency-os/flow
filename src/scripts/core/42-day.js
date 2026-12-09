@@ -77,18 +77,41 @@
     saveGoals(); plRerender();
   }
   // перенести справу на інший день (той самий час); повторювана — лише цей раз, нагадування — разом зі справою
-  function dyMoveTo(id,ds,target){
+  /* over (шкала часу, етап 2б, 09.12.2026) — відповідь шторки конфлікту (81-timeline.js):
+     {ok, h, endH} — інше вільне вікно · {ok, mark:'side'|'merge'}. Без over — спершу перевірка перетину на новому дні. */
+  function dyMoveTo(id,ds,target,over){
+    over=over||{};
+    if(over.ok&&over.h!=null&&target===ds){   // вільне вікно випало на той самий день — це просто новий час, через ядро
+      Promise.resolve(window.Core.run('plan.edit',{ds, blockId:String(id), h:over.h, endH:over.endH})).then(()=>plRerender()).catch(()=>{}); return; }
     if(!target||target===ds) return;
+    if(!over.ok&&typeof tlConflict==='function'){
+      const b0=plBlocksFor(ds).find(x=>String(x.id)===String(id));
+      if(b0){ const e0=plBlockEnd(b0), busy=plBusy(target,+b0.h,e0,{who:b0.who});
+        if(busy.length){
+          tlConflict({t:b0.t, ds:target, h:+b0.h, endH:e0, busy}).then(ch=>{
+            if(!ch) return;
+            if(ch.act==='move') dyMoveTo(id,ds,ch.ds,{ok:1, h:ch.h, endH:ch.endH});
+            else if(ch.act==='inbox') Promise.resolve(window.Core.run('plan.to_inbox',{ds, blockId:String(id)})).then(()=>plRerender()).catch(()=>{});
+            else dyMoveTo(id,ds,target,{ok:1, mark:ch.act});
+          });
+          return;
+        } } }
     const old=dyRemove(id,ds); if(!old){ plRerender(); return; }
+    plUnpair(old,ds);   // пішов зі свого часу — пара й «поруч» лишаються там
     const copy=Object.assign({},old,{id:dyNewId(),done:false,remindAt:null,remindFired:false});
     delete copy.fromRecur; delete copy.repeatLabel;
+    if(over.h!=null){ copy.h=over.h; copy.endH=over.endH; }
+    if(over.mark==='side') copy.side=true;
+    if(over.mark==='merge'){ const bz=plBusy(target,+copy.h,plBlockEnd(copy),{});
+      if(bz.length===1&&String(bz[0].id).indexOf('disp_')!==0&&!bz[0].fromRecur&&!plPairMate(target,bz[0])){ const g='g_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); copy.pair=g; bz[0].pair=g; }
+      else copy.side=true; }
     // справа із задачі тижня лишається привʼязаною до неї (dyRemove тимчасово повернув задачу в список)
     if(copy.fromTask){ const t=plData().tasks.find(x=>x.id===copy.fromTask); if(t) t.slotted=true; else delete copy.fromTask; }
     if(copy.remindOffset!=null){ try{ copy.remindAt=new Date(new Date(target+'T00:00:00').getTime()+Math.round(copy.h*3600000)-copy.remindOffset*60000).toISOString(); plScheduleReminder(copy); }catch(_){} }
     plBlocksFor(target).push(copy);
     saveGoals(); plRerender();
     const td=new Date(target+'T12:00:00');
-    plToast('→ «'+(old.t||'Справа')+'» '+(target===dyAddDays(ds,1)?'завтра':DY_DOW[(td.getDay()+6)%7]+', '+td.getDate()+' '+JN_MON[td.getMonth()])+' о '+plHM(old.h));
+    plToast('→ «'+(old.t||'Справа')+'» '+(target===dyAddDays(ds,1)?'завтра':DY_DOW[(td.getDay()+6)%7]+', '+td.getDate()+' '+JN_MON[td.getMonth()])+' о '+plHM(copy.h));
   }
   // шторка вибору дня: сім днів тижня, де лежить base, + наступний понеділок
   function dyDayPicker(title,sub,base,skip,onPick){

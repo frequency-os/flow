@@ -2598,7 +2598,7 @@
       const from=plHMtoDec(fromSel.value), to=plHMtoDec(toSel.value);
       const warnEl=ov.querySelector('#pbOverlapWarn'); if(!warnEl) return;
       if(from==null||to==null){ warnEl.innerHTML=''; return; }
-      const conflict=list.find(x=>x!==b && x.h<to && plBlockEnd(x)>from);
+      const conflict=plBusy(ds,from,to>from?to:to+24,{self:b?b.id:'', who:b?b.who:''})[0];
       warnEl.innerHTML=conflict?`<div class="pl-sheet-sub" style="color:var(--owe)">${plIco('warn',12)} накладається з «${esc(conflict.t)}» (${plHM(conflict.h)}–${plHM(plBlockEnd(conflict))})</div>`:'';
     }
     fromSel.onchange=()=>{ checkOverlap(); };
@@ -2650,14 +2650,35 @@
         try{ if(typeof window.plIcsOpen==='function') window.plIcsOpen({ds, h:h0!=null?h0:(b?b.h:9), endH:h1!=null?h1:null, t, remind:rv===''?null:+rv, id:b&&b.id}); }
         catch(e){ console.error('plIcsOpen',e); }
       }; }
-    ov.querySelector('#pbOk').onclick=()=>{
+    /* over (шкала часу, етап 2б, 09.12.2026) — відповідь шторки конфлікту (81-timeline.js):
+       {ok, h, endH, ds} — інше вільне вікно · {ok, mark:'side'|'merge'} — поруч / спільна картка. Без over — звичайне «Зберегти». */
+    const doSave=(over)=>{
+      over=over||{};
       const t=ov.querySelector('#pbTitle').value.trim();
-      const from=plHMtoDec(fromSel.value), to=plHMtoDec(toSel.value);
+      let from=plHMtoDec(fromSel.value); const to=plHMtoDec(toSel.value);
       if(!t){ ov.querySelector('#pbTitle').focus(); return; }
       if(from==null||to==null){ return; }
       // блок "через північ": якщо кінець < початок — додаємо 24 (наприклад Сон 23:00–05:00 → endH=29)
-      const toNorm = (to<from) ? to+24 : to;
+      let toNorm = (to<from) ? to+24 : to;
       if(toNorm<=from){ return; }
+      if(over.h!=null){ from=over.h; toNorm=over.endH; }
+      // перетин — одне правило (plBusy) і одна шторка; повтор із шаблону — без шторки (лишається попередження вище)
+      const repeatOn=!b&&!!(ov.querySelector('#pbRepeat')&&ov.querySelector('#pbRepeat').value);
+      const timeChanged=!b||from!==+b.h||toNorm!==plBlockEnd(b);
+      if(!over.ok&&!repeatOn&&timeChanged&&typeof tlConflict==='function'){
+        const busy=plBusy(ds,from,toNorm,{self:b?b.id:'', who:b?b.who:''});
+        if(busy.length){
+          tlConflict({t, ds, h:from, endH:toNorm, busy, self:b?b.id:''}).then(ch=>{
+            if(!ch) return;
+            if(ch.act==='move') doSave({ok:1, h:ch.h, endH:ch.endH, ds:ch.ds});
+            else if(ch.act==='inbox'){   // шторку закриваємо лише після успіху — інакше введене не губиться (блок із доходом ядро не пустить)
+              const r=b?window.Core.run('plan.to_inbox',{ds, blockId:String(b.id)}):window.Core.run('plan.add',{t, inbox:true});
+              Promise.resolve(r).then(x=>{ if(x&&x.ok){ close(); plRerender(); } }).catch(()=>{}); }
+            else doSave({ok:1, mark:ch.act});
+          });
+          return;
+        }
+      }
       // зібрати зв'язок
       let link=null; const tp=linkTypeSel.value;
       if(tp==='goalstep' || tp==='habit'){
@@ -2702,9 +2723,26 @@
         if(nb.remindAt) plScheduleReminder(nb);
         list.push(nb);
       }
+      // шкала часу: новий час — блок виходить із пари й «поруч»; далі — вибір зі шторки конфлікту
+      const saved=b||list[list.length-1];
+      if(saved){
+        if(b&&timeChanged) plUnpair(saved,ds);
+        if(over.mark==='side') saved.side=true;
+        if(over.mark==='merge'){ const bz=plBusy(ds,saved.h,plBlockEnd(saved),{self:saved.id});
+          if(bz.length===1&&String(bz[0].id).indexOf('disp_')!==0&&!bz[0].fromRecur&&!plPairMate(ds,bz[0])){ const g='g_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); saved.pair=g; bz[0].pair=g; }
+          else saved.side=true; }   // поки думали, день змінився — хоча б «поруч», а не тихий перетин
+        if(over.ds&&over.ds!==ds){   // вільне вікно іншого дня — переносимо блок туди разом із нагадуванням
+          const i=list.indexOf(saved); if(i>=0) list.splice(i,1);
+          // повтор із шаблону — лише цей раз (як dyRemove): пропуск дня, щоб Планер не поставив його знову
+          if(saved.fromRecur){ if(!Array.isArray(p.recurSkip[ds])) p.recurSkip[ds]=[]; if(!p.recurSkip[ds].includes(saved.fromRecur)) p.recurSkip[ds].push(saved.fromRecur); delete saved.fromRecur; delete saved.repeatLabel; }
+          plBlocksFor(over.ds).push(saved);
+          if(saved.remindOffset!=null){ saved.remindAt=new Date(new Date(over.ds+'T00:00:00').getTime()+Math.round(saved.h*3600000)-saved.remindOffset*60000).toISOString(); saved.remindFired=false; plScheduleReminder(saved); }
+          plToast('→ «'+(saved.t||'Справа')+'» '+(typeof tlDayWord==='function'?tlDayWord(over.ds):over.ds)+' о '+plHM(saved.h)); }
+      }
       saveGoals(); close(); plRerender();
       try{ window.platform.haptic('light'); }catch(_){}
     };
+    ov.querySelector('#pbOk').onclick=()=>doSave(null);
     if(b){ const del=ov.querySelector('#pbDel'); if(del) del.onclick=()=>{
       const i=list.indexOf(b); if(i>=0)list.splice(i,1);
       if(b.fromTask){ const tt=p.tasks.find(x=>x.id===b.fromTask); if(tt) tt.slotted=false; }
