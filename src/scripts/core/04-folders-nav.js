@@ -161,6 +161,8 @@
         if(typeof f.ready==='string'&&/^[a-z]{2,16}$/.test(f.ready)) cfg[k].ready=f.ready;
         // вигляд папки зсередини (15.11.2026, 36-chats.js fhView): лише chat/photo/canvas («Полотно», 18.11.2026); «Документ» — типове, не пишемо
         if(f.view==='chat'||f.view==='photo'||f.view==='canvas') cfg[k].view=f.view;
+        // вигляд і налаштування підпапок (36-chats.js sfClean, 09.12.2026): лише не-типове; пишеться тільки з вибору людини
+        { const sv=(typeof sfClean==='function')?sfClean(f.sv):undefined; if(sv) cfg[k].sv=sv; }
         // пріоритет папки (12.10.2026): лише h/m/l; «без пріоритету» не пишемо
         if(folderPrioOk(f.prio)) cfg[k].prio=f.prio;
         // своя вкладка Огляду (36-chats.js, 21.11.2026): лише в папок, створених у ній; без поля — загальні «Папки»

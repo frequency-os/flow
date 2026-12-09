@@ -488,7 +488,7 @@
   }
   function ghostKill(g){ try{ if(g&&g.parentNode) g.parentNode.removeChild(g); }catch(_){} }
   function clearMarks(){editor.querySelectorAll('.drop-before,.drop-after,.drop-into,.drop-left,.drop-right').forEach(function(el){el.classList.remove('drop-before','drop-after','drop-into','drop-left','drop-right');});
-    document.querySelectorAll('.fhk.fhk-drop').forEach(function(el){el.classList.remove('fhk-drop');});}
+    document.querySelectorAll('.fhk-drop').forEach(function(el){el.classList.remove('fhk-drop');});}
   function dmove(e){
     if(!drag)return;
     var y=e.touches?e.touches[0].clientY:e.clientY,x=e.touches?e.touches[0].clientX:e.clientX;
@@ -509,7 +509,7 @@
     /* (08.12.2026) блок над кружечком підпапки (.fhk над документом) — скидання в цю підпапку; привид pointer-events:none, тож точка бачить плитку.
        Плитки «＋ Підпапка» (.add) не ціль. Поки над плиткою — лінії до/після не показуємо */
     drag.folder=null;
-    try{ var fe=document.elementFromPoint(x,y), ft=fe&&fe.closest&&fe.closest('.fhk[data-fhk]');
+    try{ var fe=document.elementFromPoint(x,y), ft=fe&&fe.closest&&fe.closest('[data-fhk]');
       if(ft&&!ft.classList.contains('add')&&ft.dataset.fhk){ ft.classList.add('fhk-drop'); drag.folder=ft.dataset.fhk; drag.target=null; drag.mode=null; return; } }catch(_){}
     /* дошка віджетів — окремий світ: текст у неї не падає, а віджет не випадає з неї (19.11.2026) */
     var wbOwn=drag.row.closest('.pg-board.wboard');
