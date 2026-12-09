@@ -1,0 +1,42 @@
+  /* ════════ Капсула запису голосу (14a-voice.js Voice.capsule, 09.12.2026) ════════
+     Одна темна смужка для Спарка, Каналу й Щоденника: крапка · таймер · смужки · ✕ · ✓.
+     Темна в обох темах — щоб «іде запис» читалось одразу; у чорній темі тонка рамка відділяє від фону. */
+  .vcap{display:flex;align-items:center;gap:10px;height:54px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:27px;
+    background:#15161a;color:#fff;border:1px solid rgba(255,255,255,.08);animation:vcapIn .22s ease-out;}
+  @keyframes vcapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .vcap-dot{width:10px;height:10px;border-radius:50%;background:#ff4d4f;flex:none;animation:vcapDot 1s steps(1) infinite;}
+  @keyframes vcapDot{50%{opacity:.25}}
+  .vcap-tm{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;min-width:36px;}
+  .vcap-bars{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;overflow:hidden;}
+  .vcap-bars i{display:block;width:3px;height:22px;border-radius:2px;background:#8c86f0;transform:scaleY(.3);animation:vcapBar .9s ease-in-out infinite;}
+  .vcap-bars i:nth-child(2n){animation-delay:.15s}.vcap-bars i:nth-child(3n){animation-delay:.3s}.vcap-bars i:nth-child(5n){animation-delay:.45s}
+  @keyframes vcapBar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+  .vcap-st{display:none;flex:1;font-size:13px;font-weight:800;color:#c9c6ff;text-align:center;}
+  .vcap[data-st="refine"] .vcap-bars{display:none;}
+  .vcap[data-st="refine"] .vcap-st{display:block;}
+  .vcap button{width:42px;height:42px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;}
+  .vcap .vcap-x{background:rgba(255,255,255,.14);}
+  .vcap .vcap-ok{background:var(--accent,#5b54e0);}
+  .vcap button:disabled{opacity:.5;cursor:default;}
+  .vcap button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){ .vcap,.vcap-dot,.vcap-bars i{animation:none;} .vcap-bars i{transform:scaleY(.5);} }
+
+  /* Спарк: під час запису капсула стоїть над полем, «＋» і мікрофон ховаємо (поле показує живий текст) */
+  .aiscr .ai-dock > .vcap{margin:0 0 8px;}
+  .ai-in.ai-dict-cap .ai-plusb,.ai-in.ai-dict-cap #aiMic{display:none;}
+  /* Канал */
+  #chComposer > .vcap{margin:0 0 8px;}
+  #chComposer.ch-dict-cap .ch-mic{display:none;}
+  /* Щоденник: капсула на місці рядка «Розказати голосом» + перемикач «Зберегти й голос» */
+  .dia-mic-row .vcap{flex:1;}
+  .dia-mic-row.dia-dict > :not(.vcap){display:none;}
+  .dia-keep{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:6px;padding:0 2px;border:0;background:none;
+    color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+  .dia-keep[hidden]{display:none;}
+  .dia-keep b{display:block;font-size:14px;font-weight:800;}
+  .dia-keep small{display:block;font-size:12px;font-weight:600;color:var(--muted);}
+  .dia-keep .dia-keep-sw{margin-left:auto;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s;}
+  .dia-keep .dia-keep-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;}
+  .dia-keep[aria-checked="true"] .dia-keep-sw{background:var(--accent);}
+  .dia-keep[aria-checked="true"] .dia-keep-sw::after{left:21px;}
+  .dia-keep:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px;}

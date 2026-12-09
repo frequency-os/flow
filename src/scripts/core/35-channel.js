@@ -16,7 +16,7 @@
   let chFeedTail=null;     // хвіст намальованої стрічки: куди і з якою датою дописувати (chAppendFeed)
   let chOrigin=null;       // звідки прийшли: {scr:'home'} | {scr:'page', key:папка}
   let chMode='note';       // що створить рядок вводу: 'note' | 'task'
-  let chRec=null, chStream=null; // диктування
+  // диктування — спільна капсула (chCap нижче, біля chVoice)
   let chLongPressed=false; // довге утримання чипа: не вважати тапом
   let chAiBusy=false;      // AI-підсумок уже в дорозі — повторний тап ігноруємо
 
@@ -660,36 +660,28 @@
       img.src=rd.result; };
     rd.readAsDataURL(file);
   }
-  /* диктування: запис у браузері, розпізнавання — спільна window.__flowTranscribe */
-  async function chVoice(){
-    const comp=document.getElementById('chComposer');
-    if(chRec){ try{ chRec.stop(); }catch(_){} return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ chToast('⚠️ Мікрофон недоступний'); return; }
-    try{
-      chStream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      chRec=new MediaRecorder(chStream,mime?{mimeType:mime}:undefined);
-      const parts=[];
-      chRec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) parts.push(ev.data); };
-      chRec.onstop=async()=>{
-        try{ chStream.getTracks().forEach(x=>x.stop()); }catch(_){}
-        const blob=new Blob(parts,{type:mime||'audio/mp4'});
-        chRec=null; chStream=null; comp.classList.remove('live');
-        if(blob.size<1200){ chToast('🎙 Закоротко'); return; }
-        const tr=window.__flowTranscribe;
-        if(typeof tr!=='function'){ chToast('⚠️ Розпізнавання недоступне'); return; }
-        chToast('🎙 Розпізнаю…');
-        let txt=''; try{ txt=await tr(blob); }catch(_){ txt=''; }
-        if(!txt){ chToast('⚠️ Не розчув'); return; }
-        const inp=document.getElementById('chInput');
-        inp.value=(inp.value?inp.value.replace(/\s+$/,'')+' ':'')+txt;
-        chAutoGrow(); chSyncSend(); try{ inp.focus(); }catch(_){}
-      };
-      chRec.start(); comp.classList.add('live');
-      chToast('🎙 Говори — тапни ще раз, щоб зупинити');
-    }catch(err){ chRec=null; chStream=null; chToast('⚠️ Мікрофон недоступний'); }
+  /* диктування (09.12.2026): спільна капсула Voice.capsule — живий текст у полі, ✕ / ✓, без чекання тиші.
+     Без живого розпізнавача (Mac, без згоди на AI) — запис → ✓ → Whisper, як раніше. Текст сам не відправляється. */
+  let chCap=null;
+  function chVoice(){
+    const comp=document.getElementById('chComposer'), inp=document.getElementById('chInput');
+    if(chCap){ chCap.stop(); return; }
+    if(!comp||!inp) return;
+    if(!window.Voice||!window.Voice.capsule){ chToast('⚠️ Мікрофон недоступний'); return; }
+    const base=inp.value.replace(/\s+$/,'');
+    const put=t=>{ inp.value=(base&&t?base+' ':base)+t; chAutoGrow(); };
+    const end=()=>{ chCap=null; comp.classList.remove('ch-dict-cap'); inp.readOnly=false; chSyncSend(); };
+    const liveOk=typeof window.aiAllowed==='function'&&window.aiAllowed();   // живий текст — лише коли згода точно є
+    comp.classList.add('ch-dict-cap'); inp.readOnly=true;
+    chCap=window.Voice.capsule({
+      mount:comp, before:comp.firstElementChild, live:liveOk,
+      onText:put,
+      onError:m=>chToast(m),
+      onCancel:()=>{ end(); inp.value=base; chAutoGrow(); },
+      onDone:t=>{ end(); if(t) put(t); try{ inp.focus(); }catch(_){} }
+    });
+    if(!chCap) end();
   }
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&chRec){ try{ chRec.stop(); }catch(_){} } });
 
   /* ── шторка (проста, своя) ── */
   function chSheet(title, rowsHtml, bind){

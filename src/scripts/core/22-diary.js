@@ -196,6 +196,8 @@
     const micEl=document.getElementById('diaMicBtn');
     const moodEl=document.getElementById('diaMoodRow');
     if(!dEl||!inp||!listEl) return;
+    // день змінили посеред голосового запису — запис скасовуємо, щоб текст одного дня не ліг у поле іншого (рецензія даних 09.12)
+    if(diaRec&&diaRecDs!==diaSelDate){ try{ diaRec.cancel(); }catch(_){} }
     const isToday = diaSelDate===plTodayStr();
     dEl.textContent = diaDayTitle(diaSelDate);
     const qEl=document.getElementById('diaQ'); if(qEl) qEl.textContent=diaQuestion(diaSelDate);
@@ -937,42 +939,78 @@
   }
 
   // 🎙 голосовий запис для поточного відкритого дня (той самий підхід, що й у «Ранковому ритуалі»)
-  let diaRec=null, diaRecT=null, diaRecSec=0;
+  /* «Розказати голосом» (09.12.2026, рішення Ярослава, макет екран 10): голос стає ТЕКСТОМ запису дня —
+     слова йдуть у поле, поки людина говорить (спільна капсула Voice.capsule), ✓ — зберегти, ✕ — повернути як було.
+     Звук — лише якщо ввімкнено «Зберегти й голос» (налаштування цього пристрою, dia_keep_voice).
+     Навіщо: текст видно в пошуку, його читають ментор і аналіз тижня, і синк легший (звук — base64 у записі).
+     Пишемо лише в прочитане сховище: інакше заглушка затре справжні записи (як і решта Щоденника). */
+  let diaRec=null, diaRecDs='';   // поточна капсула і день, за який вона пише; renderDiary показує стан кнопки за нею
   function diaFmtDur(sec){ sec=Math.max(0,sec|0); return (sec/60|0)+':'+String(sec%60).padStart(2,'0'); }
   function diaPlayAudio(a){ try{ const au=new Audio(a); au.play().catch(()=>{}); }catch(_){} }
-  async function diaRecord(){
-    if(diaRec){ try{ diaRec.stop(); }catch(_){} return; }
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      diaRec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-      const chunks=[]; diaRecSec=0;
-      diaRec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-      diaRec.onstop=()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        clearInterval(diaRecT); const sec=diaRecSec; const mt=diaRec.mimeType||'audio/mp4'; diaRec=null;
-        const tm=document.getElementById('diaRecTm'); if(tm) tm.textContent='';
-        const blob=new Blob(chunks,{type:mt});
-        if(blob.size<1200){ try{ flowAlert('🎙 Закоротко, спробуй ще раз.'); }catch(_){} renderDiary(); return; }
-        const fr=new FileReader();
-        fr.onload=()=>{
-          const rec={a:fr.result,dur:sec};
-          const e2=diaryEntries[diaSelDate]||{text:'',ts:Date.now()};
-          e2.audio=rec; e2.ts=Date.now();
-          diaryEntries[diaSelDate]=e2;
-          saveDiaryEntries(); renderDiary();
-          try{ window.platform.haptic('medium'); }catch(_){}
-        };
-        fr.readAsDataURL(blob);
-      };
-      diaRec.start();
-      diaRecT=setInterval(()=>{ diaRecSec++; const t=document.getElementById('diaRecTm'); if(t) t.textContent='● '+diaFmtDur(diaRecSec); },1000);
-      renderDiary();
-      try{ flowAlert('🎙 Говори — тап ще раз, щоб зупинити'); }catch(_){}
-    }catch(e){ diaRec=null; try{ flowAlert('⚠️ Нема доступу до мікрофона'); }catch(_){} }
+  const DIA_KEEP_KEY='dia_keep_voice';
+  function diaKeepOn(){ try{ return localStorage.getItem(DIA_KEEP_KEY)==='1'; }catch(_){ return false; } }
+  function diaKeepPaint(){
+    const row=document.querySelector('#scr-diary .dia-mic-row'); if(!row) return;
+    let b=document.getElementById('diaKeepBtn');
+    if(!b){ b=document.createElement('button'); b.type='button'; b.id='diaKeepBtn'; b.className='dia-keep'; b.setAttribute('role','switch');
+      b.onclick=()=>{ try{ localStorage.setItem(DIA_KEEP_KEY,diaKeepOn()?'0':'1'); }catch(_){} diaKeepPaint(); };
+      row.insertAdjacentElement('afterend',b); }
+    const on=diaKeepOn();
+    b.setAttribute('aria-checked',String(on));
+    b.innerHTML='<span><b>Зберегти й голос</b><small>'+(on?'збережу і текст, і звук запису':'лише текст — легше для синку')+'</small></span><span class="dia-keep-sw" aria-hidden="true"></span>';
+  }
+  function diaDiaryReady(){ return !(typeof window.storeKeyReady==='function'&&window.storeKeyReady(DIARY_KEY)!==true); }
+  function diaRecord(){
+    if(diaRec){ diaRec.stop(); return; }
+    const inp=document.getElementById('diaInput'), row=document.querySelector('#scr-diary .dia-mic-row');
+    if(!inp||!row) return;
+    if(!window.Voice||!window.Voice.capsule){ try{ flowAlert('⚠️ Нема доступу до мікрофона'); }catch(_){} return; }
+    const ds=diaSelDate, base=inp.value.replace(/\s+$/,'');
+    if(diaSaveTimer){ clearTimeout(diaSaveTimer); diaSaveTimer=null; if(base.trim()) diaVoiceSave(ds,base,null,0,true); }   // недозбережений набраний текст — спершу зберегти
+    const join=t=>(base&&t?base+' ':base)+t;
+    // перемкнули день посеред диктовки — поле іншого дня не чіпаємо; текст ляже в день, де почали (рецензія 09.12)
+    const put=t=>{ if(diaSelDate===ds) inp.value=join(t); };
+    const end=()=>{ diaRec=null; row.classList.remove('dia-dict'); inp.readOnly=false; const k=document.getElementById('diaKeepBtn'); if(k) k.hidden=false; };
+    // AI для Щоденника: загальна згода І розділ «Щоденник» увімкнений. Інакше — лише звук, як було раніше:
+    // голос не йде ні розпізнавачу Apple/Google, ні Whisper (рецензія безпеки 09.12)
+    const diaryAi=typeof window.aiAllowed==='function'&&window.aiAllowed('diary');
+    if(!diaryAi){ try{ flowAlert('AI для Щоденника вимкнено — збережу лише голос, без тексту'); }catch(_){} }
+    row.classList.add('dia-dict'); inp.readOnly=true;
+    { const k=document.getElementById('diaKeepBtn'); if(k) k.hidden=true; }
+    diaRecDs=ds;
+    diaRec=window.Voice.capsule({
+      mount:row, live:diaryAi, noAI:!diaryAi,
+      onText:put,
+      onError:m=>{ try{ flowAlert(m); }catch(_){} },
+      onCancel:()=>{ end(); if(diaSelDate===ds) inp.value=base; },
+      onDone:(t,blob,sec)=>{ end(); if(t) put(t); diaVoiceSave(ds,t?join(t):'',(diaKeepOn()||!diaryAi)?blob:null,sec); }
+    });
+    if(!diaRec){ end(); return; }
+    // рядок мікрофона низько на екрані — під нижньою панеллю й котиком; капсулу показуємо посередині
+    try{ diaRec.el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){ try{ diaRec.el.scrollIntoView(); }catch(__){} }
+  }
+  function diaVoiceSave(ds,text,blob,sec,quiet){
+    if(!diaDiaryReady()){ try{ flowAlert('Щоденник ще звіряється з хмарою — текст лишився в полі, збережу, щойно зміниш його'); }catch(_){} return; }
+    const v=String(text||'');
+    const prev=diaryEntries[ds];
+    if(v.trim()&&v!==((prev&&prev.text)||'')){
+      diaryEntries[ds]=Object.assign(prev||{},{text:v,ts:Date.now()});
+      if(diaInsights.mood&&diaInsights.mood[ds]){ delete diaInsights.mood[ds]; saveDiaInsights(); }   // текст змінився — стара оцінка настрою вже не та
+      saveDiaryEntries();
+    }
+    if(blob&&blob.size>=1200){
+      const fr=new FileReader();
+      fr.onload=()=>{ if(!diaDiaryReady()) return;
+        const e2=diaryEntries[ds]||{text:'',ts:Date.now()};
+        e2.audio={a:fr.result,dur:sec|0}; e2.ts=Date.now(); diaryEntries[ds]=e2;
+        saveDiaryEntries(); if(diaSelDate===ds) renderDiary(); };
+      fr.readAsDataURL(blob);
+    } else if(diaSelDate===ds&&!quiet) renderDiary();
+    if(!quiet) try{ window.platform.haptic('medium'); }catch(_){}
   }
   window.diaRecord=diaRecord;
   { const b=document.getElementById('diaMicBtn'); if(b) b.onclick=diaRecord; }
+  try{ diaKeepPaint(); }catch(_){}
 
   // 🎙 голос у зошиті: стоп → НОВИЙ запис зошита з аудіо (+текст з поля, якщо був)
   let diaBookRec=null, diaBookRecT=null, diaBookRecSec=0;

@@ -1838,50 +1838,42 @@
      говорить; ✓ (та сама кнопка мікрофона) — кінець, ✕ — скасувати. Текст НЕ відправляється сам:
      людина бачить, виправляє і надсилає. Раніше: запис наосліп → 1,7 с тиші → Whisper → одразу в чат. */
   let aiDict=null, aiDictBase='';
+  /* 09.12.2026 (капсула, макет екран 9): під час запису над полем — спільна капсула Voice.capsule
+     (крапка · таймер · смужки · ✕ · ✓), поле показує живий текст, «＋» і мікрофон сховані. */
   function aiMicUI(st){
     const b=document.getElementById('aiMic'), row=b&&b.closest('.ai-in'), inp=document.getElementById('aiInput');
     if(!b||!row) return;
     const on=st==='listen'||st==='refine';
-    b.classList.toggle('rec',st==='listen');
-    row.classList.toggle('ai-dict',on);
-    row.dataset.st=st==='refine'?'Уточнюю текст…':st==='listen'?'Слухаю… натисни ✓, коли договориш':'';
-    b.innerHTML=st==='listen'?aiIco('check',18):AI_SVG.mic;
-    b.setAttribute('aria-label',st==='listen'?'Готово — зупинити диктовку':'Диктувати');
-    b.disabled=st==='refine';
-    if(inp){ inp.readOnly=on; if(st==='listen'&&!inp.value) inp.placeholder='Говори…'; }
-    let x=document.getElementById('aiDictX');
-    if(on&&!x){
-      x=document.createElement('button'); x.id='aiDictX'; x.className='ai-mic'; x.type='button';
-      x.setAttribute('aria-label','Скасувати диктовку'); x.innerHTML=aiIco('x',17);
-      x.onclick=e=>{ e.stopPropagation(); if(aiDict) aiDict.cancel(); const i=document.getElementById('aiInput'); if(i) i.value=aiDictBase; };
-      row.insertBefore(x,row.firstChild);
-    } else if(!on&&x) x.remove();
+    row.classList.toggle('ai-dict-cap',on);
+    if(inp){ inp.readOnly=on; if(on&&!inp.value) inp.placeholder='Говори…'; }
   }
   function aiMicToggle(){
     aiSpeakStop();
     if(aiDict){ aiDict.stop(); return; }
-    if(!window.Voice){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
-    const inp=document.getElementById('aiInput');
+    if(!window.Voice||!window.Voice.capsule){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
+    const inp=document.getElementById('aiInput'), row=inp&&inp.closest('.ai-in'), dock=row&&row.parentElement;
+    if(!dock) return;
     aiDictBase=inp?String(inp.value||'').trim():'';
     const put=t=>{ const i=document.getElementById('aiInput'); if(!i) return;
       i.value=(aiDictBase&&t?aiDictBase+' ':aiDictBase)+t;
       try{ i.scrollLeft=i.scrollWidth; }catch(_){} };
+    const end=()=>{ aiDict=null; aiMicUI('idle');
+      const i=document.getElementById('aiInput'); if(!i) return null;   // чат уже закрили
+      i.placeholder=aiInputPh(); return i; };
     // без згоди на AI голос не йде ні до Apple/Google (живий розпізнавач), ні до Whisper:
     // живий шлях вимкнено, а запис піде через aiFetch — там і спитає згоду (рецензія 09.12)
-    const liveOk=!(typeof window.aiAllowed==='function'&&!window.aiAllowed());
-    aiDict=window.Voice.dictate({
-      live:liveOk,
+    const liveOk=typeof window.aiAllowed==='function'&&window.aiAllowed();   // живий текст — лише коли згода точно є
+    aiMicUI('listen');
+    aiDict=window.Voice.capsule({
+      mount:dock, before:row, live:liveOk,
       onText:put,
-      onState:st=>aiMicUI(st),
       onError:msg=>{ try{ plToast(msg); }catch(_){} },
-      onDone:t=>{
-        aiDict=null; aiMicUI('idle');
-        const i=document.getElementById('aiInput'); if(!i) return;   // чат уже закрили
+      onCancel:()=>{ const i=end(); if(i) i.value=aiDictBase; },
+      onDone:t=>{ const i=end(); if(!i) return;
         if(t) put(t);
-        i.placeholder=aiInputPh();
-        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){}
-      }
+        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){} }
     });
+    if(!aiDict){ aiMicUI('idle'); }
   }
   /* ══════════ «РОЗМОВА ГОЛОСОМ» (09.12.2026, план Спарка, макет V9RuEHuxtar5487iUxZra7 екран 7) ══════════
      Екран поверх чату: слухаю → думаю → говорю → знову слухаю.

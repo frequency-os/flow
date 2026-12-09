@@ -32,7 +32,8 @@
       o = o || {};
       if(cur) cur.cancel();
       const S = {
-        live: LIVE_OK && o.live !== false,
+        live: LIVE_OK && o.live !== false && !o.noAI,
+        noAI: !!o.noAI,   // лише записати звук: AI для цього розділу вимкнено (Щоденник, рецензія 09.12)
         text: '',            // підтверджені шматки фраз (Safari після паузи починає нову)
         interim: '',
         rec: null, stream: null, mrec: null, chunks: [], mime: '',
@@ -46,10 +47,10 @@
         S.stream = null;
       }
       function wakeResume(){ try{ if(window.__fdWake) window.__fdWake.resume(); }catch(_){} }
-      function finish(text){
+      function finish(text, blob){
         if(S.done) return; S.done = true;
         releaseMic(); if(cur === api) cur = null;
-        emit('onState', 'idle'); emit('onDone', String(text || '').trim());
+        emit('onState', 'idle'); emit('onDone', String(text || '').trim(), blob || null);   // blob — записаний звук, якщо був (для «Зберегти й голос» у Щоденнику)
         wakeResume();
       }
 
@@ -74,6 +75,8 @@
       }
       async function whisper(blob, quiet){
         if(!blob || blob.size < 1200 || typeof window.__flowTranscribe !== 'function') return '';
+        // тихе уточнення не відкриває шторку згоди: нема згоди на AI — лишається текст розпізнавача телефона
+        if(quiet && typeof window.aiAllowed === 'function' && !window.aiAllowed()) return '';
         try{ return String(await window.__flowTranscribe(blob, { quiet, lang: vLang() }) || '').trim(); }catch(_){ return ''; }
       }
 
@@ -123,7 +126,7 @@
         if(!blob){ finish(live); return; }
         emit('onState', 'refine');
         const w = await whisper(blob, true);
-        finish(w || live);
+        finish(w || live, blob);
       }
 
       /* ── запасний шлях: лише запис, текст після ✓ ── */
@@ -149,10 +152,11 @@
         (async () => {
           const blob = await stopRecorder(); releaseMic();
           if(!blob || blob.size < 1200){ emit('onError', '🎙 Занадто коротко — спробуй ще'); finish(''); return; }
+          if(S.noAI){ finish('', blob); return; }   // без AI — лише звук, текст не розпізнаємо
           emit('onState', 'refine');
           const t = await whisper(blob, false);
           if(!t) emit('onError', '🎙 Не розчув — скажи ще раз');
-          finish(t);
+          finish(t, blob);
         })();
       }
       function cancel(){
@@ -186,5 +190,43 @@
     // диктовка не пише у фоні: згорнули застосунок — зупиняємо, текст, що вже почули, лишається
     document.addEventListener('visibilitychange', () => { if(document.hidden && cur) cur.stop(); });
 
-    window.Voice = { dictate, liveSupported: LIVE_OK, active: () => !!cur };
+
+    /* ══════ Капсула запису — одна для всіх екранів (09.12.2026, макет V9RuEHuxtar5487iUxZra7, екран 9) ══════
+       Темна смужка: червона крапка · таймер · смужки голосу · ✕ · ✓. Екран кладе її, куди треба (o.mount),
+       і отримує текст: onText — живий, поки говорять; onDone(text, blob) — після ✓; onCancel — після ✕.
+       Смужки — лише знак «я слухаю», а не справжня гучність. Капсула сама прибирається після кінця. */
+    function capsule(o){
+      o = o || {};
+      const T = (uk, en) => vLang() === 'en' ? en : uk;
+      const el = document.createElement('div');
+      el.className = 'vcap'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', T('Запис голосу', 'Voice recording'));
+      const I = d => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+      el.innerHTML = '<span class="vcap-dot" aria-hidden="true"></span><span class="vcap-tm">0:00</span>'
+        + '<span class="vcap-bars" aria-hidden="true">' + '<i></i>'.repeat(12) + '</span>'
+        + '<span class="vcap-st" aria-live="polite"></span>'
+        + '<button type="button" class="vcap-x" aria-label="' + T('Скасувати запис', 'Cancel recording') + '">' + I('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>'
+        + '<button type="button" class="vcap-ok" aria-label="' + T('Готово — зупинити запис', 'Done — stop recording') + '">' + I('<path d="M5 12l5 5 9-10"/>') + '</button>';
+      const host = o.mount; if(!host){ return null; }
+      if(o.before && o.before.parentNode === host) host.insertBefore(el, o.before); else host.appendChild(el);
+      let sec = 0, gone = false;
+      const tm = el.querySelector('.vcap-tm'), st = el.querySelector('.vcap-st');
+      const tick = setInterval(() => { sec++; tm.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        // екран сховали чи прибрали (перейшли деінде) — запис не має тривати за кадром: скасовуємо, мікрофон відпускаємо
+        if(!el.isConnected || !el.getClientRects().length){ el.dataset.cancel = '1'; d.cancel(); } }, 1000);
+      const drop = () => { if(gone) return; gone = true; clearInterval(tick); el.remove(); };
+      const call = (fn, ...a) => { try{ if(typeof o[fn] === 'function') o[fn](...a); }catch(err){ console.error('vcap ' + fn, err); } };
+      const d = dictate({
+        live: o.live, noAI: o.noAI,
+        onText: t => call('onText', t),
+        onState: s => { el.dataset.st = s; if(s === 'refine'){ st.textContent = T('Уточнюю…', 'Refining…'); el.querySelector('.vcap-ok').disabled = true; } call('onState', s); },
+        onError: m => call('onError', m),
+        onDone: (t, blob) => { const cancelled = el.dataset.cancel === '1'; drop(); if(cancelled) call('onCancel'); else call('onDone', t, blob, sec); }
+      });
+      el.querySelector('.vcap-x').onclick = e => { e.stopPropagation(); el.dataset.cancel = '1'; d.cancel(); };
+      el.querySelector('.vcap-ok').onclick = e => { e.stopPropagation(); d.stop(); };
+      try{ el.querySelector('.vcap-ok').focus({ preventScroll: true }); }catch(_){}
+      return { el, stop: () => d.stop(), cancel: () => { el.dataset.cancel = '1'; d.cancel(); }, get live(){ return d.live; } };
+    }
+
+    window.Voice = { dictate, capsule, liveSupported: LIVE_OK, active: () => !!cur };
   })();
