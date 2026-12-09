@@ -1,59 +1,55 @@
   /* ============ ВІДЖЕТИ «ГРОШІ» (48-widgets.js): вигляд A «Плитки», як віджети iPhone ============ */
-  .wg-home{margin:4px 0 14px;}
+  .wg-home{margin:var(--sp-1) 0 var(--sp-4);}
   .wg-home[hidden]{display:none;}
-  .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-  @media (min-width:900px){ .wg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;} }   /* 2+1 · 1+2 — без дірок */
+  .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);}
+  @media (min-width:900px){ .wg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3);} }   /* 2+1 · 1+2 — без дірок */
   .wg-grid .wg-host:has(.wg-t.wide){grid-column:span 2;}
   .wg-host{min-width:0;}
-  .pgwg{padding:4px 0;}
+  .pgwg{padding:var(--sp-1) 0;}
   .pgwg .wg-t{max-width:520px;}
-  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:13px 13px 12px;border-radius:var(--r-block,20px);color:#fff;
-    display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 24px rgba(0,0,0,.18);}
+  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:var(--sp-3);border-radius:var(--r-card);color:#fff;
+    display:flex;flex-direction:column;gap:var(--sp-1);box-shadow:var(--sh-2);}
   .wg-t::after{content:"";position:absolute;right:-36px;top:-36px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
-  .wg-t.c-wallet{background:linear-gradient(135deg,#3a4cff,#7f8cff 50%,#c48cff);}
   .wg-t.c-mission{background:linear-gradient(135deg,color-mix(in srgb,var(--mc,#34c77b) 78%,#000),var(--mc,#34c77b));}
-  .wg-t.c-env{background:linear-gradient(135deg,#f0b429,#ff9f43);color:#241500;}
-  .wg-t.c-debt{background:linear-gradient(135deg,#ff4d6d,#ff7a59);}
-  .wg-t.c-in{background:linear-gradient(135deg,#0f9d77,#34c77b);}
-  .wg-t.c-out{background:linear-gradient(135deg,#d9480f,#ff7a59);}
-  .wg-t.c-work{background:linear-gradient(135deg,#3a7bd5,#4ecdc4);}
   .wg-t.c-none{background:var(--card);color:var(--muted);border:1px solid var(--line);}
   /* весь віджет — одна велика ціль тапу; кнопки й рядки лежать вище за неї */
   .wg-hit{all:unset;position:absolute;inset:0;cursor:pointer;z-index:0;border-radius:inherit;}
   .wg-hit:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
   .wg-t>*:not(.wg-hit){position:relative;z-index:1;}
   .wg-t>span:not(.wg-acts):not(.wg-foot):not(.wg-two):not(.wg-bar),.wg-t>b,.wg-t>small{pointer-events:none;}
-  .wg-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px;}
-  .wg-big{font-size:26px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
-  .wg-big.sm{font-size:17px;}
-  .wg-t small{font-size:12px;font-weight:600;opacity:.88;color:inherit;line-height:1.3;}
-  .wg-t small.wg-pz{opacity:1;font-weight:800;}
-  .wg-bar{display:block;height:7px;border-radius:9px;background:rgba(0,0,0,.2);overflow:hidden;margin-top:auto;}
+  .wg-h{font-size:var(--fz-cap);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px;}
+  .wg-big{font-size:var(--fz-title);font-weight:var(--fw-bold);line-height:var(--lh-tight);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .wg-big.sm{font-size:var(--fz-head);}
+  .wg-t small{font-size:var(--fz-cap);font-weight:var(--fw-reg);opacity:.88;color:inherit;line-height:1.3;}
+  .wg-t small.wg-pz{opacity:1;font-weight:var(--fw-bold);}
+  .wg-bar{display:block;height:8px;border-radius:var(--r-pill);background:rgba(0,0,0,.2);overflow:hidden;margin-top:auto;}
   .wg-bar i{display:block;height:100%;background:currentColor;opacity:.85;border-radius:inherit;}
   .wg-bar i.over{background:#fff;opacity:1;box-shadow:0 0 0 2px #ff4d6d inset;}
-  .wg-foot{display:flex;align-items:flex-end;gap:8px;margin-top:auto;}
-  .wg-rings{display:flex;gap:7px;flex:1;min-width:0;}
+  .wg-foot{display:flex;align-items:flex-end;gap:var(--sp-2);margin-top:auto;}
+  .wg-rings{display:flex;gap:var(--sp-2);flex:1;min-width:0;}
   .wg-r{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;}
   .wg-r{--sz:40px;}
   .wg-r::before{content:"";width:var(--sz);height:var(--sz);border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);
     -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);}
-  .wg-r em{position:absolute;top:calc(var(--sz)/2 - 7px);font-style:normal;font-size:10px;font-weight:800;}
+  .wg-r em{position:absolute;top:calc(var(--sz)/2 - 7px);font-style:normal;font-size:10px;font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
   .wg-r{position:relative;}
   .wg-r small{font-size:10px;opacity:.85;}
-  .wg-fact{display:flex;gap:10px;font-size:14px;font-weight:800;flex:1;pointer-events:none;}
-  .wg-acts{display:flex;gap:6px;flex:none;}
+  .wg-fact{display:flex;gap:var(--sp-3);font-size:var(--fz-body);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;flex:1;pointer-events:none;}
+  .wg-acts{display:flex;gap:var(--sp-2);flex:none;}
   .wg-acts button,.wg-li,.wg-cfg,.wg-rules{all:unset;box-sizing:border-box;cursor:pointer;}
-  .wg-acts button{min-width:44px;min-height:44px;padding:0 10px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.24);font-size:18px;font-weight:800;}
-  .wg-acts.one{margin-top:auto;} .wg-acts.one button{flex:1;font-size:14px;min-height:40px;}
+  .wg-acts button{min-width:var(--tap);min-height:var(--tap);padding:0 var(--sp-3);display:grid;place-items:center;border-radius:var(--r-ctl);background:rgba(255,255,255,.24);font-size:var(--fz-head);font-weight:var(--fw-bold);
+    transition:transform var(--t-fast) var(--ease-out);}
+  .wg-acts button:active{transform:scale(.94);}
+  .wg-acts.one{margin-top:auto;} .wg-acts.one button{flex:1;font-size:var(--fz-cap);min-height:var(--tap);}
   .wg-t.c-env .wg-acts button{background:rgba(0,0,0,.12);}
-  .wg-li{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:30px;padding:3px 8px;margin:0 -4px;border-radius:10px;font-size:13px;font-weight:700;background:rgba(0,0,0,.08);}
+  .wg-li{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:var(--tap);padding:0 var(--sp-2);margin:0 calc(var(--sp-1) * -1);border-radius:var(--r-ctl);font-size:var(--fz-cap);font-weight:var(--fw-bold);background:rgba(0,0,0,.08);}
   .wg-li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .wg-li b{flex:none;font-variant-numeric:tabular-nums;}
-  .wg-li i{font-style:normal;color:#9a1b00;font-weight:800;}
-  .wg-li+.wg-li{margin-top:2px;} .wg-t.c-env .wg-big{margin-bottom:auto;}
-  .wg-two{display:flex;align-items:flex-end;gap:10px;margin-top:auto;}
+  .wg-li i{font-style:normal;color:#9a1b00;font-weight:var(--fw-bold);}
+  .wg-li+.wg-li{margin-top:var(--sp-1);} .wg-t.c-env .wg-big{margin-bottom:auto;}
+  .wg-two{display:flex;align-items:flex-end;gap:var(--sp-3);margin-top:auto;}
   .wg-two>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;pointer-events:none;}
-  .wg-rules{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-height:44px;justify-content:center;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.2);}
-  .wg-rules b{font-size:14px;font-weight:800;} .wg-rules small{font-size:11px;}
+  .wg-rules{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-height:var(--tap);justify-content:center;padding:var(--sp-1) var(--sp-3);border-radius:var(--r-ctl);background:rgba(255,255,255,.2);}
+  .wg-rules b{font-size:var(--fz-cap);font-weight:var(--fw-bold);} .wg-rules small{font-size:var(--fz-cap);}
   /* сторінка папки: старий фінансовий віджет — заглушка до прибирання */
   .pg-oldw{padding:10px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.45;}
   .pg-oldw b{color:var(--text);}
@@ -331,17 +327,19 @@
      Лише вигляд: одна скляна поверхня для «Даних» і «Грошей». Колір віджета тепер акцент (--wc у «Грошей», --fc у «Даних»),
      а не заливка на весь віджет. Подвійний клас .wg-t.wg-t — щоб перекрити кольорові .c-* без !important.
      Без розмиття (старий рушій чи «Зменшити прозорість» в iOS) — звичайна суцільна поверхня. */
-  .wg-t.c-wallet{--wc:#7f8cff;} .wg-t.c-mission{--wc:var(--mc,#34c77b);} .wg-t.c-env{--wc:#f0a020;} .wg-t.c-debt{--wc:#ff4d6d;}
-  .wg-t.c-in{--wc:#22b573;} .wg-t.c-out{--wc:#ff6a3d;} .wg-t.c-work{--wc:#3aa6c9;}
-  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:var(--r-block,20px);
-    background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,transparent),transparent 42%),color-mix(in srgb,var(--pg-surface,var(--card)) 74%,transparent);
-    -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
-    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--gl-fg) 9%,transparent),0 10px 26px -16px rgba(0,0,0,.5);}
+  /* дизайн-система (09.12): акценти — з токенів теми (у світлій вони темніші, щоб назва мала контраст),
+     поверхня щільна — скло лише для шапок, шторок і плаваючих панелей, не для кожного блока */
+  .wg-t.c-wallet{--wc:var(--accent);} .wg-t.c-mission{--wc:var(--mc,var(--hab));} .wg-t.c-env{--wc:var(--bt-fin);} .wg-t.c-debt{--wc:var(--owe);}
+  .wg-t.c-in{--wc:var(--owed);} .wg-t.c-out{--wc:var(--fin);} .wg-t.c-work{--wc:var(--val);}
+  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:var(--r-card);
+    background:var(--pg-surface,var(--card));
+    box-shadow:inset 0 0 0 1px var(--pg-edge,var(--line)),var(--sh-1);}
   .wg-t.wg-t::after{display:none;}
   .wg-t.wg-t .wg-hit:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:-2px;}
   /* «Гроші»: назва кольором віджета, одне велике число, решта тихо */
-  .wg-t.wg-t .wg-h{color:var(--wc,var(--gl-mut));opacity:1;text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;}
-  .wg-t.wg-t .wg-big{font-size:30px;letter-spacing:-.02em;} .wg-t.wg-t .wg-big.sm{font-size:18px;}
+  .wg-t.wg-t .wg-h{color:color-mix(in srgb,var(--wc,var(--gl-mut)) 78%,var(--gl-fg));   /* домішка тексту — контраст ≥ 4.5 в обох темах */
+    opacity:1;text-transform:none;letter-spacing:0;font-size:var(--fz-cap);font-weight:var(--fw-bold);}
+  .wg-t.wg-t .wg-big{font-size:var(--fz-title);letter-spacing:-.02em;} .wg-t.wg-t .wg-big.sm{font-size:var(--fz-head);}
   .wg-t.wg-t small{color:var(--gl-mut);opacity:1;} .wg-t.wg-t small.wg-pz{color:var(--gl-fg);}
   .wg-t.wg-t .wg-bar{background:var(--pg-track,rgba(127,127,127,.2));}
   .wg-t.wg-t .wg-bar i{background:var(--wc,var(--pg-acc,var(--accent)));opacity:1;}
@@ -352,9 +350,9 @@
   .wg-t.wg-t .wg-li i{color:var(--pg-danger,#d1483f);}
   .wg-t.wg-t>.wg-cfg,.wg-t.wg-t .wg-rules{background:color-mix(in srgb,var(--gl-fg) 8%,transparent);}
   /* «Дані»: заголовок без великих літер, число більше, ⚙ і кнопки без рамок */
-  .wg-t.wg-t.wd{padding:13px 13px 11px;}
-  .wg-t.wg-t .wd-h{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;}
-  .wg-t.wg-t .wd-big{font-size:32px;letter-spacing:-.02em;} .wg-t.wg-t .wd-big.sm{font-size:18px;}
+  .wg-t.wg-t.wd{padding:var(--sp-3);}
+  .wg-t.wg-t .wd-h{font-size:var(--fz-cap);font-weight:var(--fw-bold);letter-spacing:0;text-transform:none;}
+  .wg-t.wg-t .wd-big{font-size:var(--fz-title);letter-spacing:-.02em;font-variant-numeric:tabular-nums;} .wg-t.wg-t .wd-big.sm{font-size:var(--fz-head);}
   .wg-t.wg-t .wd-acts button{border:0;background:color-mix(in srgb,var(--fc,var(--accent)) 16%,transparent);}
   .wg-t.wg-t .wd-acts button.on{background:color-mix(in srgb,var(--fc,var(--accent)) 32%,transparent);}
   /* календар як в Apple: дні без квадратиків, сьогодні — світла таблетка, навігація прозора */
@@ -389,8 +387,6 @@
   .tm-rest{font-variant-numeric:tabular-nums;}
   .tm-done{font-size:26px;}
   @media (prefers-reduced-motion:reduce){ .tm-d.go{animation:none;} }
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .wg-t.wg-t{background:var(--pg-surface,var(--card));} }
-  @media (prefers-reduced-transparency:reduce){ .wg-t.wg-t{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--pg-surface,var(--card));} }
 
   /* ── Трекер цілі: вигляди Шлях · Сезон · Росток · Кільце (22.11.2026, 48-widgets.js wdHabLook) ── */
   .wd-path{display:grid;grid-template-columns:repeat(var(--c,10),minmax(0,1fr));gap:3px;flex:0 1 auto;min-height:0;overflow:hidden;align-content:start;}

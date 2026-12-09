@@ -110,6 +110,32 @@
   }
   window.safeColor = safeColor;
 
+  /* ── ДИЗАЙН-СИСТЕМА (09.12.2026): оболонка блока і порожній стан ──
+     Вигляд — у styles/core/54-ds-block.css. Тут лише розмітка, без даних.
+     УВАГА: ic, body, sum, act — уже готовий безпечний HTML (той, хто кличе,
+     сам робить esc()); title, meta, menuLabel — простий текст, екрануємо тут.
+     o = {ic, title, meta, menuAttr:'data-x="id"', menuLabel, body, sum, act:'<button…>', cls, color} */
+  function fqBlock(o){
+    o = o || {};
+    const col = o.color ? safeColor(o.color, '') : '';
+    const dots = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+    return '<section class="fq-block'+(o.cls?' '+esc(o.cls):'')+'"'+(col?' style="--fq-acc:'+col+'"':'')+'>'
+      + '<header class="fq-bh">'
+      +   (o.ic ? '<span class="fq-bi" aria-hidden="true">'+o.ic+'</span>' : '')
+      +   '<b class="fq-bt" data-i18n-skip="1">'+esc(o.title)+'</b>'
+      +   (o.meta ? '<small class="fq-bm">'+esc(o.meta)+'</small>' : '')
+      +   (o.menuAttr ? '<button class="fq-bmore" '+o.menuAttr+' aria-label="'+esc(o.menuLabel||'Дії з блоком')+'">'+dots+'</button>' : '')
+      + '</header>'
+      + '<div class="fq-bb">'+(o.body||'')+'</div>'
+      + ((o.sum||o.act) ? '<footer class="fq-bf"><span class="fq-sum">'+(o.sum||'')+'</span>'+(o.act||'')+'</footer>' : '')
+      + '</section>';
+  }
+  /* порожній стан: коротка підказка + РІВНО одна дія. btnAttr — атрибут дії (data-…="id") */
+  function fqEmpty(text, btnLabel, btnAttr){
+    return '<div class="fq-empty"><p>'+esc(text)+'</p>'+(btnLabel?'<button type="button" '+(btnAttr||'')+'>'+esc(btnLabel)+'</button>':'')+'</div>';
+  }
+  window.fqBlock = fqBlock; window.fqEmpty = fqEmpty;
+
   /* ============ РЕЄСТР КЛЮЧІВ СХОВИЩА — єдине джерело правди ============
      Новий ключ додаєш ТУТ (і за потреби версію в SCHEMAS).
      Звідси беруться prefetchAll на старті та перше перенесення в нативне

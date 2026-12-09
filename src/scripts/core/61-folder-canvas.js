@@ -58,7 +58,7 @@
   function fcCardHTML(b){
     const t=b.type, id=esc(b.id);
     if(typeof wgIs==='function'&&wgIs(t)) return `<div class="pgwg fc-wg" data-wghost="${id}"></div>`;
-    if(t==='tbl') return `<div class="fc-in fc-tbl">${fhTblHTML(b)}</div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
+    if(t==='tbl') return `<div class="fc-in fc-tbl">${fhTblHTML(b,true)}</div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
     if(t==='task') return `<div class="fc-in fc-task${b.done?' done':''}"><button class="fh-box" data-fcdone="${id}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fc-tx" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button></div>`;
     if(t==='photo'&&b.data){ let u=''; try{ u=safeImg(b.data); }catch(_){} return `<div class="fc-ph" style="background-image:url('${esc(u)}')"></div>${b.title?`<span class="fc-cap" data-i18n-skip="1">${esc(fhPlain(b.title))}</span>`:''}`; }
     if(FH_TEXTY[t]) return `<button class="fc-in fc-text${(t==='h1'||t==='h2'||t==='h3')?' fc-h':''}" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button>`;

@@ -20,25 +20,42 @@
     --nav-line:rgba(255,255,255,.14);
     --nav-ink:var(--muted);
     --nav-ink-on:#ffffff;
-    /* ── ОДНА ШКАЛА ТЕКСТУ (оболонка, етап 1, 28.11.2026) ──
-       Шрифт — системний Apple (SF Pro) з запасними для Android/Windows.
-       Розміри — 11 стилів iOS (Large Title … Caption 2). Нові правила пишуть
-       var(--ts-…), а не голі px: тоді зміна шкали — це зміна одного рядка. */
+    /* ══ ДИЗАЙН-СИСТЕМА · ЕТАП 0 (09.12.2026) ══════════════════════════
+       Одне джерело розмірів для всього застосунку. Нові правила пишуть
+       лише var(--…) звідси — жодних «голих» px, кольорів чи мс у компонентах.
+       Кольори — нижче, окремо для fq-light і fq-dark (ті самі імена). */
     --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,'Manrope',sans-serif;
-    --ts-large:34px; --ts-title1:28px; --ts-title2:22px; --ts-title3:20px;
-    --ts-headline:17px; --ts-body:17px; --ts-callout:16px; --ts-subhead:15px;
-    --ts-footnote:13px; --ts-caption1:12px; --ts-caption2:11px;
-    /* старі імена (досі ніде не вживались) — тепер ведуть на ту саму шкалу */
-    --fs-hero:var(--ts-title1); --fs-h1:var(--ts-title2); --fs-h2:var(--ts-headline);
-    --fs-body:var(--ts-subhead); --fs-sub:var(--ts-footnote); --fs-cap:var(--ts-caption2);
+    /* ТЕКСТ: 4 розміри × 2 товщини */
+    --fz-title:28px;   /* заголовок екрана */
+    --fz-head:20px;    /* підзаголовок, велике число в блоці */
+    --fz-body:16px;    /* основний текст */
+    --fz-cap:13px;     /* підпис, мітка, підвал */
+    --fw-reg:400; --fw-bold:650;
     --lh-tight:1.15; --lh-body:1.45;
-    /* ── SPACING / RADIUS ── */
-    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
-    --r-s:10px; --r-m:14px; --r-l:20px; --r-xl:28px; --r-pill:999px;
-    /* ── MOTION ── */
+    /* старі імена шкали iOS — тепер ведуть на ті самі 4 розміри (було 11) */
+    --ts-large:var(--fz-title); --ts-title1:var(--fz-title); --ts-title2:var(--fz-head); --ts-title3:var(--fz-head);
+    --ts-headline:var(--fz-body); --ts-body:var(--fz-body); --ts-callout:var(--fz-body); --ts-subhead:var(--fz-body);
+    --ts-footnote:var(--fz-cap); --ts-caption1:var(--fz-cap); --ts-caption2:var(--fz-cap);
+    --fs-hero:var(--fz-title); --fs-h1:var(--fz-head); --fs-h2:var(--fz-body);
+    --fs-body:var(--fz-body); --fs-sub:var(--fz-cap); --fs-cap:var(--fz-cap);
+    /* ВІДСТУПИ: шкала 4 / 8 / 12 / 16 / 24 / 32 */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    /* РАДІУСИ: 12 — кнопки й поля, 20 — картки блоків, 28 — шторки й великі панелі */
+    --r-ctl:12px; --r-card:20px; --r-sheet:28px; --r-pill:999px;
+    --r-s:var(--r-ctl); --r-m:var(--r-ctl); --r-l:var(--r-card); --r-xl:var(--r-sheet);
+    --r-block:var(--r-card);
+    /* ДОТИК: мінімальна зона натискання */
+    --tap:44px;
+    /* РУХ: 150–250 мс, без ривків */
     --ease-out:cubic-bezier(.22,.9,.32,1);
     --ease-spring:cubic-bezier(.34,1.4,.64,1);
-    --t-fast:.16s; --t-base:.26s; --t-slow:.42s;
+    --t-fast:.15s; --t-base:.2s; --t-slow:.25s;
+    /* СКЛО (лише шапки, шторки, плаваючі панелі): розмиття однакове, колір — у темі */
+    --glass-blur:saturate(180%) blur(20px);
+    /* запасні значення для старих тем (як у fq-dark); fq-light/fq-dark перекривають */
+    --sh-1:0 1px 2px rgba(0,0,0,.4); --sh-2:0 8px 22px rgba(0,0,0,.45); --sh-3:0 18px 44px rgba(0,0,0,.6);
+    --glass-bg:rgba(30,30,32,.62); --glass-line:rgba(255,255,255,.14);
+    --skel:#1f1f22; --skel-hi:#2c2c30; --on-accent:#ffffff; --ok:#30d158;
     /* ── КОЛЬОРИ ТИПІВ (theme-aware) ── */
     --bt-note:#5b8def; --bt-check:#34c77b; --bt-task:#e8843c;
     --bt-fin:#f0b429; --bt-media:#ff6b9d; --bt-ai:#c77dff;
@@ -102,6 +119,15 @@
     --folder-fill:#ffffff;
     --folder-line:#e5e5ea;
     --sel:rgba(88,86,214,.10);
+    /* дизайн-система (09.12): тіні, скло, скелет, стан «готово» */
+    --sh-1:0 1px 2px rgba(0,0,0,.06);
+    --sh-2:0 6px 18px rgba(0,0,0,.08);
+    --sh-3:0 16px 40px rgba(0,0,0,.14);
+    --glass-bg:rgba(255,255,255,.72);
+    --glass-line:rgba(255,255,255,.9);
+    --skel:#e9e9ee; --skel-hi:#f6f6f9;
+    --on-accent:#ffffff;
+    --ok:#248a3d;
   }
   html[data-theme="fq-dark"]{
     --bg:#000000; --bg-2:#0b0b0d; --card:#1c1c1e; --card-2:#2c2c2e; --field:#1c1c1e;
@@ -128,6 +154,15 @@
     --folder-fill:#1c1c1e;
     --folder-line:#2c2c2e;
     --sel:rgba(125,122,255,.16);
+    /* дизайн-система (09.12): ті самі імена, що й у fq-light */
+    --sh-1:0 1px 2px rgba(0,0,0,.4);
+    --sh-2:0 8px 22px rgba(0,0,0,.45);
+    --sh-3:0 18px 44px rgba(0,0,0,.6);
+    --glass-bg:rgba(30,30,32,.62);
+    --glass-line:rgba(255,255,255,.14);
+    --skel:#1f1f22; --skel-hi:#2c2c30;
+    --on-accent:#ffffff;
+    --ok:#30d158;
   }
   html[data-theme="fq-dark"]{background:#000;}
   /* ── B · СТУДІЯ · темна ── */

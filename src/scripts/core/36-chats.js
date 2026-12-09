@@ -1395,7 +1395,7 @@
     if(c.ty==='num'){ const n=Number(v); return isFinite(n)?String(n).replace('.',','):''; }
     return fhPlain(v);
   }
-  function fhTblHTML(b){
+  function fhTblHTML(b,bare){   // bare — для полотна: без ⋯ і підвалу (там свої «Відкрити» й дії картки)
     const days=b.mode==='days';
     const cols=(Array.isArray(b.cols)?b.cols:[]).filter(c=>c&&c.id&&c.ty!=='plan').slice(0,days?2:3);   // «🔗 з Планера» не зберігається — пропускаємо
     let rows=[], meta='';
@@ -1408,19 +1408,26 @@
       rows=all.filter(r=>cols.some(c=>fhTblVal(c,r.c[c.id])!=='')).slice(0,3);
       meta=all.length+' '+pluralUk(all.length,'рядок','рядки','рядків');
     }
-    const head=`<div class="fhr-h"><span class="fhr-ic" aria-hidden="true">▦</span><b data-i18n-skip="1">${esc(fhPlain(b.title)||'Таблиця')}</b><small>${meta}</small></div>`;
-    if(!rows.length) return head+`<div class="fhr-empty">Поки порожньо. Заповни в документі.</div>`;
+    // дизайн-система (09.12): оболонка fqBlock — шапка ▦ · назва · ⋯, тіло, підвал «N рядків · Відкрити»
+    const id=esc(b.id), open=`<button class="fq-act" data-fhopen="${id}">Відкрити ›</button>`;
+    const shell=(body,sum)=>fqBlock(bare?{ic:'▦',title:fhPlain(b.title)||'Таблиця',meta:sum,body,cls:'fhb-tbl fq-bare'}:{ic:'▦',title:fhPlain(b.title)||'Таблиця',menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body,sum,act:open,cls:'fhb-tbl'});
+    // порожньо — рівно одна дія: кнопка в тілі; підвал з «Відкрити» не показуємо
+    if(!rows.length&&bare) return shell(fqEmpty('Тут поки порожньо.'),'');
+    if(!rows.length) return fqBlock({ic:'▦',title:fhPlain(b.title)||'Таблиця',menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body:fqEmpty('Тут поки порожньо.','Додати перший рядок',`data-fhopen="${id}"`),cls:'fhb-tbl'});
     const th=(days?'<th>День</th>':'')+cols.map(c=>`<th data-i18n-skip="1">${esc(fhPlain(c.t))}</th>`).join('');
-    const tr=rows.map(r=>'<tr>'+(days?`<td>${fhTblVal({ty:'date'},r.day)}</td>`:'')+cols.map(c=>`<td data-i18n-skip="1">${esc(fhTblVal(c,r.c[c.id]))}</td>`).join('')+'</tr>').join('');
-    return head+`<div class="fhr-tw"><table class="fhr-t"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+    // data-l — назва колонки: на вузькому екрані рядок стає карткою «назва — значення»
+    const td=(l,v)=>`<td data-l="${esc(l)}" data-i18n-skip="1"><span>${esc(v)}</span></td>`;
+    const tr=rows.map(r=>'<tr>'+(days?td('День',fhTblVal({ty:'date'},r.day)):'')+cols.map(c=>td(fhPlain(c.t),fhTblVal(c,r.c[c.id]))).join('')+'</tr>').join('');
+    return shell(`<table class="fq-tbl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`,bare?meta:esc(meta));
   }
   // «Відкрити в документі»: папка-чат тимчасово стає документом — лише в памʼяті, вибір «Чат» у папці не змінюється
   let fhPeek='', fhPeekId='';
+  let fhJustDone='';   // id завдання, яке щойно відмітили — лише йому анімація «готово»
   function fhPeekOpen(fk,id){ fhPeek=fk; fhPeekId=id; fhApplyView(); setTimeout(()=>fhFlash(id),60); }
   function fhPeekEnd(){
     if(!fhPeek) return; const id=fhPeekId; fhPeek=''; fhPeekId=''; fhApplyView();
     let el=null; try{ el=document.querySelector('#fhView [data-fhopen="'+CSS.escape(String(id))+'"]'); }catch(_){}
-    if(el) el.closest('.fhm-rich').scrollIntoView({block:'center'});
+    if(el) (el.closest('.fhm-rich,.fhm-blk')||el).scrollIntoView({block:'center'});
   }
   function fhBubble(b){
     const t=b.type, id=esc(b.id);
@@ -1429,7 +1436,7 @@
     if(t==='task') return `<div class="fhm fhm-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${id}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fhm-tx" data-fhm="${id}" data-i18n-skip="1">${fhRichTx(b)}</button></div>`;
     // віджет — живий, тим самим wgFill, що й у документі (хост заповнює fhApplyView)
     if(typeof wgIs==='function'&&wgIs(t)) return fhRich(b,`<div class="pgwg fhr-wg" data-wghost="${id}"></div>`);
-    if(t==='tbl') return fhRich(b,fhTblHTML(b));
+    if(t==='tbl') return `<div class="fhm-blk">${fhTblHTML(b)}</div>`;
     // інший блок без власного тексту (дошка, тогл, вкладення…) — картка з назвою типу замість голого «Блок»
     if(t!=='photo'&&!FH_TEXTY[t]&&!fhPlain(b.text!=null?b.text:b.title)) return fhRich(b,`<div class="fhr-gen" data-i18n-skip="1">${esc(fhLabel(b))}</div>`);
     const head=(t==='h1'||t==='h2'||t==='h3');
@@ -1466,17 +1473,24 @@
     let box=document.getElementById('fhView');
     if(v==='doc'){ if(box) box.remove(); fhWallSig=''; if(!feed) ed.hidden=false; return; }
     if(!box){ box=document.createElement('div'); box.id='fhView'; ed.parentNode.insertBefore(box,ed); }
+    // дизайн-система (09.12): колір папки → акцент її блоків (чат і полотно)
+    const fcol=(typeof folders!=='undefined'&&folders[fk]&&safeColor(folders[fk].c,''))||'';
+    if(fcol) box.style.setProperty('--fq-acc',fcol); else box.style.removeProperty('--fq-acc');
     const arr=(fhBridge()&&fhBridge().getBlocks())||[];
-    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
+    if(v==='canvas'){ box.dataset.fqv='canvas'; ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
     if(v==='chat'){
-      ed.hidden=true; box.className='fhv fhv-chat'; box.innerHTML=fhChatHTML(arr); fhWallSig='';
+      // поява — лише коли вигляд щойно змінився, а не на кожну галочку
+      const enter=box.dataset.fqv!=='chat'; box.dataset.fqv='chat';
+      ed.hidden=true; box.className='fhv fhv-chat'+(enter?' fq-enter':''); box.innerHTML=fhChatHTML(arr); fhWallSig='';
+      if(enter) setTimeout(()=>box.classList.remove('fq-enter'),400);
+      if(fhJustDone){ try{ const j=box.querySelector('[data-fhdone="'+CSS.escape(fhJustDone)+'"]'); if(j&&j.getAttribute('aria-pressed')==='true') j.classList.add('fq-pop'); }catch(_){} fhJustDone=''; }
       box.querySelectorAll('[data-fhm]').forEach(el=>el.onclick=()=>fhMsgSheet(fk,el.dataset.fhm));
-      box.querySelectorAll('[data-fhdone]').forEach(el=>el.onclick=()=>{ const r=fhFind(el.dataset.fhdone); if(!r) return; r.b.done=!r.b.done; chHaptic('select'); fhCommit(); });
+      box.querySelectorAll('[data-fhdone]').forEach(el=>el.onclick=()=>{ const r=fhFind(el.dataset.fhdone); if(!r) return; r.b.done=!r.b.done; fhJustDone=String(el.dataset.fhdone); chHaptic('select'); fhCommit(); });
       box.querySelectorAll('[data-fhopen]').forEach(el=>el.onclick=()=>fhPeekOpen(fk,el.dataset.fhopen));
       if(typeof wgFill==='function') box.querySelectorAll('[data-wghost]').forEach(h=>{ const r=fhFind(h.dataset.wghost); if(r) wgFill(h,r.b,fk); });
       return;
     }
-    ed.hidden=false; box.className='fhv';
+    ed.hidden=false; box.className='fhv'; box.dataset.fqv='photo';
     const sig=[]; fhWalk(arr,b=>{ if(b.type==='photo'&&b.data) sig.push(b.id); }); const s=sig.join(',');
     if(s===fhWallSig&&box.firstChild) return;   // фото ті самі — не перемальовуємо (без блимання)
     fhWallSig=s; box.innerHTML=fhWallHTML(arr);

@@ -1,0 +1,93 @@
+  /* ════════ ДИЗАЙН-СИСТЕМА · ЕТАП 0 (09.12.2026) ════════
+     Спільні деталі для всіх блоків. Тут лише var(--…) з 01-tokens-base.css.
+     Розмітку будують помічники fqBlock / fqEmpty з 01-base.js.
+
+     Анатомія блока:   .fq-block  (колір акценту — --fq-acc, з кольору папки)
+                         .fq-bh   шапка: іконка · назва · мітка · меню ⋯
+                         .fq-bb   тіло
+                         .fq-bf   підвал: підсумок і головна дія            */
+
+  /* ── оболонка блока ── */
+  .fq-block,.fhv{--fq-a:var(--fq-acc,var(--pg-acc,var(--accent)));
+    /* похідні від кольору папки, щоб будь-який колір мав контраст ≥ 4.5:
+       --fq-ink — для написів (домішка кольору тексту), --fq-fill — заливка під білим текстом */
+    --fq-ink:color-mix(in srgb,var(--fq-a) 55%,var(--pg-fg,var(--text)));
+    --fq-fill:color-mix(in srgb,var(--fq-a) 70%,#000);}
+  .fq-block{
+    container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--sp-2);
+    padding:var(--sp-3);border-radius:var(--r-card);
+    background:color-mix(in srgb,var(--fq-a) 8%,var(--pg-surface,var(--card)));
+    border:1px solid color-mix(in srgb,var(--fq-a) 14%,var(--pg-edge,var(--line)));
+    box-shadow:var(--sh-1);color:var(--pg-fg,var(--text));
+    font-size:var(--fz-body);line-height:var(--lh-body);}
+  .fq-bh{display:flex;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);}
+  .fq-bi{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r-ctl);
+    background:color-mix(in srgb,var(--fq-a) 16%,transparent);color:var(--fq-ink);font-size:var(--fz-cap);font-weight:var(--fw-bold);}
+  .fq-bi svg{width:16px;height:16px;}
+  .fq-bt{flex:1;min-width:0;font-size:var(--fz-body);font-weight:var(--fw-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fq-bm{flex:none;font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));white-space:nowrap;}
+  .fq-bmore{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:var(--tap);height:var(--tap);margin:calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) 0;
+    display:grid;place-items:center;border-radius:var(--r-ctl);color:var(--pg-mut,var(--muted));
+    transition:background var(--t-fast) var(--ease-out);}
+  .fq-bmore svg{width:20px;height:20px;}
+  .fq-bmore:active{background:var(--hair-2);}
+  .fq-bb{min-width:0;}
+  /* «голий» блок усередині чужої картки (полотно): без власної рамки й тіні */
+  .fq-block.fq-bare{padding:0;border:0;box-shadow:none;background:transparent;}
+  .fq-bare .fq-bh{min-height:0;}
+  .fq-bf{display:flex;align-items:center;gap:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--pg-edge,var(--line));
+    font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));}
+  .fq-bf>.fq-sum{flex:1;min-width:0;font-variant-numeric:tabular-nums;}
+  .fq-bf>.fq-act{all:unset;box-sizing:border-box;cursor:pointer;min-height:var(--tap);padding:0 var(--sp-3);display:inline-flex;align-items:center;
+    border-radius:var(--r-ctl);color:var(--fq-ink);font-weight:var(--fw-bold);font-size:var(--fz-cap);}
+  .fq-bf>.fq-act:active{background:var(--hair-2);}
+  .fq-bmore:focus-visible,.fq-act:focus-visible,.fq-empty button:focus-visible{outline:2px solid var(--fq-a);outline-offset:2px;}
+
+  /* ── числа, що не стрибають (гроші, лічильники) ── */
+  .fq-num{font-variant-numeric:tabular-nums;letter-spacing:0;}
+
+  /* ── порожній стан: підказка + одна дія ── */
+  .fq-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1);}
+  .fq-empty p{margin:0;font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));}
+  .fq-empty button{all:unset;box-sizing:border-box;cursor:pointer;min-height:var(--tap);padding:0 var(--sp-4);display:inline-flex;align-items:center;
+    border-radius:var(--r-ctl);background:var(--fq-fill,var(--accent));color:var(--on-accent);font-size:var(--fz-cap);font-weight:var(--fw-bold);
+    transition:transform var(--t-fast) var(--ease-out);}
+  .fq-empty button:active{transform:scale(.97);}
+
+  /* ── таблиця: широко — рядки, вузько (< 600 px) — картки ── */
+  .fq-tbl{width:100%;border-collapse:collapse;font-size:var(--fz-cap);}
+  .fq-tbl th{text-align:left;font-weight:var(--fw-bold);color:var(--pg-mut,var(--muted));padding:var(--sp-2);border-bottom:1px solid var(--pg-edge,var(--line));white-space:nowrap;}
+  .fq-tbl td{padding:var(--sp-2);border-bottom:1px solid var(--pg-edge,var(--line));max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .fq-tbl tr:last-child td{border-bottom:0;}
+  @container (max-width:599px){
+    .fq-tbl,.fq-tbl tbody{display:block;}
+    .fq-tbl thead{display:none;}
+    .fq-tbl tr{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-3);
+      border-radius:var(--r-ctl);background:var(--pg-surface,var(--card));border:1px solid var(--pg-edge,var(--line));}
+    .fq-tbl tr+tr{margin-top:var(--sp-2);}
+    .fq-tbl td{display:contents;}
+    .fq-tbl td::before{content:attr(data-l);color:var(--pg-mut,var(--muted));}
+    .fq-tbl td>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:var(--fz-body);}
+  }
+
+  /* ── скло: лише шапки, шторки, плаваючі панелі ── */
+  .fq-glass{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    border:1px solid var(--glass-line);box-shadow:var(--sh-2);}
+
+  /* ── скелет під час завантаження ── */
+  .fq-skel{border-radius:var(--r-ctl);background:linear-gradient(90deg,var(--skel) 0,var(--skel-hi) 50%,var(--skel) 100%) 0 0/200% 100%;
+    animation:fq-shimmer 1.2s linear infinite;color:transparent !important;}
+  @keyframes fq-shimmer{to{background-position:-200% 0;}}
+  /* плитка Гаманця, яку ще не заповнили — сірий скелет її розміру */
+  .wg-host:empty{min-height:150px;border-radius:var(--r-card);background:linear-gradient(90deg,var(--skel) 0,var(--skel-hi) 50%,var(--skel) 100%) 0 0/200% 100%;
+    animation:fq-shimmer 1.2s linear infinite;}
+
+  /* ── рух: поява, перемикання вигляду, «готово» (150–250 мс) ── */
+  @keyframes fq-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @keyframes fq-pop{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+  .fq-enter>*{animation:fq-in var(--t-slow) var(--ease-out) both;}
+  .fq-enter>*:nth-child(2){animation-delay:30ms;} .fq-enter>*:nth-child(3){animation-delay:60ms;} .fq-enter>*:nth-child(n+4){animation-delay:90ms;}
+  .fq-pop{animation:fq-pop var(--t-base) var(--ease-spring);}
+  @media (prefers-reduced-motion:reduce){
+    .fq-enter>*,.fq-pop,.fq-skel,.wg-host:empty{animation:none;}
+  }
