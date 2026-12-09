@@ -816,23 +816,33 @@
      вибрана місія (goalId) лишаються, тож «назад» нічого не губить. Розмір, якщо власного (b.ws) нема, — типовий для вигляду. */
   const WD_PLAN=[['dtime','Час'],['dtasks','Справи'],['dcal','Місяць']];
   const WD_GOAL=[['dmission','Прогрес'],['dhabit','Звичка'],['dcount','До фінішу'],['dsave','Скарбничка'],['dcounter','Лічильник'],['dphoto','Фото']];
-  const WD_FAMS=[WD_PLAN,WD_GOAL];
+  /* «Гроші папки» (08.12.2026, нічна): Баланс ⇄ Доходи ⇄ Витрати ⇄ Місія ⇄ Конверти. «Доходи» і «Витрати» — один тип wgmoney із kind
+     ('in'|'out'), тому ключ вигляду складений: 'wgmoney:in'. Розмір у грошових віджетів інший (сітка wgPageTile), його не чіпаємо. */
+  const WD_MONEY=[['wgwallet','Баланс'],['wgmoney:in','Доходи'],['wgmoney:out','Витрати'],['wgmission','Місія'],['wgenv','Конверти']];
+  const WD_FAMS=[WD_PLAN,WD_GOAL,WD_MONEY];
   const WD_FAM_SZ={dcal:'l', dtime:'m', dtasks:'m', dphoto:'m'};   // решта — 's'
-  function wdFamOf(t){ return WD_FAMS.find(f=>f.some(x=>x[0]===t))||null; }
+  function wdLookKey(b){ const t=b&&b.type; return t==='wgmoney'?'wgmoney:'+(b.kind==='out'?'out':'in'):String(t||''); }
+  function wdFamOf(k){ return WD_FAMS.find(f=>f.some(x=>x[0]===k))||null; }
   function wdPlanSwitch(id,to){
-    const b=getBlock(id); if(!b||b.type===to) return false;
-    const fam=wdFamOf(b.type); if(!fam||!fam.some(x=>x[0]===to)) return false;
+    const b=getBlock(id); if(!b||wdLookKey(b)===to) return false;
+    const fam=wdFamOf(wdLookKey(b)); if(!fam||!fam.some(x=>x[0]===to)) return false;
     if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ try{ if(window.__flowToast) window.__flowToast('Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }   // як в усіх діях, що пишуть дошку
-    const was={type:b.type, sz:b.sz, gw:b.gw, gh:b.gh}, hadWs=!!b.ws;
-    b.type=to;
-    if(!hadWs){ const z=WD_FAM_SZ[to]||'s'; b.sz=z; b.gw=WD_SZ[z].gw; b.gh=WD_SZ[z].gh; }
+    const was={type:b.type, kind:b.kind, label:b.label, src:b.src, sz:b.sz, gw:b.gw, gh:b.gh}, hadWs=!!b.ws, money=fam===WD_MONEY;
+    const parts=String(to).split(':'); b.type=parts[0];
+    if(parts[0]==='wgmoney'){   // Доходи/Витрати: kind; назва, що була типовою («Доходи»/«Витрати»), слідує за видом, власна лишається; «тип доходу» — лише в доходів
+      const k=parts[1]==='out'?'out':'in', dflt=['','Доходи','Витрати'];
+      b.kind=k; if(dflt.indexOf(String(b.label||''))>=0) b.label=k==='in'?'Доходи':'Витрати';
+      if(b.goal==null) b.goal=0;   // src не чіпаємо: без нього «Доходи» показують основний тип (як і раніше), а не ховають старі операції (рецензія даних 08.12)
+    }
+    if(!hadWs&&!money){ const z=WD_FAM_SZ[to]||'s'; b.sz=z; b.gw=WD_SZ[z].gw; b.gh=WD_SZ[z].gh; }
     saveBoard(); wdRedraw();
     const undo=()=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true) return;   // як і сам запис: поки хмара звіряється, не пишемо
-      const q=getBlock(id); if(!q) return; q.type=was.type; if(!hadWs){ ['sz','gw','gh'].forEach(k=>{ if(was[k]===undefined) delete q[k]; else q[k]=was[k]; }); } saveBoard(); wdRedraw(); };
+      const q=getBlock(id); if(!q) return; ['type','kind','label','src'].forEach(k=>{ if(was[k]===undefined) delete q[k]; else q[k]=was[k]; });
+      if(!hadWs&&!money){ ['sz','gw','gh'].forEach(k=>{ if(was[k]===undefined) delete q[k]; else q[k]=was[k]; }); } saveBoard(); wdRedraw(); };
     try{ const nm=fam.find(x=>x[0]===to)[1]; if(window.flowUndoToast) window.flowUndoToast('Вигляд: «'+nm+'»',undo,7000); }catch(_){}
     return true;
   }
-  try{ window.wdPlanSwitch=wdPlanSwitch; window.WD_PLAN=WD_PLAN; window.WD_GOAL=WD_GOAL; }catch(_){}
+  try{ window.wdPlanSwitch=wdPlanSwitch; window.WD_PLAN=WD_PLAN; window.WD_GOAL=WD_GOAL; window.WD_MONEY=WD_MONEY; window.wdLookKey=wdLookKey; }catch(_){}
   function wdAct(a,el,b,fk,id){
     if(!b||!wdIs(b.type)) return;
     if(a==='wdcfg') b.type==='dhabit'?wdSheet(id,{tab:'own'}):wdCfg(id);   // у трекера головне — на вкладці «Звичка»

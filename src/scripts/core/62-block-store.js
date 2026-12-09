@@ -21,27 +21,15 @@
     dmission:{sp:['goals','work'],ic:'🎯',pv:'mis',ln:['Місія','Mission'],
       uk:{s:'Одна ціль — шість виглядів',d:'Прогрес, звичка, відлік до фінішу, скарбничка, лічильник чи фото-прогрес — той самий блок, вигляд міняється в налаштуваннях віджета. Дані беруться з місії, тап — сторінка місії.',st:['Повʼяжи місію','Відмічай віхи — кільце росте','Наступний крок завжди зверху']},
       en:{s:'One goal — six looks',d:'Progress, habit, countdown to the finish, savings, counter or photo progress — one block, the look changes in the widget settings. Data comes from the mission, tap opens the mission page.',st:['Link a mission','Tick milestones — the ring grows','The next step is always on top']}},
-    wgin:{sp:['money','work'],ic:'💚',pv:'in',ln:['Гаманець','Wallet'],
-      uk:{s:'Гроші цієї папки з ціллю',d:'Доходи з міткою папки цього місяця: основний, додатковий чи пасивний. Ціль місяця і «＋».',st:['Вибери тип доходу','«＋» — дохід у Гаманці з міткою','Смужка до цілі місяця']},
-      en:{s:'This folder’s money with a target',d:'This month’s folder-tagged income: main, side or passive. Monthly target and “+”.',st:['Choose the income type','“+” adds tagged income','Bar to the monthly target']}},
-    wgout:{sp:['money','home'],ic:'🧾',pv:'out',ln:['Гаманець','Wallet'],
-      uk:{s:'Скільки пішло, з лімітом',d:'Витрати папки за місяць і ліміт. Біля межі смужка попереджає.',st:['Задай ліміт','«＋ витрата» — у Гаманець з міткою','Тримай межу']},
-      en:{s:'What went out, with a limit',d:'The folder’s spending this month and a limit. Near the limit the bar warns you.',st:['Set a limit','“+ expense” goes to the Wallet','Stay under the line']}},
     wgwallet:{sp:['money'],ic:'👛',pv:'wallet',ln:['Гаманець','Wallet'],
-      uk:{s:'Баланс і прогноз місяця',d:'Баланс, прогноз місяця і кільця, «−» і «＋» прямо з віджета.',st:['Додай на сторінку','«−» витрата, «＋» дохід','Кільця — як іде місяць']},
-      en:{s:'Balance and month forecast',d:'Balance, month forecast and rings, “−” and “+” right from the widget.',st:['Add it to a page','“−” expense, “+” income','Rings show the month']}},
+      uk:{s:'Одні гроші папки — пʼять виглядів',d:'Баланс, доходи, витрати, гроші місії чи конверти — той самий блок, вигляд міняється в налаштуваннях віджета. «−» і «＋» прямо з віджета.',st:['Додай на сторінку','«−» витрата, «＋» дохід','Кільця — як іде місяць']},
+      en:{s:'One folder’s money — five looks',d:'Balance, income, spending, mission money or envelopes — one block, the look changes in the widget settings. “−” and “+” right from the widget.',st:['Add it to a page','“−” expense, “+” income','Rings show the month']}},
     wgwork:{sp:['work','money'],ic:'⏱',pv:'work',ln:['Робота','Work'],since:'2026-11-22',
       uk:{s:'Години й зароблене за місяць',d:'Скільки годин відпрацьовано цього місяця і скільки це грошей за твоєю ставкою. «＋ Години» записує сьогоднішню зміну, тап — календар Роботи і зарплата.',st:['Додай у папку','«＋ Години» — запис на сьогодні','Сума за місяць росте сама']},
       en:{s:'Hours and earnings this month',d:'How many hours you worked this month and what that makes at your rate. “+ Hours” logs today’s shift, a tap opens the Work calendar and salary.',st:['Add it to a folder','“+ Hours” logs today','The month total grows by itself']}},
     wgworkpanel:{sp:['work','money'],ic:'🗓',pv:'workpanel',ln:['Робота','Work'],since:'2026-11-22',
       uk:{s:'Години → зарплата → конверти',d:'Місяць клітинками з годинами за кожен день, зарплата і день виплати, а нижче — як зарплата розкладеться по конвертах. Тап по дню записує години.',st:['Тапни день — впиши години','Зарплата рахується сама','Розклади її по конвертах наперед']},
       en:{s:'Hours → salary → envelopes',d:'The month in cells with hours per day, the salary and payday, and below — how the salary splits into envelopes. Tap a day to log hours.',st:['Tap a day, enter hours','The salary adds up by itself','Split it into envelopes ahead']}},
-    wgmission:{sp:['money','goals'],ic:'🎯',pv:'mmoney',ln:['Гаманець','Wallet'],
-      uk:{s:'Дохід, бюджет і приз місії',d:'Скільки місія заробила і витратила, бюджет і приз.',st:['Повʼяжи місію','Мітка місії на операціях','Бюджет і приз — одним поглядом']},
-      en:{s:'Income, budget and prize of a mission',d:'What the mission earned and spent, its budget and prize.',st:['Link a mission','Tag operations with it','Budget and prize at a glance']}},
-    wgenv:{sp:['money','home'],ic:'✉️',pv:'env',ln:['Гаманець','Wallet'],
-      uk:{s:'Оренда, звʼязок, підписки',d:'Сума в конвертах і найближчі платежі з Плану місяця.',st:['Розклади гроші по конвертах','Додай платежі','Найближчі — зверху']},
-      en:{s:'Rent, phone, subscriptions',d:'Money in envelopes and the next bills from the month plan.',st:['Split money into envelopes','Add bills','The nearest are on top']}},
     wgdebt:{sp:['money'],ic:'⚖️',pv:'debt',ln:['Гаманець','Wallet'],
       uk:{s:'Хто кому винен',d:'Хто кому винен, скільки повернуто, і серія «без нових боргів».',st:['Запиши борг','Повертай частинами','Тримай серію правил']},
       en:{s:'Who owes whom',d:'Who owes whom, what’s been repaid, and your “no new debt” streak.',st:['Record a debt','Repay in parts','Keep the rules streak']}},
@@ -78,6 +66,7 @@
   /* «Планер папки» (dtime) поглинув «Справи» і «Календар» (dtasks, dcal — з 08.12.2026 лише вигляди, з Магазину прибрані):
      хто їх брав, той має й «Планер папки» — інакше такому користувачу нове меню не показало б жодного з трьох (рецензія даних) */
   function bsGot(k){ if(!bsInStore(k)) return true; const r=bsRaw(); if(!r) return !bsIsNew(k); if(r.got.indexOf(k)>=0) return true; if(k==='dtime') return r.got.indexOf('dtasks')>=0||r.got.indexOf('dcal')>=0;
+    if(k==='wgwallet') return ['wgin','wgout','wgmission','wgenv'].some(x=>r.got.indexOf(x)>=0);   /* «Гроші папки» поглинули чотири блоки (з 08.12.2026 вони лише вигляди) */
     if(k==='dmission') return ['dhabit','dcount','dsave','dcounter','dphoto'].some(x=>r.got.indexOf(x)>=0);   /* «Ціль папки» поглинула п'ять блоків (з 08.12.2026 вони лише вигляди) */
     return false; }
   function bsNewCount(){ if(!bsReady()) return 0; return Object.keys(BS_ITEMS).filter(k=>bsIsNew(k)&&!bsGot(k)).length; }
