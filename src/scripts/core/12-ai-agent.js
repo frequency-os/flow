@@ -428,7 +428,7 @@
     backlog:{k:'backlog',name:'Беклог',e:'📥'}, goals:{k:'goals',name:'Цілі',e:'🎯'},
     finance:{k:'fin',name:'Гаманець',e:'💰'}, folders:{k:'folders',name:'Папки',e:'🗂'},
     diary:{k:'diary',name:'Щоденник',e:'📓'}, vision:{k:'vision',name:'Візія',e:'🔭'},
-    journal:{k:'journal',name:'Журнал героя',e:'🛡️'},
+    journal:{k:'journal',name:'Історія днів',e:'🛡️'},
     wishes:{k:'wishes',name:'Карта бажань',e:'✨'}
   };
   function aiTraceReadMeta(what,inp){

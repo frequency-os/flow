@@ -97,7 +97,7 @@
     if(c.kind==='step') b=fcStepBlock(c);
     try{ jnToggleBlock(b); }catch(err){ console.error('fcDone',err); }
     const r=fcRun(); if(r&&(r.id===b.id||(b.fromRecur&&r.recur===b.fromRecur))) fcStopTimer(true);
-    try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    
     fcIdx=0; fcRender();
   }
   function fcStart(c){

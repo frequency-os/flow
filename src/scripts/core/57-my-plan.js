@@ -8,7 +8,6 @@
      Плитка відкриває сторінку цілі (етап 2, нижче) — там записи лише після натискання людини.
      Детальна «База цілей» (45-year.js) — кнопкою «Усі квартали» внизу. */
 
-  let mrDetail=false;   // показ «Бази цілей» замість сторінки — лише в памʼяті екрана
   const MR_QN=['Січ–Бер','Кві–Чер','Лип–Вер','Жов–Гру'];
 
   // поточний квартал і 3 наступні: [{y:'2026', q:3}, {y:'2027', q:0}, …]
@@ -152,7 +151,7 @@
     const old=document.querySelector('.mr-gp'); if(old) old.remove();
     const ov=document.createElement('div'); ov.className='mr-gp'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
     document.body.appendChild(ov);
-    const close=()=>{ ov.remove(); try{ jnRender(); }catch(_){} try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };   // і «Мій рік» (66-year-planner.js)
+    const close=()=>{ ov.remove();  try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };   // і «Мій рік» (66-year-planner.js)
     const draw=()=>{
       const g=jnGoalById(gl.id); if(!g){ close(); return; }   // ціль прибрали (редактор, інший пристрій)
       const top=ov.scrollTop;

@@ -74,7 +74,7 @@
           <button class="pz-jar add" data-pznew><span class="pz-jb"><em>＋</em></span><b>Новий приз</b><small>до будь-якої місії</small></button></div>
         ${done.length?`<div class="mo-h" style="margin-top:4px"><span>Отримані призи</span></div>${done.map(g=>`<div class="mo-fl"><span class="mo-fl-em">${pzEmoji(g)}</span><span><b>${esc(g.reward.t)}</b><small>${esc(g.name||'')} · ${jnDateTxt(g.reward.claimed)}</small></span><i>🏅</i></div>`).join('')}`:''}
       </div>`;
-      ov.querySelector('[data-pzx]').onclick=()=>{ ov.remove(); try{ jnRender(); }catch(_){} };
+      ov.querySelector('[data-pzx]').onclick=()=>{ ov.remove();  };
       ov.querySelectorAll('[data-pzjar]').forEach(b=>b.onclick=()=>{ const g=pzGoals().find(x=>String(x.id)===b.dataset.pzjar); if(g) pzJarSheet(g,draw); });
       { const n=ov.querySelector('[data-pznew]'); if(n) n.onclick=()=>pzNewPrize(); }
     };
@@ -115,7 +115,7 @@
         if(a>max){ plToast(mode==='in'?'У Гаманці вільно лише '+pzK(max,g):'У скарбничці лише '+pzK(max,g)); return; }
         ov.remove();
         if(mode==='in') pzDeposit(g,a); else pzWithdraw(g,a,'Повернуто в Гаманець');
-        try{ jnRender(); }catch(_){} if(after) after();
+         if(after) after();
       };
     });
   }
@@ -167,6 +167,6 @@
         pzWithdraw(q,pzSaved(q),'Приз забрано');
         q.reward.claimed=ymdLocal(); saveGoals();
       }
-      ov.remove(); try{ jnRender(); }catch(_){} if(after) after();
+      ov.remove();  if(after) after();
     };
   }

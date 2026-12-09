@@ -88,14 +88,13 @@
       try{ if(typeof ypHomeHint==='function') ypHomeHint(); }catch(_){} }   // підпис банера: «Мій рік · ще N кроків» (66-year-planner.js)
     if(id==='scr-finance'){ const nf=document.getElementById('navFinance'); if(nf) nf.classList.add('on'); }
     if(id==='scr-world'){ const nw=document.getElementById('navWorld'); if(nw) nw.classList.add('on'); }
-    if(id==='scr-journal'){ const nj=document.getElementById('navJournal'); if(nj) nj.classList.add('on'); }
-    // перемикач періоду — у Журналі і на «Рік» (Горизонт), щоб повертатись одним тапом
-    { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=!(id==='scr-journal'||id==='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(id==='scr-goals'?'year':null); } }
+    // перемикач періоду на «Цілях» — швидкий перехід у вкладки Планера (День · Тиждень · Місяць · Рік)
+    { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=(id!=='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(); } }
     // Горизонт («Рік») і старий Планер тепер частина Журналу — світиться «Журнал»
     if(id==='scr-goals'||id==='scr-planner'||id==='scr-plan'){ const nj=document.getElementById('navJournal'); if(nj) nj.classList.add('on'); }
     if(id==='scr-more'||id==='scr-projects'||id==='scr-work'){ const nmr=document.getElementById('navMore'); if(nmr) nmr.classList.add('on'); }
     // синхронізація десктопного сайдбару
-    const dmap={'scr-journal':'journal','scr-home':'home','scr-goals':'journal','scr-projects':'projects',
+    const dmap={'scr-home':'home','scr-goals':'journal','scr-projects':'projects',
                 'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'home','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
     const dkey=dmap[id]||'home';
     document.querySelectorAll('.dsb-i').forEach(b=>b.classList.toggle('on', b.dataset.dnav===dkey));

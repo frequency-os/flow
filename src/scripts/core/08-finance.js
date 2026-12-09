@@ -358,7 +358,7 @@
     if(curLocked()&&code!==mainCur()){ try{ plToast('У Гаманці вже є записи в '+curSym()+' — головну валюту не міняємо'); }catch(_){} return; }
     try{ localStorage.setItem('main_cur',code); }catch(_){}
     try{ prefSet('main_cur',code); }catch(_){}
-    try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} 
   }
   /* ════ Зміна головної валюти, коли записи вже є (етап 4 валют, 01.12.2026, рішення «Б») ════
      Суми НЕ перераховуються: усе, що було в головній валюті (₴), отримує позначку cur:'UAH' і стає окремим балансом
@@ -389,7 +389,7 @@
     try{ prefSet('main_cur',code); }catch(_){}
   }
   function curMvSaveAll(){ saveFinOps(); saveEnvelopes(); saveRecurring(); try{ saveGoals(); }catch(e){ console.error('curMv saveGoals',e); } }
-  function curMvRerender(){ try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
+  function curMvRerender(){ try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){}  try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
   // дорога «Б»: повертає {n} або {why}
   function curChangeMove(to){
     const from=mainCur();

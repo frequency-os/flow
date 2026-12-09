@@ -249,8 +249,6 @@
   function plRerender(){
     // новий екран «План» (65-plan.js), якщо відкритий
     if(typeof pnIsOpen==='function' && pnIsOpen()){ pnRender(); return; }
-    // Планер у Журналі: перемальовуємо Журнал (вкладка сама знає, що показати)
-    const js=document.getElementById('scr-journal'); if(js && js.classList.contains('active') && typeof jnRender==='function'){ jnRender(); return; }
     renderGoalsTab();   // сама нічого не робить, якщо вкладки Цілей нема
   }
 

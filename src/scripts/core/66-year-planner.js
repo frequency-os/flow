@@ -7,7 +7,7 @@
      mrNewGoal / mrAddStep / mrSumSheet / mrGoalPage (57-my-plan.js), jnMsSetDone (41-journal.js).
      Етап 2: «Цей тиждень» — справи «Плану» з полем goalId (нове поле лише в справі, створеній тут). */
   let ypSel='';                         // id вибраної цілі — лише в памʼяті екрана
-  let ypBack='home';                    // звідки прийшли: 'home' | 'journal' | 'folder'
+  let ypBack='home';                    // звідки прийшли: 'home' | 'folder' | 'plan'
   let ypBackFk='';                      // папка, з якої прийшли (ypBack==='folder')
   const YP_QN=['I','II','III','IV'];
   function ypT(uk,en){ return mrT(uk,en); }
@@ -282,7 +282,6 @@
   function ypHTML(){
     const goals=mrActive(), g=ypCur(goals), free=ypFreeWishes();
     const backL=(ypView==='goal'&&ypFromWall)?ypT('‹ Усі цілі','‹ All goals')
-      :ypBack==='journal'?ypT('‹ Журнал','‹ Journal')
       :ypBack==='plan'?ypT('‹ План','‹ Plan')
       :(ypBack==='folder'&&moOwnFolder(ypBackFk))?'‹ '+String(folders[ypBackFk].name||ypT('Папка','Folder')).slice(0,24):ypT('‹ Огляд','‹ Overview');
     if(ypView==='wall') return ypWallHTML(backL);
@@ -299,7 +298,7 @@
       <section class="yp-right">${ypWeekendHint()}${ypTempo(g)}${ypTrackers(g,true)}${ypWeekHTML(g)}
         <div class="yp-rh"><b>${ypT('Дорога року','Road of the year')}</b><span>${esc(MR_QN[mrQuarters()[0].q])} — ${esc(MR_QN[mrQuarters()[3].q])}</span></div>
         ${ypRoad(g)}
-        <button class="mr-link" data-ypjn>${ypT('Точка Б, гроші й правила року ›','Point B, money and rules of the year ›')}</button></section></div>`+ypDoneShelf();
+        <button class="mr-link" data-ypjn>${ypT('Рік у Планері ›','Year in the Planner ›')}</button></section></div>`+ypDoneShelf();
     return h+'<div class="yp-pad"></div>';
   }
 
@@ -316,7 +315,7 @@
     const q=s=>root.querySelectorAll(s);
     q('[data-ypback]').forEach(b=>b.onclick=()=>{
       if(ypView==='goal'&&ypFromWall){ ypView='wall'; ypFromWall=false; ypRender(); window.scrollTo(0,0); return; }   // «‹ Усі цілі»
-      if(ypBack==='journal') goJournal(); else if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
+      if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
     q('[data-ypmap]').forEach(b=>b.onclick=()=>goWishes({back:goYearPlanBack, label:ypT('‹ Мої цілі','‹ My goals')}));
     q('[data-ypg]').forEach(b=>b.onclick=()=>{
       if(ypSel===b.dataset.ypg){ const g=cur(); if(g) mrGoalPage(g); return; }   // повторний тап — відкрити ціль
@@ -328,7 +327,7 @@
     q('[data-ypflow]').forEach(b=>b.onclick=ypFlowOpen);
     q('[data-ypnext]').forEach(b=>b.onclick=ypFlowOpenNext);
     q('[data-ypcatch]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypcatch); if(g) ypCatch(g,b); });   // 29.11: спершу 3 виходи застосунку   // стіна й «Мій рік», 24.11   // етап 12
-    q('[data-ypjn]').forEach(b=>b.onclick=()=>{ mrDetail=false; goJournal({tab:'year'}); });
+    q('[data-ypjn]').forEach(b=>b.onclick=()=>{ if(typeof window.goPlanAt==='function') window.goPlanAt('year'); });
     q('[data-ypopen]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrGoalPage(g); });
     q('[data-ypfpick]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrPickFolder(g,rer); });   // етап 3
     q('[data-ypsum]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrSumSheet(g,rer); });

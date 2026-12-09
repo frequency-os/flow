@@ -69,7 +69,7 @@
           <textarea class="cal-note" id="calNote" maxlength="2000" rows="3" placeholder="Що важливо цього дня…">${esc(note)}</textarea></div>`}
         <div class="cal-acts"><button data-caladd="ev">★ Подія</button><button data-caladd="bl">＋ Блок</button>${opt.onOpenDay?'<button data-calopen>День ›</button>':''}</div>`;
     };
-    const after=()=>{ try{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} };
+    const after=()=>{ try{ wgRefresh(); }catch(_){} };
     const bind=ov=>{
       ov.classList.add('cal-ov');
       const nt=ov.querySelector('#calNote');
@@ -124,7 +124,7 @@
         if(row){ delete row.rep; delete row.folder; Object.assign(row,val); }
         else p.events.push(Object.assign({id:'ev'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},val));
         saveGoals(); ov.remove(); try{ wgRefresh(); }catch(_){}
-        if(back) back(); else { try{ jnRender(); }catch(_){} }
+        if(back) back(); else {  }
       };
       const dl=ov.querySelector('[data-caldel]');
       if(dl) dl.onclick=()=>{
@@ -132,7 +132,7 @@
         const i=p.events.findIndex(q=>q&&String(q.id)===String(e.id)); if(i<0) return;
         const was=p.events.splice(i,1)[0]; saveGoals(); ov.remove();
         flowUndoToast('Подію видалено',()=>{ const pp=plData(); if(!Array.isArray(pp.events)) pp.events=[];
-          if(!pp.events.some(q=>q&&String(q.id)===String(was.id))){ pp.events.splice(Math.min(i,pp.events.length),0,was); saveGoals(); try{ jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} } });
+          if(!pp.events.some(q=>q&&String(q.id)===String(was.id))){ pp.events.splice(Math.min(i,pp.events.length),0,was); saveGoals();  try{ wgRefresh(); }catch(_){} } });
         if(back) back();
       };
     });
@@ -162,7 +162,7 @@
     if(!b){ const m=String(id||'').match(/^(?:v_|disp_)(.+)$/); if(m) b=L.find(x=>x&&x.fromRecur===m[1]); }
     return b||null;
   }
-  function subAfter(){ try{ if(typeof window.__subRedraw==='function') window.__subRedraw(); }catch(_){} try{ plRerender(); }catch(_){} try{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} }
+  function subAfter(){ try{ if(typeof window.__subRedraw==='function') window.__subRedraw(); }catch(_){} try{ plRerender(); }catch(_){} try{ wgRefresh(); }catch(_){} }
   // відмітити підпункт; останній → блок виконано (з «Скасувати»). Повертає новий стан або null
   function subToggle(ds,id,sid){
     const b=subFind(ds,id); if(!b) return null;

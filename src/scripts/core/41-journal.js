@@ -93,7 +93,7 @@
         const g=(goalsData.goals||[]).find(x=>x&&x.id===gl.id);   // поки шторка відкрита, синк міг підмінити goalsData
         if(!g){ ov.remove(); plToast('Місію змінили на іншому пристрої'); return; }
         const was=jnNumOf(g.from); g.from=String(v).slice(0,30); saveGoals(); ov.remove();
-        try{ jnRender(); }catch(_){} if(after) try{ after(); }catch(_){}
+         if(after) try{ after(); }catch(_){}
         plToast('✓ '+String(v)+' з '+String(n.to)+(was!==null&&v>was?' · +'+String(Math.round((v-was)*100)/100):''));
       };
     });
@@ -167,7 +167,6 @@
   let jnFocus='';   // id блоку, який людина вибрала великою карткою (лише в памʼяті)
   /* 09.10.2026: Планер переїхав у Журнал — плаваючий перемикач День · Тиждень · Місяць · Рік (варіант C).
      Стан вкладки лише в памʼяті екрана, у сховище не пишеться. */
-  let jnTab='day', jnDayDs='';
 
   // фото місії — фото мрії з Карти бажань, привʼязаної до цієї цілі; інакше '' (фон кольору місії)
   function jnMissionPhoto(gl){
@@ -185,24 +184,13 @@
   }
   function jnGoalById(id){ return (goalsData.goals||[]).find(g=>g&&String(g.id||g.name)===String(id))||null; }
 
-  /* 09.12.2026: екрана Журналу нема — перемальовувати нічого. Лишено порожньою, бо її ще кличуть зі старих місць (після правок у цілях, фінансах тощо). */
-  function jnRender(){}
-  // прокручується body (html — overflow:hidden), тож скидаємо всі три
-  function jnTop(){ try{ window.scrollTo(0,0); document.body.scrollTop=0; const s=jnEl('scr-journal'); if(s) s.scrollTop=0; }catch(_){} }
   // force='year' — підсвітити «Рік», коли відкрито Горизонт
-  function jnFloatRender(force){
+  /* Смужка «День · Тиждень · Місяць · Рік» на екрані «Цілі»: швидкий перехід у відповідну вкладку Планера. */
+  function jnFloatRender(){
     const f=jnEl('jnFloat'); if(!f) return;
-    const cur=force||jnTab;
     const tabs=[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік']];
-    f.innerHTML=tabs.map(([k,l])=>`<button data-jntab="${k}"${cur===k?' class="on" aria-pressed="true"':''}>${l}</button>`).join('');
-    f.querySelectorAll('[data-jntab]').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.jntab;
-      // «Рік» — сторінка «Мій рік» (57-my-plan.js); детальна «База цілей» (45-year.js) — кнопкою в ній
-      if(k==='day'&&jnTab==='day'){ jnDayDs=''; }
-      if(k==='year'&&jnTab==='year'){ mrDetail=false; }   // повторний тап «Рік» — назад до «Мого року»
-      const sj=jnEl('scr-journal'), inJ=sj&&sj.classList.contains('active');
-      jnTab=k; if(inJ) jnRender(); else goJournal(); jnTop();
-    });
+    f.innerHTML=tabs.map(([k,l])=>`<button data-jntab="${k}">${l}</button>`).join('');
+    f.querySelectorAll('[data-jntab]').forEach(b=>b.onclick=()=>{ if(typeof window.goPlanAt==='function') window.goPlanAt(b.dataset.jntab); });
   }
 
   /* «Зроблено»: та сама функція Планера, що й галочка в ньому (plCompleteBlock — звичка/крок/дохід).
@@ -234,7 +222,7 @@
       ov.querySelectorAll('#jnHCls [data-v]').forEach(b=>b.onclick=()=>{ cls=(cls===b.dataset.v)?'':b.dataset.v; ov.querySelectorAll('#jnHCls [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===cls)); });
       ov.querySelector('[data-jnsave]').onclick=()=>{
         h.name=String(ov.querySelector('#jnHName').value||'').trim().slice(0,40); h.cls=cls;
-        saveGoals(); ov.remove(); jnRender(); };
+        saveGoals(); ov.remove(); };
     });
   }
 
@@ -371,12 +359,12 @@
           sub:'Зникнуть її рівні, кроки й трекер, а з Планера — невиконані блоки місії від сьогодні. Виконані лишаться. Можна натомість перенести в архів.',
           okLabel:'Видалити', onOk:()=>{
             const cur=(goalsData.goals||[]).find(x=>x&&x.id===gl.id);
-            if(!cur){ ov.remove(); jnRender(); try{ plToast('Місію вже змінили або прибрали на іншому пристрої'); }catch(_){} return; }
+            if(!cur){ ov.remove(); try{ plToast('Місію вже змінили або прибрали на іншому пристрої'); }catch(_){} return; }
             try{ mrUnlinkWishes(cur); }catch(_){}   // усі мрії цілі (і wishId, і фото з «Мого року») знову вільні
             const p=plData(), ids=['rt_m_'+cur.id].concat(jnOtherTpls(cur).filter(t=>/^rt_ai_/.test(String(t.id))).map(t=>t.id));
             p.recurring=(p.recurring||[]).filter(t=>!(t&&ids.includes(t.id))); ids.forEach(jnClearFuture);
             goalsData.goals=goalsData.goals.filter(x=>!(x&&x.id===cur.id));
-            saveGoals(); ov.remove(); jnRender(); try{ renderGoals(); }catch(_){} try{ plToast('Місію видалено'); }catch(_){} }}); };
+            saveGoals(); ov.remove(); try{ renderGoals(); }catch(_){} try{ plToast('Місію видалено'); }catch(_){} }}); };
       }
       q('[data-jnsave]').onclick=()=>{
         pull();
@@ -385,7 +373,7 @@
         const tm=String(q('#jnTime').value||'18:00').split(':');
         // поки редактор був відкритий, синк з хмарою міг підмінити goalsData — беремо свіжу ціль за id
         const cur=gl?(goalsData.goals||[]).find(x=>x&&x.id===gl.id):null;
-        if(gl&&!cur){ ov.remove(); jnRender(); try{ plToast('Місію змінили на іншому пристрої — відкрий її ще раз'); }catch(_){} return; }
+        if(gl&&!cur){ ov.remove(); try{ plToast('Місію змінили на іншому пристрої — відкрий її ще раз'); }catch(_){} return; }
         const g=cur||{ id:'g_m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), steps:[], track:{}, days:{}, open:true, ms:[] };
         g.name=name; g.emoji=safeEmoji(q('#jnEmo').value,'🎯'); g.color=safeColor(d.color,JN_COLORS[0]);
         if(d.role==='main') (goalsData.goals||[]).forEach(x=>{ if(x!==g&&jnRole(x)==='main') x.role='side'; });
@@ -425,7 +413,7 @@
         if(isNew){ if(!Array.isArray(goalsData.goals)) goalsData.goals=[]; goalsData.goals.push(g); }
         const willOn=g.sched.dows.length&&g.sched.plan&&g.status==='active'&&g.role!=='wait';
         jnSyncRecur(g, willOn?adopt.map(t=>t.id):[], (willOn&&adopt[0]&&adopt[0].active===false)?false:undefined);
-        saveGoals(); ov.remove(); jnRender(); try{ renderGoals(); }catch(_){}
+        saveGoals(); ov.remove(); try{ renderGoals(); }catch(_){}
         try{ plToast(pzKeep?'Збережено, але приз лишився: спершу поверни гроші зі скарбнички':(isNew?'Місію додано':'Збережено')); }catch(_){}
         if(opts&&typeof opts.after==='function') setTimeout(()=>{ try{ opts.after(); }catch(_){} },300);
       };
@@ -507,7 +495,7 @@
           }
         } else if(step===5){
           h.started=ymdLocal(); delete h.startStep;
-          saveGoals(); ov.remove(); jnRender(); try{ plToast('Гру почато — успіхів, '+jnName()+'!'); }catch(_){} return;
+          saveGoals(); ov.remove(); try{ plToast('Гру почато — успіхів, '+jnName()+'!'); }catch(_){} return;
         }
         h.startStep=step+1;
         if(snap()!==before) saveGoals();   // нічого не змінилось — не перезаписуємо ключ цілком (крок лишиться в памʼяті)
@@ -525,7 +513,7 @@
       {ic:'wallet', label:'Шаблон зарплати', sub:'Як розкладати дохід по конвертах', onClick:()=>{ if(typeof rlSalaryTpl==='function') rlSalaryTpl(); }},
       {ic:'trash', label:'Скинути налаштування гри', sub:'Герой і бюджет годин; місії та історія лишаються', danger:true, onClick:()=>confirmSheet({
         title:'Скинути налаштування гри?', sub:'Скинуться імʼя героя, клас, бюджет годин і позначка старту. Місії, рівні, історія днів, енергія, гроші й лист лишаються.',
-        okLabel:'Скинути', onOk:()=>{ const h=jnHero(); delete h.name; delete h.cls; delete h.hWeek; delete h.started; delete h.startStep; saveGoals(); jnRender(); try{ plToast('Налаштування гри скинуто'); }catch(_){} }})}
+        okLabel:'Скинути', onOk:()=>{ const h=jnHero(); delete h.name; delete h.cls; delete h.hWeek; delete h.started; delete h.startStep; saveGoals(); try{ plToast('Налаштування гри скинуто'); }catch(_){} }})}
     ]});
   }
 
@@ -542,6 +530,4 @@
   }catch(e){ console.error('goJournal',e); } }
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=goJournal; }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=goJournal; }
-  // дані підтягнулись з хмари — Журнал, якщо відкритий, перемальовується
-  try{ document.addEventListener('flowsync',()=>{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }); }catch(_){}
-  try{ window.goJournal=goJournal; window.jnRender=jnRender; }catch(_){}
+  try{ window.goJournal=goJournal; }catch(_){}

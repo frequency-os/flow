@@ -1,28 +1,4 @@
-  /* ============ ЖУРНАЛ · МІСЯЦЬ (43-month.js): картки місій, гроші, календар, сторінка місії ============ */
-  .mo-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
-  .mo-nav>button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--text);
-    background:var(--card);border:1px solid var(--line);border-radius:50%;box-sizing:border-box;}
-  .mo-nav>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
-  .mo-nav b{font-size:22px;font-weight:800;color:var(--text);}
-  .mo-nav small{font-size:12px;color:var(--muted);font-weight:600;text-align:center;}
-  .mo-now{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);padding:4px 8px;}
 
-  .mo-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:10px;padding:13px 14px;border-radius:20px;
-    background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,var(--card)),var(--card) 72%);border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));
-    box-shadow:0 8px 22px color-mix(in srgb,var(--c) 12%,transparent);}
-  .mo-c:active{transform:scale(.99);}
-  .mo-c-t{display:flex;align-items:center;gap:10px;}
-  .mo-c-em{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 26%,var(--field));}
-  .mo-c-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
-  .mo-c-n b{font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mo-c-n small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mo-c-go{flex:none;font-size:20px;color:var(--muted);}
-  .mo-qs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
-  .mo-qs span{height:7px;border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--field));overflow:hidden;position:relative;}
-  .mo-qs span i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:4px;}
-  .mo-qs span.cur{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent);}
-  .mo-ql{display:grid;grid-template-columns:repeat(4,1fr);font-size:11px;color:var(--muted);font-weight:800;text-align:center;}
-  .mo-ql .on{color:var(--text);}
   .mo-lv{display:flex;gap:6px;flex-wrap:wrap;}
   .mo-lv span{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;background:var(--field);color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mo-lv span.ok{background:color-mix(in srgb,var(--c,var(--accent)) 30%,var(--field));}
@@ -33,39 +9,13 @@
   .mo-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
   .mo-h button{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);text-transform:none;letter-spacing:0;padding:8px 0 8px 10px;}
   .mo-hint{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;}
-  .mo-m{display:flex;flex-direction:column;gap:5px;}
-  .mo-m-r{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--text);}
-  .mo-m-r span:last-child{font-variant-numeric:tabular-nums;}
-  .mo-bar{display:block;height:9px;border-radius:5px;background:var(--field);position:relative;overflow:visible;}
-  .mo-bar i{display:block;height:100%;border-radius:5px;}
-  .mo-bar.in i{background:var(--hab,#34c77b);} .mo-bar.out i{background:#e8930c;} .mo-bar.over i{background:#ff4d6d;}
-  .mo-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--text);opacity:.55;}
   .mo-note{font-size:12px;color:var(--muted);}
-  .mo-fact{display:flex;gap:14px;font-size:13px;color:var(--muted);}
-  .mo-fact b{color:var(--text);font-variant-numeric:tabular-nums;}
-  /* куди пішли гроші (moCatsHTML) */
-  .mo-cats{display:flex;flex-direction:column;gap:7px;}
-  .mo-seg{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 70%,transparent);}
-  .mo-seg i{display:block;height:100%;}
-  .mo-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);}
-  .mo-leg span{display:inline-flex;align-items:center;gap:5px;min-width:0;}
-  .mo-leg i{width:8px;height:8px;border-radius:2px;flex:none;}
-  .mo-leg b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
   .mo-set{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;min-height:44px;padding:12px;font-size:14px;font-weight:800;color:var(--accent);
     border:1px dashed var(--line);border-radius:14px;}
 
   .mo-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
   .mo-cal>b{font-size:11px;color:var(--muted);text-align:center;font-weight:800;padding-bottom:2px;}
   .mo-cal .e{display:block;}
-  .mo-d{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;min-height:40px;border-radius:10px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    font-size:13px;font-weight:700;color:var(--text);}
-  .mo-d i{display:flex;gap:2px;height:5px;}
-  .mo-d i u{display:block;width:5px;height:5px;border-radius:50%;}
-  .mo-d.h1{background:color-mix(in srgb,var(--accent) 16%,var(--field));} .mo-d.h2{background:color-mix(in srgb,var(--accent) 30%,var(--field));}
-  .mo-d.h3{background:color-mix(in srgb,var(--accent) 48%,var(--field));}
-  .mo-d.fut{opacity:.6;}
-  .mo-d.td{box-shadow:0 0 0 2px var(--accent);}
-  .mo-d:focus-visible,.mo-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   /* сторінка місії */
   .mo-mp{position:fixed;inset:0;z-index:1150;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:jnIn .2s ease-out;}
@@ -121,11 +71,6 @@
   .mo-ta{box-sizing:border-box;width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.45;color:var(--text);background:var(--field);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;}
   .mo-ta:focus{outline:2px solid var(--accent);outline-offset:0;}
-
-  /* ── календар Планера (49-calendar.js): ★ подія і • платіж у клітинці, шторка дня ── */
-  .mo-d{position:relative;}
-  .mo-d .mo-ev{position:absolute;top:2px;right:4px;font-style:normal;font-size:9px;line-height:1;color:#f5b73b;}
-  .mo-d .mo-pay{position:absolute;top:5px;left:5px;width:5px;height:5px;border-radius:50%;background:#34c77b;}
   .cal-ov .jn-ed{gap:12px;}
   .cal-sec{display:flex;flex-direction:column;gap:6px;}
   .cal-sh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
@@ -169,44 +114,5 @@
   .sub-add input{flex:1;min-width:0;min-height:46px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 15px inherit;font-family:inherit;}
   .sub-add button{all:unset;box-sizing:border-box;cursor:pointer;width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:20px;font-weight:800;}
   .sub-add input:focus{outline:2px solid var(--accent);outline-offset:1px;}
-  /* «Весь день» над сіткою годин і нотатка під нею (Журнал → День) */
-  .cal-allday{display:flex;align-items:flex-start;gap:10px;margin:4px 0 10px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);}
-  .cal-ad-l{flex:none;padding-top:7px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
-  .cal-ad-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;}
-  .cal-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border-radius:99px;
-    font-size:13px;font-weight:800;color:var(--text);border:1px solid var(--line);background:var(--field);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  button.cal-chip{cursor:pointer;}
-  .cal-chip.ev{border-color:color-mix(in srgb,#f5b73b 55%,var(--line));background:color-mix(in srgb,#f5b73b 14%,var(--field));}
-  .cal-chip.pay{border-color:color-mix(in srgb,#5b8def 50%,var(--line));background:color-mix(in srgb,#5b8def 12%,var(--field));font-variant-numeric:tabular-nums;}
-  .cal-chip.pay.in{border-color:color-mix(in srgb,#34c77b 50%,var(--line));background:color-mix(in srgb,#34c77b 12%,var(--field));}
-  .cal-chip.add{color:var(--muted);border-style:dashed;background:transparent;}
-  .cal-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .cal-notecard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;
-    background:var(--card);border:1px solid var(--line);color:var(--text);}
-  .cal-notecard.empty{border-style:dashed;}
-  .cal-nc-h{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
-  .cal-nc-t{font-size:15px;font-weight:600;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;}
-  .cal-notecard.empty .cal-nc-t{color:var(--muted);}
-  .cal-notecard:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  /* цілі тижня (Журнал → Тиждень) */
-  .wgo{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
-  .wgo-r{display:flex;gap:8px;align-items:stretch;}
-  .wgo-m{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px;border-radius:14px;
-    background:var(--card);border:1px solid var(--line);color:var(--text);}
-  .wgo-t{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .wgo-t b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wgo-t small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wgo-v{align-self:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
-  .wgo-r.ok .wgo-v{color:#34c77b;}
-  .wgo-bar{grid-column:1/-1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;}
-  .wgo-bar i{display:block;height:100%;border-radius:inherit;background:var(--c);}
-  .wgo-r.ok .wgo-bar i{background:#34c77b;}
-  .wgo-p{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:52px;border-radius:14px;display:grid;place-items:center;font-size:15px;font-weight:800;
-    color:var(--text);background:var(--field);border:1.5px solid var(--c);}
-  .wgo-m:focus-visible,.wgo-p:focus-visible,.wgo-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .wgo-add{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:0;text-transform:none;}
-  .wgo-n{display:flex;align-items:center;gap:16px;}
-  .wgo-n button{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--field);border:1px solid var(--line);color:var(--text);}
-  .wgo-n b{min-width:32px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;}
   .mo-mp-num{all:unset;cursor:pointer;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);}
   .mo-mp-num:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

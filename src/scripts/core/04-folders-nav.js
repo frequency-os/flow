@@ -445,7 +445,6 @@
   function workBack(){
     try{
       if(workFrom==='scr-page'&&workOrigin&&workOrigin!=='work'&&folders[workOrigin]){ goFolder(workOrigin); return; }
-      if(workFrom==='scr-journal'&&typeof goJournal==='function'){ goJournal(); return; }
       if(workFrom==='scr-more'&&window.goMore){ window.goMore(); return; }
       if(workFrom==='scr-home'){ goHome(); return; }
     }catch(_){}

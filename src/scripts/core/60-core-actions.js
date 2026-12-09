@@ -271,7 +271,7 @@
       .replace(/\s+/g,' ').trim().slice(0,n);
     // місяць для шторки: рік видно завжди, коли він не поточний («грудень 2027», а не просто «грудень»)
     const caMonth=ym=>{ const m=mrMonth(ym,true), y=String(ym).slice(0,4); return (y!==ymdLocal().slice(0,4)&&m.indexOf(y)<0)?m+' '+y:m; };
-    const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} 
       try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };
     const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
 
