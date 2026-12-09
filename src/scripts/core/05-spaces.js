@@ -95,7 +95,7 @@
     if(id==='scr-more'||id==='scr-projects'||id==='scr-work'){ const nmr=document.getElementById('navMore'); if(nmr) nmr.classList.add('on'); }
     // синхронізація десктопного сайдбару
     const dmap={'scr-home':'home','scr-goals':'journal','scr-projects':'projects',
-                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'home','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
+                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'wishes','scr-diary':'diary','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
     const dkey=dmap[id]||'home';
     document.querySelectorAll('.dsb-i').forEach(b=>b.classList.toggle('on', b.dataset.dnav===dkey));
     try{ if(typeof dsbTreeSync==='function') setTimeout(dsbTreeSync,0); }catch(_){}   // дерево папок у бічному меню (54-links.js)
@@ -412,6 +412,9 @@
     else if(k==='planner') goPlanner();
     else if(k==='projects'){ try{ goProjects(); }catch(e){ console.error('dnav projects',e); } }
     else if(k==='more') goMore();
+    // Щоденник і Карта бажань — окремими пунктами на ноутбуці (аудит «місяць» 09.12: були сховані в шапці Огляду)
+    else if(k==='diary'){ try{ goDiary(); }catch(e){ console.error('dnav diary',e); } }
+    else if(k==='wishes'){ try{ goWishes(); }catch(e){ console.error('dnav wishes',e); } }
   });
 
   // ── ЗГОРТАННЯ ЛІВОЇ ПАНЕЛІ + ПОВНОЕКРАННИЙ ПРОСТІР (десктоп) ──

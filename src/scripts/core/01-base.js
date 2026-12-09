@@ -239,7 +239,7 @@
       // «Ще → Про застосунок»: прев'ю «Що таке Frequency» (54-intro.js)
       'Що таке Frequency':'What is Frequency', 'коротка екскурсія: навіщо це і як допомагає рости':'a short tour: why it exists and how it helps you grow',
       // нижня навігація
-      'Огляд':'Overview', 'Планер':'Planner', 'Гроші':'Money', 'Проєкти':'Projects', 'Ще':'More',
+      'Огляд':'Overview', 'Планер':'Planner', 'Гроші':'Money', 'Проєкти':'Projects', 'Ще':'More', 'Щоденник':'Diary', 'Карта бажань':'Wish map', 'вигляд, дані, приватність і решта':'look, data, privacy and the rest',
       // Щоденник: вкладка й обкладинка щоденника (22-diary.js, 16.11.2026)
       '📚 Щоденники':'📚 Journals', '‹ Щоденники':'‹ Journals', '+ Новий щоденник':'+ New journal', 'Створити щоденник':'Create journal',
       'Додати запис':'Add entry', 'Усі':'All', 'Перший запис — у полі зверху.':'First entry goes in the field above.',

@@ -165,6 +165,12 @@
   #scr-more[data-msec="lite"] .mr-grp[data-sec="lite"],
   #scr-more[data-msec="dev"] .mr-sl[data-sec="dev"],
   #scr-more[data-msec="dev"] .mr-grp[data-sec="dev"],
+  /* «Мій день» і «Розширені» (аудит «місяць» 09.12): розділи зʼявились 15.11 (a9baad0), а сюди їх не дописали —
+     на ноутбуці вони відкривались порожніми (висота 0), хоча вміст є */
+  #scr-more[data-msec="day"] .mr-sl[data-sec="day"],
+  #scr-more[data-msec="day"] .mr-grp[data-sec="day"],
+  #scr-more[data-msec="adv"] .mr-sl[data-sec="adv"],
+  #scr-more[data-msec="adv"] .mr-grp[data-sec="adv"],
   #scr-more[data-msec="about"] .mr-sl[data-sec="about"],
   #scr-more[data-msec="about"] .mr-grp[data-sec="about"],
   #scr-more[data-msec="danger"] .mr-sl[data-sec="danger"],

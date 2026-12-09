@@ -133,10 +133,12 @@
     <button class="dsb-i" data-dnav="folders" title="Папки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h3.2a1.5 1.5 0 0 1 1.2.6l1 1.3a1.5 1.5 0 0 0 1.2.6H18.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg><span>Папки</span></button>
     <button class="dsb-i" data-dnav="planner" title="Планер" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg><span>Планер</span></button>
     <button class="dsb-i" data-dnav="journal" title="Планер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg><span>Планер</span></button>
+    <button class="dsb-i" data-dnav="diary" title="Щоденник"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M9 7.5h5"/></svg><span>Щоденник</span></button>
+    <button class="dsb-i" data-dnav="wishes" title="Карта бажань"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg><span>Карта бажань</span></button>
     <button class="dsb-i" data-dnav="finance" title="Гаманець"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg><span>Гаманець</span></button>
     <!-- «Проєкти» прибрано з панелі 25.09.2026: пункт лягав у ряд некоректно.
          Сам екран лишився — гарячі клавіші (⌘5) і шторка «Ще» ведуть туди. -->
-    <button class="dsb-i" data-dnav="more" title="Ще"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Ще</span></button>
+    <button class="dsb-i" data-dnav="more" title="Налаштування"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Налаштування</span></button>
   </nav>
   <div class="dsb-foot" id="dsbFoot" title="Профіль">
     <div class="dsb-av" id="dsbAv"></div>
@@ -784,8 +786,8 @@
   <section class="screen" id="scr-yplan"><div id="ypBody"></div></section>
   <section class="screen" id="scr-more">
     <div class="more-head">
-      <h1>Ще</h1>
-      <p>Налаштування</p>
+      <h1>Налаштування</h1>
+      <p>вигляд, дані, приватність і решта</p>
     </div>
     <!-- пошук налаштувань (оболонка, етап 2, 28.11.2026): фільтр у 29-more-screen.js, слова — Core.prefs -->
     <label class="more-search" for="moreSearchIn">
