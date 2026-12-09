@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-0953-6ae004e';
+  var BUILD='2026-12-09-1034-a79ff33';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -4814,6 +4814,10 @@
     .dpr-i{display:block;width:100%;text-align:left;border:none;background:none;color:var(--text);
       font:700 13px Manrope,inherit;padding:10px 10px;border-radius:10px;cursor:pointer;}
     .dpr-i:hover{background:rgba(106,125,255,.12);}
+    .dpr-i{display:flex;align-items:center;gap:10px;}
+    .dpr-i span{width:18px;text-align:center;flex-shrink:0;}
+    .dpr-main{font-weight:800;}
+    .dpr-out{color:#e5484d;}
     @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
     .dsb-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#e8843c,#ff6b9d);flex-shrink:0;}
     .dsb-fnm{font-size:13px;font-weight:700;}.dsb-fnm small{display:block;color:var(--muted);font-size:11px;}
@@ -9484,6 +9488,11 @@
   .fc-ov.show .fc-sheet{transform:none;}
   .fc-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;}
   .fc-top h2{margin:0;font-size:20px;font-weight:800;}
+  .fc-top h2{display:flex;align-items:center;gap:8px;}
+  .fc-h-ic{width:22px;height:22px;flex-shrink:0;color:var(--accent);}
+  /* секція «Сьогодні» / «Підсумок дня» з 78-now.js (09.12.2026) — у шторці без власного відступу знизу */
+  .fc-body .nw-card{margin:0;}
+  .fc-body .nw-card[hidden]{display:none;}
   .fc-x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:18px;color:var(--muted);}
   .fc-x:focus-visible,.fc-pri:focus-visible,.fc-sec:focus-visible,.fc-dur:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .fc-body{display:flex;flex-direction:column;gap:12px;padding-top:6px;}
@@ -9574,63 +9583,6 @@
     .fc-ov.show .fc-sheet{transform:none;opacity:1;}
   }
   @media (prefers-reduced-motion:reduce){ .fc-sheet,.fc-ov{transition:none;} }
-  /* ════════ «Забіг» (56-run.js, 15.10.2026) ════════
-     Смужка вгорі вкладки «День» Журналу + вміст шторки (сама шторка — .jn-ov/.jn-ed з 25-journal.css).
-     Кольори — лише токени теми; тінь смужки — токен глибини (20-depth.css), де він є. */
-  /* margin-top: аватар напарника (.jn-mate) звисає на ~10px нижче рядка героя — смужка не лізе під нього (16.10.2026) */
-  .rn-strip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;
-    padding:9px 12px;border-radius:16px;background:var(--dp-card,var(--card));border:1px solid var(--line);box-shadow:var(--dp-shadow,none);}
-  .rn-strip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .rn-strip.ghost{background:transparent;border-style:dashed;box-shadow:none;}
-  .rn-strip.ghost b{color:var(--muted);}
-  .rn-strip.fin{background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
-  .rn-em{flex:none;font-size:22px;line-height:1;}
-  .rn-sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .rn-strip b,.rn-hero b{font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rn-strip small,.rn-hero small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rn-strip>i{flex:none;font-style:normal;font-size:20px;color:var(--muted);}
-
-  .rn-bar{display:block;height:6px;border-radius:4px;background:var(--field,var(--line));overflow:hidden;}
-  .rn-bar.sm{height:4px;margin-top:4px;}
-  .rn-bar i{display:block;height:100%;min-width:3px;border-radius:4px;background:var(--accent);}
-
-  /* шторка */
-  .rn-note{display:block;font-size:13px;line-height:1.45;color:var(--muted);}
-  .rn-sec{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-top:6px;}
-  .rn-hero{display:flex;align-items:flex-end;gap:12px;}
-  .rn-big{font-size:46px;font-weight:800;line-height:.9;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;}
-  .rn-hero .rn-sb{padding-bottom:3px;}
-  .rn-hero b{font-size:16px;}
-
-  .rn-pre{display:flex;flex-wrap:wrap;gap:6px;}
-  .rn-pre button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;
-    color:var(--text);background:var(--field,var(--card));border:1px solid var(--line);}
-  .rn-pre button.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));}
-  .rn-pre button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-
-  .rn-g{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);}
-  .rn-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-  .rn-rm{color:var(--muted);font-weight:600;font-size:13px;}
-
-  .rn-goal{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);}
-  .rn-gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
-  .rn-gh b{min-width:0;font-size:15px;font-weight:800;color:var(--text);overflow-wrap:anywhere;}
-  .rn-gh span{flex:none;font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
-  .rn-gh em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:var(--accent);}
-  .rn-gf{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .rn-gf small{min-width:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .rn-gf .jn-mini{align-self:center;flex:none;}
-  .rn-ba{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;}
-  .rn-ba span{font-size:14px;color:var(--muted);}
-  .rn-ba i{font-style:normal;color:var(--muted);}
-  .rn-ba b{font-size:22px;font-weight:800;color:var(--text);}
-
-  .rn-chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .rn-chips span{font-size:13px;color:var(--text);background:var(--field,var(--card));border:1px solid var(--line);border-radius:999px;padding:6px 10px;}
-  .rn-patch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--text);padding:10px 12px;border-radius:14px;
-    background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));}
-  .rn-patch span{font-size:20px;}
-  .rn-sure{flex:1 1 100%;font-size:14px;color:var(--text);}
   /* ============ «МОЇ НАСТРОЇ» (58-moods.js, 16.11.2026): «Зараз», «Мій день», покроковий режим, полиця щоденників ============ */
   .md-wrap{margin-bottom:6px;}
   .md-hero{position:relative;border-radius:22px;padding:15px 15px 13px;overflow:hidden;
@@ -12093,7 +12045,7 @@
     <div class="top">
       <div class="brand"><div class="logo lg-glass" id="brandMark" title="Frequency"><i class="lg-spec"></i><i class="lg-sweep"></i><svg viewBox="0 0 24 24" fill="none"><path class="lg-w" d="M2 12h3.2l2.4-6.6 3.8 13.2 2.9-8.4 1.9 3.8H22"/></svg></div><div><h1>Frequency</h1><span>сценарій пишеш ти</span></div></div>
       <div style="display:flex;gap:8px;">
-        <div class="icon-btn fc-btn" id="homeFocusBtn" title="Фокус" role="button" tabindex="0" aria-label="Фокус"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg><span class="fc-bd" hidden></span></div>
+        <div class="icon-btn" id="homeFocusBtn" title="Фокус" role="button" tabindex="0" aria-label="Фокус"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5 6.4 5.6A2 2 0 0 1 8.3 4.2h7.4a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5h-4.6l-1.4 2.3h-4l-1.4-2.3z"/></svg><span class="fc-bd" hidden></span></div>
         <div class="icon-btn" id="homeSearchBtn" title="Пошук (⌘K)" role="button" tabindex="0" aria-label="Пошук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg></div>
         <div class="icon-btn" id="themeToggle" title="Тема" role="button" tabindex="0" aria-label="Тема"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z"/></svg></div>
         <div class="icon-btn space-layout-toggle" id="homeWidgetsToggle" title="Панель віджетів" role="button" tabindex="0" aria-label="Панель віджетів"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.2"/><path d="M14 4v16"/></svg></div>
@@ -16752,16 +16704,28 @@
         <div class="dpr-av">${photo?'<img src="'+photo+'" alt="">':(esc((name[0]||'F').toUpperCase()))}</div>
         <div class="dpr-nm">${esc(name)}<small>${sub}</small></div>
       </div>
-      <button class="dpr-i" data-act="ai">✨ Відкрити Флоу</button>
-      ${(typeof aiProxyUiOn==='function'&&aiProxyUiOn()) ? '<button class="dpr-i" data-act="proxy">⚙️ AI-проксі</button>' : ''}
-      <button class="dpr-i" data-act="theme">🌓 Змінити тему</button>
-      <button class="dpr-i" data-act="settings">⚙️ Всі налаштування</button>
+      ${g ? '<button class="dpr-i dpr-main" data-act="account"><span>👤</span>Мій акаунт</button>'
+          : (window.FLOW_NATIVE ? '' : '<button class="dpr-i dpr-main" data-act="login"><span>🔑</span>Увійти через Google</button>')}
+      ${(typeof aiProxyUiOn==='function'&&aiProxyUiOn()) ? '<button class="dpr-i" data-act="proxy"><span>⚙️</span>AI-проксі</button>' : ''}
+      <button class="dpr-i" data-act="theme"><span>🌓</span>Змінити тему</button>
+      <button class="dpr-i" data-act="settings"><span>⚙️</span>Всі налаштування</button>
+      ${g ? '<button class="dpr-i dpr-out" data-act="logout"><span>↪</span>Вийти</button>' : ''}
     </div>`;
+    /* Меню акаунта (рішення Ярослава 09.12): гість бачить «Увійти» —
+       підпис «увійди, щоб дані були на всіх пристроях» тепер веде до дії;
+       з входом — «Мій акаунт» (розділ «Профіль» у «Ще») і «Вийти».
+       «Відкрити Флоу» прибрано: це дубль AI Core у бічній панелі.
+       На native «Увійти через Google» не показуємо — там свій шлях входу. */
     ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
     document.body.appendChild(ov);
-    ov.querySelectorAll('.dpr-i').forEach(b=>b.onclick=()=>{
+    ov.querySelectorAll('.dpr-i').forEach(b=>b.onclick=async()=>{
       const a=b.dataset.act; ov.remove();
-      if(a==='ai'&&window.aiChatSheet) window.aiChatSheet();
+      if(a==='login'&&window.sbSignInGoogle) window.sbSignInGoogle();
+      else if(a==='account'){
+        if(typeof goMore==='function') goMore();
+        setTimeout(()=>{ try{ if(window.moreShowSection) window.moreShowSection('profile', true); }catch(_){} }, 160);
+      }
+      else if(a==='logout'&&window.sbSignOut){ try{ await window.sbSignOut(); }finally{ dsbFillUser(); } }
       else if(a==='proxy'&&typeof aiConfig==='function') aiConfig(()=>{});
       else if(a==='theme'){ const t=document.getElementById('themeToggle'); if(t) t.click(); }
       else if(a==='settings'&&window.openSettingsSheet) window.openSettingsSheet();
@@ -26333,7 +26297,7 @@
   /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
      і лічильників «день / стрік» — по картці на розділ, який Флоу прочитав, з його справжніми цифрами.
      live=false (старі відповіді) — лише назва й що прочитано тоді: теперішні цифри під давньою відповіддю брехали б ── */
-  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@journal',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
+  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@goals',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
   function aiShelfMainGoal(){
     const gs=((goalsData||{}).goals||[]).filter(g=>g&&(!g.status||g.status==='active'));
     if(!gs.length) return null;
@@ -26377,6 +26341,7 @@
     el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{ const r=b.closest('.ai-tracerow'); r.classList.toggle('open'); b.setAttribute('aria-expanded',r.classList.contains('open')); });
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
       const go=c.dataset.shgo;
+      if(go==='@goals'){ aiClose(); if(window.goYearPlan) window.goYearPlan(); else if(typeof goJournal==='function') goJournal(); return; }
       if(go==='@journal'){ aiClose(); if(typeof goJournal==='function') goJournal(); return; }
       const n=document.getElementById(go);
       aiClose(); if(n) n.click();
@@ -39167,19 +39132,6 @@
   }
   function jnHeroXP(){ return (goalsData.goals||[]).reduce((s,gl)=>s+jnXP(gl),0)+Math.max(0,+(jnHero().bonusXp)||0); }   // + медалі правил (47-rules.js)
 
-  function jnFreeHours(){
-    try{
-      const p=plData(), now=new Date(), nowH=now.getHours()+now.getMinutes()/60, end=Math.max(nowH,+p.dayEnd||24);
-      const busy=jnDayBlocks(ymdLocal()).filter(b=>!b.done).reduce((s,b)=>s+Math.max(0,Math.min(plBlockEnd(b),end)-Math.max(+b.h||0,nowH)),0);
-      return Math.max(0,Math.round((end-nowH-busy)*2)/2);
-    }catch(_){ return null; }
-  }
-  // рівень дня 0–3: частка виконаних блоків
-  function jnDayLevel(ds){
-    const bl=jnDayBlocks(ds); if(!bl.length) return -1;
-    const r=bl.filter(b=>b.done).length/bl.length;
-    return r>=1?3:r>=.5?2:r>0?1:0;
-  }
   /* «День у русі» — ОДНЕ правило для Огляду (картка Карти бажань) і серії Журналу (12.10.2026):
      запис у Щоденнику, дотик до Карти бажань або хоч одна закрита справа дня.
      Раніше Огляд рахував лише Щоденник і Карту, а Журнал — лише справи, тож після місяця
@@ -39202,14 +39154,6 @@
 
   /* напарник поруч із героєм (09.10.2026): кружечок у кутку фото й « + імʼя» — ти й він на одному рівні.
      Вимкнений на екрані напарник («Показувати на екрані») тут теж не показується. */
-  function jnMateOn(){ try{ return !(window.petHidden&&window.petHidden()) && petCur()!=='dev'; }catch(_){ return false; } }
-  function jnMateName(){ if(!jnMateOn()) return ''; try{ return '<span class="jn-mate-n"> + '+esc(FLOW_PETS[petCur()].name)+'</span>'; }catch(_){ return ''; } }
-  function jnMateHTML(){
-    if(!jnMateOn()) return '';
-    try{ const id=petCur(), p=FLOW_PETS[id];
-      return '<button class="jn-mate" data-jnmate aria-label="'+esc(p.name)+(p.hero?' — шафа':' — напарник')+'" style="--pc:'+p.glow+'">'+petSVG(id,30)+'</button>';
-    }catch(_){ return ''; }
-  }
   function jnAvatar(){
     try{ if(typeof customAvatar==='string'&&customAvatar) return `<img src="${safeImg(customAvatar)}" alt="">`; }catch(_){}
     const u=window.sbUser&&window.sbUser(), pic=u&&u.user_metadata&&u.user_metadata.avatar_url;
@@ -39222,26 +39166,6 @@
     return n?String(n).split(' ')[0]:'Герой';
   }
 
-  function jnSchedTxt(gl){
-    const sc=gl.sched; if(!sc||!Array.isArray(sc.dows)||!sc.dows.length) return 'без розкладу';
-    const days=JN_DOW_ORDER.filter(d=>sc.dows.includes(d)).map(d=>JN_DOW[d]).join(' ');
-    return days+' · '+(+sc.min||45)+' хв'+(typeof sc.h==='number'?' о '+jnHm(sc.h):'');
-  }
-  function jnMissionCard(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), next=lv.find(m=>!m.done);
-    const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
-    const role=jnRole(gl), st=jnStatus(gl);
-    const lvTxt=[jnPathTxt(gl), next?'далі: '+esc(next.t)+(next.due?' до '+jnDateTxt(next.due):''):''].filter(Boolean).join(' · ');
-    const dayTxt=today.length?'Сьогодні '+today.map(b=>jnHm(b.h)+(b.done?' ✓':'')).join(', '):jnSchedTxt(gl);
-    return `<button class="jn-m${role==='main'?' main':''}${st!=='active'?' off':''}" data-jnm="${esc(gl.id)}" style="--c:${c}">
-      <span class="jn-m-ic">${safeEmoji(gl.emoji,'🎯')}</span>
-      <span class="jn-m-b">
-        <span class="jn-m-h"><b>${esc(gl.name||'Місія')}</b><u>${role==='main'?'головна · ':''}${st==='pause'?'пауза · ':''}${pct}%</u></span>
-        ${lvTxt?`<span class="jn-m-s">${lvTxt}</span>`:''}
-        <span class="jn-bar"><i style="width:${pct}%"></i></span>
-        <span class="jn-m-s">${esc(dayTxt)}${gl.reward&&gl.reward.t?' · 🎁 '+esc(gl.reward.t):''}</span>
-      </span></button>`;
-  }
 
   /* ── Вигляд «Сторіс» (09.10.2026): кружечки місій, велика картка найближчої справи, свято «Зроблено» ── */
   let jnFocus='';   // id блоку, який людина вибрала великою карткою (лише в памʼяті)
@@ -39264,60 +39188,9 @@
       return w?(kind==='obj'?wishFocusObj(w):wishFocusBg(w)):''; }catch(_){ return ''; }
   }
   function jnGoalById(id){ return (goalsData.goals||[]).find(g=>g&&String(g.id||g.name)===String(id))||null; }
-  function jnBg(gl){
-    const ph=gl?jnMissionPhoto(gl):'';
-    return ph?`background-image:url('${ph}');${jnMissionFocus(gl)}`:'';
-  }
-  function jnStory(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), ph=jnMissionPhoto(gl), off=jnStatus(gl)!=='active'||jnRole(gl)==='wait';
-    return `<button class="jn-st${off?' off':''}" data-jnstory="${esc(gl.id)}" style="--c:${c};--p:${pct}">
-      <span class="jn-st-r"><span class="jn-st-i"${ph?` style="background-image:url('${ph}');${jnMissionFocus(gl)}"`:''}>${ph?'':safeEmoji(gl.emoji,'🎯')}</span></span>
-      <small>${esc(gl.name||'Місія')}</small></button>`;
-  }
-  // справи дня: спершу невиконані за часом, потім виконані
-  function jnTodayList(){
-    const all=jnDayBlocks(ymdLocal());
-    return all.filter(b=>!b.done).concat(all.filter(b=>b.done));
-  }
-  function jnFocusCard(list){
-    const undone=list.filter(b=>!b.done);
-    if(!list.length) return `<div class="jn-fc empty"><b>На сьогодні справ нема</b><span>Візьми справу з місії, додай у вільний час або дай місії розклад — тоді вона зʼявиться тут.</span><button class="jn-fc-btn" data-jnfull>Розписати день</button></div>`;
-    if(!undone.length) return `<div class="jn-fc empty win"><b>Усе на сьогодні зроблено 🎉</b><span>${list.length} ${pluralUk(list.length,'справу','справи','справ')} закрито. Серія тримається.</span></div>`;
-    const b=undone.find(x=>x.id===jnFocus)||undone[0], gl=jnGoalById(jnBlockGoal(b));
-    const c=gl?safeColor(gl.color,'#3ec7b4'):'var(--accent)', bg=jnBg(gl);
-    return `<div class="jn-fc${bg?' ph':''}" style="--c:${c};${bg}">
-      ${bg?'':`<span class="jn-fc-em">${gl?safeEmoji(gl.emoji,'🎯'):'⏱'}</span>`}
-      <span class="jn-fc-v"></span>
-      <span class="jn-fc-b"><small>${gl?esc(gl.name||'Місія')+' · ':''}${jnHm(b.h)}</small><b>${esc(b.t||'Справа')}</b>
-        <button class="jn-fc-btn" data-jndone="${esc(b.id)}">Зроблено</button></span></div>`;
-  }
 
-  function jnRender(){
-    const body=jnEl('jnBody'); if(!body) return;
-    jnFloatRender();
-    const td=ymdLocal(), sub=jnEl('jnSub');
-    if(jnTab==='week'){
-      body.innerHTML=dyWeekHTMLFull();
-      dyWeekBind(body,{onOpenDay:ds=>{ jnTab='day'; jnDayDs=ds===td?'':ds; jnRender(); jnTop(); }});
-      if(sub) sub.textContent='тиждень · '+dyWeekRange(dyWk.mon);
-      return;
-    }
-    if(jnTab==='year'){
-      body.innerHTML=mrHTML(); mrBind(body);   // «Мій рік» (57-my-plan.js); «База цілей» — кнопкою в ньому
-      if(sub) sub.textContent=mrSub();
-      return;
-    }
-    if(jnTab==='month'){
-      // етап 7: новий «Місяць» (43-month.js) — картки місій, гроші, календар; старий місяць Планера з екрана прибрано, дані лишились
-      body.innerHTML=moMonthHTML();
-      moBind(body,{onOpenDay:ds=>{ jnTab='day'; jnDayDs=ds===td?'':ds; jnRender(); jnTop(); }});
-      if(sub){ const ym=moYm(); sub.textContent='місяць · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase()+' '+ym.slice(0,4); }
-      return;
-    }
-    if(jnDayDs&&jnDayDs!==td){ jnRenderOtherDay(body,jnDayDs); return; }
-    jnDayDs='';
-    jnRenderToday(body);
-  }
+  /* 09.12.2026: екрана Журналу нема — перемальовувати нічого. Лишено порожньою, бо її ще кличуть зі старих місць (після правок у цілях, фінансах тощо). */
+  function jnRender(){}
   // прокручується body (html — overflow:hidden), тож скидаємо всі три
   function jnTop(){ try{ window.scrollTo(0,0); document.body.scrollTop=0; const s=jnEl('scr-journal'); if(s) s.scrollTop=0; }catch(_){} }
   // force='year' — підсвітити «Рік», коли відкрито Горизонт
@@ -39333,91 +39206,6 @@
       if(k==='year'&&jnTab==='year'){ mrDetail=false; }   // повторний тап «Рік» — назад до «Мого року»
       const sj=jnEl('scr-journal'), inJ=sj&&sj.classList.contains('active');
       jnTab=k; if(inJ) jnRender(); else goJournal(); jnTop();
-    });
-  }
-  // інший день (з тижня «Відкрити день»): лише стрічка цього дня
-  function jnRenderOtherDay(body,ds){
-    const bl=plBlocksFor(ds), done=bl.filter(b=>b.done).length;
-    const sub=jnEl('jnSub'); if(sub) sub.textContent=dyDayTitle(ds).toLowerCase()+(bl.length?' · '+done+'/'+bl.length+' зроблено':'');
-    body.innerHTML=`<div class="jn-dayh"><button data-jnback>‹ Сьогодні</button><b>${esc(dyDayTitle(ds))}</b><button class="dy-from" data-dyfrom>＋ З місій</button></div>
-      ${calAllDayHTML(ds)}${dyRibbonHTML(ds)}${calNoteCardHTML(ds)}<div class="jn-pad"></div>`;
-    dyBind(body,ds); calBindDay(body,ds,jnRender);   // «Весь день» і нотатка (49-calendar.js)
-    const bk=body.querySelector('[data-jnback]'); if(bk) bk.onclick=()=>{ jnDayDs=''; jnRender(); jnTop(); };
-  }
-  function jnRenderToday(body){
-    const goals=(goalsData.goals||[]).filter(g=>g&&g.id);
-    const act=goals.filter(g=>jnStatus(g)!=='archive');
-    const order=g=>jnRole(g)==='main'?0:(jnRole(g)==='side'&&jnStatus(g)==='active')?1:2;
-    const stories=act.slice().sort((a,b)=>order(a)-order(b));
-    const arch=goals.filter(g=>jnStatus(g)==='archive');
-    const xp=jnHeroXP(), lvl=1+Math.floor(xp/JN_XP_LVL), xpIn=xp%JN_XP_LVL;
-    const hero=jnHero(), td=ymdLocal(), en=hero.energy&&typeof hero.energy[td]==='number'?hero.energy[td]:null;
-    const free=jnFreeHours(); let bal=null; try{ bal=walletBalance(); }catch(_){}
-    const now=new Date(), streak=jnStreak();
-    const list=jnTodayList();
-    { const sub=jnEl('jnSub'); if(sub) sub.textContent='сьогодні · '+JN_DOW[now.getDay()].toLowerCase()+', '+now.getDate()+' '+JN_MON[now.getMonth()]+(list.length?' · '+list.filter(b=>b.done).length+'/'+list.length+' зроблено':''); }
-    const week=jnWeek().map(ds=>{ const l=jnDayLevel(ds), d=new Date(ds+'T12:00:00');
-      return `<button class="jn-d${ds===td?' today':''}${ds>td?' fut':''}" data-jnday="${ds}"><small>${JN_DOW[d.getDay()]}</small><b>${d.getDate()}</b><i class="jl${ds>td?'x':(l<0?'x':l)}"></i></button>`; }).join('');
-    /* ноутбук (≥1180px): ліворуч день по годинах, праворуч герой, місії, ресурси — 32-journal… CSS .jn-cols; телефон — той самий порядок */
-    body.innerHTML=`<div class="jn-cols"><div class="jn-side">
-      ${mrDayCard()}
-      <div class="jn-top">
-        <span class="jn-duo"><button class="jn-me" data-jnhero><span class="jn-av sm">${jnAvatar()}</span>
-          <span class="jn-me-b"><b>${esc(jnName())}${jnMateName()}</b><span class="jn-xp"><span class="jn-bar gold"><i style="width:${Math.round(xpIn/JN_XP_LVL*100)}%"></i></span>рів. ${lvl}</span></span></button>${jnMateHTML()}</span>
-        <span class="jn-top-r">${pzPillHTML()}<span class="jn-fire${streak?'':' zero'}">🔥 ${streak} ${pluralUk(streak,'день','дні','днів')}</span></span>
-      </div>
-      ${typeof runStripHTML==='function'?runStripHTML():''}
-      <div class="jn-sts">${stories.map(jnStory).join('')}
-        <button class="jn-st add" data-jnadd><span class="jn-st-r"><span class="jn-st-i">＋</span></span><small>Місія</small></button></div>
-      ${pzStripHTML()}
-      ${act.length?'':`<div class="jn-empty"><b>Ще нема місій</b>Почни з головної — того, куди йдеш. Рівні, дні й бюджет задаси в ній.<button data-jnadd>+ Перша місія</button></div>`}
-      ${jnFocusCard(list)}
-      ${typeof rlJournalHTML==='function'?rlJournalHTML():''}
-      </div><div class="jn-main">
-      <div class="jn-sec"><span>День по годинах</span><button data-dyfrom>＋ З місій</button></div>
-      ${calAllDayHTML(td)}${dyRibbonHTML(td)}${calNoteCardHTML(td)}
-      </div><div class="jn-side2">
-      <div class="jn-sec"><span>Ресурси</span><button data-jnhist>Історія днів ›</button></div>
-      <div class="jn-res">
-        <button class="jn-r t" data-jnres="time"><small>Час</small><b>${free===null?'—':String(free).replace('.',',')+' год'}</b><small>вільно сьогодні</small></button>
-        <button class="jn-r c" data-jnres="money"><small>Гроші</small><b>${bal===null?'—':jnMoney(bal)}</b><small>Гаманець</small></button>
-        <button class="jn-r e" data-jnres="energy"><small>Енергія</small><b>${en===null?'оцінити':en}</b><small>${en===null?'тапни':'зі 100'}</small></button>
-      </div>
-      ${arch.length?`<button class="jn-arch" data-jnarch>${jnShowArchive?'Сховати архів':'Архів місій · '+arch.length}</button>${jnShowArchive?arch.map(jnMissionCard).join(''):''}`:''}
-      <div class="jn-sec"><span>Розбір з Флоу</span></div>
-      <div class="jn-ai"><button data-jnai="day">День</button><button data-jnai="week">Тиждень</button><button data-jnai="month">Місяць</button></div>
-      <button class="jn-arch" data-rlbook>📖 Правила гри</button>
-      <button class="jn-arch" data-jnset>Налаштування гри</button>
-      </div></div>
-      <div class="jn-pad"></div>`;
-    body.querySelectorAll('[data-jnm]').forEach(b=>b.onclick=()=>{ const gl=goals.find(g=>String(g.id)===b.dataset.jnm); if(gl) jnEditor(gl); });
-    body.querySelectorAll('[data-jnstory]').forEach(b=>b.onclick=()=>{ const i=stories.findIndex(g=>String(g.id)===b.dataset.jnstory); if(i>=0) jnStoryView(stories,i); });
-    body.querySelectorAll('[data-jnadd]').forEach(b=>b.onclick=()=>jnEditor(null));
-    body.querySelectorAll('[data-jnplan]').forEach(p=>p.onclick=()=>{ try{ goPlanner(); }catch(_){} });
-    body.querySelectorAll('[data-jnfocus]').forEach(b=>b.onclick=()=>{
-      const bl=list.find(x=>x.id===b.dataset.jnfocus); if(!bl) return;
-      if(bl.done){ jnUndoSheet(bl); return; }
-      jnFocus=bl.id; jnRender(); try{ body.querySelector('.jn-fc').scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){} });
-    { const d=body.querySelector('[data-jndone]'); if(d) d.onclick=()=>{ const bl=list.find(x=>x.id===d.dataset.jndone); if(bl) jnDone(bl); }; }
-    dyBind(body,td,{onDone:jnDone}); calBindDay(body,td,jnRender);   // стрічка/наступні справи: «Зроблено» зі святом, меню справи, «вільно ＋», «＋ З місій»
-    pzBind(body);   // 🏆 у шапці і смужка призу (44-prizes.js)
-    if(typeof runBind==='function') runBind(body);   // смужка «Забігу» (56-run.js)
-    if(typeof rlJournalBind==='function') rlJournalBind(body);   // картки правил і Книга правил (47-rules.js)
-    { const h=body.querySelector('[data-jnhero]'); if(h) h.onclick=jnHeroSheet; }
-    { const m=body.querySelector('[data-jnmate]'); if(m) m.onclick=e=>{ e.stopPropagation();
-        try{ const id=petCur(); if(FLOW_PETS[id]&&FLOW_PETS[id].hero) heroWardrobe(id); else petPickerSheet(); }catch(_){} }; }
-    { const a=body.querySelector('[data-jnarch]'); if(a) a.onclick=()=>{ jnShowArchive=!jnShowArchive; jnRender(); }; }
-    { const st=body.querySelector('[data-jnstart]'); if(st) st.onclick=e=>{ e.stopPropagation(); jnStart(+jnHero().startStep||1); }; }
-    mrDayBind(body);   // картка «Мій рік» (57-my-plan.js)
-    { const hs=body.querySelector('[data-jnhist]'); if(hs) hs.onclick=()=>jnDaySheet(ymdLocal()); }
-    { const se=body.querySelector('[data-jnset]'); if(se) se.onclick=jnSettings; }
-    body.querySelectorAll('[data-jnday]').forEach(b=>b.onclick=()=>jnDaySheet(b.dataset.jnday));
-    body.querySelectorAll('[data-jnai]').forEach(b=>b.onclick=()=>jnAskReview(b.dataset.jnai));
-    body.querySelectorAll('[data-jnres]').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.jnres;
-      if(k==='time'){ try{ goPlanner(); }catch(_){} }
-      else if(k==='money'){ try{ goFinance(); }catch(_){} }
-      else if(k==='energy') jnEnergySheet();
     });
   }
 
@@ -39436,80 +39224,8 @@
     if(real){ try{ saveGoals(); plRerender(); }catch(_){} }
     return real;
   }
-  function jnDone(b){
-    const real=jnToggleBlock(b); if(!real||!real.done){ jnRender(); return; }
-    jnFocus=''; jnRender();
-    jnCelebrate(real);
-  }
-  function jnUndoSheet(b){
-    actionSheet({title:b.t||'Справа', sub:'Уже зроблено сьогодні', items:[
-      {ic:'refresh', label:'Зняти позначку «зроблено»', onClick:()=>{ const r=jnToggleBlock(b); jnRender(); return r; }} ]});
-  }
-  function jnCelebrate(b){
-    const gl=jnGoalById(jnBlockGoal(b)), c=gl?safeColor(gl.color,'#3ec7b4'):'#3ec7b4';
-    const next=jnTodayList().find(x=>!x.done);
-    let prog='';
-    if(gl){ const lv=jnLevels(gl), nx=lv.find(m=>!m.done);
-      prog='Місія «'+esc(gl.name||'Місія')+'» рушила'+(lv.length?': '+lv.filter(m=>m.done).length+' з '+lv.length+' '+pluralUk(lv.length,'рівня','рівнів','рівнів'):'')+'.'
-        +(nx?' Далі — '+esc(nx.t)+(nx.due?' до '+jnDateTxt(nx.due):'')+'.':''); }
-    const streak=jnStreak();
-    const old=document.querySelector('.jn-cel'); if(old) old.remove();
-    const ov=document.createElement('div'); ov.className='jn-cel'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    ov.style.setProperty('--c',c);
-    ov.innerHTML=`<div class="jn-cel-in">
-      <span class="jn-conf" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
-      <span class="jn-cel-ok">✓</span>
-      <b>${esc(b.t||'Справа')} — зроблено!</b>
-      ${prog?`<p>${prog}</p>`:''}
-      <span class="jn-cel-chips">${gl?'<span>+15 XP</span>':''}<span>🔥 ${streak} ${pluralUk(streak,'день','дні','днів')}</span></span>
-      <button class="jn-cel-go" data-jncgo>${next?'Далі: '+esc(next.t||'Справа'):'Чудово'}</button>
-      <button class="jn-cel-undo" data-jncundo>Скасувати</button></div>`;
-    document.body.appendChild(ov);
-    const close=()=>ov.remove();
-    ov.querySelector('[data-jncgo]').onclick=()=>{ if(next) jnFocus=next.id; close(); jnRender(); };
-    ov.querySelector('[data-jncundo]').onclick=()=>{ jnToggleBlock(b); close(); jnRender(); };
-  }
 
-  /* перегляд місії «сторіс»: на весь екран, тап праворуч/ліворуч — наступна/попередня */
-  function jnStoryView(arr, i){
-    const old=document.querySelector('.jn-sv'); if(old) old.remove();
-    const ov=document.createElement('div'); ov.className='jn-sv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    document.body.appendChild(ov);
-    const draw=()=>{
-      const gl=arr[i], c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), bg=jnBg(gl);
-      const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
-      ov.style.setProperty('--c',c);
-      ov.innerHTML=`<div class="jn-sv-bg${bg?' ph':''}" style="${bg}">${bg?'':`<span class="jn-sv-big">${safeEmoji(gl.emoji,'🎯')}</span>`}</div><div class="jn-sv-veil"></div>
-        <div class="jn-sv-in">
-          <div class="jn-sv-seg">${arr.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join('')}</div>
-          <div class="jn-sv-h"><span class="jn-sv-em">${safeEmoji(gl.emoji,'🎯')}</span>
-            <span><b>${esc(gl.name||'Місія')}</b><small>${jnRole(gl)==='main'?'головна місія':jnRole(gl)==='wait'?'чекає':'місія'}${jnStatus(gl)==='pause'?' · пауза':''}</small></span>
-            <button data-svx aria-label="Закрити">✕</button></div>
-          <span class="jn-sv-tap l" data-svprev aria-hidden="true"></span><span class="jn-sv-tap r" data-svnext aria-hidden="true"></span>
-          <div class="jn-sv-b">
-            <div class="jn-sv-pct"><b>${pct}%</b><span>${jnPathTxt(gl)||'шлях місії'}</span></div>
-            <span class="jn-bar"><i style="width:${pct}%"></i></span>
-            ${lv.length?`<div class="jn-sv-lv">${lv.slice(0,6).map(m=>`<span class="${m.done?'ok':''}">${m.done?'✓':'○'} ${esc(m.t)}${m.due?' · '+jnDateTxt(m.due):''}</span>`).join('')}${lv.length>6?`<span>ще ${lv.length-6}…</span>`:''}</div>`:''}
-            <div class="jn-sv-row"><span>📅 ${esc(today.length?'Сьогодні '+today.map(b=>jnHm(b.h)+(b.done?' ✓':'')).join(', '):jnSchedTxt(gl))}</span>
-              ${gl.reward&&gl.reward.t?`<span>🎁 ${esc(gl.reward.t)}</span>`:''}</div>
-            <button class="jn-sv-ed" data-sved>Редагувати місію</button>
-          </div></div>`;
-      ov.querySelector('[data-svx]').onclick=()=>ov.remove();
-      ov.querySelector('[data-sved]').onclick=()=>{ ov.remove(); jnEditor(gl); };
-      ov.querySelector('[data-svprev]').onclick=()=>{ if(i>0){ i--; draw(); } else ov.remove(); };
-      ov.querySelector('[data-svnext]').onclick=()=>{ if(i<arr.length-1){ i++; draw(); } else ov.remove(); };
-    };
-    draw();
-  }
 
-  function jnEnergySheet(){
-    const vals=[[20,'Ледь тримаюсь'],[40,'Втома'],[60,'Нормально'],[80,'Бадьоро'],[100,'На максимумі']];   // без родових форм (для всіх)
-    actionSheet({title:'Енергія сьогодні', sub:'Від неї залежить, скільки брати на день',
-      items:vals.map(([v,l])=>({ic:'', label:v+' · '+l, onClick:()=>{
-        const h=jnHero(); if(!h.energy||typeof h.energy!=='object') h.energy={};
-        h.energy[ymdLocal()]=v;   // історію енергії не обрізаємо — це журнал гравця
-        saveGoals(); jnRender(); }}))});
-  }
 
   function jnHeroSheet(){
     const h=jnHero();
@@ -39817,57 +39533,17 @@
     ]});
   }
 
-  /* ─── ЖУРНАЛ ДНІВ: будь-який день — що зроблено, енергія, гроші, щоденник. Лише читання ─── */
-  function jnDaySheet(ds, ym){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||'')) ds=ymdLocal();
-    ym=/^\d{4}-\d{2}$/.test(ym||'')?ym:ds.slice(0,7);
-    const td=ymdLocal(), goals=goalsData.goals||[];
-    const gById=id=>goals.find(g=>g&&String(g.id)===String(id));
-    const bl=ds>=td?jnDayBlocks(ds):(()=>{ try{ const s=plData().blocksByDay[ds]; return Array.isArray(s)?s.filter(Boolean).slice().sort((a,b)=>(+a.h||0)-(+b.h||0)):[]; }catch(_){ return []; } })();
-    const done=bl.filter(b=>b.done);
-    const moved=[...new Set(done.map(jnBlockGoal).filter(Boolean))].map(gById).filter(Boolean);
-    const h=jnHero(), en=h.energy&&typeof h.energy[ds]==='number'?h.energy[ds]:null;
-    // те саме правило, що в Гаманці (wlAgg): витрати з конвертів — так, поповнення конверта, обмін і перекази — ні
-    let inS=0, outS=0; try{ const a=wlAgg(wlDayOps(ds)); inS=a.inc; outS=a.out; }catch(_){}
-    let dia=''; try{ const e=diaryEntries[ds]; if(e&&e.text&&e.text.trim()) dia=e.text.trim(); }catch(_){}
-    const d=new Date(ds+'T12:00:00');
-    // календар місяця
-    const y=+ym.slice(0,4), m=+ym.slice(5,7)-1, first=new Date(y,m,1), days=new Date(y,m+1,0).getDate(), lead=(first.getDay()+6)%7;
-    let cal=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>`<i class="jc-h">${x}</i>`).join('')+'<i></i>'.repeat(lead);
-    for(let i=1;i<=days;i++){ const dd=ymdLocal(new Date(y,m,i)), l=dd>td?-1:jnDayLevel(dd);
-      cal+=`<button class="jc-d jl${l<0?'x':l}${dd===ds?' sel':''}${dd===td?' td':''}" data-jcd="${dd}">${i}</button>`; }
-    const prevYm=ymdLocal(new Date(y,m-1,1)).slice(0,7), nextYm=ymdLocal(new Date(y,m+1,1)).slice(0,7);
-    jnOverlay(`<div class="jn-ed-h"><b>Журнал днів</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <div class="jc-nav"><button data-jcm="${prevYm}" aria-label="Попередній місяць">‹</button><b>${YL_MON[m]} ${y}</b><button data-jcm="${nextYm}" aria-label="Наступний місяць">›</button></div>
-      <div class="jc">${cal}</div>
-      <div class="jd-h"><b>${JN_DOW[d.getDay()]}, ${d.getDate()} ${JN_MON[d.getMonth()]}${ds===td?' · сьогодні':''}</b><small>${bl.length?done.length+' з '+bl.length+' зроблено':'план порожній'}</small></div>
-      ${bl.length?`<div class="jd-list">${bl.map(b=>{ const g=gById(jnBlockGoal(b)); return `<div class="jd-b${b.done?' ok':''}" style="--c:${safeColor(g&&g.color,'#8a96b0')}"><span>${jnHm(b.h)}</span><b>${esc(b.t||'Блок')}</b><u>${b.done?'✓':'—'}</u></div>`; }).join('')}</div>`:''}
-      ${moved.length?`<div class="jn-f"><span>Місії, що рушили</span><div class="jn-chips">${moved.map(g=>`<span class="jd-chip" style="--c:${safeColor(g.color,'#3ec7b4')}">${safeEmoji(g.emoji,'🎯')} ${esc(g.name||'')}</span>`).join('')}</div></div>`:''}
-      <div class="jd-grid"><div><small>Енергія</small><b>${en===null?'—':en}</b></div><div><small>Дохід</small><b class="in">${inS?jnMoney(inS):'—'}</b></div><div><small>Витрати</small><b>${outS?jnMoney(outS):'—'}</b></div></div>
-      ${dia?`<div class="jd-dia">${esc(dia.slice(0,280))}${dia.length>280?'…':''}</div>`:''}
-      <div class="jn-ed-foot"><button class="jn-btn ghost" data-jddia>${dia?'Щоденник цього дня':'Написати в щоденник'}</button><button class="jn-btn" data-jdai>Розбір дня з Флоу</button></div>`, ov=>{
-      ov.querySelectorAll('[data-jcd]').forEach(b=>b.onclick=()=>jnDaySheet(b.dataset.jcd, ym));
-      ov.querySelectorAll('[data-jcm]').forEach(b=>b.onclick=()=>jnDaySheet(ds, b.dataset.jcm));
-      ov.querySelector('[data-jddia]').onclick=()=>{ ov.remove(); try{ goDiary(ds); }catch(_){} };
-      ov.querySelector('[data-jdai]').onclick=()=>{ ov.remove(); jnAskReview('day', ds); };
-    });
-  }
 
-  /* ─── РОЗБОРИ З ФЛОУ: лише фіксовані питання; Флоу читає дані через get_data і нічого не змінює без згоди ─── */
-  function jnAskReview(kind, ds){
-    const day=ds&&/^\d{4}-\d{2}-\d{2}$/.test(ds)?ds:ymdLocal();
-    const q={
-      day:'Зроби розбір мого дня '+day+' у «Журналі героя»: що зроблено з місій, що ні й чому, як була енергія і гроші. Що одне взяти на завтра? Стисло. Подивись мої місії й історію днів (get_data journal), без моєї згоди нічого не змінюй.',
-      week:'Зроби розбір мого тижня в «Журналі героя»: які місії рухались, а які стояли, скільки годин пішло проти бюджету, енергія, гроші. Один фокус на наступний тиждень. Подивись місії й історію днів (get_data journal), без моєї згоди нічого не змінюй.',
-      month:'Зроби розбір мого місяця в «Журналі героя»: прогрес кожної місії й рівнів, години й гроші проти плану, серії, енергія, що заважало. Чи встигаю до точки Б? 3 висновки й 1 зміна на наступний місяць. Подивись місії й історію днів (get_data journal, 31 день), без моєї згоди нічого не змінюй.'
-    }[kind];
-    if(q) ylAskFlow(q);
-  }
 
   // opts: {tab:'day'|'week'|'month', ds:'YYYY-MM-DD'} — так сюди ведуть старі входи в Планер (goPlanner)
+  /* 09.12.2026 (крок 4 «одного планера»): екран «Журнал героя» більше не відкривається — усі старі входи
+     (goJournal з віджетів, Флоу, нотаток) ведуть у Планер на ту саму вкладку й день. Сам код екрана ще
+     лежить нижче і буде прибраний окремим комітом; помічники jn* (goalPct, jnGoalById…) лишаються. */
   function goJournal(opts){ try{
-    if(opts&&typeof opts==='object'){ if(opts.tab) jnTab=opts.tab; if(jnTab==='day') jnDayDs=(opts.ds&&opts.ds!==ymdLocal())?opts.ds:''; }
-    jnRender(); show('scr-journal'); }catch(e){ console.error('goJournal',e); } }
+    const o=(opts&&typeof opts==='object')?opts:{};
+    if(typeof window.goPlanAt==='function') window.goPlanAt(o.tab||'day',o.ds||'');
+    else if(typeof window.goPlan==='function') window.goPlan();
+  }catch(e){ console.error('goJournal',e); } }
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=goJournal; }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=goJournal; }
   // дані підтягнулись з хмари — Журнал, якщо відкритий, перемальовується
@@ -39896,70 +39572,13 @@
   }
   function dyDayEnd(){ const p=plData(); return (p.dayEnd>0&&p.dayEnd<=24)?p.dayEnd:24; }
 
-  function dyWeekHTML(sel){
-    const p=plData(), today=plTodayStr(), base=new Date(sel+'T12:00:00'), dow=(base.getDay()+6)%7;
-    const mon=new Date(base); mon.setDate(base.getDate()-dow);
-    let cells='';
-    for(let i=0;i<7;i++){
-      const d=new Date(mon); d.setDate(mon.getDate()+i); const ds=ymdLocal(d);
-      const bl=(typeof plBlocksDisplay==='function')?plBlocksDisplay(ds):[];
-      const cols=[...new Set(bl.map(b=>dyColor(b)||'var(--muted)'))].slice(0,3);
-      cells+=`<button class="dy-d${ds===sel?' on':''}${ds===today?' today':''}" data-plday="${ds}" aria-label="${DY_DOW[i]} ${d.getDate()} ${JN_MON[d.getMonth()]}"${ds===sel?' aria-pressed="true"':''}><small>${DY_DOW[i]}</small><b>${d.getDate()}</b>
-        <span class="dy-dots">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`;
-    }
-    return `<div class="dy-wk">${cells}</div>`;
-  }
 
-  function dyRow(b){
-    const g=dyGoal(b), c=dyColor(b), end=Math.min(plBlockEnd(b),24);
-    return `<div class="dy-row${b.done?' done':''}${g?'':' plain'}" style="${c?'--c:'+c:''}">
-      <span class="dy-t">${plHM(b.h)}</span>
-      <button class="dy-b" data-dyblk="${esc(b.id)}"><span class="dy-ic">${g?safeEmoji(g.emoji,'🎯'):'⏱'}</span>
-        <span class="dy-tx"><b>${esc(b.t||'Справа')}</b><small>${g?esc(g.name||'Місія')+' · ':''}${plDurLabel(b.h,end)}${b.fromRecur?' · ↻':''}</small></span></button>
-      <button class="dy-ck" data-dydone="${esc(b.id)}" aria-label="${b.done?'Зняти позначку':'Зроблено'}">${b.done?'✓':''}</button>
-    </div>`;
-  }
 
   // стрічка одного дня: справи за часом, лінія «зараз», проміжки «вільно ＋» (лише HTML; привʼязка — dyBind)
   /* ── Сітка дня по годинах (10.10.2026, замість «стрічки»): блоки на своїх годинах, минулі теж,
      тап по порожній годині — нова справа (data-dyadd), по справі — її меню (data-dyblk), ✓ (data-dydone).
      Ті самі data-атрибути, що в стрічці, тож dyBind не змінився. Лише HTML. ── */
   const DY_HP=52, DW_HP=40;   // висота години, px: день · тиждень
-  function dyRange(lists){
-    const p=plData(); let H0=p.dayStart>0?p.dayStart:7, H1=dyDayEnd();
-    lists.forEach(L=>L.forEach(b=>{ const h=+b.h; if(Number.isFinite(h)){ H0=Math.min(H0,Math.floor(h)); H1=Math.max(H1,Math.min(24,Math.ceil(plBlockEnd(b)))); } }));
-    H0=Math.max(0,Math.min(H0,23)); H1=Math.max(H0+1,Math.min(24,H1)); return [H0,H1];
-  }
-  // справи, що накладаються, стають поруч: доріжка (lane) і скільки доріжок у групі
-  function dyLanes(blocks){
-    const L=blocks.filter(b=>Number.isFinite(+b.h)).slice().sort((a,b)=>(+a.h)-(+b.h)), out=new Map();
-    let grp=[], grpEnd=-1;
-    const flush=()=>{ const n=Math.max(1,...grp.map(g=>g.lane+1)); grp.forEach(g=>out.set(g.b,{lane:g.lane,n})); grp=[]; };
-    L.forEach(b=>{ const st=+b.h, en=Math.max(st+0.25,Math.min(plBlockEnd(b),24));
-      if(grp.length&&st>=grpEnd){ flush(); grpEnd=-1; }
-      const used=new Set(grp.filter(g=>g.en>st).map(g=>g.lane)); let lane=0; while(used.has(lane)) lane++;
-      grp.push({b,lane,en}); grpEnd=Math.max(grpEnd,en); });
-    if(grp.length) flush();
-    return out;
-  }
-  function dyRibbonHTML(ds){
-    const today=plTodayStr(), isToday=ds===today;
-    const blocks=plBlocksFor(ds).filter(b=>b&&Number.isFinite(+b.h)).slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
-    const [H0,H1]=dyRange([blocks]), lanes=dyLanes(blocks);
-    const n=new Date(), nowDec=n.getHours()+n.getMinutes()/60;
-    let hours='';
-    for(let h=H0;h<H1;h++) hours+=`<button class="dg-h" data-dyadd="${h}" style="top:${(h-H0)*DY_HP}px" aria-label="Нова справа о ${plHM(h)}"><span>${plHM(h)}</span></button>`;
-    const bl=blocks.map(b=>{ const g=dyGoal(b), c=dyColor(b), st=+b.h, end=Math.max(st+0.25,Math.min(plBlockEnd(b),24)), ln=lanes.get(b)||{lane:0,n:1};
-      const top=(st-H0)*DY_HP, ht=Math.max(26,(end-st)*DY_HP-3), short=ht<44;
-      return `<div class="dg-b${b.done?' done':''}${g?'':' plain'}${short?' short':''}" style="top:${top}px;height:${ht}px;--ln:${ln.lane};--lns:${ln.n};${c?'--c:'+c:''}">
-        <button class="dg-bb" data-dyblk="${esc(b.id)}"><b>${g?safeEmoji(g.emoji,'🎯')+' ':''}${esc(b.t||'Справа')}</b>${short?'':`<small>${plHM(st)}–${plHM(end)}${g?' · '+esc(g.name||'Місія'):''}${b.fromRecur?' · ↻':''}${typeof subBadge==='function'&&subBadge(b)?' · '+subBadge(b):''}</small>`}</button>
-        <button class="dg-ck" data-dydone="${esc(b.id)}" aria-label="${b.done?'Зняти позначку':'Зроблено'}">${b.done?'✓':''}</button></div>`; }).join('');
-    const now=isToday&&nowDec>=H0&&nowDec<H1?`<div class="dg-now" style="top:${(nowDec-H0)*DY_HP}px"><span>${plHM(nowDec)}</span><i></i></div>`:'';
-    const empty=!blocks.length?`<div class="dy-empty"><b>${isToday?'День ще порожній':'Цей день порожній'}</b><span>Тапни по годині, щоб додати справу, або візьми з місій.</span></div>`:'';
-    // куди прокрутити вікно сітки: сьогодні — година до «зараз», інший день — до першої справи
-    const scr=isToday?(nowDec-H0-1)*DY_HP:blocks.length?(+blocks[0].h-H0-0.5)*DY_HP:0;
-    return `${empty}<div class="dg-wrap" data-dgnow="${Math.max(0,Math.round(scr))}"><div class="dg" style="height:${(H1-H0)*DY_HP}px">${hours}${bl}${now}</div></div>`;
-  }
   // сітка в межах свого вікна: на сьогодні — одразу до поточної години (без цього довелося б гортати від 7:00)
   // екран ще може бути прихований (рендер іде до show()) — тоді прокрутка не спрацює; ставимо її на наступні кадри
   function dyGridScroll(c){ const go=()=>c.querySelectorAll('.dg-wrap[data-dgnow]').forEach(w=>{ if(w.dataset.dgdone) return; try{ w.scrollTop=+w.dataset.dgnow||0; if(w.clientHeight) w.dataset.dgdone='1'; }catch(_){} });
@@ -39967,15 +39586,6 @@
   function dyDayTitle(ds){
     const today=plTodayStr(), d=new Date(ds+'T12:00:00');
     return ds===today?'Сьогодні':ds===dyAddDays(today,1)?'Завтра':ds===dyAddDays(today,-1)?'Вчора':DY_DOW[(d.getDay()+6)%7]+', '+d.getDate()+' '+JN_MON[d.getMonth()];
-  }
-  function dyDayHTML(){
-    const p=plData(), ds=p.selDate||plTodayStr(), today=plTodayStr(), isToday=ds===today;
-    const blocks=plBlocksFor(ds);
-    const done=blocks.filter(b=>b.done).length;
-    return `${dyWeekHTML(ds)}
-      <div class="dy-h"><div><b>${esc(dyDayTitle(ds))}</b><small>${blocks.length?done+' з '+blocks.length+' зроблено':'справ нема'}</small></div>
-        <span class="dy-hb">${isToday?'':`<button class="dy-today" data-plday="${today}">Сьогодні</button>`}<button class="dy-from" data-dyfrom>＋ З місій</button></span></div>
-      ${dyRibbonHTML(ds)}<div class="dy-pad"></div>`;
   }
 
   /* привʼязка стрічки дня ds (за замовчуванням — день Планера). opt.onDone(b) — свій «Зроблено» (Журнал показує свято) */
@@ -40073,8 +39683,8 @@
     const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)==='active'&&jnRole(g)!=='wait')
       .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1));
     if(!ms.length){
-      actionSheet({title:'Ще нема місій', sub:'Створи першу місію в Журналі — тоді її справи можна брати в день.',
-        items:[{ic:'target', label:'До Журналу', primary:true, onClick:()=>{ try{ goJournal(); }catch(_){} }}]});
+      actionSheet({title:'Ще нема місій', sub:'Створи першу ціль у «Моїх цілях» — тоді її справи можна брати в день.',
+        items:[{ic:'target', label:'До моїх цілей', primary:true, onClick:()=>{ try{ window.goYearPlan?window.goYearPlan():goJournal(); }catch(_){} }}]});
       return;
     }
     jnOverlay(`<div class="jn-ed-h"><b>Взяти з місій</b><button data-jnx aria-label="Закрити">✕</button></div>
@@ -40102,111 +39712,15 @@
      Години: довжина справ, привʼязаних до місії; минулі й майбутні повторювані рахуються без запису (plBlocksDisplay). */
   const dyWk={mon:'', sel:''};
   function dyMonday(ds){ const d=new Date(ds+'T12:00:00'); return dyAddDays(ds,-((d.getDay()+6)%7)); }
-  function dyHrs(b){ const v=Math.min(plBlockEnd(b),24)-(+b.h||0); return Number.isFinite(v)?Math.max(0,v):0; }   // зіпсовані години з хмари → 0, а не NaN
-  function dyNum(n){ return String(Math.round(n*10)/10).replace('.',','); }
-  function dyWeekRange(mon){
-    const sun=dyAddDays(mon,6), m1=+mon.slice(5,7)-1, m2=+sun.slice(5,7)-1;
-    return m1===m2?(+mon.slice(8))+'–'+(+sun.slice(8))+' '+JN_MON[m2]:(+mon.slice(8))+' '+JN_MON[m1]+' – '+(+sun.slice(8))+' '+JN_MON[m2];
-  }
-  function dyWeekHTMLFull(){
-    const today=plTodayStr(), thisMon=dyMonday(today);
-    if(!dyWk.mon){ dyWk.mon=thisMon; dyWk.sel=today; }
-    const mon=dyWk.mon, days=[0,1,2,3,4,5,6].map(i=>dyAddDays(mon,i));
-    if(!days.includes(dyWk.sel)) dyWk.sel=days.includes(today)?today:mon;
-    const sel=dyWk.sel;
-    // години по місіях і по днях
-    const per={}, dayH={};
-    days.forEach(ds=>{
-      const bl=plBlocksDisplay(ds);   // лише читання — повторювані не записуються в день, поки людина не натисне
-      dayH[ds]=bl.reduce((a,b)=>a+dyHrs(b),0);
-      bl.forEach(b=>{ const g=dyGoal(b); if(!g) return; const k=String(g.id);
-        if(!per[k]) per[k]={done:0,plan:0}; per[k][b.done?'done':'plan']+=dyHrs(b); });
-    });
-    const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&(jnStatus(g)==='active'&&jnRole(g)!=='wait'||per[String(g.id)]))
-      .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1));
-    let totD=0, totP=0;
-    const rows=ms.map(g=>{
-      const h=per[String(g.id)]||{done:0,plan:0}, bud=g.budget&&+g.budget.hWeek>0?+g.budget.hWeek:0;
-      totD+=h.done; totP+=h.plan;
-      const scale=Math.max(bud,h.done+h.plan,0.01), lack=bud?bud-(h.done+h.plan):0;
-      const right=bud?`${dyNum(h.done)} + ${dyNum(h.plan)} / ${dyNum(bud)} год`:`${dyNum(h.done)} + ${dyNum(h.plan)} год`;
-      return `<div class="dw-m" style="--c:${safeColor(g.color,'#3ec7b4')}">
-        <div class="dw-m-h"><span class="dw-m-n">${safeEmoji(g.emoji,'🎯')} ${esc(g.name||'Місія')}</span><span class="dw-m-v">${right}</span></div>
-        <div class="dw-bar"><i class="d" style="width:${Math.min(100,h.done/scale*100)}%"></i><i class="p" style="width:${Math.min(100,h.plan/scale*100)}%"></i></div>
-        ${bud?(lack>0.01?`<small class="dw-lack">бракує ${dyNum(lack)} год у плані</small>`:''):`<button class="dw-set" data-dwset="${esc(g.id)}">задати бюджет</button>`}
-      </div>`; }).join('');
-    const heroH=+jnHero().hWeek||0;
-    return `<div class="dw-nav"><button data-dwshift="-7" aria-label="Попередній тиждень">‹</button>
-        <div><b>${dyWeekRange(mon)}</b>${mon!==thisMon?`<button class="dw-now" data-dwthis>Цей тиждень</button>`:'<small>цей тиждень</small>'}</div>
-        <button data-dwshift="7" aria-label="Наступний тиждень">›</button></div>
-      ${typeof wgoHTML==='function'?wgoHTML(mon):''}
-      <div class="dw-sec"><span>Бюджет місій</span><span>${heroH?`усього ${dyNum(totD+totP)} з ${dyNum(heroH)} год`:`усього ${dyNum(totD+totP)} год`}</span></div>
-      ${rows||`<div class="dy-empty"><b>Ще нема місій</b><span>Бюджет годин зʼявиться, коли створиш місію в Журналі.</span></div>`}
-      ${ms.length?`<div class="dw-leg"><span><i class="d"></i>зроблено</span><span><i class="p"></i>заплановано</span></div>`:''}
-      ${dyWeekGridHTML(days,dayH)}
-      ${dyWeekTasksHTML()}
-      <div class="dy-pad"></div>`;
-  }
   /* сітка тижня: 7 колонок × години, як Календар на iPhone. Показує й «віртуальні» повторювані (plBlocksDisplay —
      лише читання); у день справа записується, коли людина її торкнеться (dyWeekFind → plBlocksFor). */
-  function dyWeekGridHTML(days,dayH){
-    const today=plTodayStr(), lists=days.map(ds=>plBlocksDisplay(ds).filter(b=>b&&Number.isFinite(+b.h)));
-    const [H0,H1]=dyRange(lists), n=new Date(), nowDec=n.getHours()+n.getMinutes()/60;
-    const head=days.map((ds,i)=>`<button class="dwg-d${ds===today?' today':''}" data-dwgday="${ds}" aria-label="Відкрити ${DY_DOW[i]} ${+ds.slice(8)} ${JN_MON[+ds.slice(5,7)-1]}"><small>${DY_DOW[i]}</small><b>${+ds.slice(8)}</b><small>${dayH[ds]?dyNum(dayH[ds])+'г':''}</small></button>`).join('');
-    let lines=''; for(let h=H0;h<H1;h++) lines+=`<span class="dwg-l" style="top:${(h-H0)*DW_HP}px">${h}</span>`;
-    const cols=days.map((ds,i)=>{ const L=lists[i], lanes=dyLanes(L);
-      const bl=L.map(b=>{ const g=dyGoal(b), c=dyColor(b), st=+b.h, end=Math.max(st+0.25,Math.min(plBlockEnd(b),24)), ln=lanes.get(b)||{lane:0,n:1};
-        return `<button class="dwg-b${b.done?' done':''}${g?'':' plain'}" data-dwgblk="${ds}|${esc(b.id)}" style="top:${(st-H0)*DW_HP}px;height:${Math.max(18,(end-st)*DW_HP-2)}px;--ln:${ln.lane};--lns:${ln.n};${c?'--c:'+c:''}" aria-label="${esc(b.t||'Справа')}, ${plHM(st)}–${plHM(end)}">${g?safeEmoji(g.emoji,'🎯'):''}${esc(String(b.t||'Справа').slice(0,24))}</button>`; }).join('');
-      const now=ds===today&&nowDec>=H0&&nowDec<H1?`<i class="dwg-now" style="top:${(nowDec-H0)*DW_HP}px"></i>`:'';
-      return `<div class="dwg-c${ds===today?' today':''}" data-dwgcol="${ds}">${bl}${now}</div>`; }).join('');
-    return `<div class="dw-sec"><span>Тиждень по годинах</span><span>тапни по клітинці — нова справа</span></div>
-      <div class="dwg"><div class="dwg-hd"><span></span>${head}</div>
-      <div class="dg-wrap dwg-wrap" data-dgnow="${days.includes(today)?Math.max(0,(nowDec-H0-1)*DW_HP):0}"><div class="dwg-body" style="height:${(H1-H0)*DW_HP}px" data-dwgh0="${H0}">${lines}<span></span>${cols}</div></div></div>`;
-  }
   function dyWeekFind(ds,id){
     const v=plBlocksDisplay(ds).find(x=>String(x.id)===String(id)); if(!v) return null;
     const list=plBlocksFor(ds); return list.find(x=>String(x.id)===String(id))||(v.fromRecur?list.find(x=>x.fromRecur===v.fromRecur):null);
   }
-  function dyWeekGridBind(c,opt){
-    c.querySelectorAll('[data-dwgblk]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); const k=el.dataset.dwgblk, ix=k.indexOf('|'), ds=k.slice(0,ix);
-      const b=dyWeekFind(ds,k.slice(ix+1)); if(b) dyMenu(b,ds,{week:true}); });
-    c.querySelectorAll('[data-dwgcol]').forEach(col=>col.onclick=e=>{
-      const ds=col.dataset.dwgcol, H0=+(c.querySelector('[data-dwgh0]')||{dataset:{}}).dataset.dwgh0||0;
-      const r=col.getBoundingClientRect(), h=Math.min(23,Math.max(0,Math.floor(H0+(e.clientY-r.top)/DW_HP)));
-      const q=plData(), old=q.selDate; q.selDate=ds; try{ plBlockSheet(null,h); } finally{ q.selDate=old; } });
-    c.querySelectorAll('[data-dwgday]').forEach(el=>el.onclick=()=>{ const ds=el.dataset.dwgday;
-      if(opt&&opt.onOpenDay) return opt.onOpenDay(ds);
-      const p=plData(); p.selDate=ds; p.scope='day'; saveGoals(); plRerender(); try{ window.scrollTo(0,0); }catch(_){} });
-    dyGridScroll(c);
-  }
-  function dyWeekBind(c,opt){
-    const sel=dyWk.sel;
-    // показана справа може бути «віртуальною» повторюваною (disp_…) — у момент натискання Планер створює її в дні
-    const find=id=>{ const all=plBlocksDisplay(sel), v=all.find(x=>String(x.id)===String(id)); if(!v) return null;
-      const list=plBlocksFor(sel); return list.find(x=>String(x.id)===String(id))||(v.fromRecur?list.find(x=>x.fromRecur===v.fromRecur):null); };
-    c.querySelectorAll('[data-dwshift]').forEach(el=>el.onclick=()=>{ dyWk.mon=dyAddDays(dyWk.mon,+el.dataset.dwshift); dyWk.sel=''; plRerender(); });
-    { const t=c.querySelector('[data-dwthis]'); if(t) t.onclick=()=>{ dyWk.mon=''; plRerender(); }; }
-    c.querySelectorAll('[data-dwday]').forEach(el=>el.onclick=()=>{ dyWk.sel=el.dataset.dwday; plRerender(); });
-    c.querySelectorAll('[data-dwset]').forEach(el=>el.onclick=()=>{ const g=(goalsData.goals||[]).find(x=>String(x.id)===el.dataset.dwset); if(g) jnEditor(g); });
-    c.querySelectorAll('[data-dydone]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); const b=find(el.dataset.dydone); if(b) dyComplete(b.id,sel); });
-    c.querySelectorAll('[data-dyblk]').forEach(el=>el.onclick=()=>{ const b=find(el.dataset.dyblk); if(b) dyMenu(b,sel,{week:true}); });
-    dyWeekTasksBind(c);
-    if(typeof wgoBind==='function') wgoBind(c,dyWk.mon,plRerender);   // цілі тижня (49-calendar.js)
-    dyWeekGridBind(c,opt);
-    { const o=c.querySelector('[data-dwopen]'); if(o&&opt&&opt.onOpenDay) o.onclick=()=>opt.onOpenDay(sel); else if(o) o.onclick=()=>{ const p=plData(); p.selDate=sel; p.scope='day'; saveGoals(); plRerender(); try{ window.scrollTo(0,0); }catch(_){} }; }
-  }
 
   /* ── Задачі тижня (старі p.tasks scope 'week'): список без дня → «Поставити в день» стає справою дня.
      Блок можна сховати: p.collapsed.wkTasks (у goals_data, тож однаково на всіх пристроях). ── */
-  function dyWeekTasks(){ return plData().tasks.filter(t=>t&&t.scope==='week'&&!t.done&&!t.slotted); }
-  function dyWeekTasksHTML(){
-    const p=plData(), ts=dyWeekTasks(), hidden=!!p.collapsed.wkTasks;
-    if(hidden) return `<button class="dw-th-hid" data-dwtshow>Задачі тижня сховано${ts.length?' · '+ts.length:''} · <b>показати</b></button>`;
-    return `<div class="dw-sec"><span>Задачі тижня${ts.length?' · '+ts.length:''}</span><span class="dw-th-b"><button data-dwtadd>＋ задача</button><button data-dwthide>Сховати</button></span></div>
-      ${ts.length?`<div class="dw-tasks">${ts.map(t=>`<div class="dw-t"><button class="dw-t-ck" data-dwtdone="${esc(t.id)}" aria-label="Зроблено: ${esc(t.t||'задача')}"></button>
-        <button class="dw-t-b" data-dwtask="${esc(t.id)}"><b>${esc(t.t||'Задача')}</b><small>без дня · тапни, щоб поставити в день</small></button></div>`).join('')}</div>`
-        :`<div class="dy-empty"><span>Задач без дня нема. «＋ задача» — щоб записати те, що треба зробити цього тижня, але ще не знаєш коли.</span></div>`}`;
-  }
   function dyTaskToDay(id,target){
     const p=plData(), t=p.tasks.find(x=>String(x.id)===String(id)); if(!t||t.done||t.slotted) return;
     const h=dyFreeSlot(target,1);
@@ -40215,26 +39729,6 @@
     t.slotted=true; saveGoals(); plRerender();
     const d=new Date(target+'T12:00:00');
     plToast('📅 «'+(t.t||'Задача')+'» — '+DY_DOW[(d.getDay()+6)%7]+', '+d.getDate()+' '+JN_MON[d.getMonth()]+' о '+plHM(h));
-  }
-  function dyWeekTasksBind(c){
-    // plData() щоразу заново: синк при фокусі міг замінити planner, поки відкрита шторка
-    const find=id=>plData().tasks.find(x=>String(x.id)===String(id));
-    { const b=c.querySelector('[data-dwthide]'); if(b) b.onclick=()=>{ plData().collapsed.wkTasks=true; saveGoals(); plRerender(); }; }
-    { const b=c.querySelector('[data-dwtshow]'); if(b) b.onclick=()=>{ plData().collapsed.wkTasks=false; saveGoals(); plRerender(); }; }
-    { const b=c.querySelector('[data-dwtadd]'); if(b) b.onclick=()=>inputModal({title:'Задача тижня', placeholder:'Що треба зробити цього тижня?', onOk:v=>{
-        v=String(v||'').trim().slice(0,200); if(!v) return;
-        plData().tasks.push({id:'t_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), scope:'week', t:v, c:'val', p:2, tag:'', done:false, open:false, subs:[]});
-        saveGoals(); plRerender(); }}); }
-    c.querySelectorAll('[data-dwtdone]').forEach(el=>el.onclick=()=>{ const t=find(el.dataset.dwtdone); if(!t) return;
-      t.done=true; saveGoals(); plRerender();
-      flowUndoToast('Задачу зроблено',()=>{ const q=find(t.id); if(q){ q.done=false; saveGoals(); plRerender(); } }); });
-    c.querySelectorAll('[data-dwtask]').forEach(el=>el.onclick=()=>{ const t=find(el.dataset.dwtask); if(!t) return;
-      actionSheet({title:t.t||'Задача', sub:'Задача тижня без дня', items:[
-        {ic:'calendar', label:'Поставити в день', sub:'стане справою в перший вільний час', primary:true, onClick:()=>
-          dyDayPicker('У який день?','«'+(t.t||'Задача')+'» стане справою на годину — час потім можна змінити.',dyWk.sel||plTodayStr(),'',d=>dyTaskToDay(t.id,d))},
-        {ic:'target', label:'Зроблено', onClick:()=>{ const q=find(t.id); if(q){ q.done=true; saveGoals(); } plRerender(); }},
-        {ic:'trash', label:'Видалити', danger:true, onClick:()=>confirmSheet({title:'Видалити задачу «'+(t.t||'')+'»?', sub:'Її не буде в списку тижня.', okLabel:'Видалити', onOk:()=>{
-          const q=plData(); q.tasks=q.tasks.filter(x=>String(x.id)!==String(t.id)); saveGoals(); plRerender(); }})} ]}); });
   }
   /* ════════ Журнал · Місяць (43-month.js, етап 7, 09.10.2026) ════════
      Вкладка «Місяць» у Журналі: картки місій (рік по кварталах + рівні місяця), гроші місяця
@@ -40247,101 +39741,14 @@
   const MO_SHORT=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
   const MO_Q=['I','II','III','IV'];
 
-  function moYm(){ if(!/^\d{4}-\d{2}$/.test(moState.ym)) moState.ym=ymdLocal().slice(0,7); return moState.ym; }
   function moShift(ym,n){ let y=+ym.slice(0,4), m=+ym.slice(5,7)+n; while(m<1){ m+=12; y--; } while(m>12){ m-=12; y++; } return y+'-'+String(m).padStart(2,'0'); }
   function moDim(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate(); }
   function moQ(ym){ return Math.floor((+ym.slice(5,7)-1)/3); }
   function moTitle(ym){ return MO_NAMES[+ym.slice(5,7)-1]+(ym.slice(0,4)!==ymdLocal().slice(0,4)?' '+ym.slice(0,4):''); }
-  function moMoney(n){ return money(n); }
-  // частка місяця, що минула: для риски на смужках грошей
-  function moPassed(ym){ const td=ymdLocal(), cur=td.slice(0,7); if(ym<cur) return 1; if(ym>cur) return 0; return (+td.slice(8))/moDim(ym); }
   function moLate(m,ym){ if(m.done) return false; const td=ymdLocal(); if(m.due) return m.due<td; return ym<td.slice(0,7); }
-  // віху взято ПІЗНІШЕ дати: скільки днів запізнення (0 — вчасно або дату взяття не знаємо — старі віхи без doneAt)
-  function moLateDays(m){ if(!m||!m.done||!/^\d{4}-\d{2}-\d{2}$/.test(m.doneAt||'')||!/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')||m.doneAt<=m.due) return 0;
-    return Math.round((new Date(m.doneAt+'T12:00:00')-new Date(m.due+'T12:00:00'))/86400000); }
-  function moMissions(){ return (goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&jnRole(g)!=='wait')
-    .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1)); }
 
-  function moQuarters(gl,year){
-    const lv=jnLevels(gl).filter(m=>m.ym.slice(0,4)===year);
-    return [0,1,2,3].map(q=>{ const L=lv.filter(m=>moQ(m.ym)===q); return {n:L.length, done:L.filter(m=>m.done).length}; });
-  }
-  function moCard(gl,ym){
-    const c=safeColor(gl.color,'#3ec7b4'), qs=moQuarters(gl,ym.slice(0,4)), cq=moQ(ym);
-    const mlv=jnLevels(gl).filter(m=>m.ym===ym);
-    const path=jnPathTxt(gl)?jnPathTxt(gl)+' · ':'';
-    return `<button class="mo-c" data-mom="${esc(gl.id)}" style="--c:${c}">
-      <span class="mo-c-t"><span class="mo-c-em">${safeEmoji(gl.emoji,'🎯')}</span>
-        <span class="mo-c-n"><b>${esc(gl.name||'Місія')}</b><small>${path}${goalPct(gl)}%${jnRole(gl)==='main'?' · головна':''}</small></span><span class="mo-c-go" aria-hidden="true">›</span></span>
-      <span class="mo-qs">${qs.map((q,i)=>`<span class="${i===cq?'cur':''}"><i style="width:${q.n?Math.round(q.done/q.n*100):0}%"></i></span>`).join('')}</span>
-      <span class="mo-ql">${MO_Q.map((q,i)=>`<span class="${i===cq?'on':''}">${q} кв</span>`).join('')}</span>
-      <span class="mo-lv">${mlv.length?mlv.map(m=>`<span class="${m.done?'ok':moLate(m,ym)?'late':''}">${m.done?'✓ ':''}${esc(m.t)}${!m.done&&m.due?' · '+jnDateTxt(m.due):''}</span>`).join('')
-        :'<span class="none">рівнів на цей місяць нема</span>'}</span>
-    </button>`;
-  }
-  function moMoneyHTML(ym){
-    const h=jnHero(), g=(h.money&&typeof h.money==='object'&&h.money[ym])||null;
-    // ті самі числа, що в Гаманці (46-wallet.js wlAgg): витрати з конвертів рахуються, поповнення й перекази — ні
-    let inc=0, out=0, cats=[]; try{ const a=wlAgg(wlMonthOps(ym)); inc=a.inc; out=a.out; cats=wlMonthCats(ym); }catch(_){}
-    const catsH=moCatsHTML(cats,out);
-    const svd=Math.max(0,typeof pzMonthSaved==='function'?pzMonthSaved(ym):0);
-    const mark=Math.round(moPassed(ym)*100);
-    const bar=(val,goal,cls)=>`<span class="mo-bar ${cls}"><i style="width:${goal>0?Math.min(100,Math.round(val/goal*100)):0}%"></i>${goal>0&&mark>0&&mark<100?`<s style="left:${mark}%"></s>`:''}</span>`;
-    if(!g||!(+g.earn>0||+g.spend>0||+g.save>0)) return `<div class="mo-card"><div class="mo-h"><span>Гроші · ${esc(MO_NAMES[+ym.slice(5,7)-1].toLowerCase())}</span></div>
-      <div class="mo-fact"><span>Зароблено <b>${moMoney(inc)}</b></span><span>Витрачено <b>${moMoney(out)}</b></span></div>
-      ${catsH}<button class="mo-set" data-moset>Задати цілі місяця</button></div>`;
-    const earn=+g.earn||0, spend=+g.spend||0, save=+g.save||0;
-    return `<div class="mo-card"><div class="mo-h"><span>Гроші · ${esc(MO_NAMES[+ym.slice(5,7)-1].toLowerCase())}</span><button data-moset>змінити</button></div>
-      ${earn?`<div class="mo-m"><span class="mo-m-r"><span>Заробити</span><span>${moMoney(inc)} / ${moMoney(earn)}</span></span>${bar(inc,earn,'in')}</div>`:''}
-      ${spend?`<div class="mo-m"><span class="mo-m-r"><span>Витратити не більше</span><span>${moMoney(out)} / ${moMoney(spend)}</span></span>${bar(out,spend,out>spend?'over':'out')}</div>`:''}
-      ${save?`<div class="mo-m"><span class="mo-m-r"><span>🏆 Відкласти на призи</span><span>${moMoney(svd)} / ${moMoney(save)}</span></span>${bar(svd,save,'sv')}</div>`:''}
-      ${mark>0&&mark<100?`<small class="mo-note">риска — скільки місяця минуло (${mark}%)</small>`:''}${catsH}</div>`;
-  }
   /* куди пішли гроші: смужка з 5 найбільших категорій + «з конвертів / з вільних» (12.10.2026) */
   const MO_CAT_COLORS=['#7c93ff','#f6b04f','#5fd49c','#fb923c','#c48cff'];
-  function moCatsHTML(cats,out){
-    if(!(out>0)||!cats.length) return '';
-    const top=cats.slice(0,4), rest=cats.slice(4).reduce((s,c)=>s+c.sum,0);
-    if(rest>0) top.push({label:'Інше',sum:rest});
-    const fromEnv=cats.reduce((s,c)=>s+(+c.envSum||0),0);   // лише справді з конверта (envSpend), не мітка категорії
-    const pct=v=>Math.max(1,Math.round(v/out*100));
-    return `<div class="mo-cats" role="img" aria-label="Витрати за категоріями: ${esc(top.map(c=>c.label+' '+money(c.sum)).join(', '))}">
-        <span class="mo-seg">${top.map((c,i)=>`<i style="width:${pct(c.sum)}%;background:${MO_CAT_COLORS[i%MO_CAT_COLORS.length]}"></i>`).join('')}</span>
-        <span class="mo-leg">${top.map((c,i)=>`<span><i style="background:${MO_CAT_COLORS[i%MO_CAT_COLORS.length]}"></i>${esc(c.label.length>18?c.label.slice(0,17)+'…':c.label)} <b>${moMoney(c.sum)}</b></span>`).join('')}</span>
-      </div>${fromEnv>0?`<small class="mo-note">з конвертів ${moMoney(fromEnv)} · з вільних ${moMoney(out-fromEnv)}</small>`:''}`;
-  }
-  function moCalHTML(ym){
-    const td=ymdLocal(), first=new Date(ym+'-01T12:00:00'), lead=(first.getDay()+6)%7, dim=moDim(ym);
-    const days=[]; for(let d=1;d<=dim;d++) days.push(ym+'-'+String(d).padStart(2,'0'));
-    const hrs=days.map(ds=>{ let bl=[]; try{ bl=plBlocksDisplay(ds); }catch(_){}
-      // мітки календаря (49-calendar.js): кольори блоків з папками, ★ подія, • платіж Гаманця
-      let m={cols:[],ev:false,pay:false}; try{ m=calMarks(ds,''); }catch(_){}
-      return {ds, h:bl.reduce((s,b)=>s+dyHrs(b),0), cols:m.cols, ev:m.ev, pay:m.pay}; });
-    const max=Math.max(1,...hrs.map(x=>x.h));
-    return `<div class="mo-card"><div class="mo-h"><span>Дні</span><span class="mo-hint">тап — події, блоки, нотатка</span></div>
-      <div class="mo-cal">${DY_DOW.map(d=>`<b>${d}</b>`).join('')}${'<span class="e"></span>'.repeat(lead)}
-      ${hrs.map(x=>{ const lvl=x.h?Math.min(3,1+Math.floor(x.h/max*2.999)):0;
-        return `<button class="mo-d${x.ds===td?' td':''}${x.ds>td?' fut':''} h${lvl}" data-moday="${x.ds}" aria-label="${+x.ds.slice(8)} ${JN_MON[+ym.slice(5,7)-1]}${x.h?', '+dyNum(x.h)+' год':''}${x.ev?', є подія':''}${x.pay?', платіж':''}">${x.ev?'<em class="mo-ev">★</em>':''}${x.pay?'<em class="mo-pay"></em>':''}${+x.ds.slice(8)}<i>${x.cols.map(c=>`<u style="background:${c}"></u>`).join('')}</i></button>`; }).join('')}</div></div>`;
-  }
-  function moMonthHTML(){
-    const ym=moYm(), ms=moMissions(), cur=ymdLocal().slice(0,7);
-    const lv=ms.reduce((a,g)=>a.concat(jnLevels(g).filter(m=>m.ym===ym)),[]);
-    const dayTxt=ym===cur?'день '+(+ymdLocal().slice(8))+' з '+moDim(ym):(ym<cur?'минулий місяць':'наступний місяць');
-    return `<div class="mo-nav"><button data-moshift="-1" aria-label="Попередній місяць">‹</button>
-        <div><b>${esc(moTitle(ym))}</b><small>${dayTxt}${lv.length?' · '+lv.filter(m=>m.done).length+' з '+lv.length+' рівнів':''}</small>${ym!==cur?'<button class="mo-now" data-mothis>Цей місяць</button>':''}</div>
-        <button data-moshift="1" aria-label="Наступний місяць">›</button></div>
-      ${ms.length?ms.map(g=>moCard(g,ym)).join(''):`<div class="dy-empty"><b>Ще нема місій</b><span>Створи місію в Журналі — тут зʼявиться її шлях по кварталах і рівні місяця.</span></div>`}
-      ${moMoneyHTML(ym)}
-      ${moCalHTML(ym)}
-      <div class="jn-pad"></div>`;
-  }
-  function moBind(c,opt){
-    c.querySelectorAll('[data-moshift]').forEach(b=>b.onclick=()=>{ moState.ym=moShift(moYm(),+b.dataset.moshift); jnRender(); });
-    { const t=c.querySelector('[data-mothis]'); if(t) t.onclick=()=>{ moState.ym=''; jnRender(); }; }
-    c.querySelectorAll('[data-mom]').forEach(b=>b.onclick=()=>{ const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.mom); if(g) moMissionPage(g,'path'); });
-    c.querySelectorAll('[data-moset]').forEach(b=>b.onclick=()=>moMoneySheet(moYm()));
-    c.querySelectorAll('[data-moday]').forEach(b=>b.onclick=()=>{ try{ calDaySheet(b.dataset.moday,{onOpenDay:opt&&opt.onOpenDay}); }catch(_){ if(opt&&opt.onOpenDay) opt.onOpenDay(b.dataset.moday); } });   // шторка дня (49-calendar.js)
-  }
 
   // цілі грошей місяця — пишуться лише кнопкою «Зберегти»; порожні поля = ціль не задано
   function moMoneySheet(ym,after){
@@ -40620,7 +40027,7 @@
   // новий приз = місія без призу → редактор місії (блок «Приз» там)
   function pzNewPrize(){
     const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&!(g.reward&&String(g.reward.t||'').trim()));
-    if(!ms.length){ actionSheet({title:'Усі місії вже мають приз', sub:'Створи нову місію в Журналі — і додай їй приз у редакторі.', items:[{ic:'target', label:'Зрозуміло', onClick:()=>{}}]}); return; }
+    if(!ms.length){ actionSheet({title:'Усі місії вже мають приз', sub:'Створи нову ціль у «Моїх цілях» — і додай їй приз у редакторі.', items:[{ic:'target', label:'Зрозуміло', onClick:()=>{}}]}); return; }
     actionSheet({title:'До якої місії приз?', sub:'Приз додається в редакторі місії', items:ms.map(g=>({ic:'target', label:(g.emoji?String(g.emoji)+' ':'')+(g.name||'Місія'), onClick:()=>{ const s=document.querySelector('.pz-scr'); if(s) s.remove(); jnEditor(g); }}))});
   }
 
@@ -40715,83 +40122,9 @@
 
   const yrState={y:'', q:-1, filter:'all'};
   const YR_MX_KEY='flow_yr_mx_open';   // вигляд на цьому пристрої (не дані) — як згорнуті блоки Планера
-  function yrMxOpen(){ try{ return localStorage.getItem(YR_MX_KEY)!=='0'; }catch(_){ return true; } }
-  function yrSetMxOpen(v){ try{ localStorage.setItem(YR_MX_KEY,v?'1':'0'); }catch(_){} }
-  function yrYear(){ if(!/^\d{4}$/.test(yrState.y)) yrState.y=ymdLocal().slice(0,4); return yrState.y; }
-  function yrCurQ(){ const td=ymdLocal(); return td.slice(0,4)===yrYear()?moQ(td.slice(0,7)):-1; }
   function yrWide(){ try{ return window.innerWidth>=900; }catch(_){ return false; } }
-  function yrMissions(){
-    const f=yrState.filter, all=(goalsData.goals||[]).filter(g=>g&&g.id);
-    const L=f==='main'?all.filter(g=>jnRole(g)==='main'&&jnStatus(g)!=='archive')
-      :f==='pause'?all.filter(g=>jnStatus(g)==='pause'||jnRole(g)==='wait')
-      :f==='archive'?all.filter(g=>jnStatus(g)==='archive')
-      :all.filter(g=>jnStatus(g)!=='archive');
-    return L.sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1));
-  }
-  function yrLv(g,q){ const y=yrYear(); return jnLevels(g).filter(m=>m.ym.slice(0,4)===y&&(q<0||moQ(m.ym)===q)); }
-  function yrChip(g,m,drag){
-    const cls=m.done?'ok':moLate(m,m.ym)?'late':'';
-    return `<button class="yr-lv ${cls}" data-yrlv="${esc(g.id)}|${esc(m.id)}"${drag?' draggable="true"':''} title="${esc(m.t)}">${m.done?'✓ ':''}${esc(m.t)}${!m.done&&m.due?' · '+jnDateTxt(m.due):''}${moLateDays(m)?` <em class="yr-late">+${moLateDays(m)} ${pluralUk(moLateDays(m),'день','дні','днів')}</em>`:''}</button>`;
-  }
-  function yrPrize(g){
-    if(!(g.reward&&String(g.reward.t||'').trim())) return '<span class="yr-mute">—</span>';
-    const sv=typeof pzSaved==='function'?pzSaved(g):0, pr=Math.round(+g.reward.sum||0);
-    return `<button class="yr-pz" data-yrpz="${esc(g.id)}"><span>${safeEmoji(g.reward.emoji,'🎁')}</span><span><b>${esc(g.reward.t)}</b><small>${g.reward.claimed?'🏅 отримано':(typeof pzK==='function'?pzK(sv)+' / '+pzK(pr):'')}</small></span></button>`;
-  }
-  function yrKpi(ms){
-    const y=yrYear(), cq=yrCurQ(), lv=ms.reduce((a,g)=>a.concat(yrLv(g,-1)),[]), ql=cq>=0?lv.filter(m=>moQ(m.ym)===cq):[];
-    const pz=typeof pzTotal==='function'?pzTotal():0;
-    return `<div class="yr-kpi"><div><small>місій</small><b>${ms.length}</b></div><div><small>рівнів ${y}</small><b>${lv.filter(m=>m.done).length} з ${lv.length}</b></div>
-      ${cq>=0?`<div><small>цей квартал · ${MO_Q[cq]}</small><b>${ql.filter(m=>m.done).length} з ${ql.length}</b></div>`:''}<div><small>🏆 на призи</small><b>${typeof pzK==='function'?pzK(pz):pz}</b></div></div>`;
-  }
-  function yrHead(){
-    const y=yrYear(), cur=ymdLocal().slice(0,4);
-    const f=[['all','Усі'],['main','Головні'],['pause','Пауза'],['archive','Архів']];
-    return `<div class="yr-top"><div class="yr-yn"><button data-yrshift="-1" aria-label="Попередній рік">‹</button><b>${y}</b><button data-yrshift="1" aria-label="Наступний рік">›</button>${y!==cur?'<button class="mo-now" data-yrthis>Цей рік</button>':''}</div>
-      <div class="yr-filt">${f.map(([k,l])=>`<button data-yrf="${k}"${yrState.filter===k?' class="on"':''}>${l}</button>`).join('')}<button data-yradd>＋ Місія</button></div></div>`;   // лист «Точка Б» — тепер угорі «Мого року» (57-my-plan.js), старий екран «План на рік» звідси не відкриваємо
-  }
 
-  // ── Mac: Таблиця року ──
-  function yrTableHTML(){
-    const ms=yrMissions(), cq=yrCurQ();
-    let h=yrHead()+yrKpi(ms);
-    if(!ms.length) return h+`<div class="dy-empty"><b>Тут поки порожньо</b><span>Додай місію — і розклади її рівні по кварталах.</span></div>`;
-    h+=`<div class="yr-tbl"><div class="yr-th">Місія</div>${MO_Q.map((q,i)=>`<div class="yr-th${i===cq?' cur':''}">${q} кв${i===cq?' · зараз':''}</div>`).join('')}<div class="yr-th">Приз</div><div class="yr-th">Папка · год/тиж</div>`;
-    ms.forEach(g=>{
-      const c=safeColor(g.color,'#3ec7b4'), fk=typeof moOwnFolder==='function'&&moOwnFolder(g.folderKey)?g.folderKey:'';
-      h+=`<button class="yr-mn" data-yrm="${esc(g.id)}" style="--c:${c}"><span class="yr-em">${safeEmoji(g.emoji,'🎯')}</span><span><b>${esc(g.name||'Місія')}</b><small>${jnPathTxt(g)?jnPathTxt(g)+' · ':''}${goalPct(g)}%</small><i class="yr-pg"><u style="width:${goalPct(g)}%"></u></i></span></button>`;
-      [0,1,2,3].forEach(q=>{ h+=`<div class="yr-cell${q===cq?' cur':''}" data-yrdrop="${esc(g.id)}|${q}" style="--c:${c}">${yrLv(g,q).map(m=>yrChip(g,m,true)).join('')}<button class="yr-add" data-yradl="${esc(g.id)}|${q}" aria-label="Додати рівень у ${MO_Q[q]} квартал">＋</button></div>`; });
-      h+=`<div class="yr-cell">${yrPrize(g)}</div><div class="yr-cell yr-mute">${fk?`<button class="yr-fold" data-yrfold="${esc(fk)}">${safeEmoji(folders[fk].emoji,'📁')} ${esc(folders[fk].name||'Папка')}</button>`:'—'}<br>${g.budget&&+g.budget.hWeek?dyNum(+g.budget.hWeek)+' год':''}</div>`;
-    });
-    return h+`</div><small class="mo-note">Тягни рівень в інший квартал або тапни — взято, перенести, змінити.</small><div class="jn-pad"></div>`;
-  }
 
-  // ── Телефон: матриця (згортається) + картки кварталу ──
-  function yrPhoneHTML(){
-    const ms=yrMissions(), cq=yrCurQ(), open=yrMxOpen();
-    if(yrState.q<0||yrState.q>3) yrState.q=cq>=0?cq:0;
-    const q=yrState.q;
-    const lvAll=ms.reduce((a,g)=>a.concat(yrLv(g,-1)),[]);
-    let h=yrHead();
-    h+=`<div class="yr-mx-card"><button class="yr-mx-h" data-yrmx aria-expanded="${open}"><span>Рік по кварталах</span><span>${lvAll.filter(m=>m.done).length} з ${lvAll.length} ${open?'⌃':'⌄'}</span></button>`;
-    if(open){
-      h+=`<div class="yr-mx"><span></span>${MO_Q.map((t,i)=>`<button class="yr-mx-q${i===q?' on':''}${i===cq?' now':''}" data-yrq="${i}">${t}</button>`).join('')}`;
-      ms.forEach(g=>{ const c=safeColor(g.color,'#3ec7b4');
-        h+=`<span class="yr-mx-n">${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'').slice(0,10))}</span>`;
-        [0,1,2,3].forEach(i=>{ const L=yrLv(g,i); h+=`<button class="yr-mx-c${i===q?' on':''}" data-yrq="${i}" style="--c:${c}" aria-label="${esc(g.name||'')}: ${MO_Q[i]} квартал, ${L.filter(m=>m.done).length} з ${L.length}">${L.slice(0,4).map(m=>`<i class="${m.done?'ok':moLate(m,m.ym)?'l':'p'}" aria-hidden="true"></i>`).join('')}${L.length>4?'<small>+'+(L.length-4)+'</small>':''}</button>`; });
-      });
-      h+=`</div><div class="yr-leg"><span><i class="ok"></i>взято</span><span><i class="p"></i>план</span><span><i class="l"></i>прострочено</span></div>`;
-    } else {
-      h+=`<div class="yr-qbar">${MO_Q.map((t,i)=>{ const L=lvAll.filter(m=>moQ(m.ym)===i); return `<button class="${i===q?'on':''}${i===cq?' now':''}" data-yrq="${i}">${t}<small>${L.filter(m=>m.done).length}/${L.length}</small></button>`; }).join('')}</div>`;
-    }
-    h+=`</div><div class="mo-h" style="margin-top:2px"><span>${MO_Q[q]} квартал · ${lvAll.filter(m=>moQ(m.ym)===q).length} рівнів</span></div>`;
-    h+=ms.length?ms.map(g=>{ const c=safeColor(g.color,'#3ec7b4'), L=yrLv(g,q);
-      return `<div class="yr-pc" style="--c:${c}"><button class="mo-c-t" data-yrm="${esc(g.id)}"><span class="mo-c-em">${safeEmoji(g.emoji,'🎯')}</span><span class="mo-c-n"><b>${esc(g.name||'Місія')}</b><small>${goalPct(g)}%${g.reward&&g.reward.t?' · '+safeEmoji(g.reward.emoji,'🎁')+' '+esc(g.reward.t):''}</small></span><span class="mo-c-go">›</span></button>
-        <div class="yr-pc-lv">${L.map(m=>yrChip(g,m,false)).join('')}<button class="yr-add wide" data-yradl="${esc(g.id)}|${q}">＋ рівень</button></div></div>`; }).join('')
-      :`<div class="dy-empty"><b>Ще нема місій</b><span>Додай місію — і розклади її рівні по кварталах.</span></div>`;
-    return h+'<div class="jn-pad"></div>';
-  }
-  function yrHTML(){ return yrWide()?yrTableHTML():yrPhoneHTML(); }
 
   // ── дії з рівнями (лише після натискання) ──
   function yrFind(key){ const [gid,mid]=String(key).split('|'); const g=(goalsData.goals||[]).find(x=>String(x.id)===gid); const m=g&&(g.ms||[]).find(x=>x&&String(x.id)===mid); return {g,m}; }
@@ -40809,44 +40142,6 @@
       {ic:'target', label:m.done?'Зняти «взято»':'Рівень взято ✓', primary:!m.done, onClick:()=>{ jnMsSetDone(m,!m.done); saveGoals(); jnRender(); }},
       {ic:'calendar', label:'В інший квартал', onClick:()=>actionSheet({title:'У який квартал?', sub:m.t, items:[0,1,2,3].filter(i=>i!==moQ(m.ym)).map(i=>({ic:'calendar', label:MO_Q[i]+' квартал', onClick:()=>yrMove(g,m,i)}))})},
       {ic:'edit', label:'Змінити в редакторі місії', onClick:()=>jnEditor(g)} ]});
-  }
-  function yrAddLevel(key){
-    const [gid,qs]=String(key).split('|'), q=+qs, g=(goalsData.goals||[]).find(x=>String(x.id)===gid); if(!g||!(q>=0&&q<=3)) return;
-    const y=yrYear(), cur=ymdLocal().slice(0,7), ym=(cur.slice(0,4)===y&&moQ(cur)===q)?cur:y+'-'+String(q*3+1).padStart(2,'0');
-    inputModal({title:'Рівень · '+MO_Q[q]+' квартал', placeholder:'Напр. Unit 6 або 50 замовлень', onOk:v=>{
-      v=String(v||'').trim().slice(0,80); if(!v) return;
-      const q2=(goalsData.goals||[]).find(x=>String(x.id)===gid); if(!q2) return;
-      if(!Array.isArray(q2.ms)) q2.ms=[];
-      q2.ms.push({id:'ms_m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), ym, t:v, done:false});
-      saveGoals(); jnRender(); plToast('＋ рівень «'+v+'»');
-    }});
-  }
-  function yrBind(c){
-    c.querySelectorAll('[data-yrshift]').forEach(b=>b.onclick=()=>{ yrState.y=String(+yrYear()+(+b.dataset.yrshift)); yrState.q=-1; jnRender(); });
-    { const t=c.querySelector('[data-yrthis]'); if(t) t.onclick=()=>{ yrState.y=''; yrState.q=-1; jnRender(); }; }
-    c.querySelectorAll('[data-yrf]').forEach(b=>b.onclick=()=>{ yrState.filter=b.dataset.yrf; jnRender(); });
-    { const a=c.querySelector('[data-yradd]'); if(a) a.onclick=()=>jnEditor(null); }
-    { const m=c.querySelector('[data-yrmx]'); if(m) m.onclick=()=>{ yrSetMxOpen(!yrMxOpen()); jnRender(); }; }
-    c.querySelectorAll('[data-yrq]').forEach(b=>b.onclick=()=>{ yrState.q=+b.dataset.yrq; jnRender(); });
-    c.querySelectorAll('[data-yrm]').forEach(b=>b.onclick=()=>{ const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.yrm); if(g) moMissionPage(g,'path'); });
-    c.querySelectorAll('[data-yrpz]').forEach(b=>b.onclick=()=>{ const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.yrpz); if(g&&typeof pzJarSheet==='function') pzJarSheet(g); });
-    c.querySelectorAll('[data-yrfold]').forEach(b=>b.onclick=()=>{ try{ goFolder(b.dataset.yrfold); }catch(_){} });
-    c.querySelectorAll('[data-yrlv]').forEach(b=>b.onclick=()=>yrLvMenu(b.dataset.yrlv));
-    c.querySelectorAll('[data-yradl]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); yrAddLevel(b.dataset.yradl); });
-    // перетягування (лише широкий екран): рівень → інший квартал тієї ж місії
-    c.querySelectorAll('.yr-lv[draggable]').forEach(b=>b.addEventListener('dragstart',e=>{ try{ e.dataTransfer.setData('text/plain',b.dataset.yrlv); e.dataTransfer.effectAllowed='move'; }catch(_){} b.classList.add('drag'); }));
-    c.querySelectorAll('.yr-lv[draggable]').forEach(b=>b.addEventListener('dragend',()=>b.classList.remove('drag')));
-    c.querySelectorAll('[data-yrdrop]').forEach(cell=>{
-      cell.addEventListener('dragover',e=>{ e.preventDefault(); cell.classList.add('over'); });
-      cell.addEventListener('dragleave',()=>cell.classList.remove('over'));
-      cell.addEventListener('drop',e=>{ e.preventDefault(); cell.classList.remove('over');
-        let key=''; try{ key=e.dataTransfer.getData('text/plain'); }catch(_){}
-        const {g,m}=yrFind(key); const [gid,qs]=cell.dataset.yrdrop.split('|');
-        if(!g||!m) return;
-        if(String(g.id)!==gid){ plToast('Рівень можна перенести лише в межах своєї місії'); return; }
-        yrMove(g,m,+qs);
-      });
-    });
   }
   // перемалювати при зміні ширини вікна (Mac: таблиця ↔ вузьке вікно: телефонний вигляд)
   try{ let yrW=yrWide(); window.addEventListener('resize',()=>{ const w=yrWide(); if(w!==yrW){ yrW=w; const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')&&jnTab==='year') jnRender(); } }); }catch(_){}
@@ -42260,50 +41555,6 @@
     });
   }
 
-  // ── «Легший крок»: місія без руху N днів → картка на Журналі ──
-  function rlEasyCand(){
-    if(!rlOn('easy')) return null;
-    const N=Math.max(1,Math.round(rlN('easy')||3)), td=ymdLocal(), by=plData().blocksByDay||{};
-    const days=Object.keys(by).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=td).sort().slice(-60);
-    const last={}; days.forEach(d=>(by[d]||[]).forEach(b=>{ if(b&&b.done&&b.link&&b.link.goalId) last[String(b.link.goalId)]=d; }));
-    let planned=new Set(); try{ planned=new Set(jnDayBlocks(td).map(jnBlockGoal).filter(Boolean).map(String)); }catch(_){}
-    for(const g of (goalsData.goals||[])){
-      if(!g||!g.id||jnStatus(g)!=='active'||jnRole(g)==='wait') continue;
-      if(planned.has(String(g.id))) continue;   // на сьогодні справа місії вже стоїть — не пропонуємо ще одну
-      const l=last[String(g.id)]; if(!l) continue;   // ще ніколи не рухали — не тиснемо
-      const gap=Math.round((new Date(td+'T12:00:00')-new Date(l+'T12:00:00'))/864e5);
-      if(gap<N) continue;
-      // один ключ на місію: дата останнього «не зараз»
-      let skip=false; try{ skip=localStorage.getItem('flow_rl_easy_'+g.id)===td; }catch(_){}
-      if(!skip) return {g,gap};
-    }
-    return null;
-  }
-  function rlJournalHTML(){
-    let h=typeof flReviewHTML==='function'?flReviewHTML():'';   // «Огляд місяця» (49-finlit.js)
-    const d=rlDiscipline();
-    if(d.all>=3) h+=`<button class="rl-disc" data-rlbook><span class="rl-ring" style="--p:${Math.round(d.ok/d.all*100)}"><em>${Math.round(d.ok/d.all*100)}%</em></span><span><b>Дисципліна тижня</b><small>правила дотримано ${d.ok} з ${d.all} ${pluralUk(d.all,'разу','разів','разів')}</small></span><i>›</i></button>`;
-    const c=rlEasyCand();
-    if(c) h+=`<div class="rl-card" style="--c:${safeColor(c.g.color,'#3ec7b4')}"><div class="rl-card-h"><span>🪶</span><b>Правило «Легший крок»</b></div>
-      <p>«${esc(c.g.name||'Місія')}» — ${c.gap} ${pluralUk(c.gap,'день','дні','днів')} без руху. Почни з 15 хвилин сьогодні?</p>
-      <div class="rl-offer-b"><button class="y" data-rleasy="${esc(c.g.id)}">Поставити 15 хв</button><button data-rleasyno="${esc(c.g.id)}">Не зараз</button></div></div>`;
-    return h;
-  }
-  function rlJournalBind(c){
-    c.querySelectorAll('[data-rlbook]').forEach(b=>b.onclick=()=>rlBook());
-    try{ if(typeof flReviewBind==='function') flReviewBind(c); }catch(_){}
-    c.querySelectorAll('[data-rleasy]').forEach(b=>b.onclick=()=>{
-      const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.rleasy); if(!g) return;
-      const td=ymdLocal(); let ds=td, h=dyFreeSlot(td,0.25);
-      if(h===null){ ds=dyAddDays(td,1); h=dyFreeSlot(ds,0.25); }   // сьогодні місця нема — завтра
-      if(h===null){ plToast('Нема вільних 15 хв ні сьогодні, ні завтра'); return; }
-      const link={type:'habit', goalId:g.id, goalName:g.name||''};
-      plBlocksFor(ds).push({id:dyNewId(), h, endH:h+0.25, t:(g.name||'Місія')+' · 15 хв', c:'val', link, tag:plLinkTag(link), folder:'', done:false, micro:true});
-      if(ds!==td){ try{ localStorage.setItem('flow_rl_easy_'+g.id,td); }catch(_){} }
-      rlMark('easy',true); saveGoals(); jnRender(); plToast('🪶 15 хв '+(ds===td?'сьогодні':'завтра')+' о '+plHM(h)+' — почни з малого');
-    });
-    c.querySelectorAll('[data-rleasyno]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('flow_rl_easy_'+b.dataset.rleasyno,ymdLocal()); }catch(_){} rlMark('easy',false); saveGoals(); jnRender(); });
-  }
 
   // ── «Книга правил»: картки «подія → наслідок», лічильник, перемикач, число ──
   function rlBook(){
@@ -42900,7 +42151,7 @@
     }
     if(t==='wgmission'){
       const g=wgMoneyMission(b,fk);
-      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="Журнал"></button>${wgSettingsHead(b,'Гроші місії','🎯 Гроші місії')}<b class="wg-big sm">Ще нема місій</b><small>створи в Журналі</small>`);
+      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="Планер"></button>${wgSettingsHead(b,'Гроші місії','🎯 Гроші місії')}<b class="wg-big sm">Ще нема місій</b><small>створи в Журналі</small>`);
       const a=wlAgg(wlMonthOps(ym),g.id), bud=g.budget&&+g.budget.money>0?+g.budget.money:0;
       const rw=g.reward&&String(g.reward.t||'').trim()?g.reward:null, sv=rw&&typeof pzSaved==='function'?pzSaved(g):0, rp=rw&&+rw.sum>0?Math.min(100,Math.round(sv/rw.sum*100)):0;
       return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="Гроші місії ${esc(g.name||'')}"></button>
@@ -43094,8 +42345,8 @@
   function wdNoGoal(b,fk){
     const any=(goalsData.goals||[]).some(g=>g&&g.id&&jnStatus(g)!=='archive');
     return wdTile(b,fk,`${wdHead(b,fk)}<b class="wd-big sm">Місії ще нема</b>
-      <small class="wd-sub">${any?'Вибери, яку місію показувати':'Створи місію в Журналі'}</small>
-      <span class="wd-acts"><button data-wga="wdlink">${any?'Повʼязати місію':'Відкрити Журнал'}</button></span>`,'empty');
+      <small class="wd-sub">${any?'Вибери, яку місію показувати':'Створи ціль у «Моїх цілях»'}</small>
+      <span class="wd-acts"><button data-wga="wdlink">${any?'Повʼязати місію':'Мої цілі'}</button></span>`,'empty');
   }
   function wdLevels(g){
     const lv=jnLevels(g); if(!lv.length) return '';
@@ -43702,7 +42953,7 @@
   // «Повʼязати місію»: у блок пишеться лише goalId
   function wdPickMission(id){
     const goals=wlMissions();
-    if(!goals.length){ try{ goJournal({tab:'day'}); }catch(_){} return; }
+    if(!goals.length){ try{ window.goYearPlan?window.goYearPlan():goJournal({tab:'day'}); }catch(_){} return; }
     jnOverlay(`<div class="jn-ed-h"><b>Повʼязати місію</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">Віджет показуватиме цю місію. Сама місія не змінюється.</small>
       <div class="wd-pick">${goals.map(g=>`<button data-wdg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${goalPct(g)}%</small></button>`).join('')}</div>`, ov=>{
@@ -44075,92 +43326,11 @@
   /* ════════ Етап 3: «Весь день» і нотатка в Журнал → День (10.10.2026) ════════
      Над сіткою годин — події дня (★) і платежі Гаманця (💳) чипами, «＋ подія»; під сіткою — нотатка дня.
      Лише показ тих самих даних (planner.events / dayNotes / План Гаманця); запис — через ті самі шторки. */
-  function calAllDayHTML(ds){
-    const ev=calEventsOn(ds,''), pay=calPayOn(ds);
-    return `<div class="cal-allday" aria-label="Весь день"><span class="cal-ad-l">Весь день</span><span class="cal-ad-c">
-      ${ev.map(e=>`<button class="cal-chip ev" data-caladev="${esc(e.id)}">★ ${esc(String(e.t||'Подія').slice(0,40))}</button>`).join('')}
-      ${pay.map(x=>`<span class="cal-chip pay ${x.k}">${x.k==='in'?'＋':'💳'} ${esc(x.t.slice(0,30))} ${esc(money(x.amt,x.cur||undefined))}</span>`).join('')}
-      <button class="cal-chip add" data-caladnew aria-label="Нова подія цього дня">＋ подія</button></span></div>`;
-  }
-  function calNoteCardHTML(ds){
-    const n=calNote(ds);
-    return `<button class="cal-notecard${n?'':' empty'}" data-calnote><span class="cal-nc-h">📝 Нотатка дня</span>${n?`<span class="cal-nc-t">${esc(n.slice(0,400))}</span>`:'<span class="cal-nc-t">＋ Що важливо цього дня</span>'}</button>`;
-  }
-  // rerender — як перемалювати екран після змін у шторках
-  function calBindDay(c,ds,rerender){
-    const back=()=>{ try{ rerender(); }catch(_){} };
-    c.querySelectorAll('[data-caladev]').forEach(b=>b.onclick=()=>calEventSheet(ds,b.dataset.caladev,back));
-    c.querySelectorAll('[data-caladnew]').forEach(b=>b.onclick=()=>calEventSheet(ds,'',back));
-    c.querySelectorAll('[data-calnote]').forEach(b=>b.onclick=()=>calDaySheet(ds,{}));
-  }
 
   /* ════════ Етап 4: Цілі тижня (10.10.2026) ════════
      planner.weekGoals = {'YYYY-MM-DD' (понеділок): [{id, t, n (скільки разів), folder?, man (ручні +1)}]} — той самий goals_data.
      Прогрес = виконані блоки папки цього тижня (автоматично, якщо ціль привʼязана до папки) + ручні «+1».
      «→ на день» створює блок цієї папки у вільному часі вибраного дня. Пишеться лише з дій людини. */
-  function wgoAll(){ let p=null; try{ p=plData(); }catch(_){ return {}; } return p.weekGoals&&typeof p.weekGoals==='object'&&!Array.isArray(p.weekGoals)?p.weekGoals:{}; }
-  function wgoList(mon){ const L=wgoAll()[mon]; return Array.isArray(L)?L.filter(g=>g&&typeof g==='object'&&!Array.isArray(g)&&g.id&&typeof g.t==='string'):[]; }
-  function wgoN(g){ const n=parseInt(g.n,10); return n>=1&&n<=50?n:1; }
-  function wgoMan(g){ const m=parseInt(g.man,10); return m>0&&m<=999?m:0; }
-  function wgoAuto(g,mon){
-    if(!g.folder||!moOwnFolder(g.folder)) return 0;
-    let n=0; for(let i=0;i<7;i++){ let bl=[]; try{ bl=plBlocksDisplay(dyAddDays(mon,i)); }catch(_){} n+=bl.filter(b=>b&&b.done&&b.folder===g.folder).length; }
-    return n;
-  }
-  function wgoHTML(mon){
-    const L=wgoList(mon);
-    const row=g=>{ const n=wgoN(g), a=wgoAuto(g,mon), m=wgoMan(g), d=a+m, pct=Math.min(100,Math.round(d/n*100)), f=g.folder&&moOwnFolder(g.folder)?folders[g.folder]:null;
-      return `<div class="wgo-r${d>=n?' ok':''}" style="--c:${safeColor(f&&f.c,'#ff9a4d')}">
-        <button class="wgo-m" data-wgo="${esc(g.id)}"><span class="wgo-t"><b>${esc(g.t.slice(0,60))}</b><small>${f?'📁 '+esc(String(f.name||'Папка').slice(0,20))+(a?' · '+a+' з блоків':''):'вручну'}${m?' · +'+m:''}</small></span>
-          <span class="wgo-v">${d}/${n}${d>=n?' ✓':''}</span><span class="wgo-bar"><i style="width:${pct}%"></i></span></button>
-        <button class="wgo-p" data-wgoplus="${esc(g.id)}" aria-label="Плюс один до «${esc(g.t.slice(0,40))}»">+1</button></div>`; };
-    return `<div class="dw-sec"><span>Цілі тижня</span><button class="wgo-add" data-wgoadd>＋ Ціль</button></div>
-      <div class="wgo">${L.length?L.map(row).join(''):'<small class="cal-none">Що хочеш встигнути за тиждень? Напр. «3 заняття англійською» — рахується з блоків папки само.</small>'}</div>`;
-  }
-  function wgoSave(mon,fn){ const p=plData(); if(!p.weekGoals||typeof p.weekGoals!=='object'||Array.isArray(p.weekGoals)) p.weekGoals={}; if(!Array.isArray(p.weekGoals[mon])) p.weekGoals[mon]=[];
-    p.weekGoals[mon]=p.weekGoals[mon].filter(g=>g&&typeof g==='object'&&!Array.isArray(g));   // сміття з хмари не валить кнопки
-    fn(p.weekGoals[mon]); if(!p.weekGoals[mon].length) delete p.weekGoals[mon]; saveGoals(); }
-  function wgoBind(c,mon,rerender){
-    const re=()=>{ try{ rerender(); }catch(_){} };
-    c.querySelectorAll('[data-wgoadd]').forEach(b=>b.onclick=()=>wgoSheet(mon,'',re));
-    c.querySelectorAll('[data-wgoplus]').forEach(b=>b.onclick=()=>{ const id=b.dataset.wgoplus;
-      wgoSave(mon,L=>{ const g=L.find(x=>x&&String(x.id)===String(id)); if(g) g.man=Math.min(999,wgoMan(g)+1); }); try{ window.platform.haptic('light'); }catch(_){} re(); });
-    c.querySelectorAll('[data-wgo]').forEach(b=>b.onclick=()=>{ const id=b.dataset.wgo, g=wgoList(mon).find(x=>String(x.id)===String(id)); if(!g) return;
-      const items=[];
-      items.push({ic:'calendar', label:'→ На день', sub:g.folder&&moOwnFolder(g.folder)?'блок цієї папки у вільний час':'блок у вільний час', primary:true, onClick:()=>{
-        dyDayPicker('На який день?','«'+g.t+'» — година у першому вільному проміжку.',mon,'',ds=>{
-          const slot=dyFreeSlot(ds,1); if(slot===null){ plToast('У цей день нема вільної години'); return; }
-          const nb={id:dyNewId(), h:slot, endH:slot+1, t:g.t.slice(0,60), c:'orange', done:false}; if(g.folder&&moOwnFolder(g.folder)) nb.folder=g.folder;
-          plBlocksFor(ds).push(nb); saveGoals(); plToast('Додано на '+dyDayTitle(ds).toLowerCase()+' о '+plHM(slot)); re(); }); }});
-      if(wgoMan(g)) items.push({ic:'down', label:'−1', sub:'забрати ручну позначку', onClick:()=>{ wgoSave(mon,L=>{ const q=L.find(x=>String(x.id)===String(id)); if(q) q.man=Math.max(0,wgoMan(q)-1); }); re(); }});
-      items.push({ic:'edit', label:'Змінити', onClick:()=>wgoSheet(mon,id,re)});
-      items.push({ic:'trash', label:'Видалити', danger:true, onClick:()=>{ let was=null,i=-1;
-        wgoSave(mon,L=>{ i=L.findIndex(x=>String(x.id)===String(id)); if(i>=0) was=L.splice(i,1)[0]; }); re();
-        if(was) try{ flowUndoToast('Ціль тижня видалено',()=>{ wgoSave(mon,L=>{ if(!L.some(x=>String(x.id)===String(was.id))) L.splice(Math.min(i,L.length),0,was); }); re(); }); }catch(_){} }});
-      actionSheet({title:g.t, sub:(wgoAuto(g,mon)+wgoMan(g))+' з '+wgoN(g)+' цього тижня', items});
-    });
-  }
-  function wgoSheet(mon,id,back){
-    const g=id?wgoList(mon).find(x=>String(x.id)===String(id)):null;
-    let fk=g&&g.folder&&moOwnFolder(g.folder)?g.folder:'', n=g?wgoN(g):3;
-    const fks=Object.keys(folders||{}).filter(k=>moOwnFolder(k)&&(typeof folderVisible!=='function'||folderVisible(k))).slice(0,30);
-    jnOverlay(`<div class="jn-ed-h"><b>${g?'Ціль тижня':'Нова ціль тижня'}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">${esc(dyWeekRange(mon))}</small>
-      <label class="jn-f"><span>Що</span><input id="wgoT" maxlength="60" value="${g?esc(g.t):''}" placeholder="Заняття англійською, тренування…"></label>
-      <div class="jn-f"><span>Скільки разів за тиждень</span><div class="wgo-n"><button data-wgon="-1" aria-label="Менше">−</button><b id="wgoN">${n}</b><button data-wgon="1" aria-label="Більше">＋</button></div></div>
-      <div class="jn-f"><span>Папка — рахувати її виконані блоки (необовʼязково)</span><div class="wl-chips"><button data-wgofk="" class="${fk?'':'on'}">Лише вручну</button>${fks.map(k=>`<button data-wgofk="${esc(k)}" class="${k===fk?'on':''}">${esc(String(folders[k].name||'Папка').slice(0,22))}</button>`).join('')}</div></div>
-      <div class="jn-ed-foot"><button class="jn-btn" data-wgook>Зберегти</button></div>`, ov=>{
-      ov.querySelectorAll('[data-wgon]').forEach(b=>b.onclick=()=>{ n=Math.max(1,Math.min(50,n+(+b.dataset.wgon))); ov.querySelector('#wgoN').textContent=n; });
-      ov.querySelectorAll('[data-wgofk]').forEach(b=>b.onclick=()=>{ fk=b.dataset.wgofk; ov.querySelectorAll('[data-wgofk]').forEach(y=>y.classList.toggle('on',y===b)); });
-      ov.querySelector('[data-wgook]').onclick=()=>{
-        const t=String(ov.querySelector('#wgoT').value||'').trim().slice(0,60); if(!t){ ov.querySelector('#wgoT').focus(); return; }
-        wgoSave(mon,L=>{ const row=g?L.find(x=>String(x.id)===String(g.id)):null;
-          if(row){ row.t=t; row.n=n; if(fk&&moOwnFolder(fk)) row.folder=fk; else delete row.folder; }
-          else{ const v={id:'wg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), t, n}; if(fk&&moOwnFolder(fk)) v.folder=fk; L.push(v); } });
-        ov.remove(); if(back) back();
-      };
-    });
-  }
 
   /* ════════ «＋ В календар»: одна подія у форматі .ics (28.11.2026, варіант А) ════════
      Календар iPhone, Mac чи Google відкриває файл і пропонує «Додати». Час — «плаваючий»
@@ -44211,10 +43381,6 @@
   function flCushionEnv(){ return (envelopes||[]).find(e=>e&&!envCur(e)&&e.kind!=='приз'&&/подушк/i.test(String(e.name||'')))||null; }
   function flMonthAgg(ym){ return wlAgg(wlMonthOps(ym)); }
   function flPrevYm(ym){ const y=+ym.slice(0,4), m=+ym.slice(5,7); return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'); }
-  // відкладено за місяць: поповнення конвертів і скарбничок головної валюти (рух «У конверт» = out з envId без envSpend)
-  function flSavedIn(ym){ return (finOps||[]).filter(o=>o&&opMain(o)&&o.type==='out'&&o.envId&&!o.envSpend&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0)
-    // «Приз забрано» (pzClaim) — не відміна відкладання: гроші витрачено на ціль, «відклав» за місяць не падає (13.10.2026)
-    -(finOps||[]).filter(o=>o&&opMain(o)&&o.type==='in'&&o._tr&&!o.pzClaim&&(o.envBack||o.envId)&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0); }
   // середні витрати за 3 повні минулі місяці (є дані — рахуємо лише їх)
   function flAvgSpend(){ let ym=wlYm(), s=0, n=0; for(let i=0;i<3;i++){ ym=flPrevYm(ym); const a=flMonthAgg(ym); if(a.out>0){ s+=a.out; n++; } } return n?Math.round(s/n):0; }
 
@@ -44274,22 +43440,6 @@
     return true;
   }
 
-  // ── «Огляд місяця»: картка в Журналі перші 7 днів місяця (закривається на цей місяць — лише цей пристрій) ──
-  function flReviewHTML(){
-    if(!rlOn('review')) return '';
-    const td=ymdLocal(); if(+td.slice(8,10)>7) return '';
-    const pym=flPrevYm(td.slice(0,7)); let seen=false; try{ seen=localStorage.getItem('flow_fl_review')===pym; }catch(_){} if(seen) return '';
-    const a=flMonthAgg(pym); if(!(a.inc>0||a.out>0)) return '';
-    const sv=Math.max(0,flSavedIn(pym)), rate=a.inc>0?Math.round(sv/a.inc*100):0, good=rate>=20;
-    const mn=MO_NAMES[+pym.slice(5,7)-1];
-    return `<div class="fl-rev${good?' good':''}"><div class="fl-rev-h"><span>📊</span><b>${esc(mn)}: підсумок</b><button data-flrevx aria-label="Закрити">✕</button></div>
-      <div class="fl-rev-k"><span><small>заробив</small><b>${esc(money(a.inc))}</b></span><span><small>витратив</small><b>${esc(money(a.out))}</b></span><span><small>відклав</small><b>${esc(money(sv))}</b></span></div>
-      <div class="fl-rev-bar"><i style="width:${Math.min(100,rate)}%"></i><u style="left:20%"></u></div>
-      <p>${good?'Відклав '+rate+'% доходу — це норма фінансово здорової людини (20%+). Так тримати!':'Відкладено '+rate+'% доходу. Орієнтир — 20%: спробуй «Спершу собі» в Книзі правил.'}</p></div>`;
-  }
-  function flReviewBind(c){
-    c.querySelectorAll('[data-flrevx]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('flow_fl_review', flPrevYm(ymdLocal().slice(0,7))); }catch(_){} rlMark('review',true); saveGoals(); try{ jnRender(); }catch(_){} });
-  }
 
   // ── 50/30/20: розкласти відсотки по конвертах за типом (потреби / бажання / заощадження) ──
   const FL_NEEDS=/продукт|житл|оренд|комунал|звʼязок|зв'язок|інтернет|транспорт|побут|здоров|ліки|кредит/i;
@@ -45646,9 +44796,11 @@
   function fcDurHTML(){
     return `<div class="fc-durs" role="group" aria-label="${fcT('min')}">${[5,15,25].map(m=>`<button class="fc-dur${m===fcDur?' on':''}" data-fcdur="${m}" aria-pressed="${m===fcDur}">${m} ${fcT('min')}</button>`).join('')}</div>`;
   }
+  /* місце для секції «Сьогодні» / «Підсумок дня» з 78-now.js (☆, прострочене, вечір) — заповнює nwRender */
+  const FC_NWH='<section id="nwHost" class="nw-card" hidden></section>';
   function fcBodyHTML(feed){
     feed=feed||[];
-    const tail=fcFeedHTML(feed)+(feed.some(i=>i.kind==='mate')?'':fcMate(false));   // напарник уже в стрічці — не дублювати
+    const tail=FC_NWH+fcFeedHTML(feed)+(feed.some(i=>i.kind==='mate')?'':fcMate(false));   // напарник уже в стрічці — не дублювати
     if(!fcReady()) return `<div class="fc-card"><p class="fc-over">${fcT('loading')}</p></div>`;
     const r=fcRun();
     if(r){ // таймер іде або щойно скінчився
@@ -45658,16 +44810,18 @@
           <p class="fc-over">${fcT('over')}</p>
           <button class="fc-pri" data-fcrdone>${fcT('done')}</button>
           <div class="fc-row"><button class="fc-sec" data-fcmore>${fcT('more5')}</button><button class="fc-sec" data-fcstop>${fcT('close')}</button></div>
-        </div>${fcMate(false)}`;
+        </div>${FC_NWH}${fcMate(false)}`;
       return `<div class="fc-card">
           <small>${fcT('step')}</small><b class="fc-t">${esc(r.t)}</b>
           <div class="fc-ring" data-fcring style="--p:0%"><span><b data-fctime>${fcMMSS(left)}</b><small>${fcT('left')}</small></span></div>
           <button class="fc-pri" data-fcrdone>${fcT('done')}</button>
           <div class="fc-row"><button class="fc-sec" data-fcstop>${fcT('stop')}</button></div>
-        </div>${fcMate(true)}`;
+        </div>${FC_NWH}${fcMate(true)}`;
     }
     const cs=fcCands();
     if(!cs.length){
+      // розкладу нема, але є ☆ головна справа Плану — її головною показує секція 78-now.js (у tail)
+      try{ if(window.nwStarMain&&window.nwStarMain()) return tail; }catch(_){}
       if(fcHadToday()) return `<div class="fc-card fc-win"><b class="fc-t">${fcT('allDone')}</b><p class="fc-over">${fcT('allDoneSub')}</p></div>${tail}`;
       return `<div class="fc-card">
           <label class="fc-t" for="fcIn">${fcT('emptyH')}</label>
@@ -45697,6 +44851,9 @@
     const draft=(body.querySelector('#fcCap')||{}).value||'';   // недописана думка переживає перемальовування
     body.innerHTML=fcBodyHTML(feed)+(fcReady()?fcCapHTML()+fcGameHTML():'');
     if(draft){ const ci=body.querySelector('#fcCap'); if(ci) ci.value=draft; }
+    // секція «Сьогодні» з 78-now.js; увечері «Підсумок дня» — найголовніше, тому нагору
+    try{ if(window.nwRender) window.nwRender();
+      const h=body.querySelector('#nwHost'); if(h&&!h.hidden&&window.nwEveNow&&window.nwEveNow()) body.prepend(h); }catch(err){ console.error('fc nwRender',err); }
     if(r) fcPaintTime(r);
     { const ci=body.querySelector('#fcCap'), cb=body.querySelector('[data-fccap]');
       if(ci){ ci.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fcSaveThought(ci); } }; if(cb) cb.onclick=()=>fcSaveThought(ci); } }
@@ -45765,13 +44922,15 @@
     if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
   }
+  // лоток «Вхідні» — та сама іконка, що в шапці Огляду (src/index.html, #homeFocusBtn)
+  const FC_ICO='<svg class="fc-h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.5 6.4 5.6A2 2 0 0 1 8.3 4.2h7.4a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5h-4.6l-1.4 2.3h-4l-1.4-2.3z"/></svg>';
   function openFocus(){
     if(document.querySelector('.fc-ov')) return;
     try{ window.platform.haptic('light'); }catch(_){}
     fcIdx=0;
     const ov=document.createElement('div'); ov.className='fc-ov';
     ov.innerHTML=`<div class="fc-sheet" role="dialog" aria-modal="true" aria-labelledby="fcH" tabindex="-1">
-        <div class="fc-top"><h2 id="fcH">◎ ${fcT('title')}</h2><button class="fc-x" data-fcx aria-label="${fcT('close')}">✕</button></div>
+        <div class="fc-top"><h2 id="fcH">${FC_ICO} ${fcT('title')}</h2><button class="fc-x" data-fcx aria-label="${fcT('close')}">✕</button></div>
         <div class="fc-body"></div>
       </div>`;
     document.body.appendChild(ov);
@@ -45793,353 +44952,6 @@
   try{ fcBadge();
     { let n=0; const w=setInterval(()=>{ n++; if(fcReady()){ clearInterval(w); if(fcRun()) fcLoop(); else fcBadge(); } else if(n>300) clearInterval(w); },400); }
   }catch(_){}
-  /* ════════ «Забіг» (56-run.js, 15.10.2026) — відлік до дати з власними цілями ════════
-     Задум погоджено 14–15.10.2026: варіант A «Забіг» (макети — артефакт «Забіг до дати»),
-     графік «гроші з часом» — окремим етапом 2.
-     Смужка вгорі вкладки «День» Журналу → шторка: старт (дата фінішу + 1–3 «свої числа»),
-     повна картка (відлік, мої цілі, «Програма помітила сама»), фініш «було → стало».
-     Дані — у goals_data, нового ключа сховища нема (як лист у 40-year-letter.js):
-       goalsData.run = {id, title, start:'YYYY-MM-DD', end:'YYYY-MM-DD', endedAt?:'YYYY-MM-DD',
-                        base:{xp, lv}, goals:[{id, t, unit, from, to, log:[{ds, v}]}]}
-       goalsData.runsDone = [той самий обʼєкт + closed:'YYYY-MM-DD', cancelled?:true] — архів, нічого не видаляється;
-       після закриття goalsData.run = {id, closed} — «надгробок», не null (див. rnArchive).
-     Точка А (base) — знімок досвіду героя й зроблених рівнів місій у момент «Почати».
-     Гроші — дохід мінус витрати за записами з датою в межах забігу (wlAgg) — знімок балансу не потрібен.
-     Записи — лише після натискання людини і лише коли goals_data прочитано (rnReady).
-     Лічильник на Огляді (21-newyear-countdown.js) рахує до фінішу через window.runTarget;
-     нашивка «Фініш» у шафі героя (48-hero.js) відкривається через window.runFinishedAny.
-     Тексти — парами uk/en, без родових форм. */
-  const rnLang=()=>{ try{ return (window.flowLang&&window.flowLang())==='en'?'en':'uk'; }catch(_){ return 'uk'; } };
-  const RN_T={
-    uk:{title:'Забіг', close:'Закрити', start:'Почати забіг', startSub:'Відлік до дати з твоїми цілями',
-      when:'Коли фініш', ny:'1 січня', d90:'90 днів', d30:'30 днів', own:'Своя дата', to:'До ',
-      name:'Назва', namePh:'Можна без неї: «Зима», «Нова форма»…',
-      goals:'Мої цілі забігу', goalHint:'Своє число: було → мета. Нове значення записується, коли зручно.',
-      gName:'Що рахуємо', gNamePh:'Вага, кілометри, сторінки…', gUnit:'Одиниця', gUnitPh:'кг', gFrom:'Було', gTo:'Мета',
-      addGoal:'+ Ще ціль', rmGoal:'Прибрати ціль', go:'Почати',
-      errDate:'Фініш має бути пізніше за сьогодні', errGoal:'Потрібна хоча б одна ціль: назва, «було» і «мета» — різні числа',
-      wait:'Ще вантажу твої цілі — спробуй за мить',
-      left:'лишилось', dayOf:(n,m)=>'день '+n+' з '+m, moving:(a,b)=>a+' з '+b+' '+pluralUk(b,'цілі','цілей','цілей')+' рухаються',
-      mine:'Мої цілі', noted:'Програма помітила сама',
-      motion:(a,b)=>a+' з '+b+' '+pluralUk(b,'дня','днів','днів')+' в русі', best:n=>'найдовша серія '+n,
-      xp:'досвіду', net:'чистими', lv:n=>n+' '+pluralUk(n,'рівень','рівні','рівнів')+' місій', notes:n=>n+' '+pluralUk(n,'запис','записи','записів')+' у Щоденнику',
-      write:'+ записати', val:'Значення сьогодні', save:'Зберегти', saved:'✓ Записано', back:'Назад', last:'востаннє ',
-      errVal:'Вкажи число',
-      endEarly:'Завершити зараз', cancel:'Скасувати', sureCancel:'Скасувати забіг? Він піде в архів без фінішу.',
-      sureEnd:'Завершити сьогодні й подивитись підсумок?', yesCancel:'Так, скасувати', yesEnd:'Так, завершити', no:'Ні',
-      finH:'Фініш!', finSub:'Ось що змінилось', finStrip:'Фініш! Подивись, що змінилось', was:'було', hit:'мету досягнуто',
-      patch:'У шафі героя відкрилась нашивка «Фініш»', archive:'Закрити забіг', newRun:'Новий забіг',
-      started:'🏁 Забіг почався', cancelled:'Забіг скасовано — він в архіві', closed:'Забіг у архіві. Так тримати!',
-      aria:'Забіг — відкрити'},
-    en:{title:'Run', close:'Close', start:'Start a run', startSub:'A countdown to a date with your own goals',
-      when:'Finish date', ny:'Jan 1', d90:'90 days', d30:'30 days', own:'Pick a date', to:'Until ',
-      name:'Name', namePh:'Optional: “Winter”, “New shape”…',
-      goals:'Goals for this run', goalHint:'Your own number: from → target. Log a new value whenever it suits you.',
-      gName:'What to track', gNamePh:'Weight, kilometres, pages…', gUnit:'Unit', gUnitPh:'kg', gFrom:'From', gTo:'Target',
-      addGoal:'+ Another goal', rmGoal:'Remove goal', go:'Start',
-      errDate:'The finish has to be after today', errGoal:'Add at least one goal: a name, and “from” and “target” as different numbers',
-      wait:'Still loading your goals — try in a moment',
-      left:'left', dayOf:(n,m)=>'day '+n+' of '+m, moving:(a,b)=>a+' of '+b+' goals moving',
-      mine:'My goals', noted:'Noticed by the app',
-      motion:(a,b)=>a+' of '+b+' days in motion', best:n=>'longest streak '+n,
-      xp:'XP', net:'net', lv:n=>n+' mission '+(n===1?'level':'levels'), notes:n=>n+' journal '+(n===1?'entry':'entries'),
-      write:'+ log', val:'Value today', save:'Save', saved:'✓ Logged', back:'Back', last:'last ',
-      errVal:'Enter a number',
-      endEarly:'Finish now', cancel:'Cancel', sureCancel:'Cancel this run? It goes to the archive without a finish.',
-      sureEnd:'Finish today and see the summary?', yesCancel:'Yes, cancel', yesEnd:'Yes, finish', no:'No',
-      finH:'Finish!', finSub:'Here is what changed', finStrip:'Finish! See what changed', was:'from', hit:'target reached',
-      patch:'The “Finish” patch is now open in the hero wardrobe', archive:'Close the run', newRun:'New run',
-      started:'🏁 The run has started', cancelled:'Run cancelled — it is in the archive', closed:'Run archived. Keep going!',
-      aria:'Run — open'}
-  };
-  const rnT=k=>(RN_T[rnLang()]||RN_T.uk)[k];
-  const RN_MON_G=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-  const RN_MAX_DAYS=730;   // своя дата — не далі двох років
-  let rnDraft=null;        // чернетка форми старту (лише в памʼяті шторки)
-
-  /* goals_data прочитано зі сховища? До того goalsData — заводська заглушка, і saveGoals() затер би справжні цілі */
-  function rnReady(){ try{ return typeof window.storeKeyReady!=='function'||window.storeKeyReady('goals_data')===true; }catch(_){ return false; } }
-
-  // ── дати ──
-  function rnOkDs(ds){ return typeof ds==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ds); }
-  function rnD(ds){ return new Date(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10)); }
-  function rnDiff(a,b){ return Math.round((rnD(b)-rnD(a))/864e5); }
-  function rnAdd(ds,n){ const d=rnD(ds); d.setDate(d.getDate()+n); return ymdLocal(d); }
-  function rnDateTxt(ds){
-    if(!rnOkDs(ds)) return '';
-    if(rnLang()==='en') return rnD(ds).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-    return (+ds.slice(8))+' '+RN_MON_G[+ds.slice(5,7)-1]+' '+ds.slice(0,4);
-  }
-  function rnDaysWord(n){ return rnLang()==='en'?(n===1?'day':'days'):pluralUk(n,'день','дні','днів'); }
-  function rnNum(v){ const n=Math.round((+v||0)*100)/100; return n.toLocaleString(rnLang()==='en'?'en-US':'uk-UA'); }
-  function rnParse(s){ const n=parseFloat(String(s==null?'':s).replace(/\s/g,'').replace(',','.')); return isFinite(n)?n:null; }
-  function rnId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-
-  // ── дані забігу ──
-  function rnGoalNorm(g){
-    if(!g||typeof g!=='object') return null;
-    const from=+g.from, to=+g.to; if(!isFinite(from)||!isFinite(to)) return null;
-    const log=Array.isArray(g.log)?g.log.filter(x=>x&&rnOkDs(x.ds)&&isFinite(+x.v)):[];
-    return {id:String(g.id||''), t:String(g.t||''), unit:String(g.unit||''), from, to, log};
-  }
-  function rnCur(){
-    const r=goalsData&&goalsData.run;
-    if(!r||typeof r!=='object'||!rnOkDs(r.start)||!rnOkDs(r.end)) return null;
-    return r;
-  }
-  function rnGoals(r){ return (Array.isArray(r.goals)?r.goals:[]).map(rnGoalNorm).filter(Boolean); }
-  function rnEnd(r){ return rnOkDs(r.endedAt)?r.endedAt:r.end; }
-  function rnOver(r){ return ymdLocal()>=rnEnd(r); }
-  function rnVal(g){ return g.log.length?+g.log[g.log.length-1].v:g.from; }
-  function rnPct(g){ const span=g.to-g.from; if(!span) return 0; return Math.max(0,Math.min(1,(rnVal(g)-g.from)/span)); }
-  function rnMoving(g){ return (rnVal(g)-g.from)*(g.to-g.from)>0; }
-  function rnHit(g){ return g.to>=g.from?rnVal(g)>=g.to:rnVal(g)<=g.to; }
-  function rnTime(r){
-    const td=ymdLocal(), end=rnEnd(r), total=Math.max(1,rnDiff(r.start,end));
-    const n=Math.max(1,Math.min(total,rnDiff(r.start,td)+1)), left=Math.max(0,rnDiff(td,end));
-    return {total, n, left, pct:Math.round(Math.min(1,Math.max(0,rnDiff(r.start,td)/total))*100)};
-  }
-  function rnLvDone(){ try{ return (goalsData.goals||[]).reduce((s,g)=>s+(g?jnLevels(g).filter(m=>m.done).length:0),0); }catch(_){ return 0; } }
-  function rnXP(){ try{ return jnHeroXP(); }catch(_){ return 0; } }
-
-  /* «Програма помітила сама»: усе з наявних даних, кожне у своєму try — одна зламана система не валить картку */
-  function rnStats(r){
-    // останній день періоду: сьогодні; після фінішу за датою — переддень фінішу (1 січня вже не рахується);
-    // «Завершити зараз» — день завершення включно
-    const td=ymdLocal(), end=rnEnd(r), last=td<end?td:rnOkDs(r.endedAt)?r.endedAt:rnAdd(end,-1);
-    const s={days:0, motion:0, best:0, xp:0, lv:0, money:null, notes:0};
-    try{
-      let run=0;
-      for(let ds=r.start, i=0; ds<=last&&i<=RN_MAX_DAYS; ds=rnAdd(ds,1), i++){
-        s.days++;
-        if(dayInMotion(ds)){ s.motion++; run++; if(run>s.best) s.best=run; } else run=0;
-      }
-    }catch(_){}
-    const b=r.base&&typeof r.base==='object'?r.base:{};
-    s.xp=Math.max(0,rnXP()-(+b.xp||0));
-    s.lv=Math.max(0,rnLvDone()-(+b.lv||0));
-    // гроші — те саме правило, що в Гаманці (wlAgg): дохід мінус справжні витрати; перекази, обмін,
-    // поповнення конвертів і стартовий залишок не рахуються — відкладене в скарбничку не стає «мінусом»
-    try{ const a=wlAgg((finOps||[]).filter(o=>o&&rnOkDs(o.date)&&o.date>=r.start&&o.date<=last&&!String(o.id||'').startsWith('start_'))); s.money=a.inc-a.out; }catch(_){}
-    try{ Object.keys(diaryEntries||{}).forEach(ds=>{ const e=diaryEntries[ds]; if(ds>=r.start&&ds<=last&&e&&e.text&&String(e.text).trim()) s.notes++; }); }catch(_){}
-    return s;
-  }
-
-  // ── для інших систем ──
-  // Огляд: Date фінішу активного забігу (опівночі), інакше null
-  window.runTarget=function(){ try{ const r=rnCur(); return r&&!rnOver(r)?rnD(rnEnd(r)):null; }catch(_){ return null; } };
-  // шафа героя: чи був хоч один фініш (у тому числі ще не закритий забіг, у якого настала дата)
-  window.runFinishedAny=function(){
-    try{
-      if((goalsData.runsDone||[]).some(x=>x&&typeof x==='object'&&!x.cancelled)) return true;
-      const r=rnCur(); return !!(r&&rnOver(r));
-    }catch(_){ return false; }
-  };
-
-  // ── смужка на вкладці «День» ──
-  function runStripHTML(){
-    if(!rnReady()) return '';
-    const r=rnCur();
-    if(!r) return `<button class="rn-strip ghost" data-rnopen><span class="rn-em" aria-hidden="true">🏁</span><span class="rn-sb"><b>${rnT('start')}</b><small>${rnT('startSub')}</small></span><i aria-hidden="true">›</i></button>`;
-    const title=String(r.title||'').trim();
-    if(rnOver(r)) return `<button class="rn-strip fin" data-rnopen><span class="rn-em" aria-hidden="true">🏁</span><span class="rn-sb"><b>${rnT('finStrip')}</b><small>${esc(title||rnT('title'))}</small></span><i aria-hidden="true">›</i></button>`;
-    const tm=rnTime(r), gs=rnGoals(r), mv=gs.filter(rnMoving).length;
-    return `<button class="rn-strip" data-rnopen aria-label="${rnT('aria')}"><span class="rn-em" aria-hidden="true">🏁</span>
-      <span class="rn-sb"><b>${tm.left} ${rnDaysWord(tm.left)} · ${rnT('dayOf')(tm.n,tm.total)}</b>
-      <small>${title?esc(title)+' · ':''}${gs.length?rnT('moving')(mv,gs.length):''}</small>
-      <span class="rn-bar sm"><i style="width:${tm.pct}%"></i></span></span><i aria-hidden="true">›</i></button>`;
-  }
-  function runBind(body){ body.querySelectorAll('[data-rnopen]').forEach(b=>b.onclick=()=>runOpen()); }
-
-  // ── шторка ──
-  function rnHead(t){ return `<div class="jn-ed-h"><b>🏁 ${t}</b><button data-jnx aria-label="${rnT('close')}">✕</button></div>`; }
-  function rnStatsHTML(r){
-    const s=rnStats(r), mo=s.money;
-    const chips=[
-      '✓ '+rnT('motion')(s.motion,s.days),
-      '🔥 '+rnT('best')(s.best),
-      '⭐ +'+rnNum(s.xp)+' '+rnT('xp'),
-      '🎯 '+rnT('lv')(s.lv),
-      mo===null?'':'💳 '+(mo>0?'+':'')+money(mo)+' '+rnT('net'),
-      '📓 '+rnT('notes')(s.notes)
-    ].filter(Boolean);
-    return `<div class="rn-sec">${rnT('noted')}</div><div class="rn-chips">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`;
-  }
-  function rnGoalHTML(g,fin){
-    const c=rnVal(g), u=g.unit?' '+esc(g.unit):'', l=g.log.length?g.log[g.log.length-1].ds:'';
-    if(fin) return `<div class="rn-goal"><div class="rn-gh"><b>${esc(g.t)}</b>${rnHit(g)?`<em>✓ ${rnT('hit')}</em>`:''}</div>
-      <div class="rn-ba"><span>${rnT('was')} ${rnNum(g.from)}${u}</span><i aria-hidden="true">→</i><b>${rnNum(c)}${u}</b></div>
-      <div class="rn-gf"><small>${rnT('gTo').toLowerCase()} ${rnNum(g.to)}${u}</small><button class="jn-mini" data-rnlog="${esc(g.id)}">${rnT('write')}</button></div></div>`;
-    return `<div class="rn-goal"><div class="rn-gh"><b>${esc(g.t)}</b><span>${rnNum(c)}${u}</span></div>
-      <span class="rn-bar"><i style="width:${Math.round(rnPct(g)*100)}%"></i></span>
-      <div class="rn-gf"><small>${rnNum(g.from)} → ${rnNum(g.to)}${u}${l?' · '+rnT('last')+esc(rnDateTxt(l)):''}</small><button class="jn-mini" data-rnlog="${esc(g.id)}">${rnT('write')}</button></div></div>`;
-  }
-  function rnCardHTML(r){
-    const tm=rnTime(r), gs=rnGoals(r), title=String(r.title||'').trim();
-    return `${rnHead(esc(title||rnT('title')))}
-      <div class="rn-hero"><span class="rn-big">${tm.left}</span><span class="rn-sb"><b>${rnDaysWord(tm.left)} ${rnT('left')}</b>
-        <small>${rnT('to')}${esc(rnDateTxt(rnEnd(r)))} · ${rnT('dayOf')(tm.n,tm.total)}</small></span></div>
-      <span class="rn-bar"><i style="width:${tm.pct}%"></i></span>
-      <div class="rn-sec">${rnT('mine')}</div>
-      ${gs.map(g=>rnGoalHTML(g,false)).join('')}
-      ${rnStatsHTML(r)}
-      <div class="jn-ed-foot" data-rnfoot><button class="jn-btn ghost" data-rnend>${rnT('endEarly')}</button><button class="jn-btn danger" data-rncancel>${rnT('cancel')}</button></div>`;
-  }
-  function rnFinHTML(r){
-    const gs=rnGoals(r), title=String(r.title||'').trim(), tm=rnTime(r);
-    return `${rnHead(rnT('finH'))}
-      <small class="rn-note">${esc(title?title+' · ':'')}${esc(rnDateTxt(r.start))} → ${esc(rnDateTxt(rnEnd(r)))} · ${tm.total} ${rnDaysWord(tm.total)}</small>
-      <div class="rn-sec">${rnT('finSub')}</div>
-      ${gs.map(g=>rnGoalHTML(g,true)).join('')}
-      ${rnStatsHTML(r)}
-      <div class="rn-patch"><span aria-hidden="true">🏁</span>${rnT('patch')}</div>
-      <div class="jn-ed-foot"><button class="jn-btn ghost" data-rnclose>${rnT('archive')}</button><button class="jn-btn" data-rnnew>${rnT('newRun')}</button></div>`;
-  }
-
-  // ── форма старту ──
-  function rnPresetEnd(p){
-    const td=ymdLocal();
-    if(p==='d90') return rnAdd(td,90);
-    if(p==='d30') return rnAdd(td,30);
-    if(p==='own') return rnOkDs(rnDraft.end)?rnDraft.end:rnAdd(td,60);
-    return (+td.slice(0,4)+1)+'-01-01';
-  }
-  function rnStartHTML(){
-    const d=rnDraft, td=ymdLocal(), end=rnPresetEnd(d.preset), n=rnDiff(td,end);
-    const pre=[['ny',rnT('ny')],['d90',rnT('d90')],['d30',rnT('d30')],['own',rnT('own')]]
-      .map(([k,l])=>`<button data-rnpre="${k}"${d.preset===k?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join('');
-    const rows=d.goals.map((g,i)=>`<div class="rn-g" data-rng="${i}">
-        <label class="jn-f"><span>${rnT('gName')}</span><input data-k="t" maxlength="40" placeholder="${rnT('gNamePh')}" value="${esc(g.t)}"></label>
-        <div class="rn-g3">
-          <label class="jn-f"><span>${rnT('gUnit')}</span><input data-k="unit" maxlength="12" placeholder="${rnT('gUnitPh')}" value="${esc(g.unit)}"></label>
-          <label class="jn-f"><span>${rnT('gFrom')}</span><input data-k="from" inputmode="decimal" placeholder="82" value="${esc(g.from)}"></label>
-          <label class="jn-f"><span>${rnT('gTo')}</span><input data-k="to" inputmode="decimal" placeholder="77" value="${esc(g.to)}"></label>
-        </div>
-        ${d.goals.length>1?`<button class="jn-mini rn-rm" data-rnrm="${i}">${rnT('rmGoal')}</button>`:''}
-      </div>`).join('');
-    return `${rnHead(rnT('start'))}
-      <small class="rn-note">${rnT('startSub')}</small>
-      <div class="jn-f"><span>${rnT('when')}</span><div class="rn-pre">${pre}</div>
-        ${d.preset==='own'?`<input id="rnEnd" type="date" min="${rnAdd(td,1)}" max="${rnAdd(td,RN_MAX_DAYS)}" value="${esc(end)}" aria-label="${rnT('own')}">`:''}
-        <small class="rn-note">${rnT('to')}${esc(rnDateTxt(end))}${n>0?' · '+n+' '+rnDaysWord(n):''}</small></div>
-      <label class="jn-f"><span>${rnT('name')}</span><input id="rnTitle" maxlength="40" placeholder="${rnT('namePh')}" value="${esc(d.title)}"></label>
-      <div class="rn-sec">${rnT('goals')}</div>
-      <small class="rn-note">${rnT('goalHint')}</small>
-      ${rows}
-      ${d.goals.length<3?`<button class="jn-mini" data-rnadd>${rnT('addGoal')}</button>`:''}
-      <div class="jn-ed-foot"><button class="jn-btn" data-rngo>${rnT('go')}</button></div>`;
-  }
-  function rnReadDraft(ov){
-    const t=ov.querySelector('#rnTitle'); if(t) rnDraft.title=t.value;
-    const e=ov.querySelector('#rnEnd'); if(e) rnDraft.end=e.value;
-    ov.querySelectorAll('[data-rng]').forEach(row=>{
-      const g=rnDraft.goals[+row.dataset.rng]; if(!g) return;
-      row.querySelectorAll('[data-k]').forEach(i=>{ g[i.dataset.k]=i.value; });
-    });
-  }
-  function rnStartBind(ov){
-    ov.querySelectorAll('[data-rnpre]').forEach(b=>b.onclick=()=>{ rnReadDraft(ov); rnDraft.preset=b.dataset.rnpre; runOpen(); });
-    { const e=ov.querySelector('#rnEnd'); if(e) e.onchange=()=>{ rnReadDraft(ov); runOpen(); }; }
-    { const a=ov.querySelector('[data-rnadd]'); if(a) a.onclick=()=>{ rnReadDraft(ov); if(rnDraft.goals.length<3) rnDraft.goals.push({t:'',unit:'',from:'',to:''}); runOpen(); }; }
-    ov.querySelectorAll('[data-rnrm]').forEach(b=>b.onclick=()=>{ rnReadDraft(ov); rnDraft.goals.splice(+b.dataset.rnrm,1); runOpen(); });
-    ov.querySelector('[data-rngo]').onclick=()=>{
-      rnReadDraft(ov);
-      if(!rnReady()){ plToast(rnT('wait')); return; }
-      if(rnCur()){ runOpen(); return; }   // забіг уже йде (почато на іншому пристрої) — не затирати
-      const td=ymdLocal(), end=rnPresetEnd(rnDraft.preset);
-      if(!rnOkDs(end)||end<=td||rnDiff(td,end)>RN_MAX_DAYS){ plToast(rnT('errDate')); return; }
-      const goals=rnDraft.goals.map(g=>({t:String(g.t||'').trim().slice(0,40), unit:String(g.unit||'').trim().slice(0,12), from:rnParse(g.from), to:rnParse(g.to)}))
-        .filter(g=>g.t&&g.from!==null&&g.to!==null&&g.from!==g.to)
-        .map(g=>({id:rnId('rg_'), t:g.t, unit:g.unit, from:g.from, to:g.to, log:[]}));
-      if(!goals.length){ plToast(rnT('errGoal')); return; }
-      goalsData.run={id:rnId('run_'), title:String(rnDraft.title||'').trim().slice(0,40), start:td, end, base:{xp:rnXP(), lv:rnLvDone()}, goals};
-      saveGoals();
-      rnDraft=null;
-      try{ window.platform.haptic('success'); }catch(_){}
-      plToast(rnT('started'));
-      rnAfter(); runOpen();
-    };
-  }
-
-  // ── записати нове значення ──
-  function rnLogSheet(gid){
-    const r=rnCur(); if(!r) return;
-    const raw=(r.goals||[]).find(x=>x&&String(x.id)===String(gid)), g=rnGoalNorm(raw); if(!g) return;
-    const u=g.unit?' '+esc(g.unit):'';
-    jnOverlay(`${rnHead(esc(g.t))}
-      <small class="rn-note">${rnNum(g.from)} → ${rnNum(g.to)}${u}</small>
-      <label class="jn-f"><span>${rnT('val')}${g.unit?', '+esc(g.unit):''}</span><input id="rnVal" inputmode="decimal" value="${esc(rnNum(rnVal(g)).replace(/\s/g,''))}"></label>
-      <div class="jn-ed-foot"><button class="jn-btn ghost" data-rnback>${rnT('back')}</button><button class="jn-btn" data-rnsave>${rnT('save')}</button></div>`, ov=>{
-      const inp=ov.querySelector('#rnVal');
-      ov.querySelector('[data-rnback]').onclick=()=>runOpen();
-      ov.querySelector('[data-rnsave]').onclick=()=>{
-        const v=rnParse(inp.value);
-        if(v===null){ plToast(rnT('errVal')); return; }
-        if(!rnReady()){ plToast(rnT('wait')); return; }
-        const lr=rnLive(r.id), lg=lr&&(lr.goals||[]).find(x=>x&&String(x.id)===String(gid));
-        if(!lg){ runOpen(); return; }
-        const td=ymdLocal();
-        // один запис на день: новий за сьогодні замінює попередній
-        const log=(Array.isArray(lg.log)?lg.log:[]).filter(x=>x&&x.ds!==td);
-        log.push({ds:td, v}); lg.log=log.slice(-400);
-        saveGoals();
-        plToast(rnT('saved'));
-        rnAfter(); runOpen();
-      };
-      setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(_){} },60);
-    });
-  }
-
-  // ── завершити / скасувати / в архів ──
-  // забіг, на який дивиться шторка, ще той самий? Поки вона відкрита, goals_data могли перечитати з хмари —
-  // тоді пишемо в живий обʼєкт, а не в стару копію; зник/інший — просто перемалювати шторку
-  function rnLive(id){ const r=rnCur(); return r&&String(r.id)===String(id)?r:null; }
-  /* закритий забіг лишає «надгробок» {id, closed} замість null: при вході з гостя в акаунт злиття бере локальне
-     значення, і null затер би активний забіг із хмари, а обʼєкт зливається поле за полем — хмарний забіг уціліє.
-     Надгробок без start/end rnCur() вважає «забігу нема». Той самий id в архіві не дублюється. */
-  function rnArchive(r,extra){
-    const td=ymdLocal(), prev=(Array.isArray(goalsData.runsDone)?goalsData.runsDone:[]).filter(x=>!(x&&String(x.id)===String(r.id)));
-    goalsData.runsDone=prev.concat([Object.assign({},r,{closed:td},extra||{})]).slice(-50);
-    goalsData.run={id:String(r.id||''), closed:td};
-    saveGoals();
-  }
-  function rnConfirm(ov,msg,yes,onYes){
-    const f=ov.querySelector('[data-rnfoot]'); if(!f) return;
-    f.innerHTML=`<small class="rn-sure">${msg}</small><button class="jn-btn ghost" data-rnno>${rnT('no')}</button><button class="jn-btn" data-rnyes>${yes}</button>`;
-    f.querySelector('[data-rnno]').onclick=()=>runOpen();
-    f.querySelector('[data-rnyes]').onclick=()=>{ if(!rnReady()){ plToast(rnT('wait')); return; } onYes(); };
-  }
-  function rnCardBind(ov,r){
-    ov.querySelectorAll('[data-rnlog]').forEach(b=>b.onclick=()=>rnLogSheet(b.dataset.rnlog));
-    { const e=ov.querySelector('[data-rnend]'); if(e) e.onclick=()=>rnConfirm(ov,rnT('sureEnd'),rnT('yesEnd'),()=>{
-        const L=rnLive(r.id); if(!L){ runOpen(); return; }
-        L.endedAt=ymdLocal(); saveGoals(); rnAfter(); runOpen(); }); }
-    { const c=ov.querySelector('[data-rncancel]'); if(c) c.onclick=()=>rnConfirm(ov,rnT('sureCancel'),rnT('yesCancel'),()=>{
-        const L=rnLive(r.id); if(!L){ runOpen(); return; }
-        rnArchive(L,{cancelled:true}); plToast(rnT('cancelled')); rnAfter(); const o=document.querySelector('.jn-ov'); if(o) o.remove(); }); }
-    { const a=ov.querySelector('[data-rnclose]'); if(a) a.onclick=()=>{
-        if(!rnReady()){ plToast(rnT('wait')); return; }
-        const L=rnLive(r.id); if(!L){ runOpen(); return; }
-        rnArchive(L); plToast(rnT('closed')); rnAfter(); const o=document.querySelector('.jn-ov'); if(o) o.remove(); }; }
-    { const n=ov.querySelector('[data-rnnew]'); if(n) n.onclick=()=>{
-        if(!rnReady()){ plToast(rnT('wait')); return; }
-        const L=rnLive(r.id); if(!L){ runOpen(); return; }
-        rnArchive(L); rnAfter(); runOpen(); }; }
-  }
-  // після запису — оновити Журнал і лічильник Огляду
-  function rnAfter(){ try{ jnRender(); }catch(_){} try{ if(window.__nycRefresh) window.__nycRefresh(); }catch(_){} }
-
-  function runOpen(){
-    if(!rnReady()){ plToast(rnT('wait')); return; }
-    const r=rnCur();
-    if(!r){
-      if(!rnDraft) rnDraft={title:'', preset:'ny', end:'', goals:[{t:'',unit:'',from:'',to:''}]};
-      jnOverlay(rnStartHTML(), rnStartBind);
-      return;
-    }
-    jnOverlay(rnOver(r)?rnFinHTML(r):rnCardHTML(r), ov=>rnCardBind(ov,r));
-  }
-  window.runOpen=runOpen;
   /* ════════ Frequency Core (57-core.js, 16.11.2026) — «знімок життя» ════════
      Задум погоджено 16.11.2026, варіант В, етап 0 (схема — у чаті сесії):
        модулі (Гаманець, Цілі, Фокус, Журнал, Папки) → Core.snapshot() → відчуття
@@ -46369,90 +45181,12 @@
     return m.due?mrDate(m.due):mrMonth(m.ym);
   }
   function mrUntil(){ return mrDate(ylDate(ylLetter()),true); }
-  function mrFirst(text){ const s=ylSentences(text)[0]||String(text||'').trim(); return s.length>140?s.slice(0,139)+'…':s; }
 
-  // ── 1. Точка Б: лист із фото мрії — єдине яскраве місце сторінки ──
-  // адреси фото — ще й через esc(): safeImg не чіпає «&», а сутність &#39; в атрибуті браузер розкодує в «'»
-  function mrPointB(){
-    const L=ylLetter();
-    if(!L.text.trim()) return `<button class="mr-b empty" data-mrletter><b>Ким ти будеш через рік?</b>
-      <span>Кілька речень про себе через рік: як минає день, що вже є, що змінилось. Це твоя точка Б.</span><em>Написати</em></button>`;
-    const cov=ylWishCover(ylWish(L)), t=L.text.trim();
-    return `<button class="mr-b${cov?' ph':''}" data-mrletter${cov?` style="background-image:url('${esc(cov)}')"`:''}>
-      <span class="mr-b-t">${esc(t.length>240?t.slice(0,239)+'…':t)}</span>
-      <span class="mr-b-f"><span>${mrT('лист із ','letter from ')+esc(mrUntil())}</span><em>Змінити</em></span></button>`;
-  }
 
-  // ── 2. Цілі плитками: фон — мрія з Карти бажань, інакше колір цілі ──
-  function mrTile(g){
-    const c=safeColor(g.color,'#3ec7b4'), ph=jnMissionPhoto(g), pct=goalPct(g), fin=mrFinish(g);
-    const fk=moOwnFolder(g.folderKey)?g.folderKey:'';
-    const tag=fk?String(folders[fk].name||'Папка'):(jnRole(g)==='main'?'головна':'');
-    return `<button class="mr-tile${ph?' ph':''}" data-mrg="${esc(g.id)}" style="--c:${c};${ph?`background-image:url('${esc(ph)}');${jnMissionFocus(g)}`:''}">
-      <small>${esc(tag)}</small>
-      <span class="mr-tb"><b>${esc(g.name||'Ціль')}</b><i class="mr-pg"><u style="width:${pct}%"></u></i>
-        <span class="mr-meta"><span>${pct}%</span><span>${fin?mrT('до ','by ')+esc(fin):'кроків нема'}</span></span></span></button>`;
-  }
 
-  // ── 3. Календар року: 4 чверті від сьогодні, кроки кольором своєї цілі ──
-  function mrCalendar(goals){
-    const cy=ymdLocal().slice(0,4);
-    return '<div class="mr-cal">'+mrQuarters().map((qq,i)=>{
-      const items=[]; goals.forEach(g=>mrLvIn(g,qq).forEach(m=>items.push({g,m})));
-      return `<div class="mr-q${i===0?' now':''}"><b>${MR_QN[qq.q]}</b><small>${i===0?'зараз':qq.y!==cy?qq.y:'&nbsp;'}</small>
-        ${items.length?items.map(({g,m})=>`<button class="mr-lv${m.done?' ok':''}" data-mrlv="${esc(g.id)}|${esc(m.id)}" style="--c:${safeColor(g.color,'#3ec7b4')}">${m.done?'✓ ':''}${esc(m.t)}</button>`).join(''):'<span class="mr-none">—</span>'}</div>`;
-    }).join('')+'</div>';
-  }
 
-  function mrHTML(){
-    if(mrDetail) return `<button class="mr-link" data-mrback>‹ ${mrT('Огляд року','Year overview')}</button>`+yrHTML();
-    const goals=mrActive(), now=mrQuarters()[0];
-    const nowLv=goals.reduce((a,g)=>a.concat(mrLvIn(g,now)),[]);
-    let h='<div class="mr">';
-    h+=`<div class="mr-sec"><b>Точка Б</b><span>ким ти будеш через рік</span></div>`+mrPointB();
-    h+=`<div class="mr-sec"><b>Цілі</b><span>${goals.length?'тапни плитку — відкриється ціль':'почни з однієї'}</span></div>`;
-    h+=`<div class="mr-tiles">${goals.map(mrTile).join('')}<button class="mr-tile add" data-mradd><span aria-hidden="true">＋</span><b>Нова ціль</b></button></div>`;
-    h+=`<div class="mr-sec"><b>${mrT('Гроші на цілі','Money for goals')}</b><span>${mrT('усі разом','all together')}</span></div>`+mrMoneyHTML(goals);   // етап 4
-    h+=`<div class="mr-sec"><b>Календар року</b><span>${nowLv.length?mrT('цей квартал: ','this quarter: ')+nowLv.filter(m=>m.done).length+mrT(' з ',' of ')+nowLv.length:'великі кроки по чвертях'}</span></div>`;
-    h+=goals.length?mrCalendar(goals)+`<button class="mr-link" data-mrplan>${mrT('Планер року по цілях ›','Year planner by goal ›')}</button><button class="mr-link" data-mrdetail>Усі квартали і таблиця ›</button>`
-      :`<div class="dy-empty"><b>Тут стануть кроки</b><span>Додай ціль і розбий її на 3–4 великі кроки — вони розкладуться по чвертях року.</span></div>`;
-    h+=`<div class="mr-sec"><b>${mrT('Правила року','Rules of the year')}</b><span>${mrT('нюанси, які легко забути','things easy to forget')}</span></div>`+mrRulesHTML();   // етап 4
-    return h+'</div><div class="jn-pad"></div>';
-  }
-  function mrSub(){ return mrDetail?'рік · база цілей · '+yrYear():mrT('огляд року · до ','year overview · until ')+mrUntil(); }
-  function mrOpen(){ jnTab='year'; mrDetail=false; jnRender(); jnTop(); }
 
-  function mrBind(c){
-    if(mrDetail){ const b=c.querySelector('[data-mrback]'); if(b) b.onclick=()=>{ mrDetail=false; jnRender(); jnTop(); }; yrBind(c); return; }
-    { const l=c.querySelector('[data-mrletter]'); if(l) l.onclick=()=>ylEdit(()=>{ if(jnTab==='year') jnRender(); }); }
-    { const a=c.querySelector('[data-mradd]'); if(a) a.onclick=mrNewGoal; }   // проста форма (етап 3)
-    { const d=c.querySelector('[data-mrdetail]'); if(d) d.onclick=()=>{ mrDetail=true; jnRender(); jnTop(); }; }
-    { const p=c.querySelector('[data-mrplan]'); if(p) p.onclick=()=>{ if(window.goYearPlan) window.goYearPlan({from:'journal'}); }; }   // 66-year-planner.js
-    c.querySelectorAll('[data-mrg]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.mrg); if(g) mrGoalPage(g); });
-    c.querySelectorAll('[data-mrlv]').forEach(b=>b.onclick=()=>yrLvMenu(b.dataset.mrlv));
-    { const r=c.querySelector('[data-mrruleadd]'); if(r) r.onclick=()=>mrRuleEdit(null); }
-    c.querySelectorAll('[data-mrrule]').forEach(b=>b.onclick=()=>mrRuleMenu(b.dataset.mrrule));
-  }
 
-  // ── картка «Мій рік» на «Дні» Журналу (замість «Почни гру») ──
-  function mrDayCard(){
-    const L=ylLetter(), goals=mrActive(), h=jnHero(), st=+h.startStep||0;
-    const wiz=h.started?'':`<button class="ghost" data-jnstart>${st>1?mrT('Покроково · крок '+st+' з 5','Step by step · step '+st+' of 5'):'Покроково з підказками'}</button>`;
-    if(!L.text.trim()&&!goals.length) return `<div class="mr-day"><small>${mrT('Огляд року','Year overview')}</small><b>Ким ти будеш через рік?</b>
-      <span class="mr-day-s">Одна сторінка: точка Б, 1–3 цілі і великі кроки по чвертях року.</span>
-      <span class="mr-day-btns"><button data-mropen>Розписати рік</button>${wiz}</span></div>`;
-    const lv=goals.reduce((a,g)=>a.concat(mrLvIn(g,mrQuarters()[0])),[]);
-    return `<div class="mr-day" data-mrcard><small>${mrT('Огляд року · до ','Year overview · until ')+esc(mrUntil())}</small>
-      ${L.text.trim()?`<b>«${esc(mrFirst(L.text))}»</b>`:'<b>Точку Б ще не написано</b>'}
-      ${goals.length?`<span class="mr-day-gs">${goals.slice(0,3).map(g=>`<span class="mr-day-g" style="--c:${safeColor(g.color,'#3ec7b4')}"><i aria-hidden="true"></i><span>${esc(g.name||'Ціль')}</span><em>${goalPct(g)}%</em></span>`).join('')}</span>`:''}
-      <span class="mr-day-f"><span>${lv.length?mrT('Цей квартал: ','This quarter: ')+lv.filter(m=>m.done).length+mrT(' з ',' of ')+lv.length+mrT(' кроків',' steps'):'На цей квартал кроків нема'}</span>
-        <span class="mr-day-btns"><button data-mropen>Відкрити план</button>${wiz}</span></span></div>`;
-  }
-  function mrDayBind(c){
-    c.querySelectorAll('[data-mropen]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); mrOpen(); });
-    const card=c.querySelector('[data-mrcard]');
-    if(card) card.onclick=e=>{ if(!e.target.closest('button')) mrOpen(); };   // тап по картці поза кнопками — теж відкриває
-  }
 
   /* ════════ Етап 2 (21.10.2026): сторінка цілі — тап по плитці «Мого року» ════════
      Блоки: Опис · Терміни · Гроші · Кроки · Фото · Папка. Нові НЕОБОВʼЯЗКОВІ поля цілі (старі цілі працюють як є):
@@ -46768,49 +45502,7 @@
      Гроші — лише показ: суми цілей (money.sum), відкладене в їхніх конвертах (mrSaved), «на місяць» до фінішу (mrPerMonth).
        Конверти цілей створюються в головній валюті (mrDeposit), тож і зведення — в ній.
      Правила — goalsData.yearRules=[{id, t}] (нове поле в goals_data, новий ключ не потрібен); пишеться лише після дії людини. */
-  function mrMoneyHTML(goals){
-    const L=goals.filter(g=>mrMoneySum(g)>0);
-    if(!L.length) return `<div class="dy-empty"><b>${mrT('Грошей на цілі ще не задано','No money set for goals yet')}</b><span>${mrT('Відкрий ціль і задай суму — тут зберуться всі гроші року і скільки відкладати щомісяця.','Open a goal and set an amount — all money for the year and the monthly amount gather here.')}</span></div>`;
-    const sum=L.reduce((a,g)=>a+mrMoneySum(g),0), sv=L.reduce((a,g)=>a+Math.min(mrSaved(g),mrMoneySum(g)),0), pm=L.reduce((a,g)=>a+mrPerMonth(g),0);
-    const noDue=L.filter(g=>!mrDueDs(g)&&mrSaved(g)<mrMoneySum(g)).length;
-    return `<div class="mr-money">
-      <div class="mr-gb-money"><b>${esc(moneyK(sv,''))}</b><span>${mrT('з','of')} ${esc(moneyK(sum,''))}</span></div>
-      <i class="mr-pg big"><u style="width:${sum?Math.min(100,Math.round(sv/sum*100)):0}%"></u></i>
-      <div class="mr-money-rows">${L.map(g=>{ const p=mrPerMonth(g), s=mrSaved(g), t=mrMoneySum(g);
-        return `<button class="mr-money-r" data-mrg="${esc(g.id)}" style="--c:${safeColor(g.color,'#3ec7b4')}"><i aria-hidden="true"></i><span>${esc(g.name||'Ціль')}</span>
-          <em>${s>=t?mrT('зібрано','saved'):p?esc(moneyK(p,''))+mrT('/міс','/mo'):esc(moneyK(s,''))+' / '+esc(moneyK(t,''))}</em></button>`; }).join('')}</div>
-      <div class="mr-money-f"><span>${mrT('Треба відкладати','To save monthly')}</span><b>${pm?esc(moneyK(pm,''))+mrT(' / міс',' / mo'):sv>=sum?mrT('усе зібрано','all saved'):'—'}</b></div>
-      ${noDue?`<small class="mo-note">${mrT('Без дати фінішу: ','No finish date: ')+noDue+mrT(' — їх не враховано в сумі на місяць.',' — not included in the monthly amount.')}</small>`:''}
-    </div>`;
-  }
 
-  function mrRules(){ const R=goalsData.yearRules; return Array.isArray(R)?R.filter(r=>r&&typeof r==='object'&&String(r.t||'').trim()):[]; }
-  function mrRulesHTML(){
-    const R=mrRules();
-    return `<div class="mr-rules">${R.length?R.map(r=>`<button class="mr-rule" data-mrrule="${esc(r.id)}">${esc(r.t)}</button>`).join('')
-      :`<p class="mr-gb-mut">${mrT('Що важливо памʼятати цілий рік? Напр. «Не беру нових проєктів до квітня» чи «Премія — на подушку».','What matters all year? E.g. «No new projects until April» or «Bonus goes to savings».')}</p>`}
-      ${R.length<20?`<button class="mr-link" data-mrruleadd>${mrT('＋ Правило','＋ Rule')}</button>`:''}</div>`;
-  }
-  function mrRuleEdit(id){
-    const r=id?mrRules().find(x=>String(x.id)===String(id)):null;
-    if(id&&!r) return;
-    inputModal({title:r?mrT('Змінити правило','Edit rule'):mrT('Нове правило року','New rule of the year'), value:r?r.t:'', placeholder:mrT('Напр. Неділя — без роботи','E.g. Sundays are work-free'), onOk:v=>{
-      v=String(v||'').trim().slice(0,140); if(!v) return;
-      if(!Array.isArray(goalsData.yearRules)) goalsData.yearRules=[];
-      const cur=r?goalsData.yearRules.find(x=>x&&String(x.id)===String(r.id)):null;   // поки шторка була відкрита, синк міг підмінити список
-      if(r&&!cur){ plToast(mrT('Правило змінили на іншому пристрої','The rule changed on another device')); jnRender(); return; }
-      if(cur) cur.t=v; else goalsData.yearRules.push({id:'yr_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:v});
-      saveGoals(); jnRender();
-    }});
-  }
-  function mrRuleMenu(id){
-    const r=mrRules().find(x=>String(x.id)===String(id)); if(!r) return;
-    actionSheet({title:r.t, items:[
-      {ic:'edit', label:mrT('Змінити','Edit'), onClick:()=>mrRuleEdit(r.id)},
-      {ic:'trash', label:mrT('Прибрати правило','Remove rule'), danger:true, onClick:()=>{
-        goalsData.yearRules=(goalsData.yearRules||[]).filter(x=>!(x&&String(x.id)===String(r.id)));
-        saveGoals(); jnRender(); plToast(mrT('Правило прибрано','Rule removed')); }} ]});
-  }
   /* ════════ «Мої настрої» (58-moods.js, 16.11.2026) — кілька ритуалів замість одного ранку ════════
      Задум погоджено 16.11.2026, вигляд — другий варіант: на Карті бажань велика картка
      «Зараз» (настрій, якому зараз час) + стрічка «Мій день» (полицю щоденників 28.11.2026 прибрано —
@@ -50565,6 +49257,15 @@
     if(keepDay) pnPer='day';
     pnYm=''; pnRender(); show('scr-plan'); pnTop();
   }catch(e){ console.error('goPlan',e); } }
+  /* Відкрити Планер на потрібній вкладці й дні. Через нього ведуть старі входи «Журналу» (goJournal у 41-journal.js).
+     per: 'day'|'week'|'month'|'year'; ds — день 'YYYY-MM-DD' (для місяця й року — його місяць). */
+  function goPlanAt(per,ds){ try{
+    const okDs=/^\d{4}-\d{2}-\d{2}$/.test(ds||'');
+    pnPer=(per==='week'||per==='month'||per==='year')?per:'day';
+    pnDs=(okDs&&ds!==pnToday())?ds:'';
+    pnYm=okDs?ds.slice(0,7):'';
+    pnRender(); show('scr-plan'); pnTop();
+  }catch(e){ console.error('goPlanAt',e); } }
   // дані підтягнулись з хмари — якщо План відкритий, перемальовуємо
   try{ document.addEventListener('flowsync',()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}
   try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}   // «Скасувати» з тосту ядра теж перемальовує План
@@ -50574,7 +49275,7 @@
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=()=>goPlan(); }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=()=>goPlan(); }
   function goPlanInbox(){ if(!pnInboxOn()){ goPlan(); return; } if(pnPer!=='inbox') pnBack=pnPer; goPlan(); pnPer='inbox'; pnRender(); }
-  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
+  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.goPlanAt=goPlanAt; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Банер Карти бажань на Огляді відкриває цей екран; сама Карта (колаж) — кнопкою «Усі мрії».
      Обрано збірку A з полотна: стрічка цілей-мрій → ланцюжок зв'язків вибраної цілі →
@@ -53523,12 +52224,16 @@
        «Почати» / «✓» — fcStart / fcDone «Фокусу» (той самий таймер, досвід і серія);
        ☆-рядок і розбір прострочених — Core.run('plan.done' | 'plan.edit' toDs | 'plan.remove') з «Скасувати».
      Обов'язкового ранкового розбору нема — свідомо (аудит СДВГ 12.10: без бар'єрів і докорів).
-     Увечері (з 19:00, година — на пристрої) картка стає «Підсумком дня» — див. nwEveHTML нижче. */
+     Увечері (з 19:00, година — на пристрої) картка стає «Підсумком дня» — див. nwEveHTML нижче.
+     09.12.2026 (рішення Ярослава): картку прибрано з Огляду — вона «псувала вигляд». Тепер вона живе
+     у шторці «Вхідні» (кнопка-лоток угорі Огляду, 55-focus.js): fcRender ставить порожній #nwHost,
+     nwRender заповнює його. Головну справу показує сам «Фокус»; сюди — лише ☆, прострочене й вечір,
+     а ☆ стає головною, лише коли «Фокусу» нема що запропонувати (nwStarMain). */
 
   const NW_T={
     uk:{now:'Наступна дія', focus:'Фокус', start:'Почати', min:'хв', done:'Зроблено', running:'Іде таймер',
       open:'Відкрити', empty:'Що одне зробиш зараз?', pick:'Обрати', starHint:'Познач ☆ до трьох головних у Плані',
-      topSub:'головне сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
+      topSub:'головне сьогодні', today:'Сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
       skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
       eve:'Підсумок дня', since:h=>'з '+h+':00', back:'← Зараз', eveLink:'🌙 Підсумок дня', doneOf:(a,b)=>'Зроблено '+a+' з '+b,
       notDone:'Не зроблено', tmr:'↷ завтра', restTmr:'↷ Решту на завтра', spent:'Витрачено', perDay:'на день ≈ ', noSpend:'Сьогодні без витрат',
@@ -53536,7 +52241,7 @@
       movedTmr:n=>'На завтра: '+n, hourQ:'З котрої години показувати підсумок? (0–23)', hourBad:'Година від 0 до 23', nothing:'Сьогодні в Плані справ не було', more:n=>'і ще '+n},
     en:{now:'Next action', focus:'Focus', start:'Start', min:'min', done:'Done', running:'Timer running',
       open:'Open', empty:'What one thing will you do now?', pick:'Choose', starHint:'Star up to three key tasks in the Plan',
-      topSub:'key task today', over:n=>n+' overdue', sort:'sort out',
+      topSub:'key task today', today:'Today', over:n=>n+' overdue', sort:'sort out',
       skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
       eve:'Day review', since:h=>'from '+h+':00', back:'← Now', eveLink:'🌙 Day review', doneOf:(a,b)=>'Done '+a+' of '+b,
       notDone:'Not done', tmr:'↷ tomorrow', restTmr:'↷ Rest to tomorrow', spent:'Spent', perDay:'a day ≈ ', noSpend:'No spending today',
@@ -53569,29 +52274,39 @@
   }
 
   let nwMain=null;   // справа, що зараз на картці (для «Почати» / «✓»)
-  function nwHTML(){
+  /* ☆ стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
+  function nwStarMain(){
+    try{ if(!nwReady()||(typeof fcRun==='function'&&fcRun())) return false;
+      if(typeof fcCands==='function'&&fcCands().length) return false;
+      return nwStars().some(s=>!s.done); }catch(_){ return false; }
+  }
+  try{ window.nwStarMain=nwStarMain; window.nwEveNow=()=>nwEveOn(); }catch(_){}
+  function nwHTML(full){
     const r=typeof fcRun==='function'?fcRun():null;
-    let c=null; try{ c=(!r&&nwReady()&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
-    // розкладу нема — наступною дією стає перша невиконана ☆ справа Плану
+    // головну справу показує «Фокус»; тут лише ☆-запасний варіант, коли розкладу нема
     const allStars=nwStars();
-    if(!c&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
+    let c=null;
+    if(full&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
     const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;
     const dur=typeof fcDur!=='undefined'?fcDur:15;
-    let main;
-    if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
+    let main='';
+    if(!full) main='';
+    else if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
       <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('open'))}</button></div>`;
     else if(c) main=`<b class="nw-t">${esc(String(c.t||''))}</b>${c.sub?`<small class="nw-s">${esc(String(c.sub))}</small>`:''}
       <div class="nw-acts"><button class="nw-go" data-nwgo>${esc(nwT('start'))} · ${dur} ${esc(nwT('min'))}</button><button class="nw-ok" data-nwdone aria-label="${esc(nwT('done')+': '+String(c.t||''))}">✓</button></div>`;
     else main=`<b class="nw-t">${esc(nwT('empty'))}</b>
       <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('pick'))}</button></div>`;
+    const showEve=new Date().getHours()>=nwEveH();
+    if(!full&&!stars.length&&!od&&!showEve) return '';   // нема чого показати — секції в шторці нема
     const starRows=stars.length?`<ul class="nw-top">${stars.map(s=>`<li><button class="nw-st${s.done?' on':''}" data-nwst="${s.kind}:${esc(s.id)}" data-ds="${esc(s.ds)}" aria-pressed="${s.done}" aria-label="${esc((s.done?nwT('done')+': ':'☆ ')+String(s.t||''))}"><i aria-hidden="true">${s.done?'✓':'☆'}</i><span>${esc(String(s.t||''))}</span></button></li>`).join('')}</ul>`
-      :`<button class="nw-lnk" data-nwplan>☆ ${esc(nwT('starHint'))} ›</button>`;
-    return `<div class="nw-h"><span>${esc(nwT('now'))}</span><button class="nw-fc" data-nwfocus>◎ ${esc(nwT('focus'))}</button></div>
+      :'';
+    return `<div class="nw-h"><span>${esc(nwT(full?'now':'today'))}</span></div>
       ${main}${starRows}
       ${od?`<button class="nw-lnk nw-over" data-nwover>${esc(nwT('over')(od))} · ${esc(nwT('sort'))} ›</button>`:''}
-      ${new Date().getHours()>=nwEveH()?`<button class="nw-lnk" data-nweve>${esc(nwT('eveLink'))} ›</button>`:''}`;
+      ${showEve?`<button class="nw-lnk" data-nweve>${esc(nwT('eveLink'))} ›</button>`:''}`;
   }
   /* ── Вечір (06.12.2026, варіант Б): після години H (типово 19) картка стає «Підсумком дня» ──
      Стан — лише цього пристрою (localStorage, як focus_run): година, «← Зараз» на сьогодні, «день завершено».
@@ -53635,7 +52350,7 @@
   }
   function nwEveBind(card){
     const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
-    on('[data-nwback]',()=>{ nwLS('nw_eve_off',ymdLocal()); nwRender(); });
+    on('[data-nwback]',()=>{ nwLS('nw_eve_off',ymdLocal()); nwRefresh(); });
     on('[data-nwhour]',()=>{ try{ inputModal({title:nwT('hourQ'), value:String(nwEveH()), placeholder:'19', onOk:v=>{
       const h=parseInt(String(v||'').trim(),10); if(!(h>=0&&h<=23)){ try{ plToast(nwT('hourBad')); }catch(_){} return; } nwLS('nw_eve_h',h); nwRender(); }}); }catch(_){} });
     on('[data-nwtmr]',b=>{ if(b.disabled) return; b.disabled=true;
@@ -53650,47 +52365,53 @@
       b.disabled=true;
       if(text){ let r=null; try{ r=await window.Core.run('diary.add',{ds:day, text}); }catch(_){}
         if(!(r&&r.ok)){ b.disabled=false; return; } }   // не записалось (дані ще не прочитано) — рядок лишається в полі
-      if(inp) inp.value='';   // збережено — чернетку не повертаємо
-      nwLS('nw_eve_done',day); nwRender(); });
+      if(inp) inp.value=''; nwDraft='';   // збережено — чернетку не повертаємо
+      nwLS('nw_eve_done',day); nwRefresh(); });
     const inp=card.querySelector('#nwDia'); if(inp) inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); try{ inp.blur(); }catch(_){} const f=card.querySelector('[data-nwfin]'); if(f) f.click(); } };
   }
+  let nwDraft='';   // набраний, але ще не збережений рядок щоденника — переживає перемальовування шторки
+  /* Малює секцію в шторці «Вхідні» (#nwHost ставить fcRender у 55-focus.js). На Огляді картки більше нема. */
   function nwRender(){
-    const host=document.getElementById('summaryCard'); if(!host||!host.parentNode) return;
-    let card=document.getElementById('nowCard');
-    if(!card){ card=document.createElement('section'); card.id='nowCard'; card.className='nw-card'; card.setAttribute('aria-label',nwT('now'));
-      host.parentNode.insertBefore(card,host); }
-    // поле щоденника не перемальовуємо під пальцями (оновлення раз на хвилину / з ядра)
-    const ae=document.activeElement; if(ae&&ae.id==='nwDia'&&card.contains(ae)) return;
+    { const old=document.getElementById('nowCard'); if(old) old.remove(); }
+    const card=document.getElementById('nwHost'); if(!card) return;
     const eve=nwEveOn();
-    const draft=(card.querySelector('#nwDia')||{}).value||'';   // набраний, але ще не збережений рядок — не губимо при перемальовуванні
-    card.classList.toggle('nw-eve',eve);
-    try{ card.innerHTML=eve?nwEveHTML():nwHTML(); }catch(err){ console.error('nwRender',err); card.innerHTML=''; return; }
+    let html='';
+    try{ html=eve?nwEveHTML():nwHTML(nwStarMain()); }catch(err){ console.error('nwRender',err); html=''; }
+    card.className='nw-card'+(eve?' nw-eve':'');
+    card.hidden=!html; card.innerHTML=html;
+    card.setAttribute('aria-label',nwT(eve?'eve':'now'));
     card.dataset.day=ymdLocal();   // день, за який показано підсумок (рядок після півночі піде в цей день, а не в новий)
-    { const di=card.querySelector('#nwDia'); if(di&&draft) di.value=draft; }
+    { const di=card.querySelector('#nwDia'); if(di){ if(nwDraft) di.value=nwDraft; di.oninput=()=>{ nwDraft=di.value; }; } }
     if(eve) nwEveBind(card); else nwBind(card);
+  }
+  /* після дії — перемалювати всю шторку (головна справа «Фокусу» теж могла змінитись);
+     поле під пальцями не чіпаємо (оновлення раз на хвилину / з ядра) */
+  function nwRefresh(){
+    if(!document.querySelector('.fc-ov')) return;
+    const ae=document.activeElement; if(ae&&(ae.id==='nwDia'||ae.id==='fcCap'||ae.id==='fcIn')) return;
+    try{ if(typeof fcRender==='function') fcRender(); else nwRender(); }catch(err){ console.error('nwRefresh',err); }
   }
   function nwBind(card){
     const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
-    on('[data-nwfocus]',()=>{ try{ openFocus(); }catch(_){} });
     on('[data-nwgo]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
       try{ if(nwMain.kind==='star'){ const s=nwMain.s;   // ☆ без часу: лише таймер, без нового блоку (інакше справа задвоїлась би)
           if(s.kind==='b') fcStart({kind:'block', b:s.ref}); else fcStartTimer({id:'task:'+s.id, ds:s.ds, recur:'', t:String(s.t||'')}); }
         else fcStart(nwMain); }catch(err){ console.error('nwStart',err); }
-      try{ openFocus(); }catch(_){} nwRender(); });
+      nwRefresh(); });
     on('[data-nwdone]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
-      if(nwMain.kind==='star'){ window.Core.run('plan.done',{ds:nwMain.s.ds, blockId:nwMain.s.id, done:true}).then(()=>nwRender()).catch(()=>{}); return; }
-      try{ fcDone(nwMain); }catch(err){ console.error('nwDone',err); } nwRender(); });
+      if(nwMain.kind==='star'){ window.Core.run('plan.done',{ds:nwMain.s.ds, blockId:nwMain.s.id, done:true}).then(()=>nwRefresh()).catch(()=>{}); return; }
+      try{ fcDone(nwMain); }catch(err){ console.error('nwDone',err); } nwRefresh(); });
     on('[data-nwst]',b=>{ const v=b.dataset.nwst, i=v.indexOf(':'), id=v.slice(i+1), done=b.getAttribute('aria-pressed')!=='true';
-      window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRender()).catch(()=>{}); });
-    on('[data-nwplan]',()=>{ try{ window.goPlan(); }catch(_){} });
-    on('[data-nwover]',()=>{ try{ window.goPlanInbox(); }catch(_){} });
-    on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRender(); });
+      window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRefresh()).catch(()=>{}); });
+    // перехід в інший екран — шторку закриваємо, інакше вона лишиться поверх
+    on('[data-nwover]',()=>{ try{ if(typeof fcClose==='function') fcClose(); }catch(_){} try{ window.goPlanInbox(); }catch(_){} });
+    on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRefresh(); });
   }
 
   // оновлення: після змін через ядро, раз на хвилину (справа «зараз» залежить від часу) і коли дані дочитались
-  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ try{ nwRender(); }catch(_){} }); }catch(_){}
-  try{ setInterval(()=>{ if(!document.hidden&&document.getElementById('scr-home')?.classList.contains('active')) nwRender(); },60000); }catch(_){}
-  try{ let n=0; const w=setInterval(()=>{ n++; if(nwReady()){ clearInterval(w); nwRender(); } else if(n>300) clearInterval(w); },400); }catch(_){}
+  // (оновлюємо лише відкриту шторку; закрита — намалюється свіжою при відкритті)
+  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>nwRefresh()); }catch(_){}
+  try{ setInterval(()=>{ if(!document.hidden) nwRefresh(); },60000); }catch(_){}
   try{ window.nwRender=nwRender; }catch(_){}
 /* ════════ Години й ємність (07.12.2026, крок 1 «одного планера») ════════
    Скільки годин на цілі людина може віддати за день (planner.goalHours — 7 чисел Пн…Нд)
