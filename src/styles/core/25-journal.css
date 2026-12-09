@@ -119,7 +119,6 @@
   .jn-float button.on{background:var(--text);color:var(--bg,#0b0f17);}
   .jn-float button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   @media (min-width:900px){ .jn-float{left:50%;transform:translateX(-50%);} }   /* «+ Нова задача» читала б scope, повернутий після рендеру */
-  #scr-journal .jn-pad,#scr-journal .dy-pad{height:200px;}   /* нижня панель + плаваючий перемикач + котик */
   /* на «Рік» (Горизонт) теж плаває перемикач періоду — останні кнопки мають підніматись над ним */
   #scr-goals::after{content:"";display:block;height:80px;}
 
