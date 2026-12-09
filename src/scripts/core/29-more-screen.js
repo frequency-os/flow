@@ -295,6 +295,11 @@
             <div class="acc-rtext"><div class="acc-rtitle">Магазин блоків</div><div class="acc-rsub">що є в меню «＋ Блок»: календар, відлік, таблиця, гроші…</div></div>
             ${(typeof window.bsNewCount==='function'&&window.bsNewCount())?`<span class="bs-badge">${window.bsNewCount()} нове</span>`:''}${chev()}
           </div>
+          <div class="acc-row" data-acc-oldblk role="button" tabindex="0">
+            ${ico('backup','violet')}
+            <div class="acc-rtext"><div class="acc-rtitle">Старі блоки в папках</div><div class="acc-rsub">що лишилось із давніх версій і де лежить — лише перегляд</div></div>
+            ${chev()}
+          </div>
         </div>
         <div class="mr-sl" data-sec="day">Мій день</div>
         <div class="mr-grp" data-sec="day">
@@ -439,7 +444,8 @@
       const bkRow=host.querySelector('[data-acc-backup-row]');   // onclick — біля лічильника фото нижче
       { const cr=host.querySelector('[data-acc-cur]'); if(cr) cr.onclick=()=>curPickSheet(()=>{ try{ renderAccount(); }catch(_){} }); }   // 08-finance.js
       // варіант A (15.11.2026): нові рядки ведуть у наявні шторки — своїх налаштувань у них нема
-      { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }   // 62-block-store.js
+      { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }
+      { const ob=host.querySelector('[data-acc-oldblk]'); if(ob) ob.onclick=()=>{ try{ window.bsOldOpen&&window.bsOldOpen(); }catch(e){ console.error('bsOldOpen',e); } }; }   // 62-block-store.js
       { const cp=host.querySelector('[data-acc-capacity]'); if(cp) cp.onclick=()=>{ try{ capSheet(); }catch(e){ console.error('capSheet',e); } }; }
       { const dr=host.querySelector('[data-acc-dayrange]'); if(dr) dr.onclick=()=>{ try{ plRangeSheet(); }catch(e){ console.error('plRangeSheet',e); } }; }   // 15-flow-spot.js
       { const ap=host.querySelector('[data-acc-aipriv]'); if(ap) ap.onclick=()=>{ if(window.aiPrivacySheet) window.aiPrivacySheet(); }; }

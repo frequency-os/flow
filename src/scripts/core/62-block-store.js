@@ -70,6 +70,34 @@
     if(k==='dmission') return ['dhabit','dcount','dsave','dcounter','dphoto'].some(x=>r.got.indexOf(x)>=0);   /* «Ціль папки» поглинула п'ять блоків (з 08.12.2026 вони лише вигляди) */
     return false; }
   function bsNewCount(){ if(!bsReady()) return 0; return Object.keys(BS_ITEMS).filter(k=>bsIsNew(k)&&!bsGot(k)).length; }
+  /* «Старі блоки в папках» (09.12.2026, «Ще → Блоки»): ЛИШЕ ЧИТАЄ дошки (boards) і каже, які типи зі старої дошки ще лежать у даних і де.
+     Нічого не змінює й не пише. Не рахуємо типи, що в реєстрі стоять «старими», але живі: task (новий сенс), calendar (трекер місії),
+     wgmoney (Доходи/Витрати). Оновлюють самі блоки кнопки «Оновити…» на сторінці (02-block-styles.js) — дія людини зі «Скасувати». */
+  const BS_OLD_LIVE=['task','calendar','wgmoney'];
+  function bsOldScan(){
+    const out={};
+    const walk=(arr,fk)=>{ (Array.isArray(arr)?arr:[]).forEach(b=>{
+      if(!b||typeof b!=='object') return;
+      const t=String(b.type||''), d=(window.Blocks&&typeof window.Blocks.old==='function')?window.Blocks.old(t):null;
+      if(d&&BS_OLD_LIVE.indexOf(t)<0){ const o=out[t]||(out[t]={k:t,to:d.to||'',n:0,fk:[]}); o.n++; if(o.fk.indexOf(fk)<0) o.fk.push(fk); }
+      if(Array.isArray(b.children)) walk(b.children,fk); }); };
+    try{ Object.keys(boards||{}).forEach(k=>walk(boards[k],String(k).split('__sp_')[0])); }catch(_){}
+    return Object.keys(out).map(k=>out[k]).sort((a,b)=>b.n-a.n);
+  }
+  function bsOldOpen(){
+    const en=bsLang()==='en', L=bsOldScan();
+    const nm=k=>{ try{ return (typeof BLOCK_TYPES==='object'&&BLOCK_TYPES[k]&&BLOCK_TYPES[k].title)||k; }catch(_){ return k; } };
+    const fn=k=>{ try{ return (folders[k]&&folders[k].name)||k; }catch(_){ return k; } };
+    if(!L.length){ flowAlert(en?'No old blocks found in your folders.':'У твоїх папках старих блоків не знайдено.', en?'Old blocks':'Старі блоки'); return; }
+    const total=L.reduce((s,x)=>s+x.n,0);
+    actionSheet({
+      title:en?'Old blocks':'Старі блоки',
+      sub:(en?total+' in your folders. Nothing changes on its own — open a block and tap “Upgrade”.':total+' у твоїх папках. Само нічого не змінюється: відкрий блок і тапни «Оновити».'),
+      items:L.map(x=>({ ic:'📁', label:nm(x.k)+' · '+x.n,
+        sub:(x.to?(en?'can be upgraded':'можна оновити'):(en?'shown as is':'лише показується'))+' — '+x.fk.slice(0,3).map(fn).join(', ')+(x.fk.length>3?'…':''),
+        onClick:()=>{ try{ if(folders[x.fk[0]]) goFolder(x.fk[0]); }catch(_){} } })),
+      cancel:en?'Close':'Закрити' });
+  }
   function bsSet(k,on){
     if(!bsInStore(k)) return;
     if(!bsTrusted()){ bsToast(bsLang()==='en'?'Syncing with the cloud — try again in a moment':'Звіряюсь із хмарою — спробуй за мить'); return false; }
