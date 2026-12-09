@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 124 |
-| Рядків JS | 54248 |
+| Файлів JS | 125 |
+| Рядків JS | 54273 |
 | Файлів CSS | 59 |
-| Рядків CSS | 12245 |
-| Сутностей верхнього рівня | 4248 |
+| Рядків CSS | 12260 |
+| Сутностей верхнього рівня | 4252 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -28,6 +28,7 @@
 | `desktop/preload.js` | 24 | 0 |
 | `src/scripts/01-crash-screen.js` | 111 | 14 |
 | `src/scripts/03-quota-banner.js` | 14 | 2 |
+| `src/scripts/04-boot-skeleton.js` | 25 | 4 |
 | `src/scripts/21-newyear-countdown.js` | 168 | 16 |
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
@@ -166,7 +167,7 @@
 | `src/styles/22-more-screen.css` | 206 | 0 |
 | `src/styles/23-doc-readable.css` | 100 | 4 |
 | `src/styles/24-glass.css` | 225 | 3 |
-| `src/styles/core/01-tokens-base.css` | 290 | 5 |
+| `src/styles/core/01-tokens-base.css` | 305 | 7 |
 | `src/styles/core/02-page-editor.css` | 1355 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
@@ -299,6 +300,15 @@
 |---|---|---|
 | `window.__quotaHit` | значення | `src/scripts/03-quota-banner.js:2` |
 | `window.showQuotaBanner` | функція | `src/scripts/03-quota-banner.js:6` |
+
+### `src/scripts/04-boot-skeleton.js` — 4 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `html` | значення | `src/scripts/04-boot-skeleton.js:11` |
+| `hasSession` | значення | `src/scripts/04-boot-skeleton.js:12` |
+| `done` | функція | `src/scripts/04-boot-skeleton.js:17` |
+| `timer` | значення | `src/scripts/04-boot-skeleton.js:18` |
 
 ### `src/scripts/21-newyear-countdown.js` — 16 сутностей
 
