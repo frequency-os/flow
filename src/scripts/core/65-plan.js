@@ -599,12 +599,13 @@
       else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
         try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
     on('[data-pnibtoday]',async el=>{ if(el.disabled) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
-      el.disabled=true; let ok=0, bad=0;
+      el.disabled=true; let ok=0, bad=0, why='';
       for(const row of [...c.querySelectorAll('[data-pnibrow]')]){   // по одному: кожна дія ядра перевіряє свіжі дані
         const [,id]=pnSplit(row.dataset.pnibrow); let r=null;
         try{ r=await window.Core.run('plan.edit',{ds:row.dataset.ds,blockId:id,toDs:pnToday()},{undo:false,quiet:true}); }catch(_){}
-        if(r&&r.ok) ok++; else bad++; }
-      try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad):'')); }catch(_){}
+        if(r&&r.ok) ok++; else { bad++; if(!why&&r&&r.why) why=String(r.why); } }
+      // перша причина відмови (напр. «вже є така сама — не дублюю», аудит 09.12 п.1.4), а не лише число
+      try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad)+(why?' — '+why:''):'')); }catch(_){}
       pnRender(); });
     on('[data-pnrel]',el=>{ const row=el.closest('[data-pnrelrow]'); if(!row) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
       Promise.resolve(window.Core.run('plan.unrelease',{blockId:row.dataset.pnrelrow})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{}); });

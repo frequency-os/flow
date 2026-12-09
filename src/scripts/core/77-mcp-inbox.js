@@ -259,6 +259,7 @@
       const gone=mine.filter(it=>!still.has(it.id));
       // 2) виконуємо — кожне доручення перевіряємо заново
       const res=blank(), undos=[], removed=[]; let fails=0;
+      const failed=[];   // що саме не вийшло і чому — для шторки після пачки (аудит 09.12, п.1.5)
       gone.forEach(it=>{ res[it.id]={st:'cancelled', msg:'скасовано через frequency_queue — не виконано'}; });
       const deadKeys=new Set();   // папки зі своїм key, які НЕ створились: не дописувати блоки в чужу наявну папку з таким ключем
       /* Багато видалень одразу — одна шторка зі списком (рецензент безпеки 06.12.2026): без неї пачка могла б
@@ -277,7 +278,7 @@
       for(const it of mine){
         if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);
-        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; failed.push({op:c.op||it.op, args:c.args||it.args, why:c.why, noAdd:true}); if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
         const refs=['folderKey','toFolder','parent','goalId'].map(f=>c.args[f]).filter(v=>typeof v==='string');
         if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку чи ціль з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
         let r;
@@ -290,7 +291,7 @@
           if(c.op==='folder.remove') removed.push({id:it.id, fk:c.args.folderKey}); }
         else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
         else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
-        else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
+        else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; failed.push({op:c.op, args:c.args, why:res[it.id].msg}); }
         if(!(r&&r.ok)&&(c.op==='folder.create'||c.op==='goal.create')&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
       }
       // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
@@ -311,12 +312,40 @@
         try{ if(typeof window.aiJournalAdd==='function') dropJournal=window.aiJournalAdd(said, restoreAll)||dropJournal; }catch(_){}
         if(typeof window.flowUndoToast==='function') window.flowUndoToast(said, restoreAll, removed.length?5000:8000);
       } else if(fails){ try{ plToast(said); }catch(_){} }
+      if(failed.length) setTimeout(()=>mcFailSheet(failed), 600);   // після тосту: людина бачить, ЩО не вийшло, а не лише число
       // прибрана папка стирається за 5,6 с — «зроблено» лише коли справді стерта
       if(removed.length){ await new Promise(r=>setTimeout(r,6200));
         removed.forEach(x=>{ if(!isGone(x.fk)) res[x.id]={st:'undone', msg:'людина натиснула «Повернути»'}; }); }
       if(undone) return;   // «Повернути» вже записало свої результати
       // 4) результат; «ще звіряється» — відпускаємо, виконаємо наступного разу
       await mcSaveResults(res, dev, ids);
+    }
+    /* «Що не вийшло» (аудит «місяць» 09.12.2026, п.1.5). Досі відмову було видно лише як «· 5 не вийшло» на 8 с
+       і в службовому mcp_done — людина думала, що погоджений план на місці. Тепер — шторка зі списком: що і чому.
+       Ліміт «3 задачі від ШІ на день» лишається (правило Ярослава 06.12): «Додати самому» — це ДІЯ ЛЮДИНИ
+       (Core.run by:'human', як ＋ у Планері), ліміт ШІ на неї не діє; сам ШІ його так і не обходить.
+       Тексти — з доручень Claude: лише як текст (actionSheet екранує esc), обрізані. */
+    function mcFailSheet(list){
+      if(typeof actionSheet!=='function'||!Array.isArray(list)||!list.length) return;
+      const en=(()=>{ try{ return window.flowLang&&window.flowLang()==='en'; }catch(_){ return false; } })();
+      const L=(uk,e)=>en?e:uk;
+      // «Додати самому» — лише коли відмовило САМЕ ЯДРО (args уже пройшли mcCheck); відмови mcCheck — без кнопки (рецензія 09.12)
+      const isLimit=x=>!x.noAdd&&x.op==='plan.add'&&/задачі від ШІ|AI tasks/.test(String(x.why||''));
+      const name=x=>{ const a=x.args||{}; const s=String(a.t||a.label||a.name||a.text||x.op||'').replace(/\s+/g,' ').trim();
+        return (s.length>70?s.slice(0,69)+'…':s)+(a.ds&&x.op==='plan.add'?' · '+String(a.ds).slice(0,10):''); };
+      const rest=list.slice(0,12);
+      const items=rest.map((x,i)=>({ ic:isLimit(x)?'plus':'x', label:(isLimit(x)?L('Додати самому: ','Add myself: '):'')+name(x),
+        sub:String(x.why||'').replace(/\s+/g,' ').slice(0,160),
+        onClick:isLimit(x)?async()=>{
+          let r=null; try{ r=await window.Core.run('plan.add', x.args, {by:'human'}); }catch(_){}
+          const left=rest.filter((_,j)=>j!==i);
+          if(r&&r.ok){ if(left.length) setTimeout(()=>mcFailSheet(left),400); }
+          else if(left.length) setTimeout(()=>mcFailSheet(rest),400);
+        }:()=>{ const left=rest.filter((_,j)=>j!==i); if(left.length) setTimeout(()=>mcFailSheet(left),300); } }));
+      const n=list.length;
+      actionSheet({ title:L('Від Claude не вийшло: ','Not done from Claude: ')+n,
+        sub:L('Решта змін на місці. Задачі понад ліміт ШІ можна додати самому — тапом.','The rest is in place. Tasks over the AI limit can be added by you — tap them.'),
+        items, cancel:L('Зрозуміло','Got it') });
     }
     // записати результати; не вийшло (мережа, закрили) — тримаємо локально й допишемо наступним проходом
     async function mcSaveResults(res, dev, ids){

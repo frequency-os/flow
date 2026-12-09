@@ -1384,6 +1384,14 @@
         if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
         if(f.kind==='t'){
           if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};
+          /* Дубль (аудит «місяць» 09.12.2026, п.1.4): прострочену «15 хв англійська» з 7-го переносили «на сьогодні»,
+             де вже стояла своя така сама, — на 8-ме ставало дві. Та сама назва й та сама ціль на цільовому дні — не переносимо,
+             а кажемо чому; у Вхідних поруч лишається «Відпустити». Однаково для людини, Спарка й Claude. */
+          if(toDs!==null&&toDs!==inp.ds){
+            const nm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim(), me=nm(t!==null?t:f.x.t), sid=caSid(f.x);
+            const twin=(plData().tasks||[]).find(x=>x&&x.date===toDs&&caSid(x)!==sid&&nm(x.t)===me&&(x.goalId||'')===(f.x.goalId||''));
+            if(twin) return {why:caL('На '+toDs+' вже є «'+caFlowTxt(twin.t,60)+'» — не дублюю. Цю можна відпустити','“'+caFlowTxt(twin.t,60)+'” is already on '+toDs+' — not duplicating. You can let this one go'), dup:true};
+          }
           return {val:{kind:'t', ds:inp.ds, bid:caSid(f.x), t, toDs, was:String(f.x.t||'')}};
         }
         if(f.x.fromRecur&&(toDs!==null&&toDs!==inp.ds)) return {why:caL('Повтор із шаблону не переносять на інший день — він зʼявиться знову; зміни шаблон у Планері','A repeat cannot move to another day — edit its template in the Planner')};
