@@ -29,6 +29,7 @@
     bullet:['list','список','ul','маркований'],
     num:['numbered','нумерований','ol'],
     photo:['image','img','картинка','фото','picture'],
+    chan:['канали','канал','соцмережі','instagram','інстаграм','tiktok','тікток','youtube','facebook','telegram','channels','socials','links','посилання'],
     attach:['file','video','audio','link','посилання','відео','аудіо','файл','youtube','mp3','вкладення'],
     page:['subpage','page','сторінка'],
     fold:['folder','папка','папку','тека','каталог'],

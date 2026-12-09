@@ -130,6 +130,15 @@
                function(){ var i=lgA.indexOf(lgO); if(i<0) return false; lgA.splice.apply(lgA,[i,1].concat(lgN)); });
         save();render(); pgUndoToast(pgT('Блок оновлено','Block upgraded'));}
       return;}
+    /* ── «Канали» (09.12.2026): ＋ додати, ✎ режим правки, × прибрати; у режимі правки тап по плитці — підпис, а не перехід ── */
+    var chAd=e.target.closest&&e.target.closest('[data-chnadd]');
+    if(chAd){ chnAdd(chAd.dataset.chnadd); return; }
+    var chEd=e.target.closest&&e.target.closest('[data-chned]');
+    if(chEd){ chnEditId=(chnEditId===chEd.dataset.chned)?null:chEd.dataset.chned; render(); return; }
+    var chX=e.target.closest&&e.target.closest('[data-chnx]');
+    if(chX){ var cx=String(chX.dataset.chnx).split('|'); chnRemove(cx[0],+cx[1]); return; }
+    var chT=e.target.closest&&e.target.closest('.chn-edit [data-chni]');
+    if(chT){ e.preventDefault(); var ct=String(chT.dataset.chni).split('|'); chnRename(ct[0],+ct[1]); return; }
     /* ── стара «Книга»: відкрити читалку або обрати файл (25-reader.js) ── */
     var bko=e.target.closest&&e.target.closest('[data-pgbook]');
     if(bko){var lbk=locate(bko.dataset.pgbook);

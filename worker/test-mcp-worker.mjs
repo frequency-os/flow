@@ -289,7 +289,7 @@ cloudStatus = 200;
 console.log("\n── Довідник блоків ──");
 r = await tool(T, "frequency_blocks");
 { let d = null; try { d = JSON.parse(r.toolText); } catch (_) {}
-  check("довідник: 39 блоків реєстру, з назвою й будовою", !r.isError && d && d.blocks.length === 39 && d.blocks.every((b) => b.k && b.name && b.what && b.fields), r.toolText.slice(0, 120));
+  check("довідник: 40 блоків реєстру, з назвою й будовою", !r.isError && d && d.blocks.length === 40 && d.blocks.every((b) => b.k && b.name && b.what && b.fields), r.toolText.slice(0, 120));
   check("довідник пояснює нетекстові: таблиця, борги, час папки", d && /cols/.test(d.blocks.find((b) => b.k === "tbl").fields) && /Гаманець/.test(d.blocks.find((b) => b.k === "wgdebt").fields) && d.blocks.find((b) => b.k === "dtime").widget === true);
   check("довідник знає старі блоки з даних", d && d.old.some((o) => o.k === "check" && o.upgrade_to === "task"));
   check("довідник у хмару не ходить", toCloud().length === 0); }

@@ -44,6 +44,7 @@
     // ── медіа ──
     { k:'photo',       cat:'media',  c:'#ff6b9d', ic:'photo',    uk:['Фото','Картинка з пристрою'],                               en:['Photo','A picture from the device'] },
     { k:'attach',      cat:'media',  c:'#4ecdc4', ic:'clip',     uk:['Вкладення','Посилання, відео, аудіо чи файл — визначає саме'], en:['Attachment','Link, video, audio or file — detected automatically'] },
+    { k:'chan',        cat:'media',  c:'#e8843c', ic:'link',     uk:['Канали','Плитки-посилання на твої соцмережі'],                en:['Channels','Link tiles for your social channels'] },
     // ── структура ──
     { k:'page',        cat:'struct', c:'#7c8cff', ic:'pagefile', uk:['Сторінка','Вкладений аркуш'],                               en:['Page','A nested sheet'] },
     { k:'toggle',      cat:'struct', c:'#5b8def', ic:'toggle',   uk:['Тогл','Згортається'],                                       en:['Toggle','Collapses'] },
@@ -138,6 +139,7 @@
     else if(k==='section'){b.type='section';b.text=b.text||'';}
     else if(k==='weekreview'){b.type='weekreview';b.title=b.title||'Огляд тижня';b.summary=b.summary||'';b.updatedAt=b.updatedAt||null;b.loading=false;}
     else if(k==='file'){b.type='file';b.data='';b.fname='';b.fsize='';}
+    else if(k==='chan'){b.type='chan';b.items=Array.isArray(b.items)?b.items:[];}   // «Канали»: плитки-посилання, items:[{url,label}]
     else if(k==='wplanday'||k==='wplanmonth'){
       b.type=k; b.title=(typeof BLOCK_TYPES!=='undefined'&&BLOCK_TYPES[k]&&BLOCK_TYPES[k].title)||'План';
       const f=String(ctx.folderKey||'').split('__sp_')[0]; if(f&&f!=='all') b.pfolder=f;

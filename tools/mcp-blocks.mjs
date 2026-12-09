@@ -52,6 +52,7 @@ const SHAPE = {
   task: "text — задача; done — true/false (галочка; можна задати при block.add); prio — 'none'|'low'|'mid'|'high'; subs — [підзадачі]",
   photo: "title; data — картинка (у frequency_read — позначка «[картинка N]», показати — frequency_image)",
   attach: "sub — 'link'|'video'|'audio'|'file'; url; title",
+  chan: "items — [{url, label}], до 8 плиток-посилань на соцмережі; label порожній = назва платформи з адреси",
   page: "title; children — [вкладені блоки]",
   toggle: "text — заголовок; open — розгорнуто; children — [вкладені блоки]",
   card: "bg — 'plain'|'glass'|'color'|'photo'; title; text; icon; children — [вкладені блоки] (для plain/photo)",

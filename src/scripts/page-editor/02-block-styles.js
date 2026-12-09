@@ -291,6 +291,58 @@
       +'<button type="button" class="pg-oldw-rm" data-pglegacy="'+id+'">'+esc(pgT('Оновити до нових блоків','Upgrade to new blocks'))+'</button>'
       +'</div></div>';
   }
+  /* ══ «Канали» (09.12.2026): плитки-посилання на соцмережі ══
+     Кольорова плитка з монограмою платформи (таблиця PG_NETS / pgSocial вище) і коротким підписом; тап — відкрити посилання.
+     Дані лише в самому блоці: b.items=[{url,label}] (до 8). ✎ вмикає режим правки: тап по плитці — підпис, × — прибрати (зі «Скасувати»). */
+  var CHN_MAX=8, chnEditId=null;
+  function chnUrl(v){
+    v=String(v||'').trim().slice(0,500); if(!v) return '';
+    if(!/^[a-z][a-z0-9+.\-]*:/i.test(v)) v='https://'+v;
+    var h=safeHref(v); return h&&/^https?:\/\//i.test(h)?h:'';
+  }
+  function chnTile(it,i,id,edit){
+    var s=pgSocial(it&&it.url); if(!s) return '';
+    var label=String((it&&it.label)||'').trim()||s.n, col=/^#[0-9a-f]{3,8}$/i.test(s.c||'')?s.c:'#5b6070';
+    return '<div class="chn-w"><a class="chn-t" href="'+esc(safeHref(it.url))+'" target="_blank" rel="noopener" data-chni="'+esc(id)+'|'+i+'" title="'+esc(label)+'">'
+      +'<span class="chn-ic" style="background:'+col+'" aria-hidden="true">'+esc(s.a)+'</span><span class="chn-lb" data-i18n-skip="1">'+esc(label)+'</span></a>'
+      +(edit?'<button type="button" class="chn-x" data-chnx="'+esc(id)+'|'+i+'" aria-label="'+esc(pgT('Прибрати','Remove'))+'">×</button>':'')+'</div>';
+  }
+  function pgChanHTML(b,id){
+    var items=(Array.isArray(b.items)?b.items:[]).slice(0,CHN_MAX), edit=chnEditId===id;
+    var tiles=items.map(function(it,i){ return chnTile(it,i,id,edit); }).join('');
+    var add=items.length<CHN_MAX?'<div class="chn-w"><button type="button" class="chn-t chn-add" data-chnadd="'+esc(id)+'"><span class="chn-ic" aria-hidden="true">＋</span><span class="chn-lb">'+esc(pgT('Додати','Add'))+'</span></button></div>':'';
+    var ed=items.length?'<div class="chn-w"><button type="button" class="chn-t chn-ed'+(edit?' on':'')+'" data-chned="'+esc(id)+'" aria-pressed="'+edit+'"><span class="chn-ic" aria-hidden="true">'+(edit?'✓':'✎')+'</span><span class="chn-lb">'+esc(edit?pgT('Готово','Done'):pgT('Змінити','Edit'))+'</span></button></div>':'';
+    return '<div class="pg-content"><div class="chn'+(edit?' chn-edit':'')+'">'+tiles+add+ed+'</div></div>';
+  }
+  function chnAdd(id){
+    pgAsk(pgT('Посилання на канал','Channel link'),'https://instagram.com/…','',function(v){
+      var u=chnUrl(v); if(!u){ plToastSafe(pgT('Потрібне посилання http(s), напр. instagram.com/імʼя','Needs an http(s) link, e.g. instagram.com/name')); return; }
+      var l=locate(id); if(!l) return;
+      var arr=l.block.items=Array.isArray(l.block.items)?l.block.items:[];
+      if(arr.length>=CHN_MAX){ plToastSafe(pgT('Найбільше '+CHN_MAX+' посилань','At most '+CHN_MAX+' links')); return; }
+      var it={url:u,label:''}; arr.push(it);
+      pushOp(function(){ var i=arr.indexOf(it); if(i>-1) arr.splice(i,1); },function(){ if(arr.indexOf(it)<0) arr.push(it); });
+      save(); render();
+    });
+  }
+  function chnRemove(id,i){
+    var l=locate(id); if(!l||!Array.isArray(l.block.items)) return;
+    var arr=l.block.items, it=arr[i]; if(!it) return;
+    arr.splice(i,1);
+    pushOp(function(){ if(arr.indexOf(it)<0) arr.splice(Math.min(i,arr.length),0,it); },function(){ var j=arr.indexOf(it); if(j>-1) arr.splice(j,1); });
+    save(); render(); pgUndoToast(pgT('Посилання прибрано','Link removed'));
+  }
+  function chnRename(id,i){
+    var l=locate(id); if(!l||!Array.isArray(l.block.items)) return;
+    var it=l.block.items[i]; if(!it) return;
+    var s=pgSocial(it.url), was=String(it.label||'');
+    pgAsk(pgT('Підпис плитки','Tile label'),s?s.n:'',was,function(v){
+      var now=String(v).trim().slice(0,24); if(now===was) return;
+      it.label=now;
+      pushOp(function(){ it.label=was; },function(){ it.label=now; });
+      save(); render();
+    });
+  }
   function pgBookHTML(b,id){
     var p=Math.max(0,Math.min(100,Math.round(+b.progress||0)));   /* читалка пише відсотки 0–100 (25-reader.js) */
     var ready=!!b.bookId;
@@ -547,6 +599,7 @@
     if(PG_LEGACY[t]) return pgLegacyHTML(b,id);
     /* стара «Книга»: картка з прогресом, тап — читалка (25-reader.js) */
     if(t==='book') return pgBookHTML(b,id);
+    if(t==='chan') return pgChanHTML(b,id);   /* «Канали» (09.12.2026) */
     /* «План на день / місяць» з меню прибрано — їх заміняє «Час папки»; старий блок пропонує заміну одним дотиком */
     if((t==='wplanday'||t==='wplanmonth')&&typeof wdInit==='function') return '<div class="pg-content"><div class="pg-oldw">'
       +esc(pgT('Старий блок','Old block'))+' «'+esc(t==='wplanday'?pgT('План на день','Day plan'):pgT('План на місяць','Month plan'))+'». '
