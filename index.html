@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1127-68bc150';
+  var BUILD='2026-12-09-1143-eb97d00';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -1425,6 +1425,11 @@
   .pg-sitem .sd{font-size:12px;color:var(--pg-mut);margin-top:1px;}
   .pg-bmi{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:15px;border-radius:12px;color:var(--pg-fg2);}
   .pg-bmi:active{background:var(--pg-field);}
+  .pg-bmrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px 6px;}
+  .pg-bmrow[hidden]{display:none;}
+  .pg-bmlbl{font-size:12px;color:var(--pg-fg3,var(--pg-fg2));margin-right:2px;}
+  .pg-bmchip{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--pg-line,rgba(128,128,128,.3));background:transparent;color:var(--pg-fg2);cursor:pointer;}
+  .pg-bmchip.on{background:var(--pg-field);color:var(--pg-fg1,var(--pg-fg2));border-color:currentColor;}
   .pg-bmi.danger{color:var(--pg-danger);}
   .pg-bmi .bmic{font-size:17px;width:24px;text-align:center;}
   .pg-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.04);z-index:220;opacity:0;pointer-events:none;transition:.2s;}
@@ -7551,59 +7556,10 @@
   /* ============ ЖУРНАЛ ГЕРОЯ (41-journal.js): герой, ресурси, тиждень, місії; редактор місії ============ */
   #jnBody{display:flex;flex-direction:column;gap:12px;}
   #jnBody button{font-family:inherit;}
-  .jn-bar{display:block;height:6px;border-radius:4px;background:var(--field);overflow:hidden;}
-  .jn-bar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--accent));}
-  .jn-bar.gold i{background:var(--owed,#f0b429);}
-
-  .jn-hero{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:68px 1fr;gap:12px;align-items:center;
-    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;}
   .jn-av{width:68px;height:68px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;
     background:var(--field);border:3px solid var(--owed,#f0b429);font-size:26px;font-weight:800;color:var(--text);}
   .jn-av img{width:100%;height:100%;object-fit:cover;}
   .jn-av.big{width:96px;height:96px;font-size:36px;}
-  .jn-hero-b{display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .jn-hero-b b{font-size:22px;font-weight:800;color:var(--text);line-height:1.1;}
-  .jn-cls{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--owed,#f0b429);}
-  .jn-xp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .jn-xp .jn-bar{flex:1;}
-
-  .jn-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
-  .jn-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-height:64px;min-width:0;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 9px;}
-  .jn-r small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-r b{font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-r.t b{color:var(--val,#5b8def);} .jn-r.c b{color:var(--fin,#34c77b);} .jn-r.e b{color:var(--owed,#f0b429);}
-
-  .jn-wk-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
-  .jn-wk-h button{all:unset;cursor:pointer;color:var(--accent);font-weight:800;font-size:13px;text-transform:none;letter-spacing:0;padding:10px 0 10px 12px;}
-  .jn-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
-  .jn-d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);}
-  .jn-d small{font-size:10px;color:var(--muted);} .jn-d b{font-size:14px;color:var(--text);}
-  .jn-d.today{border-color:var(--owed,#f0b429);box-shadow:0 0 0 2px color-mix(in srgb,var(--owed,#f0b429) 25%,transparent);}
-  .jn-d.fut{opacity:.55;}
-  .jn-d i{display:block;width:18px;height:4px;border-radius:2px;}
-  .jl0{background:var(--field);} .jl1{background:color-mix(in srgb,var(--hab,#34c77b) 35%,transparent);}
-  .jl2{background:color-mix(in srgb,var(--hab,#34c77b) 65%,transparent);} .jl3{background:var(--hab,#34c77b);} .jlx{background:transparent;}
-
-  .jn-sec{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
-  .jn-sec button{all:unset;cursor:pointer;color:var(--accent);font-weight:800;font-size:14px;text-transform:none;letter-spacing:0;padding:10px 0 10px 12px;}
-  .jn-sub{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px;}
-  .jn-m{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;
-    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;padding:10px 12px;}
-  .jn-m.main{border-color:color-mix(in srgb,var(--owed,#f0b429) 60%,var(--line));border-left-color:var(--c);
-    background:linear-gradient(135deg,color-mix(in srgb,var(--owed,#f0b429) 9%,var(--card)),var(--card));}
-  .jn-m.off{opacity:.62;}
-  .jn-m-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--c) 18%,var(--field));}
-  .jn-m-b{display:flex;flex-direction:column;gap:5px;min-width:0;}
-  .jn-m-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;}
-  .jn-m-h b{font-size:15px;font-weight:800;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .jn-m-h u{text-decoration:none;font-size:12px;font-weight:800;color:var(--c);white-space:nowrap;}
-  .jn-m-s{font-size:12px;color:var(--muted);line-height:1.35;}
-  .jn-empty{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;font-size:13px;color:var(--muted);line-height:1.45;}
-  .jn-empty b{font-size:16px;color:var(--text);}
-  .jn-empty button{all:unset;cursor:pointer;align-self:flex-start;margin-top:4px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;border-radius:12px;padding:12px 16px;}
-  .jn-arch{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:13px;font-weight:800;color:var(--muted);
-    border:1px dashed var(--line);border-radius:14px;padding:12px;min-height:44px;}
   .jn-pad{height:110px;}
 
   /* редактор (повноекранна шторка) */
@@ -7657,19 +7613,6 @@
   .jn-btn.danger{flex:0 0 auto;background:transparent;color:var(--danger,#ff5a5f);border:1px solid color-mix(in srgb,var(--danger,#ff5a5f) 45%,transparent);}
   @media (max-width:380px){ .jn-r{padding:8px 7px;} .jn-lv{grid-template-columns:32px 1fr 138px 30px;} }
   .jn-note{font-size:13px;color:var(--muted);background:var(--field);border-radius:10px;padding:8px 10px;line-height:1.4;}
-
-  /* старт гри, налаштування, журнал днів, розбори (етап 4) */
-  .jn-start{display:flex;flex-direction:column;gap:6px;border-radius:18px;padding:14px 15px;font-size:13px;color:var(--muted);line-height:1.45;
-    background:linear-gradient(135deg,color-mix(in srgb,var(--owed,#f0b429) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--owed,#f0b429) 55%,var(--line));}
-  .jn-start b{font-size:17px;color:var(--text);}
-  .jn-start button{all:unset;cursor:pointer;align-self:flex-start;margin-top:4px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;border-radius:12px;padding:12px 16px;min-height:20px;}
-  .jn-wk-h>span:last-child{display:flex;gap:4px;}
-  button.jn-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);min-height:56px;}
-  button.jn-d.today{border-color:var(--owed,#f0b429);box-shadow:0 0 0 2px color-mix(in srgb,var(--owed,#f0b429) 25%,transparent);}
-  button.jn-d.fut{opacity:.55;}
-  .jn-ai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
-  .jn-ai button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;min-height:48px;padding:12px 6px;border-radius:13px;font-weight:800;font-size:14px;
-    color:var(--text);background:var(--card);border:1px solid var(--line);}
   .jn-steps{display:flex;gap:5px;}
   .jn-steps i{flex:1;height:4px;border-radius:2px;background:var(--field);}
   .jn-steps i.on{background:var(--accent);}
@@ -7683,84 +7626,7 @@
   .jn-mini-m b{flex:1;color:var(--text);} .jn-mini-m u{text-decoration:none;font-size:12px;font-weight:800;color:var(--c);}
   .jn-sum{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
   .jn-sum span{color:var(--muted);} .jn-sum b{color:var(--text);text-align:right;}
-  .jc-nav{display:flex;align-items:center;justify-content:space-between;}
-  .jc-nav b{font-size:15px;color:var(--text);text-transform:capitalize;}
-  .jc-nav button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--accent);}
-  .jc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
-  .jc-h{font-style:normal;text-align:center;font-size:10px;font-weight:800;color:var(--muted);}
-  .jc-d{all:unset;cursor:pointer;box-sizing:border-box;aspect-ratio:1;min-height:38px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;
-    color:var(--text);background:var(--field);font-variant-numeric:tabular-nums;}
-  .jc-d.jl1{background:color-mix(in srgb,var(--hab,#34c77b) 30%,var(--field));} .jc-d.jl2{background:color-mix(in srgb,var(--hab,#34c77b) 58%,var(--field));}
-  .jc-d.jl3{background:var(--hab,#34c77b);color:#fff;} .jc-d.jlx{opacity:.55;}
-  .jc-d.td{outline:2px solid var(--owed,#f0b429);} .jc-d.sel{box-shadow:0 0 0 3px var(--accent);}
-  .jd-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;}
-  .jd-h b{font-size:17px;color:var(--text);} .jd-h small{font-size:13px;color:var(--muted);}
-  .jd-list{display:flex;flex-direction:column;gap:5px;}
-  .jd-b{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:14px;border-left:4px solid var(--c);
-    background:var(--card);border-radius:10px;padding:8px 10px;}
-  .jd-b span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;} .jd-b b{color:var(--text);font-weight:600;}
-  .jd-b u{text-decoration:none;font-weight:800;color:var(--muted);} .jd-b.ok u{color:var(--hab,#34c77b);}
-  .jd-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--field));color:var(--text);}
-  .jd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
-  .jd-grid div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;}
-  .jd-grid small{display:block;font-size:11px;color:var(--muted);} .jd-grid b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
-  .jd-grid b.in{color:var(--fin,#34c77b);}
-  .jd-dia{font-size:14px;line-height:1.5;color:var(--text);background:var(--field);border-radius:12px;padding:10px 12px;white-space:pre-wrap;}
-
-  /* ── «Сторіс» (09.10.2026): кружечки місій, велика картка справи, свято, перегляд місії ── */
-  .jn-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
-  .jn-me{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;}
   .jn-av.sm{width:40px;height:40px;font-size:17px;border-width:2px;}
-  .jn-me-b{display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .jn-me-b b{font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-me{flex:1;}   /* праворуч може стояти ще й значок 🏆 — імʼя й рівень стискаються, а не лізуть під нього */
-  .jn-me .jn-me-b{flex:1;}
-  .jn-me .jn-xp{width:100%;max-width:130px;}
-  .jn-fire{flex:none;font-size:13px;font-weight:800;color:#fff;border-radius:999px;padding:7px 12px;
-    background:linear-gradient(135deg,#ff9f43,#ff4d6d);box-shadow:0 4px 14px rgba(255,77,109,.3);}
-  .jn-fire.zero{background:var(--field);color:var(--muted);box-shadow:none;}
-
-  .jn-sts{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-  .jn-sts::-webkit-scrollbar{display:none;}
-  .jn-st{all:unset;cursor:pointer;flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px;}
-  .jn-st-r{width:70px;height:70px;border-radius:50%;padding:3px;box-sizing:border-box;display:block;
-    background:conic-gradient(var(--c) calc(var(--p,0)*1%),color-mix(in srgb,var(--c) 22%,var(--field)) 0);}
-  .jn-st-i{width:100%;height:100%;border-radius:50%;box-sizing:border-box;border:3px solid var(--bg,#0b0f17);display:grid;place-items:center;
-    font-size:28px;background:color-mix(in srgb,var(--c) 25%,var(--card)) center/cover no-repeat;}
-  .jn-st small{font-size:12px;font-weight:700;color:var(--text);max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-st.off{opacity:.5;}
-  .jn-st.add .jn-st-r{background:var(--line);}
-  .jn-st.add .jn-st-i{font-size:26px;color:var(--muted);background:var(--card);}
-  .jn-st.add small{color:var(--muted);}
-
-  .jn-fc{position:relative;overflow:hidden;min-height:230px;border-radius:24px;display:flex;align-items:flex-end;
-    background:linear-gradient(150deg,color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 45%,#05070c)) center/cover no-repeat;
-    box-shadow:0 10px 28px color-mix(in srgb,var(--c) 28%,transparent);}
-  .jn-fc.ph{background-size:cover;background-position:center;}
-  .jn-fc-em{position:absolute;right:16px;top:12px;font-size:76px;line-height:1;opacity:.9;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));}
-  .jn-fc-v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6));}
-  .jn-fc-b{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 18px 18px;width:100%;box-sizing:border-box;}
-  .jn-fc-b small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85);}
-  .jn-fc-b b{font-size:26px;line-height:1.12;font-weight:800;color:#fff;overflow-wrap:anywhere;}
-  .jn-fc-btn{all:unset;cursor:pointer;align-self:flex-start;margin-top:10px;background:#fff;color:#0b0f17;font-weight:800;font-size:16px;
-    border-radius:999px;padding:13px 24px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
-  .jn-fc-btn:active{transform:scale(.97);}
-  .jn-fc.empty{min-height:0;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;background:var(--card);border:1px solid var(--line);box-shadow:none;
-    font-size:13px;color:var(--muted);line-height:1.45;}
-  .jn-fc.empty b{font-size:18px;color:var(--text);}
-  .jn-fc.empty .jn-fc-btn{background:var(--accent);color:#fff;font-size:14px;padding:12px 18px;margin-top:4px;box-shadow:none;}
-  .jn-fc.win{background:linear-gradient(140deg,color-mix(in srgb,var(--hab,#34c77b) 22%,var(--card)),var(--card));}
-
-  .jn-tks{display:flex;flex-direction:column;gap:7px;}
-  .jn-tk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 12px;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;}
-  .jn-tk-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;
-    background:color-mix(in srgb,var(--c) 20%,var(--field));color:var(--c);font-weight:800;}
-  .jn-tk-b{display:flex;flex-direction:column;gap:1px;min-width:0;}
-  .jn-tk-b b{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-tk-b small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-tk.done{opacity:.6;} .jn-tk.done b{text-decoration:line-through;}
-  .jn-tk.done .jn-tk-ic{background:var(--c);color:#fff;}
 
   /* свято «Зроблено» */
   .jn-cel{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
@@ -7782,34 +7648,6 @@
   @keyframes jnPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
   @keyframes jnConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(320deg)}}
   @media (prefers-reduced-motion:reduce){.jn-cel,.jn-cel-ok,.jn-conf i{animation:none;}}
-
-  /* перегляд місії «сторіс» */
-  .jn-sv{position:fixed;inset:0;z-index:1250;background:#05070c;color:#fff;animation:jnIn .2s ease-out;}
-  .jn-sv-bg{position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#000),#05070c 75%);}
-  .jn-sv-big{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:150px;line-height:1;filter:drop-shadow(0 18px 40px rgba(0,0,0,.4));}
-  .jn-sv-bg.ph{background-size:cover;background-position:center;}
-  .jn-sv-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 70%);}
-  .jn-sv-in{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;max-width:560px;margin:0 auto;}
-  .jn-sv-seg{display:flex;gap:4px;}
-  .jn-sv-seg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);}
-  .jn-sv-seg i.on,.jn-sv-seg i.cur{background:#fff;}
-  .jn-sv-h{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin-top:10px;}
-  .jn-sv-em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 45%,rgba(0,0,0,.4));border:2px solid var(--c);}
-  .jn-sv-h>span:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0;}
-  .jn-sv-h b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .jn-sv-h small{font-size:12px;color:rgba(255,255,255,.75);}
-  .jn-sv-h button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:#fff;}
-  .jn-sv-tap{position:absolute;top:90px;bottom:40%;width:40%;z-index:1;cursor:pointer;}
-  .jn-sv-tap.l{left:0;} .jn-sv-tap.r{right:0;}
-  .jn-sv-b{position:relative;z-index:2;margin-top:auto;display:flex;flex-direction:column;gap:12px;}
-  .jn-sv-pct{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
-  .jn-sv-pct b{font-size:54px;line-height:1;font-weight:900;}
-  .jn-sv-pct span{font-size:16px;font-weight:700;color:rgba(255,255,255,.85);}
-  .jn-sv-b .jn-bar{height:8px;background:rgba(255,255,255,.2);}
-  .jn-sv-lv{display:flex;flex-direction:column;gap:6px;font-size:15px;color:rgba(255,255,255,.8);}
-  .jn-sv-lv .ok{color:#fff;font-weight:700;}
-  .jn-sv-row{display:flex;flex-direction:column;gap:5px;font-size:14px;color:rgba(255,255,255,.85);}
-  .jn-sv-ed{all:unset;cursor:pointer;text-align:center;background:#fff;color:#0b0f17;font-weight:800;font-size:16px;border-radius:999px;padding:15px;margin-top:4px;}
   .jn-conf i:nth-child(1){--x:-120px;--y:-90px;animation-delay:0.00s;}
   .jn-conf i:nth-child(2){--x:110px;--y:-100px;animation-delay:0.05s;}
   .jn-conf i:nth-child(3){--x:-150px;--y:10px;animation-delay:0.10s;}
@@ -7835,25 +7673,9 @@
     font-size:14px;font-weight:800;color:var(--muted);}
   .jn-float button.on{background:var(--text);color:var(--bg,#0b0f17);}
   .jn-float button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  @media (min-width:900px){ .jn-float{left:50%;transform:translateX(-50%);} }
-  .jn-more{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;min-height:44px;padding:12px;font-size:14px;font-weight:800;
-    color:var(--accent);border:1px dashed var(--line);border-radius:14px;}
-  .jn-none{font-size:13px;color:var(--muted);padding:6px 2px;}
-  .jn-dayh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
-  .jn-dayh b{font-size:20px;font-weight:800;color:var(--text);text-align:center;flex:1;min-width:0;}
-  .jn-dayh [data-jnback]{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:800;color:var(--accent);}
-  .jn-month .pl-toplvl,.jn-month .pl-seg,.jn-month .pl-add{display:none;}   /* «+ Нова задача» читала б scope, повернутий після рендеру */
-  #scr-journal .jn-pad,#scr-journal .dy-pad{height:200px;}   /* нижня панель + плаваючий перемикач + котик */
+  @media (min-width:900px){ .jn-float{left:50%;transform:translateX(-50%);} }   /* «+ Нова задача» читала б scope, повернутий після рендеру */
   /* на «Рік» (Горизонт) теж плаває перемикач періоду — останні кнопки мають підніматись над ним */
   #scr-goals::after{content:"";display:block;height:80px;}
-
-  /* напарник у кутку фото героя (41-journal.js jnMateHTML, 09.10.2026) */
-  .jn-duo{position:relative;display:flex;flex:1;min-width:0;}
-  .jn-mate{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:24px;top:22px;width:30px;height:30px;
-    border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg),0 2px 8px rgba(0,0,0,.35);}
-  .jn-mate svg{width:30px;height:30px;}
-  .jn-mate:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .jn-mate-n{font-weight:700;color:var(--muted);}
 
   /* ── Журнал на ноутбуці (≥1180px): ліворуч день по годинах, праворуч герой · місії · ресурси ── */
   @media (min-width:1180px){
@@ -7864,60 +7686,15 @@
     .jn-cols .jn-main .dg-wrap{max-height:calc(100vh - 260px);}
     .jn-cols .jn-side .jn-sts{flex-wrap:wrap;}
   }
-  /* ============ ПЛАНЕР · ДЕНЬ «Стрічка» (42-day.js): тиждень, справи за часом, вільні проміжки ============ */
-  .dy-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px;}
-  .dy-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:7px 0 6px;
-    border-radius:14px;background:var(--card);border:1px solid var(--line);}
-  .dy-d small{font-size:11px;color:var(--muted);font-weight:700;}
-  .dy-d b{font-size:16px;font-weight:800;color:var(--text);}
-  .dy-d.today b{color:var(--accent);}
-  .dy-d.on{background:var(--accent);border-color:var(--accent);}
-  .dy-d.on small,.dy-d.on b{color:#fff;}
-  .dy-dots{display:flex;gap:3px;height:5px;}
-  .dy-dots i{width:5px;height:5px;border-radius:50%;}
-  .dy-d.on .dy-dots i{box-shadow:0 0 0 1px rgba(255,255,255,.8);}
 
-  .dy-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}
-  .dy-h>div{display:flex;flex-direction:column;min-width:0;}
-  .dy-h b{font-size:24px;font-weight:800;color:var(--text);line-height:1.15;}
-  .dy-h small{font-size:13px;color:var(--muted);font-weight:600;}
-  .dy-hb{display:flex;gap:6px;flex:none;}
-  .dy-from,.dy-today{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;
-    font-size:14px;font-weight:800;border-radius:999px;padding:0 15px;}
-  .dy-from{background:var(--accent);color:#fff;}
-  .dy-today{background:var(--card);border:1px solid var(--line);color:var(--text);}
 
   .dy-empty{display:flex;flex-direction:column;gap:4px;padding:16px;margin-bottom:8px;border-radius:16px;background:var(--card);border:1px dashed var(--line);
     font-size:13px;color:var(--muted);line-height:1.45;}
   .dy-empty b{font-size:16px;color:var(--text);}
-
-  .dy-list{display:flex;flex-direction:column;gap:6px;}
-  .dy-t{flex:none;width:46px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .dy-row{display:flex;align-items:center;gap:8px;--c:var(--muted);}
-  .dy-b{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;
-    background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;}
-  .dy-row.plain .dy-b{background:var(--card);}
   .dy-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 22%,var(--field));}
   .dy-tx{display:flex;flex-direction:column;gap:1px;min-width:0;}
   .dy-tx b{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dy-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dy-ck{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
-    border:2.5px solid var(--c);font-size:20px;font-weight:900;color:#fff;}
-  .dy-row.plain .dy-ck{border-color:var(--line);}
-  .dy-row.done .dy-ck{background:var(--c);}
-  .dy-row.plain.done .dy-ck{background:var(--accent);border-color:var(--accent);}
-  .dy-row.done .dy-tx b{text-decoration:line-through;opacity:.6;}
-  .dy-row.done .dy-b{opacity:.75;}
-
-  .dy-gap{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:600;color:var(--muted);}
-  .dy-gap>span:nth-child(2){flex:1;border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;}
-  .dy-gap b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--accent);}
-
-  .dy-now{display:flex;align-items:center;gap:8px;}
-  .dy-now .dy-t{color:#ff4d6d;font-weight:800;}
-  .dy-now i{flex:1;height:2px;border-radius:1px;background:#ff4d6d;position:relative;}
-  .dy-now i::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;}
-  .dy-pad{height:170px;}   /* нижня панель (77) + котик-напарник праворуч над нею */
+  .dy-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}   /* нижня панель (77) + котик-напарник праворуч над нею */
 
   /* шторка «Взяти з місій» (у спільній jnOverlay) */
   .dy-fm-sub{font-size:13px;color:var(--muted);line-height:1.4;}
@@ -7926,47 +7703,6 @@
     background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;}
   .dy-fm-i .dy-tx{flex:1;}
   .dy-fm-i i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff;background:var(--c);}
-
-  /* ============ ПЛАНЕР · ТИЖДЕНЬ (етап 6): бюджет місій, теплова карта, справи дня ============ */
-  .dw-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
-  .dw-nav>button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--text);
-    background:var(--card);border:1px solid var(--line);border-radius:50%;box-sizing:border-box;}
-  .dw-nav>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
-  .dw-nav b{font-size:19px;font-weight:800;color:var(--text);text-align:center;}
-  .dw-nav small{font-size:12px;color:var(--muted);font-weight:600;}
-  .dw-now{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);padding:4px 8px;}
-  .dw-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 8px;font-size:12px;font-weight:800;color:var(--muted);
-    text-transform:uppercase;letter-spacing:.07em;}
-  .dw-sec span:last-child{text-transform:none;letter-spacing:0;font-size:13px;}
-  .dw-m{display:flex;flex-direction:column;gap:6px;padding:11px 13px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;}
-  .dw-m-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
-  .dw-m-n{font-size:15px;font-weight:700;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dw-m-v{flex:none;font-size:13px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
-  .dw-bar{display:flex;height:10px;border-radius:6px;background:var(--field);overflow:hidden;}
-  .dw-bar i{display:block;height:100%;}
-  .dw-bar i.d{background:var(--c);}
-  .dw-bar i.p{background:color-mix(in srgb,var(--c) 38%,transparent);}
-  .dw-lack{font-size:12px;font-weight:700;color:#e8930c;}
-  .dw-set{all:unset;cursor:pointer;align-self:flex-start;font-size:13px;font-weight:700;color:var(--accent);padding:6px 0;}
-  .dw-leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-2px 0 14px;}
-  .dw-leg span{display:flex;align-items:center;gap:5px;}
-  .dw-leg i{width:14px;height:8px;border-radius:3px;background:var(--accent);}
-  .dw-leg i.p{background:color-mix(in srgb,var(--accent) 38%,transparent);}
-
-  .dw-heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px;}
-  .dw-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0;}
-  .dw-d small{font-size:11px;color:var(--muted);font-weight:700;}
-  .dw-d b{font-size:15px;font-weight:800;color:var(--text);}
-  .dw-col{width:16px;height:46px;border-radius:5px;background:var(--field);display:flex;align-items:flex-end;overflow:hidden;}
-  .dw-col i{display:block;width:100%;background:var(--accent);border-radius:5px;}
-  .dw-d.today{border-color:var(--accent);}
-  .dw-d.on{background:var(--accent);border-color:var(--accent);}
-  .dw-d.on small,.dw-d.on b{color:#fff;}
-  .dw-d.on .dw-col{background:rgba(255,255,255,.25);}
-  .dw-d.on .dw-col i{background:#fff;}
-  .dw-open{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;text-align:center;min-height:46px;padding:13px;margin-top:10px;
-    font-size:14px;font-weight:800;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:14px;}
 
   /* шторка «На який день?» */
   .dy-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
@@ -7979,91 +7715,14 @@
   .dy-pick-nav button{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;text-align:center;min-height:46px;padding:12px;
     font-size:14px;font-weight:700;color:var(--accent);border:1px dashed var(--line);border-radius:14px;}
 
-  /* задачі тижня без дня */
-  .dw-th-b{display:flex;gap:4px;}
-  .dw-th-b button{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);text-transform:none;letter-spacing:0;padding:10px 6px;}
-  .dw-th-b button+button{color:var(--muted);}
-  .dw-th-hid{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted);
-    border:1px dashed var(--line);border-radius:14px;}
-  .dw-th-hid b{color:var(--accent);}
-  .dw-tasks{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
-  .dw-t{display:flex;align-items:center;gap:8px;}
-  .dw-t-ck{all:unset;cursor:pointer;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);}
-  .dw-t-b{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;min-height:54px;padding:8px 12px;
-    background:var(--card);border:1px dashed var(--line);border-radius:16px;}
-  .dw-t-b b{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dw-t-b small{font-size:12px;color:var(--muted);}
-
   /* ── Сітка дня по годинах (42-day.js dyRibbonHTML, 10.10.2026) ── */
   .dg-wrap{max-height:min(62vh,640px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:16px;}
   .dg{position:relative;}
-  .dg-h{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:0;right:0;height:52px;border-top:1px solid var(--line);}
-  .dg-h span{position:absolute;left:0;top:3px;width:44px;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .dg-h:hover,.dg-h:focus-visible{background:color-mix(in srgb,var(--accent) 6%,transparent);}
-  .dg-b{--c:var(--accent);position:absolute;left:calc(50px + (100% - 50px) * var(--ln) / var(--lns));width:calc((100% - 50px) / var(--lns) - 3px);z-index:1;
-    display:flex;align-items:stretch;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-left:4px solid var(--c);}
-  .dg-b.plain{background:var(--card);border-color:var(--line);border-left-color:var(--muted);}
-  .dg-bb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:5px 8px;}
-  .dg-bb b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dg-bb small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dg-b.short .dg-bb{justify-content:center;padding:0 8px;} .dg-b.short .dg-bb b{font-size:13px;}
   .dg-ck{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;}
   .dg-ck::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--c);}
-  .dg-b.plain .dg-ck::before{border-color:var(--muted);}
-  .dg-ck{position:relative;} .dg-b.done .dg-ck::before{background:var(--c);} .dg-b.plain.done .dg-ck::before{background:var(--accent);border-color:var(--accent);}
-  .dg-ck{z-index:0;} .dg-b.done .dg-ck{text-shadow:0 0 2px rgba(0,0,0,.4);}
-  .dg-b.done{opacity:.7;} .dg-b.done .dg-bb b{text-decoration:line-through;}
-  .dg-now{position:absolute;left:0;right:0;height:0;z-index:2;pointer-events:none;display:flex;align-items:center;}
-  .dg-now span{width:46px;font-size:11px;font-weight:800;color:#ff4d6d;background:var(--bg);transform:translateY(-50%);font-variant-numeric:tabular-nums;}
-  .dg-now i{flex:1;height:2px;background:#ff4d6d;border-radius:1px;}
-  /* світла тема (02.12.2026): час «зараз» #ff4d6d на світлому фоні — 2.9:1; лінія лишається яскравою */
-  html.t-light .dg-now span{color:#d6264a;}
-  .dg-now i::before{content:"";position:absolute;margin:-3px 0 0 -4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;}
+  .dg-ck{position:relative;}
+  .dg-ck{z-index:0;}
 
-  /* ── Сітка тижня (dyWeekGridHTML) ── */
-  .dwg{margin-bottom:14px;}
-  .dwg-hd,.dwg-body{display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:0 3px;}
-  .dwg-hd{margin-bottom:4px;}
-  .dwg-d{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);}
-  .dwg-d small{font-size:11px;color:var(--muted);line-height:1.1;} .dwg-d b{font-size:15px;font-weight:800;color:var(--text);line-height:1.15;}
-  .dwg-d.today{background:var(--accent);border-color:var(--accent);} .dwg-d.today small,.dwg-d.today b{color:#fff;}
-  .dwg-body{position:relative;
-    background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 40px);background-position:0 0;}
-  .dwg-l{position:absolute;left:0;width:24px;font-size:11px;font-weight:700;color:var(--muted);text-align:right;transform:translateY(1px);font-variant-numeric:tabular-nums;}
-  .dwg-c{position:relative;cursor:pointer;min-width:0;}
-  .dwg-c.today{background:color-mix(in srgb,var(--accent) 7%,transparent);}
-  /* у вузькій колонці тижня накладені справи не діляться навпіл (літери ставали стовпчиком), а зсуваються, як у Календарі iPhone */
-  .dwg-b{all:unset;box-sizing:border-box;cursor:pointer;--c:var(--accent);position:absolute;left:calc(var(--ln) * 28%);right:1px;z-index:calc(1 + var(--ln));
-    padding:2px 3px;border-radius:7px;overflow:hidden;font-size:10px;font-weight:700;line-height:1.2;color:var(--text);overflow-wrap:anywhere;
-    box-shadow:0 0 0 1px var(--bg);
-    background:color-mix(in srgb,var(--c) 30%,var(--card));border-left:3px solid var(--c);}
-  .dwg-b.plain{background:var(--card-2,var(--card));border-left-color:var(--muted);} .dwg-b.done{opacity:.55;text-decoration:line-through;}
-  .dwg-now{position:absolute;left:0;right:0;height:2px;background:#ff4d6d;z-index:2;pointer-events:none;}
-  /* ============ ЖУРНАЛ · МІСЯЦЬ (43-month.js): картки місій, гроші, календар, сторінка місії ============ */
-  .mo-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
-  .mo-nav>button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--text);
-    background:var(--card);border:1px solid var(--line);border-radius:50%;box-sizing:border-box;}
-  .mo-nav>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
-  .mo-nav b{font-size:22px;font-weight:800;color:var(--text);}
-  .mo-nav small{font-size:12px;color:var(--muted);font-weight:600;text-align:center;}
-  .mo-now{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);padding:4px 8px;}
-
-  .mo-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:10px;padding:13px 14px;border-radius:20px;
-    background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,var(--card)),var(--card) 72%);border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));
-    box-shadow:0 8px 22px color-mix(in srgb,var(--c) 12%,transparent);}
-  .mo-c:active{transform:scale(.99);}
-  .mo-c-t{display:flex;align-items:center;gap:10px;}
-  .mo-c-em{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 26%,var(--field));}
-  .mo-c-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
-  .mo-c-n b{font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mo-c-n small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mo-c-go{flex:none;font-size:20px;color:var(--muted);}
-  .mo-qs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
-  .mo-qs span{height:7px;border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--field));overflow:hidden;position:relative;}
-  .mo-qs span i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:4px;}
-  .mo-qs span.cur{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent);}
-  .mo-ql{display:grid;grid-template-columns:repeat(4,1fr);font-size:11px;color:var(--muted);font-weight:800;text-align:center;}
-  .mo-ql .on{color:var(--text);}
   .mo-lv{display:flex;gap:6px;flex-wrap:wrap;}
   .mo-lv span{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;background:var(--field);color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mo-lv span.ok{background:color-mix(in srgb,var(--c,var(--accent)) 30%,var(--field));}
@@ -8074,39 +7733,13 @@
   .mo-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
   .mo-h button{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:var(--accent);text-transform:none;letter-spacing:0;padding:8px 0 8px 10px;}
   .mo-hint{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;}
-  .mo-m{display:flex;flex-direction:column;gap:5px;}
-  .mo-m-r{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--text);}
-  .mo-m-r span:last-child{font-variant-numeric:tabular-nums;}
-  .mo-bar{display:block;height:9px;border-radius:5px;background:var(--field);position:relative;overflow:visible;}
-  .mo-bar i{display:block;height:100%;border-radius:5px;}
-  .mo-bar.in i{background:var(--hab,#34c77b);} .mo-bar.out i{background:#e8930c;} .mo-bar.over i{background:#ff4d6d;}
-  .mo-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--text);opacity:.55;}
   .mo-note{font-size:12px;color:var(--muted);}
-  .mo-fact{display:flex;gap:14px;font-size:13px;color:var(--muted);}
-  .mo-fact b{color:var(--text);font-variant-numeric:tabular-nums;}
-  /* куди пішли гроші (moCatsHTML) */
-  .mo-cats{display:flex;flex-direction:column;gap:7px;}
-  .mo-seg{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 70%,transparent);}
-  .mo-seg i{display:block;height:100%;}
-  .mo-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);}
-  .mo-leg span{display:inline-flex;align-items:center;gap:5px;min-width:0;}
-  .mo-leg i{width:8px;height:8px;border-radius:2px;flex:none;}
-  .mo-leg b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
   .mo-set{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;min-height:44px;padding:12px;font-size:14px;font-weight:800;color:var(--accent);
     border:1px dashed var(--line);border-radius:14px;}
 
   .mo-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
   .mo-cal>b{font-size:11px;color:var(--muted);text-align:center;font-weight:800;padding-bottom:2px;}
   .mo-cal .e{display:block;}
-  .mo-d{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;min-height:40px;border-radius:10px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    font-size:13px;font-weight:700;color:var(--text);}
-  .mo-d i{display:flex;gap:2px;height:5px;}
-  .mo-d i u{display:block;width:5px;height:5px;border-radius:50%;}
-  .mo-d.h1{background:color-mix(in srgb,var(--accent) 16%,var(--field));} .mo-d.h2{background:color-mix(in srgb,var(--accent) 30%,var(--field));}
-  .mo-d.h3{background:color-mix(in srgb,var(--accent) 48%,var(--field));}
-  .mo-d.fut{opacity:.6;}
-  .mo-d.td{box-shadow:0 0 0 2px var(--accent);}
-  .mo-d:focus-visible,.mo-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   /* сторінка місії */
   .mo-mp{position:fixed;inset:0;z-index:1150;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:jnIn .2s ease-out;}
@@ -8162,11 +7795,6 @@
   .mo-ta{box-sizing:border-box;width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.45;color:var(--text);background:var(--field);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;}
   .mo-ta:focus{outline:2px solid var(--accent);outline-offset:0;}
-
-  /* ── календар Планера (49-calendar.js): ★ подія і • платіж у клітинці, шторка дня ── */
-  .mo-d{position:relative;}
-  .mo-d .mo-ev{position:absolute;top:2px;right:4px;font-style:normal;font-size:9px;line-height:1;color:#f5b73b;}
-  .mo-d .mo-pay{position:absolute;top:5px;left:5px;width:5px;height:5px;border-radius:50%;background:#34c77b;}
   .cal-ov .jn-ed{gap:12px;}
   .cal-sec{display:flex;flex-direction:column;gap:6px;}
   .cal-sh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
@@ -8210,49 +7838,9 @@
   .sub-add input{flex:1;min-width:0;min-height:46px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 15px inherit;font-family:inherit;}
   .sub-add button{all:unset;box-sizing:border-box;cursor:pointer;width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:20px;font-weight:800;}
   .sub-add input:focus{outline:2px solid var(--accent);outline-offset:1px;}
-  /* «Весь день» над сіткою годин і нотатка під нею (Журнал → День) */
-  .cal-allday{display:flex;align-items:flex-start;gap:10px;margin:4px 0 10px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);}
-  .cal-ad-l{flex:none;padding-top:7px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
-  .cal-ad-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;}
-  .cal-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border-radius:99px;
-    font-size:13px;font-weight:800;color:var(--text);border:1px solid var(--line);background:var(--field);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  button.cal-chip{cursor:pointer;}
-  .cal-chip.ev{border-color:color-mix(in srgb,#f5b73b 55%,var(--line));background:color-mix(in srgb,#f5b73b 14%,var(--field));}
-  .cal-chip.pay{border-color:color-mix(in srgb,#5b8def 50%,var(--line));background:color-mix(in srgb,#5b8def 12%,var(--field));font-variant-numeric:tabular-nums;}
-  .cal-chip.pay.in{border-color:color-mix(in srgb,#34c77b 50%,var(--line));background:color-mix(in srgb,#34c77b 12%,var(--field));}
-  .cal-chip.add{color:var(--muted);border-style:dashed;background:transparent;}
-  .cal-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .cal-notecard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;
-    background:var(--card);border:1px solid var(--line);color:var(--text);}
-  .cal-notecard.empty{border-style:dashed;}
-  .cal-nc-h{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
-  .cal-nc-t{font-size:15px;font-weight:600;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;}
-  .cal-notecard.empty .cal-nc-t{color:var(--muted);}
-  .cal-notecard:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  /* цілі тижня (Журнал → Тиждень) */
-  .wgo{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
-  .wgo-r{display:flex;gap:8px;align-items:stretch;}
-  .wgo-m{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px;border-radius:14px;
-    background:var(--card);border:1px solid var(--line);color:var(--text);}
-  .wgo-t{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .wgo-t b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wgo-t small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wgo-v{align-self:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
-  .wgo-r.ok .wgo-v{color:#34c77b;}
-  .wgo-bar{grid-column:1/-1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;}
-  .wgo-bar i{display:block;height:100%;border-radius:inherit;background:var(--c);}
-  .wgo-r.ok .wgo-bar i{background:#34c77b;}
-  .wgo-p{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:52px;border-radius:14px;display:grid;place-items:center;font-size:15px;font-weight:800;
-    color:var(--text);background:var(--field);border:1.5px solid var(--c);}
-  .wgo-m:focus-visible,.wgo-p:focus-visible,.wgo-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .wgo-add{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:0;text-transform:none;}
-  .wgo-n{display:flex;align-items:center;gap:16px;}
-  .wgo-n button{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--field);border:1px solid var(--line);color:var(--text);}
-  .wgo-n b{min-width:32px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;}
   .mo-mp-num{all:unset;cursor:pointer;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);}
   .mo-mp-num:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  /* ============ ПРИЗИ І СКАРБНИЧКА (44-prizes.js): значок у Журналі, смужка, баночки, суми ============ */
-  .jn-top-r{display:flex;align-items:center;gap:6px;flex:none;}
+
   .pz-pill{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:800;color:#2a1c00;border-radius:999px;padding:7px 11px;min-height:20px;
     background:linear-gradient(135deg,#ffd166,#f0b429);box-shadow:0 4px 14px rgba(240,180,41,.3);}
   .pz-pill:focus-visible,.pz-strip:focus-visible,.pz-jar:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -8290,92 +7878,9 @@
   .pz-chips button{all:unset;cursor:pointer;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;font-weight:800;
     background:var(--field);color:var(--text);border:1px solid var(--line);}
   .pz-sel{box-sizing:border-box;width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px;}
-  .mo-bar.sv i{background:#f0b429;}
   .wal-split{display:flex;justify-content:flex-start;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px;}
   .wal-split b{color:var(--text);font-variant-numeric:tabular-nums;}
   @media (prefers-reduced-motion:reduce){.pz-jb i{transition:none;}}
-  /* ============ БАЗА ЦІЛЕЙ · вкладка «Рік» (45-year.js): таблиця року (широкий екран) і матриця + картки (телефон) ============ */
-  .yr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
-  .yr-yn{display:flex;align-items:center;gap:6px;}
-  .yr-yn b{font-size:24px;font-weight:800;color:var(--text);min-width:64px;text-align:center;font-variant-numeric:tabular-nums;}
-  .yr-yn>button:not(.mo-now){all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;font-size:22px;color:var(--text);
-    background:var(--card);border:1px solid var(--line);border-radius:50%;box-sizing:border-box;}
-  .yr-filt{display:flex;gap:6px;flex-wrap:wrap;}
-  .yr-filt button{all:unset;cursor:pointer;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;font-size:13px;font-weight:800;
-    color:var(--muted);background:var(--card);border:1px solid var(--line);}
-  .yr-filt button.on{background:var(--text);color:var(--bg,#0b0f17);border-color:var(--text);}
-  .yr-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;}
-  .yr-kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;}
-  .yr-kpi small{display:block;font-size:12px;color:var(--muted);font-weight:700;}
-  .yr-kpi b{font-size:20px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
-
-  /* таблиця року */
-  .yr-tbl{display:grid;grid-template-columns:minmax(180px,1.3fr) repeat(4,minmax(0,1fr)) minmax(130px,.9fr) minmax(120px,.8fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;}
-  .yr-th{padding:9px 10px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:var(--bg-2,var(--card));border-bottom:1px solid var(--line);border-right:1px solid var(--line);}
-  .yr-th.cur{color:var(--text);background:color-mix(in srgb,var(--accent) 12%,var(--card));}
-  .yr-mn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:9px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-width:0;}
-  .yr-mn:hover{background:color-mix(in srgb,var(--c) 7%,transparent);}
-  .yr-em{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--c) 25%,var(--field));}
-  .yr-mn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
-  .yr-mn b{font-size:14px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .yr-mn small{font-size:12px;color:var(--muted);}
-  .yr-pg{display:block;height:5px;border-radius:3px;background:var(--field);overflow:hidden;}
-  .yr-pg u{display:block;height:100%;background:var(--c);}
-  .yr-cell{padding:8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;}
-  .yr-cell.cur{background:color-mix(in srgb,var(--accent) 5%,transparent);}
-  .yr-cell.over{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 2px var(--accent);}
-  .yr-mute{color:var(--muted);}
-  .yr-lv{all:unset;box-sizing:border-box;cursor:pointer;display:block;max-width:100%;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:700;color:var(--text);
-    background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .yr-lv[draggable]{cursor:grab;}
-  .yr-lv.ok{opacity:.6;text-decoration:line-through;}
-  .yr-lv.late{border-left-color:#e8930c;color:#e8930c;}
-  .yr-lv.drag{opacity:.4;}
-  .yr-lv:focus-visible,.yr-add:focus-visible,.yr-mx-c:focus-visible,.yr-mx-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .yr-add{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-height:26px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:14px;font-weight:800;}
-  .yr-add.wide{min-height:34px;padding:0 12px;font-size:13px;}
-  .yr-pz{all:unset;cursor:pointer;display:flex;gap:7px;align-items:center;min-width:0;}
-  .yr-pz>span:first-child{font-size:18px;flex:none;}
-  .yr-pz>span:nth-child(2){display:flex;flex-direction:column;min-width:0;}
-  .yr-pz b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .yr-pz small{font-size:11px;color:var(--muted);}
-  .yr-fold{all:unset;cursor:pointer;color:var(--text);font-weight:700;font-size:12px;}
-
-  /* телефон: матриця + картки */
-  .yr-mx-card{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;margin-bottom:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);}
-  .yr-mx-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:12px;font-weight:800;
-    color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
-  .yr-mx-h span:last-child{text-transform:none;letter-spacing:0;font-size:13px;color:var(--text);}
-  .yr-mx{display:grid;grid-template-columns:minmax(74px,.9fr) repeat(4,minmax(0,1fr));gap:5px;align-items:center;}
-  .yr-mx-q{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:5px 0;border-radius:8px;}
-  .yr-mx-q.now{color:var(--text);}
-  .yr-mx-q.on{background:var(--accent);color:#fff;}
-  .yr-mx-n{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .yr-mx-c{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;border-radius:9px;background:var(--field);display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;padding:4px;}
-  .yr-mx-c.on{box-shadow:inset 0 0 0 1.5px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--field));}
-  /* стан віхи — ФОРМОЮ, колір — лише колір місії (12.10.2026: виконана віха Shopify була помаранчева, як «прострочено» в легенді)
-     ✓ у колі — взято · порожнє коло — план · червоне «!» — прострочено */
-  .yr-mx-c i,.yr-leg i{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;box-sizing:border-box;font-style:normal;font-size:8px;font-weight:900;line-height:1;}
-  .yr-mx-c i.ok{background:var(--c);color:#fff;} .yr-mx-c i.ok::after,.yr-leg i.ok::after{content:'✓';}
-  .yr-mx-c i.p{border:1.5px solid var(--c);}
-  .yr-mx-c i.l,.yr-leg i.l{border:1.5px solid #e5484d;color:#e5484d;background:transparent;} .yr-mx-c i.l::after,.yr-leg i.l::after{content:'!';}
-  .yr-mx-c small{font-size:9px;color:var(--muted);font-weight:800;}
-  .yr-leg{display:flex;gap:12px;font-size:11px;color:var(--muted);font-weight:700;}
-  .yr-leg span{display:flex;gap:5px;align-items:center;}
-  .yr-leg i.ok{background:var(--muted);color:var(--bg);} .yr-leg i.p{border:1.5px solid var(--muted);}
-  .yr-late{font-style:normal;font-size:11px;font-weight:800;color:#e8930c;margin-left:4px;}
-  .yr-qbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
-  .yr-qbar button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;justify-content:center;border-radius:12px;
-    background:var(--field);font-size:14px;font-weight:800;color:var(--muted);}
-  .yr-qbar button small{font-size:11px;font-weight:700;}
-  .yr-qbar button.now{color:var(--text);}
-  .yr-qbar button.on{background:var(--accent);color:#fff;}
-  .yr-pc{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:12px 13px;border-radius:18px;
-    background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card) 72%);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));}
-  .yr-pc .mo-c-t{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;}
-  .yr-pc-lv{display:flex;gap:6px;flex-wrap:wrap;}
-  .yr-pc-lv .yr-lv{border-radius:999px;border-left:0;padding:6px 11px;}
-  .yr-pc-lv .yr-lv.late{background:color-mix(in srgb,#e8930c 18%,var(--card));}
   /* ============ ГАМАНЕЦЬ ГЕРОЯ (46-wallet.js): картка, кільця місяця, операції з місіями, гроші місій ============ */
   .wl-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;border-radius:24px;color:#fff;margin-bottom:10px;
     background:linear-gradient(135deg,#3a4cff,#7f8cff 48%,#c48cff);box-shadow:0 14px 30px rgba(90,100,255,.3);}
@@ -8771,7 +8276,6 @@
   .rl-offer-b button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;min-height:44px;padding:0 8px;display:grid;place-items:center;border-radius:13px;font-size:14px;font-weight:800;
     color:var(--text);background:var(--field,rgba(127,127,127,.12));}
   .rl-offer-b button.y{background:var(--accent);color:#fff;}
-  .rl-card{padding:14px;border-radius:20px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 20%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));}
   .rl-disc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin:10px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);}
   .rl-disc>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;}
   .rl-disc b{font-size:15px;font-weight:800;color:var(--text);} .rl-disc small{font-size:13px;color:var(--muted);} .rl-disc>i{font-style:normal;color:var(--muted);font-size:20px;}
@@ -8812,17 +8316,9 @@
   .rl-pr-n b{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .rl-pr-n small{font-size:12px;color:var(--muted);}
   .rl-pr>b{flex:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;} .rl-pr>b.in{color:var(--hab,#34c77b);} .rl-pr>b.out{color:var(--text);}
   .rl-pr.ok .rl-pr-d{background:color-mix(in srgb,#34c77b 25%,transparent);color:#34c77b;} .rl-pr.ok .rl-pr-n small{color:#34c77b;}
-  /* фінансові звички і «Школа грошей» (49-finlit.js) */
-  .fl-rev{padding:14px;border-radius:20px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,#7f8cff 18%,var(--card)),var(--card));border:1px solid var(--line);}
-  .fl-rev.good{background:linear-gradient(135deg,color-mix(in srgb,#34c77b 20%,var(--card)),var(--card));}
-  .fl-rev-h{display:flex;align-items:center;gap:8px;} .fl-rev-h span{font-size:18px;} .fl-rev-h b{flex:1;font-size:15px;font-weight:800;color:var(--text);}
-  .fl-rev-h button{all:unset;cursor:pointer;width:44px;height:36px;display:grid;place-items:center;margin:-8px -8px -8px 0;color:var(--muted);}
-  .fl-rev-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;}
-  .fl-rev-k span{display:flex;flex-direction:column;gap:1px;} .fl-rev-k small{font-size:11px;color:var(--muted);font-weight:700;} .fl-rev-k b{font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
   .fl-rev-bar{position:relative;height:8px;border-radius:9px;background:var(--field,rgba(127,127,127,.18));overflow:visible;}
   .fl-rev-bar i{display:block;height:100%;border-radius:inherit;background:#34c77b;}
   .fl-rev-bar u{position:absolute;top:-3px;width:2px;height:14px;background:var(--text);opacity:.5;}
-  .fl-rev p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--text);}
   .fl-cush{padding:13px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;display:flex;flex-direction:column;gap:7px;}
   .fl-cush-h{display:flex;align-items:center;gap:8px;} .fl-cush-h span{font-size:20px;} .fl-cush-h b{flex:1;font-size:15px;font-weight:800;color:var(--text);} .fl-cush-h small{font-size:12px;color:var(--muted);}
   .fl-cush-n{display:flex;flex-direction:column;gap:1px;} .fl-cush-n b{font-size:22px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;} .fl-cush-n small,.fl-cush-e{font-size:13px;color:var(--muted);}
@@ -9678,78 +9174,12 @@
   /* ============ «Мій рік» · вкладка «Рік» Журналу і картка на «Дні» (57-my-plan.js) ============
      Яскраве лише одне — Точка Б з фото мрії. Решта — тихі картки на токенах. */
   .mr{display:flex;flex-direction:column;gap:12px;max-width:1100px;}
-  .mr-sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px;}
-  .mr-sec:first-child{margin-top:0;}
-  .mr-sec b{font-size:19px;font-weight:800;color:var(--text);}
-  .mr-sec span{font-size:13px;color:var(--muted);}
-
-  /* Точка Б */
-  .mr-b{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;width:100%;padding:18px;
-    border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--dp-shadow-s,none);}
-  .mr-b.ph{min-height:260px;justify-content:flex-end;background-size:cover;background-position:center;border-color:transparent;}
-  .mr-b.ph::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 15%,rgba(0,0,0,.78));}
-  .mr-b>*{position:relative;}
-  .mr-b-t{font-size:17px;font-weight:700;line-height:1.45;color:var(--text);white-space:pre-line;}
-  .mr-b-f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);}
-  .mr-b em{font-style:normal;font-weight:800;color:var(--accent);}
-  .mr-b.ph .mr-b-t,.mr-b.ph em{color:#fff;}
-  .mr-b.ph .mr-b-f{color:rgba(255,255,255,.85);}
-  .mr-b.empty{border-style:dashed;box-shadow:none;gap:6px;}
-  .mr-b.empty b{font-size:17px;color:var(--text);}
-  .mr-b.empty span{font-size:14px;line-height:1.5;color:var(--muted);}
-  .mr-b.empty em{margin-top:6px;}
-
-  /* Цілі плитками */
-  .mr-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   @media (min-width:700px){ .mr-tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));} }
-  .mr-tile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;min-height:184px;padding:14px;border-radius:20px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--text);
-    background:color-mix(in srgb,var(--c) 20%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));box-shadow:var(--dp-shadow-s,none);}
-  .mr-tile.ph{color:#fff;background-size:cover;background-position:center;border-color:transparent;}
-  .mr-tile.ph::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.72));}
-  .mr-tile>*{position:relative;}
-  .mr-tile small{font-size:12px;font-weight:700;opacity:.85;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .mr-tb{display:flex;flex-direction:column;gap:8px;}
-  .mr-tb b{font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:break-word;}
   .mr-pg{display:block;height:5px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,currentColor 20%,transparent);}
   .mr-pg u{display:block;height:100%;border-radius:5px;background:var(--c);}
-  .mr-tile.ph .mr-pg u{background:#fff;}
-  .mr-meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;opacity:.85;}
-  .mr-tile.add{align-items:center;justify-content:center;gap:4px;color:var(--accent);background:transparent;border:1px dashed var(--line);box-shadow:none;}
-  .mr-tile.add span{font-size:32px;font-weight:300;line-height:1;}
-  .mr-tile.add b{font-size:15px;font-weight:800;}
-
-  /* Календар року: 4 чверті від сьогодні */
-  .mr-cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--dp-shadow-s,none);}
-  @media (min-width:700px){ .mr-cal{grid-template-columns:repeat(4,minmax(0,1fr));} }   /* телефон — 2×2, щоб слова не рвались */
-  .mr-q{display:flex;flex-direction:column;gap:5px;padding:8px 6px;border-radius:12px;min-width:0;}
-  .mr-q.now{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent);}
-  .mr-q>b{font-size:12px;font-weight:800;color:var(--text);}
-  .mr-q>small{font-size:11px;font-weight:700;color:var(--muted);margin-top:-4px;}
-  .mr-q.now>small{color:var(--accent);}
-  .mr-lv{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:7px 6px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;color:var(--text);
-    background:color-mix(in srgb,var(--c) 22%,transparent);overflow-wrap:break-word;min-height:32px;}
-  .mr-lv.ok{opacity:.6;}
-  .mr-none{font-size:12px;color:var(--muted);padding:6px;}
+  @media (min-width:700px){ .mr-cal{grid-template-columns:repeat(4,minmax(0,1fr));} }
   .mr-link{all:unset;box-sizing:border-box;cursor:pointer;align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:800;color:var(--accent);}
   .mr-b:focus-visible,.mr-tile:focus-visible,.mr-lv:focus-visible,.mr-link:focus-visible,.mr-day button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-
-  /* картка «Мій рік» на «Дні» */
-  .mr-day{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;cursor:pointer;margin-bottom:12px;
-    background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));box-shadow:var(--dp-shadow-s,none);}
-  .mr-day>small{font-size:12px;font-weight:800;color:var(--accent);}
-  .mr-day>b{font-size:17px;font-weight:800;line-height:1.35;color:var(--text);}
-  .mr-day-s{font-size:14px;line-height:1.5;color:var(--muted);}
-  .mr-day-gs{display:flex;flex-direction:column;gap:8px;}
-  .mr-day-g{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text);}
-  .mr-day-g i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;}
-  .mr-day-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .mr-day-g em{font-style:normal;font-size:13px;color:var(--muted);}
-  .mr-day-f{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);}
-  .mr-day-btns{display:flex;flex-wrap:wrap;gap:8px;}
-  .mr-day-btns button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:12px;
-    font-size:14px;font-weight:800;background:var(--accent);color:#fff;}
-  .mr-day-btns button.ghost{background:transparent;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));}
 
   /* ── сторінка цілі (етап 2): повноекранна, як .mo-mp — шторки jnOverlay/actionSheet лягають над нею ── */
   .mr-gp{position:fixed;inset:0;z-index:1150;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:jnIn .2s ease-out;}
@@ -9820,22 +9250,6 @@
   .mr-ng-main[aria-checked="true"] i::after{transform:translateX(18px);}
   .mr-ng-cols button:focus-visible,.mr-ng-main:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   @media (prefers-reduced-motion:reduce){ .mr-ng-main i,.mr-ng-main i::after{transition:none;} }
-
-  /* ── «Гроші на цілі» і «Правила року» (етап 4) ── */
-  .mr-money,.mr-rules{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--dp-shadow-s,none);}
-  .mr-money .mr-pg{background:color-mix(in srgb,var(--text) 10%,transparent);}
-  .mr-money .mr-pg u{background:var(--accent);}
-  .mr-money-rows{display:flex;flex-direction:column;}
-  .mr-money-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--text);border-top:1px solid var(--line);}
-  .mr-money-r:first-child{border-top:0;}
-  .mr-money-r i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none;}
-  .mr-money-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .mr-money-r em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;}
-  .mr-money-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:var(--text);}
-  .mr-money-f b{font-size:16px;color:var(--accent);}
-  .mr-rule{all:unset;box-sizing:border-box;cursor:pointer;display:block;min-height:44px;padding:11px 0;font-size:15px;line-height:1.45;color:var(--text);border-top:1px solid var(--line);overflow-wrap:break-word;}
-  .mr-rule:first-child{border-top:0;}
-  .mr-money-r:focus-visible,.mr-rule:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* ════════ Полотно папки (18.11.2026, 61-folder-canvas.js) — «Тихе скло» ════════ */
   #scr-page.fh-v-canvas #pgAddBlock{display:none !important;}
   .fh-v-canvas .fhp-row{display:none;}            /* фільтри «Усе · Завдання…» — для чату; на полотні видно все */
@@ -11331,6 +10745,32 @@
       max-height:calc(100% - 140px);overflow:auto;}
     body.ai-open .undo-toast{bottom:calc(140px + env(safe-area-inset-bottom));}
   }
+  /* ── пакет 2 «Ефекти» (09.12.2026): «думає…», кроки, курсор, «↧ У «…»» ── */
+  @keyframes aiShim{0%{background-position:-220px 0}100%{background-position:220px 0}}
+  @keyframes aiPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+  @keyframes aiDive{0%{transform:none;opacity:1}45%{transform:scale(.95) translateY(6px);opacity:.35}100%{transform:none;opacity:1}}
+  .aiscr .ai-think{background:linear-gradient(90deg,var(--muted) 0%,var(--muted) 38%,var(--accent) 50%,var(--muted) 62%,var(--muted) 100%);
+    background-size:440px 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiShim 1.5s linear infinite;font-weight:700;}
+  .aiscr .ai-pop{display:inline-block;font-style:normal;animation:aiPop .35s ease-out both;}
+  .aiscr .ai-dive{animation:aiDive .6s ease-in-out;}
+  html.t-flat .aiscr .ai-cursor{width:2px;height:17px;border-radius:1px;vertical-align:-3px;background:var(--accent);}
+  /* картка кроків: кольори були під темну тему (#c3cbff) і на світлій ледве читались */
+  .aiscr .ai-trace .tr-h{font-size:11px;color:var(--muted);}
+  .aiscr .ai-trace .tr-h i{color:var(--accent);}
+  .aiscr .ai-trace .tr-st{font-size:13px;color:var(--text);}
+  .aiscr .ai-trace .tr-st .n{color:var(--muted);background:var(--card-2,rgba(127,127,127,.12));}
+  html.t-flat .aiscr .tr-st .ok{color:#1f8a4c;}
+  html.fq-dark .aiscr .tr-st .ok{color:#3ddc97;}
+  .aiscr .ai-msgact .ai-tofk{color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);font-weight:800;}
+  .aiscr .ai-msgact.ai-saved{align-items:center;}
+  .ai-savedchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;
+    background:color-mix(in srgb,#1f8a4c 13%,transparent);color:#17703c;font-size:13px;font-weight:800;}
+  html.fq-dark .ai-savedchip{color:#6fd59a;}
+  .aiscr .ai-msgact.ai-saved button{color:var(--text);text-decoration:underline;font-weight:700;}
+  @media (prefers-reduced-motion:reduce){
+    .aiscr .ai-think{animation:none;background:none;color:var(--muted);}
+    .aiscr .ai-pop,.aiscr .ai-dive{animation:none;}
+  }
   /* «Питати / Авто» у меню (телефон) */
   .ai-more .ai-mode{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--card-2,rgba(127,127,127,.12));}
   .ai-more .ai-mode button,html.t-flat .aiscr .ai-more .ai-mode button{min-height:40px;justify-content:center;border-radius:9px;background:transparent;font-weight:700;color:var(--muted);}
@@ -12715,12 +12155,6 @@
     <div class="ch-composer" id="chComposer"></div>
   </section>
 
-  <section class="screen" id="scr-journal">
-    <div class="top">
-      <div class="brand"><div class="logo">🛡️</div><div><h1>Журнал героя</h1><span id="jnSub">твої місії</span></div></div>
-    </div>
-    <div id="jnBody"></div>
-  </section>
   <!-- «План»: новий планер (65-plan.js, 42-plan.css) -->
   <section class="screen" id="scr-plan"><div id="pnBody"></div></section>
   <!-- «Мій рік» — планер із Карти бажань (66-year-planner.js) -->
@@ -16573,7 +16007,6 @@
   function workBack(){
     try{
       if(workFrom==='scr-page'&&workOrigin&&workOrigin!=='work'&&folders[workOrigin]){ goFolder(workOrigin); return; }
-      if(workFrom==='scr-journal'&&typeof goJournal==='function'){ goJournal(); return; }
       if(workFrom==='scr-more'&&window.goMore){ window.goMore(); return; }
       if(workFrom==='scr-home'){ goHome(); return; }
     }catch(_){}
@@ -16670,14 +16103,13 @@
       try{ if(typeof ypHomeHint==='function') ypHomeHint(); }catch(_){} }   // підпис банера: «Мій рік · ще N кроків» (66-year-planner.js)
     if(id==='scr-finance'){ const nf=document.getElementById('navFinance'); if(nf) nf.classList.add('on'); }
     if(id==='scr-world'){ const nw=document.getElementById('navWorld'); if(nw) nw.classList.add('on'); }
-    if(id==='scr-journal'){ const nj=document.getElementById('navJournal'); if(nj) nj.classList.add('on'); }
-    // перемикач періоду — у Журналі і на «Рік» (Горизонт), щоб повертатись одним тапом
-    { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=!(id==='scr-journal'||id==='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(id==='scr-goals'?'year':null); } }
+    // перемикач періоду на «Цілях» — швидкий перехід у вкладки Планера (День · Тиждень · Місяць · Рік)
+    { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=(id!=='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(); } }
     // Горизонт («Рік») і старий Планер тепер частина Журналу — світиться «Журнал»
     if(id==='scr-goals'||id==='scr-planner'||id==='scr-plan'){ const nj=document.getElementById('navJournal'); if(nj) nj.classList.add('on'); }
     if(id==='scr-more'||id==='scr-projects'||id==='scr-work'){ const nmr=document.getElementById('navMore'); if(nmr) nmr.classList.add('on'); }
     // синхронізація десктопного сайдбару
-    const dmap={'scr-journal':'journal','scr-home':'home','scr-goals':'journal','scr-projects':'projects',
+    const dmap={'scr-home':'home','scr-goals':'journal','scr-projects':'projects',
                 'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'home','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
     const dkey=dmap[id]||'home';
     document.querySelectorAll('.dsb-i').forEach(b=>b.classList.toggle('on', b.dataset.dnav===dkey));
@@ -19431,7 +18863,7 @@
     if(curLocked()&&code!==mainCur()){ try{ plToast('У Гаманці вже є записи в '+curSym()+' — головну валюту не міняємо'); }catch(_){} return; }
     try{ localStorage.setItem('main_cur',code); }catch(_){}
     try{ prefSet('main_cur',code); }catch(_){}
-    try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} 
   }
   /* ════ Зміна головної валюти, коли записи вже є (етап 4 валют, 01.12.2026, рішення «Б») ════
      Суми НЕ перераховуються: усе, що було в головній валюті (₴), отримує позначку cur:'UAH' і стає окремим балансом
@@ -19462,7 +18894,7 @@
     try{ prefSet('main_cur',code); }catch(_){}
   }
   function curMvSaveAll(){ saveFinOps(); saveEnvelopes(); saveRecurring(); try{ saveGoals(); }catch(e){ console.error('curMv saveGoals',e); } }
-  function curMvRerender(){ try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
+  function curMvRerender(){ try{ renderFinance(); }catch(_){} try{ renderDashboard(); }catch(_){}  try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
   // дорога «Б»: повертає {n} або {why}
   function curChangeMove(to){
     const from=mainCur();
@@ -20462,7 +19894,7 @@
     aiSheetClose();
     try{ renderGoals(); }catch(_){}
     try{ window.platform.haptic('medium'); }catch(_){}
-    try{ if(typeof jnRender==='function') jnRender(); }catch(_){}   // Журнал одразу бачить нові місії (раніше — «Ще нема місій» до переходу на іншу вкладку)
+       // Журнал одразу бачить нові місії (раніше — «Ще нема місій» до переходу на іншу вкладку)
     try{ plToast('✨ Створено: '+nG+' '+pluralUk(nG,'ціль','цілі','цілей')+' · '+nS+' '+pluralUk(nS,'розклад','розклади','розкладів')+' · '+nE+' '+pluralUk(nE,'конверт','конверти','конвертів')); }catch(_){}
     // прийшли з майстра «Старт гри» (крок 4) — повертаємось туди, а не губимо майстра; позначка живе 10 хв
     { const t=+window.__jnStartBack||0; window.__jnStartBack=0; if(t&&Date.now()-t<600000&&typeof jnStart==='function') setTimeout(()=>{ try{ jnStart(4); }catch(_){} },400); }
@@ -21187,8 +20619,6 @@
   function plRerender(){
     // новий екран «План» (65-plan.js), якщо відкритий
     if(typeof pnIsOpen==='function' && pnIsOpen()){ pnRender(); return; }
-    // Планер у Журналі: перемальовуємо Журнал (вкладка сама знає, що показати)
-    const js=document.getElementById('scr-journal'); if(js && js.classList.contains('active') && typeof jnRender==='function'){ jnRender(); return; }
     renderGoalsTab();   // сама нічого не робить, якщо вкладки Цілей нема
   }
 
@@ -22551,7 +21981,7 @@
     backlog:{k:'backlog',name:'Беклог',e:'📥'}, goals:{k:'goals',name:'Цілі',e:'🎯'},
     finance:{k:'fin',name:'Гаманець',e:'💰'}, folders:{k:'folders',name:'Папки',e:'🗂'},
     diary:{k:'diary',name:'Щоденник',e:'📓'}, vision:{k:'vision',name:'Візія',e:'🔭'},
-    journal:{k:'journal',name:'Журнал героя',e:'🛡️'},
+    journal:{k:'journal',name:'Історія днів',e:'🛡️'},
     wishes:{k:'wishes',name:'Карта бажань',e:'✨'}
   };
   function aiTraceReadMeta(what,inp){
@@ -26576,8 +26006,8 @@
      відповіді (тап розгортає), полиця розділів і цифри ── */
   function aiTraceLiveHTML(){
     if(!aiTrace||!aiTrace.steps.length) return '';
-    return `<div class="ai-trace"><div class="tr-h">Флоу працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
-      +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')
+    return `<div class="ai-trace"><div class="tr-h">${esc(FLOW_PETS[petCur()].name)} працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
+      +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx${s.run?' ai-think':''}">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok ai-pop">✓</span>'}</div>`).join('')
       +`</div>`;
   }
   /* рядок сліду: «⚡ 2 кроки», тап — розгорнути кроки */
@@ -26651,6 +26081,8 @@
     el.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>aiTplStart(+b.dataset.tpl));
     // саме повідомлення беремо зараз, при малюванні: між показом і тапом історія могла стиснутись і номери зсунутись (рецензія безпеки)
     el.querySelectorAll('[data-tofold]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.tofold]; b.onclick=()=>aiToFolderPick(msg); });
+    el.querySelectorAll('[data-tofoldk]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.tofoldk], k=b.dataset.k; b.onclick=()=>aiSaveTo(msg,k,b); });
+    el.querySelectorAll('[data-unsave]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.unsave]; b.onclick=()=>aiUnsave(msg); });
     const hs=el.querySelector('#aiHamStagePet');
     if(hs){ hs.onclick=()=>aiHamWakeFrom(hs); aiHamRotStart(); }
   }
@@ -26676,12 +26108,70 @@
     if(!keys.length){ plToast('Ще нема папок — створи першу на Огляді'); return; }
     actionSheet({ title:'Зберегти відповідь у папку', sub:'ляже записом у кінець папки', items:keys.slice(0,30).map(k=>({
       ic:esc((folders[k].emoji||'📁').trim()||'📁'), label:folders[k].name||'Папка', sub:k===aiMentorFk?'цей чат':'',
-      onClick:async()=>{
-        const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
-        if(!blocks.length) return;
-        const r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human'});
-        if(r&&r.ok) try{ window.platform.haptic('success'); }catch(_){}
-      }}))});
+      onClick:()=>aiSaveTo(m,k,null)}))});
+  }
+  /* ── здогадка папки й «✓ У «…» · Скасувати» (пакет 2 «Ефекти», 09.12.2026) ──
+     Без запиту до ШІ: папка цього чату → папка, яку названо у відповіді чи в питанні перед нею.
+     Лише пропонує — «інша…» поруч відкриває повний список. Запис — те саме ядро (block.add від людини);
+     «Скасувати» тут, на місці кнопки, тому загальний тост ядра не дублюємо (undo:false, wantUndo:true).
+     Що вже збережено — памʼятаємо лише на цей сеанс (WeakMap): у сховище нічого нового не пишемо. */
+  const AI_SAVE_MIN=80;
+  const aiSaved=new WeakMap();
+  function aiSaveKeys(){ let keys=[]; try{ keys=orderedFolderKeys().filter(k=>k!=='fin'&&k!=='work'&&folders[k]&&folderVisible(k)); }catch(_){} return keys; }
+  const aiNameNorm=t=>String(t||'').toLowerCase().replace(/[ʼ'’`]/g,"'");
+  function aiFolderGuess(m,mi){
+    const keys=aiSaveKeys(); if(!keys.length) return '';
+    if(aiMentorFk&&keys.includes(aiMentorFk)) return aiMentorFk;
+    let q=''; for(let i=mi-1;i>=0;i--){ const x=aiChatMsgs[i]; if(x&&x.role==='user'){ q=String(x.content||''); break; } }
+    const hay=aiNameNorm(aiStreamText(m.content)+' '+q);
+    let best='', bestN=0;
+    keys.forEach(k=>{
+      const nm=aiNameNorm(folders[k].name).trim(); if(nm.length<3) return;
+      const stem=nm.length>5?nm.slice(0,-1):nm;   // «здоровʼя» ловить і «здоровʼю», «навчання» — «навчанні»
+      let n=0, i=0; while((i=hay.indexOf(stem,i))>=0){ n++; i+=stem.length; }
+      if(n>bestN){ best=k; bestN=n; }
+    });
+    return best;
+  }
+  function aiSaveRowHTML(m,mi){
+    const sv=aiSaved.get(m);
+    if(sv&&sv.pending) return `<div class="ai-msgact"><span class="ai-dots ai-think">Зберігаю…</span></div>`;
+    if(sv) return `<div class="ai-msgact ai-saved" role="status"><span class="ai-savedchip"><i class="ai-pop" aria-hidden="true">✓</i> У «${esc(sv.name)}»</span>${sv.undo?`<button type="button" data-unsave="${mi}">Скасувати</button>`:''}</div>`;
+    const g=aiFolderGuess(m,mi);
+    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
+    const nm=folders[g].name||'Папка';
+    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="Зберегти відповідь у папку «${esc(nm)}»">↧ У «${esc(nm)}»</button><button type="button" data-tofold="${mi}" aria-label="Зберегти в іншу папку">інша…</button></div>`;
+  }
+  function aiRenderKeepScroll(){
+    const b=document.getElementById('aiChatBody'), top=b?b.scrollTop:0;
+    aiRenderBody();
+    const b2=document.getElementById('aiChatBody'); if(b2) b2.scrollTop=top;
+  }
+  async function aiSaveTo(m,k,btn){
+    if(!m||m.role!=='assistant'||m.folderPrivate||aiSaved.has(m)) return;
+    if(!(window.Core&&typeof window.Core.run==='function')){ plToast('Не вийшло — спробуй ще раз'); return; }
+    if(!(folders[k]&&aiSaveKeys().includes(k))){ aiToFolderPick(m); return; }   // папку тим часом прибрали — даємо вибрати
+    const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
+    if(!blocks.length) return;
+    if(btn) btn.disabled=true;
+    // позначка «зберігаю» на самому повідомленні: другий швидкий тап («інша…») не запише копію в іншу папку (рецензія 09.12)
+    aiSaved.set(m,{pending:true});
+    let r=null; try{ r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human', undo:false, wantUndo:true}); }catch(err){ console.error('aiSaveTo',err); }
+    if(!(r&&r.ok)){ aiSaved.delete(m); if(btn) btn.disabled=false; return; }
+    try{ window.platform.haptic('success'); }catch(_){}
+    aiSaved.set(m,{k, name:folders[k]?folders[k].name||'Папка':'Папка', undo:r.undo||null});
+    // «пірнання»: відповідь на мить стискається й тьмяніє, далі кнопка стає «✓ У «…» · Скасувати»
+    const mi=aiChatMsgs.indexOf(m);
+    const el=mi>=0?document.querySelector('#aiChatBody .ai-msg.a[data-mi="'+mi+'"]'):null;
+    let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+    if(el&&!still){ el.classList.add('ai-dive'); setTimeout(aiRenderKeepScroll,600); }
+    else aiRenderKeepScroll();
+  }
+  function aiUnsave(m){
+    const sv=m&&aiSaved.get(m); if(!sv||sv.pending) return;
+    aiSaved.delete(m);
+    if(sv.undo){ try{ sv.undo(); }catch(err){ console.error('aiUnsave',err); } try{ plToast('Скасовано — запис прибрано з «'+sv.name+'»'); }catch(_){} }
+    aiRenderKeepScroll();
   }
   /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
   const AI_TPL=[
@@ -26770,9 +26260,12 @@
   function aiBusyHTML(){
     const m=aiChatMsgs[aiChatMsgs.length-1];
     const t=(m&&m.role==='assistant'&&m.streaming)?aiStreamText(m.content):'';
-    const st=(typeof aiAgentStatus!=='undefined'&&aiAgentStatus)?'<div class="ai-dots">'+aiAgentStatus+'</div>':'';
+    const st=(typeof aiAgentStatus!=='undefined'&&aiAgentStatus)?'<div class="ai-dots ai-think">'+aiAgentStatus+'</div>':'';
     if(t) return aiMD(t)+(st||'<i class="ai-cursor"></i>');
-    return st||'<span class="ai-dots">думаю…</span>';
+    // до першого слова й кроку — «Спарк думає…» з мерехтінням, а не порожнеча (пакет 2 «Ефекти», 09.12.2026)
+    if(st) return st;
+    if(aiTrace&&aiTrace.steps&&aiTrace.steps.length) return '';   // кроки вже видно в картці над — «думає…» не дублюємо
+    return '<span class="ai-dots ai-think">'+esc(FLOW_PETS[petCur()].name)+' думає…</span>';
   }
   /* ── слеш-меню скілів над полем вводу ── */
   function aiSlashHide(){ const s=document.getElementById('aiSlash'); if(s) s.remove(); }
@@ -27083,7 +26576,7 @@
       const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
       const cnt=aiOpsCount(pr);
       let s=m.trace?aiTraceRowHTML(m.trace):'';
-      s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
+      s+=`<div class="ai-msg a" data-mi="${mi}">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
@@ -27093,7 +26586,8 @@
       s+=`</div>`;
       if(m.trace) s+=aiShelfCardsHTML(m.trace, mi===lastTraceIdx);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
-      if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
+      // 09.12.2026 (пакет 2): лише під змістовною відповіддю; є здогадка — «↧ У «…»» одним тапом і «інша…»
+      if(!m.folderPrivate&&String(pr.text||'').trim().length>=AI_SAVE_MIN) s+=aiSaveRowHTML(m,mi);
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
     }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
@@ -32030,14 +31524,14 @@
     // ── Флоу AI ──
     { k:'ai',          cat:'ai',     c:'#9b8cff', ic:'spark',    shop:true, uk:['Флоу AI','AI-дія з цією сторінкою'],               en:['Flow AI','An AI action on this page'] },
     { k:'weekreview',  cat:'ai',     c:'#9b8cff', ic:'review',   shop:true, uk:['Огляд тижня','AI-підсумок цієї сторінки, перегенерується'], en:['Week review','AI summary of this page, regenerates'] },
-    // ── основа ──
+    // ── основа ──  (sub:true — стиль тексту: у меню «＋» окремого рядка нема, є чипи «Стиль» у меню блока ⠿ і пошук «/h1», «/маркер»)
     { k:'note',        cat:'base',   c:'#5b8def', ic:'text',     uk:['Текст','Звичайний абзац'],                                  en:['Text','A plain paragraph'] },
-    { k:'h1',          cat:'base',   c:'#f3f5f8', ic:'h1',       uk:['Заголовок 1','Великий'],                                    en:['Heading 1','Large'] },
-    { k:'h2',          cat:'base',   c:'#c7cad3', ic:'h2',       uk:['Заголовок 2','Середній'],                                   en:['Heading 2','Medium'] },
-    { k:'h3',          cat:'base',   c:'#8b93a3', ic:'h3',       uk:['Заголовок 3','Малий'],                                      en:['Heading 3','Small'] },
-    { k:'task',        cat:'base',   c:'#34c77b', ic:'task',     uk:['Завдання','Задача з галочкою'],                             en:['To-do','A task with a checkbox'] },
-    { k:'bullet',      cat:'base',   c:'#5b8def', ic:'bullet',   uk:['Маркер','Список з крапками'],                               en:['Bullet','A bulleted list'] },
-    { k:'num',         cat:'base',   c:'#9b8cff', ic:'num',      uk:['Нумерований','Список 1. 2. 3.'],                            en:['Numbered','A list 1. 2. 3.'] },
+    { k:'h1',          cat:'base', sub:true,   c:'#f3f5f8', ic:'h1',       uk:['Заголовок 1','Великий'],                                    en:['Heading 1','Large'] },
+    { k:'h2',          cat:'base', sub:true,   c:'#c7cad3', ic:'h2',       uk:['Заголовок 2','Середній'],                                   en:['Heading 2','Medium'] },
+    { k:'h3',          cat:'base', sub:true,   c:'#8b93a3', ic:'h3',       uk:['Заголовок 3','Малий'],                                      en:['Heading 3','Small'] },
+    { k:'task',        cat:'base', sub:true,   c:'#34c77b', ic:'task',     uk:['Завдання','Задача з галочкою'],                             en:['To-do','A task with a checkbox'] },
+    { k:'bullet',      cat:'base', sub:true,   c:'#5b8def', ic:'bullet',   uk:['Маркер','Список з крапками'],                               en:['Bullet','A bulleted list'] },
+    { k:'num',         cat:'base', sub:true,   c:'#9b8cff', ic:'num',      uk:['Нумерований','Список 1. 2. 3.'],                            en:['Numbered','A list 1. 2. 3.'] },
     // ── медіа ──
     { k:'photo',       cat:'media',  c:'#ff6b9d', ic:'photo',    uk:['Фото','Картинка з пристрою'],                               en:['Photo','A picture from the device'] },
     { k:'attach',      cat:'media',  c:'#4ecdc4', ic:'clip',     uk:['Вкладення','Посилання, відео, аудіо чи файл — визначає саме'], en:['Attachment','Link, video, audio or file — detected automatically'] },
@@ -39308,7 +38802,7 @@
       months, pace:ylPace({d:now.filter(m=>m.done).length, t:now.length}) };
   }
   /* ════════ «Журнал героя» (41-journal.js): персонаж, ресурси, тиждень і журнал місій ════════
-     Екран scr-journal стоїть у нижній панелі на місці «Гроші» (Гаманець — чипом на Огляді).
+     З 09.12.2026 екрана «Журнал героя» нема: тут лишились спільні помічники (цілі, рівні, редактор місії), їх використовують Планер, Цілі й Гаманець.
      Місія = звичайна ціль з goals_data (09-goals.js) з НЕОБОВʼЯЗКОВИМИ полями — старі цілі працюють як є:
        role:'main'|'side'|'wait'   status:'active'|'pause'|'archive'
        from, to — рівень «зараз» і «мета» (текст)
@@ -39402,7 +38896,7 @@
         const g=(goalsData.goals||[]).find(x=>x&&x.id===gl.id);   // поки шторка відкрита, синк міг підмінити goalsData
         if(!g){ ov.remove(); plToast('Місію змінили на іншому пристрої'); return; }
         const was=jnNumOf(g.from); g.from=String(v).slice(0,30); saveGoals(); ov.remove();
-        try{ jnRender(); }catch(_){} if(after) try{ after(); }catch(_){}
+         if(after) try{ after(); }catch(_){}
         plToast('✓ '+String(v)+' з '+String(n.to)+(was!==null&&v>was?' · +'+String(Math.round((v-was)*100)/100):''));
       };
     });
@@ -39476,7 +38970,6 @@
   let jnFocus='';   // id блоку, який людина вибрала великою карткою (лише в памʼяті)
   /* 09.10.2026: Планер переїхав у Журнал — плаваючий перемикач День · Тиждень · Місяць · Рік (варіант C).
      Стан вкладки лише в памʼяті екрана, у сховище не пишеться. */
-  let jnTab='day', jnDayDs='';
 
   // фото місії — фото мрії з Карти бажань, привʼязаної до цієї цілі; інакше '' (фон кольору місії)
   function jnMissionPhoto(gl){
@@ -39494,24 +38987,13 @@
   }
   function jnGoalById(id){ return (goalsData.goals||[]).find(g=>g&&String(g.id||g.name)===String(id))||null; }
 
-  /* 09.12.2026: екрана Журналу нема — перемальовувати нічого. Лишено порожньою, бо її ще кличуть зі старих місць (після правок у цілях, фінансах тощо). */
-  function jnRender(){}
-  // прокручується body (html — overflow:hidden), тож скидаємо всі три
-  function jnTop(){ try{ window.scrollTo(0,0); document.body.scrollTop=0; const s=jnEl('scr-journal'); if(s) s.scrollTop=0; }catch(_){} }
   // force='year' — підсвітити «Рік», коли відкрито Горизонт
-  function jnFloatRender(force){
+  /* Смужка «День · Тиждень · Місяць · Рік» на екрані «Цілі»: швидкий перехід у відповідну вкладку Планера. */
+  function jnFloatRender(){
     const f=jnEl('jnFloat'); if(!f) return;
-    const cur=force||jnTab;
     const tabs=[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік']];
-    f.innerHTML=tabs.map(([k,l])=>`<button data-jntab="${k}"${cur===k?' class="on" aria-pressed="true"':''}>${l}</button>`).join('');
-    f.querySelectorAll('[data-jntab]').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.jntab;
-      // «Рік» — сторінка «Мій рік» (57-my-plan.js); детальна «База цілей» (45-year.js) — кнопкою в ній
-      if(k==='day'&&jnTab==='day'){ jnDayDs=''; }
-      if(k==='year'&&jnTab==='year'){ mrDetail=false; }   // повторний тап «Рік» — назад до «Мого року»
-      const sj=jnEl('scr-journal'), inJ=sj&&sj.classList.contains('active');
-      jnTab=k; if(inJ) jnRender(); else goJournal(); jnTop();
-    });
+    f.innerHTML=tabs.map(([k,l])=>`<button data-jntab="${k}">${l}</button>`).join('');
+    f.querySelectorAll('[data-jntab]').forEach(b=>b.onclick=()=>{ if(typeof window.goPlanAt==='function') window.goPlanAt(b.dataset.jntab); });
   }
 
   /* «Зроблено»: та сама функція Планера, що й галочка в ньому (plCompleteBlock — звичка/крок/дохід).
@@ -39543,7 +39025,7 @@
       ov.querySelectorAll('#jnHCls [data-v]').forEach(b=>b.onclick=()=>{ cls=(cls===b.dataset.v)?'':b.dataset.v; ov.querySelectorAll('#jnHCls [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===cls)); });
       ov.querySelector('[data-jnsave]').onclick=()=>{
         h.name=String(ov.querySelector('#jnHName').value||'').trim().slice(0,40); h.cls=cls;
-        saveGoals(); ov.remove(); jnRender(); };
+        saveGoals(); ov.remove(); };
     });
   }
 
@@ -39680,12 +39162,12 @@
           sub:'Зникнуть її рівні, кроки й трекер, а з Планера — невиконані блоки місії від сьогодні. Виконані лишаться. Можна натомість перенести в архів.',
           okLabel:'Видалити', onOk:()=>{
             const cur=(goalsData.goals||[]).find(x=>x&&x.id===gl.id);
-            if(!cur){ ov.remove(); jnRender(); try{ plToast('Місію вже змінили або прибрали на іншому пристрої'); }catch(_){} return; }
+            if(!cur){ ov.remove(); try{ plToast('Місію вже змінили або прибрали на іншому пристрої'); }catch(_){} return; }
             try{ mrUnlinkWishes(cur); }catch(_){}   // усі мрії цілі (і wishId, і фото з «Мого року») знову вільні
             const p=plData(), ids=['rt_m_'+cur.id].concat(jnOtherTpls(cur).filter(t=>/^rt_ai_/.test(String(t.id))).map(t=>t.id));
             p.recurring=(p.recurring||[]).filter(t=>!(t&&ids.includes(t.id))); ids.forEach(jnClearFuture);
             goalsData.goals=goalsData.goals.filter(x=>!(x&&x.id===cur.id));
-            saveGoals(); ov.remove(); jnRender(); try{ renderGoals(); }catch(_){} try{ plToast('Місію видалено'); }catch(_){} }}); };
+            saveGoals(); ov.remove(); try{ renderGoals(); }catch(_){} try{ plToast('Місію видалено'); }catch(_){} }}); };
       }
       q('[data-jnsave]').onclick=()=>{
         pull();
@@ -39694,7 +39176,7 @@
         const tm=String(q('#jnTime').value||'18:00').split(':');
         // поки редактор був відкритий, синк з хмарою міг підмінити goalsData — беремо свіжу ціль за id
         const cur=gl?(goalsData.goals||[]).find(x=>x&&x.id===gl.id):null;
-        if(gl&&!cur){ ov.remove(); jnRender(); try{ plToast('Місію змінили на іншому пристрої — відкрий її ще раз'); }catch(_){} return; }
+        if(gl&&!cur){ ov.remove(); try{ plToast('Місію змінили на іншому пристрої — відкрий її ще раз'); }catch(_){} return; }
         const g=cur||{ id:'g_m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), steps:[], track:{}, days:{}, open:true, ms:[] };
         g.name=name; g.emoji=safeEmoji(q('#jnEmo').value,'🎯'); g.color=safeColor(d.color,JN_COLORS[0]);
         if(d.role==='main') (goalsData.goals||[]).forEach(x=>{ if(x!==g&&jnRole(x)==='main') x.role='side'; });
@@ -39734,7 +39216,7 @@
         if(isNew){ if(!Array.isArray(goalsData.goals)) goalsData.goals=[]; goalsData.goals.push(g); }
         const willOn=g.sched.dows.length&&g.sched.plan&&g.status==='active'&&g.role!=='wait';
         jnSyncRecur(g, willOn?adopt.map(t=>t.id):[], (willOn&&adopt[0]&&adopt[0].active===false)?false:undefined);
-        saveGoals(); ov.remove(); jnRender(); try{ renderGoals(); }catch(_){}
+        saveGoals(); ov.remove(); try{ renderGoals(); }catch(_){}
         try{ plToast(pzKeep?'Збережено, але приз лишився: спершу поверни гроші зі скарбнички':(isNew?'Місію додано':'Збережено')); }catch(_){}
         if(opts&&typeof opts.after==='function') setTimeout(()=>{ try{ opts.after(); }catch(_){} },300);
       };
@@ -39816,7 +39298,7 @@
           }
         } else if(step===5){
           h.started=ymdLocal(); delete h.startStep;
-          saveGoals(); ov.remove(); jnRender(); try{ plToast('Гру почато — успіхів, '+jnName()+'!'); }catch(_){} return;
+          saveGoals(); ov.remove(); try{ plToast('Гру почато — успіхів, '+jnName()+'!'); }catch(_){} return;
         }
         h.startStep=step+1;
         if(snap()!==before) saveGoals();   // нічого не змінилось — не перезаписуємо ключ цілком (крок лишиться в памʼяті)
@@ -39834,7 +39316,7 @@
       {ic:'wallet', label:'Шаблон зарплати', sub:'Як розкладати дохід по конвертах', onClick:()=>{ if(typeof rlSalaryTpl==='function') rlSalaryTpl(); }},
       {ic:'trash', label:'Скинути налаштування гри', sub:'Герой і бюджет годин; місії та історія лишаються', danger:true, onClick:()=>confirmSheet({
         title:'Скинути налаштування гри?', sub:'Скинуться імʼя героя, клас, бюджет годин і позначка старту. Місії, рівні, історія днів, енергія, гроші й лист лишаються.',
-        okLabel:'Скинути', onOk:()=>{ const h=jnHero(); delete h.name; delete h.cls; delete h.hWeek; delete h.started; delete h.startStep; saveGoals(); jnRender(); try{ plToast('Налаштування гри скинуто'); }catch(_){} }})}
+        okLabel:'Скинути', onOk:()=>{ const h=jnHero(); delete h.name; delete h.cls; delete h.hWeek; delete h.started; delete h.startStep; saveGoals(); try{ plToast('Налаштування гри скинуто'); }catch(_){} }})}
     ]});
   }
 
@@ -39851,9 +39333,7 @@
   }catch(e){ console.error('goJournal',e); } }
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=goJournal; }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=goJournal; }
-  // дані підтягнулись з хмари — Журнал, якщо відкритий, перемальовується
-  try{ document.addEventListener('flowsync',()=>{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }); }catch(_){}
-  try{ window.goJournal=goJournal; window.jnRender=jnRender; }catch(_){}
+  try{ window.goJournal=goJournal; }catch(_){}
   /* ════════ Планер · День «Стрічка» (42-day.js, етап 5 Журналу героя, 09.10.2026) ════════
      Вкладка «День» Планера: тиждень, справи за часом (колір = місія), проміжки «вільно ＋»,
      меню справи (зроблено / змінити / на завтра / видалити) і «＋ З місій».
@@ -40041,7 +39521,6 @@
      (Шлях · Папка · Чати). Цілі грошей — goalsData.hero.money['YYYY-MM']={earn,spend}, лише після «Зберегти».
      Новий ключ сховища не потрібен; рендер нічого не пише. */
 
-  const moState={ym:''};
   const MO_NAMES=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
   const MO_SHORT=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
   const MO_Q=['I','II','III','IV'];
@@ -40068,7 +39547,7 @@
         const e=Math.max(0,Math.round(+ov.querySelector('#moEarn').value||0)), s=Math.max(0,Math.round(+ov.querySelector('#moSpend').value||0)), sv=Math.max(0,Math.round(+ov.querySelector('#moSave').value||0));
         const hh=jnHero(); if(!hh.money||typeof hh.money!=='object'||Array.isArray(hh.money)) hh.money={};   // масив із хмари мовчки загубив би ключ місяця
         if(e||s||sv) hh.money[ym]={earn:e, spend:s, save:sv}; else delete hh.money[ym];
-        saveGoals(); ov.remove(); jnRender(); if(typeof after==='function') after();
+        saveGoals(); ov.remove(); if(typeof after==='function') after();
       };
     });
   }
@@ -40323,7 +39802,7 @@
           <button class="pz-jar add" data-pznew><span class="pz-jb"><em>＋</em></span><b>Новий приз</b><small>до будь-якої місії</small></button></div>
         ${done.length?`<div class="mo-h" style="margin-top:4px"><span>Отримані призи</span></div>${done.map(g=>`<div class="mo-fl"><span class="mo-fl-em">${pzEmoji(g)}</span><span><b>${esc(g.reward.t)}</b><small>${esc(g.name||'')} · ${jnDateTxt(g.reward.claimed)}</small></span><i>🏅</i></div>`).join('')}`:''}
       </div>`;
-      ov.querySelector('[data-pzx]').onclick=()=>{ ov.remove(); try{ jnRender(); }catch(_){} };
+      ov.querySelector('[data-pzx]').onclick=()=>{ ov.remove();  };
       ov.querySelectorAll('[data-pzjar]').forEach(b=>b.onclick=()=>{ const g=pzGoals().find(x=>String(x.id)===b.dataset.pzjar); if(g) pzJarSheet(g,draw); });
       { const n=ov.querySelector('[data-pznew]'); if(n) n.onclick=()=>pzNewPrize(); }
     };
@@ -40364,7 +39843,7 @@
         if(a>max){ plToast(mode==='in'?'У Гаманці вільно лише '+pzK(max,g):'У скарбничці лише '+pzK(max,g)); return; }
         ov.remove();
         if(mode==='in') pzDeposit(g,a); else pzWithdraw(g,a,'Повернуто в Гаманець');
-        try{ jnRender(); }catch(_){} if(after) after();
+         if(after) after();
       };
     });
   }
@@ -40416,7 +39895,7 @@
         pzWithdraw(q,pzSaved(q),'Приз забрано');
         q.reward.claimed=ymdLocal(); saveGoals();
       }
-      ov.remove(); try{ jnRender(); }catch(_){} if(after) after();
+      ov.remove();  if(after) after();
     };
   }
   /* ════════ База цілей · вкладка «Рік» Журналу (45-year.js, 09.10.2026) ════════
@@ -40425,9 +39904,7 @@
      (згортається/розгортається — вибір памʼятає цей пристрій) + картки місій вибраного кварталу.
      Рівні — ті самі gl.ms {id, ym, t, done, due?}; записи (взято, інший квартал, новий рівень) — лише після дії людини, saveGoals(). */
 
-  const yrState={y:'', q:-1, filter:'all'};
   const YR_MX_KEY='flow_yr_mx_open';   // вигляд на цьому пристрої (не дані) — як згорнуті блоки Планера
-  function yrWide(){ try{ return window.innerWidth>=900; }catch(_){ return false; } }
 
 
 
@@ -40439,17 +39916,15 @@
     m.ym=ym;
     if(typeof m.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due)){ const d=Math.min(+m.due.slice(8)||1, moDim(ym)); m.due=ym+'-'+String(d).padStart(2,'0'); }
     else if(m.due) delete m.due;   // зіпсована дата з хмари/бекапу не має зупинити перенесення
-    saveGoals(); jnRender(); plToast('→ «'+m.t+'» у '+MO_Q[q]+' квартал');
+    saveGoals(); plToast('→ «'+m.t+'» у '+MO_Q[q]+' квартал');
   }
   function yrLvMenu(key){
     const {g,m}=yrFind(key); if(!g||!m) return;
     actionSheet({title:m.t, sub:(g.name||'Місія')+' · '+MO_NAMES[+m.ym.slice(5,7)-1].toLowerCase()+(m.due?' · до '+jnDateTxt(m.due):''), items:[
-      {ic:'target', label:m.done?'Зняти «взято»':'Рівень взято ✓', primary:!m.done, onClick:()=>{ jnMsSetDone(m,!m.done); saveGoals(); jnRender(); }},
+      {ic:'target', label:m.done?'Зняти «взято»':'Рівень взято ✓', primary:!m.done, onClick:()=>{ jnMsSetDone(m,!m.done); saveGoals(); }},
       {ic:'calendar', label:'В інший квартал', onClick:()=>actionSheet({title:'У який квартал?', sub:m.t, items:[0,1,2,3].filter(i=>i!==moQ(m.ym)).map(i=>({ic:'calendar', label:MO_Q[i]+' квартал', onClick:()=>yrMove(g,m,i)}))})},
       {ic:'edit', label:'Змінити в редакторі місії', onClick:()=>jnEditor(g)} ]});
   }
-  // перемалювати при зміні ширини вікна (Mac: таблиця ↔ вузьке вікно: телефонний вигляд)
-  try{ let yrW=yrWide(); window.addEventListener('resize',()=>{ const w=yrWide(); if(w!==yrW){ yrW=w; const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')&&jnTab==='year') jnRender(); } }); }catch(_){}
   /* ════════ Гаманець героя (46-wallet.js, 09.10.2026) ════════
      Головний екран Фінансів: картка (баланс, вільно / на призи), кнопки, перемикач «Огляд · Гроші місій».
      Огляд — три кільця місяця (цілі hero.money[ym] з «Місяця» Журналу), операції з мітками місій, конверти, борги.
@@ -41880,7 +41355,7 @@
             <button class="rl-tg${on?' on':''}" data-rltg="${r.id}" role="switch" aria-checked="${on}" aria-label="${esc(r.t)}"></button></div></div>`; }).join('')}</div>`).join('')}
         ${typeof flSchoolHTML==='function'?flSchoolHTML():''}
         <small class="mo-note">Правила, що чіпають гроші, лише пропонують — записують після твого тапу. «Трекер сам» знімає свою ✓, якщо зняти «Зроблено».</small></div>`;
-      ov.querySelector('[data-rlbx]').onclick=()=>{ ov.remove(); try{ jnRender(); }catch(_){} };
+      ov.querySelector('[data-rlbx]').onclick=()=>{ ov.remove();  };
       try{ if(typeof flSchoolBind==='function') flSchoolBind(ov,draw); }catch(_){}
       ov.querySelectorAll('[data-rltg]').forEach(b=>b.onclick=()=>{ const id=b.dataset.rltg, hh=jnHero(); if(!hh.rules||typeof hh.rules!=='object'||Array.isArray(hh.rules)) hh.rules={};
         hh.rules[id]=Object.assign({},hh.rules[id]||{},{on:!rlOn(id)}); saveGoals(); draw(); });
@@ -43478,7 +42953,7 @@
           <textarea class="cal-note" id="calNote" maxlength="2000" rows="3" placeholder="Що важливо цього дня…">${esc(note)}</textarea></div>`}
         <div class="cal-acts"><button data-caladd="ev">★ Подія</button><button data-caladd="bl">＋ Блок</button>${opt.onOpenDay?'<button data-calopen>День ›</button>':''}</div>`;
     };
-    const after=()=>{ try{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} };
+    const after=()=>{ try{ wgRefresh(); }catch(_){} };
     const bind=ov=>{
       ov.classList.add('cal-ov');
       const nt=ov.querySelector('#calNote');
@@ -43533,7 +43008,7 @@
         if(row){ delete row.rep; delete row.folder; Object.assign(row,val); }
         else p.events.push(Object.assign({id:'ev'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},val));
         saveGoals(); ov.remove(); try{ wgRefresh(); }catch(_){}
-        if(back) back(); else { try{ jnRender(); }catch(_){} }
+        if(back) back(); else {  }
       };
       const dl=ov.querySelector('[data-caldel]');
       if(dl) dl.onclick=()=>{
@@ -43541,7 +43016,7 @@
         const i=p.events.findIndex(q=>q&&String(q.id)===String(e.id)); if(i<0) return;
         const was=p.events.splice(i,1)[0]; saveGoals(); ov.remove();
         flowUndoToast('Подію видалено',()=>{ const pp=plData(); if(!Array.isArray(pp.events)) pp.events=[];
-          if(!pp.events.some(q=>q&&String(q.id)===String(was.id))){ pp.events.splice(Math.min(i,pp.events.length),0,was); saveGoals(); try{ jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} } });
+          if(!pp.events.some(q=>q&&String(q.id)===String(was.id))){ pp.events.splice(Math.min(i,pp.events.length),0,was); saveGoals();  try{ wgRefresh(); }catch(_){} } });
         if(back) back();
       };
     });
@@ -43571,7 +43046,7 @@
     if(!b){ const m=String(id||'').match(/^(?:v_|disp_)(.+)$/); if(m) b=L.find(x=>x&&x.fromRecur===m[1]); }
     return b||null;
   }
-  function subAfter(){ try{ if(typeof window.__subRedraw==='function') window.__subRedraw(); }catch(_){} try{ plRerender(); }catch(_){} try{ const s=document.getElementById('scr-journal'); if(s&&s.classList.contains('active')) jnRender(); }catch(_){} try{ wgRefresh(); }catch(_){} }
+  function subAfter(){ try{ if(typeof window.__subRedraw==='function') window.__subRedraw(); }catch(_){} try{ plRerender(); }catch(_){} try{ wgRefresh(); }catch(_){} }
   // відмітити підпункт; останній → блок виконано (з «Скасувати»). Повертає новий стан або null
   function subToggle(ds,id,sid){
     const b=subFind(ds,id); if(!b) return null;
@@ -44948,7 +44423,7 @@
     if(c.kind==='step') b=fcStepBlock(c);
     try{ jnToggleBlock(b); }catch(err){ console.error('fcDone',err); }
     const r=fcRun(); if(r&&(r.id===b.id||(b.fromRecur&&r.recur===b.fromRecur))) fcStopTimer(true);
-    try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    
     fcIdx=0; fcRender();
   }
   function fcStart(c){
@@ -45446,7 +44921,6 @@
      Плитка відкриває сторінку цілі (етап 2, нижче) — там записи лише після натискання людини.
      Детальна «База цілей» (45-year.js) — кнопкою «Усі квартали» внизу. */
 
-  let mrDetail=false;   // показ «Бази цілей» замість сторінки — лише в памʼяті екрана
   const MR_QN=['Січ–Бер','Кві–Чер','Лип–Вер','Жов–Гру'];
 
   // поточний квартал і 3 наступні: [{y:'2026', q:3}, {y:'2027', q:0}, …]
@@ -45590,7 +45064,7 @@
     const old=document.querySelector('.mr-gp'); if(old) old.remove();
     const ov=document.createElement('div'); ov.className='mr-gp'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
     document.body.appendChild(ov);
-    const close=()=>{ ov.remove(); try{ jnRender(); }catch(_){} try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };   // і «Мій рік» (66-year-planner.js)
+    const close=()=>{ ov.remove();  try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };   // і «Мій рік» (66-year-planner.js)
     const draw=()=>{
       const g=jnGoalById(gl.id); if(!g){ close(); return; }   // ціль прибрали (редактор, інший пристрій)
       const top=ov.scrollTop;
@@ -46445,7 +45919,7 @@
       .replace(/\s+/g,' ').trim().slice(0,n);
     // місяць для шторки: рік видно завжди, коли він не поточний («грудень 2027», а не просто «грудень»)
     const caMonth=ym=>{ const m=mrMonth(ym,true), y=String(ym).slice(0,4); return (y!==ymdLocal().slice(0,4)&&m.indexOf(y)<0)?m+' '+y:m; };
-    const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} try{ if(typeof jnRender==='function') jnRender(); }catch(_){}
+    const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} 
       try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };
     const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
 
@@ -49709,7 +49183,7 @@
      mrNewGoal / mrAddStep / mrSumSheet / mrGoalPage (57-my-plan.js), jnMsSetDone (41-journal.js).
      Етап 2: «Цей тиждень» — справи «Плану» з полем goalId (нове поле лише в справі, створеній тут). */
   let ypSel='';                         // id вибраної цілі — лише в памʼяті екрана
-  let ypBack='home';                    // звідки прийшли: 'home' | 'journal' | 'folder'
+  let ypBack='home';                    // звідки прийшли: 'home' | 'folder' | 'plan'
   let ypBackFk='';                      // папка, з якої прийшли (ypBack==='folder')
   const YP_QN=['I','II','III','IV'];
   function ypT(uk,en){ return mrT(uk,en); }
@@ -49984,7 +49458,6 @@
   function ypHTML(){
     const goals=mrActive(), g=ypCur(goals), free=ypFreeWishes();
     const backL=(ypView==='goal'&&ypFromWall)?ypT('‹ Усі цілі','‹ All goals')
-      :ypBack==='journal'?ypT('‹ Журнал','‹ Journal')
       :ypBack==='plan'?ypT('‹ План','‹ Plan')
       :(ypBack==='folder'&&moOwnFolder(ypBackFk))?'‹ '+String(folders[ypBackFk].name||ypT('Папка','Folder')).slice(0,24):ypT('‹ Огляд','‹ Overview');
     if(ypView==='wall') return ypWallHTML(backL);
@@ -50001,7 +49474,7 @@
       <section class="yp-right">${ypWeekendHint()}${ypTempo(g)}${ypTrackers(g,true)}${ypWeekHTML(g)}
         <div class="yp-rh"><b>${ypT('Дорога року','Road of the year')}</b><span>${esc(MR_QN[mrQuarters()[0].q])} — ${esc(MR_QN[mrQuarters()[3].q])}</span></div>
         ${ypRoad(g)}
-        <button class="mr-link" data-ypjn>${ypT('Точка Б, гроші й правила року ›','Point B, money and rules of the year ›')}</button></section></div>`+ypDoneShelf();
+        <button class="mr-link" data-ypjn>${ypT('Рік у Планері ›','Year in the Planner ›')}</button></section></div>`+ypDoneShelf();
     return h+'<div class="yp-pad"></div>';
   }
 
@@ -50018,7 +49491,7 @@
     const q=s=>root.querySelectorAll(s);
     q('[data-ypback]').forEach(b=>b.onclick=()=>{
       if(ypView==='goal'&&ypFromWall){ ypView='wall'; ypFromWall=false; ypRender(); window.scrollTo(0,0); return; }   // «‹ Усі цілі»
-      if(ypBack==='journal') goJournal(); else if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
+      if(ypBack==='folder'&&moOwnFolder(ypBackFk)) goFolder(ypBackFk); else if(ypBack==='plan'&&typeof goPlan==='function') goPlan(true); else goHome(); });
     q('[data-ypmap]').forEach(b=>b.onclick=()=>goWishes({back:goYearPlanBack, label:ypT('‹ Мої цілі','‹ My goals')}));
     q('[data-ypg]').forEach(b=>b.onclick=()=>{
       if(ypSel===b.dataset.ypg){ const g=cur(); if(g) mrGoalPage(g); return; }   // повторний тап — відкрити ціль
@@ -50030,7 +49503,7 @@
     q('[data-ypflow]').forEach(b=>b.onclick=ypFlowOpen);
     q('[data-ypnext]').forEach(b=>b.onclick=ypFlowOpenNext);
     q('[data-ypcatch]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypcatch); if(g) ypCatch(g,b); });   // 29.11: спершу 3 виходи застосунку   // стіна й «Мій рік», 24.11   // етап 12
-    q('[data-ypjn]').forEach(b=>b.onclick=()=>{ mrDetail=false; goJournal({tab:'year'}); });
+    q('[data-ypjn]').forEach(b=>b.onclick=()=>{ if(typeof window.goPlanAt==='function') window.goPlanAt('year'); });
     q('[data-ypopen]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrGoalPage(g); });
     q('[data-ypfpick]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrPickFolder(g,rer); });   // етап 3
     q('[data-ypsum]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) mrSumSheet(g,rer); });
@@ -53227,6 +52700,7 @@
   <div class="pg-bmi" data-pgact="layout"><span class="bmic">▦</span> Розташування й колонки…</div>
   <div class="pg-bmi" data-pgact="dup"><span class="bmic">⧉</span> Дублювати</div>
   <div class="pg-bmi" data-pgact="pin"><span class="bmic">📌</span> Закріпити / відкріпити</div>
+  <div class="pg-bmrow" id="pgBmStyle" hidden></div>
   <div class="pg-bmi" data-pgact="turn"><span class="bmic">🔄</span> Перетворити на…</div>
   <div class="pg-bmi" data-pgact="cond"><span class="bmic">◐</span> Умова показу…</div>
   <div class="pg-bmi" data-pgact="hstyle"><span class="bmic">Aa</span> Стиль заголовка…</div>
@@ -53423,7 +52897,7 @@
      Тепер новий блок дописують лише в реєстр — у меню він зʼявиться сам.
      Поля ті самі, що читає меню: cat, k, t (назва), d (підпис), c (колір), ic (значок). */
   var CATALOG=(window.Blocks?window.Blocks.list():[]).filter(function(b){ return !b.hide; }).map(function(b){   /* hide:true — блок лишається валідним (старі дані, Флоу, конектор), але в меню його нема: це вигляд іншого блока */
-    return {cat:b.cat, k:b.k, t:b.uk[0], d:b.uk[1], c:b.c, ic:b.ic};
+    return {cat:b.cat, k:b.k, t:b.uk[0], d:b.uk[1], c:b.c, ic:b.ic, sub:!!b.sub};   /* sub — стиль тексту: ховаємо з типового списку, пошук і «Перетворити на…» бачать усе */
   });
   /* синоніми UA/EN/транслітом для пошуку в палітрі (SPECblocksv2 §3.2) */
   var PGS_SYN={
@@ -54493,7 +53967,7 @@
   function pgsFiltered(f){
     f=(f||'').toLowerCase().trim();
     if(f) return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,f); });
-    return CATALOG.filter(function(i){return i.cat===pgsCat&&pgsGotOk(i);});
+    return CATALOG.filter(function(i){return i.cat===pgsCat&&pgsGotOk(i)&&(!i.sub||turnSnap);});   /* стилі тексту (sub) — не окремими рядками: чипи «Стиль» у меню блока; у «Перетворити на…» лишаються всі */
   }
   function buildRail(){
     srail.innerHTML='';
@@ -55262,7 +54736,19 @@
 
   // ── block menu ──
   var bmenu=document.getElementById('pgBmenu'),bmId=null;
-  function openBmenu(id){bmId=id;pgMenuTheme(bmenu);bmenu.classList.add('show');backdrop.classList.add('show');}
+  /* «Стиль» тексту (09.12.2026): шість стилів не окремими рядками меню «＋», а чипами тут — Абзац · Заголовки · Маркер · Нумерований · Завдання.
+     Той самий механізм, що «Перетворити на…» (applySlash + turnSnap): зміна стилю має «Скасувати», текст лишається. */
+  var PG_STYLES=[['note','Абзац','Text'],['h1','Заголовок 1','H1'],['h2','Заголовок 2','H2'],['h3','Заголовок 3','H3'],['bullet','Маркер','Bullets'],['num','Нумерований','Numbered'],['task','Завдання','To-do']];
+  function pgStyleRow(id){
+    var row=document.getElementById('pgBmStyle'); if(!row) return;
+    var l=locate(id), t=l&&l.block&&l.block.type, ok=PG_STYLES.some(function(x){return x[0]===t;});
+    if(!ok){ row.hidden=true; row.innerHTML=''; return; }
+    var en=false; try{ en=window.flowLang&&window.flowLang()==='en'; }catch(_){}
+    row.innerHTML='<span class="pg-bmlbl">'+(en?'Style':'Стиль')+'</span>'+PG_STYLES.map(function(x){
+      return '<button type="button" class="pg-bmchip'+(x[0]===t?' on':'')+'" data-pgstyle="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+(en?x[2]:x[1])+'</button>'; }).join('');
+    row.hidden=false;
+  }
+  function openBmenu(id){bmId=id;pgStyleRow(id);pgMenuTheme(bmenu);bmenu.classList.add('show');backdrop.classList.add('show');}
   /* «⋮» на живих тайлах у документі (bindTiles, 26-blocks-render.js) відкриває це ж меню.
      false — такого блока на сторінці нема, тайл лишається зі своєю старою поведінкою */
   try{ window.__pgBlockMenu=function(id){ if(!locate(id))return false; openBmenu(id); return true; }; }catch(_){}
@@ -55342,6 +54828,12 @@
   });
   function closeBmenu(){bmenu.classList.remove('show');backdrop.classList.remove('show');bmId=null;}
   bmenu.addEventListener('click',function(e){
+    var st=e.target.closest('[data-pgstyle]');
+    if(st&&bmId){
+      var sid=bmId, sk=st.dataset.pgstyle, sl=locate(sid);
+      if(!PG_STYLES.some(function(x){return x[0]===sk;})||!sl||sl.block.type===sk){ closeBmenu(); return; }   /* sk — лише зі словника PG_STYLES: довільний рядок не стане типом блока */
+      turnSnap={id:sid,before:JSON.parse(JSON.stringify(sl.block))}; closeBmenu(); slashCtx=sid; applySlash(sk); return;
+    }
     var it=e.target.closest('[data-pgact]');if(!it||!bmId)return;
     bmRun(it.dataset.pgact);
   });
@@ -57328,7 +56820,7 @@
       return;
     }
     var rec=pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); }).slice(0,4);
-    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i); })}; }).filter(function(x){ return x.L.length; });
+    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i)&&!i.sub; })}; })   /* стилі тексту (sub) — чипами «Стиль» у меню блока ⠿; пошук нижче бачить усе */.filter(function(x){ return x.L.length; });
     var nn=0; try{ nn=typeof window.bsNewCount==='function'?window.bsNewCount():0; }catch(_){}
     var hid=CATALOG.filter(function(i){ return !pgsGotOk(i); }).length;
     bmPanel.innerHTML=(rec.length?'<div class="pgbm-rec" aria-label="Недавні">'+rec.map(function(i){
