@@ -14,9 +14,9 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 125 |
-| Рядків JS | 55002 |
+| Рядків JS | 55008 |
 | Файлів CSS | 59 |
-| Рядків CSS | 12274 |
+| Рядків CSS | 12278 |
 | Сутностей верхнього рівня | 4277 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -35,7 +35,7 @@
 | `src/scripts/42-voice-island.js` | 863 | 0 |
 | `src/scripts/core/01-base.js` | 482 | 39 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
-| `src/scripts/core/03-platform.js` | 75 | 18 |
+| `src/scripts/core/03-platform.js` | 78 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 455 | 63 |
 | `src/scripts/core/05-spaces.js` | 725 | 60 |
 | `src/scripts/core/06-wishes.js` | 1747 | 129 |
@@ -116,7 +116,7 @@
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1255 | 65 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
 | `src/scripts/page-editor/04-table.js` | 326 | 36 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 867 | 48 |
@@ -168,7 +168,7 @@
 | `src/styles/23-doc-readable.css` | 100 | 4 |
 | `src/styles/24-glass.css` | 225 | 3 |
 | `src/styles/core/01-tokens-base.css` | 305 | 7 |
-| `src/styles/core/02-page-editor.css` | 1369 | 8 |
+| `src/styles/core/02-page-editor.css` | 1373 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
 | `src/styles/core/05-values-wishes.css` | 187 | 0 |
@@ -633,9 +633,9 @@
 | `window.platform` | обʼєкт | `src/scripts/core/03-platform.js:48` |
 | `ua` | значення | `src/scripts/core/03-platform.js:58` |
 | `ios` | значення | `src/scripts/core/03-platform.js:60` |
-| `window.KB_ACC_PX` | значення | `src/scripts/core/03-platform.js:61` |
-| `window.kbAcc` | функція | `src/scripts/core/03-platform.js:62` |
-| `window.micDenyMsg` | функція | `src/scripts/core/03-platform.js:68` |
+| `window.KB_ACC_PX` | значення | `src/scripts/core/03-platform.js:64` |
+| `window.kbAcc` | функція | `src/scripts/core/03-platform.js:65` |
+| `window.micDenyMsg` | функція | `src/scripts/core/03-platform.js:71` |
 
 ### `src/scripts/core/04-folders-nav.js` — 63 сутностей
 
@@ -4351,9 +4351,9 @@
 | `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:970` |
 | `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:977` |
 | `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:992` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1234` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1235` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1240` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1237` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1238` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1243` |
 
 ### `src/scripts/page-editor/04-table.js` — 36 сутностей
 
