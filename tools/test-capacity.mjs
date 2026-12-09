@@ -46,4 +46,17 @@ ok(mv[0]&&mv[0].blockId==='mv1'&&mv[0].hours===2,'береться останн�
 ok(mv[0]&&mv[0].toDs>='2026-12-09'&&mv[0].toDs!==T,'на інший день не раніше сьогодні');
 ok(mv[0]&&mv[0].endH-mv[0].h===2&&mv[0].h>=9,'нове вікно тієї ж довжини');
 const C3=make({blocksByDay:{[T]:[blk(14,17,'b'),blk(17,19,'b')]},dayStart:0,dayEnd:24},goals,'2026-12-09'); ok(C3.moveSuggest('2026-12-09').length===0,'без норми — порожньо');
+console.log('Місяць і рік');
+{ const pm={blocksByDay:{[D]:[blk(8,9,'e',1),blk(10,12,'b',1)],[T]:[blk(14,17,'b'),blk(17,19,'b')],'2026-12-31':[blk(9,10,'e')],'2027-01-01':[blk(9,11,'e')]},dayStart:0,dayEnd:24};
+  const M=make(pm,goals,D), nn=M.monthStats('2026-12');
+  ok(nn.days.length===31,'грудень: 31 день'); ok(nn.cap===null,'без норми cap = null');
+  ok(nn.planned===9,'розписано 9 год (31.12 враховано, 01.01 — ні)'); ok(nn.days[0].load===0&&nn.days[6].load===1,'без норми: 0 порожньо, 1 є справи');
+  M.setNorm([5,5,5,4,5,3,2]); const mm=M.monthStats('2026-12');
+  ok(mm.days[9].over===1&&mm.days[9].load===3,'4-те тиждень: четвер 10.12 — перевантаження'); ok(mm.overDays===1,'1 день перевантажено');
+  ok(mm.days[6].load===1,'пн 7.12: 3 з 5 год = є запас'); ok(mm.cap>100,'ємність місяця сумується');
+  ok(mm.goals.find(g=>g.id==='b').planned===7&&mm.goals.find(g=>g.id==='b').target===44.5,'бренд: 7 год з 44,5 (10×31/7 → до 0,5)');
+  const mj=M.monthStats('2027-02'); ok(mj.days.length===28,'лютий 2027: 28 днів'); ok(M.monthStats('2028-02').days.length===29,'лютий 2028: 29 днів');
+  const ys=M.yearStats(2026); ok(ys.months.length===12,'рік: 12 місяців'); ok(ys.months[11].planned===9,'грудень 9 год');
+  ok(ys.goals.find(g=>g.id==='b').byMonth[11]===7,'бренд у грудні 7'); ok(M.yearStats(2027).goals.find(g=>g.id==='e').byMonth[0]===2,'січень 2027: англійська 2 год');
+  ok(!M.yearStats(2026).goals.some(g=>g.id==='r'),'ціль без годин і без бюджету в рік не потрапляє'); }
 console.log(fail?`\n❌ ${fail} не пройшло`:'\n✅ усе пройшло'); process.exit(fail?1:0);

@@ -296,3 +296,25 @@
   .pn-wk-pa{display:flex;gap:8px;} .pn-wk-pa button.p{background:var(--pn-acc);border-color:var(--pn-acc);color:#fff;} .pn-wk-pa button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--pn-cbd);background:var(--pn-card);color:var(--pn-tx);font-weight:600;cursor:pointer;}
   .pn-wk-revb{min-height:44px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:14px;color:var(--pn-tx);font-weight:650;cursor:pointer;}
   .pn-wk-rev{padding:10px 0 4px;} .pn-wk-rev>b{display:block;padding:0 14px 4px;}
+
+  /* Крок 3: місяць = теплова карта, рік = дорожня карта (години з Capacity.monthStats / yearStats) */
+  .pn-calg button.l1{background:color-mix(in srgb,var(--pn-ok) 20%,transparent);}
+  .pn-calg button.l2{background:color-mix(in srgb,#ff9f0a 30%,transparent);}
+  .pn-calg button.l3{background:color-mix(in srgb,#ff453a 34%,transparent);}
+  .pn-mo-over{color:#ff453a;}
+  .pn-mo-gl{border-radius:18px;padding:6px 14px;margin-bottom:10px;}
+  .pn-mo-g{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;align-items:center;gap:10px;min-height:40px;font-size:14px;}
+  .pn-mo-g+.pn-mo-g{border-top:1px solid var(--pn-sep);}
+  .pn-mo-gn{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;}
+  .pn-mo-gn i{flex:none;width:9px;height:9px;border-radius:50%;}
+  .pn-mo-g small{font-size:12px;color:var(--pn-tx2);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .pn-mo-leg{display:flex;flex-wrap:wrap;gap:12px;margin:0 6px 8px;font-size:12px;color:var(--pn-tx2);}
+  .pn-mo-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .pn-mo-leg .l1{background:color-mix(in srgb,var(--pn-ok) 40%,transparent);} .pn-mo-leg .l2{background:color-mix(in srgb,#ff9f0a 55%,transparent);} .pn-mo-leg .l3{background:color-mix(in srgb,#ff453a 60%,transparent);}
+  .pn-yr button.ov small{color:#ff453a;}
+  .pn-rm{border-radius:18px;padding:8px 12px;}
+  .pn-rm-r{padding:8px 0;} .pn-rm-r+.pn-rm-r{border-top:1px solid var(--pn-sep);}
+  .pn-rm-r .pn-mo-gn{font-size:14px;margin-bottom:6px;}
+  .pn-rm-c{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;}
+  .pn-rm-c button{height:28px;border:0;border-radius:6px;cursor:pointer;padding:0;background:color-mix(in srgb,var(--pn-tx) 7%,transparent);position:relative;}
+  .pn-rm-c button::before{content:"";position:absolute;inset:0;border-radius:6px;background:var(--c);opacity:var(--a);}

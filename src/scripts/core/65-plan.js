@@ -315,19 +315,32 @@
     }).join('');
     return html+`<div class="pn-lbl"><span>${esc(pnT('days'))}</span><span class="pn-sm">${esc(pnT('daysHint'))}</span></div><div class="pn-list pn-glass">${rows}</div>`;
   }
+  /* Місяць: підсумок годин, перевантажені дні, години за цілями проти бюджету. Лише читання (Capacity.monthStats). */
+  function pnMonCapHTML(ym){
+    const C=window.Capacity; if(!C) return '';
+    const en=pnLang()==='en', hh=en?' h':' год', st=C.monthStats(ym), f1=x=>{ const v=String(Math.round(x*2)/2); return en?v:v.replace('.',','); };
+    if(st.cap===null&&!st.goals.length&&!st.planned) return `<button class="pn-cap pn-cap-set" data-pncap>${esc(en?'Set your goal hours ›':'Задай свої години на цілі ›')}</button>`;
+    const free=st.cap!==null?Math.max(0,st.cap-st.planned):null;
+    const chips=`<div class="pn-wk-chips">${free!==null?`<span>${esc(en?'Free ':'Вільно ')}${f1(free)}${hh}</span>`:''}<span>${esc(en?'Planned ':'Розписано ')}${f1(st.planned)}${hh}</span>${st.overDays?`<span class="pn-mo-over">${esc(en?'Overloaded: ':'Перевантажено: ')}${st.overDays} ${esc(en?(st.overDays===1?'day':'days'):pluralUk(st.overDays,'день','дні','днів'))}</span>`:''}</div>`;
+    const rows=st.goals.map(g=>{ const w=g.target?Math.min(100,Math.round(g.planned/g.target*100)):0;
+      return `<div class="pn-mo-g"><span class="pn-mo-gn"><i style="background:${pnWkColor(g.id)}"></i>${esc(g.name)}</span><span class="pn-yb"><i style="width:${w}%;background:${pnWkColor(g.id)}"></i></span><small>${f1(g.planned)} / ${f1(g.target)}${hh}</small></div>`; }).join('');
+    const legend=`<div class="pn-mo-leg"><span><i class="l1"></i>${esc(en?'room':'є запас')}</span><span><i class="l2"></i>${esc(en?'almost full':'майже повно')}</span><span><i class="l3"></i>${esc(en?'over':'перевантаження')}</span></div>`;
+    return chips+(rows?`<div class="pn-glass pn-mo-gl">${rows}</div>`:'')+legend;
+  }
   function pnMonthHTML(){
     const ym=pnYm||pnToday().slice(0,7), y=+ym.slice(0,4), m=+ym.slice(5,7), L=pnLang(), td=pnToday();
     const first=ym+'-01', lead=pnDowI(first), days=new Date(y,m,0).getDate();
-    let cells='', all=0, done=0;
+    let cells='', all=0, done=0; const hm=window.Capacity?window.Capacity.monthStats(ym):null;   // теплова карта: колір дня = години / норма
     for(let i=0;i<lead;i++) cells+='<span></span>';
     for(let d=1;d<=days;d++){
       const ds=ym+'-'+String(d).padStart(2,'0'), bl=pnDayRead(ds);
       all+=bl.length; done+=bl.filter(b=>b.done).length;
       const dots=bl.slice(0,3).map(b=>`<i style="background:${pnFolderColor(b.folder)||'var(--pn-acc)'}"></i>`).join('');
-      cells+=`<button class="${ds===td?'td':''}" data-pngo="${ds}"><span>${d}</span><em>${dots}</em></button>`;
+      const hl=hm&&hm.days[d-1]?hm.days[d-1].load:0;
+      cells+=`<button class="${ds===td?'td':''}${hl?' l'+hl:''}" data-pngo="${ds}"><span>${d}</span><em>${dots}</em></button>`;
     }
     let goalsH=''; try{ goalsH=typeof ypPlanMonthHTML==='function'?ypPlanMonthHTML(ym):''; }catch(_){}   // віхи й гроші цілей місяця (етап 9)
-    return goalsH+`<div class="pn-cal pn-glass"><div class="pn-calh">${PN_DOW[L].map(d=>`<span>${d}</span>`).join('')}</div><div class="pn-calg">${cells}</div></div>
+    return goalsH+pnMonCapHTML(ym)+`<div class="pn-cal pn-glass"><div class="pn-calh">${PN_DOW[L].map(d=>`<span>${d}</span>`).join('')}</div><div class="pn-calg">${cells}</div></div>
       <div class="pn-lbl"><span>${esc(pnT('monthDone'))}</span><span>${done} ${esc(pnT('of'))} ${all}</span></div>
       <div class="pn-bar pn-glass"><i style="width:${all?Math.round(done/all*100):0}%"></i></div>`;
   }
@@ -336,11 +349,18 @@
     const stat={}, add=(k,done)=>{ stat[k]=stat[k]||[0,0]; if(done) stat[k][0]++; stat[k][1]++; };
     Object.keys(p.blocksByDay||{}).forEach(ds=>{ if(ds.slice(0,4)!==String(y)) return; pnRaw(ds).forEach(b=>add(ds.slice(0,7),!!b.done)); });
     (p.tasks||[]).forEach(t=>{ const d=pnTaskDate(t); if(t&&t.scope==='day'&&!t.slotted&&d.slice(0,4)===String(y)) add(d.slice(0,7),!!t.done); });
-    const tiles=PN_MON[L].map((nm,i)=>{ const k=y+'-'+String(i+1).padStart(2,'0'), s=stat[k]||[0,0];
-      return `<button class="pn-glass${k===cur?' on':''}" data-pnym="${k}"><span>${esc(nm.slice(0,3))}</span><span class="pn-yb"><i style="width:${s[1]?Math.round(s[0]/s[1]*100):0}%"></i></span><small>${s[1]?s[0]+'/'+s[1]:''}</small>${(()=>{ try{ return typeof ypPlanYearMs==='function'?ypPlanYearMs(k):''; }catch(_){ return ''; } })()}</button>`; }).join('');
+    const ys=window.Capacity?window.Capacity.yearStats(y):null, en=L==='en', f1=x=>{ const v=String(Math.round(x*2)/2); return en?v:v.replace('.',','); };
+    const tiles=PN_MON[L].map((nm,i)=>{ const k=y+'-'+String(i+1).padStart(2,'0'), s=stat[k]||[0,0], mo=ys?ys.months[i]:null;
+      const hrs=mo&&mo.planned>0, pct=hrs&&mo.cap?Math.min(100,Math.round(mo.planned/mo.cap*100)):(s[1]?Math.round(s[0]/s[1]*100):0);
+      const lab=hrs?f1(mo.planned)+(en?' h':' год'):(s[1]?s[0]+'/'+s[1]:'');
+      return `<button class="pn-glass${k===cur?' on':''}${mo&&mo.overDays?' ov':''}" data-pnym="${k}"><span>${esc(nm.slice(0,3))}</span><span class="pn-yb"><i style="width:${pct}%"></i></span><small>${lab}${mo&&mo.overDays?' ⚠'+mo.overDays:''}</small>${(()=>{ try{ return typeof ypPlanYearMs==='function'?ypPlanYearMs(k):''; }catch(_){ return ''; } })()}</button>`; }).join('');
     // замість заглушки «окремим кроком» — цілі року з «Мого року» (66-year-planner.js, етап 9)
     let foot=''; try{ foot=typeof ypPlanYearFoot==='function'?ypPlanYearFoot():''; }catch(_){}
-    return `<div class="pn-yr">${tiles}</div>`+(foot||`<div class="pn-soon pn-glass"><b>${esc(pnT('yearSoon'))}</b>${esc(pnT('yearSoonTx'))}</div>`);
+    // дорожня карта: рядок на ціль, 12 клітинок-місяців; насиченість = години / (бюджет цілі на місяць або найбільший місяць)
+    const rm=ys?ys.goals.filter(g=>g.byMonth.some(h=>h>0)||g.weekH>0).map(g=>{ const mx=Math.max(g.weekH?g.weekH*4.35:0,...g.byMonth,1);
+      return `<div class="pn-rm-r"><span class="pn-mo-gn"><i style="background:${pnWkColor(g.id)}"></i>${esc(g.name)}</span><div class="pn-rm-c">${g.byMonth.map((h,i)=>`<button data-pnym="${y}-${String(i+1).padStart(2,'0')}" aria-label="${esc(PN_MON[L][i])}: ${f1(h)}" style="--c:${pnWkColor(g.id)};--a:${h>0?Math.max(.18,Math.min(1,h/mx)):0}"></button>`).join('')}</div></div>`; }).join(''):'';
+    const road=rm?`<div class="pn-lbl"><span>${esc(en?'Goals by month':'Цілі за місяцями')}</span><span class="pn-sm">${esc(en?'hours':'години')}</span></div><div class="pn-glass pn-rm">${rm}</div>`:'';
+    return `<div class="pn-yr">${tiles}</div>`+road+(foot||`<div class="pn-soon pn-glass"><b>${esc(pnT('yearSoon'))}</b>${esc(pnT('yearSoonTx'))}</div>`);
   }
 
   /* ─── Шапка і каркас ─── */

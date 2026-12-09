@@ -95,5 +95,38 @@
     });
     return out;
   }
-  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest,moveSuggest};
+  /* Місяць і рік (крок 3): ті самі години, лише ширший масштаб. Лише читання.
+     monthStats: по днях (розписано, норма, перевантаження), підсумки й години за цілями проти бюджету weekH×(днів/7). */
+  const pad=n=>String(n).padStart(2,'0');
+  function monthStats(ym){
+    const y=+ym.slice(0,4), m=+ym.slice(5,7), nd=new Date(y,m,0).getDate(), n=norm(), p=plData(), td=ymdLocal();
+    const days=[], by={}; let cap=n?0:null, tot=0, dn=0, over=0, load=0;
+    for(let d=1;d<=nd;d++){
+      const ds=ym+'-'+pad(d), L=Array.isArray((p.blocksByDay||{})[ds])?p.blocksByDay[ds]:[]; let pl=0, dd=0;
+      L.forEach(b=>{ const h=bh(b); if(!h) return; const id=String(b.link.goalId); pl+=h; by[id]=(by[id]||0)+h; if(b.done) dd+=h; });
+      const i=dowI(ds), nm=n?n[i]:null; if(n) cap+=nm;
+      const ov=nm!=null&&pl>nm?pl-nm:0; if(ov) over++; tot+=pl; dn+=dd;
+      /* load: 0 порожньо · 1 є запас · 2 майже повно (≥80 %) · 3 перевантаження; без норми — лише 0 чи 1 */
+      const lv=pl<=0?0:(nm==null||nm<=0?(nm===0?3:1):(pl>nm?3:(pl/nm>=0.8?2:1)));
+      days.push({ds,d,i,planned:pl,done:dd,norm:nm,over:ov,load:lv,today:ds===td}); if(lv>load) load=lv;
+    }
+    const goals=(goalsData.goals||[]).filter(g=>g&&+g.weekH>0).map(g=>{ const id=String(g.id||g.name);
+      return {id,name:String(g.name||''),target:Math.round(+g.weekH*nd/7*2)/2,planned:by[id]||0}; });
+    return {ym,days,cap,planned:tot,done:dn,overDays:over,goals};
+  }
+  /* yearStats: 12 місяців — години, ємність, дні перевантаження; і по кожній цілі години за місяцями. */
+  function yearStats(y){
+    const months=[], by={}; 
+    for(let m=1;m<=12;m++){ const st=monthStats(y+'-'+pad(m)); months.push({ym:st.ym,planned:st.planned,cap:st.cap,overDays:st.overDays,done:st.done});
+    }
+    const ids=new Set(); const p=plData();
+    Object.keys(p.blocksByDay||{}).forEach(ds=>{ if(ds.slice(0,4)!==String(y)) return; const L=p.blocksByDay[ds]; if(!Array.isArray(L)) return;
+      L.forEach(b=>{ const h=bh(b); if(!h) return; const id=String(b.link.goalId), k=+ds.slice(5,7)-1;
+        (by[id]=by[id]||new Array(12).fill(0))[k]+=h; ids.add(id); }); });
+    (goalsData.goals||[]).forEach(g=>{ if(g&&+g.weekH>0) ids.add(String(g.id||g.name)); });
+    const goals=[...ids].map(id=>{ const g=(goalsData.goals||[]).find(x=>x&&String(x.id||x.name)===id);
+      return {id,name:g?String(g.name||''):'',weekH:g?+g.weekH||0:0,byMonth:by[id]||new Array(12).fill(0)}; }).filter(g=>g.name);
+    return {y,months,goals};
+  }
+  window.Capacity={norm,setNorm,planned,weekPlanned,free,dowI,weekStats,suggest,moveSuggest,monthStats,yearStats};
 })();
