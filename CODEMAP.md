@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 125 |
-| Рядків JS | 54856 |
+| Рядків JS | 54885 |
 | Файлів CSS | 59 |
 | Рядків CSS | 12260 |
-| Сутностей верхнього рівня | 4265 |
+| Сутностей верхнього рівня | 4266 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -93,7 +93,7 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 371 | 34 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 2283 | 84 |
+| `src/scripts/core/60-core-actions.js` | 2290 | 85 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 249 | 31 |
 | `src/scripts/core/63-widget-sheet.js` | 385 | 22 |
@@ -144,9 +144,9 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-sync.js` | 851 | 56 |
 | `worker/flow-ai-worker.js` | 750 | 36 |
-| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 1111 | — |
+| `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 1119 | — |
 | `worker/preview-worker.js` | 269 | 24 |
-| `worker/test-mcp-worker.mjs` | 649 | 42 |
+| `worker/test-mcp-worker.mjs` | 663 | 42 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
 | `worker/test-worker.mjs` | 346 | 11 |
 
@@ -3458,7 +3458,7 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 84 сутностей
+### `src/scripts/core/60-core-actions.js` — 85 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3541,11 +3541,12 @@
 | `CA_DOW_UK` | масив | `src/scripts/core/60-core-actions.js:2058` |
 | `caDows` | функція | `src/scripts/core/60-core-actions.js:2059` |
 | `caRecurList` | функція | `src/scripts/core/60-core-actions.js:2060` |
-| `CA_RECUR_MAX` | значення | `src/scripts/core/60-core-actions.js:2061` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:2237` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:2239` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:2241` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:2269` |
+| `CA_RECUR_DOW` | значення | `src/scripts/core/60-core-actions.js:2061` |
+| `CA_RECUR_MAX` | значення | `src/scripts/core/60-core-actions.js:2062` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:2244` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:2246` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:2248` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:2276` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -5060,10 +5061,10 @@
 | `n0` | значення | `worker/test-mcp-worker.mjs:314` |
 | `big1` | обʼєкт | `worker/test-mcp-worker.mjs:370` |
 | `ids3` | функція | `worker/test-mcp-worker.mjs:384` |
-| `all` | масив | `worker/test-mcp-worker.mjs:633` |
-| `orig` | значення | `worker/test-mcp-worker.mjs:634` |
-| `src` | значення | `worker/test-mcp-worker.mjs:643` |
-| `writes` | функція | `worker/test-mcp-worker.mjs:644` |
+| `all` | масив | `worker/test-mcp-worker.mjs:647` |
+| `orig` | значення | `worker/test-mcp-worker.mjs:648` |
+| `src` | значення | `worker/test-mcp-worker.mjs:657` |
+| `writes` | функція | `worker/test-mcp-worker.mjs:658` |
 
 ### `worker/test-preview-worker.mjs` — 11 сутностей
 

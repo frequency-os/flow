@@ -587,6 +587,20 @@ console.log("\n── Побажання 09.12: вкладки, звичка, п
   check("dry_run: застереження — нема вкладки, підпапка, нема цілі, нема кроку, розклад цілі, нема повтору, папка чужої цілі, зайнятий ключ вкладки",
     /1: вкладки tnema нема/.test(t) && /2: папка f_3 — підпапка/.test(t) && /3: цілі g_nema нема/.test(t) && /4: кроку \(віхи\) ms_nema нема/.test(t) &&
     /5: це розклад цілі/.test(t) && /6: повтору rt_nema нема/.test(t) && /7: папка f_4 уже привʼязана/.test(t) && /8: ключ вкладки tcold уже зайнятий/.test(t), t.slice(0, 700));
+  { // стеля повторів: ≤3 від ШІ на день тижня (наявні 2 у понеділок + пачка з двох)
+    const gd = DATA[UA].find((x) => x.key === "goals_data"), was = JSON.stringify(gd.value);
+    gd.value.planner.recurring.push({ id: "rt_c_a", t: "А", h: 6, endH: 7, repeat: { type: "custom", dows: [1, 2] }, _src: "claude" },
+      { id: "rt_ai_b", t: "Б", h: 9, endH: 10, repeat: { type: "custom", dows: [1] }, _src: "ai" },
+      { id: "rt_c_off", t: "Вимкнений", h: 9, endH: 10, repeat: { type: "custom", dows: [1] }, _src: "claude", active: false },
+      { id: "rt_h", t: "Людини", h: 9, endH: 10, repeat: { type: "custom", dows: [1] } });
+    r = await tool(T, "frequency_do", { actions: [
+      { op: "plan.recur_add", args: { t: "В", h: 12, endH: 13, dows: [1, 3] } },
+      { op: "plan.recur_add", args: { t: "Г", h: 14, endH: 15, dows: [1] } },
+      { op: "plan.recur_add", args: { t: "Д", h: 14, endH: 15, dows: [3] } }], dry_run: true });
+    check("dry_run: стеля 3 повтори від ШІ на день тижня — третій у понеділок проходить, четвертий ні (вимкнені й людські не рахуються)",
+      !/1: на дні/.test(r.toolText) && /2: на дні тижня 1 уже 3 повтори/.test(r.toolText) && !/3: на дні/.test(r.toolText), r.toolText.slice(0, 400));
+    gd.value = JSON.parse(was);
+  }
   const many = []; for (let i = 0; i < 7; i++) many.push({ op: "tab.create", args: { name: "В" + i } });
   r = await tool(T, "frequency_do", { actions: many, dry_run: true });
   check("dry_run: понад 8 вкладок — застереження", /понад 8/.test(r.toolText), r.toolText.slice(0, 300));

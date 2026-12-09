@@ -2058,6 +2058,7 @@
     const CA_DOW_UK=['нд','пн','вт','ср','чт','пт','сб'], CA_DOW_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const caDows=L=>{ const o=[1,2,3,4,5,6,0].filter(d=>L.indexOf(d)>=0); return o.map(d=>(caLang()==='en'?CA_DOW_EN:CA_DOW_UK)[d]).join(', '); };
     const caRecurList=()=>{ const p=plData(); if(!Array.isArray(p.recurring)) p.recurring=[]; return p.recurring; };
+    const CA_RECUR_DOW=3;    // повторів від ШІ на один день тижня
     const CA_RECUR_MAX=20;   // своїх повторів від Claude — не більше (щоб помилкова пачка не засмітила кожен день)
     ACTIONS['plan.recur_add']={
       id:'plan.recur_add', fields:{t:'text≤60', h:'hour', endH:'hour', dows:'0–6[]', goalId:'id?'}, keys:['goals_data'],
@@ -2074,6 +2075,12 @@
         if(R.some(x=>x&&x.active!==false&&String(x.t||'').trim().toLowerCase()===t.toLowerCase()&&+x.h===h&&((x.repeat&&x.repeat.dows)||[]).slice().sort((a,b)=>a-b).join(',')===sig))
           return {why:caL('Такий повтор уже є в Плані — дубль не додаю','This repeat already exists')};
         if(by==='claude'&&R.filter(x=>x&&x._src==='claude').length>=CA_RECUR_MAX) return {why:caL('Повторів від Claude уже '+CA_RECUR_MAX+' — прибери зайві','Already '+CA_RECUR_MAX+' repeats from Claude')};
+        /* стеля Ярослава (09.12.2026): не більше 3 повторів від ШІ (Claude і Флоу разом) на один день тижня —
+           повтори не входять у денний ліміт «3 задачі від ШІ», тож без стелі одне «так» засипало б кожен день */
+        if(by==='claude'||by==='flow'){
+          const full=dows.filter(d=>R.filter(x=>x&&x.active!==false&&(x._src==='claude'||x._src==='ai')&&((x.repeat&&x.repeat.dows)||[]).indexOf(d)>=0).length>=CA_RECUR_DOW);
+          if(full.length) return {why:caL('На '+caDows(full)+' уже '+CA_RECUR_DOW+' повтори від ШІ — більше не додаю (стеля). Прибери чи зміни наявні','Already '+CA_RECUR_DOW+' AI repeats on '+caDows(full)+' (limit)')};
+        }
         return {val:{t, h, endH, dows, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
       },
       say(v){ return caL('Повтор у Плані: «'+v.t+'» '+caHM(v.h)+'–'+caHM(v.endH)+' · '+caDows(v.dows)+' · з сьогодні'+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),

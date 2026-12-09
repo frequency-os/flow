@@ -136,7 +136,7 @@ const OPS = {
   "tab.remove":      { d: "Видалити вкладку Огляду: її папки й чати нікуди не зникають — повертаються в загальні «Папки» і «Чати». Застосунок спитає людину", f: { tabId: ID_T }, ask: true },
   "folder.tab":      { d: "Перенести папку верхнього рівня у вкладку Огляду (folders_cfg[].tab); tabId порожній — повернути в загальні «Папки». Підпапка йде за батьком — переносять батька", f: { folderKey: ID_T, tabId: IDQ } },
   "habit.set":       { d: "Задати чи замінити звичку цілі (goals[].habit {name, start}); start — день старту РРРР-ММ-ДД (без нього — наявний старт або сьогодні; майбутній — ні). Відмітки днів (track) лишаються; відмічати — habit.log", f: { goalId: ID_T, name: "text≤60", start: "ds?" } },
-  "plan.recur_add":  { d: "Повторюваний блок Плану (goals_data → planner.recurring) з сьогодні: h, endH — години 0–24 кроком 0.25; dows — дні тижня [0–6], 0 — неділя, 1 — понеділок … 6 — субота. goalId — привʼязати до цілі (виконання відмічає її трекер). Повтори НЕ входять у ліміт «3 задачі від ШІ на день»", f: { t: "text≤60", h: "hour", endH: "hour", dows: "dows", goalId: IDQ } },
+  "plan.recur_add":  { d: "Повторюваний блок Плану (goals_data → planner.recurring) з сьогодні: h, endH — години 0–24 кроком 0.25; dows — дні тижня [0–6], 0 — неділя, 1 — понеділок … 6 — субота. goalId — привʼязати до цілі (виконання відмічає її трекер). Повтори НЕ входять у ліміт «3 задачі від ШІ на день», але мають свою стелю: не більше 3 повторів від ШІ на один день тижня (рахуються активні з _src claude чи ai)", f: { t: "text≤60", h: "hour", endH: "hour", dows: "dows", goalId: IDQ } },
   "plan.recur_remove": { d: "Прибрати повтор Плану (id з planner.recurring): зникнуть його невиконані блоки від сьогодні, минулі й виконані лишаться. Розклад цілі (id rt_m_…) — ні, його змінюють у картці цілі. Застосунок спитає людину", f: { recurId: ID_T }, ask: true },
   "goal.edit":       { d: "Змінити ціль: name, emoji, due — фініш РРРР-ММ-ДД (не минулий), main: true — зробити головною ціллю року (інша головна стане побічною), false — побічною. Хоча б одне поле", f: { goalId: ID_T, name: "text≤80?", emoji: "emoji?", due: "ds?", main: "bool?" }, any: ["name", "emoji", "due", "main"] },
   "goal.folder":     { d: "Привʼязати ціль до папки (goals[].folderKey); folderKey порожній — відвʼязати (папка лишається). Папку, привʼязану до іншої цілі, — ні", f: { goalId: ID_T, folderKey: IDQ } },
@@ -575,7 +575,7 @@ async function dryCheck(ctx, actions) {
   });
   // вкладки Огляду, цілі, кроки цілей, повтори Плану (09.12.2026) — читаємо лише те, на що пачка посилається
   const needTabs = actions.some((a) => a.op.startsWith("tab.") || (a.op === "folder.tab" && a.args && a.args.tabId));
-  const needGoals = actions.some((a) => a.args && (a.args.goalId !== undefined || a.args.recurId !== undefined));
+  const needGoals = actions.some((a) => a.op === "plan.recur_add" || (a.args && (a.args.goalId !== undefined || a.args.recurId !== undefined)));
   if (needTabs) {
     const r = await readRow(ctx, "home_tabs_v1"); if (r.status === 401) return { expired: true };
     let v = r.ok && r.rows[0] ? r.rows[0].value : r.ok ? [] : null;
@@ -604,7 +604,9 @@ async function dryCheck(ctx, actions) {
     else {
       const byId = new Map(goals.filter((x) => x && typeof x === "object").map((x) => [String(x.id != null ? x.id : x.name), x]));
       const rec = v && v.planner && Array.isArray(v.planner.recurring) ? v.planner.recurring : [];
-      const newG = new Set();
+      const newG = new Set(), perDow = new Map();
+      rec.forEach((x) => { if (x && x.active !== false && (x._src === "claude" || x._src === "ai") && x.repeat && Array.isArray(x.repeat.dows))
+        x.repeat.dows.forEach((d) => perDow.set(d, (perDow.get(d) || 0) + 1)); });
       actions.forEach((a, i) => {
         const g = a.args || {}, n = i + 1;
         if (a.op === "goal.create" && g.key) newG.add(g.key);
@@ -616,6 +618,12 @@ async function dryCheck(ctx, actions) {
           const t = rec.find((x) => x && String(x.id) === String(g.recurId));
           if (!t) list.push(n + ": повтору " + String(g.recurId).slice(0, 40) + " нема в planner.recurring");
           else if (/^rt_m_/.test(String(t.id))) list.push(n + ": це розклад цілі — його змінюють у картці цілі, не тут");
+        }
+        if (a.op === "plan.recur_add" && Array.isArray(g.dows)) {
+          // стеля: ≤3 повторів від ШІ на день тижня — наявні плюс додані раніше в цій пачці
+          const full = g.dows.filter((d) => (perDow.get(d) || 0) >= 3);
+          if (full.length) list.push(n + ": на дні тижня " + full.join(", ") + " уже 3 повтори від ШІ — застосунок відмовить (стеля)");
+          else g.dows.forEach((d) => perDow.set(d, (perDow.get(d) || 0) + 1));
         }
         if (a.op === "goal.folder" && g.folderKey) {
           const other = goals.find((x) => x && x.folderKey === g.folderKey && String(x.id) !== String(g.goalId));
