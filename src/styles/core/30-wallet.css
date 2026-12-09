@@ -366,3 +366,17 @@
   .wi-cu{padding:10px 12px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px;}
   .wi-cu-h{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--text);} .wi-cu small{font-size:12px;color:var(--muted);}
   .wl-chip2.cash b{color:var(--accent);}
+  /* «Просто», варіант А (09.12.2026): один заголовок «Гаманець», спокійна картка без градієнта — яскраве лише велике число;
+     підписи звичайними літерами; 5 частих категорій + «ще N»; посилання історії й готівки — одним рядком */
+  #scr-finance.wl-simple>.top{display:none;}
+  .wl-card.wl-can{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none;border-radius:20px;padding:16px 18px 14px;gap:4px;}
+  .wl-card.wl-can::after{display:none;}
+  .wl-card.wl-can small{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--muted);opacity:1;}
+  .wl-card.wl-can>b{color:var(--text);font-size:48px;}
+  .wl-card.wl-can.neg>b{color:#e5484d;}
+  .wl-card.wl-can .wl-can-s{color:var(--text);opacity:.8;font-weight:600;}
+  .wl-card.wl-can .wl-can-h{color:var(--accent);opacity:1;}
+  .wl-card.wl-can .wl-can-bar{background:var(--line);} .wl-card.wl-can .wl-can-bar i{background:var(--accent);}
+  #scr-finance.wl-simple .wl-sec{text-transform:none;letter-spacing:0;font-size:14px;}
+  .wl-s-cats .wl-more{color:var(--muted);border-style:dashed;}
+  .wl-s-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:2px;}
