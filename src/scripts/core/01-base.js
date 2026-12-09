@@ -114,7 +114,8 @@
      Вигляд — у styles/core/54-ds-block.css. Тут лише розмітка, без даних.
      УВАГА: ic, body, sum, act — уже готовий безпечний HTML (той, хто кличе,
      сам робить esc()); title, meta, menuLabel — простий текст, екрануємо тут.
-     o = {ic, title, meta, menuAttr:'data-x="id"', menuLabel, body, sum, act:'<button…>', cls, color} */
+     o = {ic, title, meta, menuAttr:'data-x="id"', menuLabel, body, sum, act:'<button…>', cls, color, nohd}
+     nohd — «Показувати назву» вимкнено: назву чує лише VoiceOver, ⋯ лишається */
   function fqBlock(o){
     o = o || {};
     const col = o.color ? safeColor(o.color, '') : '';
@@ -122,7 +123,7 @@
     return '<section class="fq-block'+(o.cls?' '+esc(o.cls):'')+'"'+(col?' style="--fq-acc:'+col+'"':'')+'>'
       + '<header class="fq-bh">'
       +   (o.ic ? '<span class="fq-bi" aria-hidden="true">'+o.ic+'</span>' : '')
-      +   '<b class="fq-bt" data-i18n-skip="1">'+esc(o.title)+'</b>'
+      +   '<b class="fq-bt'+(o.nohd?' fq-sr':'')+'" data-i18n-skip="1">'+esc(o.title)+'</b>'
       +   (o.meta ? '<small class="fq-bm">'+esc(o.meta)+'</small>' : '')
       +   (o.menuAttr ? '<button class="fq-bmore" '+o.menuAttr+' aria-label="'+esc(o.menuLabel||'Дії з блоком')+'">'+dots+'</button>' : '')
       + '</header>'

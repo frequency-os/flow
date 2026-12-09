@@ -41,7 +41,8 @@
 
   // ── шторка ──
   var WS_KEYS=['ws','sz','gw','gh','hd','cc','bg','nohd','goalId','period','show','title','label','target','tm','dir','units','sty','yearly','end','goal','main','tapmk','ev','q','look','days','cur','src'];
-  var WS_PAL=[['glass','Скло'],['frost','Матове'],['solid','Колір']];
+  // «glass» лишається ключем у даних; назви — як у шторці «Вигляд» звичайних блоків (36-chats.js fhLookSheet)
+  var WS_PAL=[['glass','Звичайний'],['frost','Матовий'],['solid','Колір']];
   function wsName(b){
     if(b.type==='wgmoney') return String(b.label||'').slice(0,40);
     if(b.type==='countdown') return String(b.title||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);

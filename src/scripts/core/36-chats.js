@@ -1395,6 +1395,15 @@
     if(c.ty==='num'){ const n=Number(v); return isFinite(n)?String(n).replace('.',','):''; }
     return fhPlain(v);
   }
+  /* «Вигляд» блока (дизайн-система, 09.12.2026) — ті самі поля, що в шторці віджета (63-widget-sheet.js):
+     cc — колір з набору WD_CC або '' = колір папки; bg — '' (звичайний) · 'frost' (матовий) · 'solid' (колір); nohd — сховати назву.
+     Читаємо лише перевірені значення: чуже чи старе поле просто не діє. */
+  const FH_LOOK={tbl:1};
+  function fhLook(b){
+    const cc=typeof wdCcOf==='function'?wdCcOf(b):'';
+    const bg=b&&(b.bg==='frost'||b.bg==='solid')?b.bg:'';
+    return {color:cc, cls:bg?' fq-bg-'+bg:'', bg, nohd:!!(b&&b.nohd===true)};
+  }
   function fhTblHTML(b,bare){   // bare — для полотна: без ⋯ і підвалу (там свої «Відкрити» й дії картки)
     const days=b.mode==='days';
     const cols=(Array.isArray(b.cols)?b.cols:[]).filter(c=>c&&c.id&&c.ty!=='plan').slice(0,days?2:3);   // «🔗 з Планера» не зберігається — пропускаємо
@@ -1410,10 +1419,12 @@
     }
     // дизайн-система (09.12): оболонка fqBlock — шапка ▦ · назва · ⋯, тіло, підвал «N рядків · Відкрити»
     const id=esc(b.id), open=`<button class="fq-act" data-fhopen="${id}">Відкрити ›</button>`;
-    const shell=(body,sum)=>fqBlock(bare?{ic:'▦',title:fhPlain(b.title)||'Таблиця',meta:sum,body,cls:'fhb-tbl fq-bare'}:{ic:'▦',title:fhPlain(b.title)||'Таблиця',menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body,sum,act:open,cls:'fhb-tbl'});
+    const lk=fhLook(b), base={ic:'▦',title:fhPlain(b.title)||'Таблиця',color:lk.color,nohd:lk.nohd};
+    // на полотні — лише колір і назва: фон там дає сама картка полотна
+    const shell=(body,sum)=>fqBlock(bare?{...base,meta:sum,body,cls:'fhb-tbl fq-bare'}:{...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body,sum,act:open,cls:'fhb-tbl'+lk.cls});
     // порожньо — рівно одна дія: кнопка в тілі; підвал з «Відкрити» не показуємо
     if(!rows.length&&bare) return shell(fqEmpty('Тут поки порожньо.'),'');
-    if(!rows.length) return fqBlock({ic:'▦',title:fhPlain(b.title)||'Таблиця',menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body:fqEmpty('Тут поки порожньо.','Додати перший рядок',`data-fhopen="${id}"`),cls:'fhb-tbl'});
+    if(!rows.length) return fqBlock({...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body:fqEmpty('Тут поки порожньо.','Додати перший рядок',`data-fhopen="${id}"`),cls:'fhb-tbl'+lk.cls});
     const th=(days?'<th>День</th>':'')+cols.map(c=>`<th data-i18n-skip="1">${esc(fhPlain(c.t))}</th>`).join('');
     // data-l — назва колонки: на вузькому екрані рядок стає карткою «назва — значення»
     const td=(l,v)=>`<td data-l="${esc(l)}" data-i18n-skip="1"><span>${esc(v)}</span></td>`;
@@ -1509,6 +1520,7 @@
       `<button class="ch-sheet-row" data-fx="move"><span class="ic">${chI('folderPlus')}</span><span>Перенести в папку<small>Запис переїде, зі «Повернути»</small></span></button>
        <button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>В іншу папку<small>Копія запису</small></span></button>
        <button class="ch-sheet-row" data-fx="chat"><span class="ic">${chI('chat')}</span><span>Переслати в чат</span></button>
+       ${FH_LOOK[b.type]?`<button class="ch-sheet-row" data-fx="look"><span class="ic">${chI('edit')}</span><span>Вигляд<small>Колір, фон, назва</small></span></button>`:''}
        ${b.type==='note'?`<button class="ch-sheet-row" data-fx="task"><span class="ic">${chI('task')}</span><span>Зробити завданням</span></button>`:''}
        ${(b.type==='photo'||FH_TEXTY[b.type])?`<button class="ch-sheet-row" data-fx="edit"><span class="ic">${chI('edit')}</span><span>${b.type==='photo'?'Підпис до фото':'Редагувати'}</span></button>`:''}
        ${kids?`<div class="ch-sheet-row static"><span class="ic">${chI('trash')}</span><span>Видалити — у «Документі»<small>Усередині ще ${kids} ${pluralUk(kids,'запис','записи','записів')}</small></span></div>`
@@ -1520,9 +1532,35 @@
         q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast('⚠️ Запис уже змінився — відкрий ще раз'); },200); };
         q('[data-fx="chat"]').onclick=()=>{ close(); setTimeout(()=>fhPickChat(b),200); };
         const tk=q('[data-fx="task"]'); if(tk) tk.onclick=()=>{ close(); const x=fhFind(id); if(!x) return; x.b.type='task'; x.b.done=false; fhCommit(); };
+        const lkb=q('[data-fx="look"]'); if(lkb) lkb.onclick=()=>{ close(); setTimeout(()=>fhLookSheet(id),200); };
         const ed=q('[data-fx="edit"]'); if(ed) ed.onclick=()=>{ close(); setTimeout(()=>fhEdit(id),200); };
         const dl=q('[data-fx="del"]'); if(dl) dl.onclick=()=>{ close(); confirmSheet({ title:'Видалити запис?', onOk:()=>{ const x=fhFind(id); if(x){ x.arr.splice(x.i,1); fhCommit(); } } }); };
       });
+  }
+  /* шторка «Вигляд» для звичайних блоків — ті самі контроли й поля, що «Загальні» у віджета.
+     Кожен тап одразу записує (як решта дій стрічки); блок беремо заново через fhFind — хмара могла підмінити дошку. */
+  function fhLookSheet(id){
+    if(!fhFind(id)) return;
+    const pal=(typeof WD_CC!=='undefined'&&Array.isArray(WD_CC))?WD_CC:[];
+    const html=()=>{ const x=fhFind(id); if(!x) return '<div class="fq-look"></div>'; const lk=fhLook(x.b), cc=lk.color;
+      return `<div class="fq-look">
+        <div class="ws-it fq-lrow"><span>Колір</span><span class="ws-cc"><button data-lkcc="" class="fold${cc?'':' on'}" aria-label="Колір папки" aria-pressed="${!cc}"></button>${pal.map(c=>`<button data-lkcc="${esc(c)}" style="--s:${esc(c)}" class="${cc===c?'on':''}" aria-label="Колір ${esc(c)}" aria-pressed="${cc===c}"></button>`).join('')}</span></div>
+        <div class="ws-it fq-lrow"><span>Фон</span><span class="ws-seg">${[['','Звичайний'],['frost','Матовий'],['solid','Колір']].map(([v,l])=>`<button data-lkbg="${v}" class="${lk.bg===v?'on':''}" aria-pressed="${lk.bg===v}">${l}</button>`).join('')}</span></div>
+        <button class="ws-it ws-sw fq-lrow" data-lkhd role="switch" aria-checked="${!lk.nohd}"><span>Показувати назву</span><i class="${lk.nohd?'':'on'}"></i></button>
+      </div>`; };
+    chSheet('Вигляд',html(),(ov,close)=>{
+      // рецензія даних 09.12: не писати, поки хмара звіряється (як перенос і копія), і не писати, якщо нічого не змінилось
+      const sig=b=>JSON.stringify([b.cc,b.bg,b.nohd]);
+      const set=fn=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+        const x=fhFind(id); if(!x){ close(); chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; }
+        const was=sig(x.b); fn(x.b); if(sig(x.b)===was) return;
+        fhCommit(); const box=ov.querySelector('.fq-look'); if(box) box.outerHTML=html(); };
+      ov.addEventListener('click',e=>{ const t=e.target.closest('[data-lkcc],[data-lkbg],[data-lkhd]'); if(!t) return;
+        if(t.dataset.lkcc!==undefined) set(b=>{ const v=t.dataset.lkcc; if(v&&pal.includes(v)) b.cc=v; else delete b.cc; });
+        else if(t.dataset.lkbg!==undefined) set(b=>{ const v=t.dataset.lkbg; if(v==='frost'||v==='solid') b.bg=v; else delete b.bg; });
+        else set(b=>{ if(b.nohd===true) delete b.nohd; else b.nohd=true; });   // те саме правило, що в fhLook: лише true = сховано
+        chHaptic('select'); });
+    });
   }
   // глибока копія з новими id — і у вкладених, щоб дві копії не ділили id
   function fhCopy(b){ const c=JSON.parse(JSON.stringify(b)); c.at=Date.now(); delete c.by; delete c.topic; delete c.pinned;
