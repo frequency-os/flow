@@ -1285,10 +1285,45 @@
     const caHour=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24&&Math.round(v*4)===v*4;   // крок — 15 хв
     const caHM=h=>{ const m=Math.round(h*60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
     // зайняті НЕвиконані блоки дня, що перетинають [h, endH) — крім самого себе
-    const caBusy=(ds,h,endH,self)=>((plData().blocksByDay||{})[ds]||[]).filter(b=>b&&!b.done&&caSid(b)!==self&&h<caBEnd(b)&&endH>+b.h);
+    // одне правило зайнятості — plBusy (10-planner.js, шкала часу етап 2а): who ≠ я і своя пара «Обʼєднати» часу не займають
+    const caBusy=(ds,h,endH,self,o)=>plBusy(ds,h,endH,Object.assign({self:self||''},o||{}));
     const caBusyWhy=L=>caL('Цей час зайнято: ','This time is taken: ')+L.slice(0,3).map(b=>'«'+caFlowTxt(b.t,40)+'» '+caHM(+b.h)+'–'+caHM(caBEnd(b))).join(', ');
     const caDayOk=ds=>caDs(ds)&&ymdLocal(new Date(ds+'T12:00:00'))===ds;
     // запис Плану за id: {kind:'b', ds, list, i, x} | {kind:'t', i, x} | null
+    /* onConflict (етап 2а): перетин вирішує лише людина — 'side' свідомо поруч, 'merge' спільна картка з ОДНИМ блоком.
+       Без onConflict — відмова з conflict {ds,h,endH,ids}: за нею Core.run людини відкриє шторку (пакет 2б). */
+    function caConflict(inp,by,busy,ds,h,endH){
+      const m=inp.onConflict;
+      if(m==null||m==='') return {why:caBusyWhy(busy), conflict:{ds, h, endH, ids:busy.map(caSid)}};
+      if(by!=='human') return {why:caL('Перетин у часі вирішує людина','Only a person resolves an overlap')};
+      if(m==='side') return {mode:'side'};
+      if(m!=='merge') return {why:caL('onConflict — side або merge','onConflict must be side or merge')};
+      if(busy.length!==1) return {why:caL('Обʼєднати можна лише з одним блоком','Can merge with one block only')};
+      const o=busy[0], oid=caSid(o);
+      if(!oid||oid.indexOf('disp_')===0||o.fromRecur) return {why:caL('Повтор із шаблону не обʼєднують — перенеси чи постав поруч','A repeat cannot be merged')};
+      if(plPairMate(ds,o)) return {why:caL('«'+caFlowTxt(o.t,40)+'» уже в спільній картці — у ній лише дві справи','“'+caFlowTxt(o.t,40)+'” is already merged')};
+      return {mode:'merge', partner:oid};
+    }
+    /* позначки перетину на блоці x (у дні day): side чи пара з partner; повертає відкат.
+       Відкати шукають блоки за id у СВІЖИХ даних (getDay(): у якому дні блок зараз) — синк міг замінити обʼєкти. */
+    function caMark(x,day,c){
+      if(!c||!c.mode) return ()=>{};
+      const xid=caSid(x);
+      const fx=()=>{ const P=plData().blocksByDay||{}; for(const d of Object.keys(P)){ const f=caPlanFind(d,xid); if(f&&f.kind==='b') return f.x; } return null; };
+      if(c.mode==='side'){ x.side=true; return ()=>{ const y=fx(); if(y) delete y.side; }; }
+      const q=caPlanFind(day,c.partner); if(!q||q.kind!=='b') throw new Error(caL('Блок для спільної картки зник — нічого не зроблено','The block to merge with is gone'));
+      const g='g_'+Date.now().toString(36)+caRnd(); x.pair=g; q.x.pair=g;
+      return ()=>{ const y=fx(); if(y&&y.pair===g) delete y.pair; const r=caPlanFind(day,c.partner); if(r&&r.x.pair===g) delete r.x.pair; };
+    }
+    // блок пішов зі свого часу — виходить із пари (партнер, що лишився сам, теж) і з «поруч»; повертає відкат (за id)
+    function caUnmark(x,day){
+      const xid=caSid(x), was={pair:x.pair, side:x.side}, mates=[];
+      if(x.pair){ ((plData().blocksByDay||{})[day]||[]).forEach(b=>{ if(b&&b!==x&&b.pair===x.pair){ mates.push(caSid(b)); delete b.pair; } }); }
+      delete x.pair; delete x.side;
+      return ()=>{ const f=caPlanFind(day,xid), y=f&&f.kind==='b'?f.x:null; if(!y) return;
+        if(was.pair){ y.pair=was.pair; mates.forEach(id=>{ const m=caPlanFind(day,id); if(m&&m.kind==='b') m.x.pair=was.pair; }); }
+        if(was.side) y.side=true; };
+    }
     function caPlanFind(ds,id){
       const L=(plData().blocksByDay||{})[ds]; const i=Array.isArray(L)?L.findIndex(x=>x&&caSid(x)&&caSid(x)===String(id)):-1;
       if(i>=0) return {kind:'b', ds, list:L, i, x:L[i]};
@@ -1309,7 +1344,7 @@
       try{ if(x.remindAt&&typeof plScheduleReminder==='function') plScheduleReminder(x); }catch(_){}
     }
     ACTIONS['plan.add']={
-      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?'}, keys:['goals_data'],
+      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?', onConflict:'side|merge?'}, keys:['goals_data'],
       check(inp,by){
         const t=caFlowTxt(inp.t,200); if(!t) return {why:caL('Напиши, що це за справа','Say what the task is')};
         const ds=(inp.ds==null||inp.ds==='')?ymdLocal():String(inp.ds);
@@ -1343,10 +1378,11 @@
           if(g) return {why:caL('Блок із таблиці не привʼязують до цілі','A table block cannot be tied to a goal')};
           row={fk:R.fk, tid:R.tid, rid:R.rid, fname:String(folders[R.fk].name||'').slice(0,40)};
         }
-        const busy=caBusy(ds,h,endH,''); if(busy.length) return {why:caBusyWhy(busy)};
-        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', row}};
+        const busy=caBusy(ds,h,endH,''); let cf=null;
+        if(busy.length){ cf=caConflict(inp,by,busy,ds,h,endH); if(cf.why) return cf; }
+        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', row, cf}};
       },
-      say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
+      say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.cf&&v.cf.mode?(v.cf.mode==='merge'?' · спільна картка':' · поруч'):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
         'Add “'+v.t+'” to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · goal “'+caFlowTxt(v.gname,40)+'”':'')); },
       run(v,by){
         const p=plData(), src=by==='claude'?'claude':by==='flow'?'ai':'';
@@ -1361,14 +1397,17 @@
           p.tasks.push(x); id=x.id;
           undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='t'||f.x.done) return false; plData().tasks.splice(f.i,1); return true; };
         } else {
-          if(caBusy(v.ds,v.h,v.endH,'').length) throw new Error(caBusyWhy(caBusy(v.ds,v.h,v.endH,'')));
+          const busyNow=caBusy(v.ds,v.h,v.endH,'');
+          if(busyNow.length&&!v.cf) throw new Error(caBusyWhy(busyNow));
+          if(v.cf&&v.cf.mode==='merge'&&(busyNow.length!==1||caSid(busyNow[0])!==v.cf.partner)) throw new Error(caL('День змінився — нічого не зроблено','The day changed — nothing done'));
           const b={ id:'b_'+Date.now()+'_'+caRnd(), h:v.h, endH:v.endH, t:v.t, c:'val', tag:'', done:false };
           if(src) b._src=src;
           if(g){ b.link={type:'goalstep', goalId:String(g.id||g.name), goalName:String(g.name||'')}; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
           // folder — щоб колонка «🔗 з Планера» цієї папки рахувала хвилини блоку
           if(v.row){ b.link={type:'tbl', folderKey:v.row.fk, tblId:v.row.tid, rowId:v.row.rid, fname:v.row.fname}; b.folder=v.row.fk; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
+          const unmark=caMark(b,v.ds,v.cf);
           plBlocksFor(v.ds).push(b); id=b.id;
-          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); return true; };
+          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); unmark(); return true; };
         }
         saveGoals(); caPlanFresh();
         return { msg:caL('«'+caOne(v.t)+'» додано в План на '+v.ds+(v.kind==='b'?' '+caHM(v.h):''),'“'+caOne(v.t)+'” added to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h):'')), key:id,
@@ -1406,7 +1445,7 @@
     };
 
     ACTIONS['plan.edit']={
-      id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?'}, keys:['goals_data'],
+      id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?', onConflict:'side|merge?'}, keys:['goals_data'],
       check(inp,by){
         if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
         const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
@@ -1433,8 +1472,11 @@
         if(f.x.fromRecur&&(toDs!==null&&toDs!==inp.ds)) return {why:caL('Повтор із шаблону не переносять на інший день — він зʼявиться знову; зміни шаблон у Планері','A repeat cannot move to another day — edit its template in the Planner')};
         const h=has('h')?+inp.h:+f.x.h, endH=has('endH')?+inp.endH:(has('h')?Math.min(24,h+(caBEnd(f.x)-(+f.x.h))):caBEnd(f.x));
         if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25, endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
-        const day=toDs||inp.ds, busy=caBusy(day,h,endH,caSid(f.x)); if(busy.length) return {why:caBusyWhy(busy)};
-        return {val:{kind:'b', ds:inp.ds, bid:caSid(f.x), t, toDs, h, endH, was:String(f.x.t||'')}};
+        /* час і день ті самі (лише назва) — перетин не перевіряємо: блок «поруч» чи в парі інакше не перейменувати */
+        const day=toDs||inp.ds, same=day===inp.ds&&h===+f.x.h&&endH===caBEnd(f.x);
+        let cf=null;
+        if(!same){ const busy=caBusy(day,h,endH,caSid(f.x),{who:f.x.who}); if(busy.length){ cf=caConflict(inp,by,busy,day,h,endH); if(cf.why) return cf; } }
+        return {val:{kind:'b', ds:inp.ds, bid:caSid(f.x), t, toDs, h, endH, was:String(f.x.t||''), same, cf}};
       },
       say(v){ const parts=[]; if(v.t!==null&&v.t!==v.was) parts.push('«'+caFlowTxt(v.was,60)+'» → «'+v.t+'»');
         if(v.kind==='b') parts.push(caHM(v.h)+'–'+caHM(v.endH)); if(v.toDs&&v.toDs!==v.ds) parts.push(caL('на ','to ')+v.toDs);
@@ -1443,12 +1485,17 @@
         const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
         const x=f.x, before={t:x.t, h:x.h, endH:x.endH, date:x.date, ds:v.ds, remindAt:x.remindAt, remindFired:x.remindFired};
         if(v.t!==null) x.t=v.t;
-        let moved=false;
+        let moved=false; const undoMarks=[];
         if(v.kind==='t'){ if(v.toDs) x.date=v.toDs; }
         else {
-          if(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid).length) throw new Error(caBusyWhy(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid)));
-          x.h=v.h; x.endH=v.endH;
+          if(!v.same){
+            const busyNow=caBusy(v.toDs||v.ds,v.h,v.endH,v.bid,{who:x.who});
+            if(busyNow.length&&!v.cf) throw new Error(caBusyWhy(busyNow));
+            if(v.cf&&v.cf.mode==='merge'&&(busyNow.length!==1||caSid(busyNow[0])!==v.cf.partner)) throw new Error(caL('День змінився — нічого не зроблено','The day changed — nothing done'));
+          }
+          if(!v.same){ const reUn=caUnmark(x,v.ds); undoMarks.push(reUn); x.h=v.h; x.endH=v.endH; }   // лише назва — час не чіпаємо (міг прийти новий із синку)
           if(v.toDs&&v.toDs!==v.ds){ f.list.splice(f.i,1); plBlocksFor(v.toDs).push(x); moved=true; }
+          if(!v.same&&v.cf){ undoMarks.push(caMark(x,v.toDs||v.ds,v.cf)); }
           if(x.h!==before.h||moved) caRemind(x, moved?v.toDs:v.ds, before);
         }
         saveGoals(); caPlanFresh();
@@ -1461,6 +1508,7 @@
             y.t=before.t; if(v.kind==='t'){ if(before.date===undefined) delete y.date; else y.date=before.date; }
             else { y.h=before.h; y.endH=before.endH;
               if(moved){ q.list.splice(q.i,1); const L=plBlocksFor(v.ds); L.splice(Math.min(f.i,L.length),0,y); }
+              undoMarks.slice().reverse().forEach(fn=>{ try{ fn(); }catch(_){} });   // спершу зняти нові позначки, потім повернути старі пару й «поруч»
               caRemind(y, v.ds, null, before); }
             saveGoals(); caPlanFresh(); } };
       }
