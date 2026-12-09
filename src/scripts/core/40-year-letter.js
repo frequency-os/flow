@@ -55,7 +55,7 @@
       card=`<div class="ylet ylet-empty">
         <div class="ylet-eb">Лист із точки Б</div>
         <div class="ylet-h">Напиши собі з ${esc(dTxt)}</div>
-        <div class="ylet-p">Як минає день, що в тебе є, що змінилось. Пиши як є, без цілей і цифр — Флоу розкладе це на цілі й віхи по місяцях.</div>
+        <div class="ylet-p">Як минає день, що в тебе є, що змінилось. Пиши як є, без цілей і цифр — напарник розкладе це на цілі й віхи по місяцях.</div>
         ${old?'<div class="ylet-p ylet-note">Твої Місія й Точки А/Б стануть чернеткою листа.</div>':''}
         <div class="ylet-btns"><button class="ylet-pri" data-yl="edit">Написати лист</button></div>
       </div>`;
