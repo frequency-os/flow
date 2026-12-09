@@ -159,6 +159,12 @@
     animation:petGlow 3s ease-in-out infinite;}
   .ai-pet-stage.listen::before{animation-duration:1.2s;}
   .ai-pet-stage svg{position:relative;}
+  /* імʼя напарника (09.12.2026): одне поле над сіткою характерів */
+  .pet-name{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;}
+  .pet-name b{font-size:13px;font-weight:600;}
+  .pet-name input{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);min-height:44px;box-sizing:border-box;width:100%;}
+  .pet-name input:focus{outline:2px solid var(--acc,#8b7bff);outline-offset:1px;}
+  .pet-name small{font-size:12px;color:var(--muted,var(--sub));}
   .pet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:56vh;overflow:auto;padding:2px;}
   /* налаштування ефектів */
   .fx-set{margin-top:14px;padding:13px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}

@@ -701,7 +701,7 @@
     if(t==='photo') return '📷 Фото'+(b.title?' · '+b.title:'');
     if(t==='task') return (b.done?'☑ ':'☐ ')+s;
     if(t==='flink'){ const f=folders[b.folder]; return '📁 Прикріплено «'+((f&&f.name)||'папку')+'»'; }
-    if(b.ai) return '✦ Підсумок від Флоу';
+    if(b.ai) return '✦ Підсумок від напарника';
     return s||b.title||'Запис';
   }
   function chatTimeLabel(t){
@@ -1024,17 +1024,17 @@
   let fhAi={fk:'',st:'',text:'',moves:[],err:''};
   function fhAiHTML(fk,s){
     if(fhAi.fk!==fk) fhAi={fk,st:'',text:'',moves:[],err:''};
-    if(!fhAi.st) return s.recs.length<3?'':`<button class="fhai-go" data-fhai="run">${FH_SPARK}<span>Підсумок від Флоу</span></button>`;
-    const head=`<div class="fhai-h">${FH_SPARK}<span>Флоу · підсумок папки</span><button class="fhai-x" data-fhai="close" aria-label="Сховати підсумок">${chI('close')}</button></div>`;
-    if(fhAi.st==='busy') return `<div class="fhai busy" aria-live="polite">${head}<p class="fhai-t">Флоу читає папку…</p></div>`;
+    if(!fhAi.st) return s.recs.length<3?'':`<button class="fhai-go" data-fhai="run">${FH_SPARK}<span>Підсумок від напарника</span></button>`;
+    const head=`<div class="fhai-h">${FH_SPARK}<span>Напарник · підсумок папки</span><button class="fhai-x" data-fhai="close" aria-label="Сховати підсумок">${chI('close')}</button></div>`;
+    if(fhAi.st==='busy') return `<div class="fhai busy" aria-live="polite">${head}<p class="fhai-t">Напарник читає папку…</p></div>`;
     if(fhAi.st==='err') return `<div class="fhai" aria-live="polite">${head}<p class="fhai-t">${esc(fhAi.err)}</p>`
       +`<div class="fhai-act"><button class="fhai-b" data-fhai="run">Спробувати ще</button></div></div>`;
     const mv=fhAi.moves.map((m,i)=>`<div class="fhai-mv"><span class="fhai-mt"><span data-i18n-skip="1">«${esc(m.label)}»</span> → <b data-i18n-skip="1">${esc(m.toName)}</b></span>`
       +`<button class="fhai-ok" data-fhaiok="${i}" aria-label="Перенести">${chI('check')}</button>`
       +`<button class="fhai-no" data-fhaino="${i}" aria-label="Не переносити">${chI('close')}</button></div>`).join('');
     return `<div class="fhai" aria-live="polite">${head}<p class="fhai-t" data-i18n-skip="1">${esc(fhAi.text)}</p>`
-      +(mv?`<div class="fhai-sub">Флоу пропонує — ти вирішуєш</div>${mv}`:'')
-      +`<div class="fhai-act"><button class="fhai-b acc" data-fhai="ask">Спитати Флоу про папку</button><button class="fhai-b" data-fhai="run">Оновити</button></div></div>`;
+      +(mv?`<div class="fhai-sub">Напарник пропонує — ти вирішуєш</div>${mv}`:'')
+      +`<div class="fhai-act"><button class="fhai-b acc" data-fhai="ask">Спитати напарника про папку</button><button class="fhai-b" data-fhai="run">Оновити</button></div></div>`;
   }
   function fhAiBind(box,fk){
     const q=k=>box.querySelector('[data-fhai="'+k+'"]');
@@ -1052,7 +1052,7 @@
     let kids=[]; try{ kids=groupKids(fk).filter(k=>folders[k]); }catch(_){}
     fhAi={fk,st:'busy',text:'',moves:[],err:''}; fhBelowRender(fk);
     try{
-      const sys='Ти — Флоу, помічник у застосунку Frequency. Тобі дають записи однієї папки людини і список її підпапок. '
+      const sys='Ти — '+aiName()+', помічник у застосунку Frequency. Тобі дають записи однієї папки людини і список її підпапок. '
         +'Відповідай ЛИШЕ JSON без markdown: {"summary":"…","moves":[{"id":"…","to":"…"}]}. '
         +'summary — 2–3 короткі речення: про що найбільше записів, які завдання ще не виконані, що лежить без ладу. '
         +'Лише факти з записів, нічого не вигадуй, без банальних порад, без родових форм (не «зробив/зробила»). '
@@ -1068,7 +1068,7 @@
         if(!top[id]||seen[id]||kids.indexOf(to)<0) return false; seen[id]=1; return true; }).slice(0,5)
         .map(m=>({id:String(m.id),to:String(m.to),label:fhLabel(top[String(m.id)]).slice(0,60),toName:folders[String(m.to)].name}));
       const text=fhPlain(o&&typeof o.summary==='string'?o.summary:txt).slice(0,600);
-      fhAi={fk,st:text?'done':'err',text,moves,err:text?'':'Флоу не відповів. Спробуй ще раз.'};
+      fhAi={fk,st:text?'done':'err',text,moves,err:text?'':'Відповіді нема. Спробуй ще раз.'};
     }catch(e){
       if(fhAi.fk!==fk) return;
       fhAi={fk,st:'err',text:'',moves:[],err:aiHumanError(e)};
@@ -1208,7 +1208,7 @@
        <button class="ch-sheet-row" data-fha="sub"><span class="ic">${chI('folderPlus')}</span><span>Підпапка</span></button>
        <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>Чат папки</span></button>
        <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>Щоденник<small>Новий або один із наявних</small></span></button>
-       <button class="ch-sheet-row" data-fha="mentor"><span class="ic e">✦</span><span>Ментор папки<small>Флоу з фокусом на цю папку</small></span></button>`,
+       <button class="ch-sheet-row" data-fha="mentor"><span class="ic e">✦</span><span>Ментор папки<small>Напарник з фокусом на цю папку</small></span></button>`,
       (ov,close)=>{
         ov.querySelector('[data-fha="block"]').onclick=()=>{ close(); const p=document.getElementById('pgcPlus')||document.getElementById('pgAddBlock'); if(p) p.click(); };
         ov.querySelector('[data-fha="sub"]').onclick=()=>{ close(); pgSubNew(fk); };

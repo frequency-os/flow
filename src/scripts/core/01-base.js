@@ -159,7 +159,7 @@
     'ai_win_mode','ai_win_w','ai_chats_col',             // вікно Спарка на ноутбуці: режим, ширина панелі, колонка чатів (15-flow-spot.js, 05.12.2026)
     'htab_chats_off','hometab_start',                    // «Сховати Чати» і вкладка при запуску (36-chats.js, 05.12.2026)
     'blocks_got',                                        // магазин блоків: які блоки взято в меню «＋ Блок» (62-block-store.js, 18.11.2026)
-    'sidebarcol','spacefull','fx_mode','fx_say','ai_pet','hero_look','ai_voice','pet_hidden','pet_pos','pet_sleep',
+    'sidebarcol','spacefull','fx_mode','fx_say','ai_pet','ai_name','hero_look','ai_voice','pet_hidden','pet_pos','pet_sleep',
     'forcedesktop','forcemobile'                         // фічу видалено; у сховищі лишається '0'
   ];
   /* ── СИРІ КЛЮЧІ localStorage (без префікса flowapp_) — опис, не реєстр сховища ──
@@ -254,7 +254,7 @@
       'Січень':'January', 'Лютий':'February', 'Березень':'March', 'Квітень':'April', 'Травень':'May', 'Червень':'June',
       'Липень':'July', 'Серпень':'August', 'Вересень':'September', 'Жовтень':'October', 'Листопад':'November', 'Грудень':'December',
       // профіль / шторка налаштувань
-      '✨ Відкрити Флоу':'✨ Open Flow', '⚙️ AI-проксі':'⚙️ AI proxy', '🌓 Змінити тему':'🌓 Switch theme',
+      '✨ Відкрити напарника':'✨ Open companion', '⚙️ AI-проксі':'⚙️ AI proxy', '🌓 Змінити тему':'🌓 Switch theme',
       '⚙️ Всі налаштування':'⚙️ All settings', 'Гість':'Guest', 'Користувач':'User',
       // canvas bar (тайтли)
       'Вийти з повного екрана':'Exit fullscreen', 'Тапни, щоб перейти':'Tap to jump',
@@ -263,7 +263,7 @@
       'Стиль полотна':'Canvas style', 'Прилипання до сітки':'Snap to grid',
       // dev-режим
       'Вийти з режиму розробника?':'Exit developer mode?', '⚙️ Режим розробника':'⚙️ Developer mode',
-      'Повернутись до звичайного Флоу.':'Return to normal Flow.', 'Вийти':'Exit', 'Увійти':'Enter',
+      'Повернутись до звичайного напарника.':'Return to the normal companion.', 'Вийти':'Exit', 'Увійти':'Enter',
       // загальні кнопки
       'Зберегти':'Save', 'Скасувати':'Cancel', 'Видалити':'Delete', 'Готово':'Done',
       // коротке меню піднятого блока (03-premium-pack.js, 21.10.2026)
@@ -300,8 +300,8 @@
       'Загальний баланс':'Total balance', 'Новий':'New', '‹ Папки':'‹ Folders',
       // папка: кружечки, фільтри і Флоу під обкладинкою (36-chats.js, 18.11.2026)
       'Усе':'All', 'Завдання':'Tasks', 'Нотатки':'Notes', 'Фото':'Photos', 'Підпапка':'Subfolder',
-      'Підсумок від Флоу':'Summary from Flow', 'Флоу · підсумок папки':'Flow · folder summary', 'Флоу читає папку…':'Flow is reading the folder…',
-      'Флоу пропонує — ти вирішуєш':'Flow suggests — you decide', 'Спитати Флоу про папку':'Ask Flow about this folder',
+      'Підсумок від напарника':'Summary from your companion', 'Напарник · підсумок папки':'Companion · folder summary', 'Напарник читає папку…':'Your companion is reading the folder…',
+      'Напарник пропонує — ти вирішуєш':'Your companion suggests — you decide', 'Спитати напарника про папку':'Ask your companion about this folder', 'Напарник з фокусом на цю папку':'Your companion, focused on this folder', 'Відповіді нема. Спробуй ще раз.':'No answer. Try again.',
       'Оновити':'Refresh', 'Спробувати ще':'Try again',
       // «Мій рік» у Журналі (57-my-plan.js)
       'Точка Б':'Point B', 'ким ти будеш через рік':'who you will be in a year', 'Цілі':'Goals', 'Календар року':'Year calendar',

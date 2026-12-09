@@ -451,9 +451,9 @@
       <div class="jn-row3"><label class="jn-f"><span>День починається</span><select id="jsDS">${hours(4,12,+p.dayStart||0)}</select></label>
         <label class="jn-f"><span>і закінчується</span><select id="jsDE">${hours(16,24,+p.dayEnd||24)}</select></label></div>`;
     else if(step===4) body=`<b class="jn-q">Твої місії</b>
-      <p class="jn-p">Флоу може розкласти лист на місії — ти переглянеш і підтвердиш кожну. Або додай свої вручну. Одна — головна.</p>
+      <p class="jn-p">Напарник може розкласти лист на місії — ти переглянеш і підтвердиш кожну. Або додай свої вручну. Одна — головна.</p>
       ${act.length?act.map(g=>`<div class="jn-mini-m" style="--c:${safeColor(g.color,'#3ec7b4')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(g.name||'Місія')}</b><u>${jnRole(g)==='main'?'головна':jnRole(g)==='wait'?'чекає':''}</u></div>`).join(''):'<div class="jn-note">Місій ще нема.</div>'}
-      <div class="jn-row3"><button class="jn-btn ghost" data-jsai>Розкласти лист з Флоу</button><button class="jn-btn ghost" data-jsadd>+ Місія вручну</button></div>`;
+      <div class="jn-row3"><button class="jn-btn ghost" data-jsai>Розкласти лист з напарником</button><button class="jn-btn ghost" data-jsadd>+ Місія вручну</button></div>`;
     else body=`<b class="jn-q">Готово до старту</b>
       <div class="jn-sum"><span>Герой</span><b>${esc(h.name||jnName())}${h.cls?' · '+esc(h.cls):''}</b>
         <span>Точка Б</span><b>${L.text.trim()?'до '+esc(ylDateTxt(ylDate(L))):'не задано'}</b>

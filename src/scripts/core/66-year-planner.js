@@ -289,7 +289,7 @@
     let h=`<div class="yp-top"><button class="back" data-ypback>${esc(backL)}</button>
         <div class="yp-head">${ypTitle(ng)}<span>${ypT('до ','until ')}${esc(mrUntil())}</span></div>
         <button class="yp-map" data-ypmap>${ypT('Усі мрії','All dreams')}</button>
-        <button class="yp-flowtop" data-ypflow><span class="yp-spark sm" aria-hidden="true">✦</span>${ypT('Флоу, розпиши мій рік','Flow, plan my year')}</button></div>`;
+        <button class="yp-flowtop" data-ypflow><span class="yp-spark sm" aria-hidden="true">✦</span>${ypT('Розписати рік з напарником','Plan my year with your companion')}</button></div>`;
     if(!g) return h+ypEmpty()+ypDoneShelf()+'<div class="yp-pad"></div>';
     h+=`<div class="yp-pills" role="group" aria-label="${ypT('Цілі року','Goals of the year')}">${goals.map(x=>ypPill(x,x===g)).join('')}
       <button class="yp-pill add" data-ypnew>＋ ${ypT('Нова ціль','New goal')}</button>${ypFreePill(free)}</div>`;
@@ -520,7 +520,7 @@
   function ypWeekendHint(){
     if(!ypWeekend()||!ypPrefs().flow) return '';
     return `<div class="yp-tempo"><span class="yp-spark sm" aria-hidden="true">✦</span><span>${ypT('Вихідні — час спланувати наступний тиждень.','Weekend — time to plan next week.')}</span>`
-      +`<button data-ypnext>${ypT('Флоу, допоможи','Flow, help')}</button></div>`;
+      +`<button data-ypnext>${ypT('Допомога напарника','Ask your companion')}</button></div>`;
   }
   function ypFlowOpenNext(){
     if(!window.aiChatSheet) return;
@@ -537,7 +537,7 @@
   function ypDock(){
     let d=document.getElementById('ypFlow');
     if(!d){ d=document.createElement('button'); d.id='ypFlow'; d.type='button'; d.className='yp-flow'; document.body.appendChild(d); d.onclick=ypFlowOpen; }
-    d.innerHTML=`<span class="yp-spark" aria-hidden="true">✦</span><span>${ypT('Флоу, розпиши мій рік','Flow, plan my year')}</span>`;
+    d.innerHTML=`<span class="yp-spark" aria-hidden="true">✦</span><span>${ypT('Розписати рік з напарником','Plan my year with your companion')}</span>`;
   }
 
   /* ════════ Етап 4: план року від Флоу ПАКЕТОМ (інструмент year_plan, 12-ai-agent.js) ════════
@@ -636,8 +636,8 @@
       try{
         const T=mrEn()?YP_TYPE_EN:YP_TYPE_UK, on=rows.map(()=>true);
         const ov=document.createElement('div'); ov.className='asheet yp-batch';
-        ov.innerHTML=`<div class="asheet-in" role="dialog" aria-modal="true" aria-label="${esc(ypT('Флоу пропонує план','Flow suggests a plan'))}"><div class="asheet-grip"></div>
-          <div class="asheet-title">${esc(ypT('Флоу пропонує план','Flow suggests a plan'))}</div>
+        ov.innerHTML=`<div class="asheet-in" role="dialog" aria-modal="true" aria-label="${esc(ypT('Напарник пропонує план','Your companion suggests a plan'))}"><div class="asheet-grip"></div>
+          <div class="asheet-title">${esc(ypT('Напарник пропонує план','Your companion suggests a plan'))}</div>
           ${note?`<div class="asheet-sub">${esc(String(note).slice(0,240))}</div>`:''}
           <div class="yp-bl">${rows.map((r,i)=>`<label class="yp-bi"><input type="checkbox" checked data-ybi="${i}">
             <span>${esc(r.label)}</span>${r.type==='week_step'?`<button type="button" class="yp-bsz" data-ybsz="${i}" aria-label="${esc(ypT('Розмір: ','Size: ')+ypSzLabel(r.sz)+ypT(' — змінити',' — change'))}">${esc(String(r.sz||'m').toUpperCase())}</button>`:''}<em>${esc(T[r.type]||'')}</em></label>`).join('')}</div>
@@ -866,7 +866,7 @@
     const r=rows.map(({g,t})=>`<button class="yp-lv${t.done?' ok':''}" data-ypt="${esc(t.id)}" aria-pressed="${!!t.done}" style="--c:${safeColor(g.color,'#5b8def')}">
         <i aria-hidden="true"></i><span>${esc(t.t||'')}${ypSzTag(t)}<em>${esc(String(g.name||''))}</em></span><small>${t.date<mon?ypT('з минулого','overdue'):(t.date>ypAddDays(mon,6)?ypT('наст. ','next ')+esc(ypDow(t.date)):esc(ypDow(t.date)))}</small></button>`).join('');
     return `<div class="yp-week yw-week"><div class="yp-wh"><b>${ypT('Цей тиждень — усі цілі','This week — all goals')}</b><span>${rows.length?done+ypT(' з ',' of ')+rows.length:''}${ypSzSumTxt(rows.map(x=>x.t))}</span></div>
-      ${r||`<p class="yp-none">${ypT('Кроків на тиждень ще нема. Відкрий ціль і додай крок — або попроси Флоу.','No steps this week yet. Open a goal and add one, or ask Flow.')}</p>`}</div>`;
+      ${r||`<p class="yp-none">${ypT('Кроків на тиждень ще нема. Відкрий ціль і додай крок — або попроси напарника.','No steps this week yet. Open a goal and add one, or ask your companion.')}</p>`}</div>`;
   }
   function ypWallMoney(){
     const pm=ypPerMonthAll(); if(!pm) return '';
@@ -1114,7 +1114,7 @@
         <div class="yp-pop-l">${ypT('Коли ціль «позаду»','When a goal is “behind”')}</div>
         <div class="yp-seg" role="group">${sb('soft',ypT('Мʼяко','Gentle'))}${sb('norm',ypT('Звичайно','Normal'))}${sb('strict',ypT('Суворо','Strict'))}</div>
         <p class="yp-pop-s">${esc(hint)}</p>
-        <button class="yp-pop-row" data-ypflowpref role="switch" aria-checked="${p.flow}"><span><b>${ypT('Флоу підказує сам','Flow suggests on its own')}</b>
+        <button class="yp-pop-row" data-ypflowpref role="switch" aria-checked="${p.flow}"><span><b>${ypT('Підказки напарника','Companion suggestions')}</b>
           <small>${ypT('неділя — кроки на тиждень по цілях · вихідні — «сплануй тиждень»','Sunday — weekly steps per goal · weekend — “plan your week”')}</small></span><i class="yp-sw" aria-hidden="true"></i></button>
         <p class="yp-pop-s">${ypT('Блоки, кадр фото й лічильник налаштовуються на них самих — через ⋯ або утримання.','Blocks, photo focus and the countdown are set on themselves — via ⋯ or long-press.')}</p>`; };
     ypPop(anchor, draw(), function bind(pop){
@@ -1206,7 +1206,7 @@
       const prev=cur.status; cur.status='pause';
       ypAfter(cur, ypT('«','“')+name.slice(0,40)+ypT('» на паузі','” paused'), ()=>{ const c=jnGoalById(cur.id); if(!c) return; if(prev) c.status=prev; else delete c.status; });
     }});
-    items.push({ label:'✦ '+ypT('Порадитись із Флоу','Ask Flow'), sub:ypT('запропонує пакетом — ти вибереш галочками','suggests a batch — you pick with checkboxes'), onClick:()=>ypFlowCatch(g) });
+    items.push({ label:'✦ '+ypT('Порадитись із напарником','Ask your companion'), sub:ypT('запропонує пакетом — ти вибереш галочками','suggests a batch — you pick with checkboxes'), onClick:()=>ypFlowCatch(g) });
     ypMenu(anchor, ypT('Як наздогнати «','How to catch up “')+name.slice(0,40)+ypT('»','”'), items, ypT('Позаду: ','Behind: ')+s.why);
   }
   // дата з роком, якщо не цей рік: «12 квіт» / «12 квіт 2027»

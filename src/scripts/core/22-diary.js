@@ -622,7 +622,7 @@
       if(st.nd<3){
         body='<div class="dan-empty"><p>'+(st.books?('За '+danDays+' '+diaPlural(danDays,'день','дні','днів')+' у щоденниках папки '+st.nd+' '+diaPlural(st.nd,'запис','записи','записів')+' з енергією й темами — для аналізу треба хоча б 3.')
           :'У цій папці ще нема щоденника. Додай його через «＋ → Щоденник».')+'</p>'
-          +'<p class="dan-mut">Кілька речень щодня — і Флоу сам заповнить енергію, настрій і теми.</p></div>';
+          +'<p class="dan-mut">Кілька речень щодня — і напарник заповнить енергію, настрій і теми.</p></div>';
       } else {
         const up=st.effects.slice(0,5);
         const moods=Object.keys(st.moods).sort((a,b)=>st.moods[b]-st.moods[a]);
@@ -841,7 +841,7 @@
   function diaDataHTML(e){
     if(!e||!e.id) return '';
     const en=diaEn();
-    if(diaParsing[e.id]) return '<div class="dia-dt pend">'+(en?'Flow is reading…':'Флоу розбирає…')+'</div>';
+    if(diaParsing[e.id]) return '<div class="dia-dt pend">'+(esc(aiName())+(en?' is reading…':' розбирає…'))+'</div>';
     const d=e.data&&diaCleanData(e.data);
     if(d) return '<button class="dia-dt" data-dbdata="'+diaEsc(e.id)+'" aria-label="'+(en?'Edit entry data':'Виправити дані запису')+'">'
       +'<span class="dd-en">'+d.energy+'/10</span><span class="dd-m">'+diaEsc(diaMoodLabel(d.mood))+'</span>'

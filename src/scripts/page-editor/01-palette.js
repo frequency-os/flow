@@ -11,7 +11,7 @@
     {id:'media',  t:'Медіа',  ic:'photo',    c:'#ff6b9d'},
     {id:'plan',   t:'Планер', ic:'calendar', c:'#e8a317'},
     {id:'money',  t:'Гроші',  ic:'wallet',   c:'#2fb36d'},
-    {id:'ai',     t:'Флоу',   ic:'spark',    c:'#a48cff'},
+    {id:'ai',     t:'Напарник',   ic:'spark',    c:'#a48cff'},
   ];
   function pgsCatOf(i){ for(var j=0;j<PGS_CATS.length;j++) if(PGS_CATS[j].id===i.cat) return PGS_CATS[j]; return PGS_CATS[0]; }
   /* Меню «＋ Блок» = реєстр блоків (core/22a-blocks.js, етап 2 від 03.12.2026).

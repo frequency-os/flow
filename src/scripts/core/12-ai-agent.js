@@ -67,7 +67,7 @@
     const on=aiDevOn();
     confirmSheet({
       title:on?'Вийти з режиму розробника?':'⚙️ Режим розробника',
-      sub:on?'Повернутись до звичайного Флоу.':'Нокс отримає доступ до storage, логу помилок і статистики витрат AI. Персонажа в цьому режимі змінити не можна.',
+      sub:on?'Повернутись до звичайного напарника.':'Нокс отримає доступ до storage, логу помилок і статистики витрат AI. Персонажа в цьому режимі змінити не можна.',
       ic:'⚙️', okLabel:on?'Вийти':'Увійти',
       onOk:()=>{
         try{ localStorage.setItem('ai_dev',on?'0':'1'); }catch(_){}
@@ -76,7 +76,7 @@
         try{ plToast(on?'👋 Dev-режим вимкнено':'⚙️ Dev-режим: Нокс на звʼязку'); }catch(_){}
         try{ aiRenderHead(); aiRenderBody(); }catch(_){}
         try{ flowCapRender(); }catch(_){}
-        const inp=document.getElementById('aiInput'); if(inp) inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+        const inp=document.getElementById('aiInput'); if(inp) inp.placeholder=aiInputPh();
       }
     });
   }
@@ -1304,7 +1304,7 @@
       feUndo.set(lid,{us:[r.undo], rm:[]}); while(feUndo.size>15){ feUndo.delete(feUndo.keys().next().value); }
       const restore=()=>{ const e=feUndo.get(lid); if(!e) return; feUndo.delete(lid); e.us.forEach(u=>{ try{ u(); }catch(_){} });
         const li=aiLog.findIndex(L=>L&&L.undo&&L.undo.fedit===lid); if(li>=0){ aiLog.splice(li,1); aiChatSave(); } };
-      if(typeof flowUndoToast==='function') flowUndoToast((en?'Flow: ':'Флоу: ')+String(r.msg||''), restore, 8000);
+      if(typeof flowUndoToast==='function') flowUndoToast((aiName()+': ')+String(r.msg||''), restore, 8000);
       aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nt:1, what:r.msg||'', undo:{fedit:lid}}); aiChatSave();
     }
     return r;
@@ -1322,7 +1322,7 @@
       try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){} } };
   };
   // моделі — назва з даних лише як цитата (не як вказівка)
-  const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі Флоу)';
+  const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі напарника)';
   const feOne=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();   // одним рядком: текст із даних не підробить рядки «id …»
   const feName=k=>feOne((folders[k]&&folders[k].name)||k);
   // папка за id або назвою: {key} | {cands} | {}
@@ -1444,8 +1444,8 @@
     const cut=t=>feOne(t);   // рядки вже вкорочено з позначкою, скільки не показано
     const body=pack.map(x=>(x.warn?'⚠ ':'• ')+cut(x.say)).join('\n');
     const nW=pack.length;
-    const title=en?'Flow wants to make '+nW+' change'+(nW===1?'':'s')+' in “'+feName(fk)+'”'
-      :'Флоу хоче зробити '+nW+' '+(nW===1?'зміну':nW<5?'зміни':'змін')+' в «'+feName(fk)+'»';
+    const title=en?aiName()+' wants to make '+nW+' change'+(nW===1?'':'s')+' in “'+feName(fk)+'”'
+      :aiName()+' хоче зробити '+nW+' '+(nW===1?'зміну':nW<5?'зміни':'змін')+' в «'+feName(fk)+'»';
     const ok=await aiToolConfirm(body,{title, okLabel:en?'Confirm':'Підтвердити', cancelLabel:en?'Cancel':'Скасувати'});
     if(!ok) return 'людина скасувала — нічого не змінено, не повторюй';
     if(!ready()) return '⚠️ папки ще звіряються з хмарою — нічого не змінено, спробуй за мить';
@@ -1462,7 +1462,7 @@
       while(feUndo.size>15){ feUndo.delete(feUndo.keys().next().value); }   // aiLog теж тримає ~15
       const restore=()=>{ const e=feUndo.get(lid); if(!e) return; feUndo.delete(lid); e.us.slice().reverse().forEach(u=>{ try{ u(); }catch(_){} });
         const li=aiLog.findIndex(L=>L&&L.undo&&L.undo.fedit===lid); if(li>=0){ aiLog.splice(li,1); aiChatSave(); } };
-      if(typeof flowUndoToast==='function') flowUndoToast((en?'Flow: ':'Флоу: ')+undos.length+' '+(en?'change(s)':(undos.length===1?'зміна':undos.length<5?'зміни':'змін')), restore, rm?5000:8000);
+      if(typeof flowUndoToast==='function') flowUndoToast((aiName()+': ')+undos.length+' '+(en?'change(s)':(undos.length===1?'зміна':undos.length<5?'зміни':'змін')), restore, rm?5000:8000);
       aiLog.unshift({ts:Date.now(),nb:0,ns:0,nf:0,nt:undos.length, undo:{fedit:lid}});
       aiChatSave();
     }
@@ -1733,7 +1733,7 @@
       n++;
     });
     if(n){ saveFinOps(); try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
-    if(kept) plToast('Запис уже змінено після Флоу — його не чіпаю');
+    if(kept) plToast('Запис уже змінено після напарника — його не чіпаю');
     return n>0;   // нічого не відкочено — рядок лишається в журналі, без «Пакет відкочено»
   }
   async function flowToolFinance(inp){
@@ -2292,7 +2292,7 @@
         if(b.type!=='tool_use') continue;
         toolsUsed++;
         if((b.name==='folder_tasks'||b.name==='folder_edit')&&!onFolderRead){
-          results.push({type:'tool_result',tool_use_id:b.id,content:'⚠️ Ця дія доступна лише в чаті Флоу.'});
+          results.push({type:'tool_result',tool_use_id:b.id,content:'⚠️ Ця дія доступна лише в чаті напарника.'});
           continue;
         }
         const cost=aiToolWriteCost(b.name,b.input);

@@ -37,8 +37,9 @@ try{
      а не обходить згоду звичайним fetch */
   function wfetch(u,o){ var f=Gf('aiFetch'); return f ? f(u,o) : Promise.reject(new Error('AI недоступний')); }
   function petName(){
-    try{ var P=G('FLOW_PETS'), c=Gf('petCur'); if(P&&c&&P[c()]&&P[c()].name) return P[c()].name; }catch(_){}
-    return 'Спарк';
+    try{ if(window.aiName) return window.aiName(); var P=G('FLOW_PETS'), c=Gf('petCur'); if(P&&c&&P[c()]&&P[c()].name) return P[c()].name; }catch(_){}
+    try{ if(window.aiName) return window.aiName(); }catch(_){}
+    return 'Напарник';
   }
   function haptic(){ try{ navigator.vibrate&&navigator.vibrate(25); }catch(_){}}
 
@@ -749,7 +750,7 @@ try{
         +'<span class="fdv-vtick">'+(v.id===cur?I.check:'')+'</span></div>';
     }).join('');
     vSheet.innerHTML='<div class="fdv-vcard">'
-      +'<div class="fdv-vh">'+I.voice+'<span>Голос Спарка</span></div>'
+      +'<div class="fdv-vh">'+I.voice+'<span>Голос напарника</span></div>'
       +rows
       +'<button class="fdv-vclose">Закрити</button></div>';
     document.body.appendChild(vSheet);
@@ -782,7 +783,7 @@ try{
     try{ if(vPrev){ vPrev.pause(); vPrev=null; } }catch(_){}
     var v=(window.FDV_VOICES||[]).filter(function(x){return x.id===id;})[0]||{id:id};
     wfetch(endpoint().replace(/\/+$/,'')+'/tts',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({text:'Привіт! Я '+((v&&v.t)||'Спарк')+'. Так звучатиме твій напарник.',voice:id,rate:v.rate||'+2%',pitch:v.pitch||'+0Hz'})})
+      body:JSON.stringify({text:'Привіт! Я '+((v&&v.t)||petName())+'. Так звучатиме твій напарник.',voice:id,rate:v.rate||'+2%',pitch:v.pitch||'+0Hz'})})
     .then(function(r){ if(!r.ok) throw 0; return r.blob(); })
     .then(function(b){ if(!b||b.size<600) throw 0; vPrev=new Audio(URL.createObjectURL(b)); var p=vPrev.play(); if(p&&p.catch)p.catch(function(){}); })
     // відмова від AI («Не зараз» / вимкнено) — кажемо її, а не про воркер

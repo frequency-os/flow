@@ -156,7 +156,7 @@
       </div>`;
   }
   function aiHamSceneHTML(){
-    const act=aiHamAct(); const nm=FLOW_PETS[petCur()].name;
+    const act=aiHamAct(); const nm=esc(aiName());
     return `<div class="ai-hamscene act-${act.k}" id="aiHamScene">
       ${aiHamCoreHTML()}
       <div class="hm-cap">${act.cap(nm)}</div>

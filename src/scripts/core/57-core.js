@@ -153,7 +153,7 @@
         get:()=> frSayOn(),
         label:v=> v?'Увімкнено':'Вимкнено',
         set:v=>{ if(typeof v!=='boolean') return false; frSaySet(v); return true; } },
-      { id:'voice', title:'Голос Флоу', sec:'ai', sync:true, kw:['голос','озвучка','читати вголос','tts','voice'],
+      { id:'voice', title:'Голос напарника', sec:'ai', sync:true, kw:['голос','озвучка','читати вголос','tts','voice'],
         get:()=> !!(window.aiVoiceIsOn && window.aiVoiceIsOn()),
         label:v=> v?'Увімкнено':'Вимкнено',
         set:v=>{ if(typeof v!=='boolean' || !window.aiVoiceSet) return false; window.aiVoiceSet(v); return true; } }

@@ -77,7 +77,7 @@
           // просто хоче поговорити про папку. Роль лишається у смузі ментора зверху розмови.
           if(document.getElementById('aiScr')) aiClose();
           return aiMentorEnter(fk).then(ok=>{
-            if(!ok){ try{ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }
+            if(!ok){ try{ plToast(aiBusy?aiName()+' ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); }catch(_){} return false; }
             // поки читалось сховище, людина могла піти з папки чи відкрити загальний чат іншою кнопкою —
             // тоді ментора вимикаємо: інакше на екрані був би один чат, а повідомлення йшли б в інший
             let nowFk=''; try{ nowFk=String(window.__flowPageBridge.curKey()||'').split('__sp_')[0]; }catch(_){}
@@ -156,7 +156,7 @@
   };
   async function flowSpotSend(q){
     q=String(q||'').trim(); if(!q) return;
-    if(aiBusy){ try{ plToast(flowLang()==='en'?'Still answering — one moment':'Флоу ще відповідає — за мить'); }catch(_){} return; }   // не мовчки: інакше людина не бачить реакції
+    if(aiBusy){ try{ plToast(flowLang()==='en'?'Still answering — one moment':aiName()+' ще відповідає — за мить'); }catch(_){} return; }   // не мовчки: інакше людина не бачить реакції
     try{ await aiChatLoad(); }catch(_){}   // історія має бути прочитана до відповіді: інакше стара історія затре нову (як і у великому чаті)
     return aiEngineSend(q,AI_UI_SPOT);
   }
@@ -200,14 +200,14 @@
     scr.innerHTML=`
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
-      <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі Спарка" title="Потягни, щоб змінити ширину"></div>
+      <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі напарника" title="Потягни, щоб змінити ширину"></div>
       <div class="ai-head" id="aiHead"></div>
       <div class="ai-body" id="aiChatBody"></div>
       <div class="ai-dock">
         <div class="ai-views" id="aiViews"></div>
         <div class="ai-in">
           <button class="ai-mic ai-plusb" id="aiPlusBtn" title="Додати: промти, памʼять, фото, документ" aria-label="Додати: промти, памʼять, фото, документ">${aiIco('plus',17)}</button>
-          <input id="aiInput" placeholder="Напиши Флоу…" autocomplete="off">
+          <input id="aiInput" placeholder="${esc(aiInputPh())}" autocomplete="off">
           <button class="ai-mic" id="aiMic" title="Диктувати" aria-label="Диктувати">${AI_SVG.mic}</button>
           <button class="ai-send" id="aiSend" title="Надіслати" aria-label="Надіслати">${AI_SVG.send}</button>
         </div>
@@ -227,7 +227,7 @@
       else aiSlashHide();
     });
     scr.querySelector('#aiMic').onclick=()=>aiMicToggle();
-    scr.querySelector('#aiInput').placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+    scr.querySelector('#aiInput').placeholder=aiInputPh();
     aiRenderHead(); aiRenderViews(); aiRenderBody(); aiChatsRender();
     aiChatLoad().then(()=>{ aiRenderHead(); aiRenderViews(); aiRenderBody(); aiChatsRender(); });
     // список чатів: власні чати і чати папок читаються ліниво — лише коли сховище відповіло
@@ -296,7 +296,7 @@
     if(!on){ if(d) d.remove(); return; }
     if(d) return;
     d=document.createElement('button'); d.id='aiDot'; d.type='button'; d.className='ai-dot-fab';
-    d.setAttribute('aria-label','Повернути Спарка · '+aiConvTitle()); d.title='Повернути Спарка';
+    d.setAttribute('aria-label','Повернути напарника · '+aiConvTitle()); d.title='Повернути напарника';
     d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/></svg>';
     d.onclick=()=>{ aiWinDot=false; aiWinApply(); try{ aiRenderHead(); }catch(_){} const i=document.getElementById('aiInput'); if(i) i.focus(); };
     document.body.appendChild(d);
@@ -348,7 +348,7 @@
   function aiTabbarHTML(){
     const en=(typeof flowLang==='function'&&flowLang()==='en');
     const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    return `<nav class="ai-tabbar" id="aiTabbar" aria-label="${en?'Spark':'Спарк'}">
+    return `<nav class="ai-tabbar" id="aiTabbar" aria-label="${esc(aiName())}">
         <button type="button" data-aitab="menu" aria-haspopup="menu" aria-expanded="false">${I('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>${en?'Menu':'Меню'}</span></button>
         <button type="button" data-aitab="new">${I('<path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}<span>${en?'New chat':'Новий чат'}</span></button>
         <button type="button" data-aitab="diary">${I('<path d="M6 3h11a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L4 21V5a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h5"/>')}<span>${en?'Diaries':'Щоденники'}</span></button>
@@ -386,7 +386,7 @@
   }
   // перемкнути розмову: 'g' загальна · 't:<id>' чат · 'm:<папка>' ментор
   async function aiChatsOpen(key){
-    if(aiBusy){ try{ plToast('Зачекай — Спарк ще відповідає'); }catch(_){} return; }
+    if(aiBusy){ try{ plToast('Зачекай — '+aiName()+' ще відповідає'); }catch(_){} return; }
     if(key===(aiConvKey()||'g')){ aiChatsToggle(false); return; }
     let ok=true;
     if(key==='g'){ aiThreadExit(); aiMentorExit(); }
@@ -404,21 +404,21 @@
   }
   // ↪ головне з поточної розмови: її резюме + останні репліки (приватне з папки не переносимо)
   async function aiChatsContinue(){
-    if(aiBusy){ plToast('Зачекай — Спарк ще відповідає'); return; }
+    if(aiBusy){ plToast('Зачекай — '+aiName()+' ще відповідає'); return; }
     const from=aiConvTitle();
     const lines=aiChatMsgs.filter(m=>m&&!m.streaming&&!m.folderPrivate).slice(-8)
-      .map(m=>(m.role==='user'?'Я: ':'Спарк: ')+aiStreamText(m.content).replace(/\s+/g,' ').trim().slice(0,220));
+      .map(m=>(m.role==='user'?'Я: ':aiName()+': ')+aiStreamText(m.content).replace(/\s+/g,' ').trim().slice(0,220));
     const carry=(aiSum?aiSum+'\n':'')+'Останнє з чату «'+from+'»:\n'+lines.join('\n');
     const id=await aiThreadContinue(from, carry);
     if(id==='max'){ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); return; }
     if(!id){ plToast('Звіряюсь із хмарою — спробуй за мить'); return; }
     aiChatsAfterSwitch();
-    plToast('Новий чат — Спарк памʼятає головне з «'+from+'»');
+    plToast('Новий чат — '+aiName()+' памʼятає головне з «'+from+'»');
   }
   async function aiChatsNew(){
     const id=await aiThreadNew();
     if(id==='max'){ try{ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); }catch(_){} return; }
-    if(!id){ try{ plToast(aiBusy?'Зачекай — Спарк ще відповідає':'Звіряюсь із хмарою — спробуй за мить'); }catch(_){} return; }
+    if(!id){ try{ plToast(aiBusy?'Зачекай — '+aiName()+' ще відповідає':'Звіряюсь із хмарою — спробуй за мить'); }catch(_){} return; }
     aiChatsAfterSwitch();
   }
   function aiChatsRow(key,ic,name,sub,on,menu,drag){
@@ -586,11 +586,11 @@
       onClick:()=>{
         if(foldersOff){ plToast('Читання папок вимкнено: Ще → AI і приватність'); return; }
         actionSheet({ title:'Привʼязати до «'+(folders[k].name||'папки')+'»?',
-          sub:'Спарк читатиме нотатки й справи цієї папки в цьому чаті — вони йтимуть до Claude (Anthropic) з кожним твоїм повідомленням. Відвʼязати можна будь-коли.',
+          sub:aiName()+' читатиме нотатки й справи цієї папки в цьому чаті — вони йтимуть до Claude (Anthropic) з кожним твоїм повідомленням. Відвʼязати можна будь-коли.',
           items:[{ic:AIC_IC.folder, label:'Привʼязати й дозволити читати', primary:true, onClick:()=>{ if(aiThreadLink(id,{t:'f',id:k})){ done(); plToast('Чат привʼязано до «'+folders[k].name+'»'); } }}] });
       }}));
     if(!items.length){ plToast('Ще нема ні папок, ні цілей'); return; }
-    actionSheet({ title:'Привʼязати чат', sub:'Спарк знатиме контекст і допомагатиме саме з цим', items });
+    actionSheet({ title:'Привʼязати чат', sub:aiName()+' знатиме контекст і допомагатиме саме з цим', items });
   }
   function aiChatsGroupSheet(id){
     const e=aiThreads[id]; if(!e) return;
@@ -609,15 +609,15 @@
         emoji:true, emojiVal:e.emoji||'', emojiPh:'💬', emojiPicks:['🎯','💰','📅','💡','📚','💪','🏡','❤️'],
         pick:{label:'Колір', value:e.c||'', items:AIC_COLORS},
         onOk:(v,em,pc)=>{ const a=String(v||'').trim()?aiThreadRename(id,v):false, b=aiThreadLook(id,em,pc); if(a||b){ aiChatsRender(); aiRenderHead(); } }})},
-      {ic:AIC_IC.folder, label:'Привʼязати до папки чи цілі', sub:(()=>{ const L=aiThreadLinkInfo(e); return L?'зараз: '+L.emoji+' '+L.name:'Спарк знатиме контекст'; })(), onClick:()=>aiChatsLinkSheet(id)},
+      {ic:AIC_IC.folder, label:'Привʼязати до папки чи цілі', sub:(()=>{ const L=aiThreadLinkInfo(e); return L?'зараз: '+L.emoji+' '+L.name:aiName()+' знатиме контекст'; })(), onClick:()=>aiChatsLinkSheet(id)},
       {ic:AIC_IC.pin, label:e.pin?'Відкріпити':'Закріпити', sub:e.pin?'':'буде вгорі списку', onClick:()=>{ if(aiThreadPin(id)) aiChatsRender(); }},
       {ic:AIC_IC.folder, label:'Група…', sub:e.grp?'зараз: '+e.grp:'зібрати схожі чати разом', onClick:()=>aiChatsGroupSheet(id)},
       {ic:AIC_IC.box, label:e.arch?'Повернути з архіву':'В архів', sub:e.arch?'знову в списку чатів':'сховати зі списку, нічого не видаляючи', onClick:()=>{
         if(aiThreadArchive(id,!e.arch)){ aiChatsRender(); plToast(e.arch?'Чат в архіві':'Чат повернуто з архіву'); } }},
       {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
-        title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять Спарка про тебе лишиться.', okLabel:'Видалити чат',
+        title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять напарника про тебе лишиться.', okLabel:'Видалити чат',
         onOk:()=>{ const was=id===aiThreadId; if(aiThreadDelete(id)){ if(was){ try{ aiRenderHead(); aiRenderViews(); aiRenderBody(); }catch(_){} } aiChatsRender(); try{ plToast('Чат видалено'); }catch(_){} }
-          else { try{ plToast('Зачекай — Спарк ще відповідає'); }catch(_){} } } })}
+          else { try{ plToast('Зачекай — '+aiName()+' ще відповідає'); }catch(_){} } } })}
     ]});
   }
   function aiDayPct(){
@@ -680,7 +680,7 @@
   try{
     window.aiModeGet=()=>!!aiAuto;
     window.aiModeSet=(on)=>{ const was=aiAuto; aiAuto=!!on; if(was===aiAuto) return; aiChatSave(); try{ aiRenderHead(); }catch(_){}
-      try{ plToast(aiAuto?'Авто: Спарк робить зміни одразу':'Питати: Спарк покаже зміни й чекатиме твого «так»'); }catch(_){} };
+      try{ plToast(aiAuto?'Авто: '+aiName()+' робить зміни одразу':'Питати: '+aiName()+' покаже зміни й чекатиме твого «так»'); }catch(_){} };
     window.aiMemCount=()=>(Array.isArray(aiMem)?aiMem.length:0);
     window.aiMemSheetOpen=()=>aiMemSheet();
     window.aiClearAskOpen=()=>aiClearAsk();
@@ -703,7 +703,7 @@
       <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${FLOW_PETS[petCur()].name}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>${en?'online':'онлайн'}${d.tot?`<span class="ai-st-x"> · ${en?'today':'сьогодні'} ${d.done}/${d.tot}</span>`:''}${stk?`<span class="ai-st-x"> · 🔥 ${stk}</span>`:''}`}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${esc(aiName())}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>${en?'online':'онлайн'}${d.tot?`<span class="ai-st-x"> · ${en?'today':'сьогодні'} ${d.done}/${d.tot}</span>`:''}${stk?`<span class="ai-st-x"> · 🔥 ${stk}</span>`:''}`}`}</small></div>
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><span class="ai-trust-l" aria-hidden="true">${en?'Changes':'Зміни'}</span><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>
@@ -741,7 +741,7 @@
         const was=aiAuto; aiAuto=compact?!aiAuto:t.dataset.a==='1'; aiChatSave(); aiRenderHead();
         // на телефоні title не видно — кажемо словами, що змінилось
         if(was!==aiAuto) try{ const en=(typeof flowLang==='function'&&flowLang()==='en');
-          plToast(aiAuto?(en?'Auto: Spark makes changes right away':'Авто: Спарк робить зміни одразу'):(en?'Ask: Spark shows changes and waits for your yes':'Питати: Спарк покаже зміни й чекатиме твого «так»')); }catch(_){} };
+          plToast(aiAuto?(en?'Auto: '+aiName()+' makes changes right away':'Авто: '+aiName()+' робить зміни одразу'):(en?'Ask: '+aiName()+' shows changes and waits for your yes':'Питати: '+aiName()+' покаже зміни й чекатиме твого «так»')); }catch(_){} };
       t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.onclick(); } };   // перемикач досяжний з клавіатури
     });
     h.querySelector('#aiMore').onclick=e=>{ e.stopPropagation(); aiMoreSheet(); };
@@ -751,7 +751,7 @@
      без підписів, а кошик — поруч з основними кнопками. Через них імені помічника на
      телефоні лишалось 8 px із 43. Тепер у шапці головне, решта — тут, словами. */
   function aiClearAsk(){
-    confirmSheet({title:'Очистити історію Флоу?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
+    confirmSheet({title:'Очистити історію чатів напарника?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
       aiChatMsgs=[]; if(!aiMentorFk&&!aiThreadId) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
     }});
   }
@@ -766,7 +766,7 @@
     const onOff=v=>v?(en?'on':'увімкнено'):(en?'off':'вимкнено');
     const s=document.createElement('div'); s.id='aiMoreMenu'; s.className='ai-plus ai-more'+(o.fromBar?' from-bar':''); s.setAttribute('role','menu');
     // телефон: «Питати / Авто» і «Мої промти» переїхали сюди з шапки й «＋» (09.12.2026)
-    const modeRow=phone?`<div class="ai-mode" role="group" aria-label="${en?'How Spark changes your data':'Як Спарк змінює дані'}">
+    const modeRow=phone?`<div class="ai-mode" role="group" aria-label="${esc(en?'How '+aiName()+' changes your data':'Як '+aiName()+' змінює дані')}">
         <button type="button" data-m="ask" aria-pressed="${!aiAuto}" class="${aiAuto?'':'on'}">${en?'Ask':'Питати'}</button>
         <button type="button" data-m="auto" aria-pressed="${!!aiAuto}" class="${aiAuto?'on':''}">${en?'Auto':'Авто'}</button>
         <small>${aiAuto?(en?'Changes are made right away, with Undo':'Зміни робить одразу, з «Скасувати»'):(en?'Shows each change and waits for your yes':'Перед кожною зміною покаже, що зміниться')}</small></div>`:'';
@@ -777,7 +777,7 @@
       ${wake?`<button data-m="call" role="menuitem"><span class="ic t1">${aiIco('orb',17)}</span><div>${en?'Voice call':'Виклик голосом'}<small>${onOff(wakeOn)}</small></div></button>`:''}
       ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
       ${(aiChatMsgs.length>=2&&!aiBusy)?`<button data-m="sum" role="menuitem"><span class="ic t1">${aiIco('target',17)}</span><div>${en?'Summarize chat':'Підсумок чату'}<small>${en?'main points and what is left':'головне, рішення, що лишилось'}</small></div></button>
-      <button data-m="cont" role="menuitem"><span class="ic t3" aria-hidden="true">↪</span><div>${en?'Continue in a new chat':'Продовжити в новому чаті'}<small>${en?'the helper keeps the gist':'Спарк памʼятає головне'}</small></div></button>`:''}
+      <button data-m="cont" role="menuitem"><span class="ic t3" aria-hidden="true">↪</span><div>${en?'Continue in a new chat':'Продовжити в новому чаті'}<small>${en?'the helper keeps the gist':esc(aiName())+' памʼятає головне'}</small></div></button>`:''}
       <button data-m="talk" role="menuitem"><span class="ic t1" aria-hidden="true">🎙</span><div>${en?'Voice conversation':'Розмова голосом'}<small>${en?'talk, it answers aloud':'говориш — відповідає голосом'}</small></div></button>
       <button data-m="settings" role="menuitem"><span class="ic t2" aria-hidden="true">⚙︎</span><div>${en?'Settings':'Налаштування'}<small>${en?'what it sees, mode, voice':'що бачить, режим, голос'}</small></div></button>
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
@@ -789,7 +789,7 @@
       const m=b.dataset.m;
       if(m==='ask'||m==='auto'){
         const was=aiAuto; aiAuto=m==='auto'; aiChatSave(); aiRenderHead();
-        if(was!==aiAuto) try{ plToast(aiAuto?(en?'Auto: Spark makes changes right away':'Авто: Спарк робить зміни одразу'):(en?'Ask: Spark shows changes and waits for your yes':'Питати: Спарк покаже зміни й чекатиме твого «так»')); }catch(_){}
+        if(was!==aiAuto) try{ plToast(aiAuto?(en?'Auto: '+aiName()+' makes changes right away':'Авто: '+aiName()+' робить зміни одразу'):(en?'Ask: '+aiName()+' shows changes and waits for your yes':'Питати: '+aiName()+' покаже зміни й чекатиме твого «так»')); }catch(_){}
       }
       else if(m==='prompts') aiPromptsSheet();
       else if(m==='settings'){ if(window.aiPrivacySheet) window.aiPrivacySheet(); }
@@ -813,9 +813,9 @@
     const s=document.createElement('div'); s.id='aiMemSheet'; s.className='ai-memsheet';
     const rows=aiMem.length
       ? aiMem.map((f,i)=>`<div class="ai-memrow"><span>${esc(f)}</span><button data-mdel="${i}">${aiIco('x',12)}</button></div>`).join('')
-      : '<div class="ai-memempty">Поки порожньо. Флоу сам запамʼятовує важливе з розмов — імʼя, обставини, рішення.</div>';
+      : '<div class="ai-memempty">Поки порожньо. '+esc(aiName())+' запамʼятовує важливе з розмов — імʼя, обставини, рішення.</div>';
     s.innerHTML=`<div class="ai-memcard"><div class="grab"></div>
-      <div class="ai-memh"><b><span class="mi">${aiIco('chip',15)}</span>Памʼять Флоу</b><small>${aiMem.length} фактів · живе між розмовами</small></div>
+      <div class="ai-memh"><b><span class="mi">${aiIco('chip',15)}</span>Памʼять напарника</b><small>${aiMem.length} фактів · живе між розмовами</small></div>
       <div class="ai-memlist">${rows}</div>
       <div class="ai-memf">
         <button class="ai-memadd" id="aiMemAddBtn">+ Додати факт</button>
@@ -824,7 +824,7 @@
     s.onclick=e=>{ if(e.target===s) s.remove(); };
     s.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{ aiMem.splice(+b.dataset.mdel,1); aiMemSave(); aiRenderHead(); aiMemSheet(); });
     s.querySelector('#aiMemAddBtn').onclick=()=>{
-      inputModal({title:'Що Флоу має памʼятати?', value:'', onOk:v=>{ if(aiMemAdd([v])) aiMemSheet(); }});
+      inputModal({title:'Що '+aiName()+' має памʼятати?', value:'', onOk:v=>{ if(aiMemAdd([v])) aiMemSheet(); }});
     };
     const w=s.querySelector('#aiMemWipe');
     if(w) w.onclick=()=>confirmSheet({title:'Стерти всю памʼять?', okLabel:'Стерти', onOk:()=>{ aiMem=[]; aiMemSave(); aiRenderHead(); s.remove(); }});
@@ -918,7 +918,7 @@
      відповіді (тап розгортає), полиця розділів і цифри ── */
   function aiTraceLiveHTML(){
     if(!aiTrace||!aiTrace.steps.length) return '';
-    return `<div class="ai-trace"><div class="tr-h">${esc(FLOW_PETS[petCur()].name)} працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
+    return `<div class="ai-trace"><div class="tr-h">${esc(aiName())} працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx${s.run?' ai-think':''}">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok ai-pop">✓</span>'}</div>`).join('')
       +`</div>`;
   }
@@ -1177,7 +1177,7 @@
     // до першого слова й кроку — «Спарк думає…» з мерехтінням, а не порожнеча (пакет 2 «Ефекти», 09.12.2026)
     if(st) return st;
     if(aiTrace&&aiTrace.steps&&aiTrace.steps.length) return '';   // кроки вже видно в картці над — «думає…» не дублюємо
-    return '<span class="ai-dots ai-think">'+esc(FLOW_PETS[petCur()].name)+' думає…</span>';
+    return '<span class="ai-dots ai-think">'+esc(aiName())+' думає…</span>';
   }
   /* ── слеш-меню скілів над полем вводу ── */
   function aiSlashHide(){ const s=document.getElementById('aiSlash'); if(s) s.remove(); }
@@ -1266,7 +1266,7 @@
     s.innerHTML=`${aiIsPhone()?'':`
       <button data-p="prompts"><span class="ic t1">${aiIco('slashsq',17)}</span><div>Мої промти<small>${aiPrompts.length?aiPrompts.length+' збережено':'створи свої скіли'}</small></div></button>
       <button data-p="mem"><span class="ic t2">${aiIco('chip',17)}</span><div>Памʼять<small>${aiMem.length} фактів</small></div></button>`}
-      <button data-p="photo"><span class="ic t3">${aiIco('image',17)}</span><div>Фото<small>${FLOW_PETS[petCur()].name} роздивиться</small></div></button>
+      <button data-p="photo"><span class="ic t3">${aiIco('image',17)}</span><div>Фото<small>${esc(aiName())} роздивиться</small></div></button>
       <button data-p="doc"><span class="ic t4">${aiIco('doc',17)}</span><div>Документ<small>PDF · TXT · MD · CSV</small></div></button>`;
     s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       s.remove();
@@ -1302,7 +1302,7 @@
   function aiPromptEdit(){
     const s=document.createElement('div'); s.className='ai-memsheet';
     s.innerHTML=`<div class="ai-memcard"><div class="grab"></div>
-      <div class="ai-memh"><b>Новий промт</b><small>назва — для меню, текст — що сказати Флоу</small></div>
+      <div class="ai-memh"><b>Новий промт</b><small>назва — для меню, текст — що сказати напарнику</small></div>
       <input class="ai-pin" id="aiPrName" placeholder="Назва (напр. Ранковий запуск)" maxlength="40">
       <textarea class="ai-pta" id="aiPrText" placeholder="Текст промта… (напр.: Подивись мій день і памʼять, дай 3 пріоритети і один головний блок. Додай FLOW_OPS.)"></textarea>
       <div class="ai-memf"><button class="ai-memadd" id="aiPrSave">Зберегти промт</button></div></div>`;
@@ -1455,7 +1455,7 @@
     // порожній чат, не спить → привітальний hero з чипсами
     if(!aiChatMsgs.length&&!aiBusy){
       const th=aiThreadId&&aiThreads[aiThreadId];
-      if(th&&th.from) html+=`<div class="ai-cont-note">↪ Продовження «<span data-i18n-skip="1">${esc(th.from)}</span>» — Спарк памʼятає головне. Пиши далі.</div>`;
+      if(th&&th.from) html+=`<div class="ai-cont-note">↪ Продовження «<span data-i18n-skip="1">${esc(th.from)}</span>» — ${esc(aiName())} памʼятає головне. Пиши далі.</div>`;
       html+=`<div class="ai-stage">
         <div class="td-flow-host"></div>
         ${aiChipsHTML()}
@@ -1544,7 +1544,7 @@
     if(!wallet&&(typeof folders!=='object'||!folders[fk])) return false;
     if(document.getElementById('aiScr')) aiClose();
     const ok=await aiMentorEnter(fk);
-    if(!ok){ plToast(aiBusy?'Флоу ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); return false; }
+    if(!ok){ plToast(aiBusy?aiName()+' ще відповідає — за мить':'Хмара ще звіряється — спробуй за мить'); return false; }
     aiChatSheet();
     const q=opt&&typeof opt.send==='string'?opt.send.trim().slice(0,600):'';
     if(q){ setTimeout(()=>{ try{ aiChatSend(q); }catch(e){ console.error('mentorSend',e); } },120); return true; }
@@ -1626,7 +1626,7 @@
       `<div class="ai-mrole">`
       +AI_MENTOR_ROLES.map(r=>`<button class="ch-sheet-row${pick===r.t?' on':''}" data-mr="${esc(r.t)}" aria-pressed="${pick===r.t}"><span>${esc(r.t)}<small>${esc(r.d)}</small></span></button>`).join('')
       +`<label class="ai-mrole-l" for="aiMrOwn">Своя роль</label><input id="aiMrOwn" class="ai-mrole-in" maxlength="24" placeholder="напр. Кухар-наставник" value="${own?esc(pick):''}">`
-      +`<label class="ai-mrole-l" for="aiMrKnow">${fk===AI_WALLET_FK?'Що Флоу варто знати про твої гроші':'Що Флоу варто знати в цій папці'}</label>`
+      +`<label class="ai-mrole-l" for="aiMrKnow">${fk===AI_WALLET_FK?'Що напарнику варто знати про твої гроші':'Що напарнику варто знати в цій папці'}</label>`
       +`<textarea id="aiMrKnow" class="ai-mrole-in" rows="3" maxlength="600" placeholder="${fk===AI_WALLET_FK?'напр. Відкладаю на ноутбук до березня, кредитку хочу закрити першою':'напр. Готуюсь до напівмарафону у квітні, болить ліве коліно'}">${esc(m.know||'')}</textarea>`
       +`<button class="dds-save" id="aiMrSave">Готово</button></div>`,
       (ov,close)=>{
@@ -1653,7 +1653,7 @@
     const tgt=aiConvKey(), arrRef=aiChatMsgs;
     try{
       const old=aiChatMsgs.slice(0,aiChatMsgs.length-16).filter(m=>!m.folderPrivate);
-      const dlg=old.map(m=>(m.role==='user'?'Я: ':'Флоу: ')+aiStreamText(m.content).slice(0,300)).join('\n');
+      const dlg=old.map(m=>(m.role==='user'?'Я: ':aiName()+': ')+aiStreamText(m.content).slice(0,300)).join('\n');
       const s=await aiCall('Стисни діалог у резюме до 500 символів українською: факти про людину, рішення, домовленості, незакриті теми. Без води, без markdown. Якщо є попереднє резюме — обʼєднай.',
         [{role:'user',content:(aiSum?'ПОПЕРЕДНЄ РЕЗЮМЕ: '+aiSum+'\n\n':'')+'ДІАЛОГ:\n'+dlg}], null, {bg:true});
       // історія вже інша (перемкнулись між загальним і ментором чи її переписали) — резюме відкидаємо, стиснемо наступного разу
@@ -1675,7 +1675,7 @@
       beforeSend(){
         if(aiActionReceipt) aiActionReceipt.remove();
         aiActionReceipt=null;
-        const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…'; }
+        const inp=document.getElementById('aiInput'); if(inp){ inp.value=''; inp.placeholder=aiInputPh(); }
         aiSlashHide();
       },
       render(){ aiRenderBody(); },
@@ -1878,7 +1878,7 @@
         aiDict=null; aiMicUI('idle');
         const i=document.getElementById('aiInput'); if(!i) return;   // чат уже закрили
         if(t) put(t);
-        i.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+        i.placeholder=aiInputPh();
         try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){}
       }
     });
@@ -1940,7 +1940,7 @@
   }
   async function aiTalkAsk(txt){
     const t=aiTalk; if(!t) return;
-    if(aiBusy){ plToast('Зачекай — Спарк ще відповідає'); t.state='pause'; aiTalkPaint(); return; }
+    if(aiBusy){ plToast('Зачекай — '+aiName()+' ще відповідає'); t.state='pause'; aiTalkPaint(); return; }
     t.said=txt; t.state='think'; t.reply=''; t.hands++; const turn=++t.turn; aiTalkPaint();
     const before=aiChatMsgs.length;
     // «Обери дії» (режим «Питати») малюється в чаті під цим екраном — поки чекає рішення, ховаємо розмову (рецензія 09.12)

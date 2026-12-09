@@ -14,11 +14,11 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 54049 |
+| Рядків JS | 54087 |
 | Файлів CSS | 58 |
-| Рядків CSS | 12121 |
-| Сутностей верхнього рівня | 4223 |
-| Ключів сховища (FLOW_KEYS) | 94 |
+| Рядків CSS | 12127 |
+| Сутностей верхнього рівня | 4233 |
+| Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
 
@@ -31,7 +31,7 @@
 | `src/scripts/21-newyear-countdown.js` | 168 | 16 |
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
-| `src/scripts/42-voice-island.js` | 862 | 0 |
+| `src/scripts/42-voice-island.js` | 863 | 0 |
 | `src/scripts/core/01-base.js` | 481 | 39 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
@@ -44,7 +44,7 @@
 | `src/scripts/core/10-planner.js` | 314 | 28 |
 | `src/scripts/core/11-ai-flow.js` | 869 | 108 |
 | `src/scripts/core/12-ai-agent.js` | 2810 | 131 |
-| `src/scripts/core/13-pets.js` | 234 | 16 |
+| `src/scripts/core/13-pets.js` | 271 | 26 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/14a-voice.js` | 190 | 10 |
 | `src/scripts/core/15-flow-spot.js` | 2776 | 172 |
@@ -177,7 +177,7 @@
 | `src/styles/core/09-board-canvas.css` | 178 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 425 | 4 |
 | `src/styles/core/11-spaces-desktop.css` | 225 | 0 |
-| `src/styles/core/12-pets-more-planner.css` | 773 | 0 |
+| `src/styles/core/12-pets-more-planner.css` | 779 | 0 |
 | `src/styles/core/13-search-capture.css` | 83 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
 | `src/styles/core/19-chats.css` | 411 | 0 |
@@ -212,41 +212,41 @@
 | `src/styles/core/51-now.css` | 37 | 0 |
 | `src/styles/core/52-ai-talk.css` | 46 | 0 |
 
-## Ключі сховища — FLOW_KEYS (94)
+## Ключі сховища — FLOW_KEYS (95)
 
 `src/scripts/core/01-base.js`
 
 `0` · `active_space_map_v2` · `ai_chat` · `ai_chats_col` · `ai_endpoint` · `ai_memory`
 
-`ai_mentor_v1` · `ai_pet` · `ai_privacy_v1` · `ai_prompts` · `ai_threads_v1` · `ai_voice`
+`ai_mentor_v1` · `ai_name` · `ai_pet` · `ai_privacy_v1` · `ai_prompts` · `ai_threads_v1`
 
-`ai_win_mode` · `ai_win_w` · `blocks_got` · `blockusage` · `board` · `chats_v1`
+`ai_voice` · `ai_win_mode` · `ai_win_w` · `blocks_got` · `blockusage` · `board`
 
-`collage_board` · `custom_avatar_v1` · `customboards` · `debts` · `diary_books_v1` · `diary_entries_v1`
+`chats_v1` · `collage_board` · `custom_avatar_v1` · `customboards` · `debts` · `diary_books_v1`
 
-`diary_insights_v1` · `envelopes` · `fin_accounts` · `fin_books` · `fin_curs` · `fin_fs`
+`diary_entries_v1` · `diary_insights_v1` · `envelopes` · `fin_accounts` · `fin_books` · `fin_curs`
 
-`fin_ops` · `fin_projects` · `fin_recurring` · `fin_tomb` · `flowPgCovers` · `flowcardskin`
+`fin_fs` · `fin_ops` · `fin_projects` · `fin_recurring` · `fin_tomb` · `flowPgCovers`
 
-`flowprotheme` · `flowtheme` · `folder_widgets` · `folderopts` · `folders_cfg` · `folders_deleted_v1`
+`flowcardskin` · `flowprotheme` · `flowtheme` · `folder_widgets` · `folderopts` · `folders_cfg`
 
-`folders_order` · `folderview` · `forcedesktop` · `forcemobile` · `fx_cfg` · `fx_mode`
+`folders_deleted_v1` · `folders_order` · `folderview` · `forcedesktop` · `forcemobile` · `fx_cfg`
 
-`fx_say` · `goals_data` · `hero_look` · `home_glass_on` · `home_tabs_del` · `home_tabs_v1`
+`fx_mode` · `fx_say` · `goals_data` · `hero_look` · `home_glass_on` · `home_tabs_del`
 
-`homeov` · `hometab` · `hometab_start` · `homewidgets` · `htab_chats_off` · `htabs_view`
+`home_tabs_v1` · `homeov` · `hometab` · `hometab_start` · `homewidgets` · `htab_chats_off`
 
-`i18n_content_cache` · `income_cards` · `lang_pref` · `main_cur` · `patterns_chains` · `patterns_score`
+`htabs_view` · `i18n_content_cache` · `income_cards` · `lang_pref` · `main_cur` · `patterns_chains`
 
-`patterns_transform` · `pet_hidden` · `pet_pos` · `pet_sleep` · `readerCfg` · `ritual_board`
+`patterns_score` · `patterns_transform` · `pet_hidden` · `pet_pos` · `pet_sleep` · `readerCfg`
 
-`sidebarcol` · `spacecanvas` · `spacecanvaszoom` · `spacefull` · `spaces_map_v2` · `spaceview`
+`ritual_board` · `sidebarcol` · `spacecanvas` · `spacecanvaszoom` · `spacefull` · `spaces_map_v2`
 
-`spacewide` · `spend` · `switcher_style` · `ui_mode` · `upgrade_profile_v1` · `values_state`
+`spaceview` · `spacewide` · `spend` · `switcher_style` · `ui_mode` · `upgrade_profile_v1`
 
-`vision_v1` · `wish_active_days_v1` · `wish_price` · `wishes_board` · `wl_prefs` · `work_blocks`
+`values_state` · `vision_v1` · `wish_active_days_v1` · `wish_price` · `wishes_board` · `wl_prefs`
 
-`work_cfg` · `work_extras` · `work_sessions` · `world_game`
+`work_blocks` · `work_cfg` · `work_extras` · `work_sessions` · `world_game`
 
 ## Сутності по файлах
 
@@ -1379,7 +1379,7 @@
 | `aiUndoGoalDone` | функція | `src/scripts/core/12-ai-agent.js:2677` |
 | `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2688` |
 
-### `src/scripts/core/13-pets.js` — 16 сутностей
+### `src/scripts/core/13-pets.js` — 26 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1388,17 +1388,27 @@
 | `PETS_HEROES_HIDDEN` | значення | `src/scripts/core/13-pets.js:56` |
 | `petShown` | функція | `src/scripts/core/13-pets.js:57` |
 | `petCur` | функція | `src/scripts/core/13-pets.js:58` |
-| `petPersona` | функція | `src/scripts/core/13-pets.js:64` |
-| `petSVG` | функція | `src/scripts/core/13-pets.js:65` |
-| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:107` |
-| `petSleeping` | функція | `src/scripts/core/13-pets.js:174` |
-| `petSleepSet` | функція | `src/scripts/core/13-pets.js:175` |
-| `window.petWake` | функція | `src/scripts/core/13-pets.js:176` |
-| `fcPos` | функція | `src/scripts/core/13-pets.js:177` |
-| `fcClamp` | функція | `src/scripts/core/13-pets.js:178` |
-| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:183` |
-| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:189` |
-| `fcBurst` | функція | `src/scripts/core/13-pets.js:227` |
+| `AI_NAME_MAX` | значення | `src/scripts/core/13-pets.js:69` |
+| `aiNameClean` | функція | `src/scripts/core/13-pets.js:70` |
+| `aiNameOwn` | функція | `src/scripts/core/13-pets.js:71` |
+| `aiName` | функція | `src/scripts/core/13-pets.js:72` |
+| `window.aiName` | значення | `src/scripts/core/13-pets.js:75` |
+| `aiNameRefresh` | функція | `src/scripts/core/13-pets.js:77` |
+| `window.aiNameRefresh` | значення | `src/scripts/core/13-pets.js:82` |
+| `aiInputPh` | функція | `src/scripts/core/13-pets.js:84` |
+| `window.aiInputPh` | значення | `src/scripts/core/13-pets.js:85` |
+| `aiNameSet` | функція | `src/scripts/core/13-pets.js:86` |
+| `petPersona` | функція | `src/scripts/core/13-pets.js:89` |
+| `petSVG` | функція | `src/scripts/core/13-pets.js:90` |
+| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:132` |
+| `petSleeping` | функція | `src/scripts/core/13-pets.js:211` |
+| `petSleepSet` | функція | `src/scripts/core/13-pets.js:212` |
+| `window.petWake` | функція | `src/scripts/core/13-pets.js:213` |
+| `fcPos` | функція | `src/scripts/core/13-pets.js:214` |
+| `fcClamp` | функція | `src/scripts/core/13-pets.js:215` |
+| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:220` |
+| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:226` |
+| `fcBurst` | функція | `src/scripts/core/13-pets.js:264` |
 
 ### `src/scripts/core/14-react.js` — 43 сутностей
 

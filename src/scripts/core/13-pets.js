@@ -61,7 +61,32 @@
     return PETS_LEGACY_HIDDEN?'mia':'spark'; }catch(_){ return PETS_LEGACY_HIDDEN?'mia':'spark'; } }
   // вибраний напарник з іншого пристрою (02.12.2026): petCur читає сирий ключ щоразу — лише перемалювати
   try{ prefCatchup('ai_pet', ()=>{ try{ if(typeof flowCapRender==='function') flowCapRender(); }catch(_){} }); }catch(_){}
-  function petPersona(){ return FLOW_PETS[petCur()].persona+' Ти залишаєшся Флоу-асистентом системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
+  /* ═══ Імʼя напарника (аудит «місяць» 09.12.2026: «Флоу», «Спарк» і «AI Core» — три імені одного помічника) ═══
+     Рішення Ярослава: помічник — «напарник»; імʼя типово = імʼя вибраного котика (Спарк, Луна…), а людина може дати своє.
+     ai_name — налаштування (як ai_pet): сирий ключ + prefSet у хмару, prefCatchup з інших пристроїв; нема — імʼя котика.
+     Імʼя йде в HTML і в підказку моделі, тому чиститься: без <>&"'` і керівних, пробіли зведено, до 20 знаків.
+     Імʼя не відмінюється — тексти пишемо так, щоб воно стояло в називному відмінку й теперішньому часі. */
+  const AI_NAME_MAX=20;
+  function aiNameClean(v){ return String(v==null?'':v).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,AI_NAME_MAX).trim(); }
+  function aiNameOwn(){ try{ return aiNameClean(localStorage.getItem('ai_name')); }catch(_){ return ''; } }
+  function aiName(){ const own=aiNameOwn(); if(own) return own;
+    try{ const q=FLOW_PETS[petCur()]; if(q&&q.name) return q.name; }catch(_){}
+    return (typeof flowLang==='function'&&flowLang()==='en')?'Companion':'Напарник'; }
+  window.aiName=aiName;
+  // статичні підписи з index.html («AI Core» у меню) — перемалювати при старті, зміні імені чи котика
+  function aiNameRefresh(){ const n=aiName();
+    try{ document.querySelectorAll('#navAI .nl, [data-dnav="ai"] > span').forEach(e=>{ e.textContent=n; }); }catch(_){}
+    try{ const d=document.querySelector('[data-dnav="ai"]'); if(d) d.title=n; }catch(_){}
+    try{ const tb=document.getElementById('aiTabbar'); if(tb) tb.setAttribute('aria-label',n); }catch(_){}   // нижня панель чату (для читалки)
+    try{ if(typeof flowCapRender==='function') flowCapRender(); }catch(_){} }
+  window.aiNameRefresh=aiNameRefresh;
+  // підказка в полі чату: імʼя в називному — «Луна слухає…», а не «Напиши Луна…» (імʼя не відмінюється)
+  function aiInputPh(){ const n=aiName(); return (typeof flowLang==='function'&&flowLang()==='en')?n+' is listening…':n+' слухає…'; }
+  window.aiInputPh=aiInputPh;
+  function aiNameSet(v){ const n=aiNameClean(v); try{ prefSet('ai_name',n); }catch(_){ try{ localStorage.setItem('ai_name',n); }catch(__){} } aiNameRefresh(); return n; }
+  try{ prefCatchup('ai_name', aiNameRefresh); }catch(_){}
+  try{ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',aiNameRefresh); else setTimeout(aiNameRefresh,0); }catch(_){}
+  function petPersona(){ const own=aiNameOwn(); return FLOW_PETS[petCur()].persona+(own?' Людина дала тобі імʼя «'+own+'» — називай себе так.':'')+' Ти залишаєшся асистентом-напарником системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
   function petSVG(id,size){
     try{ const h=heroSVG(id,size); if(h) return h; }catch(_){ }   // герої загону — кадри з 48-hero.js
     try{ const r=window.fd26PetSVG&&window.fd26PetSVG(id,size); if(r) return r; }catch(_){ } // fd26: 3D-скін, фолбек нижче
@@ -111,8 +136,12 @@
       return `<div class="pet-card${id===petCur()?' on':''}" data-pet="${id}" style="--pc:${q.glow};border-color:${id===petCur()?q.glow:'var(--line)'}">
         <div style="display:flex;justify-content:center">${petSVG(id,56)}</div>
         <b>${q.name}</b><small>${q.kind}</small><span class="pv" style="color:${q.glow}">${q.vibe}</span></div>`; }).join('');
-    ov.innerHTML=`<div class="ai-sheet"><h3>🐾 Твій напарник</h3>
-      <div class="sub">Друг міняє характер і тон Флоу — сам розум той самий.</div>
+    const en=(typeof flowLang==='function'&&flowLang()==='en'); let own=aiNameOwn();   // що було при відкритті: пишемо лише те, що людина справді змінила (рецензія даних 09.12 — інакше порожнє поле затирало імʼя, що тим часом прийшло з хмари)
+    ov.innerHTML=`<div class="ai-sheet"><h3>🐾 ${en?'Your companion':'Твій напарник'}</h3>
+      <div class="sub">${en?'The character changes the tone — the mind stays the same.':'Характер міняє тон — сам розум той самий.'}</div>
+      <label class="pet-name" for="petNameIn"><b>${en?'Name':'Імʼя'}</b>
+        <input id="petNameIn" maxlength="${AI_NAME_MAX}" autocomplete="off" value="${esc(own)}" placeholder="${esc(en?'like the character: ':'як у характеру: ')}${esc(FLOW_PETS[petCur()].name)}">
+        <small>${en?'Empty — the name of the chosen character.':'Порожньо — імʼя вибраного характеру.'}</small></label>
       <div class="pet-grid">${cards}</div>
       <div class="fx-set" id="fxSet">
         <div class="fx-h">Ефекти та реакції</div>
@@ -135,7 +164,14 @@
       <div class="ai-actions"><button class="sec" data-petclose>Готово</button></div></div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
-    ov.querySelector('[data-petclose]').onclick=()=>ov.remove();
+    // імʼя: зберігаємо при закритті шторки й по Enter (не на кожну літеру — у хмару летить лише готове)
+    const nameIn=ov.querySelector('#petNameIn');
+    const nameSave=()=>{ if(!nameIn) return; const v=aiNameClean(nameIn.value); if(v!==own){ own=v; aiNameSet(v);
+      try{ aiRenderHead(); }catch(_){} const inp=document.getElementById('aiInput'); if(inp) inp.placeholder=aiInputPh(); } };
+    if(nameIn){ nameIn.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); nameSave(); nameIn.blur(); } });
+      nameIn.addEventListener('change',nameSave); }
+    ov.addEventListener('click',e=>{ if(e.target===ov) nameSave(); },true);
+    ov.querySelector('[data-petclose]').onclick=()=>{ nameSave(); ov.remove(); };
     { const hw=ov.querySelector('#heroWardBtn'); if(hw) hw.onclick=()=>{ ov.remove(); heroWardrobe(petCur()); }; }
     // ── налаштування ефектів ──
     function fxSync(){
@@ -162,12 +198,13 @@
     ov.querySelector('#fxTest').onclick=()=>flowReact('celebrate',{say:true,big:true,force:true});
     fxSync();
     ov.querySelectorAll('[data-pet]').forEach(el=>el.onclick=()=>{
+      nameSave();
       try{ prefSet('ai_pet',el.dataset.pet); }catch(_){}   // наздоганяння з хмари — prefCatchup нижче
       window.platform&&window.platform.haptic&&window.platform.haptic('light');
       ov.remove();
-      try{ flowCapRender(); }catch(_){}
+      aiNameRefresh();   // імʼя без свого = імʼя котика: меню й підписи міняються разом із ним
       try{ aiRenderHead(); aiRenderBody(); }catch(_){}
-      const inp=document.getElementById('aiInput'); if(inp) inp.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+      const inp=document.getElementById('aiInput'); if(inp) inp.placeholder=aiInputPh();
     });
   }
   /* ── іконка-док: драг по екрану, позиція запам'ятовується, зона 💤 = сон ── */

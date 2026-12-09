@@ -328,10 +328,10 @@
     }
     if(k==='ai'){
       var bid=slashCtx; closeSlash();
-      pgAsk('Спитати Флоу','напр. Перетвори нотатки на план з кроками','',function(q){
+      pgAsk('Спитати напарника','напр. Перетвори нотатки на план з кроками','',function(q){
         q=String(q||'').trim(); if(!q) return;
         var l0=locate(bid); if(!l0) return;
-        l0.block.type='note'; l0.block.text='✦ Флоу думає…'; save(); render();
+        l0.block.type='note'; l0.block.text='✦ Напарник думає…'; save(); render();
         var pageTxt=''; try{ pageTxt=String((editor&&editor.innerText)||'').slice(0,4000); }catch(_){}
         Promise.resolve(aiPageAsk(q,pageTxt)).then(function(ans){
           var l2=locate(bid); if(!l2) return;
