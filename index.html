@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1518-d17f33b';
+  var BUILD='2026-12-09-1535-bbda084';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -273,25 +273,42 @@
     --nav-line:rgba(255,255,255,.14);
     --nav-ink:var(--muted);
     --nav-ink-on:#ffffff;
-    /* ── ОДНА ШКАЛА ТЕКСТУ (оболонка, етап 1, 28.11.2026) ──
-       Шрифт — системний Apple (SF Pro) з запасними для Android/Windows.
-       Розміри — 11 стилів iOS (Large Title … Caption 2). Нові правила пишуть
-       var(--ts-…), а не голі px: тоді зміна шкали — це зміна одного рядка. */
+    /* ══ ДИЗАЙН-СИСТЕМА · ЕТАП 0 (09.12.2026) ══════════════════════════
+       Одне джерело розмірів для всього застосунку. Нові правила пишуть
+       лише var(--…) звідси — жодних «голих» px, кольорів чи мс у компонентах.
+       Кольори — нижче, окремо для fq-light і fq-dark (ті самі імена). */
     --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,'Manrope',sans-serif;
-    --ts-large:34px; --ts-title1:28px; --ts-title2:22px; --ts-title3:20px;
-    --ts-headline:17px; --ts-body:17px; --ts-callout:16px; --ts-subhead:15px;
-    --ts-footnote:13px; --ts-caption1:12px; --ts-caption2:11px;
-    /* старі імена (досі ніде не вживались) — тепер ведуть на ту саму шкалу */
-    --fs-hero:var(--ts-title1); --fs-h1:var(--ts-title2); --fs-h2:var(--ts-headline);
-    --fs-body:var(--ts-subhead); --fs-sub:var(--ts-footnote); --fs-cap:var(--ts-caption2);
+    /* ТЕКСТ: 4 розміри × 2 товщини */
+    --fz-title:28px;   /* заголовок екрана */
+    --fz-head:20px;    /* підзаголовок, велике число в блоці */
+    --fz-body:16px;    /* основний текст */
+    --fz-cap:13px;     /* підпис, мітка, підвал */
+    --fw-reg:400; --fw-bold:650;
     --lh-tight:1.15; --lh-body:1.45;
-    /* ── SPACING / RADIUS ── */
-    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
-    --r-s:10px; --r-m:14px; --r-l:20px; --r-xl:28px; --r-pill:999px;
-    /* ── MOTION ── */
+    /* старі імена шкали iOS — тепер ведуть на ті самі 4 розміри (було 11) */
+    --ts-large:var(--fz-title); --ts-title1:var(--fz-title); --ts-title2:var(--fz-head); --ts-title3:var(--fz-head);
+    --ts-headline:var(--fz-body); --ts-body:var(--fz-body); --ts-callout:var(--fz-body); --ts-subhead:var(--fz-body);
+    --ts-footnote:var(--fz-cap); --ts-caption1:var(--fz-cap); --ts-caption2:var(--fz-cap);
+    --fs-hero:var(--fz-title); --fs-h1:var(--fz-head); --fs-h2:var(--fz-body);
+    --fs-body:var(--fz-body); --fs-sub:var(--fz-cap); --fs-cap:var(--fz-cap);
+    /* ВІДСТУПИ: шкала 4 / 8 / 12 / 16 / 24 / 32 */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    /* РАДІУСИ: 12 — кнопки й поля, 20 — картки блоків, 28 — шторки й великі панелі */
+    --r-ctl:12px; --r-card:20px; --r-sheet:28px; --r-pill:999px;
+    --r-s:var(--r-ctl); --r-m:var(--r-ctl); --r-l:var(--r-card); --r-xl:var(--r-sheet);
+    --r-block:var(--r-card);
+    /* ДОТИК: мінімальна зона натискання */
+    --tap:44px;
+    /* РУХ: 150–250 мс, без ривків */
     --ease-out:cubic-bezier(.22,.9,.32,1);
     --ease-spring:cubic-bezier(.34,1.4,.64,1);
-    --t-fast:.16s; --t-base:.26s; --t-slow:.42s;
+    --t-fast:.15s; --t-base:.2s; --t-slow:.25s;
+    /* СКЛО (лише шапки, шторки, плаваючі панелі): розмиття однакове, колір — у темі */
+    --glass-blur:saturate(180%) blur(20px);
+    /* запасні значення для старих тем (як у fq-dark); fq-light/fq-dark перекривають */
+    --sh-1:0 1px 2px rgba(0,0,0,.4); --sh-2:0 8px 22px rgba(0,0,0,.45); --sh-3:0 18px 44px rgba(0,0,0,.6);
+    --glass-bg:rgba(30,30,32,.62); --glass-line:rgba(255,255,255,.14);
+    --skel:#1f1f22; --skel-hi:#2c2c30; --on-accent:#ffffff; --ok:#30d158;
     /* ── КОЛЬОРИ ТИПІВ (theme-aware) ── */
     --bt-note:#5b8def; --bt-check:#34c77b; --bt-task:#e8843c;
     --bt-fin:#f0b429; --bt-media:#ff6b9d; --bt-ai:#c77dff;
@@ -355,6 +372,15 @@
     --folder-fill:#ffffff;
     --folder-line:#e5e5ea;
     --sel:rgba(88,86,214,.10);
+    /* дизайн-система (09.12): тіні, скло, скелет, стан «готово» */
+    --sh-1:0 1px 2px rgba(0,0,0,.06);
+    --sh-2:0 6px 18px rgba(0,0,0,.08);
+    --sh-3:0 16px 40px rgba(0,0,0,.14);
+    --glass-bg:rgba(255,255,255,.72);
+    --glass-line:rgba(255,255,255,.9);
+    --skel:#e9e9ee; --skel-hi:#f6f6f9;
+    --on-accent:#ffffff;
+    --ok:#248a3d;
   }
   html[data-theme="fq-dark"]{
     --bg:#000000; --bg-2:#0b0b0d; --card:#1c1c1e; --card-2:#2c2c2e; --field:#1c1c1e;
@@ -381,6 +407,15 @@
     --folder-fill:#1c1c1e;
     --folder-line:#2c2c2e;
     --sel:rgba(125,122,255,.16);
+    /* дизайн-система (09.12): ті самі імена, що й у fq-light */
+    --sh-1:0 1px 2px rgba(0,0,0,.4);
+    --sh-2:0 8px 22px rgba(0,0,0,.45);
+    --sh-3:0 18px 44px rgba(0,0,0,.6);
+    --glass-bg:rgba(30,30,32,.62);
+    --glass-line:rgba(255,255,255,.14);
+    --skel:#1f1f22; --skel-hi:#2c2c30;
+    --on-accent:#ffffff;
+    --ok:#30d158;
   }
   html[data-theme="fq-dark"]{background:#000;}
   /* ── B · СТУДІЯ · темна ── */
@@ -558,7 +593,7 @@
   @media (prefers-reduced-motion:reduce){ html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){animation:none;} }
 /* єдиний радіус контейнерів блоків папки (09.12.2026): плитки віджетів, Картка, Таблиця, Код, Календар годин — усі беруть його;
    дрібне всередині (кнопки, чипи, смужки) має свої, менші */
-:root{--r-block:20px;}
+:root{--r-block:var(--r-card);}
 
 /* «Канали» (09.12.2026): кольорова плитка з монограмою платформи + підпис */
 .chn{display:flex;flex-wrap:wrap;gap:10px 8px;padding:4px 0;}
@@ -751,9 +786,7 @@
     background:color-mix(in srgb,var(--pg-fg) 3%,transparent);border:1px solid var(--pg-line);border-radius:12px;
     padding:2px;overflow:hidden;display:flex;}
   .pg-bitem .pgb{flex:1;min-width:0;}
-  .pg-brz{position:absolute;right:2px;bottom:2px;width:18px;height:18px;font-size:11px;line-height:18px;
-    text-align:center;color:var(--pg-mut);cursor:nwse-resize;opacity:.5;touch-action:none;z-index:3;}
-  .pg-brz:active{opacity:1;color:var(--pg-acc);}
+  .pg-brz{z-index:3;}   /* вигляд — спільна ручка розміру (54-ds-block.css) */
   .pg-bfoot{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;}
   .pg-badd{border:1px dashed var(--pg-line);background:transparent;color:var(--pg-mut);font:700 12px/1 inherit;
     padding:8px 12px;border-radius:10px;cursor:pointer;}
@@ -5877,15 +5910,21 @@
   .fhv-day{align-self:center;margin:8px 0 2px;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;
     color:var(--pg-mut,var(--muted));background:color-mix(in srgb,var(--pg-fg,var(--text)) 7%,transparent);}
   .fhm{all:unset;box-sizing:border-box;cursor:pointer;max-width:84%;padding:9px 13px;border-radius:18px 18px 6px 18px;
-    background:color-mix(in srgb,var(--pg-acc,var(--accent)) 20%,var(--pg-surface,var(--card)));color:var(--pg-fg,var(--text));
-    font-size:16px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;-webkit-tap-highlight-color:transparent;}
+    background:color-mix(in srgb,var(--fq-acc,var(--pg-acc,var(--accent))) 20%,var(--pg-surface,var(--card)));color:var(--pg-fg,var(--text));
+    font-size:var(--fz-body);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;-webkit-tap-highlight-color:transparent;}
   .fhm:active{transform:scale(.985);}
   .fhm:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
   .fhm-h{font-weight:800;font-size:17px;}
-  .fhm-task{display:flex;align-items:center;gap:10px;cursor:default;}
-  .fhm-task .fh-box{width:26px;height:26px;}
-  .fhm-tx{all:unset;cursor:pointer;min-width:0;overflow-wrap:anywhere;}
-  .fhm-task.done .fhm-tx{text-decoration:line-through;color:var(--pg-mut,var(--muted));}
+  /* завдання (дизайн-система 09.12): видно 26 px, а натискається 44 px; колір «готово» — колір папки */
+  .fhm-task{display:flex;align-items:center;gap:var(--sp-3);cursor:default;font-size:var(--fz-body);padding:0 var(--sp-3);}
+  .fhm-task .fh-box{position:relative;width:26px;height:26px;border-radius:var(--r-ctl);color:var(--on-accent);
+    transition:background var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out);}
+  .fhm-task .fh-box::before{content:"";position:absolute;inset:calc((var(--tap) - 26px) / -2);}
+  .fhm-task.done .fh-box,.fc-task.done .fh-box{background:var(--fq-fill,var(--accent));border-color:var(--fq-fill,var(--accent));}
+  .fhm-tx{all:unset;cursor:pointer;min-width:0;min-height:var(--tap);display:flex;align-items:center;overflow-wrap:anywhere;}
+  .fhm-task.done .fhm-tx{text-decoration:line-through;color:var(--pg-mut,var(--muted));transition:color var(--t-base) var(--ease-out);}
+  /* блок у стрічці на оболонці fqBlock (таблиця) — праворуч, як свої записи */
+  .fhm-blk{align-self:stretch;margin-left:auto;width:100%;max-width:520px;box-sizing:border-box;}
   .fhm-ph{padding:4px;display:flex;flex-direction:column;gap:4px;}
   .fhm-ph img{display:block;max-width:100%;max-height:300px;border-radius:14px;object-fit:cover;}
   .fhm-cap{padding:2px 8px 4px;font-size:14px;}
@@ -5894,7 +5933,7 @@
   #scr-page.fh-v-chat #pgAddBlock{display:none !important;}
   /* записи-картки в стрічці: живі віджети, прев'ю таблиці (17.11.2026, 36-chats.js fhRich) */
   .fhm-rich{align-self:stretch;margin-left:auto;width:100%;max-width:520px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;
-    border-radius:20px 20px 6px 20px;background:color-mix(in srgb,var(--pg-acc,var(--accent)) 10%,var(--pg-surface,var(--card)));color:var(--pg-fg,var(--text));}
+    border-radius:20px 20px 6px 20px;background:color-mix(in srgb,var(--fq-acc,var(--pg-acc,var(--accent))) 10%,var(--pg-surface,var(--card)));color:var(--pg-fg,var(--text));}
   .fhm-rich .pgwg{padding:0;}
   .fhm-rich .pgwg .wg-t{max-width:none;}
   .fhr-bar{display:flex;align-items:center;gap:6px;}
@@ -7387,61 +7426,57 @@
   .fl-l p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--text);}
   .fl-l .mo-set{margin-bottom:12px;} .fl-on{display:block;font-size:13px;color:#34c77b;font-weight:700;margin-bottom:12px;}
   /* ============ ВІДЖЕТИ «ГРОШІ» (48-widgets.js): вигляд A «Плитки», як віджети iPhone ============ */
-  .wg-home{margin:4px 0 14px;}
+  .wg-home{margin:var(--sp-1) 0 var(--sp-4);}
   .wg-home[hidden]{display:none;}
-  .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-  @media (min-width:900px){ .wg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;} }   /* 2+1 · 1+2 — без дірок */
+  .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);}
+  @media (min-width:900px){ .wg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3);} }   /* 2+1 · 1+2 — без дірок */
   .wg-grid .wg-host:has(.wg-t.wide){grid-column:span 2;}
   .wg-host{min-width:0;}
-  .pgwg{padding:4px 0;}
+  .pgwg{padding:var(--sp-1) 0;}
   .pgwg .wg-t{max-width:520px;}
-  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:13px 13px 12px;border-radius:var(--r-block,20px);color:#fff;
-    display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 24px rgba(0,0,0,.18);}
+  .wg-t{position:relative;overflow:hidden;box-sizing:border-box;min-height:150px;height:100%;padding:var(--sp-3);border-radius:var(--r-card);color:#fff;
+    display:flex;flex-direction:column;gap:var(--sp-1);box-shadow:var(--sh-2);}
   .wg-t::after{content:"";position:absolute;right:-36px;top:-36px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
-  .wg-t.c-wallet{background:linear-gradient(135deg,#3a4cff,#7f8cff 50%,#c48cff);}
   .wg-t.c-mission{background:linear-gradient(135deg,color-mix(in srgb,var(--mc,#34c77b) 78%,#000),var(--mc,#34c77b));}
-  .wg-t.c-env{background:linear-gradient(135deg,#f0b429,#ff9f43);color:#241500;}
-  .wg-t.c-debt{background:linear-gradient(135deg,#ff4d6d,#ff7a59);}
-  .wg-t.c-in{background:linear-gradient(135deg,#0f9d77,#34c77b);}
-  .wg-t.c-out{background:linear-gradient(135deg,#d9480f,#ff7a59);}
-  .wg-t.c-work{background:linear-gradient(135deg,#3a7bd5,#4ecdc4);}
   .wg-t.c-none{background:var(--card);color:var(--muted);border:1px solid var(--line);}
   /* весь віджет — одна велика ціль тапу; кнопки й рядки лежать вище за неї */
   .wg-hit{all:unset;position:absolute;inset:0;cursor:pointer;z-index:0;border-radius:inherit;}
   .wg-hit:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
   .wg-t>*:not(.wg-hit){position:relative;z-index:1;}
   .wg-t>span:not(.wg-acts):not(.wg-foot):not(.wg-two):not(.wg-bar),.wg-t>b,.wg-t>small{pointer-events:none;}
-  .wg-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px;}
-  .wg-big{font-size:26px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
-  .wg-big.sm{font-size:17px;}
-  .wg-t small{font-size:12px;font-weight:600;opacity:.88;color:inherit;line-height:1.3;}
-  .wg-t small.wg-pz{opacity:1;font-weight:800;}
-  .wg-bar{display:block;height:7px;border-radius:9px;background:rgba(0,0,0,.2);overflow:hidden;margin-top:auto;}
+  .wg-h{font-size:var(--fz-cap);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px;}
+  .wg-big{font-size:var(--fz-title);font-weight:var(--fw-bold);line-height:var(--lh-tight);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .wg-big.sm{font-size:var(--fz-head);}
+  .wg-t small{font-size:var(--fz-cap);font-weight:var(--fw-reg);opacity:.88;color:inherit;line-height:1.3;}
+  .wg-t small.wg-pz{opacity:1;font-weight:var(--fw-bold);}
+  .wg-bar{display:block;height:8px;border-radius:var(--r-pill);background:rgba(0,0,0,.2);overflow:hidden;margin-top:auto;}
   .wg-bar i{display:block;height:100%;background:currentColor;opacity:.85;border-radius:inherit;}
   .wg-bar i.over{background:#fff;opacity:1;box-shadow:0 0 0 2px #ff4d6d inset;}
-  .wg-foot{display:flex;align-items:flex-end;gap:8px;margin-top:auto;}
-  .wg-rings{display:flex;gap:7px;flex:1;min-width:0;}
+  .wg-foot{display:flex;align-items:flex-end;gap:var(--sp-2);margin-top:auto;}
+  .wg-rings{display:flex;gap:var(--sp-2);flex:1;min-width:0;}
   .wg-r{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;}
   .wg-r{--sz:40px;}
   .wg-r::before{content:"";width:var(--sz);height:var(--sz);border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);
     -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);}
-  .wg-r em{position:absolute;top:calc(var(--sz)/2 - 7px);font-style:normal;font-size:10px;font-weight:800;}
+  .wg-r em{position:absolute;top:calc(var(--sz)/2 - 7px);font-style:normal;font-size:10px;font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
   .wg-r{position:relative;}
   .wg-r small{font-size:10px;opacity:.85;}
-  .wg-fact{display:flex;gap:10px;font-size:14px;font-weight:800;flex:1;pointer-events:none;}
-  .wg-acts{display:flex;gap:6px;flex:none;}
+  .wg-fact{display:flex;gap:var(--sp-3);font-size:var(--fz-body);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;flex:1;pointer-events:none;}
+  .wg-acts{display:flex;gap:var(--sp-2);flex:none;}
   .wg-acts button,.wg-li,.wg-cfg,.wg-rules{all:unset;box-sizing:border-box;cursor:pointer;}
-  .wg-acts button{min-width:44px;min-height:44px;padding:0 10px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.24);font-size:18px;font-weight:800;}
-  .wg-acts.one{margin-top:auto;} .wg-acts.one button{flex:1;font-size:14px;min-height:40px;}
+  .wg-acts button{min-width:var(--tap);min-height:var(--tap);padding:0 var(--sp-3);display:grid;place-items:center;border-radius:var(--r-ctl);background:rgba(255,255,255,.24);font-size:var(--fz-head);font-weight:var(--fw-bold);
+    transition:transform var(--t-fast) var(--ease-out);}
+  .wg-acts button:active{transform:scale(.94);}
+  .wg-acts.one{margin-top:auto;} .wg-acts.one button{flex:1;font-size:var(--fz-cap);min-height:var(--tap);}
   .wg-t.c-env .wg-acts button{background:rgba(0,0,0,.12);}
-  .wg-li{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:30px;padding:3px 8px;margin:0 -4px;border-radius:10px;font-size:13px;font-weight:700;background:rgba(0,0,0,.08);}
+  .wg-li{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:var(--tap);padding:0 var(--sp-2);margin:0 calc(var(--sp-1) * -1);border-radius:var(--r-ctl);font-size:var(--fz-cap);font-weight:var(--fw-bold);background:rgba(0,0,0,.08);}
   .wg-li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .wg-li b{flex:none;font-variant-numeric:tabular-nums;}
-  .wg-li i{font-style:normal;color:#9a1b00;font-weight:800;}
-  .wg-li+.wg-li{margin-top:2px;} .wg-t.c-env .wg-big{margin-bottom:auto;}
-  .wg-two{display:flex;align-items:flex-end;gap:10px;margin-top:auto;}
+  .wg-li i{font-style:normal;color:#9a1b00;font-weight:var(--fw-bold);}
+  .wg-li+.wg-li{margin-top:var(--sp-1);} .wg-t.c-env .wg-big{margin-bottom:auto;}
+  .wg-two{display:flex;align-items:flex-end;gap:var(--sp-3);margin-top:auto;}
   .wg-two>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;pointer-events:none;}
-  .wg-rules{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-height:44px;justify-content:center;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.2);}
-  .wg-rules b{font-size:14px;font-weight:800;} .wg-rules small{font-size:11px;}
+  .wg-rules{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-height:var(--tap);justify-content:center;padding:var(--sp-1) var(--sp-3);border-radius:var(--r-ctl);background:rgba(255,255,255,.2);}
+  .wg-rules b{font-size:var(--fz-cap);font-weight:var(--fw-bold);} .wg-rules small{font-size:var(--fz-cap);}
   /* сторінка папки: старий фінансовий віджет — заглушка до прибирання */
   .pg-oldw{padding:10px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.45;}
   .pg-oldw b{color:var(--text);}
@@ -7719,17 +7754,19 @@
      Лише вигляд: одна скляна поверхня для «Даних» і «Грошей». Колір віджета тепер акцент (--wc у «Грошей», --fc у «Даних»),
      а не заливка на весь віджет. Подвійний клас .wg-t.wg-t — щоб перекрити кольорові .c-* без !important.
      Без розмиття (старий рушій чи «Зменшити прозорість» в iOS) — звичайна суцільна поверхня. */
-  .wg-t.c-wallet{--wc:#7f8cff;} .wg-t.c-mission{--wc:var(--mc,#34c77b);} .wg-t.c-env{--wc:#f0a020;} .wg-t.c-debt{--wc:#ff4d6d;}
-  .wg-t.c-in{--wc:#22b573;} .wg-t.c-out{--wc:#ff6a3d;} .wg-t.c-work{--wc:#3aa6c9;}
-  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:var(--r-block,20px);
-    background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,transparent),transparent 42%),color-mix(in srgb,var(--pg-surface,var(--card)) 74%,transparent);
-    -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
-    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--gl-fg) 9%,transparent),0 10px 26px -16px rgba(0,0,0,.5);}
+  /* дизайн-система (09.12): акценти — з токенів теми (у світлій вони темніші, щоб назва мала контраст),
+     поверхня щільна — скло лише для шапок, шторок і плаваючих панелей, не для кожного блока */
+  .wg-t.c-wallet{--wc:var(--accent);} .wg-t.c-mission{--wc:var(--mc,var(--hab));} .wg-t.c-env{--wc:var(--bt-fin);} .wg-t.c-debt{--wc:var(--owe);}
+  .wg-t.c-in{--wc:var(--owed);} .wg-t.c-out{--wc:var(--fin);} .wg-t.c-work{--wc:var(--val);}
+  .wg-t.wg-t{--gl-fg:var(--pg-fg,var(--text));--gl-mut:var(--pg-mut,var(--muted));color:var(--gl-fg);border:0;border-radius:var(--r-card);
+    background:var(--pg-surface,var(--card));
+    box-shadow:inset 0 0 0 1px var(--pg-edge,var(--line)),var(--sh-1);}
   .wg-t.wg-t::after{display:none;}
   .wg-t.wg-t .wg-hit:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:-2px;}
   /* «Гроші»: назва кольором віджета, одне велике число, решта тихо */
-  .wg-t.wg-t .wg-h{color:var(--wc,var(--gl-mut));opacity:1;text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;}
-  .wg-t.wg-t .wg-big{font-size:30px;letter-spacing:-.02em;} .wg-t.wg-t .wg-big.sm{font-size:18px;}
+  .wg-t.wg-t .wg-h{color:color-mix(in srgb,var(--wc,var(--gl-mut)) 78%,var(--gl-fg));   /* домішка тексту — контраст ≥ 4.5 в обох темах */
+    opacity:1;text-transform:none;letter-spacing:0;font-size:var(--fz-cap);font-weight:var(--fw-bold);}
+  .wg-t.wg-t .wg-big{font-size:var(--fz-title);letter-spacing:-.02em;} .wg-t.wg-t .wg-big.sm{font-size:var(--fz-head);}
   .wg-t.wg-t small{color:var(--gl-mut);opacity:1;} .wg-t.wg-t small.wg-pz{color:var(--gl-fg);}
   .wg-t.wg-t .wg-bar{background:var(--pg-track,rgba(127,127,127,.2));}
   .wg-t.wg-t .wg-bar i{background:var(--wc,var(--pg-acc,var(--accent)));opacity:1;}
@@ -7740,9 +7777,9 @@
   .wg-t.wg-t .wg-li i{color:var(--pg-danger,#d1483f);}
   .wg-t.wg-t>.wg-cfg,.wg-t.wg-t .wg-rules{background:color-mix(in srgb,var(--gl-fg) 8%,transparent);}
   /* «Дані»: заголовок без великих літер, число більше, ⚙ і кнопки без рамок */
-  .wg-t.wg-t.wd{padding:13px 13px 11px;}
-  .wg-t.wg-t .wd-h{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;}
-  .wg-t.wg-t .wd-big{font-size:32px;letter-spacing:-.02em;} .wg-t.wg-t .wd-big.sm{font-size:18px;}
+  .wg-t.wg-t.wd{padding:var(--sp-3);}
+  .wg-t.wg-t .wd-h{font-size:var(--fz-cap);font-weight:var(--fw-bold);letter-spacing:0;text-transform:none;}
+  .wg-t.wg-t .wd-big{font-size:var(--fz-title);letter-spacing:-.02em;font-variant-numeric:tabular-nums;} .wg-t.wg-t .wd-big.sm{font-size:var(--fz-head);}
   .wg-t.wg-t .wd-acts button{border:0;background:color-mix(in srgb,var(--fc,var(--accent)) 16%,transparent);}
   .wg-t.wg-t .wd-acts button.on{background:color-mix(in srgb,var(--fc,var(--accent)) 32%,transparent);}
   /* календар як в Apple: дні без квадратиків, сьогодні — світла таблетка, навігація прозора */
@@ -7777,8 +7814,6 @@
   .tm-rest{font-variant-numeric:tabular-nums;}
   .tm-done{font-size:26px;}
   @media (prefers-reduced-motion:reduce){ .tm-d.go{animation:none;} }
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .wg-t.wg-t{background:var(--pg-surface,var(--card));} }
-  @media (prefers-reduced-transparency:reduce){ .wg-t.wg-t{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--pg-surface,var(--card));} }
 
   /* ── Трекер цілі: вигляди Шлях · Сезон · Росток · Кільце (22.11.2026, 48-widgets.js wdHabLook) ── */
   .wd-path{display:grid;grid-template-columns:repeat(var(--c,10),minmax(0,1fr));gap:3px;flex:0 1 auto;min-height:0;overflow:hidden;align-content:start;}
@@ -8294,7 +8329,7 @@
   .fc-btn:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
   .fc-desk{position:relative;border-radius:18px;}
   .fc-editing .fc-desk{background-image:radial-gradient(color-mix(in srgb,var(--pg-fg,var(--text)) 16%,transparent) 1px,transparent 1px);background-size:16px 16px;}
-  .fc-c{position:absolute;box-sizing:border-box;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-width:0;color:var(--pg-fg,var(--text));
+  .fc-c{position:absolute;box-sizing:border-box;border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column;min-width:0;color:var(--pg-fg,var(--text));
     background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,transparent),transparent 42%),color-mix(in srgb,var(--pg-surface,var(--card)) 74%,transparent);
     -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
     box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--pg-fg,var(--text)) 9%,transparent),0 10px 26px -16px rgba(0,0,0,.5);}
@@ -8319,8 +8354,7 @@
   .fc-editing .fc-c{cursor:grab;touch-action:none;outline:1.5px dashed color-mix(in srgb,var(--pg-acc,var(--accent)) 55%,transparent);outline-offset:2px;}
   .fc-editing .fc-c>*:not(.fc-rs){pointer-events:none;}
   .fc-c.fc-drag{cursor:grabbing;z-index:5;box-shadow:0 22px 44px -14px rgba(0,0,0,.7);opacity:.96;}
-  .fc-rs{position:absolute;right:2px;bottom:2px;width:30px;height:30px;cursor:nwse-resize;z-index:3;touch-action:none;
-    background:linear-gradient(135deg,transparent 55%,var(--pg-acc,var(--accent)) 55%);border-radius:0 0 20px 0;}
+  .fc-rs{z-index:3;}   /* вигляд — спільна ручка розміру (54-ds-block.css) */
   .fc-g{position:absolute;background:#ff6b9a;pointer-events:none;z-index:6;}
   .fc-g.v{top:0;bottom:0;width:1px;} .fc-g.h{left:0;right:0;height:1px;}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .fc-c:not(.wg){background:var(--pg-surface,var(--card));} }
@@ -8508,9 +8542,8 @@
   .wb-x span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;
     background:rgba(38,34,54,.92);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.3);}
   .wb-x:focus-visible span{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
-  #scr-page .pg-board.wboard.wb-edit .wb-cell .pg-brz{display:block;position:absolute;right:-4px;bottom:-4px;width:44px;height:44px;opacity:1;font-size:0;z-index:6;cursor:nwse-resize;touch-action:none;}
-  #scr-page .pg-board.wboard.wb-edit .wb-cell .pg-brz::after{content:"";position:absolute;right:11px;bottom:11px;width:15px;height:15px;
-    border-right:3.5px solid var(--pg-fg,var(--text));border-bottom:3.5px solid var(--pg-fg,var(--text));border-radius:0 0 7px 0;opacity:.85;}
+  /* ручка розміру — спільна (54-ds-block.css, .pg-brz); тут лише «у режимі Змінити — видно» */
+  #scr-page .pg-board.wboard.wb-edit .wb-cell .pg-brz{display:block;z-index:6;}
   #scr-page .pg-board.wboard.wb-edit .wb-cell>.pgb>.pg-grip{display:flex;top:4px;right:4px;width:36px;min-height:36px;opacity:.6;}
   #scr-page .wb-cell.wb-drag{animation:none;z-index:5;}
   #scr-page .wb-cell.wb-drag .wg-t{box-shadow:inset 0 0 0 2px var(--pg-acc,var(--accent)),0 18px 40px -12px rgba(0,0,0,.55);}
@@ -10228,6 +10261,130 @@
   .dia-keep[aria-checked="true"] .dia-keep-sw{background:var(--accent);}
   .dia-keep[aria-checked="true"] .dia-keep-sw::after{left:21px;}
   .dia-keep:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px;}
+  /* ════════ ДИЗАЙН-СИСТЕМА · ЕТАП 0 (09.12.2026) ════════
+     Спільні деталі для всіх блоків. Тут лише var(--…) з 01-tokens-base.css.
+     Розмітку будують помічники fqBlock / fqEmpty з 01-base.js.
+
+     Анатомія блока:   .fq-block  (колір акценту — --fq-acc, з кольору папки)
+                         .fq-bh   шапка: іконка · назва · мітка · меню ⋯
+                         .fq-bb   тіло
+                         .fq-bf   підвал: підсумок і головна дія            */
+
+  /* ── оболонка блока ── */
+  .fq-block,.fhv{--fq-a:var(--fq-acc,var(--pg-acc,var(--accent)));
+    /* похідні від кольору папки, щоб будь-який колір мав контраст ≥ 4.5:
+       --fq-ink — для написів (домішка кольору тексту), --fq-fill — заливка під білим текстом */
+    --fq-ink:color-mix(in srgb,var(--fq-a) 55%,var(--pg-fg,var(--text)));
+    --fq-fill:color-mix(in srgb,var(--fq-a) 50%,#000);}
+  .fq-block{
+    container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--sp-2);
+    padding:var(--sp-3);border-radius:var(--r-card);
+    background:color-mix(in srgb,var(--fq-a) 8%,var(--pg-surface,var(--card)));
+    border:1px solid color-mix(in srgb,var(--fq-a) 14%,var(--pg-edge,var(--line)));
+    box-shadow:var(--sh-1);color:var(--pg-fg,var(--text));
+    font-size:var(--fz-body);line-height:var(--lh-body);}
+  .fq-bh{display:flex;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);}
+  .fq-bi{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r-ctl);
+    background:color-mix(in srgb,var(--fq-a) 16%,transparent);color:var(--fq-ink);font-size:var(--fz-cap);font-weight:var(--fw-bold);}
+  .fq-bi svg{width:16px;height:16px;}
+  .fq-bt{flex:1;min-width:0;font-size:var(--fz-body);font-weight:var(--fw-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fq-bm{flex:none;font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));white-space:nowrap;}
+  .fq-bmore{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:var(--tap);height:var(--tap);margin:calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) 0;
+    display:grid;place-items:center;border-radius:var(--r-ctl);color:var(--pg-mut,var(--muted));
+    transition:background var(--t-fast) var(--ease-out);}
+  .fq-bmore svg{width:20px;height:20px;}
+  .fq-bmore:active{background:var(--hair-2);}
+  .fq-bb{min-width:0;}
+  /* «голий» блок усередині чужої картки (полотно): без власної рамки й тіні */
+  .fq-block.fq-bare{padding:0;border:0;box-shadow:none;background:transparent;}
+  .fq-bare .fq-bh{min-height:0;}
+  .fq-bf{display:flex;align-items:center;gap:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--pg-edge,var(--line));
+    font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));}
+  .fq-bf>.fq-sum{flex:1;min-width:0;font-variant-numeric:tabular-nums;}
+  .fq-bf>.fq-act{all:unset;box-sizing:border-box;cursor:pointer;min-height:var(--tap);padding:0 var(--sp-3);display:inline-flex;align-items:center;
+    border-radius:var(--r-ctl);color:var(--fq-ink);font-weight:var(--fw-bold);font-size:var(--fz-cap);}
+  .fq-bf>.fq-act:active{background:var(--hair-2);}
+  .fq-bmore:focus-visible,.fq-act:focus-visible,.fq-empty button:focus-visible{outline:2px solid var(--fq-a);outline-offset:2px;}
+
+  /* ── «Вигляд» блока (поля cc · bg · nohd — ті самі, що у віджета) ── */
+  .fq-block.fq-bg-frost{background:color-mix(in srgb,var(--fq-a) 20%,var(--pg-surface,var(--card)));}
+  .fq-block.fq-bg-solid{--pg-fg:var(--on-accent);--pg-mut:rgba(255,255,255,.94);--pg-edge:rgba(255,255,255,.28);--pg-surface:rgba(0,0,0,.14);
+    --fq-ink:var(--on-accent);--fq-fill:rgba(0,0,0,.28);
+    background:color-mix(in srgb,var(--fq-a) 50%,#000);border-color:transparent;color:var(--on-accent);}
+  .fq-block.fq-bg-solid .fq-bi{background:rgba(255,255,255,.2);}
+  /* сховати назву: видно лише ⋯, VoiceOver назву чує */
+  .fq-sr{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .fq-bh:has(.fq-sr){justify-content:flex-end;}
+  .fq-bh:has(.fq-sr) .fq-bi{display:none;}
+  /* шторки «Вигляд» і «Загальні» віджета: кольори й сегменти — зона натискання 44 px */
+  .ws-cc{gap:0;}
+  .ws-cc button,.ws-cc button.fold,.ws-cc button.on{position:relative;width:var(--tap);height:var(--tap);background:transparent;box-shadow:none;}
+  .ws-cc button::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--s);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);}
+  .ws-cc button.fold::before{background:conic-gradient(#ff9a62,#c04d8f,#6d5cf0,#ff9a62);}
+  .ws-cc button.on::before{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text);}
+  .ws-seg button{min-height:var(--tap);}
+  .fq-look .fq-lrow{flex-wrap:wrap;}
+  .fq-look .fq-lrow>span:first-child{min-width:64px;}
+
+  /* ── ручка розміру: ОДНА на всі вигляди — дошка віджетів, дошка блоків, полотно ──
+     Зона натискання 44 px у правому нижньому куті; видно заокруглений куточок. */
+  .pg-brz,.fc-rs{position:absolute;right:0;bottom:0;width:var(--tap);height:var(--tap);box-sizing:border-box;
+    font-size:0;line-height:0;background:none;border-radius:0;opacity:1;color:var(--pg-fg,var(--text));
+    cursor:nwse-resize;touch-action:none;-webkit-tap-highlight-color:transparent;}
+  .pg-brz::after,.fc-rs::after{content:"";position:absolute;right:9px;bottom:9px;width:15px;height:15px;
+    border-right:3.5px solid currentColor;border-bottom:3.5px solid currentColor;border-radius:0 0 7px 0;opacity:.7;
+    transition:opacity var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out);}
+  .pg-brz:hover::after,.fc-rs:hover::after{opacity:1;}
+  .pg-brz:active::after,.fc-rs:active::after,.wb-drag .pg-brz::after,.fc-drag .fc-rs::after{opacity:1;transform:translate(2px,2px);}
+
+  /* ── числа, що не стрибають (гроші, лічильники) ── */
+  .fq-num{font-variant-numeric:tabular-nums;letter-spacing:0;}
+
+  /* ── порожній стан: підказка + одна дія ── */
+  .fq-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1);}
+  .fq-empty p{margin:0;font-size:var(--fz-cap);color:var(--pg-mut,var(--muted));}
+  .fq-empty button{all:unset;box-sizing:border-box;cursor:pointer;min-height:var(--tap);padding:0 var(--sp-4);display:inline-flex;align-items:center;
+    border-radius:var(--r-ctl);background:var(--fq-fill,var(--accent));color:var(--on-accent);font-size:var(--fz-cap);font-weight:var(--fw-bold);
+    transition:transform var(--t-fast) var(--ease-out);}
+  .fq-empty button:active{transform:scale(.97);}
+
+  /* ── таблиця: широко — рядки, вузько (< 600 px) — картки ── */
+  .fq-tbl{width:100%;border-collapse:collapse;font-size:var(--fz-cap);}
+  .fq-tbl th{text-align:left;font-weight:var(--fw-bold);color:var(--pg-mut,var(--muted));padding:var(--sp-2);border-bottom:1px solid var(--pg-edge,var(--line));white-space:nowrap;}
+  .fq-tbl td{padding:var(--sp-2);border-bottom:1px solid var(--pg-edge,var(--line));max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .fq-tbl tr:last-child td{border-bottom:0;}
+  @container (max-width:599px){
+    .fq-tbl,.fq-tbl tbody{display:block;}
+    .fq-tbl thead{display:none;}
+    .fq-tbl tr{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-3);
+      border-radius:var(--r-ctl);background:var(--pg-surface,var(--card));border:1px solid var(--pg-edge,var(--line));}
+    .fq-tbl tr+tr{margin-top:var(--sp-2);}
+    .fq-tbl td{display:contents;}
+    .fq-tbl td::before{content:attr(data-l);color:var(--pg-mut,var(--muted));}
+    .fq-tbl td>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:var(--fz-body);}
+  }
+
+  /* ── скло: лише шапки, шторки, плаваючі панелі ── */
+  .fq-glass{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    border:1px solid var(--glass-line);box-shadow:var(--sh-2);}
+
+  /* ── скелет під час завантаження ── */
+  .fq-skel{border-radius:var(--r-ctl);background:linear-gradient(90deg,var(--skel) 0,var(--skel-hi) 50%,var(--skel) 100%) 0 0/200% 100%;
+    animation:fq-shimmer 1.2s linear infinite;color:transparent !important;}
+  @keyframes fq-shimmer{to{background-position:-200% 0;}}
+  /* плитка Гаманця, яку ще не заповнили — сірий скелет її розміру */
+  .wg-host:empty{min-height:150px;border-radius:var(--r-card);background:linear-gradient(90deg,var(--skel) 0,var(--skel-hi) 50%,var(--skel) 100%) 0 0/200% 100%;
+    animation:fq-shimmer 1.2s linear infinite;}
+
+  /* ── рух: поява, перемикання вигляду, «готово» (150–250 мс) ── */
+  @keyframes fq-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @keyframes fq-pop{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+  .fq-enter>*{animation:fq-in var(--t-slow) var(--ease-out) both;}
+  .fq-enter>*:nth-child(2){animation-delay:30ms;} .fq-enter>*:nth-child(3){animation-delay:60ms;} .fq-enter>*:nth-child(n+4){animation-delay:90ms;}
+  .fq-pop{animation:fq-pop var(--t-base) var(--ease-spring);}
+  @media (prefers-reduced-motion:reduce){
+    .fq-enter>*,.fq-pop,.fq-skel,.wg-host:empty{animation:none;}
+  }
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -11447,6 +11604,33 @@
     return def==null ? '' : def;
   }
   window.safeColor = safeColor;
+
+  /* ── ДИЗАЙН-СИСТЕМА (09.12.2026): оболонка блока і порожній стан ──
+     Вигляд — у styles/core/54-ds-block.css. Тут лише розмітка, без даних.
+     УВАГА: ic, body, sum, act — уже готовий безпечний HTML (той, хто кличе,
+     сам робить esc()); title, meta, menuLabel — простий текст, екрануємо тут.
+     o = {ic, title, meta, menuAttr:'data-x="id"', menuLabel, body, sum, act:'<button…>', cls, color, nohd}
+     nohd — «Показувати назву» вимкнено: назву чує лише VoiceOver, ⋯ лишається */
+  function fqBlock(o){
+    o = o || {};
+    const col = o.color ? safeColor(o.color, '') : '';
+    const dots = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+    return '<section class="fq-block'+(o.cls?' '+esc(o.cls):'')+'"'+(col?' style="--fq-acc:'+col+'"':'')+'>'
+      + '<header class="fq-bh">'
+      +   (o.ic ? '<span class="fq-bi" aria-hidden="true">'+o.ic+'</span>' : '')
+      +   '<b class="fq-bt'+(o.nohd?' fq-sr':'')+'" data-i18n-skip="1">'+esc(o.title)+'</b>'
+      +   (o.meta ? '<small class="fq-bm">'+esc(o.meta)+'</small>' : '')
+      +   (o.menuAttr ? '<button class="fq-bmore" '+o.menuAttr+' aria-label="'+esc(o.menuLabel||'Дії з блоком')+'">'+dots+'</button>' : '')
+      + '</header>'
+      + '<div class="fq-bb">'+(o.body||'')+'</div>'
+      + ((o.sum||o.act) ? '<footer class="fq-bf"><span class="fq-sum">'+(o.sum||'')+'</span>'+(o.act||'')+'</footer>' : '')
+      + '</section>';
+  }
+  /* порожній стан: коротка підказка + РІВНО одна дія. btnAttr — атрибут дії (data-…="id") */
+  function fqEmpty(text, btnLabel, btnAttr){
+    return '<div class="fq-empty"><p>'+esc(text)+'</p>'+(btnLabel?'<button type="button" '+(btnAttr||'')+'>'+esc(btnLabel)+'</button>':'')+'</div>';
+  }
+  window.fqBlock = fqBlock; window.fqEmpty = fqEmpty;
 
   /* ============ РЕЄСТР КЛЮЧІВ СХОВИЩА — єдине джерело правди ============
      Новий ключ додаєш ТУТ (і за потреби версію в SCHEMAS).
@@ -19701,6 +19885,40 @@
   // блоки конкретного дня
   function plBlocksFor(ds){ const p=plData(); if(!Array.isArray(p.blocksByDay[ds])) p.blocksByDay[ds]=[];
     const list=p.blocksByDay[ds]; plMaterializeRecurring(ds,list); return list; }
+
+  /* ══ Шкала часу, етап 2а (09.12.2026): ОДНЕ правило зайнятості — для ядра (caBusy), шторки блоку й переносу ══
+     Блок займає мій час, якщо: не виконаний · виконую я (нема who) · не з тієї самої пари «Обʼєднати» (pair) · не він сам.
+     who:'ai'|'team' — «це не мій час» (мітка, нічого не запускає). Повтори з шаблону, ще не записані в день, теж рахуються. */
+  function plWho(b){ return b&&(b.who==='ai'||b.who==='team')?b.who:''; }
+  function plBusy(ds,h,endH,o){
+    o=o||{}; if(plWho(o)) return [];   // нова справа не моя — мого часу не займає
+    let L=[]; try{ L=plBlocksDisplay(ds); }catch(_){ L=(plData().blocksByDay||{})[ds]||[]; }
+    const self=o.self!=null?String(o.self):'', pair=o.pair?String(o.pair):'';
+    return L.filter(b=>b&&!b.done&&!plWho(b)&&(self===''||String(b.id)!==self)&&!(pair&&b.pair===pair)&&h<plBlockEnd(b)&&endH>+b.h);
+  }
+  /* пара «Обʼєднати» справжня, лише коли в тому самому дні є другий блок з тим самим pair.
+     Одинокий pair (партнера видалили, старіша збірка переносила) — нічого не означає: не блокує й не малюється. */
+  function plPairMate(ds,b){ if(!b||!b.pair) return null; const L=(plData().blocksByDay||{})[ds]||[];
+    return L.find(x=>x&&x!==b&&x.pair===b.pair&&String(x.id)!==String(b.id))||null; }
+  function plNextDs(ds){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+1); return ymdLocal(d); }
+  /* n вільних вікон тієї ж тривалості: крок 15 хв, у годинах розкладу Планера (0–24 = не задано → 08:00–23:00);
+     спершу день ds від fromH (сьогодні — не раніше, ніж зараз), потім наступний; вікна не налазять одне на одне */
+  function plFreeSlots(ds,dur,fromH,o){
+    o=o||{}; const n=o.n||3, p=plData(), td=plTodayStr(), out=[];
+    let S=+p.dayStart||0, E=+p.dayEnd||24; if(!(E>S)||(S===0&&E===24)){ S=8; E=23; }
+    if(!(dur>0)||dur>E-S) return out;
+    for(const d of [ds, plNextDs(ds)]){
+      if(d<td) continue;
+      let start=d===ds?Math.max(S,+fromH||S):S;
+      if(d===td){ const now=new Date(); start=Math.max(start,now.getHours()+now.getMinutes()/60); }
+      start=Math.ceil(start*4-1e-9)/4;
+      for(let h=start; h+dur<=E+1e-9&&out.length<n; h+=0.25){
+        if(!plBusy(d,h,h+dur,{self:o.self}).length){ out.push({ds:d, h, endH:h+dur}); h+=dur-0.25; }
+      }
+      if(out.length>=n) break;
+    }
+    return out;
+  }
 
   /* ===== Календар місяця: бюджет годин + сітка днів з закритими (шаблонними) блоками ===== */
   const PL_MONTH_NAMES=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
@@ -37511,7 +37729,16 @@
     if(c.ty==='num'){ const n=Number(v); return isFinite(n)?String(n).replace('.',','):''; }
     return fhPlain(v);
   }
-  function fhTblHTML(b){
+  /* «Вигляд» блока (дизайн-система, 09.12.2026) — ті самі поля, що в шторці віджета (63-widget-sheet.js):
+     cc — колір з набору WD_CC або '' = колір папки; bg — '' (звичайний) · 'frost' (матовий) · 'solid' (колір); nohd — сховати назву.
+     Читаємо лише перевірені значення: чуже чи старе поле просто не діє. */
+  const FH_LOOK={tbl:1};
+  function fhLook(b){
+    const cc=typeof wdCcOf==='function'?wdCcOf(b):'';
+    const bg=b&&(b.bg==='frost'||b.bg==='solid')?b.bg:'';
+    return {color:cc, cls:bg?' fq-bg-'+bg:'', bg, nohd:!!(b&&b.nohd===true)};
+  }
+  function fhTblHTML(b,bare){   // bare — для полотна: без ⋯ і підвалу (там свої «Відкрити» й дії картки)
     const days=b.mode==='days';
     const cols=(Array.isArray(b.cols)?b.cols:[]).filter(c=>c&&c.id&&c.ty!=='plan').slice(0,days?2:3);   // «🔗 з Планера» не зберігається — пропускаємо
     let rows=[], meta='';
@@ -37524,19 +37751,28 @@
       rows=all.filter(r=>cols.some(c=>fhTblVal(c,r.c[c.id])!=='')).slice(0,3);
       meta=all.length+' '+pluralUk(all.length,'рядок','рядки','рядків');
     }
-    const head=`<div class="fhr-h"><span class="fhr-ic" aria-hidden="true">▦</span><b data-i18n-skip="1">${esc(fhPlain(b.title)||'Таблиця')}</b><small>${meta}</small></div>`;
-    if(!rows.length) return head+`<div class="fhr-empty">Поки порожньо. Заповни в документі.</div>`;
+    // дизайн-система (09.12): оболонка fqBlock — шапка ▦ · назва · ⋯, тіло, підвал «N рядків · Відкрити»
+    const id=esc(b.id), open=`<button class="fq-act" data-fhopen="${id}">Відкрити ›</button>`;
+    const lk=fhLook(b), base={ic:'▦',title:fhPlain(b.title)||'Таблиця',color:lk.color,nohd:lk.nohd};
+    // на полотні — лише колір і назва: фон там дає сама картка полотна
+    const shell=(body,sum)=>fqBlock(bare?{...base,meta:sum,body,cls:'fhb-tbl fq-bare'}:{...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body,sum,act:open,cls:'fhb-tbl'+lk.cls});
+    // порожньо — рівно одна дія: кнопка в тілі; підвал з «Відкрити» не показуємо
+    if(!rows.length&&bare) return shell(fqEmpty('Тут поки порожньо.'),'');
+    if(!rows.length) return fqBlock({...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body:fqEmpty('Тут поки порожньо.','Додати перший рядок',`data-fhopen="${id}"`),cls:'fhb-tbl'+lk.cls});
     const th=(days?'<th>День</th>':'')+cols.map(c=>`<th data-i18n-skip="1">${esc(fhPlain(c.t))}</th>`).join('');
-    const tr=rows.map(r=>'<tr>'+(days?`<td>${fhTblVal({ty:'date'},r.day)}</td>`:'')+cols.map(c=>`<td data-i18n-skip="1">${esc(fhTblVal(c,r.c[c.id]))}</td>`).join('')+'</tr>').join('');
-    return head+`<div class="fhr-tw"><table class="fhr-t"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+    // data-l — назва колонки: на вузькому екрані рядок стає карткою «назва — значення»
+    const td=(l,v)=>`<td data-l="${esc(l)}" data-i18n-skip="1"><span>${esc(v)}</span></td>`;
+    const tr=rows.map(r=>'<tr>'+(days?td('День',fhTblVal({ty:'date'},r.day)):'')+cols.map(c=>td(fhPlain(c.t),fhTblVal(c,r.c[c.id]))).join('')+'</tr>').join('');
+    return shell(`<table class="fq-tbl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`,bare?meta:esc(meta));
   }
   // «Відкрити в документі»: папка-чат тимчасово стає документом — лише в памʼяті, вибір «Чат» у папці не змінюється
   let fhPeek='', fhPeekId='';
+  let fhJustDone='';   // id завдання, яке щойно відмітили — лише йому анімація «готово»
   function fhPeekOpen(fk,id){ fhPeek=fk; fhPeekId=id; fhApplyView(); setTimeout(()=>fhFlash(id),60); }
   function fhPeekEnd(){
     if(!fhPeek) return; const id=fhPeekId; fhPeek=''; fhPeekId=''; fhApplyView();
     let el=null; try{ el=document.querySelector('#fhView [data-fhopen="'+CSS.escape(String(id))+'"]'); }catch(_){}
-    if(el) el.closest('.fhm-rich').scrollIntoView({block:'center'});
+    if(el) (el.closest('.fhm-rich,.fhm-blk')||el).scrollIntoView({block:'center'});
   }
   function fhBubble(b){
     const t=b.type, id=esc(b.id);
@@ -37545,7 +37781,7 @@
     if(t==='task') return `<div class="fhm fhm-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${id}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fhm-tx" data-fhm="${id}" data-i18n-skip="1">${fhRichTx(b)}</button></div>`;
     // віджет — живий, тим самим wgFill, що й у документі (хост заповнює fhApplyView)
     if(typeof wgIs==='function'&&wgIs(t)) return fhRich(b,`<div class="pgwg fhr-wg" data-wghost="${id}"></div>`);
-    if(t==='tbl') return fhRich(b,fhTblHTML(b));
+    if(t==='tbl') return `<div class="fhm-blk">${fhTblHTML(b)}</div>`;
     // інший блок без власного тексту (дошка, тогл, вкладення…) — картка з назвою типу замість голого «Блок»
     if(t!=='photo'&&!FH_TEXTY[t]&&!fhPlain(b.text!=null?b.text:b.title)) return fhRich(b,`<div class="fhr-gen" data-i18n-skip="1">${esc(fhLabel(b))}</div>`);
     const head=(t==='h1'||t==='h2'||t==='h3');
@@ -37582,17 +37818,24 @@
     let box=document.getElementById('fhView');
     if(v==='doc'){ if(box) box.remove(); fhWallSig=''; if(!feed) ed.hidden=false; return; }
     if(!box){ box=document.createElement('div'); box.id='fhView'; ed.parentNode.insertBefore(box,ed); }
+    // дизайн-система (09.12): колір папки → акцент її блоків (чат і полотно)
+    const fcol=(typeof folders!=='undefined'&&folders[fk]&&safeColor(folders[fk].c,''))||'';
+    if(fcol) box.style.setProperty('--fq-acc',fcol); else box.style.removeProperty('--fq-acc');
     const arr=(fhBridge()&&fhBridge().getBlocks())||[];
-    if(v==='canvas'){ ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
+    if(v==='canvas'){ box.dataset.fqv='canvas'; ed.hidden=true; box.className='fhv fcv'; fhWallSig=''; fcvRender(box,arr,fk); return; }
     if(v==='chat'){
-      ed.hidden=true; box.className='fhv fhv-chat'; box.innerHTML=fhChatHTML(arr); fhWallSig='';
+      // поява — лише коли вигляд щойно змінився, а не на кожну галочку
+      const enter=box.dataset.fqv!=='chat'; box.dataset.fqv='chat';
+      ed.hidden=true; box.className='fhv fhv-chat'+(enter?' fq-enter':''); box.innerHTML=fhChatHTML(arr); fhWallSig='';
+      if(enter) setTimeout(()=>box.classList.remove('fq-enter'),400);
+      if(fhJustDone){ try{ const j=box.querySelector('[data-fhdone="'+CSS.escape(fhJustDone)+'"]'); if(j&&j.getAttribute('aria-pressed')==='true') j.classList.add('fq-pop'); }catch(_){} fhJustDone=''; }
       box.querySelectorAll('[data-fhm]').forEach(el=>el.onclick=()=>fhMsgSheet(fk,el.dataset.fhm));
-      box.querySelectorAll('[data-fhdone]').forEach(el=>el.onclick=()=>{ const r=fhFind(el.dataset.fhdone); if(!r) return; r.b.done=!r.b.done; chHaptic('select'); fhCommit(); });
+      box.querySelectorAll('[data-fhdone]').forEach(el=>el.onclick=()=>{ const r=fhFind(el.dataset.fhdone); if(!r) return; r.b.done=!r.b.done; fhJustDone=String(el.dataset.fhdone); chHaptic('select'); fhCommit(); });
       box.querySelectorAll('[data-fhopen]').forEach(el=>el.onclick=()=>fhPeekOpen(fk,el.dataset.fhopen));
       if(typeof wgFill==='function') box.querySelectorAll('[data-wghost]').forEach(h=>{ const r=fhFind(h.dataset.wghost); if(r) wgFill(h,r.b,fk); });
       return;
     }
-    ed.hidden=false; box.className='fhv';
+    ed.hidden=false; box.className='fhv'; box.dataset.fqv='photo';
     const sig=[]; fhWalk(arr,b=>{ if(b.type==='photo'&&b.data) sig.push(b.id); }); const s=sig.join(',');
     if(s===fhWallSig&&box.firstChild) return;   // фото ті самі — не перемальовуємо (без блимання)
     fhWallSig=s; box.innerHTML=fhWallHTML(arr);
@@ -37611,6 +37854,7 @@
       `<button class="ch-sheet-row" data-fx="move"><span class="ic">${chI('folderPlus')}</span><span>Перенести в папку<small>Запис переїде, зі «Повернути»</small></span></button>
        <button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>В іншу папку<small>Копія запису</small></span></button>
        <button class="ch-sheet-row" data-fx="chat"><span class="ic">${chI('chat')}</span><span>Переслати в чат</span></button>
+       ${FH_LOOK[b.type]?`<button class="ch-sheet-row" data-fx="look"><span class="ic">${chI('edit')}</span><span>Вигляд<small>Колір, фон, назва</small></span></button>`:''}
        ${b.type==='note'?`<button class="ch-sheet-row" data-fx="task"><span class="ic">${chI('task')}</span><span>Зробити завданням</span></button>`:''}
        ${(b.type==='photo'||FH_TEXTY[b.type])?`<button class="ch-sheet-row" data-fx="edit"><span class="ic">${chI('edit')}</span><span>${b.type==='photo'?'Підпис до фото':'Редагувати'}</span></button>`:''}
        ${kids?`<div class="ch-sheet-row static"><span class="ic">${chI('trash')}</span><span>Видалити — у «Документі»<small>Усередині ще ${kids} ${pluralUk(kids,'запис','записи','записів')}</small></span></div>`
@@ -37622,9 +37866,35 @@
         q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast('⚠️ Запис уже змінився — відкрий ще раз'); },200); };
         q('[data-fx="chat"]').onclick=()=>{ close(); setTimeout(()=>fhPickChat(b),200); };
         const tk=q('[data-fx="task"]'); if(tk) tk.onclick=()=>{ close(); const x=fhFind(id); if(!x) return; x.b.type='task'; x.b.done=false; fhCommit(); };
+        const lkb=q('[data-fx="look"]'); if(lkb) lkb.onclick=()=>{ close(); setTimeout(()=>fhLookSheet(id),200); };
         const ed=q('[data-fx="edit"]'); if(ed) ed.onclick=()=>{ close(); setTimeout(()=>fhEdit(id),200); };
         const dl=q('[data-fx="del"]'); if(dl) dl.onclick=()=>{ close(); confirmSheet({ title:'Видалити запис?', onOk:()=>{ const x=fhFind(id); if(x){ x.arr.splice(x.i,1); fhCommit(); } } }); };
       });
+  }
+  /* шторка «Вигляд» для звичайних блоків — ті самі контроли й поля, що «Загальні» у віджета.
+     Кожен тап одразу записує (як решта дій стрічки); блок беремо заново через fhFind — хмара могла підмінити дошку. */
+  function fhLookSheet(id){
+    if(!fhFind(id)) return;
+    const pal=(typeof WD_CC!=='undefined'&&Array.isArray(WD_CC))?WD_CC:[];
+    const html=()=>{ const x=fhFind(id); if(!x) return '<div class="fq-look"></div>'; const lk=fhLook(x.b), cc=lk.color;
+      return `<div class="fq-look">
+        <div class="ws-it fq-lrow"><span>Колір</span><span class="ws-cc"><button data-lkcc="" class="fold${cc?'':' on'}" aria-label="Колір папки" aria-pressed="${!cc}"></button>${pal.map(c=>`<button data-lkcc="${esc(c)}" style="--s:${esc(c)}" class="${cc===c?'on':''}" aria-label="Колір ${esc(c)}" aria-pressed="${cc===c}"></button>`).join('')}</span></div>
+        <div class="ws-it fq-lrow"><span>Фон</span><span class="ws-seg">${[['','Звичайний'],['frost','Матовий'],['solid','Колір']].map(([v,l])=>`<button data-lkbg="${v}" class="${lk.bg===v?'on':''}" aria-pressed="${lk.bg===v}">${l}</button>`).join('')}</span></div>
+        <button class="ws-it ws-sw fq-lrow" data-lkhd role="switch" aria-checked="${!lk.nohd}"><span>Показувати назву</span><i class="${lk.nohd?'':'on'}"></i></button>
+      </div>`; };
+    chSheet('Вигляд',html(),(ov,close)=>{
+      // рецензія даних 09.12: не писати, поки хмара звіряється (як перенос і копія), і не писати, якщо нічого не змінилось
+      const sig=b=>JSON.stringify([b.cc,b.bg,b.nohd]);
+      const set=fn=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+        const x=fhFind(id); if(!x){ close(); chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; }
+        const was=sig(x.b); fn(x.b); if(sig(x.b)===was) return;
+        fhCommit(); const box=ov.querySelector('.fq-look'); if(box) box.outerHTML=html(); };
+      ov.addEventListener('click',e=>{ const t=e.target.closest('[data-lkcc],[data-lkbg],[data-lkhd]'); if(!t) return;
+        if(t.dataset.lkcc!==undefined) set(b=>{ const v=t.dataset.lkcc; if(v&&pal.includes(v)) b.cc=v; else delete b.cc; });
+        else if(t.dataset.lkbg!==undefined) set(b=>{ const v=t.dataset.lkbg; if(v==='frost'||v==='solid') b.bg=v; else delete b.bg; });
+        else set(b=>{ if(b.nohd===true) delete b.nohd; else b.nohd=true; });   // те саме правило, що в fhLook: лише true = сховано
+        chHaptic('select'); });
+    });
   }
   // глибока копія з новими id — і у вкладених, щоб дві копії не ділили id
   function fhCopy(b){ const c=JSON.parse(JSON.stringify(b)); c.at=Date.now(); delete c.by; delete c.topic; delete c.pinned;
@@ -46750,10 +47020,45 @@
     const caHour=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=24&&Math.round(v*4)===v*4;   // крок — 15 хв
     const caHM=h=>{ const m=Math.round(h*60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
     // зайняті НЕвиконані блоки дня, що перетинають [h, endH) — крім самого себе
-    const caBusy=(ds,h,endH,self)=>((plData().blocksByDay||{})[ds]||[]).filter(b=>b&&!b.done&&caSid(b)!==self&&h<caBEnd(b)&&endH>+b.h);
+    // одне правило зайнятості — plBusy (10-planner.js, шкала часу етап 2а): who ≠ я і своя пара «Обʼєднати» часу не займають
+    const caBusy=(ds,h,endH,self,o)=>plBusy(ds,h,endH,Object.assign({self:self||''},o||{}));
     const caBusyWhy=L=>caL('Цей час зайнято: ','This time is taken: ')+L.slice(0,3).map(b=>'«'+caFlowTxt(b.t,40)+'» '+caHM(+b.h)+'–'+caHM(caBEnd(b))).join(', ');
     const caDayOk=ds=>caDs(ds)&&ymdLocal(new Date(ds+'T12:00:00'))===ds;
     // запис Плану за id: {kind:'b', ds, list, i, x} | {kind:'t', i, x} | null
+    /* onConflict (етап 2а): перетин вирішує лише людина — 'side' свідомо поруч, 'merge' спільна картка з ОДНИМ блоком.
+       Без onConflict — відмова з conflict {ds,h,endH,ids}: за нею Core.run людини відкриє шторку (пакет 2б). */
+    function caConflict(inp,by,busy,ds,h,endH){
+      const m=inp.onConflict;
+      if(m==null||m==='') return {why:caBusyWhy(busy), conflict:{ds, h, endH, ids:busy.map(caSid)}};
+      if(by!=='human') return {why:caL('Перетин у часі вирішує людина','Only a person resolves an overlap')};
+      if(m==='side') return {mode:'side'};
+      if(m!=='merge') return {why:caL('onConflict — side або merge','onConflict must be side or merge')};
+      if(busy.length!==1) return {why:caL('Обʼєднати можна лише з одним блоком','Can merge with one block only')};
+      const o=busy[0], oid=caSid(o);
+      if(!oid||oid.indexOf('disp_')===0||o.fromRecur) return {why:caL('Повтор із шаблону не обʼєднують — перенеси чи постав поруч','A repeat cannot be merged')};
+      if(plPairMate(ds,o)) return {why:caL('«'+caFlowTxt(o.t,40)+'» уже в спільній картці — у ній лише дві справи','“'+caFlowTxt(o.t,40)+'” is already merged')};
+      return {mode:'merge', partner:oid};
+    }
+    /* позначки перетину на блоці x (у дні day): side чи пара з partner; повертає відкат.
+       Відкати шукають блоки за id у СВІЖИХ даних (getDay(): у якому дні блок зараз) — синк міг замінити обʼєкти. */
+    function caMark(x,day,c){
+      if(!c||!c.mode) return ()=>{};
+      const xid=caSid(x);
+      const fx=()=>{ const P=plData().blocksByDay||{}; for(const d of Object.keys(P)){ const f=caPlanFind(d,xid); if(f&&f.kind==='b') return f.x; } return null; };
+      if(c.mode==='side'){ x.side=true; return ()=>{ const y=fx(); if(y) delete y.side; }; }
+      const q=caPlanFind(day,c.partner); if(!q||q.kind!=='b') throw new Error(caL('Блок для спільної картки зник — нічого не зроблено','The block to merge with is gone'));
+      const g='g_'+Date.now().toString(36)+caRnd(); x.pair=g; q.x.pair=g;
+      return ()=>{ const y=fx(); if(y&&y.pair===g) delete y.pair; const r=caPlanFind(day,c.partner); if(r&&r.x.pair===g) delete r.x.pair; };
+    }
+    // блок пішов зі свого часу — виходить із пари (партнер, що лишився сам, теж) і з «поруч»; повертає відкат (за id)
+    function caUnmark(x,day){
+      const xid=caSid(x), was={pair:x.pair, side:x.side}, mates=[];
+      if(x.pair){ ((plData().blocksByDay||{})[day]||[]).forEach(b=>{ if(b&&b!==x&&b.pair===x.pair){ mates.push(caSid(b)); delete b.pair; } }); }
+      delete x.pair; delete x.side;
+      return ()=>{ const f=caPlanFind(day,xid), y=f&&f.kind==='b'?f.x:null; if(!y) return;
+        if(was.pair){ y.pair=was.pair; mates.forEach(id=>{ const m=caPlanFind(day,id); if(m&&m.kind==='b') m.x.pair=was.pair; }); }
+        if(was.side) y.side=true; };
+    }
     function caPlanFind(ds,id){
       const L=(plData().blocksByDay||{})[ds]; const i=Array.isArray(L)?L.findIndex(x=>x&&caSid(x)&&caSid(x)===String(id)):-1;
       if(i>=0) return {kind:'b', ds, list:L, i, x:L[i]};
@@ -46774,7 +47079,7 @@
       try{ if(x.remindAt&&typeof plScheduleReminder==='function') plScheduleReminder(x); }catch(_){}
     }
     ACTIONS['plan.add']={
-      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?'}, keys:['goals_data'],
+      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?', onConflict:'side|merge?'}, keys:['goals_data'],
       check(inp,by){
         const t=caFlowTxt(inp.t,200); if(!t) return {why:caL('Напиши, що це за справа','Say what the task is')};
         const ds=(inp.ds==null||inp.ds==='')?ymdLocal():String(inp.ds);
@@ -46808,10 +47113,11 @@
           if(g) return {why:caL('Блок із таблиці не привʼязують до цілі','A table block cannot be tied to a goal')};
           row={fk:R.fk, tid:R.tid, rid:R.rid, fname:String(folders[R.fk].name||'').slice(0,40)};
         }
-        const busy=caBusy(ds,h,endH,''); if(busy.length) return {why:caBusyWhy(busy)};
-        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', row}};
+        const busy=caBusy(ds,h,endH,''); let cf=null;
+        if(busy.length){ cf=caConflict(inp,by,busy,ds,h,endH); if(cf.why) return cf; }
+        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', row, cf}};
       },
-      say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
+      say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.cf&&v.cf.mode?(v.cf.mode==='merge'?' · спільна картка':' · поруч'):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
         'Add “'+v.t+'” to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · goal “'+caFlowTxt(v.gname,40)+'”':'')); },
       run(v,by){
         const p=plData(), src=by==='claude'?'claude':by==='flow'?'ai':'';
@@ -46826,14 +47132,17 @@
           p.tasks.push(x); id=x.id;
           undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='t'||f.x.done) return false; plData().tasks.splice(f.i,1); return true; };
         } else {
-          if(caBusy(v.ds,v.h,v.endH,'').length) throw new Error(caBusyWhy(caBusy(v.ds,v.h,v.endH,'')));
+          const busyNow=caBusy(v.ds,v.h,v.endH,'');
+          if(busyNow.length&&!v.cf) throw new Error(caBusyWhy(busyNow));
+          if(v.cf&&v.cf.mode==='merge'&&(busyNow.length!==1||caSid(busyNow[0])!==v.cf.partner)) throw new Error(caL('День змінився — нічого не зроблено','The day changed — nothing done'));
           const b={ id:'b_'+Date.now()+'_'+caRnd(), h:v.h, endH:v.endH, t:v.t, c:'val', tag:'', done:false };
           if(src) b._src=src;
           if(g){ b.link={type:'goalstep', goalId:String(g.id||g.name), goalName:String(g.name||'')}; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
           // folder — щоб колонка «🔗 з Планера» цієї папки рахувала хвилини блоку
           if(v.row){ b.link={type:'tbl', folderKey:v.row.fk, tblId:v.row.tid, rowId:v.row.rid, fname:v.row.fname}; b.folder=v.row.fk; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
+          const unmark=caMark(b,v.ds,v.cf);
           plBlocksFor(v.ds).push(b); id=b.id;
-          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); return true; };
+          undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); unmark(); return true; };
         }
         saveGoals(); caPlanFresh();
         return { msg:caL('«'+caOne(v.t)+'» додано в План на '+v.ds+(v.kind==='b'?' '+caHM(v.h):''),'“'+caOne(v.t)+'” added to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h):'')), key:id,
@@ -46871,7 +47180,7 @@
     };
 
     ACTIONS['plan.edit']={
-      id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?'}, keys:['goals_data'],
+      id:'plan.edit', fields:{ds:'YYYY-MM-DD', blockId:'id', t:'text≤200?', h:'hour?', endH:'hour?', toDs:'YYYY-MM-DD?', onConflict:'side|merge?'}, keys:['goals_data'],
       check(inp,by){
         if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
         const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
@@ -46898,8 +47207,11 @@
         if(f.x.fromRecur&&(toDs!==null&&toDs!==inp.ds)) return {why:caL('Повтор із шаблону не переносять на інший день — він зʼявиться знову; зміни шаблон у Планері','A repeat cannot move to another day — edit its template in the Planner')};
         const h=has('h')?+inp.h:+f.x.h, endH=has('endH')?+inp.endH:(has('h')?Math.min(24,h+(caBEnd(f.x)-(+f.x.h))):caBEnd(f.x));
         if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25, endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
-        const day=toDs||inp.ds, busy=caBusy(day,h,endH,caSid(f.x)); if(busy.length) return {why:caBusyWhy(busy)};
-        return {val:{kind:'b', ds:inp.ds, bid:caSid(f.x), t, toDs, h, endH, was:String(f.x.t||'')}};
+        /* час і день ті самі (лише назва) — перетин не перевіряємо: блок «поруч» чи в парі інакше не перейменувати */
+        const day=toDs||inp.ds, same=day===inp.ds&&h===+f.x.h&&endH===caBEnd(f.x);
+        let cf=null;
+        if(!same){ const busy=caBusy(day,h,endH,caSid(f.x),{who:f.x.who}); if(busy.length){ cf=caConflict(inp,by,busy,day,h,endH); if(cf.why) return cf; } }
+        return {val:{kind:'b', ds:inp.ds, bid:caSid(f.x), t, toDs, h, endH, was:String(f.x.t||''), same, cf}};
       },
       say(v){ const parts=[]; if(v.t!==null&&v.t!==v.was) parts.push('«'+caFlowTxt(v.was,60)+'» → «'+v.t+'»');
         if(v.kind==='b') parts.push(caHM(v.h)+'–'+caHM(v.endH)); if(v.toDs&&v.toDs!==v.ds) parts.push(caL('на ','to ')+v.toDs);
@@ -46908,12 +47220,17 @@
         const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
         const x=f.x, before={t:x.t, h:x.h, endH:x.endH, date:x.date, ds:v.ds, remindAt:x.remindAt, remindFired:x.remindFired};
         if(v.t!==null) x.t=v.t;
-        let moved=false;
+        let moved=false; const undoMarks=[];
         if(v.kind==='t'){ if(v.toDs) x.date=v.toDs; }
         else {
-          if(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid).length) throw new Error(caBusyWhy(caBusy(v.toDs||v.ds,v.h,v.endH,v.bid)));
-          x.h=v.h; x.endH=v.endH;
+          if(!v.same){
+            const busyNow=caBusy(v.toDs||v.ds,v.h,v.endH,v.bid,{who:x.who});
+            if(busyNow.length&&!v.cf) throw new Error(caBusyWhy(busyNow));
+            if(v.cf&&v.cf.mode==='merge'&&(busyNow.length!==1||caSid(busyNow[0])!==v.cf.partner)) throw new Error(caL('День змінився — нічого не зроблено','The day changed — nothing done'));
+          }
+          if(!v.same){ const reUn=caUnmark(x,v.ds); undoMarks.push(reUn); x.h=v.h; x.endH=v.endH; }   // лише назва — час не чіпаємо (міг прийти новий із синку)
           if(v.toDs&&v.toDs!==v.ds){ f.list.splice(f.i,1); plBlocksFor(v.toDs).push(x); moved=true; }
+          if(!v.same&&v.cf){ undoMarks.push(caMark(x,v.toDs||v.ds,v.cf)); }
           if(x.h!==before.h||moved) caRemind(x, moved?v.toDs:v.ds, before);
         }
         saveGoals(); caPlanFresh();
@@ -46926,6 +47243,7 @@
             y.t=before.t; if(v.kind==='t'){ if(before.date===undefined) delete y.date; else y.date=before.date; }
             else { y.h=before.h; y.endH=before.endH;
               if(moved){ q.list.splice(q.i,1); const L=plBlocksFor(v.ds); L.splice(Math.min(f.i,L.length),0,y); }
+              undoMarks.slice().reverse().forEach(fn=>{ try{ fn(); }catch(_){} });   // спершу зняти нові позначки, потім повернути старі пару й «поруч»
               caRemind(y, v.ds, null, before); }
             saveGoals(); caPlanFresh(); } };
       }
@@ -47825,7 +48143,7 @@
   function fcCardHTML(b){
     const t=b.type, id=esc(b.id);
     if(typeof wgIs==='function'&&wgIs(t)) return `<div class="pgwg fc-wg" data-wghost="${id}"></div>`;
-    if(t==='tbl') return `<div class="fc-in fc-tbl">${fhTblHTML(b)}</div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
+    if(t==='tbl') return `<div class="fc-in fc-tbl">${fhTblHTML(b,true)}</div><button class="fc-open" data-fcopen="${id}">Відкрити ›</button>`;
     if(t==='task') return `<div class="fc-in fc-task${b.done?' done':''}"><button class="fh-box" data-fcdone="${id}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fc-tx" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button></div>`;
     if(t==='photo'&&b.data){ let u=''; try{ u=safeImg(b.data); }catch(_){} return `<div class="fc-ph" style="background-image:url('${esc(u)}')"></div>${b.title?`<span class="fc-cap" data-i18n-skip="1">${esc(fhPlain(b.title))}</span>`:''}`; }
     if(FH_TEXTY[t]) return `<button class="fc-in fc-text${(t==='h1'||t==='h2'||t==='h3')?' fc-h':''}" data-fcedit="${id}" data-i18n-skip="1">${esc(fhLabel(b))}</button>`;
@@ -47841,7 +48159,7 @@
     const W=Math.max(240,Math.round(box.clientWidth||((box.parentNode&&box.parentNode.clientWidth)||320)));
     const pos=fcLayout(list,W); let H=0; list.forEach(b=>{ const p=pos[b.id]; H=Math.max(H,p.y+p.h); });
     box.innerHTML=`<div class="fc-bar">${edit
-        ?`<span class="fc-hint">Тягни блок · кут ◢ — розмір</span><button class="fc-btn" data-fcalign>Вирівняти</button><button class="fc-btn acc" data-fcdone-edit>Готово</button>`
+        ?`<span class="fc-hint">Тягни блок · кут ↘ — розмір</span><button class="fc-btn" data-fcalign>Вирівняти</button><button class="fc-btn acc" data-fcdone-edit>Готово</button>`
         :`<span class="fc-hint">${fcDev()==='d'?'Стіл компʼютера':'Стіл телефона'}</span><button class="fc-btn" data-fcedit-mode>✎ Змінити</button>`}</div>`
       +`<div class="fc-desk" style="height:${Math.round(H+40)}px">`
       +list.map(b=>{ const p=pos[b.id], wg=typeof wgIs==='function'&&wgIs(b.type);
@@ -48210,7 +48528,8 @@
 
   // ── шторка ──
   var WS_KEYS=['ws','sz','gw','gh','hd','cc','bg','nohd','goalId','period','show','title','label','target','tm','dir','units','sty','yearly','end','goal','main','tapmk','ev','q','look','days','cur','src'];
-  var WS_PAL=[['glass','Скло'],['frost','Матове'],['solid','Колір']];
+  // «glass» лишається ключем у даних; назви — як у шторці «Вигляд» звичайних блоків (36-chats.js fhLookSheet)
+  var WS_PAL=[['glass','Звичайний'],['frost','Матовий'],['solid','Колір']];
   function wsName(b){
     if(b.type==='wgmoney') return String(b.label||'').slice(0,40);
     if(b.type==='countdown') return String(b.title||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
