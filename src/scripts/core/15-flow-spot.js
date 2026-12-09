@@ -233,6 +233,7 @@
     window.__aiHamAct=null; // нове заняття в гамачку при кожному відкритті
   }
   function aiClose(){
+    if(aiDict){ try{ aiDict.cancel(); }catch(_){} aiDict=null; }   // закрили чат — мікрофон вимикаємо одразу (BUGP-2, рецензія 09.12)
     try{ aiThreadExit(); }catch(e){ console.error('aiThreadExit',e); }   // чат зі списку — назад у сховище, загальна — на місце
     let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
     if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}   // рядок «Ментор» у папці — свіжа кількість
@@ -576,7 +577,9 @@
     if(!aiVoiceOn) return;
     try{
       if(!('speechSynthesis' in window)) return;
-      let t=String(text||'').replace(/[*_`#>]+/g,'').replace(/https?:\/\/\S+/g,'').trim();
+      // емодзі не читаємо вголос (09.12.2026): «усміхнене обличчя» посеред фрази звучить як робот
+      let t=String(text||'').replace(/[*_`#>]+/g,'').replace(/https?:\/\/\S+/g,'')
+        .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu,' ').replace(/\s{2,}/g,' ').replace(/\s+([,.!?])/g,'$1').trim();
       if(!t) return;
       if(t.length>600) t=t.slice(0,600)+'…';
       speechSynthesis.cancel();
@@ -1677,50 +1680,63 @@
     aiChatSave(); ui.head(); ui.render();
     aiMaybeSummarize();
   }
-  /* ── голос: MediaRecorder → воркер /transcribe → Whisper ── */
-  let aiRec=null;
-  function aiMicUI(on){ const b=document.getElementById('aiMic'); if(b) b.classList.toggle('rec',!!on); }
-  async function aiMicToggle(){
-    aiSpeakStop();
-    if(aiRec){ try{ aiRec.stop(); }catch(_){} return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
-      plToast('🎙 Мікрофон недоступний у цьому середовищі'); return;
-    }
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4'
-        :(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      const chunks=[];
-      aiRec=new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
-      aiRec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-      aiRec.onstop=async()=>{
-        try{ stream.getTracks().forEach(t=>t.stop()); }catch(_){}
-        const type=(aiRec&&aiRec.mimeType)||mime||'audio/mp4';
-        aiRec=null; aiMicUI(false);
-        const blob=new Blob(chunks,{type:type});
-        if(blob.size<1200){ plToast('🎙 Занадто коротко — спробуй ще'); return; }
-        await aiTranscribe(blob);
-      };
-      aiRec.start();
-      aiMicUI(true);
-      plToast('🎙 Говори… тапни мікрофон ще раз, щоб зупинити');
-    }catch(e){
-      console.error('aiMic',e); aiRec=null; aiMicUI(false);
-      plToast(micDenyMsg());
-    }
+  /* ── голос у полі Спарка (09.12.2026, рішення Ярослава — варіант А) ──
+     Диктовка через спільний модуль Voice (14a-voice.js): слова зʼявляються в полі, поки людина
+     говорить; ✓ (та сама кнопка мікрофона) — кінець, ✕ — скасувати. Текст НЕ відправляється сам:
+     людина бачить, виправляє і надсилає. Раніше: запис наосліп → 1,7 с тиші → Whisper → одразу в чат. */
+  let aiDict=null, aiDictBase='';
+  function aiMicUI(st){
+    const b=document.getElementById('aiMic'), row=b&&b.closest('.ai-in'), inp=document.getElementById('aiInput');
+    if(!b||!row) return;
+    const on=st==='listen'||st==='refine';
+    b.classList.toggle('rec',st==='listen');
+    row.classList.toggle('ai-dict',on);
+    row.dataset.st=st==='refine'?'Уточнюю текст…':st==='listen'?'Слухаю… натисни ✓, коли договориш':'';
+    b.innerHTML=st==='listen'?aiIco('check',18):AI_SVG.mic;
+    b.setAttribute('aria-label',st==='listen'?'Готово — зупинити диктовку':'Диктувати');
+    b.disabled=st==='refine';
+    if(inp){ inp.readOnly=on; if(st==='listen'&&!inp.value) inp.placeholder='Говори…'; }
+    let x=document.getElementById('aiDictX');
+    if(on&&!x){
+      x=document.createElement('button'); x.id='aiDictX'; x.className='ai-mic'; x.type='button';
+      x.setAttribute('aria-label','Скасувати диктовку'); x.innerHTML=aiIco('x',17);
+      x.onclick=e=>{ e.stopPropagation(); if(aiDict) aiDict.cancel(); const i=document.getElementById('aiInput'); if(i) i.value=aiDictBase; };
+      row.insertBefore(x,row.firstChild);
+    } else if(!on&&x) x.remove();
   }
-  /* safety-stop: диктовка не має тихо писати у фоні, коли апку згорнули */
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden&&aiRec){
-      try{ plToast('🎙 Диктовку зупинено — застосунок згорнуто'); }catch(_){}
-      try{ aiRec.stop(); }catch(_){}
-    }
-  });
+  function aiMicToggle(){
+    aiSpeakStop();
+    if(aiDict){ aiDict.stop(); return; }
+    if(!window.Voice){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
+    const inp=document.getElementById('aiInput');
+    aiDictBase=inp?String(inp.value||'').trim():'';
+    const put=t=>{ const i=document.getElementById('aiInput'); if(!i) return;
+      i.value=(aiDictBase&&t?aiDictBase+' ':aiDictBase)+t;
+      try{ i.scrollLeft=i.scrollWidth; }catch(_){} };
+    // без згоди на AI голос не йде ні до Apple/Google (живий розпізнавач), ні до Whisper:
+    // живий шлях вимкнено, а запис піде через aiFetch — там і спитає згоду (рецензія 09.12)
+    const liveOk=!(typeof window.aiAllowed==='function'&&!window.aiAllowed());
+    aiDict=window.Voice.dictate({
+      live:liveOk,
+      onText:put,
+      onState:st=>aiMicUI(st),
+      onError:msg=>{ try{ plToast(msg); }catch(_){} },
+      onDone:t=>{
+        aiDict=null; aiMicUI('idle');
+        const i=document.getElementById('aiInput'); if(!i) return;   // чат уже закрили
+        if(t) put(t);
+        i.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){}
+      }
+    });
+  }
   // спільний розпізнавач: blob → текст (base64 JSON у воркер)
   try{ window.__flowTranscribe=aiTranscribeBlob; }catch(_){}
-  async function aiTranscribeBlob(blob){
+  // o.quiet — без підказок (тихе уточнення після живої диктовки); o.lang — 'uk' | 'en'
+  async function aiTranscribeBlob(blob,o){
+    o=o||{}; const say=m=>{ if(!o.quiet) plToast(m); };
     try{
-      plToast('⏳ Розпізнаю…');
+      say('⏳ Розпізнаю…');
       const url=aiEndpoint().replace(/\/+$/,'')+'/transcribe';
       const b64=await new Promise((res,rej)=>{
         const r=new FileReader();
@@ -1729,15 +1745,15 @@
         r.readAsDataURL(blob);
       });
       const res=await aiFetch(url,{method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({audio_b64:b64, mime:blob.type||''})});
+        body:JSON.stringify({audio_b64:b64, mime:blob.type||'', lang:o.lang==='en'?'en':'uk'})});
       let j={}; try{ j=await res.json(); }catch(_){}
-      if(!res.ok){ plToast('⚠️ Розпізнавання: '+((j&&j.error)||('HTTP '+res.status))+' — онови воркер'); return ''; }
+      if(!res.ok){ say('⚠️ Розпізнавання: '+((j&&j.error)||('HTTP '+res.status))+' — онови воркер'); return ''; }
       const t=(j&&j.text||'').trim();
-      if(!t){ plToast('🎙 Не розчув — скажи чіткіше і трохи довше'); return ''; }
+      if(!t){ say('🎙 Не розчув — скажи чіткіше і трохи довше'); return ''; }
       return t;
     }catch(e){
       if(!(e&&e.aiOff)) console.error('aiTranscribeBlob',e);
-      plToast(e&&e.aiOff ? e.message : '⚠️ Транскрипція не вдалась: '+String(e.message||e));
+      say(e&&e.aiOff ? e.message : '⚠️ Транскрипція не вдалась: '+String(e.message||e));
       return '';
     }
   }

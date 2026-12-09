@@ -973,6 +973,12 @@
   html.t-light .aiscr .ai-slash button{color:#1a1f2e;}
   html.t-light .aiscr .ai-slash small{color:#666e8c;}
   .ai-in{display:flex;gap:8px;align-items:center}
+  /* диктовка (14a-voice.js, 09.12.2026): підказка над полем, «＋» ховаємо, поле — акцентною рамкою */
+  .ai-in.ai-dict{position:relative}
+  .ai-in.ai-dict::before{content:attr(data-st);position:absolute;left:4px;bottom:calc(100% + 6px);font-size:12px;font-weight:700;color:var(--muted,#8a8fa8);pointer-events:none}
+  .ai-in.ai-dict #aiPlusBtn{display:none}
+  .aiscr .ai-in.ai-dict input{border-color:var(--accent,#5b54e0)}
+  .ai-mic:disabled{opacity:.55;cursor:default}
   .ai-mic{width:44px;height:44px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;cursor:pointer;color:#c3cbff;
     background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11)}
   .ai-in input{flex:1;border-radius:16px;padding:12px 14px;color:#f4f5ff;

@@ -60,12 +60,14 @@ try{
     var v=window.FDV_VOICES.filter(function(x){return x.id===id;})[0];
     return v||{id:id,rate:'+2%',pitch:'+0Hz'};
   }
-  /* прибираємо те, що робить озвучку «роботом»: markdown, код, зайві символи.
-     ЕМОДЗІ НЕ ЧИСТИМО ТУТ — вони летять у /tts як підказка настрою (радість/сум/спокій),
-     воркер сам їх зчитує в SSML-просодію і тоді вже вирізає перед синтезом. */
+  /* прибираємо те, що робить озвучку «роботом»: markdown, код, зайві символи і ЕМОДЗІ.
+     09.12.2026: раніше тут писало, що емодзі «летять у воркер як підказка настрою» — у воркері
+     такого не було, і ElevenLabs/системний голос читали смайлики вголос. Тепер вирізаємо тут
+     (і ще раз у воркері /tts). Настрій смайлика голос поки не передає — це окреме рішення. */
   function ttsClean(s){
     s=String(s||'');
     try{
+      s=s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu,' ');   // емодзі, прапори, тони шкіри
       s=s.replace(/```[\s\S]*?```/g,' ');                 // блоки коду
       s=s.replace(/`[^`]*`/g,' ');                          // інлайн-код
       s=s.replace(/https?:\/\/\S+/g,' ');                   // посилання
@@ -100,6 +102,7 @@ try{
           /* без згоди на AI (чи з вимкненим AI) текст не віддаємо сервісу озвучення —
              говорить системний голос, і шторка згоди тут не вискакує */
           var aok=Gf('aiAllowed'); if(aok&&!aok()) off=true;
+          try{ u.text=txt; }catch(_){}   // запасний системний голос теж читає очищений текст, без смайликів
           if(off||ttsDead){ return origSpeak(u); }
           var my=++seq; stopA(); try{ origCancel(); }catch(_){}
           var vc=ttsVoiceCfg();
@@ -568,7 +571,8 @@ try{
   document.addEventListener('click',function(e){
     try{
       if(!fdOn()) return;
-      var t=e.target&&e.target.closest?e.target.closest('#aiMic,#fsMic'):null;
+      // #aiMic (чат Спарка) з 09.12.2026 веде спільна диктовка Voice (14a-voice.js) — живий текст, без таймера тиші
+      var t=e.target&&e.target.closest?e.target.closest(window.Voice?'#fsMic':'#aiMic,#fsMic'):null;
       if(!t) return;
       e.preventDefault(); e.stopPropagation();
       if(REC.active){ REC.stop(true); return; }
@@ -719,6 +723,8 @@ try{
   }
   // у фоні мікрофон не відкриваємо: повернення в застосунок саме покличе wakeResume
   function wakeResume(){ if(wakeOn&&wakeWant&&fdOn()&&!document.hidden) setTimeout(function(){ if(wakeOn&&!REC.active&&!document.hidden) wakeStart(); },450); }
+  // диктовка 14a-voice.js глушить «виклик голосом» на час запису і повертає його після
+  try{ window.__fdWake={ pause:wakePause, resume:wakeResume }; }catch(_){}
   function wakeOff(){
     wakeOn=false; wakeWant=false; wakePause(); wakeSetUI();
     try{ localStorage.setItem(WAKE_KEY,'0'); }catch(_){}

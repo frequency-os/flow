@@ -369,10 +369,11 @@ export default {
     if (path === "/transcribe") {
       try {
         if (!env.AI) return json({ text: "", error: "Workers AI binding (AI) не підключений" }, 500);
-        let bytes;
+        let bytes, sttLang = "uk";
         const ct = request.headers.get("content-type") || "";
         if (ct.includes("application/json")) {
           const body = await request.json();
+          if (body.lang === "en") sttLang = "en";   // мова застосунку (14a-voice.js); старі клієнти не шлють — українська
           const b64 = body.audio_b64 || "";
           if (!b64) return json({ text: "", error: "Порожнє аудіо" }, 400);
           const bin = atob(b64);
@@ -389,7 +390,7 @@ export default {
         const b64in = base64FromBytes(bytes);
         let out;
         try {
-          out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64in, language: "uk" });
+          out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64in, language: sttLang });
         } catch (_) {
           out = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] });
         }
@@ -413,7 +414,10 @@ export default {
     if (path === "/tts") {
       try {
         const body = await request.json();
-        const text = String(body.text || "").trim().slice(0, 800);
+        // емодзі не озвучуємо (09.12.2026): і ElevenLabs, і Edge інакше читають їх назви вголос
+        const text = String(body.text || "")
+          .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu, " ")
+          .replace(/\s{2,}/g, " ").replace(/\s+([,.!?])/g, "$1").trim().slice(0, 800);
         if (!text) return json({ error: "порожній text" }, 400);
 
         const rate = /^[+-]\d{1,3}%$/.test(body.rate || "") ? body.rate : "+6%";
