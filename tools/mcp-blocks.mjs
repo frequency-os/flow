@@ -128,4 +128,16 @@ if (process.argv.includes("--write")) {
   if (diff.length) { console.log("   ❌ дії скриньки розійшлися (воркер ≠ застосунок): " + diff.map((k) => k + " [" + (wk[k] || "—") + " | " + (ap[k] || "—") + "]").join("; ")); process.exit(1); }
   console.log(`   ✅ дії скриньки однакові у воркері й застосунку (${all.length})`);
 }
+/* Палітра й іконки папок (folder.style, 09.12.2026): воркер перевіряє доручення тими самими списками,
+   що й застосунок (FOLDER_COLORS і ICON_ALL у core/04-folders-nav.js) — інакше Claude чув би «так», а застосунок відмовляв. */
+{
+  const nav = fs.readFileSync(SRC + "core/04-folders-nav.js", "utf8");
+  const list = (txt, re) => { const m = txt.match(re); return m ? [...m[1].matchAll(/['"](#[0-9a-fA-F]{6}|fo-[a-z]+)['"]/g)].map((x) => x[1].toLowerCase()).join(",") : ""; };
+  const aC = list(nav, /const FOLDER_COLORS=\[([^\]]*)\]/), wC = list(src, /const FOLDER_COLORS = \[([^\]]*)\]/);
+  const aI = list(nav, /const ICON_ALL=\[([\s\S]*?)\n\s*\];/), wI = list(src, /const FOLDER_ICONS = \[([^\]]*)\]/);
+  if (!aC || !aI || aC !== wC || aI !== wI) { console.log("   ❌ кольори чи іконки папок у воркері розійшлися з 04-folders-nav.js"); process.exit(1); }
+  const dC = (src.match(/"folder\.style":[^\n]*/) || [""])[0];
+  if (!aC.split(",").every((c) => dC.includes(c)) || !aI.split(",").every((c) => dC.includes(c))) { console.log("   ❌ опис folder.style у воркері не перелічує всі кольори й іконки"); process.exit(1); }
+  console.log(`   ✅ кольори (${aC.split(",").length}) та іконки (${aI.split(",").length}) папок однакові у воркері й застосунку`);
+}
 if (built.warn.length) console.log("   ⚠️  без опису будови (SHAPE у tools/mcp-blocks.mjs): " + built.warn.join(", "));

@@ -32,7 +32,11 @@
 
     /* Ті самі дії й поля, що OPS у воркері. tools/mcp-blocks.mjs (крок 13 npm run check) звіряє назви. */
     const ID='id', IDQ='id?';
-    const BLOCK_KEYS=new Set(['k','text','id','title','done','open','lang','bg','sub','url','folder','tabs','cols','rows']);
+    const BLOCK_KEYS=new Set(['k','text','id','title','done','open','lang','bg','sub','url','folder','tabs','cols','rows','children']);
+    // вкладені блоки (toggle, page, card): один рівень, лише k / text / done — глибше перевіряє ядро (baExtra)
+    const kidsOk=c=>c===undefined||(Array.isArray(c)&&c.length>=1&&c.length<=20&&c.every(x=>x&&typeof x==='object'&&!Array.isArray(x)
+      &&typeof x.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x.k)&&Object.keys(x).every(f=>f==='k'||f==='text'||f==='done')
+      &&(x.text===undefined||(typeof x.text==='string'&&x.text.length<=2000))&&(x.done===undefined||typeof x.done==='boolean')));
     const MCP_OPS={
       'folder.create':{name:'text≤60', emoji:'emoji?', parent:IDQ, key:'fkey?'},
       'folder.rename':{folderKey:ID, name:'text≤60', emoji:'emoji?'},
@@ -90,7 +94,20 @@
       'transfer.remove':{xferId:ID},
       'envelope.op_remove':{envId:ID, eopId:ID},
       'budget.set':{cat:'text≤30', limit:'num0', month:'ym?'},
-      'category.create':{name:'text≤12', emoji:'emoji?', risk:'bool?'}
+      'category.create':{name:'text≤12', emoji:'emoji?', risk:'bool?'},
+      // побажання Claude 09.12.2026: вкладки Огляду (tab.remove ядро питає шторкою), звичка, повтори Плану, правки цілі, вигляд папки
+      'tab.create':{name:'text≤40', emoji:'emoji?', pin:'bool?', key:'tkey?'},
+      'tab.rename':{tabId:ID, name:'text≤40', emoji:'emoji?'},
+      'tab.order':{tabId:ID, to:'int'},
+      'tab.remove':{tabId:ID},
+      'folder.tab':{folderKey:ID, tabId:IDQ},
+      'habit.set':{goalId:ID, name:'text≤60', start:'ds?'},
+      'plan.recur_add':{t:'text≤60', h:'hour', endH:'hour', dows:'dows', goalId:IDQ},
+      'plan.recur_remove':{recurId:ID},
+      'goal.edit':{goalId:ID, name:'text≤80?', emoji:'emoji?', due:'ds?', main:'bool?'},
+      'goal.folder':{goalId:ID, folderKey:IDQ},
+      'milestone.edit':{goalId:ID, msId:ID, t:'text≤80'},
+      'folder.style':{folderKey:ID, color:'fcolor?', icon:'ficon?'}
     };
     const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
     const BAD_ID=new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
@@ -119,7 +136,11 @@
       // блоки: лише відомі поля з простими значеннями; глибоку перевірку кожного поля робить ядро (baExtra)
       if(t==='blocks') return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(b=>b&&typeof b==='object'&&!Array.isArray(b)
         &&typeof b.k==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(b.k)&&(b.text===undefined||(typeof b.text==='string'&&b.text.length<=2000))
-        &&Object.keys(b).every(x=>BLOCK_KEYS.has(x))&&JSON.stringify(b).length<=60000)?'':'не блоки';
+        &&Object.keys(b).every(x=>BLOCK_KEYS.has(x))&&kidsOk(b.children)&&JSON.stringify(b).length<=60000)?'':'не блоки';
+      if(t==='tkey') return typeof v==='string'&&/^tc[a-z0-9]{1,21}$/.test(v)?'':'свій ключ вкладки tc…';
+      if(t==='dows') return Array.isArray(v)&&v.length>=1&&v.length<=7&&v.every(d=>Number.isInteger(d)&&d>=0&&d<=6)&&new Set(v).size===v.length?'':'дні тижня 0–6';
+      if(t==='fcolor') return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?'':'колір #rrggbb';
+      if(t==='ficon') return typeof v==='string'&&/^fo-[a-z]{1,20}$/.test(v)?'':'іконка fo-…';
       return 'невідомий тип';
     }
     // {op, args} — чисті, скопійовані наново; або {why}

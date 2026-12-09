@@ -357,7 +357,7 @@ console.log("\n── Етап А: поля, свої ключі, dry_run, че�
 {
   const tl = (await call({ token: T, rpc: { method: "tools/list" } })).j.result.tools;
   const fd = tl.find((t) => t.name === "frequency_do");
-  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 52
+  check("схема frequency_do — окремо для кожної дії (anyOf), з обовʼязковими полями", Array.isArray(fd.inputSchema.properties.actions.items.anyOf) && fd.inputSchema.properties.actions.items.anyOf.length === 64
     && fd.inputSchema.properties.actions.items.anyOf.find((x) => x.properties.op.const === "block.add").properties.args.required.join() === "folderKey,blocks");
   check("опис каже про форматування, ліміт і frequency_queue", /\*\*жирний\*\*/.test(fd.description) && /До 20 доручень/.test(fd.description) && /frequency_queue/.test(fd.description));
 }
@@ -542,6 +542,91 @@ check("fin_summary: «Фінанси» закрито — відмова", r.isE
 r = await tool(T, "frequency_do", { actions: [{ op: "budget.set", args: { cat: "food", limit: 10 } }] });
 check("budget.set / category.create теж під перемикачем «Фінанси»", r.isError && /Фінанси/.test(r.toolText), r.toolText.slice(0, 200));
 DATA[UA] = DATA[UA].filter((x) => !["main_cur", "fin_accounts", "fin_ops", "envelopes", "wl_prefs", "ai_privacy_v1"].includes(x.key));
+
+console.log("\n── Побажання 09.12: вкладки, звичка, повтори, правки цілі, вигляд папки, вкладені блоки ──");
+{
+  const keep = DATA[UA].slice();
+  DATA[UA] = DATA[UA].filter((x) => !["folders_cfg", "goals_data", "home_tabs_v1", "ai_privacy_v1"].includes(x.key));
+  DATA[UA].push(
+    { key: "folders_cfg", value: { f_1: { name: "Подорожі" }, f_2: { name: "Робота" }, f_3: { name: "Квитки", parent: "f_1" }, f_4: { name: "Англійська" } }, updated_at: "2026-12-09T10:00:00+00:00" },
+    // prefSet пише рядком — воркер має розуміти і рядок, і масив
+    { key: "home_tabs_v1", value: JSON.stringify([{ id: "tw1", name: "Робота", emoji: "💼", at: 1 }, { id: "tcold", name: "Стара", at: 2 }]), updated_at: "2026-12-09T10:00:00+00:00" },
+    { key: "goals_data", value: { goals: [{ id: "g_1", name: "Англійська", ms: [{ id: "ms_1", ym: "2026-12", t: "A2" }], folderKey: "f_4" }, { id: "g_2", name: "Марафон", ms: [] }],
+      planner: { recurring: [{ id: "rt_c_1", t: "Зал", h: 19, endH: 20 }, { id: "rt_m_g_1", t: "Англійська" }] } }, updated_at: "2026-12-09T10:00:00+00:00" });
+  const before = JSON.stringify(inboxOf(UA) || null);
+  const all13 = [
+    { op: "tab.create", args: { name: "Навчання", emoji: "📚", pin: true, key: "tcnavch" } },
+    { op: "tab.rename", args: { tabId: "tw1", name: "Робота 2027" } },
+    { op: "tab.order", args: { tabId: "tw1", to: 1 } },
+    { op: "folder.tab", args: { folderKey: "f_4", tabId: "tcnavch" } },
+    { op: "folder.tab", args: { folderKey: "f_2" } },
+    { op: "tab.remove", args: { tabId: "tw1" } },
+    { op: "habit.set", args: { goalId: "g_1", name: "15 хв англійська", start: "2026-12-01" } },
+    { op: "plan.recur_add", args: { t: "Англійська", h: 7.5, endH: 8, dows: [1, 3, 5], goalId: "g_1" } },
+    { op: "plan.recur_remove", args: { recurId: "rt_c_1" } },
+    { op: "goal.edit", args: { goalId: "g_2", name: "Марафон 2027", emoji: "🏃", due: "2027-10-01", main: true } },
+    { op: "goal.folder", args: { goalId: "g_2", folderKey: "f_2" } },
+    { op: "milestone.edit", args: { goalId: "g_1", msId: "ms_1", t: "A2 — іспит" } },
+    { op: "folder.style", args: { folderKey: "f_1", color: "#5b8def", icon: "fo-plane" } },
+    { op: "block.add", args: { folderKey: "f_1", blocks: [
+      { k: "toggle", text: "Що взяти", children: [{ k: "task", text: "Паспорт", done: false }, { k: "bullet", text: "Зарядка" }] },
+      { k: "page", title: "Маршрут", children: [{ k: "h2", text: "День 1" }, { k: "note", text: "Львів" }, { k: "divider" }] },
+      { k: "card", title: "Бюджет", bg: "plain", children: [{ k: "note", text: "до 20 000" }] }] } }];
+  r = await tool(T, "frequency_do", { actions: all13, dry_run: true });
+  check("dry_run: 14 доручень нових дій — поля гаразд, застережень нема, нічого не записано", !r.isError && /"valid":14/.test(r.toolText) && !/warnings/.test(r.toolText) && JSON.stringify(inboxOf(UA) || null) === before, r.toolText.slice(0, 400));
+  r = await tool(T, "frequency_do", { actions: [
+    { op: "tab.rename", args: { tabId: "tnema", name: "x" } },
+    { op: "folder.tab", args: { folderKey: "f_3", tabId: "tw1" } },
+    { op: "habit.set", args: { goalId: "g_nema", name: "x" } },
+    { op: "milestone.edit", args: { goalId: "g_1", msId: "ms_nema", t: "x" } },
+    { op: "plan.recur_remove", args: { recurId: "rt_m_g_1" } },
+    { op: "plan.recur_remove", args: { recurId: "rt_nema" } },
+    { op: "goal.folder", args: { goalId: "g_2", folderKey: "f_4" } },
+    { op: "tab.create", args: { name: "x", key: "tcold" } }], dry_run: true });
+  const t = r.toolText;
+  check("dry_run: застереження — нема вкладки, підпапка, нема цілі, нема кроку, розклад цілі, нема повтору, папка чужої цілі, зайнятий ключ вкладки",
+    /1: вкладки tnema нема/.test(t) && /2: папка f_3 — підпапка/.test(t) && /3: цілі g_nema нема/.test(t) && /4: кроку \(віхи\) ms_nema нема/.test(t) &&
+    /5: це розклад цілі/.test(t) && /6: повтору rt_nema нема/.test(t) && /7: папка f_4 уже привʼязана/.test(t) && /8: ключ вкладки tcold уже зайнятий/.test(t), t.slice(0, 700));
+  const many = []; for (let i = 0; i < 7; i++) many.push({ op: "tab.create", args: { name: "В" + i } });
+  r = await tool(T, "frequency_do", { actions: many, dry_run: true });
+  check("dry_run: понад 8 вкладок — застереження", /понад 8/.test(r.toolText), r.toolText.slice(0, 300));
+  const bad = [
+    ["tab.create", { name: "x", key: "tc_Bad" }, /tc і малі/],
+    ["tab.order", { tabId: "tw1" }, /to: потрібне поле/],
+    ["plan.recur_add", { t: "x", h: 7, endH: 8, dows: [7] }, /0–6/],
+    ["plan.recur_add", { t: "x", h: 7, endH: 8, dows: [1, 1] }, /без повторів/],
+    ["plan.recur_add", { t: "x", h: 7, endH: 8, dows: "пн" }, /0–6/],
+    ["folder.style", { folderKey: "f_1", color: "#123456" }, /колір папки — один із/],
+    ["folder.style", { folderKey: "f_1", icon: "fo-unicorn" }, /іконка папки — одна з/],
+    ["folder.style", { folderKey: "f_1" }, /хоча б одне з полів: color, icon/],
+    ["goal.edit", { goalId: "g_1" }, /хоча б одне з полів: name, emoji, due, main/],
+    ["goal.edit", { goalId: "g_1", due: "01.10.2027" }, /РРРР-ММ-ДД/],
+    ["habit.set", { goalId: "g_1" }, /name: потрібне поле/],
+    ["milestone.edit", { goalId: "g_1", msId: "ms_1", t: "x".repeat(81) }, /текст до 80/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "toggle", children: [{ k: "tbl" }] }] }, /усередині можна лише/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "toggle", children: [{ k: "toggle", children: [{ k: "note" }] }] }] }, /усередині можна лише/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "page", children: [{ k: "note", children: [] }] }] }, /зайві поля «children»/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "page", children: [{ k: "note", done: true }] }] }, /зайві поля «done»/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "card", bg: "glass", children: [{ k: "note" }] }] }, /bg plain/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "note", children: [{ k: "note" }] }] }, /зайві поля «children»/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "page", children: [] }] }, /1–20 вкладених/],
+    ["block.add", { folderKey: "f_1", blocks: [{ k: "page", children: Array.from({ length: 21 }, () => ({ k: "note" })) }] }, /1–20 вкладених/],
+  ];
+  for (const [op, args, re] of bad) {
+    r = await tool(T, "frequency_do", { actions: [{ op, args }] });
+    check(op + " " + JSON.stringify(args).slice(0, 70) + " — відмова", r.isError && re.test(r.toolText) && JSON.stringify(inboxOf(UA) || null) === before, r.toolText.slice(0, 250));
+  }
+  r = await tool(T, "frequency_do", { actions: all13 });
+  const its = (inboxOf(UA) && inboxOf(UA).value.items) || [];
+  const last = its.slice(-14);
+  check("запис: 14 нових доручень лягли в скриньку з тими самими op і полями", !r.isError && last.length === 14 && last.every((x, i) => x.op === all13[i].op && JSON.stringify(x.args) === JSON.stringify(all13[i].args)), r.toolText.slice(0, 300));
+  check("tab.remove і plan.recur_remove — з позначкою «застосунок спитає»", /ask|спитає/.test(r.toolText), r.toolText.slice(0, 400));
+  r = await call({ token: T, rpc: { method: "tools/list" } });
+  const doTool = (r.j && r.j.result && r.j.result.tools || []).find((x) => x.name === "frequency_do");
+  const sch = JSON.stringify(doTool || {});
+  check("схема frequency_do: нові дії, children, дні тижня, палітра", ["tab.create", "tab.rename", "tab.order", "tab.remove", "folder.tab", "habit.set", "plan.recur_add", "plan.recur_remove", "goal.edit", "goal.folder", "milestone.edit", "folder.style"].every((o) => sch.includes('"' + o + '"')) && sch.includes('"children"') && sch.includes('"uniqueItems":true') && sch.includes("#2dd4bf") && sch.includes("fo-shield"), sch.length);
+  DATA[UA] = keep;
+}
 
 console.log("\n── Лише читання ──");
 // Проганяємо все, що вміє воркер, і дивимось на КОЖЕН його запит назовні.
