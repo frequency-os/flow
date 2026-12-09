@@ -120,7 +120,30 @@
   .sfp-chip b{font-weight:600;font-size:11px;color:var(--pg-mut,var(--muted));}
   .sfp-chip.add{color:var(--pg-mut,var(--muted));border-style:dashed;}
   .sfp-c:focus-visible,.sfp-r:focus-visible,.sfp-chip:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
-  .sfp-c.fhk-drop,.sfp-r.fhk-drop,.sfp-chip.fhk-drop{outline:3px solid var(--c,var(--accent));outline-offset:1px;}
+  .sfp-c.fhk-drop,.sfp-r.fhk-drop,.sfp-chip.fhk-drop,.sfp-gl.fhk-drop{outline:3px solid var(--c,var(--accent));outline-offset:1px;}
+  /* «Скло» — мініатюра головної картки папки (fc3): фото чи колір + водяний знак, скляні значок і лічильник, назва внизу */
+  .sfp-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  @media(min-width:640px){ .sfp-gg{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .sfp-gl{all:unset;box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;cursor:pointer;aspect-ratio:4/3;border-radius:var(--r-block,20px);display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;color:#fff;min-width:0;
+    background:linear-gradient(150deg,color-mix(in srgb,var(--c,#6a7dff) 72%,#0d0f14),color-mix(in srgb,var(--c,#6a7dff) 26%,#0d0f14));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.22);transition:transform .15s;}
+  .sfp-gl:active{transform:scale(.97);}
+  .sfp-gl .sfp-wm{position:absolute;right:-10%;bottom:-16%;width:72%;height:72%;fill:none;stroke:#fff;stroke-width:1.2;opacity:.2;z-index:0;}
+  .sfp-gbg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;}
+  .sfp-gveil{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.06) 30%,rgba(0,0,0,.55));}
+  .sfp-gic,.sfp-gb{position:absolute;top:10px;z-index:2;display:grid;place-items:center;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.24);}
+  .sfp-gic{left:10px;width:30px;height:30px;border-radius:10px;font-size:15px;}
+  .sfp-gic .ico{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;}
+  .sfp-gb{right:10px;min-width:24px;height:24px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:600;}
+  .sfp-gt{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .sfp-gt b{font-size:13px;font-weight:600;line-height:1.2;text-shadow:0 1px 8px rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sfp-gt small{font-size:11px;opacity:.88;text-shadow:0 1px 6px rgba(0,0,0,.4);}
+  .sfp-gl .sfp-bar{background:rgba(255,255,255,.3);margin-top:5px;}
+  .sfp-gl .sfp-bar i{background:#fff;}
+  .sfp-gl.add{align-items:center;justify-content:center;background:transparent;border:1.5px dashed var(--pg-line,var(--line));box-shadow:none;color:var(--pg-mut,var(--muted));text-align:center;}
+  .sfp-gl.add .sfp-gic{position:static;background:transparent;border:0;font-size:22px;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .sfp-gl.add .sfp-gt{align-items:center;}
+  .sfp-gl.add .sfp-gt b{text-shadow:none;}
+  .sfp-gl:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
   .sfp-sh{padding:4px 2px 8px;}
   .sfp-sl{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;}
   .sfp-oo{display:flex;flex-wrap:wrap;gap:6px;}

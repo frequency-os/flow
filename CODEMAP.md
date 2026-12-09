@@ -14,9 +14,9 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 54172 |
+| Рядків JS | 54183 |
 | Файлів CSS | 58 |
-| Рядків CSS | 12180 |
+| Рядків CSS | 12203 |
 | Сутностей верхнього рівня | 4242 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -67,7 +67,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 709 | 65 |
-| `src/scripts/core/36-chats.js` | 1728 | 193 |
+| `src/scripts/core/36-chats.js` | 1739 | 193 |
 | `src/scripts/core/37-ai-privacy.js` | 240 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
@@ -180,7 +180,7 @@
 | `src/styles/core/12-pets-more-planner.css` | 779 | 0 |
 | `src/styles/core/13-search-capture.css` | 83 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
-| `src/styles/core/19-chats.css` | 458 | 0 |
+| `src/styles/core/19-chats.css` | 481 | 0 |
 | `src/styles/core/21-spheres.css` | 64 | 0 |
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 77 | 0 |
@@ -2464,68 +2464,68 @@
 | `sfInfo` | функція | `src/scripts/core/36-chats.js:1006` |
 | `sfIc` | функція | `src/scripts/core/36-chats.js:1011` |
 | `sfHTML` | функція | `src/scripts/core/36-chats.js:1016` |
-| `sfSheet` | функція | `src/scripts/core/36-chats.js:1034` |
-| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:1055` |
-| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:1067` |
-| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:1075` |
-| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:1100` |
-| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:1101` |
-| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:1102` |
-| `fhAiBind` | функція | `src/scripts/core/36-chats.js:1116` |
-| `fhAiRun` | функція | `src/scripts/core/36-chats.js:1124` |
-| `fhAiMove` | функція | `src/scripts/core/36-chats.js:1156` |
-| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:1179` |
-| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:1203` |
-| `fhMelt` | функція | `src/scripts/core/36-chats.js:1204` |
-| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:1216` |
-| `fhT` | значення | `src/scripts/core/36-chats.js:1220` |
-| `fhSoon` | функція | `src/scripts/core/36-chats.js:1221` |
-| `fhFlash` | функція | `src/scripts/core/36-chats.js:1225` |
-| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1229` |
-| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1266` |
-| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1282` |
-| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1298` |
-| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1310` |
-| `fhView` | функція | `src/scripts/core/36-chats.js:1357` |
-| `fhSetView` | функція | `src/scripts/core/36-chats.js:1358` |
-| `fhFind` | функція | `src/scripts/core/36-chats.js:1366` |
-| `fhCommit` | функція | `src/scripts/core/36-chats.js:1373` |
-| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1376` |
-| `fhRich` | функція | `src/scripts/core/36-chats.js:1377` |
-| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1380` |
-| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1387` |
-| `fhPeek` | значення | `src/scripts/core/36-chats.js:1407` |
-| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1408` |
-| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1409` |
-| `fhBubble` | функція | `src/scripts/core/36-chats.js:1414` |
-| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1427` |
-| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1437` |
-| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1443` |
-| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1444` |
-| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1478` |
-| `fhCopy` | функція | `src/scripts/core/36-chats.js:1503` |
-| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1505` |
-| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1518` |
-| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1520` |
-| `fhTreeKeys` | функція | `src/scripts/core/36-chats.js:1525` |
-| `fhArrLive` | функція | `src/scripts/core/36-chats.js:1538` |
-| `fhMovePick` | функція | `src/scripts/core/36-chats.js:1539` |
-| `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1545` |
-| `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1572` |
-| `window.__fhMoveToKey` | функція | `src/scripts/core/36-chats.js:1574` |
-| `FH_IMG_OK` | значення | `src/scripts/core/36-chats.js:1581` |
-| `fhIntDrag` | значення | `src/scripts/core/36-chats.js:1582` |
-| `fhDropScr` | функція | `src/scripts/core/36-chats.js:1583` |
-| `fhInField` | функція | `src/scripts/core/36-chats.js:1584` |
-| `fhDropKinds` | функція | `src/scripts/core/36-chats.js:1585` |
-| `fhShrinkP` | функція | `src/scripts/core/36-chats.js:1586` |
-| `fhDropTake` | функція | `src/scripts/core/36-chats.js:1588` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1643` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1652` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1670` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1679` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1694` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1704` |
+| `sfSheet` | функція | `src/scripts/core/36-chats.js:1045` |
+| `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:1066` |
+| `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:1078` |
+| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:1086` |
+| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:1111` |
+| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:1112` |
+| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:1113` |
+| `fhAiBind` | функція | `src/scripts/core/36-chats.js:1127` |
+| `fhAiRun` | функція | `src/scripts/core/36-chats.js:1135` |
+| `fhAiMove` | функція | `src/scripts/core/36-chats.js:1167` |
+| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:1190` |
+| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:1214` |
+| `fhMelt` | функція | `src/scripts/core/36-chats.js:1215` |
+| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:1227` |
+| `fhT` | значення | `src/scripts/core/36-chats.js:1231` |
+| `fhSoon` | функція | `src/scripts/core/36-chats.js:1232` |
+| `fhFlash` | функція | `src/scripts/core/36-chats.js:1236` |
+| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1240` |
+| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1277` |
+| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1293` |
+| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1309` |
+| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1321` |
+| `fhView` | функція | `src/scripts/core/36-chats.js:1368` |
+| `fhSetView` | функція | `src/scripts/core/36-chats.js:1369` |
+| `fhFind` | функція | `src/scripts/core/36-chats.js:1377` |
+| `fhCommit` | функція | `src/scripts/core/36-chats.js:1384` |
+| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1387` |
+| `fhRich` | функція | `src/scripts/core/36-chats.js:1388` |
+| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1391` |
+| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1398` |
+| `fhPeek` | значення | `src/scripts/core/36-chats.js:1418` |
+| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1419` |
+| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1420` |
+| `fhBubble` | функція | `src/scripts/core/36-chats.js:1425` |
+| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1438` |
+| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1448` |
+| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1454` |
+| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1455` |
+| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1489` |
+| `fhCopy` | функція | `src/scripts/core/36-chats.js:1514` |
+| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1516` |
+| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1529` |
+| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1531` |
+| `fhTreeKeys` | функція | `src/scripts/core/36-chats.js:1536` |
+| `fhArrLive` | функція | `src/scripts/core/36-chats.js:1549` |
+| `fhMovePick` | функція | `src/scripts/core/36-chats.js:1550` |
+| `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1556` |
+| `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1583` |
+| `window.__fhMoveToKey` | функція | `src/scripts/core/36-chats.js:1585` |
+| `FH_IMG_OK` | значення | `src/scripts/core/36-chats.js:1592` |
+| `fhIntDrag` | значення | `src/scripts/core/36-chats.js:1593` |
+| `fhDropScr` | функція | `src/scripts/core/36-chats.js:1594` |
+| `fhInField` | функція | `src/scripts/core/36-chats.js:1595` |
+| `fhDropKinds` | функція | `src/scripts/core/36-chats.js:1596` |
+| `fhShrinkP` | функція | `src/scripts/core/36-chats.js:1597` |
+| `fhDropTake` | функція | `src/scripts/core/36-chats.js:1599` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1654` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1663` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1681` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1690` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1705` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1715` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 20 сутностей
 

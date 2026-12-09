@@ -981,7 +981,7 @@
      Три нові вигляди (Плитки · Список · Чипи) поряд зі «Кружечками» (типове — те, що було). Налаштування лежать у папці-батькові:
      folders[fk].sv = {l:'tiles'|'list'|'chips', s:'name'|'open', c:0, p:0} — лише НЕ-ТИПОВЕ; пишеться тільки з вибору людини (sfSet),
      ніколи автоматично. Читають смужка «Підпапки» (pgSubStripHTML) і кружечки під обкладинкою (fhKidsHTML). Відкриває шторку «Вигляд папки» → «Підпапки». */
-  const SF_LOOKS=['tiles','list','chips'];
+  const SF_LOOKS=['glass','tiles','list','chips'];
   function sfClean(v){
     if(!v||typeof v!=='object') return undefined;
     const o={}; if(SF_LOOKS.indexOf(v.l)>=0) o.l=v.l; if(v.s==='name'||v.s==='open') o.s=v.s; if(v.c===0) o.c=0; if(v.p===0) o.p=0;
@@ -1017,6 +1017,17 @@
     const cfg=sfCfg(fk), L=sfKids(fk,kids,cfg), A=mode==='block'?'data-pgsub':'data-fhk', N=mode==='block'?'data-pgsubnew':'data-fhknew';
     const head=`<div class="sfp-h"><span>Підпапки · ${L.length}</span><button type="button" class="sfp-set" data-sfset="${esc(fk)}" aria-label="Налаштування підпапок">⋯</button></div>`;
     const col=k=>safeColor(k.c,'#6a7dff');
+    if(cfg.look==='glass'){   // «Скло»: мініатюра головної картки папки (fc3, 16-dashboard.js) — фото або колір + водяний знак, скляний значок, назва внизу
+      return `<div class="sfp sfp-glass" role="group" aria-label="Підпапки">${head}<div class="sfp-gg">`
+        +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); let img=''; try{ img=k.photo?safeImg(window.photoSrc(k.photo)):''; }catch(_){}
+          const ic=`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`;
+          const emj=(k.emoji&&String(k.emoji).trim())?`<span class="sfp-ge">${esc(String(k.emoji).trim())}</span>`:ic;
+          return `<button type="button" class="sfp-gl${img?' has-img':''}" ${A}="${esc(ck)}" style="--c:${col(k)}">`
+            +(img?`<span class="sfp-gbg" style="background-image:url('${esc(img)}')"></span><span class="sfp-gveil"></span>`:`<svg class="ico sfp-wm" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`)
+            +`<span class="sfp-gic">${emj}</span>`+(cfg.cnt&&i.open?`<span class="sfp-gb">${i.open}</span>`:'')
+            +`<span class="sfp-gt"><b data-i18n-skip="1">${esc(k.name)}</b>${cfg.cnt?`<small>${esc(i.txt)}</small>`:''}${cfg.prog&&i.total?`<i class="sfp-bar"><i style="width:${i.pct}%"></i></i>`:''}</span></button>`; }).join('')
+        +`<button type="button" class="sfp-gl add" ${N}><span class="sfp-gic">＋</span><span class="sfp-gt"><b>Нова підпапка</b></span></button></div></div>`;
+    }
     if(cfg.look==='chips'){
       return `<div class="sfp sfp-chips" role="group" aria-label="Підпапки">${head}<div class="sfp-cr">`
         +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); return `<button type="button" class="sfp-chip" ${A}="${esc(ck)}" style="--c:${col(k)}"><i class="sfp-d"></i><span data-i18n-skip="1">${esc(k.name)}</span>${cfg.cnt&&i.open?`<b>${i.open}</b>`:''}</button>`; }).join('')
@@ -1036,7 +1047,7 @@
     const draw=()=>{
       const c=sfCfg(fk), chip=(k,v,l,on)=>`<button type="button" class="sfp-o${on?' on':''}" data-sfo="${k}:${v}" aria-pressed="${on}">${l}</button>`;
       const sw=(k,l,on)=>`<div class="sfp-s"><span>${l}</span><button type="button" class="sfp-sw${on?' on':''}" data-sfo="${k}:${on?0:1}" role="switch" aria-checked="${on}"><i></i></button></div>`;
-      return `<div class="sfp-sh"><div class="sfp-sl">Вигляд</div><div class="sfp-oo">${chip('look','circles','Кружечки',c.look==='circles')}${chip('look','tiles','Плитки',c.look==='tiles')}${chip('look','list','Список',c.look==='list')}${chip('look','chips','Чипи',c.look==='chips')}</div>`
+      return `<div class="sfp-sh"><div class="sfp-sl">Вигляд</div><div class="sfp-oo">${chip('look','circles','Кружечки',c.look==='circles')}${chip('look','glass','Скло',c.look==='glass')}${chip('look','tiles','Плитки',c.look==='tiles')}${chip('look','list','Список',c.look==='list')}${chip('look','chips','Чипи',c.look==='chips')}</div>`
         +`<div class="sfp-sl">Сортування</div><div class="sfp-oo">${chip('sort','order','Мій порядок',c.sort==='order')}${chip('sort','name','Назва',c.sort==='name')}${chip('sort','open','Більше справ',c.sort==='open')}</div>`
         +`<div class="sfp-sl">Показувати</div>${sw('cnt','Скільки справ відкрито',c.cnt)}${sw('prog','Смужку прогресу',c.prog)}<small class="sfp-hint">«Кружечки» — як було: лише значок і назва. Лічильник і прогрес видно в Плитках і Списку.</small></div>`;
     };
@@ -1318,7 +1329,7 @@
        ${ph?`<button class="ch-sheet-row" data-fhl="crop"><span class="ic">${chI('edit')}</span><span>Кадрувати фото</span></button>
        <button class="ch-sheet-row danger" data-fhl="nophoto"><span class="ic">${chI('trash')}</span><span>Прибрати фото</span></button>`:''}
        <div class="fh-ic-grid">${ICONS.map(([id,nm])=>`<button class="fh-ic${!ph&&cur===id?' on':''}" data-fhic="${esc(id)}" style="--c:${cc}" aria-label="${esc(nm)}" title="${esc(nm)}"><svg class="ico" aria-hidden="true"><use href="#${esc(id)}"/></svg></button>`).join('')}</div>
-       <button class="ch-sheet-row" data-fhl="subs"><span class="ic">${chI('edit')}</span><span>Підпапки<small>${({circles:'кружечки',tiles:'плитки',list:'список',chips:'чипи'})[sfCfg(key).look]} · вигляд і сортування</small></span></button>
+       <button class="ch-sheet-row" data-fhl="subs"><span class="ic">${chI('edit')}</span><span>Підпапки<small>${({circles:'кружечки',glass:'скло',tiles:'плитки',list:'список',chips:'чипи'})[sfCfg(key).look]} · вигляд і сортування</small></span></button>
        <button class="ch-sheet-row" data-fhl="emoji"><span class="ic e">${esc(f.emoji||'🙂')}</span><span>Емодзі<small>${f.emoji?'змінити чи прибрати':'нема'}</small></span></button>
        <div class="fh-colors">${FOLDER_COLORS.map(c=>`<button class="fh-sw${f.c===c?' on':''}" data-fhcol="${c}" style="--sw:${c}" aria-label="Колір" aria-pressed="${f.c===c}"></button>`).join('')}</div>`,
       (ov,close)=>{
