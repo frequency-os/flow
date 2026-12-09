@@ -687,7 +687,19 @@
 
   // ── block menu ──
   var bmenu=document.getElementById('pgBmenu'),bmId=null;
-  function openBmenu(id){bmId=id;pgMenuTheme(bmenu);bmenu.classList.add('show');backdrop.classList.add('show');}
+  /* «Стиль» тексту (09.12.2026): шість стилів не окремими рядками меню «＋», а чипами тут — Абзац · Заголовки · Маркер · Нумерований · Завдання.
+     Той самий механізм, що «Перетворити на…» (applySlash + turnSnap): зміна стилю має «Скасувати», текст лишається. */
+  var PG_STYLES=[['note','Абзац','Text'],['h1','Заголовок 1','H1'],['h2','Заголовок 2','H2'],['h3','Заголовок 3','H3'],['bullet','Маркер','Bullets'],['num','Нумерований','Numbered'],['task','Завдання','To-do']];
+  function pgStyleRow(id){
+    var row=document.getElementById('pgBmStyle'); if(!row) return;
+    var l=locate(id), t=l&&l.block&&l.block.type, ok=PG_STYLES.some(function(x){return x[0]===t;});
+    if(!ok){ row.hidden=true; row.innerHTML=''; return; }
+    var en=false; try{ en=window.flowLang&&window.flowLang()==='en'; }catch(_){}
+    row.innerHTML='<span class="pg-bmlbl">'+(en?'Style':'Стиль')+'</span>'+PG_STYLES.map(function(x){
+      return '<button type="button" class="pg-bmchip'+(x[0]===t?' on':'')+'" data-pgstyle="'+x[0]+'" aria-pressed="'+(x[0]===t)+'">'+(en?x[2]:x[1])+'</button>'; }).join('');
+    row.hidden=false;
+  }
+  function openBmenu(id){bmId=id;pgStyleRow(id);pgMenuTheme(bmenu);bmenu.classList.add('show');backdrop.classList.add('show');}
   /* «⋮» на живих тайлах у документі (bindTiles, 26-blocks-render.js) відкриває це ж меню.
      false — такого блока на сторінці нема, тайл лишається зі своєю старою поведінкою */
   try{ window.__pgBlockMenu=function(id){ if(!locate(id))return false; openBmenu(id); return true; }; }catch(_){}
@@ -767,6 +779,12 @@
   });
   function closeBmenu(){bmenu.classList.remove('show');backdrop.classList.remove('show');bmId=null;}
   bmenu.addEventListener('click',function(e){
+    var st=e.target.closest('[data-pgstyle]');
+    if(st&&bmId){
+      var sid=bmId, sk=st.dataset.pgstyle, sl=locate(sid);
+      if(!PG_STYLES.some(function(x){return x[0]===sk;})||!sl||sl.block.type===sk){ closeBmenu(); return; }   /* sk — лише зі словника PG_STYLES: довільний рядок не стане типом блока */
+      turnSnap={id:sid,before:JSON.parse(JSON.stringify(sl.block))}; closeBmenu(); slashCtx=sid; applySlash(sk); return;
+    }
     var it=e.target.closest('[data-pgact]');if(!it||!bmId)return;
     bmRun(it.dataset.pgact);
   });

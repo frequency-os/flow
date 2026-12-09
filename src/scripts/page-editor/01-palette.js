@@ -19,7 +19,7 @@
      Тепер новий блок дописують лише в реєстр — у меню він зʼявиться сам.
      Поля ті самі, що читає меню: cat, k, t (назва), d (підпис), c (колір), ic (значок). */
   var CATALOG=(window.Blocks?window.Blocks.list():[]).filter(function(b){ return !b.hide; }).map(function(b){   /* hide:true — блок лишається валідним (старі дані, Флоу, конектор), але в меню його нема: це вигляд іншого блока */
-    return {cat:b.cat, k:b.k, t:b.uk[0], d:b.uk[1], c:b.c, ic:b.ic};
+    return {cat:b.cat, k:b.k, t:b.uk[0], d:b.uk[1], c:b.c, ic:b.ic, sub:!!b.sub};   /* sub — стиль тексту: ховаємо з типового списку, пошук і «Перетворити на…» бачать усе */
   });
   /* синоніми UA/EN/транслітом для пошуку в палітрі (SPECblocksv2 §3.2) */
   var PGS_SYN={

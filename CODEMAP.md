@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 53473 |
+| Рядків JS | 53491 |
 | Файлів CSS | 58 |
-| Рядків CSS | 13970 |
-| Сутностей верхнього рівня | 4189 |
+| Рядків CSS | 13975 |
+| Сутностей верхнього рівня | 4191 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -115,7 +115,7 @@
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
 | `src/scripts/page-editor/01-palette.js` | 179 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 992 | 68 |
-| `src/scripts/page-editor/03-premium-pack.js` | 1237 | 63 |
+| `src/scripts/page-editor/03-premium-pack.js` | 1255 | 65 |
 | `src/scripts/page-editor/04-table.js` | 224 | 25 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 858 | 48 |
@@ -167,7 +167,7 @@
 | `src/styles/23-doc-readable.css` | 102 | 4 |
 | `src/styles/24-glass.css` | 226 | 3 |
 | `src/styles/core/01-tokens-base.css` | 290 | 5 |
-| `src/styles/core/02-page-editor.css` | 1474 | 9 |
+| `src/styles/core/02-page-editor.css` | 1479 | 9 |
 | `src/styles/core/03-folders-projects.css` | 713 | 0 |
 | `src/styles/core/04-menus.css` | 94 | 0 |
 | `src/styles/core/05-values-wishes.css` | 204 | 0 |
@@ -4203,7 +4203,7 @@
 | `buildRail` | функція | `src/scripts/page-editor/02-block-styles.js:915` |
 | `buildSlash` | функція | `src/scripts/page-editor/02-block-styles.js:929` |
 
-### `src/scripts/page-editor/03-premium-pack.js` — 63 сутностей
+### `src/scripts/page-editor/03-premium-pack.js` — 65 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4245,31 +4245,33 @@
 | `dend` | функція | `src/scripts/page-editor/03-premium-pack.js:535` |
 | `cancelDrag` | функція | `src/scripts/page-editor/03-premium-pack.js:558` |
 | `bmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:689` |
-| `openBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:690` |
-| `lmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:739` |
-| `lmenuOpen` | функція | `src/scripts/page-editor/03-premium-pack.js:745` |
-| `lmenuHide` | функція | `src/scripts/page-editor/03-premium-pack.js:757` |
-| `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:758` |
-| `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:768` |
-| `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:773` |
-| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:843` |
-| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:849` |
-| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:862` |
-| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:895` |
-| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:896` |
-| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:901` |
-| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:910` |
-| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:911` |
-| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:925` |
-| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:928` |
-| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:947` |
-| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:949` |
-| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:952` |
-| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:959` |
-| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:974` |
-| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1216` |
-| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1217` |
-| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1222` |
+| `PG_STYLES` | масив | `src/scripts/page-editor/03-premium-pack.js:692` |
+| `pgStyleRow` | функція | `src/scripts/page-editor/03-premium-pack.js:693` |
+| `openBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:702` |
+| `lmenu` | значення | `src/scripts/page-editor/03-premium-pack.js:751` |
+| `lmenuOpen` | функція | `src/scripts/page-editor/03-premium-pack.js:757` |
+| `lmenuHide` | функція | `src/scripts/page-editor/03-premium-pack.js:769` |
+| `lmenuClose` | функція | `src/scripts/page-editor/03-premium-pack.js:770` |
+| `closeBmenu` | функція | `src/scripts/page-editor/03-premium-pack.js:780` |
+| `bmRun` | функція | `src/scripts/page-editor/03-premium-pack.js:791` |
+| `pgCaretOff` | функція | `src/scripts/page-editor/03-premium-pack.js:861` |
+| `pgCaretAt` | функція | `src/scripts/page-editor/03-premium-pack.js:867` |
+| `pgKeyOp` | значення | `src/scripts/page-editor/03-premium-pack.js:880` |
+| `THKEY` | значення | `src/scripts/page-editor/03-premium-pack.js:913` |
+| `applyTheme` | функція | `src/scripts/page-editor/03-premium-pack.js:914` |
+| `pageThemeDefault` | функція | `src/scripts/page-editor/03-premium-pack.js:919` |
+| `window.__pgThemeAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:928` |
+| `window.__pgThemeIsAuto` | функція | `src/scripts/page-editor/03-premium-pack.js:929` |
+| `pgTitle` | значення | `src/scripts/page-editor/03-premium-pack.js:943` |
+| `pgTitleCommit` | функція | `src/scripts/page-editor/03-premium-pack.js:946` |
+| `addBtn` | значення | `src/scripts/page-editor/03-premium-pack.js:965` |
+| `pgLastEdit` | значення | `src/scripts/page-editor/03-premium-pack.js:967` |
+| `pgTrackEdit` | функція | `src/scripts/page-editor/03-premium-pack.js:970` |
+| `pgAddViaMenu` | функція | `src/scripts/page-editor/03-premium-pack.js:977` |
+| `pgcApi` | значення | `src/scripts/page-editor/03-premium-pack.js:992` |
+| `CD_MONTHS` | масив | `src/scripts/page-editor/03-premium-pack.js:1234` |
+| `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1235` |
+| `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1240` |
 
 ### `src/scripts/page-editor/04-table.js` — 25 сутностей
 

@@ -908,6 +908,11 @@
   .pg-sitem .sd{font-size:12px;color:var(--pg-mut);margin-top:1px;}
   .pg-bmi{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:15px;border-radius:12px;color:var(--pg-fg2);}
   .pg-bmi:active{background:var(--pg-field);}
+  .pg-bmrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px 6px;}
+  .pg-bmrow[hidden]{display:none;}
+  .pg-bmlbl{font-size:12px;color:var(--pg-fg3,var(--pg-fg2));margin-right:2px;}
+  .pg-bmchip{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--pg-line,rgba(128,128,128,.3));background:transparent;color:var(--pg-fg2);cursor:pointer;}
+  .pg-bmchip.on{background:var(--pg-field);color:var(--pg-fg1,var(--pg-fg2));border-color:currentColor;}
   .pg-bmi.danger{color:var(--pg-danger);}
   .pg-bmi .bmic{font-size:17px;width:24px;text-align:center;}
   .pg-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.04);z-index:220;opacity:0;pointer-events:none;transition:.2s;}

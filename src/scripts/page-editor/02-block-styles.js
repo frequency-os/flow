@@ -910,7 +910,7 @@
   function pgsFiltered(f){
     f=(f||'').toLowerCase().trim();
     if(f) return CATALOG.filter(function(i){ return pgsGotOk(i)&&pgsMatch(i,f); });
-    return CATALOG.filter(function(i){return i.cat===pgsCat&&pgsGotOk(i);});
+    return CATALOG.filter(function(i){return i.cat===pgsCat&&pgsGotOk(i)&&(!i.sub||turnSnap);});   /* стилі тексту (sub) — не окремими рядками: чипи «Стиль» у меню блока; у «Перетворити на…» лишаються всі */
   }
   function buildRail(){
     srail.innerHTML='';

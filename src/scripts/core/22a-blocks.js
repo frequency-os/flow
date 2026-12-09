@@ -33,14 +33,14 @@
     // ── Флоу AI ──
     { k:'ai',          cat:'ai',     c:'#9b8cff', ic:'spark',    shop:true, uk:['Флоу AI','AI-дія з цією сторінкою'],               en:['Flow AI','An AI action on this page'] },
     { k:'weekreview',  cat:'ai',     c:'#9b8cff', ic:'review',   shop:true, uk:['Огляд тижня','AI-підсумок цієї сторінки, перегенерується'], en:['Week review','AI summary of this page, regenerates'] },
-    // ── основа ──
+    // ── основа ──  (sub:true — стиль тексту: у меню «＋» окремого рядка нема, є чипи «Стиль» у меню блока ⠿ і пошук «/h1», «/маркер»)
     { k:'note',        cat:'base',   c:'#5b8def', ic:'text',     uk:['Текст','Звичайний абзац'],                                  en:['Text','A plain paragraph'] },
-    { k:'h1',          cat:'base',   c:'#f3f5f8', ic:'h1',       uk:['Заголовок 1','Великий'],                                    en:['Heading 1','Large'] },
-    { k:'h2',          cat:'base',   c:'#c7cad3', ic:'h2',       uk:['Заголовок 2','Середній'],                                   en:['Heading 2','Medium'] },
-    { k:'h3',          cat:'base',   c:'#8b93a3', ic:'h3',       uk:['Заголовок 3','Малий'],                                      en:['Heading 3','Small'] },
-    { k:'task',        cat:'base',   c:'#34c77b', ic:'task',     uk:['Завдання','Задача з галочкою'],                             en:['To-do','A task with a checkbox'] },
-    { k:'bullet',      cat:'base',   c:'#5b8def', ic:'bullet',   uk:['Маркер','Список з крапками'],                               en:['Bullet','A bulleted list'] },
-    { k:'num',         cat:'base',   c:'#9b8cff', ic:'num',      uk:['Нумерований','Список 1. 2. 3.'],                            en:['Numbered','A list 1. 2. 3.'] },
+    { k:'h1',          cat:'base', sub:true,   c:'#f3f5f8', ic:'h1',       uk:['Заголовок 1','Великий'],                                    en:['Heading 1','Large'] },
+    { k:'h2',          cat:'base', sub:true,   c:'#c7cad3', ic:'h2',       uk:['Заголовок 2','Середній'],                                   en:['Heading 2','Medium'] },
+    { k:'h3',          cat:'base', sub:true,   c:'#8b93a3', ic:'h3',       uk:['Заголовок 3','Малий'],                                      en:['Heading 3','Small'] },
+    { k:'task',        cat:'base', sub:true,   c:'#34c77b', ic:'task',     uk:['Завдання','Задача з галочкою'],                             en:['To-do','A task with a checkbox'] },
+    { k:'bullet',      cat:'base', sub:true,   c:'#5b8def', ic:'bullet',   uk:['Маркер','Список з крапками'],                               en:['Bullet','A bulleted list'] },
+    { k:'num',         cat:'base', sub:true,   c:'#9b8cff', ic:'num',      uk:['Нумерований','Список 1. 2. 3.'],                            en:['Numbered','A list 1. 2. 3.'] },
     // ── медіа ──
     { k:'photo',       cat:'media',  c:'#ff6b9d', ic:'photo',    uk:['Фото','Картинка з пристрою'],                               en:['Photo','A picture from the device'] },
     { k:'attach',      cat:'media',  c:'#4ecdc4', ic:'clip',     uk:['Вкладення','Посилання, відео, аудіо чи файл — визначає саме'], en:['Attachment','Link, video, audio or file — detected automatically'] },

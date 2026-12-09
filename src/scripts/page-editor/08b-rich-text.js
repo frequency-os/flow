@@ -368,7 +368,7 @@
       return;
     }
     var rec=pgRecentGet().map(function(k){ return CATALOG.filter(function(c){ return c.k===k; })[0]; }).filter(function(i){ return i&&pgsGotOk(i); }).slice(0,4);
-    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i); })}; }).filter(function(x){ return x.L.length; });
+    var secs=PGS_CATS.map(function(c){ return {c:c,L:CATALOG.filter(function(i){ return i.cat===c.id&&pgsGotOk(i)&&!i.sub; })}; })   /* стилі тексту (sub) — чипами «Стиль» у меню блока ⠿; пошук нижче бачить усе */.filter(function(x){ return x.L.length; });
     var nn=0; try{ nn=typeof window.bsNewCount==='function'?window.bsNewCount():0; }catch(_){}
     var hid=CATALOG.filter(function(i){ return !pgsGotOk(i); }).length;
     bmPanel.innerHTML=(rec.length?'<div class="pgbm-rec" aria-label="Недавні">'+rec.map(function(i){
