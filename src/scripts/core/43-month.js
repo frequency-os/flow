@@ -92,7 +92,7 @@
     return `<div class="mo-nav"><button data-moshift="-1" aria-label="Попередній місяць">‹</button>
         <div><b>${esc(moTitle(ym))}</b><small>${dayTxt}${lv.length?' · '+lv.filter(m=>m.done).length+' з '+lv.length+' рівнів':''}</small>${ym!==cur?'<button class="mo-now" data-mothis>Цей місяць</button>':''}</div>
         <button data-moshift="1" aria-label="Наступний місяць">›</button></div>
-      ${ms.length?ms.map(g=>moCard(g,ym)).join(''):`<div class="dy-empty"><b>Ще нема місій</b><span>Створи місію в Журналі — тут зʼявиться її шлях по кварталах і рівні місяця.</span></div>`}
+      ${ms.length?ms.map(g=>moCard(g,ym)).join(''):`<div class="dy-empty"><b>Ще нема місій</b><span>Створи ціль у «Моїх цілях» — тут зʼявиться її шлях по кварталах і рівні місяця.</span></div>`}
       ${moMoneyHTML(ym)}
       ${moCalHTML(ym)}
       <div class="jn-pad"></div>`;

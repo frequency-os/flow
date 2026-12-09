@@ -198,8 +198,8 @@
     const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)==='active'&&jnRole(g)!=='wait')
       .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1));
     if(!ms.length){
-      actionSheet({title:'Ще нема місій', sub:'Створи першу місію в Журналі — тоді її справи можна брати в день.',
-        items:[{ic:'target', label:'До Журналу', primary:true, onClick:()=>{ try{ goJournal(); }catch(_){} }}]});
+      actionSheet({title:'Ще нема місій', sub:'Створи першу ціль у «Моїх цілях» — тоді її справи можна брати в день.',
+        items:[{ic:'target', label:'До моїх цілей', primary:true, onClick:()=>{ try{ window.goYearPlan?window.goYearPlan():goJournal(); }catch(_){} }}]});
       return;
     }
     jnOverlay(`<div class="jn-ed-h"><b>Взяти з місій</b><button data-jnx aria-label="Закрити">✕</button></div>

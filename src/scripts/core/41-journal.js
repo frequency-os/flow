@@ -826,9 +826,14 @@
   }
 
   // opts: {tab:'day'|'week'|'month', ds:'YYYY-MM-DD'} — так сюди ведуть старі входи в Планер (goPlanner)
+  /* 09.12.2026 (крок 4 «одного планера»): екран «Журнал героя» більше не відкривається — усі старі входи
+     (goJournal з віджетів, Флоу, нотаток) ведуть у Планер на ту саму вкладку й день. Сам код екрана ще
+     лежить нижче і буде прибраний окремим комітом; помічники jn* (goalPct, jnGoalById…) лишаються. */
   function goJournal(opts){ try{
-    if(opts&&typeof opts==='object'){ if(opts.tab) jnTab=opts.tab; if(jnTab==='day') jnDayDs=(opts.ds&&opts.ds!==ymdLocal())?opts.ds:''; }
-    jnRender(); show('scr-journal'); }catch(e){ console.error('goJournal',e); } }
+    const o=(opts&&typeof opts==='object')?opts:{};
+    if(typeof window.goPlanAt==='function') window.goPlanAt(o.tab||'day',o.ds||'');
+    else if(typeof window.goPlan==='function') window.goPlan();
+  }catch(e){ console.error('goJournal',e); } }
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=goJournal; }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=goJournal; }
   // дані підтягнулись з хмари — Журнал, якщо відкритий, перемальовується

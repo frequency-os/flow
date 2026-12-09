@@ -83,7 +83,7 @@
   // новий приз = місія без призу → редактор місії (блок «Приз» там)
   function pzNewPrize(){
     const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&!(g.reward&&String(g.reward.t||'').trim()));
-    if(!ms.length){ actionSheet({title:'Усі місії вже мають приз', sub:'Створи нову місію в Журналі — і додай їй приз у редакторі.', items:[{ic:'target', label:'Зрозуміло', onClick:()=>{}}]}); return; }
+    if(!ms.length){ actionSheet({title:'Усі місії вже мають приз', sub:'Створи нову ціль у «Моїх цілях» — і додай їй приз у редакторі.', items:[{ic:'target', label:'Зрозуміло', onClick:()=>{}}]}); return; }
     actionSheet({title:'До якої місії приз?', sub:'Приз додається в редакторі місії', items:ms.map(g=>({ic:'target', label:(g.emoji?String(g.emoji)+' ':'')+(g.name||'Місія'), onClick:()=>{ const s=document.querySelector('.pz-scr'); if(s) s.remove(); jnEditor(g); }}))});
   }
 

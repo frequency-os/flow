@@ -613,6 +613,15 @@
     if(keepDay) pnPer='day';
     pnYm=''; pnRender(); show('scr-plan'); pnTop();
   }catch(e){ console.error('goPlan',e); } }
+  /* Відкрити Планер на потрібній вкладці й дні. Через нього ведуть старі входи «Журналу» (goJournal у 41-journal.js).
+     per: 'day'|'week'|'month'|'year'; ds — день 'YYYY-MM-DD' (для місяця й року — його місяць). */
+  function goPlanAt(per,ds){ try{
+    const okDs=/^\d{4}-\d{2}-\d{2}$/.test(ds||'');
+    pnPer=(per==='week'||per==='month'||per==='year')?per:'day';
+    pnDs=(okDs&&ds!==pnToday())?ds:'';
+    pnYm=okDs?ds.slice(0,7):'';
+    pnRender(); show('scr-plan'); pnTop();
+  }catch(e){ console.error('goPlanAt',e); } }
   // дані підтягнулись з хмари — якщо План відкритий, перемальовуємо
   try{ document.addEventListener('flowsync',()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}
   try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ if(pnIsOpen()) pnRender(); }); }catch(_){}   // «Скасувати» з тосту ядра теж перемальовує План
@@ -622,4 +631,4 @@
   { const nj=document.getElementById('navJournal'); if(nj) nj.onclick=()=>goPlan(); }
   { const dj=document.querySelector('.dsb-i[data-dnav="journal"]'); if(dj) dj.onclick=()=>goPlan(); }
   function goPlanInbox(){ if(!pnInboxOn()){ goPlan(); return; } if(pnPer!=='inbox') pnBack=pnPer; goPlan(); pnPer='inbox'; pnRender(); }
-  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}
+  try{ window.goPlanInbox=goPlanInbox; window.pnInboxOn=pnInboxOn; window.pnInboxOld=pnInboxOld; window.goPlan=goPlan; window.goPlanAt=goPlanAt; window.pnRender=pnRender; window.pnIsOpen=pnIsOpen; }catch(_){}

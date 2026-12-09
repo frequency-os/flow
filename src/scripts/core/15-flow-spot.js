@@ -839,7 +839,7 @@
   /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
      і лічильників «день / стрік» — по картці на розділ, який Флоу прочитав, з його справжніми цифрами.
      live=false (старі відповіді) — лише назва й що прочитано тоді: теперішні цифри під давньою відповіддю брехали б ── */
-  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@journal',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
+  const AI_SHELF_GO={day:'navPlanner',backlog:'navPlanner',fin:'navFinance',goals:'@goals',journal:'@journal'};   // @journal — goJournal(): кнопку navJournal 65-plan.js перевів на «План»
   function aiShelfMainGoal(){
     const gs=((goalsData||{}).goals||[]).filter(g=>g&&(!g.status||g.status==='active'));
     if(!gs.length) return null;
@@ -883,6 +883,7 @@
     el.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{ const r=b.closest('.ai-tracerow'); r.classList.toggle('open'); b.setAttribute('aria-expanded',r.classList.contains('open')); });
     el.querySelectorAll('[data-shgo]').forEach(c=>c.onclick=()=>{
       const go=c.dataset.shgo;
+      if(go==='@goals'){ aiClose(); if(window.goYearPlan) window.goYearPlan(); else if(typeof goJournal==='function') goJournal(); return; }
       if(go==='@journal'){ aiClose(); if(typeof goJournal==='function') goJournal(); return; }
       const n=document.getElementById(go);
       aiClose(); if(n) n.click();

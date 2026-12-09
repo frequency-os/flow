@@ -78,7 +78,7 @@
     }
     if(t==='wgmission'){
       const g=wgMoneyMission(b,fk);
-      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="Журнал"></button>${wgSettingsHead(b,'Гроші місії','🎯 Гроші місії')}<b class="wg-big sm">Ще нема місій</b><small>створи в Журналі</small>`);
+      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="Планер"></button>${wgSettingsHead(b,'Гроші місії','🎯 Гроші місії')}<b class="wg-big sm">Ще нема місій</b><small>створи в Журналі</small>`);
       const a=wlAgg(wlMonthOps(ym),g.id), bud=g.budget&&+g.budget.money>0?+g.budget.money:0;
       const rw=g.reward&&String(g.reward.t||'').trim()?g.reward:null, sv=rw&&typeof pzSaved==='function'?pzSaved(g):0, rp=rw&&+rw.sum>0?Math.min(100,Math.round(sv/rw.sum*100)):0;
       return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="Гроші місії ${esc(g.name||'')}"></button>
@@ -272,8 +272,8 @@
   function wdNoGoal(b,fk){
     const any=(goalsData.goals||[]).some(g=>g&&g.id&&jnStatus(g)!=='archive');
     return wdTile(b,fk,`${wdHead(b,fk)}<b class="wd-big sm">Місії ще нема</b>
-      <small class="wd-sub">${any?'Вибери, яку місію показувати':'Створи місію в Журналі'}</small>
-      <span class="wd-acts"><button data-wga="wdlink">${any?'Повʼязати місію':'Відкрити Журнал'}</button></span>`,'empty');
+      <small class="wd-sub">${any?'Вибери, яку місію показувати':'Створи ціль у «Моїх цілях»'}</small>
+      <span class="wd-acts"><button data-wga="wdlink">${any?'Повʼязати місію':'Мої цілі'}</button></span>`,'empty');
   }
   function wdLevels(g){
     const lv=jnLevels(g); if(!lv.length) return '';
@@ -880,7 +880,7 @@
   // «Повʼязати місію»: у блок пишеться лише goalId
   function wdPickMission(id){
     const goals=wlMissions();
-    if(!goals.length){ try{ goJournal({tab:'day'}); }catch(_){} return; }
+    if(!goals.length){ try{ window.goYearPlan?window.goYearPlan():goJournal({tab:'day'}); }catch(_){} return; }
     jnOverlay(`<div class="jn-ed-h"><b>Повʼязати місію</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">Віджет показуватиме цю місію. Сама місія не змінюється.</small>
       <div class="wd-pick">${goals.map(g=>`<button data-wdg="${esc(g.id)}" style="--fc:${safeColor(g.color,'#7c8cff')}"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(String(g.name||'Місія').slice(0,40))}</b><small>${goalPct(g)}%</small></button>`).join('')}</div>`, ov=>{
