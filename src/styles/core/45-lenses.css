@@ -164,6 +164,34 @@
     color:var(--muted);font-size:14px;line-height:1.45;text-align:center;}
   mark.aic-hl{background:color-mix(in srgb,#f5c542 55%,transparent);color:inherit;border-radius:3px;padding:0 1px;}
   .aiw-colb,.aiw-btns,.aiw-grip{display:none;}
+  /* ── нижня панель Спарка на телефоні (09.12.2026, оболонка, пакет 1) ──
+     Меню · Новий чат · Щоденники · Чати; ☰, «Питати/Авто» і «⋯» з шапки — сюди.
+     На ноутбуці (≥1024) панелі нема: там колонка чатів і «⋯» у шапці, як було. */
+  .ai-tabbar{display:none;}
+  @media (max-width:1023px){
+    .aiscr .ai-tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex-shrink:0;position:relative;z-index:2;
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);}
+    .ai-tabbar button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:3px;min-height:50px;border-radius:12px;font-size:11px;font-weight:800;color:var(--muted);text-align:center;}
+    .ai-tabbar button svg{width:22px;height:22px;}
+    .ai-tabbar button[aria-expanded="true"]{color:var(--accent);}
+    .ai-tabbar button:active{background:var(--card-2,rgba(127,127,127,.12));}
+    .ai-tabbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+    .aiscr .ai-dock{padding-bottom:8px;}   /* безпечну зону знизу тепер тримає панель */
+    .aiscr .ai-chatsb,.aiscr .ai-trust,.aiscr #aiMore{display:none;}
+    /* клавіатура відкрита — панель ховаємо, щоб поле стояло одразу над клавіатурою */
+    body.kb-open .aiscr .ai-tabbar{display:none;}
+    body.kb-open .aiscr .ai-dock{padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+    /* «Меню» виїжджає над панеллю, а не з-під шапки */
+    html.t-flat .aiscr .ai-more.from-bar{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;
+      max-height:calc(100% - 140px);overflow:auto;}
+    body.ai-open .undo-toast{bottom:calc(140px + env(safe-area-inset-bottom));}
+  }
+  /* «Питати / Авто» у меню (телефон) */
+  .ai-more .ai-mode{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--card-2,rgba(127,127,127,.12));}
+  .ai-more .ai-mode button,html.t-flat .aiscr .ai-more .ai-mode button{min-height:40px;justify-content:center;border-radius:9px;background:transparent;font-weight:700;color:var(--muted);}
+  .ai-more .ai-mode button.on,html.t-flat .aiscr .ai-more .ai-mode button.on{background:var(--card);color:var(--text);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .ai-more .ai-mode small{grid-column:1/-1;padding:4px 6px 2px;font-size:12px;line-height:1.35;}
   .ai-dot-fab{position:fixed;right:22px;bottom:22px;z-index:430;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;
     background:var(--accent-fill,var(--accent));color:#fff;cursor:pointer;box-shadow:0 10px 28px -6px rgba(0,0,0,.45);animation:aicUp .2s ease-out;}
   .ai-dot-fab:active{transform:scale(.94);}
