@@ -1266,11 +1266,16 @@
         const DESK = window.flowDesktop || null;
         const backTo = (DESK && DESK.authRedirect) ? DESK.authRedirect
                                                    : (location.origin + location.pathname);
+        /* Вибір акаунта (09.12.2026): без prompt Google мовчки бере акаунт, у який браузер
+           уже увійшов, — людина з двома Google-акаунтами не може перейти на інший
+           (аудит «місяць»: браузер сидів у неосновному акаунті і показував старі дані).
+           'select_account' щоразу показує список акаунтів Google. */
+        const GQ = { prompt:'select_account' };
         /* Mac (16.11.2026): браузер за замовчуванням може мовчки проковтнути посилання
            (у Ярослава Chrome не відкривав зовнішніх посилань — «браузер не відкривається»).
            Тому не переходимо самі, а беремо адресу входу і даємо вибір, де її відкрити. */
         if(DESK && typeof DESK.openAuth === 'function'){
-          const { data, error } = await client.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: backTo, skipBrowserRedirect:true } });
+          const { data, error } = await client.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: backTo, skipBrowserRedirect:true, queryParams: GQ } });
           const url = data && data.url;
           if(error || !url){ try{ (window.__flowToast||alert)('Вхід не вдався: '+((error&&error.message)||'нема адреси входу')); }catch(_){} return; }
           const open = async (where)=>{
@@ -1288,7 +1293,7 @@
           } else { await open('safari'); }
           return;
         }
-        await client.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: backTo } });
+        await client.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: backTo, queryParams: GQ } });
       } finally {
         setTimeout(()=>{ sbSigningIn=false; }, 8000);
       }
