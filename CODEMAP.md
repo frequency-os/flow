@@ -16,7 +16,7 @@
 | Файлів JS | 124 |
 | Рядків JS | 53466 |
 | Файлів CSS | 57 |
-| Рядків CSS | 13385 |
+| Рядків CSS | 13384 |
 | Сутностей верхнього рівня | 4184 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
@@ -185,7 +185,7 @@
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 79 | 0 |
 | `src/styles/core/24-home-gallery.css` | 419 | 0 |
-| `src/styles/core/25-journal.css` | 134 | 0 |
+| `src/styles/core/25-journal.css` | 133 | 0 |
 | `src/styles/core/26-day.css` | 36 | 0 |
 | `src/styles/core/27-month.css` | 118 | 0 |
 | `src/styles/core/28-prizes.css` | 41 | 0 |
