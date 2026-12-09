@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 53759 |
+| Рядків JS | 53797 |
 | Файлів CSS | 57 |
 | Рядків CSS | 13419 |
-| Сутностей верхнього рівня | 4204 |
+| Сутностей верхнього рівня | 4205 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -92,12 +92,12 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 371 | 34 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 1909 | 72 |
+| `src/scripts/core/60-core-actions.js` | 1917 | 72 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 249 | 31 |
 | `src/scripts/core/63-widget-sheet.js` | 385 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
-| `src/scripts/core/65-plan.js` | 664 | 87 |
+| `src/scripts/core/65-plan.js` | 665 | 87 |
 | `src/scripts/core/66-year-planner.js` | 1239 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
@@ -109,7 +109,7 @@
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
 | `src/scripts/core/75-rit-history.js` | 115 | 7 |
 | `src/scripts/core/76-capsule.js` | 163 | 16 |
-| `src/scripts/core/77-mcp-inbox.js` | 343 | 32 |
+| `src/scripts/core/77-mcp-inbox.js` | 372 | 33 |
 | `src/scripts/core/78-now.js` | 200 | 20 |
 | `src/scripts/core/79-capacity.js` | 132 | 18 |
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
@@ -3475,17 +3475,17 @@
 | `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1267` |
 | `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1269` |
 | `caRemind` | функція | `src/scripts/core/60-core-actions.js:1278` |
-| `caRelDays` | значення | `src/scripts/core/60-core-actions.js:1429` |
-| `caRelCut` | функція | `src/scripts/core/60-core-actions.js:1430` |
-| `caReinsert` | функція | `src/scripts/core/60-core-actions.js:1431` |
-| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1517` |
-| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1518` |
-| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1519` |
-| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1520` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:1863` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:1865` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:1867` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:1895` |
+| `caRelDays` | значення | `src/scripts/core/60-core-actions.js:1437` |
+| `caRelCut` | функція | `src/scripts/core/60-core-actions.js:1438` |
+| `caReinsert` | функція | `src/scripts/core/60-core-actions.js:1439` |
+| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1525` |
+| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1526` |
+| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1527` |
+| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1528` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:1871` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:1873` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:1875` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:1903` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -3684,11 +3684,11 @@
 | `pnAddTask` | функція | `src/scripts/core/65-plan.js:548` |
 | `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:556` |
 | `pnBind` | функція | `src/scripts/core/65-plan.js:560` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:635` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:636` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:639` |
-| `goPlanAt` | функція | `src/scripts/core/65-plan.js:648` |
-| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:663` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:636` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:637` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:640` |
+| `goPlanAt` | функція | `src/scripts/core/65-plan.js:649` |
+| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:664` |
 
 ### `src/scripts/core/66-year-planner.js` — 138 сутностей
 
@@ -3996,7 +3996,7 @@
 | `wishWallpaper` | функція | `src/scripts/core/76-capsule.js:129` |
 | `window.capsuleSheet` | значення | `src/scripts/core/76-capsule.js:163` |
 
-### `src/scripts/core/77-mcp-inbox.js` — 32 сутностей
+### `src/scripts/core/77-mcp-inbox.js` — 33 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4027,11 +4027,12 @@
 | `mcReady` | функція | `src/scripts/core/77-mcp-inbox.js:205` |
 | `mcTick` | функція | `src/scripts/core/77-mcp-inbox.js:216` |
 | `mcPass` | функція | `src/scripts/core/77-mcp-inbox.js:223` |
-| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:322` |
-| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:329` |
-| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:330` |
-| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:332` |
-| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:342` |
+| `mcFailSheet` | функція | `src/scripts/core/77-mcp-inbox.js:328` |
+| `mcSaveResults` | функція | `src/scripts/core/77-mcp-inbox.js:351` |
+| `PEND` | значення | `src/scripts/core/77-mcp-inbox.js:358` |
+| `mcPendGet` | функція | `src/scripts/core/77-mcp-inbox.js:359` |
+| `mcPendSet` | функція | `src/scripts/core/77-mcp-inbox.js:361` |
+| `window.__mcpInbox` | обʼєкт | `src/scripts/core/77-mcp-inbox.js:371` |
 
 ### `src/scripts/core/78-now.js` — 20 сутностей
 
