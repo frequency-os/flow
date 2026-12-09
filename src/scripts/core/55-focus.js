@@ -250,9 +250,11 @@
   function fcDurHTML(){
     return `<div class="fc-durs" role="group" aria-label="${fcT('min')}">${[5,15,25].map(m=>`<button class="fc-dur${m===fcDur?' on':''}" data-fcdur="${m}" aria-pressed="${m===fcDur}">${m} ${fcT('min')}</button>`).join('')}</div>`;
   }
+  /* місце для секції «Сьогодні» / «Підсумок дня» з 78-now.js (☆, прострочене, вечір) — заповнює nwRender */
+  const FC_NWH='<section id="nwHost" class="nw-card" hidden></section>';
   function fcBodyHTML(feed){
     feed=feed||[];
-    const tail=fcFeedHTML(feed)+(feed.some(i=>i.kind==='mate')?'':fcMate(false));   // напарник уже в стрічці — не дублювати
+    const tail=FC_NWH+fcFeedHTML(feed)+(feed.some(i=>i.kind==='mate')?'':fcMate(false));   // напарник уже в стрічці — не дублювати
     if(!fcReady()) return `<div class="fc-card"><p class="fc-over">${fcT('loading')}</p></div>`;
     const r=fcRun();
     if(r){ // таймер іде або щойно скінчився
@@ -262,16 +264,18 @@
           <p class="fc-over">${fcT('over')}</p>
           <button class="fc-pri" data-fcrdone>${fcT('done')}</button>
           <div class="fc-row"><button class="fc-sec" data-fcmore>${fcT('more5')}</button><button class="fc-sec" data-fcstop>${fcT('close')}</button></div>
-        </div>${fcMate(false)}`;
+        </div>${FC_NWH}${fcMate(false)}`;
       return `<div class="fc-card">
           <small>${fcT('step')}</small><b class="fc-t">${esc(r.t)}</b>
           <div class="fc-ring" data-fcring style="--p:0%"><span><b data-fctime>${fcMMSS(left)}</b><small>${fcT('left')}</small></span></div>
           <button class="fc-pri" data-fcrdone>${fcT('done')}</button>
           <div class="fc-row"><button class="fc-sec" data-fcstop>${fcT('stop')}</button></div>
-        </div>${fcMate(true)}`;
+        </div>${FC_NWH}${fcMate(true)}`;
     }
     const cs=fcCands();
     if(!cs.length){
+      // розкладу нема, але є ☆ головна справа Плану — її головною показує секція 78-now.js (у tail)
+      try{ if(window.nwStarMain&&window.nwStarMain()) return tail; }catch(_){}
       if(fcHadToday()) return `<div class="fc-card fc-win"><b class="fc-t">${fcT('allDone')}</b><p class="fc-over">${fcT('allDoneSub')}</p></div>${tail}`;
       return `<div class="fc-card">
           <label class="fc-t" for="fcIn">${fcT('emptyH')}</label>
@@ -301,6 +305,9 @@
     const draft=(body.querySelector('#fcCap')||{}).value||'';   // недописана думка переживає перемальовування
     body.innerHTML=fcBodyHTML(feed)+(fcReady()?fcCapHTML()+fcGameHTML():'');
     if(draft){ const ci=body.querySelector('#fcCap'); if(ci) ci.value=draft; }
+    // секція «Сьогодні» з 78-now.js; увечері «Підсумок дня» — найголовніше, тому нагору
+    try{ if(window.nwRender) window.nwRender();
+      const h=body.querySelector('#nwHost'); if(h&&!h.hidden&&window.nwEveNow&&window.nwEveNow()) body.prepend(h); }catch(err){ console.error('fc nwRender',err); }
     if(r) fcPaintTime(r);
     { const ci=body.querySelector('#fcCap'), cb=body.querySelector('[data-fccap]');
       if(ci){ ci.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fcSaveThought(ci); } }; if(cb) cb.onclick=()=>fcSaveThought(ci); } }
@@ -369,13 +376,15 @@
     if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
   }
+  // лоток «Вхідні» — та сама іконка, що в шапці Огляду (src/index.html, #homeFocusBtn)
+  const FC_ICO='<svg class="fc-h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.5 6.4 5.6A2 2 0 0 1 8.3 4.2h7.4a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5h-4.6l-1.4 2.3h-4l-1.4-2.3z"/></svg>';
   function openFocus(){
     if(document.querySelector('.fc-ov')) return;
     try{ window.platform.haptic('light'); }catch(_){}
     fcIdx=0;
     const ov=document.createElement('div'); ov.className='fc-ov';
     ov.innerHTML=`<div class="fc-sheet" role="dialog" aria-modal="true" aria-labelledby="fcH" tabindex="-1">
-        <div class="fc-top"><h2 id="fcH">◎ ${fcT('title')}</h2><button class="fc-x" data-fcx aria-label="${fcT('close')}">✕</button></div>
+        <div class="fc-top"><h2 id="fcH">${FC_ICO} ${fcT('title')}</h2><button class="fc-x" data-fcx aria-label="${fcT('close')}">✕</button></div>
         <div class="fc-body"></div>
       </div>`;
     document.body.appendChild(ov);

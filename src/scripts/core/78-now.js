@@ -9,12 +9,16 @@
        «Почати» / «✓» — fcStart / fcDone «Фокусу» (той самий таймер, досвід і серія);
        ☆-рядок і розбір прострочених — Core.run('plan.done' | 'plan.edit' toDs | 'plan.remove') з «Скасувати».
      Обов'язкового ранкового розбору нема — свідомо (аудит СДВГ 12.10: без бар'єрів і докорів).
-     Увечері (з 19:00, година — на пристрої) картка стає «Підсумком дня» — див. nwEveHTML нижче. */
+     Увечері (з 19:00, година — на пристрої) картка стає «Підсумком дня» — див. nwEveHTML нижче.
+     09.12.2026 (рішення Ярослава): картку прибрано з Огляду — вона «псувала вигляд». Тепер вона живе
+     у шторці «Вхідні» (кнопка-лоток угорі Огляду, 55-focus.js): fcRender ставить порожній #nwHost,
+     nwRender заповнює його. Головну справу показує сам «Фокус»; сюди — лише ☆, прострочене й вечір,
+     а ☆ стає головною, лише коли «Фокусу» нема що запропонувати (nwStarMain). */
 
   const NW_T={
     uk:{now:'Наступна дія', focus:'Фокус', start:'Почати', min:'хв', done:'Зроблено', running:'Іде таймер',
       open:'Відкрити', empty:'Що одне зробиш зараз?', pick:'Обрати', starHint:'Познач ☆ до трьох головних у Плані',
-      topSub:'головне сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
+      topSub:'головне сьогодні', today:'Сьогодні', over:n=>n+' '+pluralUk(n,'прострочена','прострочені','прострочених'), sort:'розібрати',
       skipped:n=>' · не вийшло: '+n, wait:'Дані ще звіряються — спробуй за хвилину',
       eve:'Підсумок дня', since:h=>'з '+h+':00', back:'← Зараз', eveLink:'🌙 Підсумок дня', doneOf:(a,b)=>'Зроблено '+a+' з '+b,
       notDone:'Не зроблено', tmr:'↷ завтра', restTmr:'↷ Решту на завтра', spent:'Витрачено', perDay:'на день ≈ ', noSpend:'Сьогодні без витрат',
@@ -22,7 +26,7 @@
       movedTmr:n=>'На завтра: '+n, hourQ:'З котрої години показувати підсумок? (0–23)', hourBad:'Година від 0 до 23', nothing:'Сьогодні в Плані справ не було', more:n=>'і ще '+n},
     en:{now:'Next action', focus:'Focus', start:'Start', min:'min', done:'Done', running:'Timer running',
       open:'Open', empty:'What one thing will you do now?', pick:'Choose', starHint:'Star up to three key tasks in the Plan',
-      topSub:'key task today', over:n=>n+' overdue', sort:'sort out',
+      topSub:'key task today', today:'Today', over:n=>n+' overdue', sort:'sort out',
       skipped:n=>' · failed: '+n, wait:'Still syncing — try again in a minute',
       eve:'Day review', since:h=>'from '+h+':00', back:'← Now', eveLink:'🌙 Day review', doneOf:(a,b)=>'Done '+a+' of '+b,
       notDone:'Not done', tmr:'↷ tomorrow', restTmr:'↷ Rest to tomorrow', spent:'Spent', perDay:'a day ≈ ', noSpend:'No spending today',
@@ -55,29 +59,39 @@
   }
 
   let nwMain=null;   // справа, що зараз на картці (для «Почати» / «✓»)
-  function nwHTML(){
+  /* ☆ стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
+  function nwStarMain(){
+    try{ if(!nwReady()||(typeof fcRun==='function'&&fcRun())) return false;
+      if(typeof fcCands==='function'&&fcCands().length) return false;
+      return nwStars().some(s=>!s.done); }catch(_){ return false; }
+  }
+  try{ window.nwStarMain=nwStarMain; window.nwEveNow=()=>nwEveOn(); }catch(_){}
+  function nwHTML(full){
     const r=typeof fcRun==='function'?fcRun():null;
-    let c=null; try{ c=(!r&&nwReady()&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
-    // розкладу нема — наступною дією стає перша невиконана ☆ справа Плану
+    // головну справу показує «Фокус»; тут лише ☆-запасний варіант, коли розкладу нема
     const allStars=nwStars();
-    if(!c&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
+    let c=null;
+    if(full&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
     const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;
     const dur=typeof fcDur!=='undefined'?fcDur:15;
-    let main;
-    if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
+    let main='';
+    if(!full) main='';
+    else if(r) main=`<b class="nw-t">${esc(String(r.t||''))}</b><small class="nw-s">◎ ${esc(nwT('running'))}</small>
       <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('open'))}</button></div>`;
     else if(c) main=`<b class="nw-t">${esc(String(c.t||''))}</b>${c.sub?`<small class="nw-s">${esc(String(c.sub))}</small>`:''}
       <div class="nw-acts"><button class="nw-go" data-nwgo>${esc(nwT('start'))} · ${dur} ${esc(nwT('min'))}</button><button class="nw-ok" data-nwdone aria-label="${esc(nwT('done')+': '+String(c.t||''))}">✓</button></div>`;
     else main=`<b class="nw-t">${esc(nwT('empty'))}</b>
       <div class="nw-acts"><button class="nw-go" data-nwfocus>${esc(nwT('pick'))}</button></div>`;
+    const showEve=new Date().getHours()>=nwEveH();
+    if(!full&&!stars.length&&!od&&!showEve) return '';   // нема чого показати — секції в шторці нема
     const starRows=stars.length?`<ul class="nw-top">${stars.map(s=>`<li><button class="nw-st${s.done?' on':''}" data-nwst="${s.kind}:${esc(s.id)}" data-ds="${esc(s.ds)}" aria-pressed="${s.done}" aria-label="${esc((s.done?nwT('done')+': ':'☆ ')+String(s.t||''))}"><i aria-hidden="true">${s.done?'✓':'☆'}</i><span>${esc(String(s.t||''))}</span></button></li>`).join('')}</ul>`
-      :`<button class="nw-lnk" data-nwplan>☆ ${esc(nwT('starHint'))} ›</button>`;
-    return `<div class="nw-h"><span>${esc(nwT('now'))}</span><button class="nw-fc" data-nwfocus>◎ ${esc(nwT('focus'))}</button></div>
+      :'';
+    return `<div class="nw-h"><span>${esc(nwT(full?'now':'today'))}</span></div>
       ${main}${starRows}
       ${od?`<button class="nw-lnk nw-over" data-nwover>${esc(nwT('over')(od))} · ${esc(nwT('sort'))} ›</button>`:''}
-      ${new Date().getHours()>=nwEveH()?`<button class="nw-lnk" data-nweve>${esc(nwT('eveLink'))} ›</button>`:''}`;
+      ${showEve?`<button class="nw-lnk" data-nweve>${esc(nwT('eveLink'))} ›</button>`:''}`;
   }
   /* ── Вечір (06.12.2026, варіант Б): після години H (типово 19) картка стає «Підсумком дня» ──
      Стан — лише цього пристрою (localStorage, як focus_run): година, «← Зараз» на сьогодні, «день завершено».
@@ -121,7 +135,7 @@
   }
   function nwEveBind(card){
     const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
-    on('[data-nwback]',()=>{ nwLS('nw_eve_off',ymdLocal()); nwRender(); });
+    on('[data-nwback]',()=>{ nwLS('nw_eve_off',ymdLocal()); nwRefresh(); });
     on('[data-nwhour]',()=>{ try{ inputModal({title:nwT('hourQ'), value:String(nwEveH()), placeholder:'19', onOk:v=>{
       const h=parseInt(String(v||'').trim(),10); if(!(h>=0&&h<=23)){ try{ plToast(nwT('hourBad')); }catch(_){} return; } nwLS('nw_eve_h',h); nwRender(); }}); }catch(_){} });
     on('[data-nwtmr]',b=>{ if(b.disabled) return; b.disabled=true;
@@ -136,45 +150,51 @@
       b.disabled=true;
       if(text){ let r=null; try{ r=await window.Core.run('diary.add',{ds:day, text}); }catch(_){}
         if(!(r&&r.ok)){ b.disabled=false; return; } }   // не записалось (дані ще не прочитано) — рядок лишається в полі
-      if(inp) inp.value='';   // збережено — чернетку не повертаємо
-      nwLS('nw_eve_done',day); nwRender(); });
+      if(inp) inp.value=''; nwDraft='';   // збережено — чернетку не повертаємо
+      nwLS('nw_eve_done',day); nwRefresh(); });
     const inp=card.querySelector('#nwDia'); if(inp) inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); try{ inp.blur(); }catch(_){} const f=card.querySelector('[data-nwfin]'); if(f) f.click(); } };
   }
+  let nwDraft='';   // набраний, але ще не збережений рядок щоденника — переживає перемальовування шторки
+  /* Малює секцію в шторці «Вхідні» (#nwHost ставить fcRender у 55-focus.js). На Огляді картки більше нема. */
   function nwRender(){
-    const host=document.getElementById('summaryCard'); if(!host||!host.parentNode) return;
-    let card=document.getElementById('nowCard');
-    if(!card){ card=document.createElement('section'); card.id='nowCard'; card.className='nw-card'; card.setAttribute('aria-label',nwT('now'));
-      host.parentNode.insertBefore(card,host); }
-    // поле щоденника не перемальовуємо під пальцями (оновлення раз на хвилину / з ядра)
-    const ae=document.activeElement; if(ae&&ae.id==='nwDia'&&card.contains(ae)) return;
+    { const old=document.getElementById('nowCard'); if(old) old.remove(); }
+    const card=document.getElementById('nwHost'); if(!card) return;
     const eve=nwEveOn();
-    const draft=(card.querySelector('#nwDia')||{}).value||'';   // набраний, але ще не збережений рядок — не губимо при перемальовуванні
-    card.classList.toggle('nw-eve',eve);
-    try{ card.innerHTML=eve?nwEveHTML():nwHTML(); }catch(err){ console.error('nwRender',err); card.innerHTML=''; return; }
+    let html='';
+    try{ html=eve?nwEveHTML():nwHTML(nwStarMain()); }catch(err){ console.error('nwRender',err); html=''; }
+    card.className='nw-card'+(eve?' nw-eve':'');
+    card.hidden=!html; card.innerHTML=html;
+    card.setAttribute('aria-label',nwT(eve?'eve':'now'));
     card.dataset.day=ymdLocal();   // день, за який показано підсумок (рядок після півночі піде в цей день, а не в новий)
-    { const di=card.querySelector('#nwDia'); if(di&&draft) di.value=draft; }
+    { const di=card.querySelector('#nwDia'); if(di){ if(nwDraft) di.value=nwDraft; di.oninput=()=>{ nwDraft=di.value; }; } }
     if(eve) nwEveBind(card); else nwBind(card);
+  }
+  /* після дії — перемалювати всю шторку (головна справа «Фокусу» теж могла змінитись);
+     поле під пальцями не чіпаємо (оновлення раз на хвилину / з ядра) */
+  function nwRefresh(){
+    if(!document.querySelector('.fc-ov')) return;
+    const ae=document.activeElement; if(ae&&(ae.id==='nwDia'||ae.id==='fcCap'||ae.id==='fcIn')) return;
+    try{ if(typeof fcRender==='function') fcRender(); else nwRender(); }catch(err){ console.error('nwRefresh',err); }
   }
   function nwBind(card){
     const on=(sel,fn)=>card.querySelectorAll(sel).forEach(b=>b.onclick=e=>{ e.stopPropagation(); fn(b); });
-    on('[data-nwfocus]',()=>{ try{ openFocus(); }catch(_){} });
     on('[data-nwgo]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
       try{ if(nwMain.kind==='star'){ const s=nwMain.s;   // ☆ без часу: лише таймер, без нового блоку (інакше справа задвоїлась би)
           if(s.kind==='b') fcStart({kind:'block', b:s.ref}); else fcStartTimer({id:'task:'+s.id, ds:s.ds, recur:'', t:String(s.t||'')}); }
         else fcStart(nwMain); }catch(err){ console.error('nwStart',err); }
-      try{ openFocus(); }catch(_){} nwRender(); });
+      nwRefresh(); });
     on('[data-nwdone]',()=>{ if(!nwReady()||!nwMain){ try{ plToast(nwT('wait')); }catch(_){} return; }
-      if(nwMain.kind==='star'){ window.Core.run('plan.done',{ds:nwMain.s.ds, blockId:nwMain.s.id, done:true}).then(()=>nwRender()).catch(()=>{}); return; }
-      try{ fcDone(nwMain); }catch(err){ console.error('nwDone',err); } nwRender(); });
+      if(nwMain.kind==='star'){ window.Core.run('plan.done',{ds:nwMain.s.ds, blockId:nwMain.s.id, done:true}).then(()=>nwRefresh()).catch(()=>{}); return; }
+      try{ fcDone(nwMain); }catch(err){ console.error('nwDone',err); } nwRefresh(); });
     on('[data-nwst]',b=>{ const v=b.dataset.nwst, i=v.indexOf(':'), id=v.slice(i+1), done=b.getAttribute('aria-pressed')!=='true';
-      window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRender()).catch(()=>{}); });
-    on('[data-nwplan]',()=>{ try{ window.goPlan(); }catch(_){} });
-    on('[data-nwover]',()=>{ try{ window.goPlanInbox(); }catch(_){} });
-    on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRender(); });
+      window.Core.run('plan.done',{ds:b.dataset.ds, blockId:id, done}).then(()=>nwRefresh()).catch(()=>{}); });
+    // перехід в інший екран — шторку закриваємо, інакше вона лишиться поверх
+    on('[data-nwover]',()=>{ try{ if(typeof fcClose==='function') fcClose(); }catch(_){} try{ window.goPlanInbox(); }catch(_){} });
+    on('[data-nweve]',()=>{ nwLS('nw_eve_off',null); nwRefresh(); });
   }
 
   // оновлення: після змін через ядро, раз на хвилину (справа «зараз» залежить від часу) і коли дані дочитались
-  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>{ try{ nwRender(); }catch(_){} }); }catch(_){}
-  try{ setInterval(()=>{ if(!document.hidden&&document.getElementById('scr-home')?.classList.contains('active')) nwRender(); },60000); }catch(_){}
-  try{ let n=0; const w=setInterval(()=>{ n++; if(nwReady()){ clearInterval(w); nwRender(); } else if(n>300) clearInterval(w); },400); }catch(_){}
+  // (оновлюємо лише відкриту шторку; закрита — намалюється свіжою при відкритті)
+  try{ window.Core&&window.Core.onChange&&window.Core.onChange(()=>nwRefresh()); }catch(_){}
+  try{ setInterval(()=>{ if(!document.hidden) nwRefresh(); },60000); }catch(_){}
   try{ window.nwRender=nwRender; }catch(_){}
