@@ -318,3 +318,16 @@
   .pn-rm-c{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;}
   .pn-rm-c button{height:28px;border:0;border-radius:6px;cursor:pointer;padding:0;background:color-mix(in srgb,var(--pn-tx) 7%,transparent);position:relative;}
   .pn-rm-c button::before{content:"";position:absolute;inset:0;border-radius:6px;background:var(--c);opacity:var(--a);}
+
+  /* Вхідні, пакет 2: чіп «Ціль» у підписі справи і розділ «Відпущені» */
+  .pn-ib-gb{border:0;background:transparent;padding:0;font:inherit;font-weight:650;color:var(--pn-tx);cursor:pointer;text-decoration:underline;text-decoration-color:var(--pn-tx3);text-underline-offset:3px;min-height:24px;}
+  .pn-ib-gb.none{color:var(--pn-acc);text-decoration:none;}
+  .pn-rel{border-radius:18px;padding:4px 14px;margin-top:12px;}
+  .pn-rel summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
+  .pn-rel-h{font-size:12px;line-height:1.4;color:var(--pn-tx3);margin:0 0 6px;}
+  .pn-rel-r{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;}
+  .pn-rel-r+.pn-rel-r{border-top:1px solid var(--pn-sep);}
+  .pn-rel-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .pn-rel-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pn-rel-t small{font-size:12px;color:var(--pn-tx3);}
+  .pn-rel-r button{flex:none;min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 12px;font-size:13px;font-weight:650;color:var(--pn-tx);cursor:pointer;}

@@ -1422,6 +1422,95 @@
       }
     };
 
+    /* ══ Вхідні, пакет 2 (09.12.2026): «Ціль» для справи + архів «Відпущені» на 7 днів ══
+       plan.link — привʼязати справу чи блок до цілі (або прибрати ціль). plan.release — відпустити: справа
+       не видаляється, а лягає в planner.released на 7 днів; plan.unrelease — повернути. Нове поле planner.released
+       необовʼязкове; чистимо його лише тоді, коли людина сама щось відпускає (не при старті). */
+    const caRelDays=7;
+    const caRelCut=()=>ymdLocal(new Date(Date.now()-caRelDays*864e5));
+    function caReinsert(q,r){   // повернути запис на його місце; false — такий id уже є
+      const id=caSid(r.x);
+      if(r.k==='t'){ if(!Array.isArray(q.tasks)) q.tasks=[]; if(q.tasks.some(x=>x&&caSid(x)===id)) return false; q.tasks.splice(Math.min(+r.i||0,q.tasks.length),0,r.x); return true; }
+      if(Object.keys(q.blocksByDay||{}).some(d=>Array.isArray(q.blocksByDay[d])&&q.blocksByDay[d].some(x=>x&&caSid(x)===id))) return false;   // такий id уже є в якомусь дні
+      const L=plBlocksFor(r.ds); L.splice(Math.min(+r.i||0,L.length),0,r.x); return true;
+    }
+    ACTIONS['plan.link']={
+      id:'plan.link', fields:{ds:'YYYY-MM-DD', blockId:'id', goalId:'id|""'}, keys:['goals_data'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        const gid=(inp.goalId==null||inp.goalId==='')?'':String(inp.goalId); let g=null;
+        if(gid){ g=jnGoalById(gid); if(!g) return {why:caT('noGoal')}; }
+        if(f.kind==='b'&&f.x.link){   // блок привʼязаний до кроку цілі, конверта чи звички: його звʼязок має додаткові поля (stepId, envId, amount…) — не чіпаємо
+          const L=f.x.link, extra=Object.keys(L).filter(k=>k!=='type'&&k!=='goalId'&&k!=='goalName');
+          if(L.type==='habit'||L.type==='fin'||extra.length) return {why:caL('Цю справу привʼязано до кроку цілі чи до грошей — ціль змінюють там, а не тут','This entry is tied to a goal step or to money — change the goal there, not here')};
+        }
+        return {val:{kind:f.kind, ds:inp.ds, bid:caSid(f.x), t:String(f.x.t||''), gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
+      },
+      say(v){ return v.gid?caL('Привʼязати «'+caFlowTxt(v.t,60)+'» до цілі «'+caFlowTxt(v.gname,40)+'»','Link “'+caFlowTxt(v.t,60)+'” to goal “'+caFlowTxt(v.gname,40)+'”')
+                          :caL('Прибрати ціль зі справи «'+caFlowTxt(v.t,60)+'»','Remove the goal from “'+caFlowTxt(v.t,60)+'”'); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
+        const x=f.x; let was;
+        if(v.kind==='t'){ was={goalId:x.goalId}; if(v.gid) x.goalId=v.gid; else delete x.goalId; }
+        else {
+          was={link:x.link?JSON.parse(JSON.stringify(x.link)):undefined, tag:x.tag};
+          if(v.gid){ const type=(x.link&&x.link.type&&x.link.type!=='habit')?x.link.type:'goalstep';
+            x.link={type, goalId:v.gid, goalName:v.gname}; try{ x.tag=plLinkTag(x.link)||''; }catch(_){} }
+          else { delete x.link; x.tag=''; }
+        }
+        saveGoals(); caPlanFresh();
+        return { msg:v.gid?caL('«'+caOne(v.t)+'» — ціль «'+caOne(v.gname)+'»','“'+caOne(v.t)+'” — goal “'+caOne(v.gname)+'”'):caL('Ціль прибрано зі справи «'+caOne(v.t)+'»','Goal removed from “'+caOne(v.t)+'”'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=caPlanFind(v.ds,v.bid); if(!q||q.kind!==v.kind) return; const y=q.x;
+            if(v.kind==='t'){ if(was.goalId===undefined) delete y.goalId; else y.goalId=was.goalId; }
+            else { if(was.link===undefined) delete y.link; else y.link=was.link; y.tag=was.tag===undefined?'':was.tag; }
+            saveGoals(); caPlanFresh(); } };
+      }
+    };
+    ACTIONS['plan.release']={
+      id:'plan.release', fields:{ds:'YYYY-MM-DD', blockId:'id'}, keys:['goals_data'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        if(f.x.done) return {why:caL('Виконане не відпускають','A done entry cannot be released')};
+        if(f.kind==='b'&&f.x.fromRecur) return {why:caL('Це повтор із шаблону — його прибирають у Планері вручну, інакше він зʼявиться знову','This repeats from a template — remove it in the Planner by hand, or it comes back')};
+        return {val:{kind:f.kind, ds:inp.ds, bid:caSid(f.x), t:String(f.x.t||'')}};
+      },
+      say(v){ return caL('Відпустити «'+caFlowTxt(v.t,80)+'» (на '+caRelDays+' днів у «Відпущених»)','Let go of “'+caFlowTxt(v.t,80)+'” (kept '+caRelDays+' days in “Let go”)'); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind||f.x.done) throw new Error(caL('Запис змінився — нічого не відпущено','The entry changed — nothing released'));
+        const p=plData(), x=f.x, i=f.i;
+        if(!Array.isArray(p.released)) p.released=[];
+        if(v.kind==='b') f.list.splice(f.i,1); else p.tasks.splice(f.i,1);
+        const cut=caRelCut(), td=ymdLocal();
+        p.released=p.released.filter(r=>!(r&&typeof r.at==='string'&&r.at<cut));   // зникають лише явно старіші за 7 днів, і лише тут, коли людина сама відпускає; записи іншої форми не чіпаємо
+        p.released.push({k:v.kind, ds:v.ds, at:td, i, x});
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Відпущено «'+caOne(v.t)+'» — 7 днів можна повернути','Let go of “'+caOne(v.t)+'” — you can bring it back for 7 days'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=plData(), ri=(q.released||[]).findIndex(r=>r&&r.x&&caSid(r.x)===v.bid); if(ri<0) return;
+            const [r]=q.released.splice(ri,1); if(!caReinsert(q,r)) q.released.splice(ri,0,r); saveGoals(); caPlanFresh(); } };
+      }
+    };
+    ACTIONS['plan.unrelease']={
+      id:'plan.unrelease', fields:{blockId:'id'}, keys:['goals_data'],
+      check(inp){
+        const id=String(inp.blockId==null?'':inp.blockId), r=(plData().released||[]).find(x=>x&&x.x&&caSid(x.x)===id);
+        if(!id||!r) return {why:caL('Цього вже нема серед відпущених','It is no longer among the released')};
+        if(typeof r.at!=='string'||r.at<caRelCut()) return {why:caL('Минуло понад '+caRelDays+' днів — повернути вже не можна','More than '+caRelDays+' days passed — it cannot be brought back')};
+        if(r.k==='b'){ const x=r.x, busy=(+x.endH>+x.h)?caBusy(r.ds,+x.h,+x.endH,''):[]; if(busy.length) return {why:caBusyWhy(busy)}; }
+        return {val:{bid:id, t:String(r.x.t||'')}};
+      },
+      say(v){ return caL('Повернути «'+caFlowTxt(v.t,80)+'» із відпущених','Bring “'+caFlowTxt(v.t,80)+'” back from released'); },
+      run(v){
+        const q=plData(), ri=(q.released||[]).findIndex(r=>r&&r.x&&caSid(r.x)===v.bid); if(ri<0) throw new Error(caL('Цього вже нема серед відпущених','It is no longer among the released'));
+        const [r]=q.released.splice(ri,1); if(!caReinsert(q,r)){ q.released.splice(ri,0,r); throw new Error(caL('Такий запис уже є в Плані','That entry is already in the Planner')); }
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Повернено «'+caOne(v.t)+'»','Brought back “'+caOne(v.t)+'”'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const w=plData(); const L=r.k==='t'?(w.tasks||[]):((w.blocksByDay||{})[r.ds]||[]);
+            const j=L.findIndex(x=>x&&caSid(x)===v.bid); if(j<0) return; L.splice(j,1); if(!Array.isArray(w.released)) w.released=[]; w.released.splice(Math.min(ri,w.released.length),0,r); saveGoals(); caPlanFresh(); } };
+      }
+    };
+
     /* ══ Етап 3 побажань Claude (06.12.2026): конверти, рахунки, переказ ══
        Ті самі обʼєкти, що пишуть кнопки Гаманця: newEnvelope і шторка конверта (08-finance.js), wlAccAdd (46-wallet.js),
        accTransfer (08-finance.js), конверт цілі mrEnv/mrDeposit (57-my-plan.js). */

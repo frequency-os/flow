@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 53302 |
+| Рядків JS | 53421 |
 | Файлів CSS | 58 |
-| Рядків CSS | 13929 |
-| Сутностей верхнього рівня | 4179 |
+| Рядків CSS | 13942 |
+| Сутностей верхнього рівня | 4186 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
 ## Файли JS
@@ -92,12 +92,12 @@
 | `src/scripts/core/57-core.js` | 179 | 17 |
 | `src/scripts/core/57-my-plan.js` | 372 | 35 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
-| `src/scripts/core/60-core-actions.js` | 1820 | 69 |
+| `src/scripts/core/60-core-actions.js` | 1909 | 72 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
 | `src/scripts/core/62-block-store.js` | 221 | 28 |
 | `src/scripts/core/63-widget-sheet.js` | 385 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
-| `src/scripts/core/65-plan.js` | 634 | 83 |
+| `src/scripts/core/65-plan.js` | 664 | 87 |
 | `src/scripts/core/66-year-planner.js` | 1240 | 138 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
@@ -201,7 +201,7 @@
 | `src/styles/core/39-folder-canvas.css` | 43 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 200 | 0 |
-| `src/styles/core/42-plan.css` | 320 | 2 |
+| `src/styles/core/42-plan.css` | 333 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 279 | 0 |
@@ -3398,7 +3398,7 @@
 | `moodToDiary` | функція | `src/scripts/core/58-moods.js:297` |
 | `moodSheet` | функція | `src/scripts/core/58-moods.js:310` |
 
-### `src/scripts/core/60-core-actions.js` — 69 сутностей
+### `src/scripts/core/60-core-actions.js` — 72 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3463,14 +3463,17 @@
 | `caDayOk` | функція | `src/scripts/core/60-core-actions.js:1267` |
 | `caPlanFind` | функція | `src/scripts/core/60-core-actions.js:1269` |
 | `caRemind` | функція | `src/scripts/core/60-core-actions.js:1278` |
-| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1428` |
-| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1429` |
-| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1430` |
-| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1431` |
-| `listeners` | масив | `src/scripts/core/60-core-actions.js:1774` |
-| `notify` | функція | `src/scripts/core/60-core-actions.js:1776` |
-| `run` | функція | `src/scripts/core/60-core-actions.js:1778` |
-| `C` | значення | `src/scripts/core/60-core-actions.js:1806` |
+| `caRelDays` | значення | `src/scripts/core/60-core-actions.js:1429` |
+| `caRelCut` | функція | `src/scripts/core/60-core-actions.js:1430` |
+| `caReinsert` | функція | `src/scripts/core/60-core-actions.js:1431` |
+| `caWalletOk` | функція | `src/scripts/core/60-core-actions.js:1517` |
+| `caEnv` | функція | `src/scripts/core/60-core-actions.js:1518` |
+| `caEnvName` | функція | `src/scripts/core/60-core-actions.js:1519` |
+| `caEnvCurs` | функція | `src/scripts/core/60-core-actions.js:1520` |
+| `listeners` | масив | `src/scripts/core/60-core-actions.js:1863` |
+| `notify` | функція | `src/scripts/core/60-core-actions.js:1865` |
+| `run` | функція | `src/scripts/core/60-core-actions.js:1867` |
+| `C` | значення | `src/scripts/core/60-core-actions.js:1895` |
 
 ### `src/scripts/core/61-folder-canvas.js` — 15 сутностей
 
@@ -3580,7 +3583,7 @@
 | `txLead` | функція | `src/scripts/core/64-rich-text.js:149` |
 | `txChipCard` | функція | `src/scripts/core/64-rich-text.js:156` |
 
-### `src/scripts/core/65-plan.js` — 83 сутностей
+### `src/scripts/core/65-plan.js` — 87 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3644,29 +3647,33 @@
 | `pnInboxList` | функція | `src/scripts/core/65-plan.js:388` |
 | `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:392` |
 | `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:393` |
-| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:398` |
-| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:405` |
-| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:414` |
-| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:422` |
-| `pnStrip` | функція | `src/scripts/core/65-plan.js:428` |
-| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:433` |
-| `pnCapLine` | функція | `src/scripts/core/65-plan.js:438` |
-| `pnRender` | функція | `src/scripts/core/65-plan.js:446` |
-| `pnSave` | функція | `src/scripts/core/65-plan.js:476` |
-| `pnSplit` | функція | `src/scripts/core/65-plan.js:477` |
-| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:478` |
-| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:484` |
-| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:490` |
-| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:497` |
-| `pnOpen` | функція | `src/scripts/core/65-plan.js:503` |
-| `pnAddTask` | функція | `src/scripts/core/65-plan.js:521` |
-| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:529` |
-| `pnBind` | функція | `src/scripts/core/65-plan.js:533` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:605` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:606` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:609` |
-| `goPlanAt` | функція | `src/scripts/core/65-plan.js:618` |
-| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:633` |
+| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:399` |
+| `pnRelList` | функція | `src/scripts/core/65-plan.js:407` |
+| `pnRelHTML` | функція | `src/scripts/core/65-plan.js:412` |
+| `pnInboxLink` | функція | `src/scripts/core/65-plan.js:419` |
+| `pnInboxGoalSheet` | функція | `src/scripts/core/65-plan.js:424` |
+| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:432` |
+| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:441` |
+| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:449` |
+| `pnStrip` | функція | `src/scripts/core/65-plan.js:455` |
+| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:460` |
+| `pnCapLine` | функція | `src/scripts/core/65-plan.js:465` |
+| `pnRender` | функція | `src/scripts/core/65-plan.js:473` |
+| `pnSave` | функція | `src/scripts/core/65-plan.js:503` |
+| `pnSplit` | функція | `src/scripts/core/65-plan.js:504` |
+| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:505` |
+| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:511` |
+| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:517` |
+| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:524` |
+| `pnOpen` | функція | `src/scripts/core/65-plan.js:530` |
+| `pnAddTask` | функція | `src/scripts/core/65-plan.js:548` |
+| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:556` |
+| `pnBind` | функція | `src/scripts/core/65-plan.js:560` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:635` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:636` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:639` |
+| `goPlanAt` | функція | `src/scripts/core/65-plan.js:648` |
+| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:663` |
 
 ### `src/scripts/core/66-year-planner.js` — 138 сутностей
 

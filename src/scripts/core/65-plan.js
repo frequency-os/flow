@@ -23,7 +23,7 @@
       inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
       inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
       inboxBack:'Планер',inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDone:'Зроблено',inboxAllToday:'Усе на сьогодні',inboxMoved:n=>'На сьогодні перенесено: '+n,inboxSkipped:n=>' · не вийшло: '+n,inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
-      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
+      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxPickGoal:'Ціль ›',inboxGoalQ:'До якої цілі ця справа?',inboxNoGoals:'Ще нема цілей — створи першу в «Моїх цілях».',inboxRel:'Відпущені',inboxRelHint:'Відпущене лежить тут 7 днів — можна повернути.',inboxRestore:'Повернути',inboxRelLeft:n=>n<=0?'сьогодні востаннє':'ще '+n+' '+pluralUk(n,'день','дні','днів'),inboxEmptyIn:'Спершу напиши, що записати',
       inboxAge:n=>n<=0?'сьогодні':n>=pnInboxOld()?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
@@ -42,7 +42,7 @@
       inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
       inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
       inboxBack:'Planner',inboxToday:'Today',inboxTom:'Tomorrow',inboxDone:'Done',inboxAllToday:'All to today',inboxMoved:n=>'Moved to today: '+n,inboxSkipped:n=>' · failed: '+n,inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
-      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
+      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxPickGoal:'Goal ›',inboxGoalQ:'Which goal is this for?',inboxNoGoals:'No goals yet — create one in My goals.',inboxRel:'Let go',inboxRelHint:'Things you let go stay here for 7 days — you can bring them back.',inboxRestore:'Bring back',inboxRelLeft:n=>n<=0?'last day':n+(n===1?' day':' days')+' left',inboxEmptyIn:'Write something first',
       inboxAge:n=>n<=0?'today':n>=pnInboxOld()?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
@@ -384,7 +384,7 @@
   /* ─── Вхідні (07.12.2026) ───
      НІЧОГО НЕ ПЕРЕНОСИМО при старті: «Вхідні» = прострочені справи й блоки (їх уже рахує nwOverdue, 78-now.js)
      плюс справи, швидко записані сюди (inbox:true, без дати). Пишемо лише після дії людини, через ядро:
-     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.remove (обидва з «Скасувати»). */
+     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.release (архів на 7 днів), «Ціль» — plan.link (усі з «Скасувати»). */
   function pnInboxList(){
     let L=[]; try{ L=(typeof nwOverdue==='function'?nwOverdue():[]).slice(); }catch(e){ console.error('pnInboxList',e); }
     return L.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);   // найстаріші зверху
@@ -393,14 +393,41 @@
   function pnInboxGoal(x){
     const r=x.ref||{}, gid=x.kind==='b'?(r.link&&r.link.goalId):r.goalId; let g=null;
     try{ g=gid!=null&&gid!==''&&typeof jnGoalById==='function'?jnGoalById(gid):null; }catch(_){}
-    return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
+    const lk=x.kind==='b'&&r.link?r.link:null, locked=!!(lk&&(lk.type==='habit'||lk.type==='fin'||Object.keys(lk).some(k=>k!=='type'&&k!=='goalId'&&k!=='goalName')));   // привʼязка до кроку чи грошей — ціль тут не міняють
+    return {has:!!(g&&g.name), locked, name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
   }
   function pnInboxRow(x){
     const n=pnDaysBetween(x.ds,pnToday()), old=n>=pnInboxOld(), g=pnInboxGoal(x);
     return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
       <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
-      <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
+      <small class="pn-ib-s">${g.locked?`<span>${esc(g.name)}</span>`:`<button class="pn-ib-gb${g.has?'':' none'}" data-pnib="goal">${esc(g.has?g.name:pnT('inboxPickGoal'))}</button>`} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
       <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="ok" data-pnib="done" aria-label="${esc(pnT('inboxDone')+': '+x.t)}">✓</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
+  }
+  /* Відпущені: planner.released, лишаються 7 днів. Показуємо лише свіжі; чистить їх дія plan.release. */
+  function pnRelList(){
+    let L=[]; try{ L=plData().released; }catch(_){}
+    const cut=pnAdd(pnToday(),-7); if(!Array.isArray(L)) return [];
+    return L.filter(r=>r&&r.x&&r.x.id!=null&&typeof r.at==='string'&&r.at>=cut).sort((a,b)=>a.at<b.at?1:-1);
+  }
+  function pnRelHTML(){
+    const L=pnRelList(); if(!L.length) return '';
+    const td=pnToday();
+    return `<details class="pn-rel pn-glass"><summary>${esc(pnT('inboxRel'))} · ${L.length}</summary><p class="pn-rel-h">${esc(pnT('inboxRelHint'))}</p>`+L.map(r=>{
+      const left=7-pnDaysBetween(r.at,td);
+      return `<div class="pn-rel-r" data-pnrelrow="${esc(String(r.x.id))}"><span class="pn-rel-t"><b>${esc(String(r.x.t||''))}</b><small>${esc(pnT('inboxRelLeft')(left))}</small></span><button data-pnrel>${esc(pnT('inboxRestore'))}</button></div>`; }).join('')+`</details>`;
+  }
+  function pnInboxLink(row,gid){
+    if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+    const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
+    Promise.resolve(window.Core.run('plan.link',{ds,blockId:id,goalId:gid})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
+  }
+  function pnInboxGoalSheet(row){
+    const goals=(goalsData.goals||[]).filter(g=>g&&g.name&&(typeof jnStatus!=='function'||jnStatus(g)!=='archive'));
+    if(!goals.length){ plToast(pnT('inboxNoGoals')); return; }
+    const has=!row.querySelector('.pn-ib-gb.none');
+    const items=goals.map(g=>({ic:'target', label:String(g.name), onClick:()=>pnInboxLink(row,String(g.id||g.name))}));
+    if(has) items.push({ic:'x', label:pnT('inboxNoGoal'), onClick:()=>pnInboxLink(row,'')});
+    actionSheet({title:pnT('inboxGoalQ'), sub:(row.querySelector('.pn-ib-t b')||{}).textContent||'', items, cancel:pnLang()==='en'?'Cancel':'Скасувати'});
   }
   function pnInboxHTML(){
     const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=pnInboxOld()), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<pnInboxOld());
@@ -409,7 +436,7 @@
     if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
     if(fresh.length) list+=`<div class="pn-ib-g">${esc(pnT('inboxNew'))}</div>`+fresh.map(pnInboxRow).join('');
     if(!L.length) list=`<div class="pn-empty pn-glass pn-ib-empty"><b>${esc(pnT('inboxEmpty'))}</b><span>${esc(pnT('inboxEmptySub'))}</span></div>`;
-    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div><p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
+    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div>${pnRelHTML()}<p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
   }
   function pnInboxAdd(v){
     v=String(v||'').trim().slice(0,200);
@@ -422,7 +449,7 @@
   function pnInboxAct(act,row,toDs){
     if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
     const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
-    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):act==='done'?window.Core.run('plan.done',{ds,blockId:id,done:true}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
+    const run=act==='drop'?window.Core.run('plan.release',{ds,blockId:id}):act==='done'?window.Core.run('plan.done',{ds,blockId:id,done:true}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
     Promise.resolve(run).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
   }
   function pnStrip(){
@@ -568,6 +595,7 @@
       else if(a==='tom') pnInboxAct('edit',row,pnAdd(pnToday(),1));
       else if(a==='drop') pnInboxAct('drop',row);
       else if(a==='done') pnInboxAct('done',row);
+      else if(a==='goal') pnInboxGoalSheet(row);
       else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
         try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
     on('[data-pnibtoday]',async el=>{ if(el.disabled) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
@@ -578,6 +606,8 @@
         if(r&&r.ok) ok++; else bad++; }
       try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad):'')); }catch(_){}
       pnRender(); });
+    on('[data-pnrel]',el=>{ const row=el.closest('[data-pnrelrow]'); if(!row) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      Promise.resolve(window.Core.run('plan.unrelease',{blockId:row.dataset.pnrelrow})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{}); });
     on('[data-pnibadd]',()=>{ const i=document.getElementById('pnIbIn'); pnInboxAdd(i?i.value:''); });
     { const i=c.querySelector('#pnIbIn'); if(i) i.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); pnInboxAdd(i.value); } }); }
     on('[data-pnview]',el=>{ pnView=el.dataset.pnview; pnRemember(); pnRender(); pnTop(); });
