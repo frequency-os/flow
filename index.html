@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1034-a79ff33';
+  var BUILD='2026-12-09-1056-e7fce19';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -5932,6 +5932,12 @@
   html.t-light .aiscr .ai-slash button{color:#1a1f2e;}
   html.t-light .aiscr .ai-slash small{color:#666e8c;}
   .ai-in{display:flex;gap:8px;align-items:center}
+  /* диктовка (14a-voice.js, 09.12.2026): підказка над полем, «＋» ховаємо, поле — акцентною рамкою */
+  .ai-in.ai-dict{position:relative}
+  .ai-in.ai-dict::before{content:attr(data-st);position:absolute;left:4px;bottom:calc(100% + 6px);font-size:12px;font-weight:700;color:var(--muted,#8a8fa8);pointer-events:none}
+  .ai-in.ai-dict #aiPlusBtn{display:none}
+  .aiscr .ai-in.ai-dict input{border-color:var(--accent,#5b54e0)}
+  .ai-mic:disabled{opacity:.55;cursor:default}
   .ai-mic{width:44px;height:44px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;cursor:pointer;color:#c3cbff;
     background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11)}
   .ai-in input{flex:1;border-radius:16px;padding:12px 14px;color:#f4f5ff;
@@ -10547,6 +10553,19 @@
   .pn-rm-c{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;}
   .pn-rm-c button{height:28px;border:0;border-radius:6px;cursor:pointer;padding:0;background:color-mix(in srgb,var(--pn-tx) 7%,transparent);position:relative;}
   .pn-rm-c button::before{content:"";position:absolute;inset:0;border-radius:6px;background:var(--c);opacity:var(--a);}
+
+  /* Вхідні, пакет 2: чіп «Ціль» у підписі справи і розділ «Відпущені» */
+  .pn-ib-gb{border:0;background:transparent;padding:0;font:inherit;font-weight:650;color:var(--pn-tx);cursor:pointer;text-decoration:underline;text-decoration-color:var(--pn-tx3);text-underline-offset:3px;min-height:24px;}
+  .pn-ib-gb.none{color:var(--pn-acc);text-decoration:none;}
+  .pn-rel{border-radius:18px;padding:4px 14px;margin-top:12px;}
+  .pn-rel summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:650;color:var(--pn-tx2);cursor:pointer;}
+  .pn-rel-h{font-size:12px;line-height:1.4;color:var(--pn-tx3);margin:0 0 6px;}
+  .pn-rel-r{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;}
+  .pn-rel-r+.pn-rel-r{border-top:1px solid var(--pn-sep);}
+  .pn-rel-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .pn-rel-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pn-rel-t small{font-size:12px;color:var(--pn-tx3);}
+  .pn-rel-r button{flex:none;min-height:40px;border:1px solid var(--pn-cbd);background:var(--pn-card);border-radius:12px;padding:0 12px;font-size:13px;font-weight:650;color:var(--pn-tx);cursor:pointer;}
   /* ════════ «Мій рік» — планер із Карти бажань (66-year-planner.js, 22.11.2026) ════════
      Вигляд Н1 «Герой цілі» (етап 6): яскраве одне — фото мрії в героях; пігулки, плитки, дорога й Флоу — тихі, на токенах.
      Телефон — одна колонка; ≥1024px — дві: ліворуч герой і плитки, праворуч темп, трекери, тиждень, дорога. */
@@ -25456,6 +25475,196 @@
     const sched=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=null; fcCheckOverlap(); }); };
     window.addEventListener('resize', sched);
   })();
+  /* ═══════════ Голос: одна диктовка на весь застосунок (14a-voice.js, 09.12.2026) ═══════════
+     Рішення Ярослава 09.12 (варіант А): живий текст дає розпізнавач самого телефона —
+     у Safari це диктовка Apple (webkitSpeechRecognition, uk-UA / en-US). Слова видно, поки
+     людина говорить; кінець — кнопка ✓, а НЕ «1,7 с тиші», як у старому острівці.
+     Якщо паралельно вдалось записати аудіо — після ✓ Whisper (воркер /transcribe) тихо
+     уточнює текст; не вдалось чи Whisper мовчить — лишається текст Safari.
+     Запасний шлях (Mac-застосунок на Electron, де розпізнавач Chromium без ключа Google
+     не працює; старі браузери; помилка розпізнавача): запис → ✓ → Whisper.
+     Модуль нічого не пише в сховище — лише повертає текст тому, хто покликав.
+     Перший користувач — поле чату Спарка (15-flow-spot.js, aiMicToggle).
+
+     Voice.dictate({onText, onState, onDone, onError}) → {stop(), cancel()}
+       onText(text)   — живий текст (уся фраза від початку запису), кожне оновлення;
+       onState(s)     — 'listen' | 'refine' | 'idle';
+       onDone(text)   — остаточний текст (може бути порожній);
+       onError(msg)   — зрозуміле людині пояснення. */
+
+  (function(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    const IS_DESKTOP = !!window.flowDesktop || /Electron/i.test(navigator.userAgent || '');
+    const LIVE_OK = !!SR && !IS_DESKTOP;
+    // чи дозволяє пристрій писати аудіо паралельно з розпізнаванням: '0' — ні (запамʼятали з минулого разу)
+    const PAR_KEY = 'voice_par';
+
+    function vLang(){ try{ return (window.flowLang && window.flowLang()) === 'en' ? 'en' : 'uk'; }catch(_){ return 'uk'; } }
+    function vLS(k, v){ try{ if(v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(_){ return ''; } }
+    function denyMsg(){ try{ return typeof micDenyMsg === 'function' ? micDenyMsg() : '🎙 Немає доступу до мікрофона'; }catch(_){ return '🎙 Немає доступу до мікрофона'; } }
+
+    let cur = null;   // одна диктовка за раз
+
+    function dictate(o){
+      o = o || {};
+      if(cur) cur.cancel();
+      const S = {
+        live: LIVE_OK && o.live !== false,
+        text: '',            // підтверджені шматки фраз (Safari після паузи починає нову)
+        interim: '',
+        rec: null, stream: null, mrec: null, chunks: [], mime: '',
+        stopping: false, done: false, restarts: 0
+      };
+      const emit = (fn, ...a) => { try{ if(typeof o[fn] === 'function') o[fn](...a); }catch(err){ console.error('voice '+fn, err); } };
+      const full = () => (S.text + (S.interim ? (S.text ? ' ' : '') + S.interim : '')).replace(/\s+/g, ' ').trim();
+
+      function releaseMic(){
+        try{ if(S.stream) S.stream.getTracks().forEach(t => t.stop()); }catch(_){}
+        S.stream = null;
+      }
+      function wakeResume(){ try{ if(window.__fdWake) window.__fdWake.resume(); }catch(_){} }
+      function finish(text){
+        if(S.done) return; S.done = true;
+        releaseMic(); if(cur === api) cur = null;
+        emit('onState', 'idle'); emit('onDone', String(text || '').trim());
+        wakeResume();
+      }
+
+      /* ── аудіо для Whisper (у живому режимі — лише якщо пристрій дозволяє) ── */
+      async function startRecorder(){
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') return false;
+        S.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        S.mime = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4'
+          : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        S.mrec = new MediaRecorder(S.stream, S.mime ? { mimeType: S.mime } : undefined);
+        S.mrec.ondataavailable = e => { if(e.data && e.data.size) S.chunks.push(e.data); };
+        S.mrec.start();
+        return true;
+      }
+      function stopRecorder(){
+        return new Promise(res => {
+          const m = S.mrec; S.mrec = null;
+          if(!m || m.state === 'inactive'){ res(null); return; }
+          m.onstop = () => res(new Blob(S.chunks, { type: m.mimeType || S.mime || 'audio/mp4' }));
+          try{ m.stop(); }catch(_){ res(null); }
+        });
+      }
+      async function whisper(blob, quiet){
+        if(!blob || blob.size < 1200 || typeof window.__flowTranscribe !== 'function') return '';
+        try{ return String(await window.__flowTranscribe(blob, { quiet, lang: vLang() }) || '').trim(); }catch(_){ return ''; }
+      }
+
+      /* ── живий розпізнавач Safari ── */
+      function startLive(){
+        if(S.done) return;   // скасували, поки iOS питав дозвіл на мікрофон
+        const r = new SR();
+        S.rec = r;
+        r.lang = vLang() === 'en' ? 'en-US' : 'uk-UA';
+        r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+        r.onresult = e => {
+          let fin = '', inter = '';
+          for(let i = e.resultIndex; i < e.results.length; i++){
+            const t = e.results[i][0] ? e.results[i][0].transcript : '';
+            if(e.results[i].isFinal) fin += t; else inter += t;
+          }
+          if(fin) S.text = (S.text + ' ' + fin).trim();
+          S.interim = inter.trim();
+          emit('onText', full());
+        };
+        r.onerror = e => {
+          const er = e && e.error;
+          if(er === 'no-speech' || er === 'aborted') return;   // тиша — не помилка: чекаємо ✓
+          if(er === 'not-allowed'){ S.stopping = true; emit('onError', denyMsg()); cancel(); return; }
+          // мікрофон зайнятий паралельним записом — більше не пробуємо писати разом
+          if(er === 'audio-capture' && S.mrec){ vLS(PAR_KEY, '0'); stopRecorder(); releaseMic(); return; }
+          // розпізнавач недоступний (мережа, сервіс) і ще нічого не почули → запасний шлях
+          if(!full() && !S.stopping){ S.live = false; try{ r.onend = null; r.abort(); }catch(_){}
+            if(S.mrec) emit('onState', 'listen');   // паралельний запис уже йде — він і стане запасним
+            else startFallback().catch(() => { emit('onError', denyMsg()); cancel(); }); }
+        };
+        r.onend = () => {
+          if(S.done || !S.live) return;
+          if(S.stopping){ afterLiveStop(); return; }
+          // Safari сам закінчує після паузи — продовжуємо слухати, доки людина не натисне ✓
+          if(S.interim){ S.text = (S.text + ' ' + S.interim).trim(); S.interim = ''; }
+          if(++S.restarts > 60){ stop(); return; }
+          try{ r.start(); }catch(_){ setTimeout(() => { try{ if(!S.done && !S.stopping) r.start(); }catch(_){} }, 250); }
+        };
+        r.start();
+      }
+      async function afterLiveStop(){
+        if(S.after) return; S.after = true;
+        if(S.interim){ S.text = (S.text + ' ' + S.interim).trim(); S.interim = ''; }
+        const live = full();
+        const blob = await stopRecorder(); releaseMic();
+        if(!blob){ finish(live); return; }
+        emit('onState', 'refine');
+        const w = await whisper(blob, true);
+        finish(w || live);
+      }
+
+      /* ── запасний шлях: лише запис, текст після ✓ ── */
+      async function startFallback(){
+        if(!(await startRecorder())) throw new Error('no recorder');
+        if(S.done){ abandon(); return; }   // скасували, поки iOS питав дозвіл
+        emit('onState', 'listen');
+      }
+
+      // запис, що встиг стартувати вже після скасування — гасимо і відпускаємо мікрофон
+      function abandon(){
+        try{ if(S.mrec && S.mrec.state !== 'inactive') S.mrec.stop(); }catch(_){}
+        S.mrec = null; releaseMic();
+      }
+      function stop(){
+        if(S.done || S.stopping) return;
+        S.stopping = true;
+        if(S.live && S.rec){
+          try{ S.rec.stop(); }catch(_){ afterLiveStop(); return; }
+          setTimeout(() => { if(!S.done) afterLiveStop(); }, 1500);   // Safari інколи не кличе onend — не зависаємо
+          return;
+        }
+        (async () => {
+          const blob = await stopRecorder(); releaseMic();
+          if(!blob || blob.size < 1200){ emit('onError', '🎙 Занадто коротко — спробуй ще'); finish(''); return; }
+          emit('onState', 'refine');
+          const t = await whisper(blob, false);
+          if(!t) emit('onError', '🎙 Не розчув — скажи ще раз');
+          finish(t);
+        })();
+      }
+      function cancel(){
+        if(S.done) return;
+        S.stopping = true;
+        try{ if(S.rec){ S.rec.onend = null; S.rec.abort(); } }catch(_){}
+        try{ if(S.mrec && S.mrec.state !== 'inactive') S.mrec.stop(); }catch(_){}
+        S.mrec = null;
+        finish('');
+      }
+      const api = { stop, cancel, get live(){ return S.live; }, get text(){ return full(); } };
+      cur = api;
+
+      try{ if(window.__fdWake) window.__fdWake.pause(); }catch(_){}   // «виклик голосом» не слухає разом із диктовкою
+      (async () => {
+        try{
+          if(S.live){
+            if(vLS(PAR_KEY) !== '0'){ try{ await startRecorder(); }catch(_){ releaseMic(); S.mrec = null; } }
+            if(S.done){ abandon(); return; }   // скасували, поки iOS питав дозвіл на мікрофон — нічого не вмикаємо
+            startLive();
+            emit('onState', 'listen');
+          } else await startFallback();
+        }catch(err){
+          console.error('voice start', err);
+          emit('onError', denyMsg()); cancel();
+        }
+      })();
+      return api;
+    }
+
+    // диктовка не пише у фоні: згорнули застосунок — зупиняємо, текст, що вже почули, лишається
+    document.addEventListener('visibilitychange', () => { if(document.hidden && cur) cur.stop(); });
+
+    window.Voice = { dictate, liveSupported: LIVE_OK, active: () => !!cur };
+  })();
   /* ════════ ФЛОУ-СПОТ: міні-простір поверх поточного екрана ════════ */
   let spotRec=null;
   function spotCtx(){
@@ -25691,6 +25900,7 @@
     window.__aiHamAct=null; // нове заняття в гамачку при кожному відкритті
   }
   function aiClose(){
+    if(aiDict){ try{ aiDict.cancel(); }catch(_){} aiDict=null; }   // закрили чат — мікрофон вимикаємо одразу (BUGP-2, рецензія 09.12)
     try{ aiThreadExit(); }catch(e){ console.error('aiThreadExit',e); }   // чат зі списку — назад у сховище, загальна — на місце
     let wasMentor=''; try{ wasMentor=aiMentorFk; aiMentorExit(); }catch(e){ console.error('aiMentorExit',e); }   // історія папки — назад у схованку, загальна — на місце
     if(wasMentor) setTimeout(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){}   // рядок «Ментор» у папці — свіжа кількість
@@ -26034,7 +26244,9 @@
     if(!aiVoiceOn) return;
     try{
       if(!('speechSynthesis' in window)) return;
-      let t=String(text||'').replace(/[*_`#>]+/g,'').replace(/https?:\/\/\S+/g,'').trim();
+      // емодзі не читаємо вголос (09.12.2026): «усміхнене обличчя» посеред фрази звучить як робот
+      let t=String(text||'').replace(/[*_`#>]+/g,'').replace(/https?:\/\/\S+/g,'')
+        .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu,' ').replace(/\s{2,}/g,' ').replace(/\s+([,.!?])/g,'$1').trim();
       if(!t) return;
       if(t.length>600) t=t.slice(0,600)+'…';
       speechSynthesis.cancel();
@@ -27135,50 +27347,63 @@
     aiChatSave(); ui.head(); ui.render();
     aiMaybeSummarize();
   }
-  /* ── голос: MediaRecorder → воркер /transcribe → Whisper ── */
-  let aiRec=null;
-  function aiMicUI(on){ const b=document.getElementById('aiMic'); if(b) b.classList.toggle('rec',!!on); }
-  async function aiMicToggle(){
-    aiSpeakStop();
-    if(aiRec){ try{ aiRec.stop(); }catch(_){} return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
-      plToast('🎙 Мікрофон недоступний у цьому середовищі'); return;
-    }
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mime=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4'
-        :(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
-      const chunks=[];
-      aiRec=new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
-      aiRec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-      aiRec.onstop=async()=>{
-        try{ stream.getTracks().forEach(t=>t.stop()); }catch(_){}
-        const type=(aiRec&&aiRec.mimeType)||mime||'audio/mp4';
-        aiRec=null; aiMicUI(false);
-        const blob=new Blob(chunks,{type:type});
-        if(blob.size<1200){ plToast('🎙 Занадто коротко — спробуй ще'); return; }
-        await aiTranscribe(blob);
-      };
-      aiRec.start();
-      aiMicUI(true);
-      plToast('🎙 Говори… тапни мікрофон ще раз, щоб зупинити');
-    }catch(e){
-      console.error('aiMic',e); aiRec=null; aiMicUI(false);
-      plToast(micDenyMsg());
-    }
+  /* ── голос у полі Спарка (09.12.2026, рішення Ярослава — варіант А) ──
+     Диктовка через спільний модуль Voice (14a-voice.js): слова зʼявляються в полі, поки людина
+     говорить; ✓ (та сама кнопка мікрофона) — кінець, ✕ — скасувати. Текст НЕ відправляється сам:
+     людина бачить, виправляє і надсилає. Раніше: запис наосліп → 1,7 с тиші → Whisper → одразу в чат. */
+  let aiDict=null, aiDictBase='';
+  function aiMicUI(st){
+    const b=document.getElementById('aiMic'), row=b&&b.closest('.ai-in'), inp=document.getElementById('aiInput');
+    if(!b||!row) return;
+    const on=st==='listen'||st==='refine';
+    b.classList.toggle('rec',st==='listen');
+    row.classList.toggle('ai-dict',on);
+    row.dataset.st=st==='refine'?'Уточнюю текст…':st==='listen'?'Слухаю… натисни ✓, коли договориш':'';
+    b.innerHTML=st==='listen'?aiIco('check',18):AI_SVG.mic;
+    b.setAttribute('aria-label',st==='listen'?'Готово — зупинити диктовку':'Диктувати');
+    b.disabled=st==='refine';
+    if(inp){ inp.readOnly=on; if(st==='listen'&&!inp.value) inp.placeholder='Говори…'; }
+    let x=document.getElementById('aiDictX');
+    if(on&&!x){
+      x=document.createElement('button'); x.id='aiDictX'; x.className='ai-mic'; x.type='button';
+      x.setAttribute('aria-label','Скасувати диктовку'); x.innerHTML=aiIco('x',17);
+      x.onclick=e=>{ e.stopPropagation(); if(aiDict) aiDict.cancel(); const i=document.getElementById('aiInput'); if(i) i.value=aiDictBase; };
+      row.insertBefore(x,row.firstChild);
+    } else if(!on&&x) x.remove();
   }
-  /* safety-stop: диктовка не має тихо писати у фоні, коли апку згорнули */
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden&&aiRec){
-      try{ plToast('🎙 Диктовку зупинено — застосунок згорнуто'); }catch(_){}
-      try{ aiRec.stop(); }catch(_){}
-    }
-  });
+  function aiMicToggle(){
+    aiSpeakStop();
+    if(aiDict){ aiDict.stop(); return; }
+    if(!window.Voice){ plToast('🎙 Мікрофон недоступний у цьому середовищі'); return; }
+    const inp=document.getElementById('aiInput');
+    aiDictBase=inp?String(inp.value||'').trim():'';
+    const put=t=>{ const i=document.getElementById('aiInput'); if(!i) return;
+      i.value=(aiDictBase&&t?aiDictBase+' ':aiDictBase)+t;
+      try{ i.scrollLeft=i.scrollWidth; }catch(_){} };
+    // без згоди на AI голос не йде ні до Apple/Google (живий розпізнавач), ні до Whisper:
+    // живий шлях вимкнено, а запис піде через aiFetch — там і спитає згоду (рецензія 09.12)
+    const liveOk=!(typeof window.aiAllowed==='function'&&!window.aiAllowed());
+    aiDict=window.Voice.dictate({
+      live:liveOk,
+      onText:put,
+      onState:st=>aiMicUI(st),
+      onError:msg=>{ try{ plToast(msg); }catch(_){} },
+      onDone:t=>{
+        aiDict=null; aiMicUI('idle');
+        const i=document.getElementById('aiInput'); if(!i) return;   // чат уже закрили
+        if(t) put(t);
+        i.placeholder='Напиши '+FLOW_PETS[petCur()].name+'…';
+        try{ i.focus({preventScroll:true}); const n=i.value.length; i.setSelectionRange(n,n); }catch(_){}
+      }
+    });
+  }
   // спільний розпізнавач: blob → текст (base64 JSON у воркер)
   try{ window.__flowTranscribe=aiTranscribeBlob; }catch(_){}
-  async function aiTranscribeBlob(blob){
+  // o.quiet — без підказок (тихе уточнення після живої диктовки); o.lang — 'uk' | 'en'
+  async function aiTranscribeBlob(blob,o){
+    o=o||{}; const say=m=>{ if(!o.quiet) plToast(m); };
     try{
-      plToast('⏳ Розпізнаю…');
+      say('⏳ Розпізнаю…');
       const url=aiEndpoint().replace(/\/+$/,'')+'/transcribe';
       const b64=await new Promise((res,rej)=>{
         const r=new FileReader();
@@ -27187,15 +27412,15 @@
         r.readAsDataURL(blob);
       });
       const res=await aiFetch(url,{method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({audio_b64:b64, mime:blob.type||''})});
+        body:JSON.stringify({audio_b64:b64, mime:blob.type||'', lang:o.lang==='en'?'en':'uk'})});
       let j={}; try{ j=await res.json(); }catch(_){}
-      if(!res.ok){ plToast('⚠️ Розпізнавання: '+((j&&j.error)||('HTTP '+res.status))+' — онови воркер'); return ''; }
+      if(!res.ok){ say('⚠️ Розпізнавання: '+((j&&j.error)||('HTTP '+res.status))+' — онови воркер'); return ''; }
       const t=(j&&j.text||'').trim();
-      if(!t){ plToast('🎙 Не розчув — скажи чіткіше і трохи довше'); return ''; }
+      if(!t){ say('🎙 Не розчув — скажи чіткіше і трохи довше'); return ''; }
       return t;
     }catch(e){
       if(!(e&&e.aiOff)) console.error('aiTranscribeBlob',e);
-      plToast(e&&e.aiOff ? e.message : '⚠️ Транскрипція не вдалась: '+String(e.message||e));
+      say(e&&e.aiOff ? e.message : '⚠️ Транскрипція не вдалась: '+String(e.message||e));
       return '';
     }
   }
@@ -38378,7 +38603,7 @@
       +'Після згоди дещо йде й без окремого прохання: ранковий бриф і тижневий огляд, коли відкриваєш чат, '
       +'оцінка настрою за записами, коли відкриваєш щоденник, і текст нового запису в зошиті щоденника — щоб Флоу заповнив енергію, настрій і теми (лише цей запис, без назви зошита), а раз на день, коли відкриваєш вкладку «Наставник» у Гаманці, — підсумок твоїх грошей за місяць (суми, категорії, конверти, борги, останні витрати), щоб наставник написав, що бачить.</p>'
       +'<p><b>Кому.</b> Моделі Claude від Anthropic — через наш сервер-посередник на Cloudflare '
-      +'(ключ доступу до моделі лежить там, а не в застосунку). Голос: розпізнавання мови — модель Whisper на Cloudflare Workers AI; '
+      +'(ключ доступу до моделі лежить там, а не в застосунку). Голос: розпізнавання мови — модель Whisper на Cloudflare Workers AI, а слова, поки ти говориш у чаті Спарка, розпізнає вбудована диктовка браузера (у Safari — Apple, у Chrome — Google); '
       +'озвучення відповідей — ElevenLabs, запасний — Microsoft Azure Speech. Якщо вони недоступні, говорить системний голос телефона, без мережі.</p>'
       +'<p><b>Навіщо.</b> Тільки щоб відповісти на твоє прохання і зробити дію, яку ти просиш: запис у планер, витрату, запис у щоденник. '
       +'Не для реклами і не на продаж.</p>'
@@ -47291,6 +47516,95 @@
       }
     };
 
+    /* ══ Вхідні, пакет 2 (09.12.2026): «Ціль» для справи + архів «Відпущені» на 7 днів ══
+       plan.link — привʼязати справу чи блок до цілі (або прибрати ціль). plan.release — відпустити: справа
+       не видаляється, а лягає в planner.released на 7 днів; plan.unrelease — повернути. Нове поле planner.released
+       необовʼязкове; чистимо його лише тоді, коли людина сама щось відпускає (не при старті). */
+    const caRelDays=7;
+    const caRelCut=()=>ymdLocal(new Date(Date.now()-caRelDays*864e5));
+    function caReinsert(q,r){   // повернути запис на його місце; false — такий id уже є
+      const id=caSid(r.x);
+      if(r.k==='t'){ if(!Array.isArray(q.tasks)) q.tasks=[]; if(q.tasks.some(x=>x&&caSid(x)===id)) return false; q.tasks.splice(Math.min(+r.i||0,q.tasks.length),0,r.x); return true; }
+      if(Object.keys(q.blocksByDay||{}).some(d=>Array.isArray(q.blocksByDay[d])&&q.blocksByDay[d].some(x=>x&&caSid(x)===id))) return false;   // такий id уже є в якомусь дні
+      const L=plBlocksFor(r.ds); L.splice(Math.min(+r.i||0,L.length),0,r.x); return true;
+    }
+    ACTIONS['plan.link']={
+      id:'plan.link', fields:{ds:'YYYY-MM-DD', blockId:'id', goalId:'id|""'}, keys:['goals_data'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        const gid=(inp.goalId==null||inp.goalId==='')?'':String(inp.goalId); let g=null;
+        if(gid){ g=jnGoalById(gid); if(!g) return {why:caT('noGoal')}; }
+        if(f.kind==='b'&&f.x.link){   // блок привʼязаний до кроку цілі, конверта чи звички: його звʼязок має додаткові поля (stepId, envId, amount…) — не чіпаємо
+          const L=f.x.link, extra=Object.keys(L).filter(k=>k!=='type'&&k!=='goalId'&&k!=='goalName');
+          if(L.type==='habit'||L.type==='fin'||extra.length) return {why:caL('Цю справу привʼязано до кроку цілі чи до грошей — ціль змінюють там, а не тут','This entry is tied to a goal step or to money — change the goal there, not here')};
+        }
+        return {val:{kind:f.kind, ds:inp.ds, bid:caSid(f.x), t:String(f.x.t||''), gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
+      },
+      say(v){ return v.gid?caL('Привʼязати «'+caFlowTxt(v.t,60)+'» до цілі «'+caFlowTxt(v.gname,40)+'»','Link “'+caFlowTxt(v.t,60)+'” to goal “'+caFlowTxt(v.gname,40)+'”')
+                          :caL('Прибрати ціль зі справи «'+caFlowTxt(v.t,60)+'»','Remove the goal from “'+caFlowTxt(v.t,60)+'”'); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind) throw new Error(caL('Запис змінився — нічого не зроблено','The entry changed — nothing done'));
+        const x=f.x; let was;
+        if(v.kind==='t'){ was={goalId:x.goalId}; if(v.gid) x.goalId=v.gid; else delete x.goalId; }
+        else {
+          was={link:x.link?JSON.parse(JSON.stringify(x.link)):undefined, tag:x.tag};
+          if(v.gid){ const type=(x.link&&x.link.type&&x.link.type!=='habit')?x.link.type:'goalstep';
+            x.link={type, goalId:v.gid, goalName:v.gname}; try{ x.tag=plLinkTag(x.link)||''; }catch(_){} }
+          else { delete x.link; x.tag=''; }
+        }
+        saveGoals(); caPlanFresh();
+        return { msg:v.gid?caL('«'+caOne(v.t)+'» — ціль «'+caOne(v.gname)+'»','“'+caOne(v.t)+'” — goal “'+caOne(v.gname)+'”'):caL('Ціль прибрано зі справи «'+caOne(v.t)+'»','Goal removed from “'+caOne(v.t)+'”'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=caPlanFind(v.ds,v.bid); if(!q||q.kind!==v.kind) return; const y=q.x;
+            if(v.kind==='t'){ if(was.goalId===undefined) delete y.goalId; else y.goalId=was.goalId; }
+            else { if(was.link===undefined) delete y.link; else y.link=was.link; y.tag=was.tag===undefined?'':was.tag; }
+            saveGoals(); caPlanFresh(); } };
+      }
+    };
+    ACTIONS['plan.release']={
+      id:'plan.release', fields:{ds:'YYYY-MM-DD', blockId:'id'}, keys:['goals_data'],
+      check(inp){
+        if(!caDayOk(String(inp.ds||''))) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        const f=caPlanFind(inp.ds,inp.blockId); if(!f) return {why:caL('Такого блоку чи справи в Плані нема','No such Planner block or task')};
+        if(f.x.done) return {why:caL('Виконане не відпускають','A done entry cannot be released')};
+        if(f.kind==='b'&&f.x.fromRecur) return {why:caL('Це повтор із шаблону — його прибирають у Планері вручну, інакше він зʼявиться знову','This repeats from a template — remove it in the Planner by hand, or it comes back')};
+        return {val:{kind:f.kind, ds:inp.ds, bid:caSid(f.x), t:String(f.x.t||'')}};
+      },
+      say(v){ return caL('Відпустити «'+caFlowTxt(v.t,80)+'» (на '+caRelDays+' днів у «Відпущених»)','Let go of “'+caFlowTxt(v.t,80)+'” (kept '+caRelDays+' days in “Let go”)'); },
+      run(v){
+        const f=caPlanFind(v.ds,v.bid); if(!f||f.kind!==v.kind||f.x.done) throw new Error(caL('Запис змінився — нічого не відпущено','The entry changed — nothing released'));
+        const p=plData(), x=f.x, i=f.i;
+        if(!Array.isArray(p.released)) p.released=[];
+        if(v.kind==='b') f.list.splice(f.i,1); else p.tasks.splice(f.i,1);
+        const cut=caRelCut(), td=ymdLocal();
+        p.released=p.released.filter(r=>!(r&&typeof r.at==='string'&&r.at<cut));   // зникають лише явно старіші за 7 днів, і лише тут, коли людина сама відпускає; записи іншої форми не чіпаємо
+        p.released.push({k:v.kind, ds:v.ds, at:td, i, x});
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Відпущено «'+caOne(v.t)+'» — 7 днів можна повернути','Let go of “'+caOne(v.t)+'” — you can bring it back for 7 days'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const q=plData(), ri=(q.released||[]).findIndex(r=>r&&r.x&&caSid(r.x)===v.bid); if(ri<0) return;
+            const [r]=q.released.splice(ri,1); if(!caReinsert(q,r)) q.released.splice(ri,0,r); saveGoals(); caPlanFresh(); } };
+      }
+    };
+    ACTIONS['plan.unrelease']={
+      id:'plan.unrelease', fields:{blockId:'id'}, keys:['goals_data'],
+      check(inp){
+        const id=String(inp.blockId==null?'':inp.blockId), r=(plData().released||[]).find(x=>x&&x.x&&caSid(x.x)===id);
+        if(!id||!r) return {why:caL('Цього вже нема серед відпущених','It is no longer among the released')};
+        if(typeof r.at!=='string'||r.at<caRelCut()) return {why:caL('Минуло понад '+caRelDays+' днів — повернути вже не можна','More than '+caRelDays+' days passed — it cannot be brought back')};
+        if(r.k==='b'){ const x=r.x, busy=(+x.endH>+x.h)?caBusy(r.ds,+x.h,+x.endH,''):[]; if(busy.length) return {why:caBusyWhy(busy)}; }
+        return {val:{bid:id, t:String(r.x.t||'')}};
+      },
+      say(v){ return caL('Повернути «'+caFlowTxt(v.t,80)+'» із відпущених','Bring “'+caFlowTxt(v.t,80)+'” back from released'); },
+      run(v){
+        const q=plData(), ri=(q.released||[]).findIndex(r=>r&&r.x&&caSid(r.x)===v.bid); if(ri<0) throw new Error(caL('Цього вже нема серед відпущених','It is no longer among the released'));
+        const [r]=q.released.splice(ri,1); if(!caReinsert(q,r)){ q.released.splice(ri,0,r); throw new Error(caL('Такий запис уже є в Плані','That entry is already in the Planner')); }
+        saveGoals(); caPlanFresh();
+        return { msg:caL('Повернено «'+caOne(v.t)+'»','Brought back “'+caOne(v.t)+'”'), key:v.bid,
+          undo(){ if(!caReady(['goals_data'])) return; const w=plData(); const L=r.k==='t'?(w.tasks||[]):((w.blocksByDay||{})[r.ds]||[]);
+            const j=L.findIndex(x=>x&&caSid(x)===v.bid); if(j<0) return; L.splice(j,1); if(!Array.isArray(w.released)) w.released=[]; w.released.splice(Math.min(ri,w.released.length),0,r); saveGoals(); caPlanFresh(); } };
+      }
+    };
+
     /* ══ Етап 3 побажань Claude (06.12.2026): конверти, рахунки, переказ ══
        Ті самі обʼєкти, що пишуть кнопки Гаманця: newEnvelope і шторка конверта (08-finance.js), wlAccAdd (46-wallet.js),
        accTransfer (08-finance.js), конверт цілі mrEnv/mrDeposit (57-my-plan.js). */
@@ -48667,7 +48981,7 @@
       inbox:'Вхідні',inboxHead:'Розібрати',inboxAll:'Усе розібрано',inboxHint:'Сюди переїжджає все, що не встиг. Кожну справу — кудись: сьогодні, завтра, на дату або відпусти.',
       inboxCap:'Записати думку чи справу…',inboxAdd:'Додати',inboxOld:'Давно · вирішити: робиш чи відпускаєш?',inboxNew:'Свіжі · розбери ввечері',
       inboxBack:'Планер',inboxToday:'Сьогодні',inboxTom:'Завтра',inboxDone:'Зроблено',inboxAllToday:'Усе на сьогодні',inboxMoved:n=>'На сьогодні перенесено: '+n,inboxSkipped:n=>' · не вийшло: '+n,inboxDate:'На дату',inboxDrop:'Відпустити',inboxEmpty:'Вхідні порожні',inboxEmptySub:'Все розібрано. План на сьогодні чистий.',
-      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxEmptyIn:'Спершу напиши, що записати',
+      inboxNote:'Щоденні звички сюди не потрапляють — пропуск видно в трекері.',inboxNoGoal:'Без цілі',inboxPickGoal:'Ціль ›',inboxGoalQ:'До якої цілі ця справа?',inboxNoGoals:'Ще нема цілей — створи першу в «Моїх цілях».',inboxRel:'Відпущені',inboxRelHint:'Відпущене лежить тут 7 днів — можна повернути.',inboxRestore:'Повернути',inboxRelLeft:n=>n<=0?'сьогодні востаннє':'ще '+n+' '+pluralUk(n,'день','дні','днів'),inboxEmptyIn:'Спершу напиши, що записати',
       inboxAge:n=>n<=0?'сьогодні':n>=pnInboxOld()?n+' '+pluralUk(n,'день','дні','днів')+' — вирішити':n+' '+pluralUk(n,'день','дні','днів')},
     en:{now:'Now',nowDone:'Done',nowStart:'Start',nowMin:'min',nowRest:'Other key tasks today',nowOf:(d,n)=>d+' of '+n+' done',
       nowRun:'Timer running',nowOpen:'Open Focus',nowWait:'Still syncing — try again in a minute',nowStar:'Star up to three key tasks for the day — in Focus.',nowAll:'Everything for today is done. Rest, or add a task.',
@@ -48686,7 +49000,7 @@
       inbox:'Inbox',inboxHead:'To sort',inboxAll:'All sorted',inboxHint:'Whatever you did not get to lands here. Give each item a place: today, tomorrow, a date, or let it go.',
       inboxCap:'Jot down a thought or a task…',inboxAdd:'Add',inboxOld:'Old · decide: do it or let it go?',inboxNew:'Recent · sort it tonight',
       inboxBack:'Planner',inboxToday:'Today',inboxTom:'Tomorrow',inboxDone:'Done',inboxAllToday:'All to today',inboxMoved:n=>'Moved to today: '+n,inboxSkipped:n=>' · failed: '+n,inboxDate:'Pick date',inboxDrop:'Let go',inboxEmpty:'Inbox is empty',inboxEmptySub:'All sorted. Today’s plan is clear.',
-      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxEmptyIn:'Write something first',
+      inboxNote:'Daily habits never land here — a miss shows in the tracker.',inboxNoGoal:'No goal',inboxPickGoal:'Goal ›',inboxGoalQ:'Which goal is this for?',inboxNoGoals:'No goals yet — create one in My goals.',inboxRel:'Let go',inboxRelHint:'Things you let go stay here for 7 days — you can bring them back.',inboxRestore:'Bring back',inboxRelLeft:n=>n<=0?'last day':n+(n===1?' day':' days')+' left',inboxEmptyIn:'Write something first',
       inboxAge:n=>n<=0?'today':n>=pnInboxOld()?n+' days — decide':n+(n===1?' day':' days')}
   };
   const PN_DOW={uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
@@ -49028,7 +49342,7 @@
   /* ─── Вхідні (07.12.2026) ───
      НІЧОГО НЕ ПЕРЕНОСИМО при старті: «Вхідні» = прострочені справи й блоки (їх уже рахує nwOverdue, 78-now.js)
      плюс справи, швидко записані сюди (inbox:true, без дати). Пишемо лише після дії людини, через ядро:
-     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.remove (обидва з «Скасувати»). */
+     «Сьогодні/Завтра/На дату» — plan.edit toDs, «Відпустити» — plan.release (архів на 7 днів), «Ціль» — plan.link (усі з «Скасувати»). */
   function pnInboxList(){
     let L=[]; try{ L=(typeof nwOverdue==='function'?nwOverdue():[]).slice(); }catch(e){ console.error('pnInboxList',e); }
     return L.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);   // найстаріші зверху
@@ -49037,14 +49351,41 @@
   function pnInboxGoal(x){
     const r=x.ref||{}, gid=x.kind==='b'?(r.link&&r.link.goalId):r.goalId; let g=null;
     try{ g=gid!=null&&gid!==''&&typeof jnGoalById==='function'?jnGoalById(gid):null; }catch(_){}
-    return {name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
+    const lk=x.kind==='b'&&r.link?r.link:null, locked=!!(lk&&(lk.type==='habit'||lk.type==='fin'||Object.keys(lk).some(k=>k!=='type'&&k!=='goalId'&&k!=='goalName')));   // привʼязка до кроку чи грошей — ціль тут не міняють
+    return {has:!!(g&&g.name), locked, name:g&&g.name?String(g.name):pnT('inboxNoGoal'), color:g?safeColor(g.color,'#8e8e93'):'#8e8e93'};
   }
   function pnInboxRow(x){
     const n=pnDaysBetween(x.ds,pnToday()), old=n>=pnInboxOld(), g=pnInboxGoal(x);
     return `<div class="pn-ib pn-glass${old?' old':''}" data-pnibrow="${x.kind}:${esc(x.id)}" data-ds="${esc(x.ds)}">
       <div class="pn-ib-t"><span class="pn-dot" style="background:${g.color}"></span><b>${esc(x.t)}</b><span class="pn-ib-age">${esc(pnT('inboxAge')(n))}</span></div>
-      <small class="pn-ib-s">${esc(g.name)} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
+      <small class="pn-ib-s">${g.locked?`<span>${esc(g.name)}</span>`:`<button class="pn-ib-gb${g.has?'':' none'}" data-pnib="goal">${esc(g.has?g.name:pnT('inboxPickGoal'))}</button>`} · ${esc(pnT('from'))} ${esc(pnShort(x.ds))}</small>
       <div class="pn-ib-a"><button class="p" data-pnib="today">${esc(pnT('inboxToday'))}</button><button data-pnib="tom">${esc(pnT('inboxTom'))}</button><button data-pnib="date">${esc(pnT('inboxDate'))}</button><button class="ok" data-pnib="done" aria-label="${esc(pnT('inboxDone')+': '+x.t)}">✓</button><button class="x" data-pnib="drop" aria-label="${esc(pnT('inboxDrop')+': '+x.t)}">✕</button></div></div>`;
+  }
+  /* Відпущені: planner.released, лишаються 7 днів. Показуємо лише свіжі; чистить їх дія plan.release. */
+  function pnRelList(){
+    let L=[]; try{ L=plData().released; }catch(_){}
+    const cut=pnAdd(pnToday(),-7); if(!Array.isArray(L)) return [];
+    return L.filter(r=>r&&r.x&&r.x.id!=null&&typeof r.at==='string'&&r.at>=cut).sort((a,b)=>a.at<b.at?1:-1);
+  }
+  function pnRelHTML(){
+    const L=pnRelList(); if(!L.length) return '';
+    const td=pnToday();
+    return `<details class="pn-rel pn-glass"><summary>${esc(pnT('inboxRel'))} · ${L.length}</summary><p class="pn-rel-h">${esc(pnT('inboxRelHint'))}</p>`+L.map(r=>{
+      const left=7-pnDaysBetween(r.at,td);
+      return `<div class="pn-rel-r" data-pnrelrow="${esc(String(r.x.id))}"><span class="pn-rel-t"><b>${esc(String(r.x.t||''))}</b><small>${esc(pnT('inboxRelLeft')(left))}</small></span><button data-pnrel>${esc(pnT('inboxRestore'))}</button></div>`; }).join('')+`</details>`;
+  }
+  function pnInboxLink(row,gid){
+    if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+    const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
+    Promise.resolve(window.Core.run('plan.link',{ds,blockId:id,goalId:gid})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
+  }
+  function pnInboxGoalSheet(row){
+    const goals=(goalsData.goals||[]).filter(g=>g&&g.name&&(typeof jnStatus!=='function'||jnStatus(g)!=='archive'));
+    if(!goals.length){ plToast(pnT('inboxNoGoals')); return; }
+    const has=!row.querySelector('.pn-ib-gb.none');
+    const items=goals.map(g=>({ic:'target', label:String(g.name), onClick:()=>pnInboxLink(row,String(g.id||g.name))}));
+    if(has) items.push({ic:'x', label:pnT('inboxNoGoal'), onClick:()=>pnInboxLink(row,'')});
+    actionSheet({title:pnT('inboxGoalQ'), sub:(row.querySelector('.pn-ib-t b')||{}).textContent||'', items, cancel:pnLang()==='en'?'Cancel':'Скасувати'});
   }
   function pnInboxHTML(){
     const L=pnInboxList(), td=pnToday(), old=L.filter(x=>pnDaysBetween(x.ds,td)>=pnInboxOld()), fresh=L.filter(x=>pnDaysBetween(x.ds,td)<pnInboxOld());
@@ -49053,7 +49394,7 @@
     if(old.length) list+=`<div class="pn-ib-g old">${esc(pnT('inboxOld'))}</div>`+old.map(pnInboxRow).join('');
     if(fresh.length) list+=`<div class="pn-ib-g">${esc(pnT('inboxNew'))}</div>`+fresh.map(pnInboxRow).join('');
     if(!L.length) list=`<div class="pn-empty pn-glass pn-ib-empty"><b>${esc(pnT('inboxEmpty'))}</b><span>${esc(pnT('inboxEmptySub'))}</span></div>`;
-    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div><p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
+    return `<p class="pn-hint pn-ib-hint">${esc(pnT('inboxHint'))}</p>${cap}<div class="pn-ib-list">${list}</div>${pnRelHTML()}<p class="pn-ib-note">${esc(pnT('inboxNote'))}</p>`;
   }
   function pnInboxAdd(v){
     v=String(v||'').trim().slice(0,200);
@@ -49066,7 +49407,7 @@
   function pnInboxAct(act,row,toDs){
     if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
     const [k,id]=pnSplit(row.dataset.pnibrow), ds=row.dataset.ds; void k;
-    const run=act==='drop'?window.Core.run('plan.remove',{ds,blockId:id}):act==='done'?window.Core.run('plan.done',{ds,blockId:id,done:true}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
+    const run=act==='drop'?window.Core.run('plan.release',{ds,blockId:id}):act==='done'?window.Core.run('plan.done',{ds,blockId:id,done:true}):window.Core.run('plan.edit',{ds,blockId:id,toDs});
     Promise.resolve(run).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{});
   }
   function pnStrip(){
@@ -49212,6 +49553,7 @@
       else if(a==='tom') pnInboxAct('edit',row,pnAdd(pnToday(),1));
       else if(a==='drop') pnInboxAct('drop',row);
       else if(a==='done') pnInboxAct('done',row);
+      else if(a==='goal') pnInboxGoalSheet(row);
       else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
         try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
     on('[data-pnibtoday]',async el=>{ if(el.disabled) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
@@ -49222,6 +49564,8 @@
         if(r&&r.ok) ok++; else bad++; }
       try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad):'')); }catch(_){}
       pnRender(); });
+    on('[data-pnrel]',el=>{ const row=el.closest('[data-pnrelrow]'); if(!row) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
+      Promise.resolve(window.Core.run('plan.unrelease',{blockId:row.dataset.pnrelrow})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{}); });
     on('[data-pnibadd]',()=>{ const i=document.getElementById('pnIbIn'); pnInboxAdd(i?i.value:''); });
     { const i=c.querySelector('#pnIbIn'); if(i) i.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); pnInboxAdd(i.value); } }); }
     on('[data-pnview]',el=>{ pnView=el.dataset.pnview; pnRemember(); pnRender(); pnTop(); });
@@ -58328,12 +58672,14 @@ try{
     var v=window.FDV_VOICES.filter(function(x){return x.id===id;})[0];
     return v||{id:id,rate:'+2%',pitch:'+0Hz'};
   }
-  /* прибираємо те, що робить озвучку «роботом»: markdown, код, зайві символи.
-     ЕМОДЗІ НЕ ЧИСТИМО ТУТ — вони летять у /tts як підказка настрою (радість/сум/спокій),
-     воркер сам їх зчитує в SSML-просодію і тоді вже вирізає перед синтезом. */
+  /* прибираємо те, що робить озвучку «роботом»: markdown, код, зайві символи і ЕМОДЗІ.
+     09.12.2026: раніше тут писало, що емодзі «летять у воркер як підказка настрою» — у воркері
+     такого не було, і ElevenLabs/системний голос читали смайлики вголос. Тепер вирізаємо тут
+     (і ще раз у воркері /tts). Настрій смайлика голос поки не передає — це окреме рішення. */
   function ttsClean(s){
     s=String(s||'');
     try{
+      s=s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu,' ');   // емодзі, прапори, тони шкіри
       s=s.replace(/```[\s\S]*?```/g,' ');                 // блоки коду
       s=s.replace(/`[^`]*`/g,' ');                          // інлайн-код
       s=s.replace(/https?:\/\/\S+/g,' ');                   // посилання
@@ -58368,6 +58714,7 @@ try{
           /* без згоди на AI (чи з вимкненим AI) текст не віддаємо сервісу озвучення —
              говорить системний голос, і шторка згоди тут не вискакує */
           var aok=Gf('aiAllowed'); if(aok&&!aok()) off=true;
+          try{ u.text=txt; }catch(_){}   // запасний системний голос теж читає очищений текст, без смайликів
           if(off||ttsDead){ return origSpeak(u); }
           var my=++seq; stopA(); try{ origCancel(); }catch(_){}
           var vc=ttsVoiceCfg();
@@ -58836,7 +59183,8 @@ try{
   document.addEventListener('click',function(e){
     try{
       if(!fdOn()) return;
-      var t=e.target&&e.target.closest?e.target.closest('#aiMic,#fsMic'):null;
+      // #aiMic (чат Спарка) з 09.12.2026 веде спільна диктовка Voice (14a-voice.js) — живий текст, без таймера тиші
+      var t=e.target&&e.target.closest?e.target.closest(window.Voice?'#fsMic':'#aiMic,#fsMic'):null;
       if(!t) return;
       e.preventDefault(); e.stopPropagation();
       if(REC.active){ REC.stop(true); return; }
@@ -58987,6 +59335,8 @@ try{
   }
   // у фоні мікрофон не відкриваємо: повернення в застосунок саме покличе wakeResume
   function wakeResume(){ if(wakeOn&&wakeWant&&fdOn()&&!document.hidden) setTimeout(function(){ if(wakeOn&&!REC.active&&!document.hidden) wakeStart(); },450); }
+  // диктовка 14a-voice.js глушить «виклик голосом» на час запису і повертає його після
+  try{ window.__fdWake={ pause:wakePause, resume:wakeResume }; }catch(_){}
   function wakeOff(){
     wakeOn=false; wakeWant=false; wakePause(); wakeSetUI();
     try{ localStorage.setItem(WAKE_KEY,'0'); }catch(_){}
