@@ -31,7 +31,7 @@
      Додаєш блок у меню чи Магазин — спершу допиши його сюди, інакше check впаде. */
   const BLOCKS=[
     // ── Флоу AI ──
-    { k:'ai',          cat:'ai',     c:'#9b8cff', ic:'spark',    shop:true, uk:['Флоу AI','AI-дія з цією сторінкою'],               en:['Flow AI','An AI action on this page'] },
+    { k:'ai',          cat:'ai',     c:'#9b8cff', ic:'spark',    shop:true, uk:['AI-напарник','AI-дія з цією сторінкою'],               en:['AI companion','An AI action on this page'] },
     { k:'weekreview',  cat:'ai',     c:'#9b8cff', ic:'review',   shop:true, uk:['Огляд тижня','AI-підсумок цієї сторінки, перегенерується'], en:['Week review','AI summary of this page, regenerates'] },
     // ── основа ──  (sub:true — стиль тексту: у меню «＋» окремого рядка нема, є чипи «Стиль» у меню блока ⠿ і пошук «/h1», «/маркер»)
     { k:'note',        cat:'base',   c:'#5b8def', ic:'text',     uk:['Текст','Звичайний абзац'],                                  en:['Text','A plain paragraph'] },

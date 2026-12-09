@@ -36,10 +36,10 @@
     tbl:{sp:['work','study','health'],ic:'▦',pv:'tbl',ln:['Планер (колонка)','Planner (column)'],
       uk:{s:'Колонки, статуси, дати, графік',d:'Колонки: текст, число, галочка, дата, статус. Перемикається на Дошку й Календар, рахує «Разом».',st:['Додай — одразу Назва, Статус, Дата','Статус тапом, дата з календаря','Таблиця · Дошка · Календар']},
       en:{s:'Columns, statuses, dates, chart',d:'Columns: text, number, checkbox, date, status. Switches to Board and Calendar, sums totals.',st:['Add — Name, Status, Date are ready','Status by tap, date from a calendar','Table · Board · Calendar']}},
-    weekreview:{sp:['study','work','goals'],ic:'✨',pv:'ai',ln:['Флоу AI','Flow AI'],
+    weekreview:{sp:['study','work','goals'],ic:'✨',pv:'ai',ln:['AI-напарник','AI companion'],
       uk:{s:'Напарник підсумовує сторінку',d:'Напарник читає записи сторінки і пише короткий підсумок. Оновлюється лише за натисканням.',st:['Додай огляд','Натисни «Оновити»','Читай і дій']},
       en:{s:'Your companion sums up the page',d:'Your companion reads the page and writes a short summary. Refreshes only when you tap.',st:['Add the review','Tap “Refresh”','Read and act']}},
-    ai:{sp:['study','work'],ic:'🤖',pv:'ai',ln:['Флоу AI','Flow AI'],
+    ai:{sp:['study','work'],ic:'🤖',pv:'ai',ln:['AI-напарник','AI companion'],
       uk:{s:'AI-дія з цією сторінкою',d:'Попроси напарника щось зробити з цією сторінкою: підсумувати, розбити на кроки, переписати.',st:['Додай блок','Напиши, що зробити','Прийми або відкинь результат']},
       en:{s:'An AI action on this page',d:'Ask your companion to do something with this page: summarise, split into steps, rewrite.',st:['Add the block','Say what to do','Accept or discard']}}
   };
