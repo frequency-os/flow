@@ -2361,6 +2361,7 @@
     if(link.type==='fin') return '💰 +'+money(link.amount||0)+' → '+(link.envName||'конверт');
     if(link.type==='habit') return '✅ '+(link.goalName||'звичка');
     if(link.type==='goalstep') return '🎯 '+(link.goalName||'ціль');
+    if(link.type==='tbl') return '📋 '+(link.fname||'таблиця');
     return '';
   }
   // ЛАНЦЮГ: крок цілі → блок сьогодні на першу вільну годину
@@ -2667,6 +2668,8 @@
         const amt=parseInt((ov.querySelector('#pbLinkAmt')&&ov.querySelector('#pbLinkAmt').value)||'0',10);
         if(eid){ const e=envs.find(x=>x.id===eid); link={type:'fin', envId:eid, envName:e?e.name:'', amount:amt||0}; }
       }
+      // блок із рядка таблиці (link tbl, 04-table.js): у шторці такого типу нема — не губимо звʼязок, якщо іншого не вибрали
+      if(!link && b && b.link && b.link.type==='tbl') link=b.link;
       const tag=plLinkTag(link);
       const folderKey=(ov.querySelector('#pbFolder') && ov.querySelector('#pbFolder').value)||'';
       const remindRaw=(ov.querySelector('#pbRemind')&&ov.querySelector('#pbRemind').value);

@@ -1309,7 +1309,7 @@
       try{ if(x.remindAt&&typeof plScheduleReminder==='function') plScheduleReminder(x); }catch(_){}
     }
     ACTIONS['plan.add']={
-      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?'}, keys:['goals_data'],
+      id:'plan.add', fields:{t:'text≤200', ds:'YYYY-MM-DD?', h:'hour?', endH:'hour?', goalId:'id?', size:'S|M|L?', row:'{fk,tid,rid}?'}, keys:['goals_data'],
       check(inp,by){
         const t=caFlowTxt(inp.t,200); if(!t) return {why:caL('Напиши, що це за справа','Say what the task is')};
         const ds=(inp.ds==null||inp.ds==='')?ymdLocal():String(inp.ds);
@@ -1333,8 +1333,18 @@
         }
         const h=+inp.h, endH=(inp.endH==null||inp.endH==='')?Math.min(24,h+1):+inp.endH;
         if(!caHour(h)||h>=24||!caHour(endH)||endH<=h) return {why:caL('Час — години від 0 до 24 кроком 0.25 (19.5 = 19:30), endH більше за h','Hours 0–24 in 0.25 steps, endH after h')};
+        /* row — рядок таблиці папки («🔗 У Планер», 04-table.js, 09.12.2026): лише палець людини, не ШІ й не конектор.
+           Блок — джерело правди (варіант Б); рядок зберігає лише посилання plan:{ds, bid}. */
+        let row=null;
+        if(inp.row!=null){
+          const R=inp.row, okId=s=>typeof s==='string'&&s.length>0&&s.length<=64&&s.indexOf('|')<0;
+          if(by!=='human') return {why:caL('Рядок таблиці ставить у Планер лише людина','Only a person links a table row')};
+          if(!R||typeof R!=='object'||!okId(R.fk)||!okId(R.tid)||!okId(R.rid)||!Object.prototype.hasOwnProperty.call(folders,R.fk)) return {why:caL('Таблицю не знайдено','Table not found')};
+          if(g) return {why:caL('Блок із таблиці не привʼязують до цілі','A table block cannot be tied to a goal')};
+          row={fk:R.fk, tid:R.tid, rid:R.rid, fname:String(folders[R.fk].name||'').slice(0,40)};
+        }
         const busy=caBusy(ds,h,endH,''); if(busy.length) return {why:caBusyWhy(busy)};
-        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):''}};
+        return {val:{kind:'b', t:t.slice(0,80), ds, h, endH, gid:g?String(g.id||g.name):'', gname:g?String(g.name||''):'', row}};
       },
       say(v){ return caL('Додати в План «'+v.t+'» на '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · ціль «'+caFlowTxt(v.gname,40)+'»':''),
         'Add “'+v.t+'” to the Plan on '+v.ds+(v.kind==='b'?' '+caHM(v.h)+'–'+caHM(v.endH):'')+(v.gname?' · goal “'+caFlowTxt(v.gname,40)+'”':'')); },
@@ -1355,6 +1365,8 @@
           const b={ id:'b_'+Date.now()+'_'+caRnd(), h:v.h, endH:v.endH, t:v.t, c:'val', tag:'', done:false };
           if(src) b._src=src;
           if(g){ b.link={type:'goalstep', goalId:String(g.id||g.name), goalName:String(g.name||'')}; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
+          // folder — щоб колонка «🔗 з Планера» цієї папки рахувала хвилини блоку
+          if(v.row){ b.link={type:'tbl', folderKey:v.row.fk, tblId:v.row.tid, rowId:v.row.rid, fname:v.row.fname}; b.folder=v.row.fk; try{ b.tag=plLinkTag(b.link)||''; }catch(_){} }
           plBlocksFor(v.ds).push(b); id=b.id;
           undoFn=()=>{ const f=caPlanFind(v.ds,id); if(!f||f.kind!=='b'||f.x.done) return false; f.list.splice(f.i,1); return true; };
         }
