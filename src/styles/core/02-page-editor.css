@@ -1,3 +1,6 @@
+/* єдиний радіус контейнерів блоків папки (09.12.2026): плитки віджетів, Картка, Таблиця, Код, Календар годин — усі беруть його;
+   дрібне всередині (кнопки, чипи, смужки) має свої, менші */
+:root{--r-block:20px;}
   /* ═══ РЕДАКТОР СТОРІНКИ «Студія блоків» (Paper/Ink) ═══ */
   #scr-page{padding:0;}
   #scr-page.active{display:block;}
@@ -316,7 +319,7 @@
   .pg-db-add:active{background:var(--pg-field);}
   /* ── блок «Код» ── */
   .pgc-code{background:color-mix(in srgb,var(--pg-fg) 4%,transparent);border:1px solid var(--pg-line);
-    border-radius:12px;overflow:hidden;}
+    border-radius:var(--r-block,20px);overflow:hidden;}
   .pgcode-h{display:flex;align-items:center;padding:7px 11px;border-bottom:1px solid var(--pg-line);
     background:color-mix(in srgb,var(--pg-fg) 2%,transparent);}
   .pgcode-lang{flex:1;font:700 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pg-mut);
@@ -1133,7 +1136,7 @@
   .pglay-hint{display:block;font-size:12px;color:var(--pg-mut,var(--muted));margin:2px 0 10px;line-height:1.35;}
 
   /* ── «Таблиця» (04-table.js) ── */
-  #scr-page .tb{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:12px;border-radius:18px;
+  #scr-page .tb{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:12px;border-radius:var(--r-block,20px);
     background:color-mix(in srgb,var(--pg-fg,#888) 4%,transparent);border:1px solid var(--pg-edge,var(--line));color:var(--pg-fg,var(--text));box-sizing:border-box;}
   .tb-top{display:flex;align-items:center;gap:8px;min-width:0;}
   .tb-name{flex:1;min-width:0;font-size:17px;font-weight:800;outline:none;}

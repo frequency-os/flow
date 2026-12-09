@@ -217,7 +217,7 @@
   .wkp-st span.wkp-free{color:#1f9d5c;}
   .wkp-ar{width:16px;height:16px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
   .wkp-ar.hr{stroke:#5b8def;} .wkp-ar.env{stroke:#f0b429;}
-  .wkp-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .wkp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block,20px);padding:12px;display:flex;flex-direction:column;gap:10px;}
   .wkp-hd{display:flex;align-items:center;justify-content:space-between;}
   .wkp-hd b{font-size:16px;font-weight:800;}
   .wkp .wkp-nav{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:22px;font-weight:700;color:var(--muted);}
