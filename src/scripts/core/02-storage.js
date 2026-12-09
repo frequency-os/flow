@@ -401,6 +401,15 @@
     const SB_URL = 'https://mogtitbgvrhzyhxmzvhs.supabase.co';
     const SB_KEY = 'sb_publishable_T7L_IuX2intaDOUrU7H94w_fVBdKQfD';
     let sb = null, sbUserCache = null, sbInitPromise = null;
+    /* «Видалити всі мої дані» (sbWipeData, flowFactoryReset({wipeData})):
+       RESET_KEY — рядок у хмарі з часом останнього такого скидання;
+       RESET_SEEN — сирий ключ цього пристрою: до якого скидання він уже дочищений.
+       FLOW_RESET_KEEP — налаштування, які скидання НЕ стирає (ні в хмарі, ні тут). */
+    const RESET_KEY = 'reset_epoch', RESET_SEEN = '__flow_reset_seen__';
+    window.FLOW_RESET_SEEN = RESET_SEEN;
+    window.FLOW_RESET_KEEP = ['ui_mode','ai_endpoint','ai_privacy_v1','lang_pref',
+      'flowtheme','flowprotheme','flowcardskin','main_cur','sidebarcol','switcher_style',
+      'readerCfg','ai_win_mode','ai_win_w','ai_voice','fx_mode','fx_say'];
     let sbBatchCache = null; // {key: rawJsonString} — заповнюється одним пакетним запитом
     let sbBatchTs = {};      // {key: час оновлення в хмарі, мс} — для звірки «що новіше»
     let sbBatchRaw = {};     // {key: updated_at рядком, як віддала хмара} — для умовного запису (S2)
@@ -587,6 +596,8 @@
             // без цього кожне відкриття/перечитування «Ще» шле десятки послідовних
             // запитів у Supabase, і синхронізація виглядає повільною.
             try{ await sbPrefetchAll(); }catch(_){}
+            // дані стерто на іншому пристрої — sbPrefetchAll уже почав чистити цей: нічого не відправляємо
+            if(window.__flowWriteLock) return;
             // сесія жива — доштовхнути незлиті правки з попереднього (можливо офлайн) запуску
             try{ if(window.sbFlushWrites && localStorage.getItem('flowapp___sb_outbox')) window.sbFlushWrites(); }catch(_){}
             try{ const ld=window.__load; if(typeof ld==='function') await ld().catch(()=>{}); }catch(_){}
@@ -946,6 +957,7 @@
         const c={}, ts={}, raw={}; data.forEach(r=>{ c[r.key]=sbFromCloud(r.value); ts[r.key]=Date.parse(r.updated_at)||0; raw[r.key]=r.updated_at; });
         sbBatchCache=c; sbBatchTs=ts; sbBatchRaw=raw;
         window.__sbCloudOk=true;
+        sbResetCheck();   // дані стерто на іншому пристрої — чистимо цей (ставить замок записів)
         return true;
       }catch(_){ window.__sbCloudOk=false; return false; }
     }
@@ -1636,6 +1648,9 @@
       sbWriteTimer = null;
       // на пристрої дані іншого акаунта — черга чекає в кошику, без повторів і «Помилки»
       if(sbForeign) return;
+      // «Видалити всі мої дані» на іншому пристрої: стара копія не має піти в порожню хмару
+      // застосунок ховають — у мережу не ходимо (iOS заморозить сторінку до відповіді), лише кешована мітка
+      if(sbUserCache && sb && ((sbHiding || document.visibilityState==='hidden') ? sbResetCheck() : await sbResetGate())) return;
       const u = sbUserCache;
       const q = sbWriteQueue; sbWriteQueue = {};   // знімаємо поточну партію
       // ключ зі звіркою ще летить у попередній партії — новіше значення чекає, доки та відповість
@@ -1779,6 +1794,7 @@
           r2.data.forEach(r=>{ sbBatchCache[r.key]=sbFromCloud(r.value); sbBatchTs[r.key]=Date.parse(r.updated_at)||0; sbBatchRaw[r.key]=r.updated_at; });
         }
         window.__sbCloudOk=true;
+        sbResetCheck();   // дані стерто на іншому пристрої, поки цей був відкритий
         return true;
       }catch(_){ window.__sbCloudOk=false; return false; }
     }
@@ -1806,6 +1822,7 @@
       const before = Object.assign({}, sbBatchTs);  // час-мітки хмари ДО звірки
       let ok=false; try{ ok = await sbPullChanged(); }catch(_){}
       if(!ok) return false;
+      if(window.__flowWriteLock) return false;   // дані стерто на іншому пристрої — пристрій чиститься
       let changed = false;
       for(const k in sbBatchTs){
         const cloudTs = sbBatchTs[k]||0;
@@ -1859,6 +1876,7 @@
     window.sbPhotoPush = async function(id){
       if(!id || window.__flowWriteLock) return false;   // скидання: нічого не доливаємо в хмару
       if(!sb || !sbUserCache){ phPendingAdd(id); return false; }
+      if(sbResetCheck()) return false;   // за кешованою міткою дані стерто на іншому пристрої
       try{
         const dataUrl = await window.PhotoDB.get(id);
         if(!dataUrl){ phPendingDrop(id); return false; }   // знімок уже стерто — нема чого штовхати
@@ -1919,6 +1937,7 @@
       if(phSyncBusy || !sb || !sbUserCache) return;
       phSyncBusy=true;
       try{
+        if(await sbResetGate()) throw 0;   // дані стерто на іншому пристрої — фото з черги не доливаємо
         const { data, error } = await sb.from('user_data').select('key,updated_at').eq('user_id', sbUserCache.id).like('key', PH_KEY+'%');
         if(error) throw error;
         const cloud={}; (data||[]).forEach(r=>{ cloud[r.key.slice(PH_KEY.length)]=Date.parse(r.updated_at)||0; });
@@ -1961,6 +1980,113 @@
         return true;
       }catch(_){ return false; }
     };
+    /* «Видалити всі мої дані» (09.12.2026): стерти з хмари все, що людина вела
+       (папки, цілі, щоденник, гроші, чати, фото), але НЕ виходити з акаунта —
+       вхід і конектор Claude живуть у службовій частині бази (auth), їх це не
+       чіпає. Налаштування з білого списку FLOW_RESET_KEEP лишаються.
+       Порядок: спершу мітка скидання, потім стирання. Мітка без стирання
+       нешкідлива (інші пристрої почистяться й підтягнуть ті самі дані з хмари),
+       а стирання без мітки — ні: пристрій зі старою копією повернув би її. */
+    window.sbWipeData = async function(){
+      if(!sb || !sbUserCache) return null;
+      const uid = sbUserCache.id, epoch = String(Date.now());
+      const keep = (window.FLOW_RESET_KEEP || []).concat([RESET_KEY]);
+      // попередня мітка — щоб повернути її, якщо стерти не вдасться (див. нижче)
+      let prev;
+      try{
+        const { data, error } = await sb.from('user_data').select('value').eq('user_id', uid).eq('key', RESET_KEY).limit(1);
+        if(error) return null;
+        prev = (data && data[0]) ? data[0].value : null;
+      }catch(_){ return null; }
+      let marked = false;
+      try{
+        const { error: e1 } = await sb.from('user_data').upsert(
+          [{ user_id: uid, key: RESET_KEY, value: epoch, updated_at: new Date().toISOString() }], { onConflict:'user_id,key' });
+        if(e1) throw e1;
+        marked = true;
+        const { error: e2 } = await sb.from('user_data').delete().eq('user_id', uid).not('key', 'in', '('+keep.map(k=>'"'+k+'"').join(',')+')');
+        if(e2) throw e2;
+        // кеш і черги — лише для стертих ключів; білий список лишається як був
+        const gone = k => keep.indexOf(k) < 0;
+        Object.keys(sbBatchCache||{}).filter(gone).forEach(k=>{ delete sbBatchCache[k]; delete sbBatchTs[k]; delete sbBatchRaw[k]; });
+        Object.keys(sbWriteQueue).filter(gone).forEach(k=>{ delete sbWriteQueue[k]; });
+        Object.keys(sbInFlight).filter(gone).forEach(k=>{ delete sbInFlight[k]; });
+        try{ Object.keys(SB_MERGE).filter(gone).forEach(k=>localStorage.removeItem(SB_BASE_P+k)); }catch(_){}
+        sbOutboxSave(); sbSyncPending();
+        return { epoch };
+      }catch(_){
+        /* Мітку поставлено, а стерти не вдалось: хмара ціла. Повертаємо стару мітку,
+           інакше інші пристрої (і цей) мовчки, без бекапу, чистили б себе за неї.
+           Не вийшло й повернути — хоч цей пристрій позначаємо «дочищеним». */
+        if(marked){
+          let back = false;
+          try{
+            const r = prev!=null
+              ? await sb.from('user_data').upsert([{ user_id: uid, key: RESET_KEY, value: prev, updated_at: new Date().toISOString() }], { onConflict:'user_id,key' })
+              : await sb.from('user_data').delete().eq('user_id', uid).eq('key', RESET_KEY);
+            back = !r.error;
+          }catch(_){}
+          if(!back){ try{ localStorage.setItem(RESET_SEEN, epoch); }catch(_){} }
+        }
+        return null;
+      }
+    };
+    /* Інший пристрій натиснув «Видалити всі мої дані»: у хмарі нова мітка
+       скидання, а тут лежить стара копія. Чистимо цей пристрій ДО того, як він
+       щось відправить. Кличуть: sbPrefetchAll і sbPullChanged (кожне читання
+       хмари) та sbResetGate (перед кожним записом у хмару).
+       Чистимо лише СТАРУ копію: є ключ поза білим списком, записаний до скидання
+       (мітка _v < ep) і не гостем ('g'). Нові дані (після скидання — з цього чи
+       іншого пристрою) і гостьові не чіпаємо: інакше новий пристрій, де людина
+       попрацювала гостем і тоді увійшла, втратив би все без бекапу.
+       true — скидання пішло (замок записів уже стоїть), далі нічого не робити. */
+    function sbResetCheckEp(raw){
+      const ep = parseInt(String(raw==null?'':raw).replace(/"/g,''), 10);
+      if(!ep) return false;
+      let seen = 0; try{ seen = parseInt(localStorage.getItem(RESET_SEEN)||'0', 10) || 0; }catch(_){}
+      if(seen >= ep) return false;
+      if(window.__flowWriteLock) return true;   // скидання вже йде
+      const keep = window.FLOW_RESET_KEEP || [];
+      /* Гостьовий пристрій (хоч один ключ записано гостем, 'g'): не чистимо —
+         гість міг місяцями вести дані тут, а легкі налаштування (prefSet) позначки
+         'g' не мають і виглядали б «старими». Зводить гостьове з хмарою load(). */
+      let guest = false;
+      try{ guest = (window.FLOW_KEYS||[]).some(k=> window.storage.localMeta(k).m === 'g'); }catch(_){}
+      if(guest){ try{ localStorage.setItem(RESET_SEEN, String(ep)); }catch(_){} return false; }
+      let stale = false;
+      try{
+        stale = (window.FLOW_KEYS||[]).some(k=>{
+          if(keep.indexOf(k) > -1) return false;
+          const meta = window.storage.localMeta(k);
+          if(!meta || !meta.has) return false;
+          if(!meta.w) return true;                              // стара обгортка без мітки — точно до скидання
+          return meta.v > 0 && meta.v < ep && meta.m !== 'g';
+        });
+      }catch(_){}
+      if(!stale){ try{ localStorage.setItem(RESET_SEEN, String(ep)); }catch(_){} return false; }   // старого нема
+      try{ console.warn('[Flow storage] дані акаунта видалено на іншому пристрої — чищу копію цього'); }catch(_){}
+      try{ window.flowFactoryReset({ wipeData:true, remote:ep }); }catch(_){}
+      return !!window.__flowWriteLock;
+    }
+    function sbResetCheck(){
+      if(!sbBatchCache || !Object.prototype.hasOwnProperty.call(sbBatchCache, RESET_KEY)) return false;
+      return sbResetCheckEp(sbBatchCache[RESET_KEY]);
+    }
+    /* Запобіжник перед записом у хмару: одне крихітне читання мітки скидання.
+       Без нього пристрій, відкритий під час скидання на іншому (або офлайн із
+       незлитими правками), за ті хвилини до наступної звірки відправив би цілий
+       ключ у вже порожню хмару — і стерте воскресло б. Хмара не відповіла —
+       true нема підстав казати; запис тоді й сам не пройде. */
+    async function sbResetGate(){
+      if(!sb || !sbUserCache) return false;
+      if(window.__flowWriteLock) return true;
+      try{
+        const { data, error } = await sb.from('user_data').select('value').eq('user_id', sbUserCache.id).eq('key', RESET_KEY).limit(1);
+        if(error || !data || !data[0]) return false;
+        if(sbBatchCache) sbBatchCache[RESET_KEY] = sbFromCloud(data[0].value);
+        return sbResetCheckEp(sbFromCloud(data[0].value));
+      }catch(_){ return false; }
+    }
     window.storage.set = async function(key, value){
       const auto = autoDepth > 0;
       // SYNC-2: автоматичний запис (усередині storeAuto) у ключ, який ця сесія
@@ -2587,8 +2713,19 @@
      на наступному старті (див. верх файлу), бо відкриті зʼєднання
      блокують deleteDatabase. На iPhone стирається й копія в Preferences
      (storage.nativeWipe → npWipeAll), інакше старт повернув би все назад. ============ */
+  /* o.wipeData — «Видалити всі мої дані»: хмара без FLOW_RESET_KEEP, без виходу
+     з акаунта (вхід і конектор Claude лишаються). o.remote — те саме, але
+     скидання вже зроблено на іншому пристрої (sbResetCheck): хмару не чіпаємо,
+     бекапу не робимо (тут лише стара копія того, що вже стерто; і дозволу від
+     натискання, щоб віддати файл, нема), лише чистимо цей пристрій. */
   window.flowFactoryReset = async function(opts){
     const o=opts||{};
+    const dataOnly = !!o.wipeData && !o.wipeCloud;
+    const wipesCloud = !!o.wipeCloud || (dataOnly && !o.remote);   // стирає хмару (а з нею й фото там)
+    let resetEp = o.remote || 0;
+    if(o.remote) o.backupConfirmed = true;
+    if(dataOnly && !o.remote && !(window.sbUser && window.sbUser()))
+      return { ok:false, step:'account', error:'нема входу в акаунт. Без акаунта даних у хмарі нема — скористайся «Скинути цей пристрій».' };
     // 1) страховка: бекап у файл. Не вдався чи скасовано — зупиняємось.
     //    Якщо файл лише віддано на завантаження (saved:false), сторінка не знає,
     //    чи він є, — повертаємо крок 'backup-confirm': екран спитає людину і
@@ -2603,7 +2740,7 @@
     //    фото з пристрою, решта повернеться з хмари.
     if(!o.backupConfirmed){
       const bk = o.file ? await window.flowBackup.saveFile(o.file)
-        : await window.flowBackup.exportToFile({ photos:'auto', cloudPhotos:!!o.wipeCloud, needAllPhotos:!!o.wipeCloud, onProgress:o.onProgress });
+        : await window.flowBackup.exportToFile({ photos:'auto', cloudPhotos:wipesCloud, needAllPhotos:wipesCloud, onProgress:o.onProgress });
       if(bk && (bk.step==='tap' || bk.step==='photos')) return bk;
       if(!bk || !bk.ok) return { ok:false, step:'backup', error:(bk&&bk.error)||'експорт не вдався' };
       if(!bk.saved) return { ok:false, step:'backup-confirm', name:bk.name, error:'не видно, чи файл бекапу збережено' };
@@ -2623,22 +2760,37 @@
         try{ if(window.sbSignOut) await window.sbSignOut(); }catch(_){}
       }
     }
+    // 2б) «Видалити всі мої дані»: хмара без білого списку, БЕЗ виходу з акаунта
+    if(dataOnly && !o.remote){
+      const r = await (window.sbWipeData ? window.sbWipeData() : null);
+      if(!r){ window.__flowWriteLock = false; return { ok:false, step:'cloud', error:'хмару не вдалося очистити — дані не чіпав' }; }
+      resetEp = r.epoch;
+    }
     // 3) localStorage: усе, крім сесії Supabase (ключі 'sb-…') при скиданні
     //    лише пристрою — інакше довелося б входити в Google заново.
+    //    «Видалити всі мої дані» лишає ще й налаштування з білого списку (сирий
+    //    ключ і копію flowapp_*), щоб тема й мова не блимали до звірки з хмарою.
+    //    Мітку «до якого скидання дочищено» лишає все, крім повного «Стерти все»:
+    //    інакше пристрій після «Скинути пристрій» удруге чистився б за старою міткою.
     //    Двічі: зараз і перед самим перезапуском — прапорці міграцій фоновий
     //    load() пише повз window.storage, замок їх не бачить.
+    const keep = dataOnly ? (window.FLOW_RESET_KEEP || []) : [];
+    const SEEN = window.FLOW_RESET_SEEN || '__flow_reset_seen__';
     const wipeLocal = ()=>{
       try{
         const drop=[];
         for(let i=0;i<localStorage.length;i++){
           const k=localStorage.key(i); if(!k) continue;
           if(!o.wipeCloud && k.slice(0,3)==='sb-') continue;
+          if(!o.wipeCloud && k===SEEN) continue;
+          if(keep.indexOf(k)>-1 || (k.indexOf('flowapp_')===0 && keep.indexOf(k.slice(8))>-1)) continue;
           drop.push(k);
         }
         drop.forEach(k=>{ try{ localStorage.removeItem(k); }catch(_){} });
       }catch(_){}
       // 4) прапорець для дочистки IndexedDB на наступному старті
       try{ localStorage.setItem('__flow_wipe_idb__','1'); }catch(_){}
+      if(resetEp){ try{ localStorage.setItem(SEEN, String(resetEp)); }catch(_){} }
     };
     /* Черга незлитих правок у памʼяті: стерте сховище не має отримати її назад
        з pagehide перед перезапуском (на пристрої тепер може бути інша людина).

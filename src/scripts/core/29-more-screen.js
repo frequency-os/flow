@@ -351,8 +351,9 @@
               ${chev()}
             </div>
             <button class="acc-mini" data-acc-reset-device>Скинути цей пристрій</button>
+            <button class="acc-mini dng" data-acc-reset-data>Видалити всі мої дані</button>
             <button class="acc-mini dng" data-acc-reset-all>Стерти все з акаунта</button>
-            <p class="acc-hint">«Скинути пристрій» чистить лише цю копію — з входом в акаунт дані повернуться з хмари. «Стерти все» видаляє і хмару: повний нуль, як після першого встановлення. Перед обома діями бекап автоматично збережеться у файл. «Скинути пристрій» кладе в нього фото з цього пристрою (решта лишається в хмарі). «Стерти все» спершу докачує у файл і фото, що є лише в хмарі, — і нічого не стирає, якщо хоч одне взяти не вдалось. Книжки з читалки в бекап не входять: після скидання їх треба буде завантажити знову.</p>
+            <p class="acc-hint">«Скинути пристрій» чистить лише цю копію — з входом в акаунт дані повернуться з хмари. «Видалити всі мої дані» стирає папки, цілі, щоденник, гроші, чати й фото тут, у хмарі й на інших пристроях, але ти лишаєшся в акаунті: вхід, конектор Claude, згода на AI, тема й мова залишаються. «Стерти все» видаляє і хмару, і вхід: повний нуль, як після першого встановлення. Перед кожною з цих дій бекап автоматично збережеться у файл. «Скинути пристрій» кладе в нього фото з цього пристрою (решта лишається в хмарі). «Видалити всі мої дані» і «Стерти все» спершу докачують у файл і фото, що є лише в хмарі, — і нічого не стирає, якщо хоч одне взяти не вдалось. Книжки з читалки в бекап не входять: після скидання їх треба буде завантажити знову.</p>
           </div>
         </div>
         <div class="mr-sl" data-sec="about">Про застосунок</div>
@@ -467,11 +468,13 @@
       // що бачить його, — інакше «єдина копія» могла б не існувати.
       // file — уже зібраний бекап із кроку 'tap' (див. askTap нижче)
       // btn — кнопка скидання: на ній чесний хід бекапу («Фото з хмари: 3 з 12…»)
+      // wipeCloud: true — «Стерти все», false — «Скинути пристрій», 'data' — «Видалити всі мої дані»
       const runReset=async (wipeCloud, stopMsg, file, btn)=>{
+        const mode=wipeCloud==='data' ? {wipeData:true} : {wipeCloud};
         const old=btn&&btn.textContent;
         if(btn){ btn.disabled=true; btn.textContent='⏳ Готую бекап…'; }
         let r;
-        try{ r=await window.flowFactoryReset({wipeCloud, file, onProgress:p=>{ if(btn) btn.textContent=progText(p); }}); }
+        try{ r=await window.flowFactoryReset(Object.assign({file, onProgress:p=>{ if(btn) btn.textContent=progText(p); }}, mode)); }
         finally{ if(btn && !(r&&r.ok)){ btn.disabled=false; btn.textContent=old; } }
         if(r.ok) return;
         if(r.step==='tap'){ askTap(r, ()=>runReset(wipeCloud, stopMsg, r.file, btn)); return; }
@@ -479,7 +482,7 @@
         setTimeout(()=>{ confirmSheet({title:'Файл бекапу зберігся?',
           sub:'Браузер не каже, чи «'+r.name+'» справді записано. Перевір «Завантаження»: без цього файла стерте не повернути.',
           okLabel:'Файл є — продовжити', onOk:async ()=>{
-            const r2=await window.flowFactoryReset({wipeCloud, backupConfirmed:true});
+            const r2=await window.flowFactoryReset(Object.assign({backupConfirmed:true}, mode));
             if(!r2.ok) flowAlert(stopMsg+r2.error);
           }}); }, 350);
       };
@@ -492,6 +495,18 @@
         confirmSheet({title:'Скинути цей пристрій?',
           sub:'Локальні дані буде стерто'+(inAcc?' — після перезапуску вони повернуться з хмари акаунта':'. Входу в акаунт немає, тож вони НЕ відновляться')+'. Спершу бекап збережеться у файл. Книжки з читалки в нього не входять — їх треба буде завантажити знову.',
           okLabel:'Скинути', onOk:()=>runReset(false, '❌ Скидання зупинено: ', null, rsDev)});
+      };
+      const rsData=host.querySelector('[data-acc-reset-data]');
+      if(rsData) rsData.onclick=(e)=>{
+        e.stopPropagation();
+        if(!(window.sbUser&&window.sbUser())){ flowAlert('Ти не в акаунті — даних у хмарі нема. Щоб почати з нуля на цьому пристрої, натисни «Скинути цей пристрій».'); return; }
+        confirmSheet({title:'Видалити всі мої дані?',
+          sub:'Зникнуть папки, цілі, план, щоденник, гроші, робота, карта бажань, чати й фото — тут, у хмарі й на інших пристроях (вони почистяться, щойно їх відкриєш). Лишаться: вхід в акаунт, конектор Claude, згода на AI, тема й мова.',
+          okLabel:'Далі', onOk:()=>{
+            setTimeout(()=>{ confirmSheet({title:'Точно видалити?',
+              sub:'Це незворотно. Копія лишиться лише у файлі бекапу, який зараз збережеться разом з усіма фото. Правки на інших пристроях, які ще не встигли синхронізуватись, теж зникнуть. Книжок з читалки у файлі не буде.',
+              okLabel:'Видалити назавжди', onOk:()=>runReset('data', '❌ Видалення зупинено: ', null, rsData)}); }, 350);
+          }});
       };
       const rsAll=host.querySelector('[data-acc-reset-all]');
       if(rsAll) rsAll.onclick=(e)=>{
