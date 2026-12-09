@@ -122,8 +122,8 @@ async function pageMain() {
 
   await step('I2', async () => {
     const hand = finOps.filter(o => o && String(o.date || '').slice(0, 7) === '2026-11' && o.type === 'out' && !o._tr && !(o.envId && !o.envSpend) && !String(o.id || '').startsWith('start_')).reduce((s, o) => s + (+o.amount || 0), 0);
-    const w = wlAgg(wlMonthOps('2026-11')).out, m = monthAgg('2026-11').out, html = moMoneyHTML('2026-11');
-    ok('I2', w === hand && m === hand && html.indexOf(money(hand)) >= 0, 'витрати листопада: руками ' + hand + ', Гаманець ' + w + ', Фінанси ' + m + ', Журнал ' + (html.indexOf(money(hand)) >= 0 ? 'так само' : 'ІНАКШЕ'));
+    const w = wlAgg(wlMonthOps('2026-11')).out, m = monthAgg('2026-11').out;   // картку «Журнал» (moMoneyHTML) прибрано 09.12.2026 разом з екраном
+    ok('I2', w === hand && m === hand, 'витрати листопада: руками ' + hand + ', Гаманець ' + w + ', Фінанси ' + m); 
     ok('I2b', wlAgg(wlDayOps('2026-11-02')).out === 0, 'поповнення конверта в день зарплати не рахується як витрата'); });
 
   await step('I3', async () => {
@@ -162,9 +162,9 @@ async function pageMain() {
   await step('I11', async () => {
     const s = G('Shopify'), m = jnLevels(s)[0];
     setDay('2026-11-08'); jnMsSetDone(m, true); saveGoals();
-    ok('I11', moLateDays(m) === 3, 'віха 05.11 взята 08.11 → +' + moLateDays(m) + ' (очікую 3)');
+    ok('I11', m.doneAt === '2026-11-08', 'віха 05.11 взята 08.11 → дата взяття ' + m.doneAt + ' (очікую 2026-11-08)');
     m.doneAt = ''; saveGoals(); setDay('2026-11-10'); jnEditor(s); await W(350); lastOv().querySelector('[data-jnsave]').click(); await W(350);
-    const m2 = jnLevels(G('Shopify'))[0]; ok('I11b', !m2.doneAt && moLateDays(m2) === 0, 'стара взята віха без дати після «Зберегти» лишилась без дати'); });
+    const m2 = jnLevels(G('Shopify'))[0]; ok('I11b', !m2.doneAt, 'стара взята віха без дати після «Зберегти» лишилась без дати'); });
 
   await step('I12', async () => {
     setDay('2026-11-11'); const before = heroWeekDays().filled; const b = jnDayBlocks('2026-11-11').find(x => !x.done);
