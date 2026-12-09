@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-09-1156-a78b33a';
+  var BUILD='2026-12-09-1211-01dffda';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10774,6 +10774,12 @@
     .aiscr .ai-think{animation:none;background:none;color:var(--muted);}
     .aiscr .ai-pop,.aiscr .ai-dive{animation:none;}
   }
+  /* «Папки» у списку чатів (09.12.2026): вміст папки — з невеликим відступом під її назвою */
+  .aic-fold-in{padding-left:12px;border-left:2px solid var(--line);margin:0 0 6px 14px;}
+  .aiscr .aic-gl.aic-fold{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 10px;margin:2px 0;border-radius:12px;
+    font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text);text-align:left;cursor:pointer;}
+  .aiscr .aic-gl.aic-fold:hover{background:var(--card-2,rgba(127,127,127,.1));}
+  .aiscr .aic-gl.aic-fold:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   /* «Питати / Авто» у меню (телефон) */
   .ai-more .ai-mode{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--card-2,rgba(127,127,127,.12));}
   .ai-more .ai-mode button,html.t-flat .aiscr .ai-more .ai-mode button{min-height:40px;justify-content:center;border-radius:9px;background:transparent;font-weight:700;color:var(--muted);}
@@ -13115,6 +13121,15 @@
     const SB_URL = 'https://mogtitbgvrhzyhxmzvhs.supabase.co';
     const SB_KEY = 'sb_publishable_T7L_IuX2intaDOUrU7H94w_fVBdKQfD';
     let sb = null, sbUserCache = null, sbInitPromise = null;
+    /* «Видалити всі мої дані» (sbWipeData, flowFactoryReset({wipeData})):
+       RESET_KEY — рядок у хмарі з часом останнього такого скидання;
+       RESET_SEEN — сирий ключ цього пристрою: до якого скидання він уже дочищений.
+       FLOW_RESET_KEEP — налаштування, які скидання НЕ стирає (ні в хмарі, ні тут). */
+    const RESET_KEY = 'reset_epoch', RESET_SEEN = '__flow_reset_seen__';
+    window.FLOW_RESET_SEEN = RESET_SEEN;
+    window.FLOW_RESET_KEEP = ['ui_mode','ai_endpoint','ai_privacy_v1','lang_pref',
+      'flowtheme','flowprotheme','flowcardskin','main_cur','sidebarcol','switcher_style',
+      'readerCfg','ai_win_mode','ai_win_w','ai_voice','fx_mode','fx_say'];
     let sbBatchCache = null; // {key: rawJsonString} — заповнюється одним пакетним запитом
     let sbBatchTs = {};      // {key: час оновлення в хмарі, мс} — для звірки «що новіше»
     let sbBatchRaw = {};     // {key: updated_at рядком, як віддала хмара} — для умовного запису (S2)
@@ -13301,6 +13316,8 @@
             // без цього кожне відкриття/перечитування «Ще» шле десятки послідовних
             // запитів у Supabase, і синхронізація виглядає повільною.
             try{ await sbPrefetchAll(); }catch(_){}
+            // дані стерто на іншому пристрої — sbPrefetchAll уже почав чистити цей: нічого не відправляємо
+            if(window.__flowWriteLock) return;
             // сесія жива — доштовхнути незлиті правки з попереднього (можливо офлайн) запуску
             try{ if(window.sbFlushWrites && localStorage.getItem('flowapp___sb_outbox')) window.sbFlushWrites(); }catch(_){}
             try{ const ld=window.__load; if(typeof ld==='function') await ld().catch(()=>{}); }catch(_){}
@@ -13660,6 +13677,7 @@
         const c={}, ts={}, raw={}; data.forEach(r=>{ c[r.key]=sbFromCloud(r.value); ts[r.key]=Date.parse(r.updated_at)||0; raw[r.key]=r.updated_at; });
         sbBatchCache=c; sbBatchTs=ts; sbBatchRaw=raw;
         window.__sbCloudOk=true;
+        sbResetCheck();   // дані стерто на іншому пристрої — чистимо цей (ставить замок записів)
         return true;
       }catch(_){ window.__sbCloudOk=false; return false; }
     }
@@ -14350,6 +14368,9 @@
       sbWriteTimer = null;
       // на пристрої дані іншого акаунта — черга чекає в кошику, без повторів і «Помилки»
       if(sbForeign) return;
+      // «Видалити всі мої дані» на іншому пристрої: стара копія не має піти в порожню хмару
+      // застосунок ховають — у мережу не ходимо (iOS заморозить сторінку до відповіді), лише кешована мітка
+      if(sbUserCache && sb && ((sbHiding || document.visibilityState==='hidden') ? sbResetCheck() : await sbResetGate())) return;
       const u = sbUserCache;
       const q = sbWriteQueue; sbWriteQueue = {};   // знімаємо поточну партію
       // ключ зі звіркою ще летить у попередній партії — новіше значення чекає, доки та відповість
@@ -14493,6 +14514,7 @@
           r2.data.forEach(r=>{ sbBatchCache[r.key]=sbFromCloud(r.value); sbBatchTs[r.key]=Date.parse(r.updated_at)||0; sbBatchRaw[r.key]=r.updated_at; });
         }
         window.__sbCloudOk=true;
+        sbResetCheck();   // дані стерто на іншому пристрої, поки цей був відкритий
         return true;
       }catch(_){ window.__sbCloudOk=false; return false; }
     }
@@ -14520,6 +14542,7 @@
       const before = Object.assign({}, sbBatchTs);  // час-мітки хмари ДО звірки
       let ok=false; try{ ok = await sbPullChanged(); }catch(_){}
       if(!ok) return false;
+      if(window.__flowWriteLock) return false;   // дані стерто на іншому пристрої — пристрій чиститься
       let changed = false;
       for(const k in sbBatchTs){
         const cloudTs = sbBatchTs[k]||0;
@@ -14573,6 +14596,7 @@
     window.sbPhotoPush = async function(id){
       if(!id || window.__flowWriteLock) return false;   // скидання: нічого не доливаємо в хмару
       if(!sb || !sbUserCache){ phPendingAdd(id); return false; }
+      if(sbResetCheck()) return false;   // за кешованою міткою дані стерто на іншому пристрої
       try{
         const dataUrl = await window.PhotoDB.get(id);
         if(!dataUrl){ phPendingDrop(id); return false; }   // знімок уже стерто — нема чого штовхати
@@ -14633,6 +14657,7 @@
       if(phSyncBusy || !sb || !sbUserCache) return;
       phSyncBusy=true;
       try{
+        if(await sbResetGate()) throw 0;   // дані стерто на іншому пристрої — фото з черги не доливаємо
         const { data, error } = await sb.from('user_data').select('key,updated_at').eq('user_id', sbUserCache.id).like('key', PH_KEY+'%');
         if(error) throw error;
         const cloud={}; (data||[]).forEach(r=>{ cloud[r.key.slice(PH_KEY.length)]=Date.parse(r.updated_at)||0; });
@@ -14675,6 +14700,113 @@
         return true;
       }catch(_){ return false; }
     };
+    /* «Видалити всі мої дані» (09.12.2026): стерти з хмари все, що людина вела
+       (папки, цілі, щоденник, гроші, чати, фото), але НЕ виходити з акаунта —
+       вхід і конектор Claude живуть у службовій частині бази (auth), їх це не
+       чіпає. Налаштування з білого списку FLOW_RESET_KEEP лишаються.
+       Порядок: спершу мітка скидання, потім стирання. Мітка без стирання
+       нешкідлива (інші пристрої почистяться й підтягнуть ті самі дані з хмари),
+       а стирання без мітки — ні: пристрій зі старою копією повернув би її. */
+    window.sbWipeData = async function(){
+      if(!sb || !sbUserCache) return null;
+      const uid = sbUserCache.id, epoch = String(Date.now());
+      const keep = (window.FLOW_RESET_KEEP || []).concat([RESET_KEY]);
+      // попередня мітка — щоб повернути її, якщо стерти не вдасться (див. нижче)
+      let prev;
+      try{
+        const { data, error } = await sb.from('user_data').select('value').eq('user_id', uid).eq('key', RESET_KEY).limit(1);
+        if(error) return null;
+        prev = (data && data[0]) ? data[0].value : null;
+      }catch(_){ return null; }
+      let marked = false;
+      try{
+        const { error: e1 } = await sb.from('user_data').upsert(
+          [{ user_id: uid, key: RESET_KEY, value: epoch, updated_at: new Date().toISOString() }], { onConflict:'user_id,key' });
+        if(e1) throw e1;
+        marked = true;
+        const { error: e2 } = await sb.from('user_data').delete().eq('user_id', uid).not('key', 'in', '('+keep.map(k=>'"'+k+'"').join(',')+')');
+        if(e2) throw e2;
+        // кеш і черги — лише для стертих ключів; білий список лишається як був
+        const gone = k => keep.indexOf(k) < 0;
+        Object.keys(sbBatchCache||{}).filter(gone).forEach(k=>{ delete sbBatchCache[k]; delete sbBatchTs[k]; delete sbBatchRaw[k]; });
+        Object.keys(sbWriteQueue).filter(gone).forEach(k=>{ delete sbWriteQueue[k]; });
+        Object.keys(sbInFlight).filter(gone).forEach(k=>{ delete sbInFlight[k]; });
+        try{ Object.keys(SB_MERGE).filter(gone).forEach(k=>localStorage.removeItem(SB_BASE_P+k)); }catch(_){}
+        sbOutboxSave(); sbSyncPending();
+        return { epoch };
+      }catch(_){
+        /* Мітку поставлено, а стерти не вдалось: хмара ціла. Повертаємо стару мітку,
+           інакше інші пристрої (і цей) мовчки, без бекапу, чистили б себе за неї.
+           Не вийшло й повернути — хоч цей пристрій позначаємо «дочищеним». */
+        if(marked){
+          let back = false;
+          try{
+            const r = prev!=null
+              ? await sb.from('user_data').upsert([{ user_id: uid, key: RESET_KEY, value: prev, updated_at: new Date().toISOString() }], { onConflict:'user_id,key' })
+              : await sb.from('user_data').delete().eq('user_id', uid).eq('key', RESET_KEY);
+            back = !r.error;
+          }catch(_){}
+          if(!back){ try{ localStorage.setItem(RESET_SEEN, epoch); }catch(_){} }
+        }
+        return null;
+      }
+    };
+    /* Інший пристрій натиснув «Видалити всі мої дані»: у хмарі нова мітка
+       скидання, а тут лежить стара копія. Чистимо цей пристрій ДО того, як він
+       щось відправить. Кличуть: sbPrefetchAll і sbPullChanged (кожне читання
+       хмари) та sbResetGate (перед кожним записом у хмару).
+       Чистимо лише СТАРУ копію: є ключ поза білим списком, записаний до скидання
+       (мітка _v < ep) і не гостем ('g'). Нові дані (після скидання — з цього чи
+       іншого пристрою) і гостьові не чіпаємо: інакше новий пристрій, де людина
+       попрацювала гостем і тоді увійшла, втратив би все без бекапу.
+       true — скидання пішло (замок записів уже стоїть), далі нічого не робити. */
+    function sbResetCheckEp(raw){
+      const ep = parseInt(String(raw==null?'':raw).replace(/"/g,''), 10);
+      if(!ep) return false;
+      let seen = 0; try{ seen = parseInt(localStorage.getItem(RESET_SEEN)||'0', 10) || 0; }catch(_){}
+      if(seen >= ep) return false;
+      if(window.__flowWriteLock) return true;   // скидання вже йде
+      const keep = window.FLOW_RESET_KEEP || [];
+      /* Гостьовий пристрій (хоч один ключ записано гостем, 'g'): не чистимо —
+         гість міг місяцями вести дані тут, а легкі налаштування (prefSet) позначки
+         'g' не мають і виглядали б «старими». Зводить гостьове з хмарою load(). */
+      let guest = false;
+      try{ guest = (window.FLOW_KEYS||[]).some(k=> window.storage.localMeta(k).m === 'g'); }catch(_){}
+      if(guest){ try{ localStorage.setItem(RESET_SEEN, String(ep)); }catch(_){} return false; }
+      let stale = false;
+      try{
+        stale = (window.FLOW_KEYS||[]).some(k=>{
+          if(keep.indexOf(k) > -1) return false;
+          const meta = window.storage.localMeta(k);
+          if(!meta || !meta.has) return false;
+          if(!meta.w) return true;                              // стара обгортка без мітки — точно до скидання
+          return meta.v > 0 && meta.v < ep && meta.m !== 'g';
+        });
+      }catch(_){}
+      if(!stale){ try{ localStorage.setItem(RESET_SEEN, String(ep)); }catch(_){} return false; }   // старого нема
+      try{ console.warn('[Flow storage] дані акаунта видалено на іншому пристрої — чищу копію цього'); }catch(_){}
+      try{ window.flowFactoryReset({ wipeData:true, remote:ep }); }catch(_){}
+      return !!window.__flowWriteLock;
+    }
+    function sbResetCheck(){
+      if(!sbBatchCache || !Object.prototype.hasOwnProperty.call(sbBatchCache, RESET_KEY)) return false;
+      return sbResetCheckEp(sbBatchCache[RESET_KEY]);
+    }
+    /* Запобіжник перед записом у хмару: одне крихітне читання мітки скидання.
+       Без нього пристрій, відкритий під час скидання на іншому (або офлайн із
+       незлитими правками), за ті хвилини до наступної звірки відправив би цілий
+       ключ у вже порожню хмару — і стерте воскресло б. Хмара не відповіла —
+       true нема підстав казати; запис тоді й сам не пройде. */
+    async function sbResetGate(){
+      if(!sb || !sbUserCache) return false;
+      if(window.__flowWriteLock) return true;
+      try{
+        const { data, error } = await sb.from('user_data').select('value').eq('user_id', sbUserCache.id).eq('key', RESET_KEY).limit(1);
+        if(error || !data || !data[0]) return false;
+        if(sbBatchCache) sbBatchCache[RESET_KEY] = sbFromCloud(data[0].value);
+        return sbResetCheckEp(sbFromCloud(data[0].value));
+      }catch(_){ return false; }
+    }
     window.storage.set = async function(key, value){
       const auto = autoDepth > 0;
       // SYNC-2: автоматичний запис (усередині storeAuto) у ключ, який ця сесія
@@ -15301,8 +15433,19 @@
      на наступному старті (див. верх файлу), бо відкриті зʼєднання
      блокують deleteDatabase. На iPhone стирається й копія в Preferences
      (storage.nativeWipe → npWipeAll), інакше старт повернув би все назад. ============ */
+  /* o.wipeData — «Видалити всі мої дані»: хмара без FLOW_RESET_KEEP, без виходу
+     з акаунта (вхід і конектор Claude лишаються). o.remote — те саме, але
+     скидання вже зроблено на іншому пристрої (sbResetCheck): хмару не чіпаємо,
+     бекапу не робимо (тут лише стара копія того, що вже стерто; і дозволу від
+     натискання, щоб віддати файл, нема), лише чистимо цей пристрій. */
   window.flowFactoryReset = async function(opts){
     const o=opts||{};
+    const dataOnly = !!o.wipeData && !o.wipeCloud;
+    const wipesCloud = !!o.wipeCloud || (dataOnly && !o.remote);   // стирає хмару (а з нею й фото там)
+    let resetEp = o.remote || 0;
+    if(o.remote) o.backupConfirmed = true;
+    if(dataOnly && !o.remote && !(window.sbUser && window.sbUser()))
+      return { ok:false, step:'account', error:'нема входу в акаунт. Без акаунта даних у хмарі нема — скористайся «Скинути цей пристрій».' };
     // 1) страховка: бекап у файл. Не вдався чи скасовано — зупиняємось.
     //    Якщо файл лише віддано на завантаження (saved:false), сторінка не знає,
     //    чи він є, — повертаємо крок 'backup-confirm': екран спитає людину і
@@ -15317,7 +15460,7 @@
     //    фото з пристрою, решта повернеться з хмари.
     if(!o.backupConfirmed){
       const bk = o.file ? await window.flowBackup.saveFile(o.file)
-        : await window.flowBackup.exportToFile({ photos:'auto', cloudPhotos:!!o.wipeCloud, needAllPhotos:!!o.wipeCloud, onProgress:o.onProgress });
+        : await window.flowBackup.exportToFile({ photos:'auto', cloudPhotos:wipesCloud, needAllPhotos:wipesCloud, onProgress:o.onProgress });
       if(bk && (bk.step==='tap' || bk.step==='photos')) return bk;
       if(!bk || !bk.ok) return { ok:false, step:'backup', error:(bk&&bk.error)||'експорт не вдався' };
       if(!bk.saved) return { ok:false, step:'backup-confirm', name:bk.name, error:'не видно, чи файл бекапу збережено' };
@@ -15337,22 +15480,37 @@
         try{ if(window.sbSignOut) await window.sbSignOut(); }catch(_){}
       }
     }
+    // 2б) «Видалити всі мої дані»: хмара без білого списку, БЕЗ виходу з акаунта
+    if(dataOnly && !o.remote){
+      const r = await (window.sbWipeData ? window.sbWipeData() : null);
+      if(!r){ window.__flowWriteLock = false; return { ok:false, step:'cloud', error:'хмару не вдалося очистити — дані не чіпав' }; }
+      resetEp = r.epoch;
+    }
     // 3) localStorage: усе, крім сесії Supabase (ключі 'sb-…') при скиданні
     //    лише пристрою — інакше довелося б входити в Google заново.
+    //    «Видалити всі мої дані» лишає ще й налаштування з білого списку (сирий
+    //    ключ і копію flowapp_*), щоб тема й мова не блимали до звірки з хмарою.
+    //    Мітку «до якого скидання дочищено» лишає все, крім повного «Стерти все»:
+    //    інакше пристрій після «Скинути пристрій» удруге чистився б за старою міткою.
     //    Двічі: зараз і перед самим перезапуском — прапорці міграцій фоновий
     //    load() пише повз window.storage, замок їх не бачить.
+    const keep = dataOnly ? (window.FLOW_RESET_KEEP || []) : [];
+    const SEEN = window.FLOW_RESET_SEEN || '__flow_reset_seen__';
     const wipeLocal = ()=>{
       try{
         const drop=[];
         for(let i=0;i<localStorage.length;i++){
           const k=localStorage.key(i); if(!k) continue;
           if(!o.wipeCloud && k.slice(0,3)==='sb-') continue;
+          if(!o.wipeCloud && k===SEEN) continue;
+          if(keep.indexOf(k)>-1 || (k.indexOf('flowapp_')===0 && keep.indexOf(k.slice(8))>-1)) continue;
           drop.push(k);
         }
         drop.forEach(k=>{ try{ localStorage.removeItem(k); }catch(_){} });
       }catch(_){}
       // 4) прапорець для дочистки IndexedDB на наступному старті
       try{ localStorage.setItem('__flow_wipe_idb__','1'); }catch(_){}
+      if(resetEp){ try{ localStorage.setItem(SEEN, String(resetEp)); }catch(_){} }
     };
     /* Черга незлитих правок у памʼяті: стерте сховище не має отримати її назад
        з pagehide перед перезапуском (на пристрої тепер може бути інша людина).
@@ -25505,6 +25663,7 @@
      Пункти: «＋ Новий чат» · пошук · 📌 закріплені (першим — «Загальний») · чати · чати папок (ментори). */
   let aiChatsQ='', aiChatsArchOpen=false;
   const aiChatsGrpClosed=new Set();   // згорнуті групи — лише на цей сеанс
+  const aiChatsFoldOpen=new Set();    // розгорнуті папки в списку чатів (09.12.2026) — лише на цей сеанс
   function aiConvTitle(){
     if(aiThreadId){ const e=aiThreads[aiThreadId]; return (e&&e.name)||'Новий чат'; }
     if(aiMentorFk) return aiMentorFk===AI_WALLET_FK?'Гаманець':((folders[aiMentorFk]&&folders[aiMentorFk].name)||'Папка');
@@ -25606,11 +25765,18 @@
     const arch=all.filter(t=>t.arch).sort((x,y)=>y.at-x.at), list=all.filter(t=>!t.arch);
     // закріплені — у своєму порядку (⠿, поле ord), без порядку — за свіжістю; решта — без групи, потім групи
     const pins=list.filter(t=>t.pin).sort((x,y)=>((x.ord==null?1e9:x.ord)-(y.ord==null?1e9:y.ord))||(y.at-x.at));
-    const unp=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at), rest=unp.filter(t=>!t.grp);
+    const unp=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at);
+    /* «Папки» (09.12.2026, рішення Ярослава): чат самої папки + звичайні чати, привʼязані до неї, — під однією
+       папкою, що розгортається. Лише вигляд: привʼязку (e.link) і чати папок (aiMentors) не чіпаємо.
+       Закріплені лишаються вгорі, власні групи (grp) — як були; привʼязане до цілі — у «Нещодавніх». */
+    const linkF=t=>{ const L=t.id?aiThreadLinkInfo(aiThreads[t.id]):null; return L&&L.t==='f'?L:null; };
+    const rest=unp.filter(t=>!t.grp&&!linkF(t));
     const grps={}; unp.filter(t=>t.grp).forEach(t=>{ (grps[t.grp]=grps[t.grp]||[]).push(t); });
     const canDrag=!q&&pins.length>1;
     let ments=[];
-    try{ ments=Object.keys(aiMentors).filter(fk=>(fk===AI_WALLET_FK||folders[fk])&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
+    // чат папки — лише для живої видимої папки (не fin/work, не видалена, не прихована) — як aiThreadLinkInfo (рецензія 09.12)
+    const mentOk=fk=>fk===AI_WALLET_FK||(fk!=='fin'&&fk!=='work'&&Object.prototype.hasOwnProperty.call(folders,fk)&&folders[fk]&&!folders[fk].deleted&&(typeof folderVisible!=='function'||folderVisible(fk)));
+    try{ ments=Object.keys(aiMentors).filter(fk=>mentOk(fk)&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
       .map(fk=>{ const arr=(fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[];
         return {fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка'), text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; })
       .filter(m=>hit(m.name,m.text)); }catch(_){}
@@ -25624,22 +25790,42 @@
       <div class="aic-list" role="list">`;
     const general=hit('Загальний')?aiChatsRow('g',AIC_IC.home,'Загальний','',cur==='g',false):'';
     h+=`<div class="aic-gl">Закріплені</div>`+general+`<div class="aic-pins">`+pins.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.pin),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true,canDrag)).join('')+`</div>`;
-    if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    // папки: чат папки + привʼязані чати; порядок — як папки на Огляді, Гаманець — останнім
+    const fg={};
+    const fgOf=(fk,name,emoji)=>fg[fk]||(fg[fk]={fk,name,emoji,ment:null,threads:[]});
+    ments.forEach(m=>{ const f=folders[m.fk]; fgOf(m.fk,m.name,m.fk===AI_WALLET_FK?'💰':String((f&&f.emoji)||'📁').trim()||'📁').ment=m; });
+    unp.filter(t=>!t.grp).forEach(t=>{ const L=linkF(t); if(L) fgOf(L.id,L.name,L.emoji||'📁').threads.push(t); });
+    let order=[]; try{ order=orderedFolderKeys(); }catch(_){}
+    const fks=Object.keys(fg).sort((a,b)=>{ const ia=a===AI_WALLET_FK?1e6:(order.indexOf(a)<0?9e5:order.indexOf(a)), ib=b===AI_WALLET_FK?1e6:(order.indexOf(b)<0?9e5:order.indexOf(b)); return ia-ib; });
+    const curFk=cur.startsWith('m:')?cur.slice(2):(cur.startsWith('t:')&&aiThreads[cur.slice(2)]?((linkF({id:cur.slice(2)})||{}).id||''):'');
+    if(fks.length){
+      h+=`<div class="aic-gl">Папки</div>`;
+      fks.forEach(fk=>{ const g=fg[fk], n=(g.ment?1:0)+g.threads.length;
+        const open=!!q||aiChatsFoldOpen.has(fk)||fk===curFk;
+        h+=`<button type="button" class="aic-gl aic-grp aic-fold" data-aicfold="${esc(fk)}" aria-expanded="${open}" aria-label="${esc((fk===AI_WALLET_FK?'Гаманець':'Папка «'+g.name+'»')+' · чатів: '+n)}">${open?'▾':'▸'} <span aria-hidden="true">${esc(g.emoji)}</span> <span data-i18n-skip="1">${esc(g.name)}</span> · ${n}</button>`;
+        if(!open) return;
+        h+=`<div class="aic-fold-in">`;
+        if(g.ment) h+=aiChatsRow('m:'+fk,AIC_IC.folder,fk===AI_WALLET_FK?'Чат Гаманця':'Чат папки',sub(g.ment,''),cur==='m:'+fk,false);
+        h+=g.threads.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,(q&&!String(t.name).toLowerCase().includes(q))?aiChatsSnip(t.text,q):aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
+        h+=`</div>`;
+      });
+    }
+    if(rest.length) h+=`<div class="aic-gl">Нещодавні</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
     Object.keys(grps).sort((a,b)=>a.localeCompare(b,'uk')).forEach(g=>{
       const open=!!q||!aiChatsGrpClosed.has(g);
       h+=`<button type="button" class="aic-gl aic-grp" data-aicgrp="${esc(g)}" aria-expanded="${open}">${open?'▾':'▸'} <span data-i18n-skip="1">${esc(g)}</span> · ${grps[g].length}</button>`;
       if(open) h+=grps[g].map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
     });
-    if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,sub(m,''),cur==='m:'+m.fk,false)).join('');
     if(arch.length){ const openA=aiChatsArchOpen||!!q;
       h+=`<button type="button" class="aic-gl aic-arch" aria-expanded="${openA}">${openA?'▾':'▸'} Архів · ${arch.length}</button>`;
       if(openA) h+=arch.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join(''); }
-    if(q&&!general&&!pins.length&&!rest.length&&!ments.length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
+    if(q&&!general&&!pins.length&&!rest.length&&!fks.length&&!Object.keys(grps).length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
     h+=`</div></div>`;
     a.innerHTML=h;
     a.onclick=e=>{ if(e.target===a) aiChatsToggle(false); };   // тап повз шторку (телефон)
     a.querySelector('.aic-new').onclick=aiChatsNew;
     const ar=a.querySelector('.aic-arch'); if(ar) ar.onclick=()=>{ aiChatsArchOpen=!aiChatsArchOpen; aiChatsRender(); };
+    a.querySelectorAll('[data-aicfold]').forEach(b=>b.onclick=()=>{ const fk=b.dataset.aicfold; if(aiChatsFoldOpen.has(fk)) aiChatsFoldOpen.delete(fk); else aiChatsFoldOpen.add(fk); aiChatsRender(); });
     a.querySelectorAll('[data-aicgrp]').forEach(b=>b.onclick=()=>{ const g=b.dataset.aicgrp; if(aiChatsGrpClosed.has(g)) aiChatsGrpClosed.delete(g); else aiChatsGrpClosed.add(g); aiChatsRender(); });
     a.querySelectorAll('.aic-drag').forEach(g=>aiChatsDragBind(g));
     a.querySelector('.aic-x').onclick=()=>aiChatsToggle(false);
@@ -35086,6 +35272,11 @@
             <div class="acc-rtext"><div class="acc-rtitle">Магазин блоків</div><div class="acc-rsub">що є в меню «＋ Блок»: календар, відлік, таблиця, гроші…</div></div>
             ${(typeof window.bsNewCount==='function'&&window.bsNewCount())?`<span class="bs-badge">${window.bsNewCount()} нове</span>`:''}${chev()}
           </div>
+          <div class="acc-row" data-acc-oldblk role="button" tabindex="0">
+            ${ico('backup','violet')}
+            <div class="acc-rtext"><div class="acc-rtitle">Старі блоки в папках</div><div class="acc-rsub">що лишилось із давніх версій і де лежить — лише перегляд</div></div>
+            ${chev()}
+          </div>
         </div>
         <div class="mr-sl" data-sec="day">Мій день</div>
         <div class="mr-grp" data-sec="day">
@@ -35142,8 +35333,9 @@
               ${chev()}
             </div>
             <button class="acc-mini" data-acc-reset-device>Скинути цей пристрій</button>
+            <button class="acc-mini dng" data-acc-reset-data>Видалити всі мої дані</button>
             <button class="acc-mini dng" data-acc-reset-all>Стерти все з акаунта</button>
-            <p class="acc-hint">«Скинути пристрій» чистить лише цю копію — з входом в акаунт дані повернуться з хмари. «Стерти все» видаляє і хмару: повний нуль, як після першого встановлення. Перед обома діями бекап автоматично збережеться у файл. «Скинути пристрій» кладе в нього фото з цього пристрою (решта лишається в хмарі). «Стерти все» спершу докачує у файл і фото, що є лише в хмарі, — і нічого не стирає, якщо хоч одне взяти не вдалось. Книжки з читалки в бекап не входять: після скидання їх треба буде завантажити знову.</p>
+            <p class="acc-hint">«Скинути пристрій» чистить лише цю копію — з входом в акаунт дані повернуться з хмари. «Видалити всі мої дані» стирає папки, цілі, щоденник, гроші, чати й фото тут, у хмарі й на інших пристроях, але ти лишаєшся в акаунті: вхід, конектор Claude, згода на AI, тема й мова залишаються. «Стерти все» видаляє і хмару, і вхід: повний нуль, як після першого встановлення. Перед кожною з цих дій бекап автоматично збережеться у файл. «Скинути пристрій» кладе в нього фото з цього пристрою (решта лишається в хмарі). «Видалити всі мої дані» і «Стерти все» спершу докачують у файл і фото, що є лише в хмарі, — і нічого не стирає, якщо хоч одне взяти не вдалось. Книжки з читалки в бекап не входять: після скидання їх треба буде завантажити знову.</p>
           </div>
         </div>
         <div class="mr-sl" data-sec="about">Про застосунок</div>
@@ -35229,7 +35421,8 @@
       const bkRow=host.querySelector('[data-acc-backup-row]');   // onclick — біля лічильника фото нижче
       { const cr=host.querySelector('[data-acc-cur]'); if(cr) cr.onclick=()=>curPickSheet(()=>{ try{ renderAccount(); }catch(_){} }); }   // 08-finance.js
       // варіант A (15.11.2026): нові рядки ведуть у наявні шторки — своїх налаштувань у них нема
-      { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }   // 62-block-store.js
+      { const st=host.querySelector('[data-acc-store]'); if(st) st.onclick=()=>{ try{ window.bsOpen&&window.bsOpen({}); }catch(e){ console.error('bsOpen',e); } }; }
+      { const ob=host.querySelector('[data-acc-oldblk]'); if(ob) ob.onclick=()=>{ try{ window.bsOldOpen&&window.bsOldOpen(); }catch(e){ console.error('bsOldOpen',e); } }; }   // 62-block-store.js
       { const cp=host.querySelector('[data-acc-capacity]'); if(cp) cp.onclick=()=>{ try{ capSheet(); }catch(e){ console.error('capSheet',e); } }; }
       { const dr=host.querySelector('[data-acc-dayrange]'); if(dr) dr.onclick=()=>{ try{ plRangeSheet(); }catch(e){ console.error('plRangeSheet',e); } }; }   // 15-flow-spot.js
       { const ap=host.querySelector('[data-acc-aipriv]'); if(ap) ap.onclick=()=>{ if(window.aiPrivacySheet) window.aiPrivacySheet(); }; }
@@ -35258,11 +35451,13 @@
       // що бачить його, — інакше «єдина копія» могла б не існувати.
       // file — уже зібраний бекап із кроку 'tap' (див. askTap нижче)
       // btn — кнопка скидання: на ній чесний хід бекапу («Фото з хмари: 3 з 12…»)
+      // wipeCloud: true — «Стерти все», false — «Скинути пристрій», 'data' — «Видалити всі мої дані»
       const runReset=async (wipeCloud, stopMsg, file, btn)=>{
+        const mode=wipeCloud==='data' ? {wipeData:true} : {wipeCloud};
         const old=btn&&btn.textContent;
         if(btn){ btn.disabled=true; btn.textContent='⏳ Готую бекап…'; }
         let r;
-        try{ r=await window.flowFactoryReset({wipeCloud, file, onProgress:p=>{ if(btn) btn.textContent=progText(p); }}); }
+        try{ r=await window.flowFactoryReset(Object.assign({file, onProgress:p=>{ if(btn) btn.textContent=progText(p); }}, mode)); }
         finally{ if(btn && !(r&&r.ok)){ btn.disabled=false; btn.textContent=old; } }
         if(r.ok) return;
         if(r.step==='tap'){ askTap(r, ()=>runReset(wipeCloud, stopMsg, r.file, btn)); return; }
@@ -35270,7 +35465,7 @@
         setTimeout(()=>{ confirmSheet({title:'Файл бекапу зберігся?',
           sub:'Браузер не каже, чи «'+r.name+'» справді записано. Перевір «Завантаження»: без цього файла стерте не повернути.',
           okLabel:'Файл є — продовжити', onOk:async ()=>{
-            const r2=await window.flowFactoryReset({wipeCloud, backupConfirmed:true});
+            const r2=await window.flowFactoryReset(Object.assign({backupConfirmed:true}, mode));
             if(!r2.ok) flowAlert(stopMsg+r2.error);
           }}); }, 350);
       };
@@ -35283,6 +35478,18 @@
         confirmSheet({title:'Скинути цей пристрій?',
           sub:'Локальні дані буде стерто'+(inAcc?' — після перезапуску вони повернуться з хмари акаунта':'. Входу в акаунт немає, тож вони НЕ відновляться')+'. Спершу бекап збережеться у файл. Книжки з читалки в нього не входять — їх треба буде завантажити знову.',
           okLabel:'Скинути', onOk:()=>runReset(false, '❌ Скидання зупинено: ', null, rsDev)});
+      };
+      const rsData=host.querySelector('[data-acc-reset-data]');
+      if(rsData) rsData.onclick=(e)=>{
+        e.stopPropagation();
+        if(!(window.sbUser&&window.sbUser())){ flowAlert('Ти не в акаунті — даних у хмарі нема. Щоб почати з нуля на цьому пристрої, натисни «Скинути цей пристрій».'); return; }
+        confirmSheet({title:'Видалити всі мої дані?',
+          sub:'Зникнуть папки, цілі, план, щоденник, гроші, робота, карта бажань, чати й фото — тут, у хмарі й на інших пристроях (вони почистяться, щойно їх відкриєш). Лишаться: вхід в акаунт, конектор Claude, згода на AI, тема й мова.',
+          okLabel:'Далі', onOk:()=>{
+            setTimeout(()=>{ confirmSheet({title:'Точно видалити?',
+              sub:'Це незворотно. Копія лишиться лише у файлі бекапу, який зараз збережеться разом з усіма фото. Правки на інших пристроях, які ще не встигли синхронізуватись, теж зникнуть. Книжок з читалки у файлі не буде.',
+              okLabel:'Видалити назавжди', onOk:()=>runReset('data', '❌ Видалення зупинено: ', null, rsData)}); }, 350);
+          }});
       };
       const rsAll=host.querySelector('[data-acc-reset-all]');
       if(rsAll) rsAll.onclick=(e)=>{
@@ -47035,6 +47242,14 @@
         if(f.x.done&&(toDs!==null||has('h')||has('endH'))) return {why:caL('Виконане не переносять — спершу зніми відмітку','Done entries are not moved — uncheck first')};
         if(f.kind==='t'){
           if(has('h')||has('endH')) return {why:caL('Це справа без часу — щоб поставити на годину, додай блок через plan.add з h і прибери справу','This task has no time — add a block with plan.add h and remove the task')};
+          /* Дубль (аудит «місяць» 09.12.2026, п.1.4): прострочену «15 хв англійська» з 7-го переносили «на сьогодні»,
+             де вже стояла своя така сама, — на 8-ме ставало дві. Та сама назва й та сама ціль на цільовому дні — не переносимо,
+             а кажемо чому; у Вхідних поруч лишається «Відпустити». Однаково для людини, Спарка й Claude. */
+          if(toDs!==null&&toDs!==inp.ds){
+            const nm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim(), me=nm(t!==null?t:f.x.t), sid=caSid(f.x);
+            const twin=(plData().tasks||[]).find(x=>x&&x.date===toDs&&caSid(x)!==sid&&nm(x.t)===me&&(x.goalId||'')===(f.x.goalId||''));
+            if(twin) return {why:caL('На '+toDs+' вже є «'+caFlowTxt(twin.t,60)+'» — не дублюю. Цю можна відпустити','“'+caFlowTxt(twin.t,60)+'” is already on '+toDs+' — not duplicating. You can let this one go'), dup:true};
+          }
           return {val:{kind:'t', ds:inp.ds, bid:caSid(f.x), t, toDs, was:String(f.x.t||'')}};
         }
         if(f.x.fromRecur&&(toDs!==null&&toDs!==inp.ds)) return {why:caL('Повтор із шаблону не переносять на інший день — він зʼявиться знову; зміни шаблон у Планері','A repeat cannot move to another day — edit its template in the Planner')};
@@ -47783,6 +47998,34 @@
     if(k==='dmission') return ['dhabit','dcount','dsave','dcounter','dphoto'].some(x=>r.got.indexOf(x)>=0);   /* «Ціль папки» поглинула п'ять блоків (з 08.12.2026 вони лише вигляди) */
     return false; }
   function bsNewCount(){ if(!bsReady()) return 0; return Object.keys(BS_ITEMS).filter(k=>bsIsNew(k)&&!bsGot(k)).length; }
+  /* «Старі блоки в папках» (09.12.2026, «Ще → Блоки»): ЛИШЕ ЧИТАЄ дошки (boards) і каже, які типи зі старої дошки ще лежать у даних і де.
+     Нічого не змінює й не пише. Не рахуємо типи, що в реєстрі стоять «старими», але живі: task (новий сенс), calendar (трекер місії),
+     wgmoney (Доходи/Витрати). Оновлюють самі блоки кнопки «Оновити…» на сторінці (02-block-styles.js) — дія людини зі «Скасувати». */
+  const BS_OLD_LIVE=['task','calendar','wgmoney'];
+  function bsOldScan(){
+    const out={};
+    const walk=(arr,fk)=>{ (Array.isArray(arr)?arr:[]).forEach(b=>{
+      if(!b||typeof b!=='object') return;
+      const t=String(b.type||''), d=(window.Blocks&&typeof window.Blocks.old==='function')?window.Blocks.old(t):null;
+      if(d&&BS_OLD_LIVE.indexOf(t)<0){ const o=out[t]||(out[t]={k:t,to:d.to||'',n:0,fk:[]}); o.n++; if(o.fk.indexOf(fk)<0) o.fk.push(fk); }
+      if(Array.isArray(b.children)) walk(b.children,fk); }); };
+    try{ Object.keys(boards||{}).forEach(k=>walk(boards[k],String(k).split('__sp_')[0])); }catch(_){}
+    return Object.keys(out).map(k=>out[k]).sort((a,b)=>b.n-a.n);
+  }
+  function bsOldOpen(){
+    const en=bsLang()==='en', L=bsOldScan();
+    const nm=k=>{ try{ return (typeof BLOCK_TYPES==='object'&&BLOCK_TYPES[k]&&BLOCK_TYPES[k].title)||k; }catch(_){ return k; } };
+    const fn=k=>{ try{ return (folders[k]&&folders[k].name)||k; }catch(_){ return k; } };
+    if(!L.length){ flowAlert(en?'No old blocks found in your folders.':'У твоїх папках старих блоків не знайдено.', en?'Old blocks':'Старі блоки'); return; }
+    const total=L.reduce((s,x)=>s+x.n,0);
+    actionSheet({
+      title:en?'Old blocks':'Старі блоки',
+      sub:(en?total+' in your folders. Nothing changes on its own — open a block and tap “Upgrade”.':total+' у твоїх папках. Само нічого не змінюється: відкрий блок і тапни «Оновити».'),
+      items:L.map(x=>({ ic:'📁', label:nm(x.k)+' · '+x.n,
+        sub:(x.to?(en?'can be upgraded':'можна оновити'):(en?'shown as is':'лише показується'))+' — '+x.fk.slice(0,3).map(fn).join(', ')+(x.fk.length>3?'…':''),
+        onClick:()=>{ try{ if(folders[x.fk[0]]) goFolder(x.fk[0]); }catch(_){} } })),
+      cancel:en?'Close':'Закрити' });
+  }
   function bsSet(k,on){
     if(!bsInStore(k)) return;
     if(!bsTrusted()){ bsToast(bsLang()==='en'?'Syncing with the cloud — try again in a moment':'Звіряюсь із хмарою — спробуй за мить'); return false; }
@@ -49114,12 +49357,13 @@
       else { const t=(row.querySelector('.pn-ib-t b')||{}).textContent||'';
         try{ dyDayPicker(pnT('moveQ'),t,pnToday(),pnToday(),target=>pnInboxAct('edit',row,target)); }catch(e){ console.error('pnIbDate',e); } } });
     on('[data-pnibtoday]',async el=>{ if(el.disabled) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
-      el.disabled=true; let ok=0, bad=0;
+      el.disabled=true; let ok=0, bad=0, why='';
       for(const row of [...c.querySelectorAll('[data-pnibrow]')]){   // по одному: кожна дія ядра перевіряє свіжі дані
         const [,id]=pnSplit(row.dataset.pnibrow); let r=null;
         try{ r=await window.Core.run('plan.edit',{ds:row.dataset.ds,blockId:id,toDs:pnToday()},{undo:false,quiet:true}); }catch(_){}
-        if(r&&r.ok) ok++; else bad++; }
-      try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad):'')); }catch(_){}
+        if(r&&r.ok) ok++; else { bad++; if(!why&&r&&r.why) why=String(r.why); } }
+      // перша причина відмови (напр. «вже є така сама — не дублюю», аудит 09.12 п.1.4), а не лише число
+      try{ plToast(pnT('inboxMoved')(ok)+(bad?pnT('inboxSkipped')(bad)+(why?' — '+why:''):'')); }catch(_){}
       pnRender(); });
     on('[data-pnrel]',el=>{ const row=el.closest('[data-pnrelrow]'); if(!row) return; if(!window.Core||(typeof nwReady==='function'&&!nwReady())){ pnNowWait(); return; }
       Promise.resolve(window.Core.run('plan.unrelease',{blockId:row.dataset.pnrelrow})).then(()=>{ if(pnPer==='inbox'&&pnIsOpen()) pnRender(); }).catch(()=>{}); });
@@ -52031,6 +52275,7 @@
       const gone=mine.filter(it=>!still.has(it.id));
       // 2) виконуємо — кожне доручення перевіряємо заново
       const res=blank(), undos=[], removed=[]; let fails=0;
+      const failed=[];   // що саме не вийшло і чому — для шторки після пачки (аудит 09.12, п.1.5)
       gone.forEach(it=>{ res[it.id]={st:'cancelled', msg:'скасовано через frequency_queue — не виконано'}; });
       const deadKeys=new Set();   // папки зі своїм key, які НЕ створились: не дописувати блоки в чужу наявну папку з таким ключем
       /* Багато видалень одразу — одна шторка зі списком (рецензент безпеки 06.12.2026): без неї пачка могла б
@@ -52049,7 +52294,7 @@
       for(const it of mine){
         if(own(res,it.id)) continue;   // скасоване
         const c=mcCheck(it);
-        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
+        if(c.why){ res[it.id]={st:'fail', msg:c.why}; fails++; failed.push({op:c.op||it.op, args:c.args||it.args, why:c.why, noAdd:true}); if(it&&(it.op==='folder.create'||it.op==='goal.create')&&it.args&&typeof it.args.key==='string') deadKeys.add(it.args.key); continue; }
         const refs=['folderKey','toFolder','parent','goalId'].map(f=>c.args[f]).filter(v=>typeof v==='string');
         if(refs.some(v=>deadKeys.has(v))){ res[it.id]={st:'fail', msg:'папку чи ціль з цим key не створено в цій пачці — нічого не змінено'}; fails++; continue; }
         let r;
@@ -52062,7 +52307,7 @@
           if(c.op==='folder.remove') removed.push({id:it.id, fk:c.args.folderKey}); }
         else if(r&&r.cancelled){ res[it.id]={st:'fail', msg:'людина відхилила'}; fails++; }
         else if(r&&/звіряються|syncing/i.test(String(r.why||''))){ res[it.id]={st:'wait'}; }
-        else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; }
+        else { res[it.id]={st:'fail', msg:String((r&&r.why)||'не вийшло').slice(0,200)}; fails++; failed.push({op:c.op, args:c.args, why:res[it.id].msg}); }
         if(!(r&&r.ok)&&(c.op==='folder.create'||c.op==='goal.create')&&c.args.key) deadKeys.add(c.args.key);   // окремо від ланцюжка вище
       }
       // 3) тост на всю пачку: «Повернути» відкочує все (у зворотному порядку).
@@ -52083,12 +52328,40 @@
         try{ if(typeof window.aiJournalAdd==='function') dropJournal=window.aiJournalAdd(said, restoreAll)||dropJournal; }catch(_){}
         if(typeof window.flowUndoToast==='function') window.flowUndoToast(said, restoreAll, removed.length?5000:8000);
       } else if(fails){ try{ plToast(said); }catch(_){} }
+      if(failed.length) setTimeout(()=>mcFailSheet(failed), 600);   // після тосту: людина бачить, ЩО не вийшло, а не лише число
       // прибрана папка стирається за 5,6 с — «зроблено» лише коли справді стерта
       if(removed.length){ await new Promise(r=>setTimeout(r,6200));
         removed.forEach(x=>{ if(!isGone(x.fk)) res[x.id]={st:'undone', msg:'людина натиснула «Повернути»'}; }); }
       if(undone) return;   // «Повернути» вже записало свої результати
       // 4) результат; «ще звіряється» — відпускаємо, виконаємо наступного разу
       await mcSaveResults(res, dev, ids);
+    }
+    /* «Що не вийшло» (аудит «місяць» 09.12.2026, п.1.5). Досі відмову було видно лише як «· 5 не вийшло» на 8 с
+       і в службовому mcp_done — людина думала, що погоджений план на місці. Тепер — шторка зі списком: що і чому.
+       Ліміт «3 задачі від ШІ на день» лишається (правило Ярослава 06.12): «Додати самому» — це ДІЯ ЛЮДИНИ
+       (Core.run by:'human', як ＋ у Планері), ліміт ШІ на неї не діє; сам ШІ його так і не обходить.
+       Тексти — з доручень Claude: лише як текст (actionSheet екранує esc), обрізані. */
+    function mcFailSheet(list){
+      if(typeof actionSheet!=='function'||!Array.isArray(list)||!list.length) return;
+      const en=(()=>{ try{ return window.flowLang&&window.flowLang()==='en'; }catch(_){ return false; } })();
+      const L=(uk,e)=>en?e:uk;
+      // «Додати самому» — лише коли відмовило САМЕ ЯДРО (args уже пройшли mcCheck); відмови mcCheck — без кнопки (рецензія 09.12)
+      const isLimit=x=>!x.noAdd&&x.op==='plan.add'&&/задачі від ШІ|AI tasks/.test(String(x.why||''));
+      const name=x=>{ const a=x.args||{}; const s=String(a.t||a.label||a.name||a.text||x.op||'').replace(/\s+/g,' ').trim();
+        return (s.length>70?s.slice(0,69)+'…':s)+(a.ds&&x.op==='plan.add'?' · '+String(a.ds).slice(0,10):''); };
+      const rest=list.slice(0,12);
+      const items=rest.map((x,i)=>({ ic:isLimit(x)?'plus':'x', label:(isLimit(x)?L('Додати самому: ','Add myself: '):'')+name(x),
+        sub:String(x.why||'').replace(/\s+/g,' ').slice(0,160),
+        onClick:isLimit(x)?async()=>{
+          let r=null; try{ r=await window.Core.run('plan.add', x.args, {by:'human'}); }catch(_){}
+          const left=rest.filter((_,j)=>j!==i);
+          if(r&&r.ok){ if(left.length) setTimeout(()=>mcFailSheet(left),400); }
+          else if(left.length) setTimeout(()=>mcFailSheet(rest),400);
+        }:()=>{ const left=rest.filter((_,j)=>j!==i); if(left.length) setTimeout(()=>mcFailSheet(left),300); } }));
+      const n=list.length;
+      actionSheet({ title:L('Від Claude не вийшло: ','Not done from Claude: ')+n,
+        sub:L('Решта змін на місці. Задачі понад ліміт ШІ можна додати самому — тапом.','The rest is in place. Tasks over the AI limit can be added by you — tap them.'),
+        items, cancel:L('Зрозуміло','Got it') });
     }
     // записати результати; не вийшло (мережа, закрили) — тримаємо локально й допишемо наступним проходом
     async function mcSaveResults(res, dev, ids){
