@@ -174,16 +174,28 @@
         <div class="dpr-av">${photo?'<img src="'+photo+'" alt="">':(esc((name[0]||'F').toUpperCase()))}</div>
         <div class="dpr-nm">${esc(name)}<small>${sub}</small></div>
       </div>
-      <button class="dpr-i" data-act="ai">✨ Відкрити Флоу</button>
-      ${(typeof aiProxyUiOn==='function'&&aiProxyUiOn()) ? '<button class="dpr-i" data-act="proxy">⚙️ AI-проксі</button>' : ''}
-      <button class="dpr-i" data-act="theme">🌓 Змінити тему</button>
-      <button class="dpr-i" data-act="settings">⚙️ Всі налаштування</button>
+      ${g ? '<button class="dpr-i dpr-main" data-act="account"><span>👤</span>Мій акаунт</button>'
+          : (window.FLOW_NATIVE ? '' : '<button class="dpr-i dpr-main" data-act="login"><span>🔑</span>Увійти через Google</button>')}
+      ${(typeof aiProxyUiOn==='function'&&aiProxyUiOn()) ? '<button class="dpr-i" data-act="proxy"><span>⚙️</span>AI-проксі</button>' : ''}
+      <button class="dpr-i" data-act="theme"><span>🌓</span>Змінити тему</button>
+      <button class="dpr-i" data-act="settings"><span>⚙️</span>Всі налаштування</button>
+      ${g ? '<button class="dpr-i dpr-out" data-act="logout"><span>↪</span>Вийти</button>' : ''}
     </div>`;
+    /* Меню акаунта (рішення Ярослава 09.12): гість бачить «Увійти» —
+       підпис «увійди, щоб дані були на всіх пристроях» тепер веде до дії;
+       з входом — «Мій акаунт» (розділ «Профіль» у «Ще») і «Вийти».
+       «Відкрити Флоу» прибрано: це дубль AI Core у бічній панелі.
+       На native «Увійти через Google» не показуємо — там свій шлях входу. */
     ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
     document.body.appendChild(ov);
-    ov.querySelectorAll('.dpr-i').forEach(b=>b.onclick=()=>{
+    ov.querySelectorAll('.dpr-i').forEach(b=>b.onclick=async()=>{
       const a=b.dataset.act; ov.remove();
-      if(a==='ai'&&window.aiChatSheet) window.aiChatSheet();
+      if(a==='login'&&window.sbSignInGoogle) window.sbSignInGoogle();
+      else if(a==='account'){
+        if(typeof goMore==='function') goMore();
+        setTimeout(()=>{ try{ if(window.moreShowSection) window.moreShowSection('profile', true); }catch(_){} }, 160);
+      }
+      else if(a==='logout'&&window.sbSignOut){ try{ await window.sbSignOut(); }finally{ dsbFillUser(); } }
       else if(a==='proxy'&&typeof aiConfig==='function') aiConfig(()=>{});
       else if(a==='theme'){ const t=document.getElementById('themeToggle'); if(t) t.click(); }
       else if(a==='settings'&&window.openSettingsSheet) window.openSettingsSheet();

@@ -14,9 +14,9 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 124 |
-| Рядків JS | 54332 |
+| Рядків JS | 54344 |
 | Файлів CSS | 59 |
-| Рядків CSS | 13971 |
+| Рядків CSS | 13975 |
 | Сутностей верхнього рівня | 4310 |
 | Ключів сховища (FLOW_KEYS) | 94 |
 
@@ -36,7 +36,7 @@
 | `src/scripts/core/02-storage.js` | 2771 | 221 |
 | `src/scripts/core/03-platform.js` | 75 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 454 | 63 |
-| `src/scripts/core/05-spaces.js` | 711 | 60 |
+| `src/scripts/core/05-spaces.js` | 723 | 60 |
 | `src/scripts/core/06-wishes.js` | 1747 | 129 |
 | `src/scripts/core/07-values.js` | 21 | 4 |
 | `src/scripts/core/08-finance.js` | 1057 | 151 |
@@ -176,7 +176,7 @@
 | `src/styles/core/08-work.css` | 266 | 0 |
 | `src/styles/core/09-board-canvas.css` | 188 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 448 | 4 |
-| `src/styles/core/11-spaces-desktop.css` | 221 | 0 |
+| `src/styles/core/11-spaces-desktop.css` | 225 | 0 |
 | `src/styles/core/12-pets-more-planner.css` | 1236 | 0 |
 | `src/styles/core/13-search-capture.css` | 84 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
@@ -708,50 +708,50 @@
 | `dsbFillUser` | функція | `src/scripts/core/05-spaces.js:140` |
 | `window.dsbFillUser` | значення | `src/scripts/core/05-spaces.js:163` |
 | `dsbProfileSheet` | функція | `src/scripts/core/05-spaces.js:164` |
-| `STG_COL` | обʼєкт | `src/scripts/core/05-spaces.js:200` |
-| `STG_IC` | обʼєкт | `src/scripts/core/05-spaces.js:202` |
-| `stgSvg` | функція | `src/scripts/core/05-spaces.js:230` |
-| `stgIco` | функція | `src/scripts/core/05-spaces.js:234` |
-| `renderSettingsCard` | функція | `src/scripts/core/05-spaces.js:249` |
-| `window.renderSettingsCard` | значення | `src/scripts/core/05-spaces.js:353` |
-| `openSettings` | функція | `src/scripts/core/05-spaces.js:358` |
-| `window.openSettingsSheet` | значення | `src/scripts/core/05-spaces.js:365` |
-| `sidebarCollapsed` | значення | `src/scripts/core/05-spaces.js:407` |
-| `applyChrome` | функція | `src/scripts/core/05-spaces.js:413` |
-| `homeWidgets` | значення | `src/scripts/core/05-spaces.js:429` |
-| `applyHomeWidgets` | функція | `src/scripts/core/05-spaces.js:432` |
-| `THEME_SETS` | обʼєкт | `src/scripts/core/05-spaces.js:457` |
-| `THEME_LEGACY` | обʼєкт | `src/scripts/core/05-spaces.js:460` |
-| `themeResolve` | функція | `src/scripts/core/05-spaces.js:462` |
-| `THEME_META` | обʼєкт | `src/scripts/core/05-spaces.js:464` |
-| `THEME_KEYS` | значення | `src/scripts/core/05-spaces.js:468` |
-| `isTheme` | функція | `src/scripts/core/05-spaces.js:469` |
-| `themeSetOf` | функція | `src/scripts/core/05-spaces.js:471` |
-| `themeIsDark` | функція | `src/scripts/core/05-spaces.js:475` |
-| `theme` | значення | `src/scripts/core/05-spaces.js:476` |
-| `applyTheme` | функція | `src/scripts/core/05-spaces.js:481` |
-| `setTheme` | функція | `src/scripts/core/05-spaces.js:506` |
-| `setThemeSet` | функція | `src/scripts/core/05-spaces.js:516` |
-| `toggleTheme` | функція | `src/scripts/core/05-spaces.js:520` |
-| `proTheme` | значення | `src/scripts/core/05-spaces.js:537` |
-| `applyProTheme` | функція | `src/scripts/core/05-spaces.js:539` |
-| `toggleProTheme` | функція | `src/scripts/core/05-spaces.js:545` |
-| `cardSkin` | значення | `src/scripts/core/05-spaces.js:555` |
-| `applyCardSkin` | функція | `src/scripts/core/05-spaces.js:557` |
-| `RR_DEFS` | обʼєкт | `src/scripts/core/05-spaces.js:578` |
-| `rrCfg` | функція | `src/scripts/core/05-spaces.js:579` |
-| `rrSave` | функція | `src/scripts/core/05-spaces.js:584` |
-| `rrCfgSheet` | функція | `src/scripts/core/05-spaces.js:585` |
-| `renderRightRail` | функція | `src/scripts/core/05-spaces.js:604` |
-| `goGoals` | функція | `src/scripts/core/05-spaces.js:632` |
-| `prjHexToRgb` | функція | `src/scripts/core/05-spaces.js:635` |
-| `prjTileHTML` | функція | `src/scripts/core/05-spaces.js:643` |
-| `renderProjects` | функція | `src/scripts/core/05-spaces.js:651` |
-| `goProjects` | функція | `src/scripts/core/05-spaces.js:685` |
-| `goPlanner` | функція | `src/scripts/core/05-spaces.js:690` |
-| `wishBackFn` | значення | `src/scripts/core/05-spaces.js:697` |
-| `goWishes` | функція | `src/scripts/core/05-spaces.js:698` |
-| `window.goWishes` | значення | `src/scripts/core/05-spaces.js:702` |
+| `STG_COL` | обʼєкт | `src/scripts/core/05-spaces.js:212` |
+| `STG_IC` | обʼєкт | `src/scripts/core/05-spaces.js:214` |
+| `stgSvg` | функція | `src/scripts/core/05-spaces.js:242` |
+| `stgIco` | функція | `src/scripts/core/05-spaces.js:246` |
+| `renderSettingsCard` | функція | `src/scripts/core/05-spaces.js:261` |
+| `window.renderSettingsCard` | значення | `src/scripts/core/05-spaces.js:365` |
+| `openSettings` | функція | `src/scripts/core/05-spaces.js:370` |
+| `window.openSettingsSheet` | значення | `src/scripts/core/05-spaces.js:377` |
+| `sidebarCollapsed` | значення | `src/scripts/core/05-spaces.js:419` |
+| `applyChrome` | функція | `src/scripts/core/05-spaces.js:425` |
+| `homeWidgets` | значення | `src/scripts/core/05-spaces.js:441` |
+| `applyHomeWidgets` | функція | `src/scripts/core/05-spaces.js:444` |
+| `THEME_SETS` | обʼєкт | `src/scripts/core/05-spaces.js:469` |
+| `THEME_LEGACY` | обʼєкт | `src/scripts/core/05-spaces.js:472` |
+| `themeResolve` | функція | `src/scripts/core/05-spaces.js:474` |
+| `THEME_META` | обʼєкт | `src/scripts/core/05-spaces.js:476` |
+| `THEME_KEYS` | значення | `src/scripts/core/05-spaces.js:480` |
+| `isTheme` | функція | `src/scripts/core/05-spaces.js:481` |
+| `themeSetOf` | функція | `src/scripts/core/05-spaces.js:483` |
+| `themeIsDark` | функція | `src/scripts/core/05-spaces.js:487` |
+| `theme` | значення | `src/scripts/core/05-spaces.js:488` |
+| `applyTheme` | функція | `src/scripts/core/05-spaces.js:493` |
+| `setTheme` | функція | `src/scripts/core/05-spaces.js:518` |
+| `setThemeSet` | функція | `src/scripts/core/05-spaces.js:528` |
+| `toggleTheme` | функція | `src/scripts/core/05-spaces.js:532` |
+| `proTheme` | значення | `src/scripts/core/05-spaces.js:549` |
+| `applyProTheme` | функція | `src/scripts/core/05-spaces.js:551` |
+| `toggleProTheme` | функція | `src/scripts/core/05-spaces.js:557` |
+| `cardSkin` | значення | `src/scripts/core/05-spaces.js:567` |
+| `applyCardSkin` | функція | `src/scripts/core/05-spaces.js:569` |
+| `RR_DEFS` | обʼєкт | `src/scripts/core/05-spaces.js:590` |
+| `rrCfg` | функція | `src/scripts/core/05-spaces.js:591` |
+| `rrSave` | функція | `src/scripts/core/05-spaces.js:596` |
+| `rrCfgSheet` | функція | `src/scripts/core/05-spaces.js:597` |
+| `renderRightRail` | функція | `src/scripts/core/05-spaces.js:616` |
+| `goGoals` | функція | `src/scripts/core/05-spaces.js:644` |
+| `prjHexToRgb` | функція | `src/scripts/core/05-spaces.js:647` |
+| `prjTileHTML` | функція | `src/scripts/core/05-spaces.js:655` |
+| `renderProjects` | функція | `src/scripts/core/05-spaces.js:663` |
+| `goProjects` | функція | `src/scripts/core/05-spaces.js:697` |
+| `goPlanner` | функція | `src/scripts/core/05-spaces.js:702` |
+| `wishBackFn` | значення | `src/scripts/core/05-spaces.js:709` |
+| `goWishes` | функція | `src/scripts/core/05-spaces.js:710` |
+| `window.goWishes` | значення | `src/scripts/core/05-spaces.js:714` |
 
 ### `src/scripts/core/06-wishes.js` — 129 сутностей
 

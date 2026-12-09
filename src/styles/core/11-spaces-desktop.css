@@ -80,6 +80,10 @@
     .dpr-i{display:block;width:100%;text-align:left;border:none;background:none;color:var(--text);
       font:700 13px Manrope,inherit;padding:10px 10px;border-radius:10px;cursor:pointer;}
     .dpr-i:hover{background:rgba(106,125,255,.12);}
+    .dpr-i{display:flex;align-items:center;gap:10px;}
+    .dpr-i span{width:18px;text-align:center;flex-shrink:0;}
+    .dpr-main{font-weight:800;}
+    .dpr-out{color:#e5484d;}
     @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
     .dsb-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#e8843c,#ff6b9d);flex-shrink:0;}
     .dsb-fnm{font-size:13px;font-weight:700;}.dsb-fnm small{display:block;color:var(--muted);font-size:11px;}
