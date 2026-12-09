@@ -16,7 +16,7 @@
 | Файлів JS | 125 |
 | Рядків JS | 54353 |
 | Файлів CSS | 60 |
-| Рядків CSS | 12410 |
+| Рядків CSS | 12417 |
 | Сутностей верхнього рівня | 4259 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -168,7 +168,7 @@
 | `src/styles/23-doc-readable.css` | 100 | 4 |
 | `src/styles/24-glass.css` | 225 | 3 |
 | `src/styles/core/01-tokens-base.css` | 340 | 7 |
-| `src/styles/core/02-page-editor.css` | 1355 | 8 |
+| `src/styles/core/02-page-editor.css` | 1353 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
 | `src/styles/core/05-values-wishes.css` | 187 | 0 |
@@ -198,9 +198,9 @@
 | `src/styles/core/35-focus.css` | 117 | 0 |
 | `src/styles/core/37-moods.css` | 86 | 0 |
 | `src/styles/core/37-my-plan.css` | 79 | 0 |
-| `src/styles/core/39-folder-canvas.css` | 43 | 0 |
+| `src/styles/core/39-folder-canvas.css` | 42 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
-| `src/styles/core/41-widget-sheet.css` | 200 | 0 |
+| `src/styles/core/41-widget-sheet.css` | 199 | 0 |
 | `src/styles/core/42-plan.css` | 333 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
@@ -213,7 +213,7 @@
 | `src/styles/core/51-now.css` | 37 | 0 |
 | `src/styles/core/52-ai-talk.css` | 46 | 0 |
 | `src/styles/core/53-voice-capsule.css` | 42 | 0 |
-| `src/styles/core/54-ds-block.css` | 113 | 1 |
+| `src/styles/core/54-ds-block.css` | 124 | 1 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 

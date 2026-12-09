@@ -63,6 +63,17 @@
   .fq-look .fq-lrow{flex-wrap:wrap;}
   .fq-look .fq-lrow>span:first-child{min-width:64px;}
 
+  /* ── ручка розміру: ОДНА на всі вигляди — дошка віджетів, дошка блоків, полотно ──
+     Зона натискання 44 px у правому нижньому куті; видно заокруглений куточок. */
+  .pg-brz,.fc-rs{position:absolute;right:0;bottom:0;width:var(--tap);height:var(--tap);box-sizing:border-box;
+    font-size:0;line-height:0;background:none;border-radius:0;opacity:1;color:var(--pg-fg,var(--text));
+    cursor:nwse-resize;touch-action:none;-webkit-tap-highlight-color:transparent;}
+  .pg-brz::after,.fc-rs::after{content:"";position:absolute;right:9px;bottom:9px;width:15px;height:15px;
+    border-right:3.5px solid currentColor;border-bottom:3.5px solid currentColor;border-radius:0 0 7px 0;opacity:.7;
+    transition:opacity var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out);}
+  .pg-brz:hover::after,.fc-rs:hover::after{opacity:1;}
+  .pg-brz:active::after,.fc-rs:active::after,.wb-drag .pg-brz::after,.fc-drag .fc-rs::after{opacity:1;transform:translate(2px,2px);}
+
   /* ── числа, що не стрибають (гроші, лічильники) ── */
   .fq-num{font-variant-numeric:tabular-nums;letter-spacing:0;}
 

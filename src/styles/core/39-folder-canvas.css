@@ -10,7 +10,7 @@
   .fc-btn:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:2px;}
   .fc-desk{position:relative;border-radius:18px;}
   .fc-editing .fc-desk{background-image:radial-gradient(color-mix(in srgb,var(--pg-fg,var(--text)) 16%,transparent) 1px,transparent 1px);background-size:16px 16px;}
-  .fc-c{position:absolute;box-sizing:border-box;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-width:0;color:var(--pg-fg,var(--text));
+  .fc-c{position:absolute;box-sizing:border-box;border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column;min-width:0;color:var(--pg-fg,var(--text));
     background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,transparent),transparent 42%),color-mix(in srgb,var(--pg-surface,var(--card)) 74%,transparent);
     -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
     box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--pg-fg,var(--text)) 9%,transparent),0 10px 26px -16px rgba(0,0,0,.5);}
@@ -35,8 +35,7 @@
   .fc-editing .fc-c{cursor:grab;touch-action:none;outline:1.5px dashed color-mix(in srgb,var(--pg-acc,var(--accent)) 55%,transparent);outline-offset:2px;}
   .fc-editing .fc-c>*:not(.fc-rs){pointer-events:none;}
   .fc-c.fc-drag{cursor:grabbing;z-index:5;box-shadow:0 22px 44px -14px rgba(0,0,0,.7);opacity:.96;}
-  .fc-rs{position:absolute;right:2px;bottom:2px;width:30px;height:30px;cursor:nwse-resize;z-index:3;touch-action:none;
-    background:linear-gradient(135deg,transparent 55%,var(--pg-acc,var(--accent)) 55%);border-radius:0 0 20px 0;}
+  .fc-rs{z-index:3;}   /* вигляд — спільна ручка розміру (54-ds-block.css) */
   .fc-g{position:absolute;background:#ff6b9a;pointer-events:none;z-index:6;}
   .fc-g.v{top:0;bottom:0;width:1px;} .fc-g.h{left:0;right:0;height:1px;}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .fc-c:not(.wg){background:var(--pg-surface,var(--card));} }

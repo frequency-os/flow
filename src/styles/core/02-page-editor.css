@@ -193,9 +193,7 @@
     background:color-mix(in srgb,var(--pg-fg) 3%,transparent);border:1px solid var(--pg-line);border-radius:12px;
     padding:2px;overflow:hidden;display:flex;}
   .pg-bitem .pgb{flex:1;min-width:0;}
-  .pg-brz{position:absolute;right:2px;bottom:2px;width:18px;height:18px;font-size:11px;line-height:18px;
-    text-align:center;color:var(--pg-mut);cursor:nwse-resize;opacity:.5;touch-action:none;z-index:3;}
-  .pg-brz:active{opacity:1;color:var(--pg-acc);}
+  .pg-brz{z-index:3;}   /* вигляд — спільна ручка розміру (54-ds-block.css) */
   .pg-bfoot{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;}
   .pg-badd{border:1px dashed var(--pg-line);background:transparent;color:var(--pg-mut);font:700 12px/1 inherit;
     padding:8px 12px;border-radius:10px;cursor:pointer;}

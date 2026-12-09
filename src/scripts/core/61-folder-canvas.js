@@ -74,7 +74,7 @@
     const W=Math.max(240,Math.round(box.clientWidth||((box.parentNode&&box.parentNode.clientWidth)||320)));
     const pos=fcLayout(list,W); let H=0; list.forEach(b=>{ const p=pos[b.id]; H=Math.max(H,p.y+p.h); });
     box.innerHTML=`<div class="fc-bar">${edit
-        ?`<span class="fc-hint">Тягни блок · кут ◢ — розмір</span><button class="fc-btn" data-fcalign>Вирівняти</button><button class="fc-btn acc" data-fcdone-edit>Готово</button>`
+        ?`<span class="fc-hint">Тягни блок · кут ↘ — розмір</span><button class="fc-btn" data-fcalign>Вирівняти</button><button class="fc-btn acc" data-fcdone-edit>Готово</button>`
         :`<span class="fc-hint">${fcDev()==='d'?'Стіл компʼютера':'Стіл телефона'}</span><button class="fc-btn" data-fcedit-mode>✎ Змінити</button>`}</div>`
       +`<div class="fc-desk" style="height:${Math.round(H+40)}px">`
       +list.map(b=>{ const p=pos[b.id], wg=typeof wgIs==='function'&&wgIs(b.type);
