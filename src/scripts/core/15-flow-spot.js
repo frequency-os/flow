@@ -372,6 +372,7 @@
      Пункти: «＋ Новий чат» · пошук · 📌 закріплені (першим — «Загальний») · чати · чати папок (ментори). */
   let aiChatsQ='', aiChatsArchOpen=false;
   const aiChatsGrpClosed=new Set();   // згорнуті групи — лише на цей сеанс
+  const aiChatsFoldOpen=new Set();    // розгорнуті папки в списку чатів (09.12.2026) — лише на цей сеанс
   function aiConvTitle(){
     if(aiThreadId){ const e=aiThreads[aiThreadId]; return (e&&e.name)||'Новий чат'; }
     if(aiMentorFk) return aiMentorFk===AI_WALLET_FK?'Гаманець':((folders[aiMentorFk]&&folders[aiMentorFk].name)||'Папка');
@@ -473,11 +474,18 @@
     const arch=all.filter(t=>t.arch).sort((x,y)=>y.at-x.at), list=all.filter(t=>!t.arch);
     // закріплені — у своєму порядку (⠿, поле ord), без порядку — за свіжістю; решта — без групи, потім групи
     const pins=list.filter(t=>t.pin).sort((x,y)=>((x.ord==null?1e9:x.ord)-(y.ord==null?1e9:y.ord))||(y.at-x.at));
-    const unp=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at), rest=unp.filter(t=>!t.grp);
+    const unp=list.filter(t=>!t.pin).sort((x,y)=>y.at-x.at);
+    /* «Папки» (09.12.2026, рішення Ярослава): чат самої папки + звичайні чати, привʼязані до неї, — під однією
+       папкою, що розгортається. Лише вигляд: привʼязку (e.link) і чати папок (aiMentors) не чіпаємо.
+       Закріплені лишаються вгорі, власні групи (grp) — як були; привʼязане до цілі — у «Нещодавніх». */
+    const linkF=t=>{ const L=t.id?aiThreadLinkInfo(aiThreads[t.id]):null; return L&&L.t==='f'?L:null; };
+    const rest=unp.filter(t=>!t.grp&&!linkF(t));
     const grps={}; unp.filter(t=>t.grp).forEach(t=>{ (grps[t.grp]=grps[t.grp]||[]).push(t); });
     const canDrag=!q&&pins.length>1;
     let ments=[];
-    try{ ments=Object.keys(aiMentors).filter(fk=>(fk===AI_WALLET_FK||folders[fk])&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
+    // чат папки — лише для живої видимої папки (не fin/work, не видалена, не прихована) — як aiThreadLinkInfo (рецензія 09.12)
+    const mentOk=fk=>fk===AI_WALLET_FK||(fk!=='fin'&&fk!=='work'&&Object.prototype.hasOwnProperty.call(folders,fk)&&folders[fk]&&!folders[fk].deleted&&(typeof folderVisible!=='function'||folderVisible(fk)));
+    try{ ments=Object.keys(aiMentors).filter(fk=>mentOk(fk)&&((fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[]).length)
       .map(fk=>{ const arr=(fk===aiMentorFk?aiChatMsgs:aiMentors[fk].msgs)||[];
         return {fk, name:fk===AI_WALLET_FK?'Гаманець':(folders[fk].name||'Папка'), text:arr.map(m=>String(m&&m.content||'')).join(' ').slice(0,4000)}; })
       .filter(m=>hit(m.name,m.text)); }catch(_){}
@@ -491,22 +499,42 @@
       <div class="aic-list" role="list">`;
     const general=hit('Загальний')?aiChatsRow('g',AIC_IC.home,'Загальний','',cur==='g',false):'';
     h+=`<div class="aic-gl">Закріплені</div>`+general+`<div class="aic-pins">`+pins.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.pin),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true,canDrag)).join('')+`</div>`;
-    if(rest.length) h+=`<div class="aic-gl">Чати</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
+    // папки: чат папки + привʼязані чати; порядок — як папки на Огляді, Гаманець — останнім
+    const fg={};
+    const fgOf=(fk,name,emoji)=>fg[fk]||(fg[fk]={fk,name,emoji,ment:null,threads:[]});
+    ments.forEach(m=>{ const f=folders[m.fk]; fgOf(m.fk,m.name,m.fk===AI_WALLET_FK?'💰':String((f&&f.emoji)||'📁').trim()||'📁').ment=m; });
+    unp.filter(t=>!t.grp).forEach(t=>{ const L=linkF(t); if(L) fgOf(L.id,L.name,L.emoji||'📁').threads.push(t); });
+    let order=[]; try{ order=orderedFolderKeys(); }catch(_){}
+    const fks=Object.keys(fg).sort((a,b)=>{ const ia=a===AI_WALLET_FK?1e6:(order.indexOf(a)<0?9e5:order.indexOf(a)), ib=b===AI_WALLET_FK?1e6:(order.indexOf(b)<0?9e5:order.indexOf(b)); return ia-ib; });
+    const curFk=cur.startsWith('m:')?cur.slice(2):(cur.startsWith('t:')&&aiThreads[cur.slice(2)]?((linkF({id:cur.slice(2)})||{}).id||''):'');
+    if(fks.length){
+      h+=`<div class="aic-gl">Папки</div>`;
+      fks.forEach(fk=>{ const g=fg[fk], n=(g.ment?1:0)+g.threads.length;
+        const open=!!q||aiChatsFoldOpen.has(fk)||fk===curFk;
+        h+=`<button type="button" class="aic-gl aic-grp aic-fold" data-aicfold="${esc(fk)}" aria-expanded="${open}" aria-label="${esc((fk===AI_WALLET_FK?'Гаманець':'Папка «'+g.name+'»')+' · чатів: '+n)}">${open?'▾':'▸'} <span aria-hidden="true">${esc(g.emoji)}</span> <span data-i18n-skip="1">${esc(g.name)}</span> · ${n}</button>`;
+        if(!open) return;
+        h+=`<div class="aic-fold-in">`;
+        if(g.ment) h+=aiChatsRow('m:'+fk,AIC_IC.folder,fk===AI_WALLET_FK?'Чат Гаманця':'Чат папки',sub(g.ment,''),cur==='m:'+fk,false);
+        h+=g.threads.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,(q&&!String(t.name).toLowerCase().includes(q))?aiChatsSnip(t.text,q):aiChatsAgo(t.at),cur==='t:'+t.id,true)).join('');
+        h+=`</div>`;
+      });
+    }
+    if(rest.length) h+=`<div class="aic-gl">Нещодавні</div>`+rest.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
     Object.keys(grps).sort((a,b)=>a.localeCompare(b,'uk')).forEach(g=>{
       const open=!!q||!aiChatsGrpClosed.has(g);
       h+=`<button type="button" class="aic-gl aic-grp" data-aicgrp="${esc(g)}" aria-expanded="${open}">${open?'▾':'▸'} <span data-i18n-skip="1">${esc(g)}</span> · ${grps[g].length}</button>`;
       if(open) h+=grps[g].map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join('');
     });
-    if(ments.length) h+=`<div class="aic-gl">Чати папок</div>`+ments.map(m=>aiChatsRow('m:'+m.fk,AIC_IC.folder,m.name,sub(m,''),cur==='m:'+m.fk,false)).join('');
     if(arch.length){ const openA=aiChatsArchOpen||!!q;
       h+=`<button type="button" class="aic-gl aic-arch" aria-expanded="${openA}">${openA?'▾':'▸'} Архів · ${arch.length}</button>`;
       if(openA) h+=arch.map(t=>aiChatsRow('t:'+t.id,aiChatsIc(t,AIC_IC.chat),t.name,sub(t,aiChatsAgo(t.at)),cur==='t:'+t.id,true)).join(''); }
-    if(q&&!general&&!pins.length&&!rest.length&&!ments.length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
+    if(q&&!general&&!pins.length&&!rest.length&&!fks.length&&!Object.keys(grps).length) h+=`<p class="aic-empty">Нічого не знайшлось</p>`;
     h+=`</div></div>`;
     a.innerHTML=h;
     a.onclick=e=>{ if(e.target===a) aiChatsToggle(false); };   // тап повз шторку (телефон)
     a.querySelector('.aic-new').onclick=aiChatsNew;
     const ar=a.querySelector('.aic-arch'); if(ar) ar.onclick=()=>{ aiChatsArchOpen=!aiChatsArchOpen; aiChatsRender(); };
+    a.querySelectorAll('[data-aicfold]').forEach(b=>b.onclick=()=>{ const fk=b.dataset.aicfold; if(aiChatsFoldOpen.has(fk)) aiChatsFoldOpen.delete(fk); else aiChatsFoldOpen.add(fk); aiChatsRender(); });
     a.querySelectorAll('[data-aicgrp]').forEach(b=>b.onclick=()=>{ const g=b.dataset.aicgrp; if(aiChatsGrpClosed.has(g)) aiChatsGrpClosed.delete(g); else aiChatsGrpClosed.add(g); aiChatsRender(); });
     a.querySelectorAll('.aic-drag').forEach(g=>aiChatsDragBind(g));
     a.querySelector('.aic-x').onclick=()=>aiChatsToggle(false);
