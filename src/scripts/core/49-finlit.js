@@ -19,10 +19,6 @@
   function flCushionEnv(){ return (envelopes||[]).find(e=>e&&!envCur(e)&&e.kind!=='приз'&&/подушк/i.test(String(e.name||'')))||null; }
   function flMonthAgg(ym){ return wlAgg(wlMonthOps(ym)); }
   function flPrevYm(ym){ const y=+ym.slice(0,4), m=+ym.slice(5,7); return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'); }
-  // відкладено за місяць: поповнення конвертів і скарбничок головної валюти (рух «У конверт» = out з envId без envSpend)
-  function flSavedIn(ym){ return (finOps||[]).filter(o=>o&&opMain(o)&&o.type==='out'&&o.envId&&!o.envSpend&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0)
-    // «Приз забрано» (pzClaim) — не відміна відкладання: гроші витрачено на ціль, «відклав» за місяць не падає (13.10.2026)
-    -(finOps||[]).filter(o=>o&&opMain(o)&&o.type==='in'&&o._tr&&!o.pzClaim&&(o.envBack||o.envId)&&String(o.date||'').slice(0,7)===ym).reduce((s,o)=>s+(+o.amount||0),0); }
   // середні витрати за 3 повні минулі місяці (є дані — рахуємо лише їх)
   function flAvgSpend(){ let ym=wlYm(), s=0, n=0; for(let i=0;i<3;i++){ ym=flPrevYm(ym); const a=flMonthAgg(ym); if(a.out>0){ s+=a.out; n++; } } return n?Math.round(s/n):0; }
 
@@ -82,22 +78,6 @@
     return true;
   }
 
-  // ── «Огляд місяця»: картка в Журналі перші 7 днів місяця (закривається на цей місяць — лише цей пристрій) ──
-  function flReviewHTML(){
-    if(!rlOn('review')) return '';
-    const td=ymdLocal(); if(+td.slice(8,10)>7) return '';
-    const pym=flPrevYm(td.slice(0,7)); let seen=false; try{ seen=localStorage.getItem('flow_fl_review')===pym; }catch(_){} if(seen) return '';
-    const a=flMonthAgg(pym); if(!(a.inc>0||a.out>0)) return '';
-    const sv=Math.max(0,flSavedIn(pym)), rate=a.inc>0?Math.round(sv/a.inc*100):0, good=rate>=20;
-    const mn=MO_NAMES[+pym.slice(5,7)-1];
-    return `<div class="fl-rev${good?' good':''}"><div class="fl-rev-h"><span>📊</span><b>${esc(mn)}: підсумок</b><button data-flrevx aria-label="Закрити">✕</button></div>
-      <div class="fl-rev-k"><span><small>заробив</small><b>${esc(money(a.inc))}</b></span><span><small>витратив</small><b>${esc(money(a.out))}</b></span><span><small>відклав</small><b>${esc(money(sv))}</b></span></div>
-      <div class="fl-rev-bar"><i style="width:${Math.min(100,rate)}%"></i><u style="left:20%"></u></div>
-      <p>${good?'Відклав '+rate+'% доходу — це норма фінансово здорової людини (20%+). Так тримати!':'Відкладено '+rate+'% доходу. Орієнтир — 20%: спробуй «Спершу собі» в Книзі правил.'}</p></div>`;
-  }
-  function flReviewBind(c){
-    c.querySelectorAll('[data-flrevx]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('flow_fl_review', flPrevYm(ymdLocal().slice(0,7))); }catch(_){} rlMark('review',true); saveGoals(); try{ jnRender(); }catch(_){} });
-  }
 
   // ── 50/30/20: розкласти відсотки по конвертах за типом (потреби / бажання / заощадження) ──
   const FL_NEEDS=/продукт|житл|оренд|комунал|звʼязок|зв'язок|інтернет|транспорт|побут|здоров|ліки|кредит/i;

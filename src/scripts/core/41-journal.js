@@ -128,19 +128,6 @@
   }
   function jnHeroXP(){ return (goalsData.goals||[]).reduce((s,gl)=>s+jnXP(gl),0)+Math.max(0,+(jnHero().bonusXp)||0); }   // + медалі правил (47-rules.js)
 
-  function jnFreeHours(){
-    try{
-      const p=plData(), now=new Date(), nowH=now.getHours()+now.getMinutes()/60, end=Math.max(nowH,+p.dayEnd||24);
-      const busy=jnDayBlocks(ymdLocal()).filter(b=>!b.done).reduce((s,b)=>s+Math.max(0,Math.min(plBlockEnd(b),end)-Math.max(+b.h||0,nowH)),0);
-      return Math.max(0,Math.round((end-nowH-busy)*2)/2);
-    }catch(_){ return null; }
-  }
-  // рівень дня 0–3: частка виконаних блоків
-  function jnDayLevel(ds){
-    const bl=jnDayBlocks(ds); if(!bl.length) return -1;
-    const r=bl.filter(b=>b.done).length/bl.length;
-    return r>=1?3:r>=.5?2:r>0?1:0;
-  }
   /* «День у русі» — ОДНЕ правило для Огляду (картка Карти бажань) і серії Журналу (12.10.2026):
      запис у Щоденнику, дотик до Карти бажань або хоч одна закрита справа дня.
      Раніше Огляд рахував лише Щоденник і Карту, а Журнал — лише справи, тож після місяця
@@ -163,14 +150,6 @@
 
   /* напарник поруч із героєм (09.10.2026): кружечок у кутку фото й « + імʼя» — ти й він на одному рівні.
      Вимкнений на екрані напарник («Показувати на екрані») тут теж не показується. */
-  function jnMateOn(){ try{ return !(window.petHidden&&window.petHidden()) && petCur()!=='dev'; }catch(_){ return false; } }
-  function jnMateName(){ if(!jnMateOn()) return ''; try{ return '<span class="jn-mate-n"> + '+esc(FLOW_PETS[petCur()].name)+'</span>'; }catch(_){ return ''; } }
-  function jnMateHTML(){
-    if(!jnMateOn()) return '';
-    try{ const id=petCur(), p=FLOW_PETS[id];
-      return '<button class="jn-mate" data-jnmate aria-label="'+esc(p.name)+(p.hero?' — шафа':' — напарник')+'" style="--pc:'+p.glow+'">'+petSVG(id,30)+'</button>';
-    }catch(_){ return ''; }
-  }
   function jnAvatar(){
     try{ if(typeof customAvatar==='string'&&customAvatar) return `<img src="${safeImg(customAvatar)}" alt="">`; }catch(_){}
     const u=window.sbUser&&window.sbUser(), pic=u&&u.user_metadata&&u.user_metadata.avatar_url;
@@ -183,26 +162,6 @@
     return n?String(n).split(' ')[0]:'Герой';
   }
 
-  function jnSchedTxt(gl){
-    const sc=gl.sched; if(!sc||!Array.isArray(sc.dows)||!sc.dows.length) return 'без розкладу';
-    const days=JN_DOW_ORDER.filter(d=>sc.dows.includes(d)).map(d=>JN_DOW[d]).join(' ');
-    return days+' · '+(+sc.min||45)+' хв'+(typeof sc.h==='number'?' о '+jnHm(sc.h):'');
-  }
-  function jnMissionCard(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), next=lv.find(m=>!m.done);
-    const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
-    const role=jnRole(gl), st=jnStatus(gl);
-    const lvTxt=[jnPathTxt(gl), next?'далі: '+esc(next.t)+(next.due?' до '+jnDateTxt(next.due):''):''].filter(Boolean).join(' · ');
-    const dayTxt=today.length?'Сьогодні '+today.map(b=>jnHm(b.h)+(b.done?' ✓':'')).join(', '):jnSchedTxt(gl);
-    return `<button class="jn-m${role==='main'?' main':''}${st!=='active'?' off':''}" data-jnm="${esc(gl.id)}" style="--c:${c}">
-      <span class="jn-m-ic">${safeEmoji(gl.emoji,'🎯')}</span>
-      <span class="jn-m-b">
-        <span class="jn-m-h"><b>${esc(gl.name||'Місія')}</b><u>${role==='main'?'головна · ':''}${st==='pause'?'пауза · ':''}${pct}%</u></span>
-        ${lvTxt?`<span class="jn-m-s">${lvTxt}</span>`:''}
-        <span class="jn-bar"><i style="width:${pct}%"></i></span>
-        <span class="jn-m-s">${esc(dayTxt)}${gl.reward&&gl.reward.t?' · 🎁 '+esc(gl.reward.t):''}</span>
-      </span></button>`;
-  }
 
   /* ── Вигляд «Сторіс» (09.10.2026): кружечки місій, велика картка найближчої справи, свято «Зроблено» ── */
   let jnFocus='';   // id блоку, який людина вибрала великою карткою (лише в памʼяті)
@@ -225,60 +184,9 @@
       return w?(kind==='obj'?wishFocusObj(w):wishFocusBg(w)):''; }catch(_){ return ''; }
   }
   function jnGoalById(id){ return (goalsData.goals||[]).find(g=>g&&String(g.id||g.name)===String(id))||null; }
-  function jnBg(gl){
-    const ph=gl?jnMissionPhoto(gl):'';
-    return ph?`background-image:url('${ph}');${jnMissionFocus(gl)}`:'';
-  }
-  function jnStory(gl){
-    const c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), ph=jnMissionPhoto(gl), off=jnStatus(gl)!=='active'||jnRole(gl)==='wait';
-    return `<button class="jn-st${off?' off':''}" data-jnstory="${esc(gl.id)}" style="--c:${c};--p:${pct}">
-      <span class="jn-st-r"><span class="jn-st-i"${ph?` style="background-image:url('${ph}');${jnMissionFocus(gl)}"`:''}>${ph?'':safeEmoji(gl.emoji,'🎯')}</span></span>
-      <small>${esc(gl.name||'Місія')}</small></button>`;
-  }
-  // справи дня: спершу невиконані за часом, потім виконані
-  function jnTodayList(){
-    const all=jnDayBlocks(ymdLocal());
-    return all.filter(b=>!b.done).concat(all.filter(b=>b.done));
-  }
-  function jnFocusCard(list){
-    const undone=list.filter(b=>!b.done);
-    if(!list.length) return `<div class="jn-fc empty"><b>На сьогодні справ нема</b><span>Візьми справу з місії, додай у вільний час або дай місії розклад — тоді вона зʼявиться тут.</span><button class="jn-fc-btn" data-jnfull>Розписати день</button></div>`;
-    if(!undone.length) return `<div class="jn-fc empty win"><b>Усе на сьогодні зроблено 🎉</b><span>${list.length} ${pluralUk(list.length,'справу','справи','справ')} закрито. Серія тримається.</span></div>`;
-    const b=undone.find(x=>x.id===jnFocus)||undone[0], gl=jnGoalById(jnBlockGoal(b));
-    const c=gl?safeColor(gl.color,'#3ec7b4'):'var(--accent)', bg=jnBg(gl);
-    return `<div class="jn-fc${bg?' ph':''}" style="--c:${c};${bg}">
-      ${bg?'':`<span class="jn-fc-em">${gl?safeEmoji(gl.emoji,'🎯'):'⏱'}</span>`}
-      <span class="jn-fc-v"></span>
-      <span class="jn-fc-b"><small>${gl?esc(gl.name||'Місія')+' · ':''}${jnHm(b.h)}</small><b>${esc(b.t||'Справа')}</b>
-        <button class="jn-fc-btn" data-jndone="${esc(b.id)}">Зроблено</button></span></div>`;
-  }
 
-  function jnRender(){
-    const body=jnEl('jnBody'); if(!body) return;
-    jnFloatRender();
-    const td=ymdLocal(), sub=jnEl('jnSub');
-    if(jnTab==='week'){
-      body.innerHTML=dyWeekHTMLFull();
-      dyWeekBind(body,{onOpenDay:ds=>{ jnTab='day'; jnDayDs=ds===td?'':ds; jnRender(); jnTop(); }});
-      if(sub) sub.textContent='тиждень · '+dyWeekRange(dyWk.mon);
-      return;
-    }
-    if(jnTab==='year'){
-      body.innerHTML=mrHTML(); mrBind(body);   // «Мій рік» (57-my-plan.js); «База цілей» — кнопкою в ньому
-      if(sub) sub.textContent=mrSub();
-      return;
-    }
-    if(jnTab==='month'){
-      // етап 7: новий «Місяць» (43-month.js) — картки місій, гроші, календар; старий місяць Планера з екрана прибрано, дані лишились
-      body.innerHTML=moMonthHTML();
-      moBind(body,{onOpenDay:ds=>{ jnTab='day'; jnDayDs=ds===td?'':ds; jnRender(); jnTop(); }});
-      if(sub){ const ym=moYm(); sub.textContent='місяць · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase()+' '+ym.slice(0,4); }
-      return;
-    }
-    if(jnDayDs&&jnDayDs!==td){ jnRenderOtherDay(body,jnDayDs); return; }
-    jnDayDs='';
-    jnRenderToday(body);
-  }
+  /* 09.12.2026: екрана Журналу нема — перемальовувати нічого. Лишено порожньою, бо її ще кличуть зі старих місць (після правок у цілях, фінансах тощо). */
+  function jnRender(){}
   // прокручується body (html — overflow:hidden), тож скидаємо всі три
   function jnTop(){ try{ window.scrollTo(0,0); document.body.scrollTop=0; const s=jnEl('scr-journal'); if(s) s.scrollTop=0; }catch(_){} }
   // force='year' — підсвітити «Рік», коли відкрито Горизонт
@@ -294,91 +202,6 @@
       if(k==='year'&&jnTab==='year'){ mrDetail=false; }   // повторний тап «Рік» — назад до «Мого року»
       const sj=jnEl('scr-journal'), inJ=sj&&sj.classList.contains('active');
       jnTab=k; if(inJ) jnRender(); else goJournal(); jnTop();
-    });
-  }
-  // інший день (з тижня «Відкрити день»): лише стрічка цього дня
-  function jnRenderOtherDay(body,ds){
-    const bl=plBlocksFor(ds), done=bl.filter(b=>b.done).length;
-    const sub=jnEl('jnSub'); if(sub) sub.textContent=dyDayTitle(ds).toLowerCase()+(bl.length?' · '+done+'/'+bl.length+' зроблено':'');
-    body.innerHTML=`<div class="jn-dayh"><button data-jnback>‹ Сьогодні</button><b>${esc(dyDayTitle(ds))}</b><button class="dy-from" data-dyfrom>＋ З місій</button></div>
-      ${calAllDayHTML(ds)}${dyRibbonHTML(ds)}${calNoteCardHTML(ds)}<div class="jn-pad"></div>`;
-    dyBind(body,ds); calBindDay(body,ds,jnRender);   // «Весь день» і нотатка (49-calendar.js)
-    const bk=body.querySelector('[data-jnback]'); if(bk) bk.onclick=()=>{ jnDayDs=''; jnRender(); jnTop(); };
-  }
-  function jnRenderToday(body){
-    const goals=(goalsData.goals||[]).filter(g=>g&&g.id);
-    const act=goals.filter(g=>jnStatus(g)!=='archive');
-    const order=g=>jnRole(g)==='main'?0:(jnRole(g)==='side'&&jnStatus(g)==='active')?1:2;
-    const stories=act.slice().sort((a,b)=>order(a)-order(b));
-    const arch=goals.filter(g=>jnStatus(g)==='archive');
-    const xp=jnHeroXP(), lvl=1+Math.floor(xp/JN_XP_LVL), xpIn=xp%JN_XP_LVL;
-    const hero=jnHero(), td=ymdLocal(), en=hero.energy&&typeof hero.energy[td]==='number'?hero.energy[td]:null;
-    const free=jnFreeHours(); let bal=null; try{ bal=walletBalance(); }catch(_){}
-    const now=new Date(), streak=jnStreak();
-    const list=jnTodayList();
-    { const sub=jnEl('jnSub'); if(sub) sub.textContent='сьогодні · '+JN_DOW[now.getDay()].toLowerCase()+', '+now.getDate()+' '+JN_MON[now.getMonth()]+(list.length?' · '+list.filter(b=>b.done).length+'/'+list.length+' зроблено':''); }
-    const week=jnWeek().map(ds=>{ const l=jnDayLevel(ds), d=new Date(ds+'T12:00:00');
-      return `<button class="jn-d${ds===td?' today':''}${ds>td?' fut':''}" data-jnday="${ds}"><small>${JN_DOW[d.getDay()]}</small><b>${d.getDate()}</b><i class="jl${ds>td?'x':(l<0?'x':l)}"></i></button>`; }).join('');
-    /* ноутбук (≥1180px): ліворуч день по годинах, праворуч герой, місії, ресурси — 32-journal… CSS .jn-cols; телефон — той самий порядок */
-    body.innerHTML=`<div class="jn-cols"><div class="jn-side">
-      ${mrDayCard()}
-      <div class="jn-top">
-        <span class="jn-duo"><button class="jn-me" data-jnhero><span class="jn-av sm">${jnAvatar()}</span>
-          <span class="jn-me-b"><b>${esc(jnName())}${jnMateName()}</b><span class="jn-xp"><span class="jn-bar gold"><i style="width:${Math.round(xpIn/JN_XP_LVL*100)}%"></i></span>рів. ${lvl}</span></span></button>${jnMateHTML()}</span>
-        <span class="jn-top-r">${pzPillHTML()}<span class="jn-fire${streak?'':' zero'}">🔥 ${streak} ${pluralUk(streak,'день','дні','днів')}</span></span>
-      </div>
-      ${typeof runStripHTML==='function'?runStripHTML():''}
-      <div class="jn-sts">${stories.map(jnStory).join('')}
-        <button class="jn-st add" data-jnadd><span class="jn-st-r"><span class="jn-st-i">＋</span></span><small>Місія</small></button></div>
-      ${pzStripHTML()}
-      ${act.length?'':`<div class="jn-empty"><b>Ще нема місій</b>Почни з головної — того, куди йдеш. Рівні, дні й бюджет задаси в ній.<button data-jnadd>+ Перша місія</button></div>`}
-      ${jnFocusCard(list)}
-      ${typeof rlJournalHTML==='function'?rlJournalHTML():''}
-      </div><div class="jn-main">
-      <div class="jn-sec"><span>День по годинах</span><button data-dyfrom>＋ З місій</button></div>
-      ${calAllDayHTML(td)}${dyRibbonHTML(td)}${calNoteCardHTML(td)}
-      </div><div class="jn-side2">
-      <div class="jn-sec"><span>Ресурси</span><button data-jnhist>Історія днів ›</button></div>
-      <div class="jn-res">
-        <button class="jn-r t" data-jnres="time"><small>Час</small><b>${free===null?'—':String(free).replace('.',',')+' год'}</b><small>вільно сьогодні</small></button>
-        <button class="jn-r c" data-jnres="money"><small>Гроші</small><b>${bal===null?'—':jnMoney(bal)}</b><small>Гаманець</small></button>
-        <button class="jn-r e" data-jnres="energy"><small>Енергія</small><b>${en===null?'оцінити':en}</b><small>${en===null?'тапни':'зі 100'}</small></button>
-      </div>
-      ${arch.length?`<button class="jn-arch" data-jnarch>${jnShowArchive?'Сховати архів':'Архів місій · '+arch.length}</button>${jnShowArchive?arch.map(jnMissionCard).join(''):''}`:''}
-      <div class="jn-sec"><span>Розбір з Флоу</span></div>
-      <div class="jn-ai"><button data-jnai="day">День</button><button data-jnai="week">Тиждень</button><button data-jnai="month">Місяць</button></div>
-      <button class="jn-arch" data-rlbook>📖 Правила гри</button>
-      <button class="jn-arch" data-jnset>Налаштування гри</button>
-      </div></div>
-      <div class="jn-pad"></div>`;
-    body.querySelectorAll('[data-jnm]').forEach(b=>b.onclick=()=>{ const gl=goals.find(g=>String(g.id)===b.dataset.jnm); if(gl) jnEditor(gl); });
-    body.querySelectorAll('[data-jnstory]').forEach(b=>b.onclick=()=>{ const i=stories.findIndex(g=>String(g.id)===b.dataset.jnstory); if(i>=0) jnStoryView(stories,i); });
-    body.querySelectorAll('[data-jnadd]').forEach(b=>b.onclick=()=>jnEditor(null));
-    body.querySelectorAll('[data-jnplan]').forEach(p=>p.onclick=()=>{ try{ goPlanner(); }catch(_){} });
-    body.querySelectorAll('[data-jnfocus]').forEach(b=>b.onclick=()=>{
-      const bl=list.find(x=>x.id===b.dataset.jnfocus); if(!bl) return;
-      if(bl.done){ jnUndoSheet(bl); return; }
-      jnFocus=bl.id; jnRender(); try{ body.querySelector('.jn-fc').scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){} });
-    { const d=body.querySelector('[data-jndone]'); if(d) d.onclick=()=>{ const bl=list.find(x=>x.id===d.dataset.jndone); if(bl) jnDone(bl); }; }
-    dyBind(body,td,{onDone:jnDone}); calBindDay(body,td,jnRender);   // стрічка/наступні справи: «Зроблено» зі святом, меню справи, «вільно ＋», «＋ З місій»
-    pzBind(body);   // 🏆 у шапці і смужка призу (44-prizes.js)
-    if(typeof runBind==='function') runBind(body);   // смужка «Забігу» (56-run.js)
-    if(typeof rlJournalBind==='function') rlJournalBind(body);   // картки правил і Книга правил (47-rules.js)
-    { const h=body.querySelector('[data-jnhero]'); if(h) h.onclick=jnHeroSheet; }
-    { const m=body.querySelector('[data-jnmate]'); if(m) m.onclick=e=>{ e.stopPropagation();
-        try{ const id=petCur(); if(FLOW_PETS[id]&&FLOW_PETS[id].hero) heroWardrobe(id); else petPickerSheet(); }catch(_){} }; }
-    { const a=body.querySelector('[data-jnarch]'); if(a) a.onclick=()=>{ jnShowArchive=!jnShowArchive; jnRender(); }; }
-    { const st=body.querySelector('[data-jnstart]'); if(st) st.onclick=e=>{ e.stopPropagation(); jnStart(+jnHero().startStep||1); }; }
-    mrDayBind(body);   // картка «Мій рік» (57-my-plan.js)
-    { const hs=body.querySelector('[data-jnhist]'); if(hs) hs.onclick=()=>jnDaySheet(ymdLocal()); }
-    { const se=body.querySelector('[data-jnset]'); if(se) se.onclick=jnSettings; }
-    body.querySelectorAll('[data-jnday]').forEach(b=>b.onclick=()=>jnDaySheet(b.dataset.jnday));
-    body.querySelectorAll('[data-jnai]').forEach(b=>b.onclick=()=>jnAskReview(b.dataset.jnai));
-    body.querySelectorAll('[data-jnres]').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.jnres;
-      if(k==='time'){ try{ goPlanner(); }catch(_){} }
-      else if(k==='money'){ try{ goFinance(); }catch(_){} }
-      else if(k==='energy') jnEnergySheet();
     });
   }
 
@@ -397,80 +220,8 @@
     if(real){ try{ saveGoals(); plRerender(); }catch(_){} }
     return real;
   }
-  function jnDone(b){
-    const real=jnToggleBlock(b); if(!real||!real.done){ jnRender(); return; }
-    jnFocus=''; jnRender();
-    jnCelebrate(real);
-  }
-  function jnUndoSheet(b){
-    actionSheet({title:b.t||'Справа', sub:'Уже зроблено сьогодні', items:[
-      {ic:'refresh', label:'Зняти позначку «зроблено»', onClick:()=>{ const r=jnToggleBlock(b); jnRender(); return r; }} ]});
-  }
-  function jnCelebrate(b){
-    const gl=jnGoalById(jnBlockGoal(b)), c=gl?safeColor(gl.color,'#3ec7b4'):'#3ec7b4';
-    const next=jnTodayList().find(x=>!x.done);
-    let prog='';
-    if(gl){ const lv=jnLevels(gl), nx=lv.find(m=>!m.done);
-      prog='Місія «'+esc(gl.name||'Місія')+'» рушила'+(lv.length?': '+lv.filter(m=>m.done).length+' з '+lv.length+' '+pluralUk(lv.length,'рівня','рівнів','рівнів'):'')+'.'
-        +(nx?' Далі — '+esc(nx.t)+(nx.due?' до '+jnDateTxt(nx.due):'')+'.':''); }
-    const streak=jnStreak();
-    const old=document.querySelector('.jn-cel'); if(old) old.remove();
-    const ov=document.createElement('div'); ov.className='jn-cel'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    ov.style.setProperty('--c',c);
-    ov.innerHTML=`<div class="jn-cel-in">
-      <span class="jn-conf" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
-      <span class="jn-cel-ok">✓</span>
-      <b>${esc(b.t||'Справа')} — зроблено!</b>
-      ${prog?`<p>${prog}</p>`:''}
-      <span class="jn-cel-chips">${gl?'<span>+15 XP</span>':''}<span>🔥 ${streak} ${pluralUk(streak,'день','дні','днів')}</span></span>
-      <button class="jn-cel-go" data-jncgo>${next?'Далі: '+esc(next.t||'Справа'):'Чудово'}</button>
-      <button class="jn-cel-undo" data-jncundo>Скасувати</button></div>`;
-    document.body.appendChild(ov);
-    const close=()=>ov.remove();
-    ov.querySelector('[data-jncgo]').onclick=()=>{ if(next) jnFocus=next.id; close(); jnRender(); };
-    ov.querySelector('[data-jncundo]').onclick=()=>{ jnToggleBlock(b); close(); jnRender(); };
-  }
 
-  /* перегляд місії «сторіс»: на весь екран, тап праворуч/ліворуч — наступна/попередня */
-  function jnStoryView(arr, i){
-    const old=document.querySelector('.jn-sv'); if(old) old.remove();
-    const ov=document.createElement('div'); ov.className='jn-sv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    document.body.appendChild(ov);
-    const draw=()=>{
-      const gl=arr[i], c=safeColor(gl.color,'#3ec7b4'), pct=goalPct(gl), lv=jnLevels(gl), bg=jnBg(gl);
-      const today=jnDayBlocks(ymdLocal()).filter(b=>jnBlockGoal(b)===String(gl.id));
-      ov.style.setProperty('--c',c);
-      ov.innerHTML=`<div class="jn-sv-bg${bg?' ph':''}" style="${bg}">${bg?'':`<span class="jn-sv-big">${safeEmoji(gl.emoji,'🎯')}</span>`}</div><div class="jn-sv-veil"></div>
-        <div class="jn-sv-in">
-          <div class="jn-sv-seg">${arr.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join('')}</div>
-          <div class="jn-sv-h"><span class="jn-sv-em">${safeEmoji(gl.emoji,'🎯')}</span>
-            <span><b>${esc(gl.name||'Місія')}</b><small>${jnRole(gl)==='main'?'головна місія':jnRole(gl)==='wait'?'чекає':'місія'}${jnStatus(gl)==='pause'?' · пауза':''}</small></span>
-            <button data-svx aria-label="Закрити">✕</button></div>
-          <span class="jn-sv-tap l" data-svprev aria-hidden="true"></span><span class="jn-sv-tap r" data-svnext aria-hidden="true"></span>
-          <div class="jn-sv-b">
-            <div class="jn-sv-pct"><b>${pct}%</b><span>${jnPathTxt(gl)||'шлях місії'}</span></div>
-            <span class="jn-bar"><i style="width:${pct}%"></i></span>
-            ${lv.length?`<div class="jn-sv-lv">${lv.slice(0,6).map(m=>`<span class="${m.done?'ok':''}">${m.done?'✓':'○'} ${esc(m.t)}${m.due?' · '+jnDateTxt(m.due):''}</span>`).join('')}${lv.length>6?`<span>ще ${lv.length-6}…</span>`:''}</div>`:''}
-            <div class="jn-sv-row"><span>📅 ${esc(today.length?'Сьогодні '+today.map(b=>jnHm(b.h)+(b.done?' ✓':'')).join(', '):jnSchedTxt(gl))}</span>
-              ${gl.reward&&gl.reward.t?`<span>🎁 ${esc(gl.reward.t)}</span>`:''}</div>
-            <button class="jn-sv-ed" data-sved>Редагувати місію</button>
-          </div></div>`;
-      ov.querySelector('[data-svx]').onclick=()=>ov.remove();
-      ov.querySelector('[data-sved]').onclick=()=>{ ov.remove(); jnEditor(gl); };
-      ov.querySelector('[data-svprev]').onclick=()=>{ if(i>0){ i--; draw(); } else ov.remove(); };
-      ov.querySelector('[data-svnext]').onclick=()=>{ if(i<arr.length-1){ i++; draw(); } else ov.remove(); };
-    };
-    draw();
-  }
 
-  function jnEnergySheet(){
-    const vals=[[20,'Ледь тримаюсь'],[40,'Втома'],[60,'Нормально'],[80,'Бадьоро'],[100,'На максимумі']];   // без родових форм (для всіх)
-    actionSheet({title:'Енергія сьогодні', sub:'Від неї залежить, скільки брати на день',
-      items:vals.map(([v,l])=>({ic:'', label:v+' · '+l, onClick:()=>{
-        const h=jnHero(); if(!h.energy||typeof h.energy!=='object') h.energy={};
-        h.energy[ymdLocal()]=v;   // історію енергії не обрізаємо — це журнал гравця
-        saveGoals(); jnRender(); }}))});
-  }
 
   function jnHeroSheet(){
     const h=jnHero();
@@ -778,52 +529,7 @@
     ]});
   }
 
-  /* ─── ЖУРНАЛ ДНІВ: будь-який день — що зроблено, енергія, гроші, щоденник. Лише читання ─── */
-  function jnDaySheet(ds, ym){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||'')) ds=ymdLocal();
-    ym=/^\d{4}-\d{2}$/.test(ym||'')?ym:ds.slice(0,7);
-    const td=ymdLocal(), goals=goalsData.goals||[];
-    const gById=id=>goals.find(g=>g&&String(g.id)===String(id));
-    const bl=ds>=td?jnDayBlocks(ds):(()=>{ try{ const s=plData().blocksByDay[ds]; return Array.isArray(s)?s.filter(Boolean).slice().sort((a,b)=>(+a.h||0)-(+b.h||0)):[]; }catch(_){ return []; } })();
-    const done=bl.filter(b=>b.done);
-    const moved=[...new Set(done.map(jnBlockGoal).filter(Boolean))].map(gById).filter(Boolean);
-    const h=jnHero(), en=h.energy&&typeof h.energy[ds]==='number'?h.energy[ds]:null;
-    // те саме правило, що в Гаманці (wlAgg): витрати з конвертів — так, поповнення конверта, обмін і перекази — ні
-    let inS=0, outS=0; try{ const a=wlAgg(wlDayOps(ds)); inS=a.inc; outS=a.out; }catch(_){}
-    let dia=''; try{ const e=diaryEntries[ds]; if(e&&e.text&&e.text.trim()) dia=e.text.trim(); }catch(_){}
-    const d=new Date(ds+'T12:00:00');
-    // календар місяця
-    const y=+ym.slice(0,4), m=+ym.slice(5,7)-1, first=new Date(y,m,1), days=new Date(y,m+1,0).getDate(), lead=(first.getDay()+6)%7;
-    let cal=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>`<i class="jc-h">${x}</i>`).join('')+'<i></i>'.repeat(lead);
-    for(let i=1;i<=days;i++){ const dd=ymdLocal(new Date(y,m,i)), l=dd>td?-1:jnDayLevel(dd);
-      cal+=`<button class="jc-d jl${l<0?'x':l}${dd===ds?' sel':''}${dd===td?' td':''}" data-jcd="${dd}">${i}</button>`; }
-    const prevYm=ymdLocal(new Date(y,m-1,1)).slice(0,7), nextYm=ymdLocal(new Date(y,m+1,1)).slice(0,7);
-    jnOverlay(`<div class="jn-ed-h"><b>Журнал днів</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <div class="jc-nav"><button data-jcm="${prevYm}" aria-label="Попередній місяць">‹</button><b>${YL_MON[m]} ${y}</b><button data-jcm="${nextYm}" aria-label="Наступний місяць">›</button></div>
-      <div class="jc">${cal}</div>
-      <div class="jd-h"><b>${JN_DOW[d.getDay()]}, ${d.getDate()} ${JN_MON[d.getMonth()]}${ds===td?' · сьогодні':''}</b><small>${bl.length?done.length+' з '+bl.length+' зроблено':'план порожній'}</small></div>
-      ${bl.length?`<div class="jd-list">${bl.map(b=>{ const g=gById(jnBlockGoal(b)); return `<div class="jd-b${b.done?' ok':''}" style="--c:${safeColor(g&&g.color,'#8a96b0')}"><span>${jnHm(b.h)}</span><b>${esc(b.t||'Блок')}</b><u>${b.done?'✓':'—'}</u></div>`; }).join('')}</div>`:''}
-      ${moved.length?`<div class="jn-f"><span>Місії, що рушили</span><div class="jn-chips">${moved.map(g=>`<span class="jd-chip" style="--c:${safeColor(g.color,'#3ec7b4')}">${safeEmoji(g.emoji,'🎯')} ${esc(g.name||'')}</span>`).join('')}</div></div>`:''}
-      <div class="jd-grid"><div><small>Енергія</small><b>${en===null?'—':en}</b></div><div><small>Дохід</small><b class="in">${inS?jnMoney(inS):'—'}</b></div><div><small>Витрати</small><b>${outS?jnMoney(outS):'—'}</b></div></div>
-      ${dia?`<div class="jd-dia">${esc(dia.slice(0,280))}${dia.length>280?'…':''}</div>`:''}
-      <div class="jn-ed-foot"><button class="jn-btn ghost" data-jddia>${dia?'Щоденник цього дня':'Написати в щоденник'}</button><button class="jn-btn" data-jdai>Розбір дня з Флоу</button></div>`, ov=>{
-      ov.querySelectorAll('[data-jcd]').forEach(b=>b.onclick=()=>jnDaySheet(b.dataset.jcd, ym));
-      ov.querySelectorAll('[data-jcm]').forEach(b=>b.onclick=()=>jnDaySheet(ds, b.dataset.jcm));
-      ov.querySelector('[data-jddia]').onclick=()=>{ ov.remove(); try{ goDiary(ds); }catch(_){} };
-      ov.querySelector('[data-jdai]').onclick=()=>{ ov.remove(); jnAskReview('day', ds); };
-    });
-  }
 
-  /* ─── РОЗБОРИ З ФЛОУ: лише фіксовані питання; Флоу читає дані через get_data і нічого не змінює без згоди ─── */
-  function jnAskReview(kind, ds){
-    const day=ds&&/^\d{4}-\d{2}-\d{2}$/.test(ds)?ds:ymdLocal();
-    const q={
-      day:'Зроби розбір мого дня '+day+' у «Журналі героя»: що зроблено з місій, що ні й чому, як була енергія і гроші. Що одне взяти на завтра? Стисло. Подивись мої місії й історію днів (get_data journal), без моєї згоди нічого не змінюй.',
-      week:'Зроби розбір мого тижня в «Журналі героя»: які місії рухались, а які стояли, скільки годин пішло проти бюджету, енергія, гроші. Один фокус на наступний тиждень. Подивись місії й історію днів (get_data journal), без моєї згоди нічого не змінюй.',
-      month:'Зроби розбір мого місяця в «Журналі героя»: прогрес кожної місії й рівнів, години й гроші проти плану, серії, енергія, що заважало. Чи встигаю до точки Б? 3 висновки й 1 зміна на наступний місяць. Подивись місії й історію днів (get_data journal, 31 день), без моєї згоди нічого не змінюй.'
-    }[kind];
-    if(q) ylAskFlow(q);
-  }
 
   // opts: {tab:'day'|'week'|'month', ds:'YYYY-MM-DD'} — так сюди ведуть старі входи в Планер (goPlanner)
   /* 09.12.2026 (крок 4 «одного планера»): екран «Журнал героя» більше не відкривається — усі старі входи

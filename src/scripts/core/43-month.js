@@ -9,101 +9,14 @@
   const MO_SHORT=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
   const MO_Q=['I','II','III','IV'];
 
-  function moYm(){ if(!/^\d{4}-\d{2}$/.test(moState.ym)) moState.ym=ymdLocal().slice(0,7); return moState.ym; }
   function moShift(ym,n){ let y=+ym.slice(0,4), m=+ym.slice(5,7)+n; while(m<1){ m+=12; y--; } while(m>12){ m-=12; y++; } return y+'-'+String(m).padStart(2,'0'); }
   function moDim(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate(); }
   function moQ(ym){ return Math.floor((+ym.slice(5,7)-1)/3); }
   function moTitle(ym){ return MO_NAMES[+ym.slice(5,7)-1]+(ym.slice(0,4)!==ymdLocal().slice(0,4)?' '+ym.slice(0,4):''); }
-  function moMoney(n){ return money(n); }
-  // частка місяця, що минула: для риски на смужках грошей
-  function moPassed(ym){ const td=ymdLocal(), cur=td.slice(0,7); if(ym<cur) return 1; if(ym>cur) return 0; return (+td.slice(8))/moDim(ym); }
   function moLate(m,ym){ if(m.done) return false; const td=ymdLocal(); if(m.due) return m.due<td; return ym<td.slice(0,7); }
-  // віху взято ПІЗНІШЕ дати: скільки днів запізнення (0 — вчасно або дату взяття не знаємо — старі віхи без doneAt)
-  function moLateDays(m){ if(!m||!m.done||!/^\d{4}-\d{2}-\d{2}$/.test(m.doneAt||'')||!/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')||m.doneAt<=m.due) return 0;
-    return Math.round((new Date(m.doneAt+'T12:00:00')-new Date(m.due+'T12:00:00'))/86400000); }
-  function moMissions(){ return (goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&jnRole(g)!=='wait')
-    .sort((a,b)=>(jnRole(a)==='main'?0:1)-(jnRole(b)==='main'?0:1)); }
 
-  function moQuarters(gl,year){
-    const lv=jnLevels(gl).filter(m=>m.ym.slice(0,4)===year);
-    return [0,1,2,3].map(q=>{ const L=lv.filter(m=>moQ(m.ym)===q); return {n:L.length, done:L.filter(m=>m.done).length}; });
-  }
-  function moCard(gl,ym){
-    const c=safeColor(gl.color,'#3ec7b4'), qs=moQuarters(gl,ym.slice(0,4)), cq=moQ(ym);
-    const mlv=jnLevels(gl).filter(m=>m.ym===ym);
-    const path=jnPathTxt(gl)?jnPathTxt(gl)+' · ':'';
-    return `<button class="mo-c" data-mom="${esc(gl.id)}" style="--c:${c}">
-      <span class="mo-c-t"><span class="mo-c-em">${safeEmoji(gl.emoji,'🎯')}</span>
-        <span class="mo-c-n"><b>${esc(gl.name||'Місія')}</b><small>${path}${goalPct(gl)}%${jnRole(gl)==='main'?' · головна':''}</small></span><span class="mo-c-go" aria-hidden="true">›</span></span>
-      <span class="mo-qs">${qs.map((q,i)=>`<span class="${i===cq?'cur':''}"><i style="width:${q.n?Math.round(q.done/q.n*100):0}%"></i></span>`).join('')}</span>
-      <span class="mo-ql">${MO_Q.map((q,i)=>`<span class="${i===cq?'on':''}">${q} кв</span>`).join('')}</span>
-      <span class="mo-lv">${mlv.length?mlv.map(m=>`<span class="${m.done?'ok':moLate(m,ym)?'late':''}">${m.done?'✓ ':''}${esc(m.t)}${!m.done&&m.due?' · '+jnDateTxt(m.due):''}</span>`).join('')
-        :'<span class="none">рівнів на цей місяць нема</span>'}</span>
-    </button>`;
-  }
-  function moMoneyHTML(ym){
-    const h=jnHero(), g=(h.money&&typeof h.money==='object'&&h.money[ym])||null;
-    // ті самі числа, що в Гаманці (46-wallet.js wlAgg): витрати з конвертів рахуються, поповнення й перекази — ні
-    let inc=0, out=0, cats=[]; try{ const a=wlAgg(wlMonthOps(ym)); inc=a.inc; out=a.out; cats=wlMonthCats(ym); }catch(_){}
-    const catsH=moCatsHTML(cats,out);
-    const svd=Math.max(0,typeof pzMonthSaved==='function'?pzMonthSaved(ym):0);
-    const mark=Math.round(moPassed(ym)*100);
-    const bar=(val,goal,cls)=>`<span class="mo-bar ${cls}"><i style="width:${goal>0?Math.min(100,Math.round(val/goal*100)):0}%"></i>${goal>0&&mark>0&&mark<100?`<s style="left:${mark}%"></s>`:''}</span>`;
-    if(!g||!(+g.earn>0||+g.spend>0||+g.save>0)) return `<div class="mo-card"><div class="mo-h"><span>Гроші · ${esc(MO_NAMES[+ym.slice(5,7)-1].toLowerCase())}</span></div>
-      <div class="mo-fact"><span>Зароблено <b>${moMoney(inc)}</b></span><span>Витрачено <b>${moMoney(out)}</b></span></div>
-      ${catsH}<button class="mo-set" data-moset>Задати цілі місяця</button></div>`;
-    const earn=+g.earn||0, spend=+g.spend||0, save=+g.save||0;
-    return `<div class="mo-card"><div class="mo-h"><span>Гроші · ${esc(MO_NAMES[+ym.slice(5,7)-1].toLowerCase())}</span><button data-moset>змінити</button></div>
-      ${earn?`<div class="mo-m"><span class="mo-m-r"><span>Заробити</span><span>${moMoney(inc)} / ${moMoney(earn)}</span></span>${bar(inc,earn,'in')}</div>`:''}
-      ${spend?`<div class="mo-m"><span class="mo-m-r"><span>Витратити не більше</span><span>${moMoney(out)} / ${moMoney(spend)}</span></span>${bar(out,spend,out>spend?'over':'out')}</div>`:''}
-      ${save?`<div class="mo-m"><span class="mo-m-r"><span>🏆 Відкласти на призи</span><span>${moMoney(svd)} / ${moMoney(save)}</span></span>${bar(svd,save,'sv')}</div>`:''}
-      ${mark>0&&mark<100?`<small class="mo-note">риска — скільки місяця минуло (${mark}%)</small>`:''}${catsH}</div>`;
-  }
   /* куди пішли гроші: смужка з 5 найбільших категорій + «з конвертів / з вільних» (12.10.2026) */
   const MO_CAT_COLORS=['#7c93ff','#f6b04f','#5fd49c','#fb923c','#c48cff'];
-  function moCatsHTML(cats,out){
-    if(!(out>0)||!cats.length) return '';
-    const top=cats.slice(0,4), rest=cats.slice(4).reduce((s,c)=>s+c.sum,0);
-    if(rest>0) top.push({label:'Інше',sum:rest});
-    const fromEnv=cats.reduce((s,c)=>s+(+c.envSum||0),0);   // лише справді з конверта (envSpend), не мітка категорії
-    const pct=v=>Math.max(1,Math.round(v/out*100));
-    return `<div class="mo-cats" role="img" aria-label="Витрати за категоріями: ${esc(top.map(c=>c.label+' '+money(c.sum)).join(', '))}">
-        <span class="mo-seg">${top.map((c,i)=>`<i style="width:${pct(c.sum)}%;background:${MO_CAT_COLORS[i%MO_CAT_COLORS.length]}"></i>`).join('')}</span>
-        <span class="mo-leg">${top.map((c,i)=>`<span><i style="background:${MO_CAT_COLORS[i%MO_CAT_COLORS.length]}"></i>${esc(c.label.length>18?c.label.slice(0,17)+'…':c.label)} <b>${moMoney(c.sum)}</b></span>`).join('')}</span>
-      </div>${fromEnv>0?`<small class="mo-note">з конвертів ${moMoney(fromEnv)} · з вільних ${moMoney(out-fromEnv)}</small>`:''}`;
-  }
-  function moCalHTML(ym){
-    const td=ymdLocal(), first=new Date(ym+'-01T12:00:00'), lead=(first.getDay()+6)%7, dim=moDim(ym);
-    const days=[]; for(let d=1;d<=dim;d++) days.push(ym+'-'+String(d).padStart(2,'0'));
-    const hrs=days.map(ds=>{ let bl=[]; try{ bl=plBlocksDisplay(ds); }catch(_){}
-      // мітки календаря (49-calendar.js): кольори блоків з папками, ★ подія, • платіж Гаманця
-      let m={cols:[],ev:false,pay:false}; try{ m=calMarks(ds,''); }catch(_){}
-      return {ds, h:bl.reduce((s,b)=>s+dyHrs(b),0), cols:m.cols, ev:m.ev, pay:m.pay}; });
-    const max=Math.max(1,...hrs.map(x=>x.h));
-    return `<div class="mo-card"><div class="mo-h"><span>Дні</span><span class="mo-hint">тап — події, блоки, нотатка</span></div>
-      <div class="mo-cal">${DY_DOW.map(d=>`<b>${d}</b>`).join('')}${'<span class="e"></span>'.repeat(lead)}
-      ${hrs.map(x=>{ const lvl=x.h?Math.min(3,1+Math.floor(x.h/max*2.999)):0;
-        return `<button class="mo-d${x.ds===td?' td':''}${x.ds>td?' fut':''} h${lvl}" data-moday="${x.ds}" aria-label="${+x.ds.slice(8)} ${JN_MON[+ym.slice(5,7)-1]}${x.h?', '+dyNum(x.h)+' год':''}${x.ev?', є подія':''}${x.pay?', платіж':''}">${x.ev?'<em class="mo-ev">★</em>':''}${x.pay?'<em class="mo-pay"></em>':''}${+x.ds.slice(8)}<i>${x.cols.map(c=>`<u style="background:${c}"></u>`).join('')}</i></button>`; }).join('')}</div></div>`;
-  }
-  function moMonthHTML(){
-    const ym=moYm(), ms=moMissions(), cur=ymdLocal().slice(0,7);
-    const lv=ms.reduce((a,g)=>a.concat(jnLevels(g).filter(m=>m.ym===ym)),[]);
-    const dayTxt=ym===cur?'день '+(+ymdLocal().slice(8))+' з '+moDim(ym):(ym<cur?'минулий місяць':'наступний місяць');
-    return `<div class="mo-nav"><button data-moshift="-1" aria-label="Попередній місяць">‹</button>
-        <div><b>${esc(moTitle(ym))}</b><small>${dayTxt}${lv.length?' · '+lv.filter(m=>m.done).length+' з '+lv.length+' рівнів':''}</small>${ym!==cur?'<button class="mo-now" data-mothis>Цей місяць</button>':''}</div>
-        <button data-moshift="1" aria-label="Наступний місяць">›</button></div>
-      ${ms.length?ms.map(g=>moCard(g,ym)).join(''):`<div class="dy-empty"><b>Ще нема місій</b><span>Створи ціль у «Моїх цілях» — тут зʼявиться її шлях по кварталах і рівні місяця.</span></div>`}
-      ${moMoneyHTML(ym)}
-      ${moCalHTML(ym)}
-      <div class="jn-pad"></div>`;
-  }
-  function moBind(c,opt){
-    c.querySelectorAll('[data-moshift]').forEach(b=>b.onclick=()=>{ moState.ym=moShift(moYm(),+b.dataset.moshift); jnRender(); });
-    { const t=c.querySelector('[data-mothis]'); if(t) t.onclick=()=>{ moState.ym=''; jnRender(); }; }
-    c.querySelectorAll('[data-mom]').forEach(b=>b.onclick=()=>{ const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.mom); if(g) moMissionPage(g,'path'); });
-    c.querySelectorAll('[data-moset]').forEach(b=>b.onclick=()=>moMoneySheet(moYm()));
-    c.querySelectorAll('[data-moday]').forEach(b=>b.onclick=()=>{ try{ calDaySheet(b.dataset.moday,{onOpenDay:opt&&opt.onOpenDay}); }catch(_){ if(opt&&opt.onOpenDay) opt.onOpenDay(b.dataset.moday); } });   // шторка дня (49-calendar.js)
-  }
 
   // цілі грошей місяця — пишуться лише кнопкою «Зберегти»; порожні поля = ціль не задано
   function moMoneySheet(ym,after){

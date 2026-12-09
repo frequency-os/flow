@@ -143,50 +143,6 @@
     });
   }
 
-  // ── «Легший крок»: місія без руху N днів → картка на Журналі ──
-  function rlEasyCand(){
-    if(!rlOn('easy')) return null;
-    const N=Math.max(1,Math.round(rlN('easy')||3)), td=ymdLocal(), by=plData().blocksByDay||{};
-    const days=Object.keys(by).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=td).sort().slice(-60);
-    const last={}; days.forEach(d=>(by[d]||[]).forEach(b=>{ if(b&&b.done&&b.link&&b.link.goalId) last[String(b.link.goalId)]=d; }));
-    let planned=new Set(); try{ planned=new Set(jnDayBlocks(td).map(jnBlockGoal).filter(Boolean).map(String)); }catch(_){}
-    for(const g of (goalsData.goals||[])){
-      if(!g||!g.id||jnStatus(g)!=='active'||jnRole(g)==='wait') continue;
-      if(planned.has(String(g.id))) continue;   // на сьогодні справа місії вже стоїть — не пропонуємо ще одну
-      const l=last[String(g.id)]; if(!l) continue;   // ще ніколи не рухали — не тиснемо
-      const gap=Math.round((new Date(td+'T12:00:00')-new Date(l+'T12:00:00'))/864e5);
-      if(gap<N) continue;
-      // один ключ на місію: дата останнього «не зараз»
-      let skip=false; try{ skip=localStorage.getItem('flow_rl_easy_'+g.id)===td; }catch(_){}
-      if(!skip) return {g,gap};
-    }
-    return null;
-  }
-  function rlJournalHTML(){
-    let h=typeof flReviewHTML==='function'?flReviewHTML():'';   // «Огляд місяця» (49-finlit.js)
-    const d=rlDiscipline();
-    if(d.all>=3) h+=`<button class="rl-disc" data-rlbook><span class="rl-ring" style="--p:${Math.round(d.ok/d.all*100)}"><em>${Math.round(d.ok/d.all*100)}%</em></span><span><b>Дисципліна тижня</b><small>правила дотримано ${d.ok} з ${d.all} ${pluralUk(d.all,'разу','разів','разів')}</small></span><i>›</i></button>`;
-    const c=rlEasyCand();
-    if(c) h+=`<div class="rl-card" style="--c:${safeColor(c.g.color,'#3ec7b4')}"><div class="rl-card-h"><span>🪶</span><b>Правило «Легший крок»</b></div>
-      <p>«${esc(c.g.name||'Місія')}» — ${c.gap} ${pluralUk(c.gap,'день','дні','днів')} без руху. Почни з 15 хвилин сьогодні?</p>
-      <div class="rl-offer-b"><button class="y" data-rleasy="${esc(c.g.id)}">Поставити 15 хв</button><button data-rleasyno="${esc(c.g.id)}">Не зараз</button></div></div>`;
-    return h;
-  }
-  function rlJournalBind(c){
-    c.querySelectorAll('[data-rlbook]').forEach(b=>b.onclick=()=>rlBook());
-    try{ if(typeof flReviewBind==='function') flReviewBind(c); }catch(_){}
-    c.querySelectorAll('[data-rleasy]').forEach(b=>b.onclick=()=>{
-      const g=(goalsData.goals||[]).find(x=>String(x.id)===b.dataset.rleasy); if(!g) return;
-      const td=ymdLocal(); let ds=td, h=dyFreeSlot(td,0.25);
-      if(h===null){ ds=dyAddDays(td,1); h=dyFreeSlot(ds,0.25); }   // сьогодні місця нема — завтра
-      if(h===null){ plToast('Нема вільних 15 хв ні сьогодні, ні завтра'); return; }
-      const link={type:'habit', goalId:g.id, goalName:g.name||''};
-      plBlocksFor(ds).push({id:dyNewId(), h, endH:h+0.25, t:(g.name||'Місія')+' · 15 хв', c:'val', link, tag:plLinkTag(link), folder:'', done:false, micro:true});
-      if(ds!==td){ try{ localStorage.setItem('flow_rl_easy_'+g.id,td); }catch(_){} }
-      rlMark('easy',true); saveGoals(); jnRender(); plToast('🪶 15 хв '+(ds===td?'сьогодні':'завтра')+' о '+plHM(h)+' — почни з малого');
-    });
-    c.querySelectorAll('[data-rleasyno]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('flow_rl_easy_'+b.dataset.rleasyno,ymdLocal()); }catch(_){} rlMark('easy',false); saveGoals(); jnRender(); });
-  }
 
   // ── «Книга правил»: картки «подія → наслідок», лічильник, перемикач, число ──
   function rlBook(){
