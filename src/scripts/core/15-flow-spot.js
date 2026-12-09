@@ -675,6 +675,15 @@
   }
   // для Core.prefs (57-core.js): прочитати / поставити голос тим самим шляхом, що й кнопка
   try{ window.aiVoiceIsOn=()=>aiVoiceOn; window.aiVoiceSet=(on)=>{ if(!!on!==aiVoiceOn) aiVoiceToggle(); }; }catch(_){}
+  /* для шторки «Налаштування помічника» (37-ai-privacy.js, 09.12.2026): режим, памʼять, очищення — тими самими шляхами */
+  try{
+    window.aiModeGet=()=>!!aiAuto;
+    window.aiModeSet=(on)=>{ const was=aiAuto; aiAuto=!!on; if(was===aiAuto) return; aiChatSave(); try{ aiRenderHead(); }catch(_){}
+      try{ plToast(aiAuto?'Авто: Спарк робить зміни одразу':'Питати: Спарк покаже зміни й чекатиме твого «так»'); }catch(_){} };
+    window.aiMemCount=()=>(Array.isArray(aiMem)?aiMem.length:0);
+    window.aiMemSheetOpen=()=>aiMemSheet();
+    window.aiClearAskOpen=()=>aiClearAsk();
+  }catch(_){}
   function aiVoiceToggle(){
     aiVoiceOn=!aiVoiceOn;
     try{ prefSet('ai_voice', aiVoiceOn?'1':'0'); }catch(_){}
@@ -768,6 +777,7 @@
       ${(!aiMentorFk&&!petSleeping())?`<button data-m="sleep" role="menuitem"><span class="ic t2" aria-hidden="true">💤</span><div>${en?'Rest':'Сон'}<small>${en?'the helper rests until you wake it':'помічник відпочиває, доки не розбудиш'}</small></div></button>`:''}
       ${(aiChatMsgs.length>=2&&!aiBusy)?`<button data-m="sum" role="menuitem"><span class="ic t1">${aiIco('target',17)}</span><div>${en?'Summarize chat':'Підсумок чату'}<small>${en?'main points and what is left':'головне, рішення, що лишилось'}</small></div></button>
       <button data-m="cont" role="menuitem"><span class="ic t3" aria-hidden="true">↪</span><div>${en?'Continue in a new chat':'Продовжити в новому чаті'}<small>${en?'the helper keeps the gist':'Спарк памʼятає головне'}</small></div></button>`:''}
+      <button data-m="settings" role="menuitem"><span class="ic t2" aria-hidden="true">⚙︎</span><div>${en?'Settings':'Налаштування'}<small>${en?'what it sees, mode, voice':'що бачить, режим, голос'}</small></div></button>
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
     const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore,[data-aitab="menu"]'))) close(); };
     function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); if(tab) tab.setAttribute('aria-expanded','false'); }
@@ -780,6 +790,7 @@
         if(was!==aiAuto) try{ plToast(aiAuto?(en?'Auto: Spark makes changes right away':'Авто: Спарк робить зміни одразу'):(en?'Ask: Spark shows changes and waits for your yes':'Питати: Спарк покаже зміни й чекатиме твого «так»')); }catch(_){}
       }
       else if(m==='prompts') aiPromptsSheet();
+      else if(m==='settings'){ if(window.aiPrivacySheet) window.aiPrivacySheet(); }
       else if(m==='mem') aiMemSheet();
       else if(m==='voice') aiVoiceToggle();
       else if(m==='call'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }

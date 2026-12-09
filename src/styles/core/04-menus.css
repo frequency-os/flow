@@ -44,6 +44,14 @@
   .aip-what{font-size:13px;line-height:1.45;color:var(--text);background:var(--field);border:1px solid var(--line);
     border-radius:15px;padding:12px 14px;margin-bottom:12px;}
   .aip-what p{margin:0 0 8px;} .aip-what p:last-child{margin:0;} .aip-what b{font-weight:800;}
+  /* шторка «Налаштування помічника» (09.12.2026): «Питати / Авто», рядки-переходи, небезпечне */
+  .aip-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--field);border:1px solid var(--line);}
+  .aip-mode button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+  .aip-mode button.on{background:var(--card);color:var(--text);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .aip-mode button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .aip-hint{display:block;margin:6px 4px 0;font-size:12px;line-height:1.4;color:var(--muted);}
+  .aip-row .aip-chev{margin-left:auto;font-size:20px;font-weight:700;color:var(--muted);}
+  .aip-row.aip-danger b{color:#c2272d;}
   .aip-lbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.03em;margin:14px 4px 8px;}
   .aip-tg{display:flex;align-items:center;gap:12px;width:100%;background:var(--field);border:1px solid var(--line);
     border-radius:15px;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--text);cursor:pointer;text-align:left;}

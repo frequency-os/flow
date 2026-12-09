@@ -162,36 +162,72 @@
   }
 
   /* ── «Ще → AI і приватність» ── */
+  /* ══════════ НАЛАШТУВАННЯ СПАРКА — одна шторка (09.12.2026, рішення Ярослава) ══════════
+     Раніше: «Ще → AI і приватність» (згода й розділи), «⋯/Меню» чату (режим, голос, памʼять, сон),
+     утримання кнопки «голос» (диктор). Тепер усе про помічника — тут, а «Ще → AI і приватність»
+     і «Меню → Налаштування» відкривають цю саму шторку. Дані ті самі: ai_privacy_v1, режим чату
+     (aiChatSave), ai_voice (prefSet) — нових ключів і сховищ нема. Режим, голос, памʼять і
+     напарника питаємо у 15-flow-spot.js / 13-pets.js через window.* — якщо їх нема, рядок не малюємо. */
   function aiPrivacySheet(){
     const old=document.querySelector('.aip-sheet'); if(old) old.remove();
     const ov=document.createElement('div'); ov.className='asheet aip-sheet';
+    const fn=n=>typeof window[n]==='function'?window[n]:null;
     const sw=(k,on,emo,t,d)=>'<button class="aip-tg" data-aip-tg="'+k+'" role="switch" aria-checked="'+(on?'true':'false')+'">'
       +'<span class="aip-ic">'+emo+'</span><span class="aip-tx"><b>'+t+'</b><small>'+d+'</small></span><span class="aip-sw"></span></button>';
+    const row=(k,emo,t,d,cls)=>'<button class="aip-tg aip-row'+(cls?' '+cls:'')+'" data-aip-go="'+k+'">'
+      +'<span class="aip-ic">'+emo+'</span><span class="aip-tx"><b>'+t+'</b><small>'+d+'</small></span><span class="aip-chev" aria-hidden="true">›</span></button>';
+    const pet=(()=>{ try{ return esc(FLOW_PETS[petCur()].name); }catch(_){ return 'Спарк'; } })();
+    const L=(uk,en)=>{ try{ return (window.flowLang&&window.flowLang()==='en')?en:uk; }catch(_){ return uk; } };   // uk/en парами (09.12.2026)
     const paint=()=>{
       const o=aiPrivGet(), ok=(+o.consent||0)>=AI_CONSENT_VER;
       let at=''; try{ if(o.at) at=new Date(o.at).toLocaleDateString('uk-UA'); }catch(_){}
       const status=o.off ? 'AI вимкнено — жоден запит не йде.'
         : ok ? ('Згоду дано'+(at?' '+at:'')+'. Агент бачить лише увімкнені розділи.')
         : 'Згоди ще нема — AI не отримує нічого. Спитаю перед першим запитом.';
-      ov.innerHTML='<div class="asheet-in aip-in">'
+      const auto=fn('aiModeGet')?!!window.aiModeGet():null;
+      const voice=fn('aiVoiceIsOn')?!!window.aiVoiceIsOn():null;
+      const wakeBtn=document.getElementById('fdvWakeAi');
+      const mem=fn('aiMemCount')?window.aiMemCount():null;
+      const chatOpen=!!document.getElementById('aiScr');
+      ov.innerHTML='<div class="asheet-in aip-in" role="dialog" aria-label="'+L('Налаштування помічника','Assistant settings')+'">'
         +'<div class="asheet-grip"></div>'
-        +'<div class="asheet-title">🔒 AI і приватність</div>'
+        +'<div class="asheet-title">'+L('Налаштування','Settings')+' · '+pet+'</div>'
         +'<div class="asheet-sub">'+status+'</div>'
+        +(auto===null?'':'<div class="aip-lbl">'+L('Як змінює дані','How it changes data')+'</div>'
+          +'<div class="aip-mode" role="group" aria-label="'+L('Як помічник змінює дані','How the assistant changes data')+'">'
+          +'<button type="button" data-aip-mode="ask" aria-pressed="'+(!auto)+'" class="'+(auto?'':'on')+'">'+L('Питати','Ask')+'</button>'
+          +'<button type="button" data-aip-mode="auto" aria-pressed="'+auto+'" class="'+(auto?'on':'')+'">'+L('Авто','Auto')+'</button></div>'
+          +'<small class="aip-hint">'+(auto?L('Зміни робить одразу — кожну можна скасувати.','Makes changes right away — each one can be undone.'):L('Перед кожною зміною покаже, що саме зміниться, і чекатиме твого «так».','Shows each change first and waits for your yes.'))+'</small>')
+        +'<div class="aip-lbl">'+L('Що бачить','What it sees')+'</div>'
         +sw('ai',!o.off,'✨','AI-помічник',o.off?'Вимкнено — жоден запит до AI не йде':'Чат, голос і аналізи можуть звертатися до AI')
-        +'<div class="aip-lbl">Що агент може читати</div>'
         +AI_PRIV_SECTIONS.map(s=>sw(s.k,!o.deny[s.k],s.emo,s.t,s.d)).join('')
         +'<details class="aip-det"><summary>Що бачить AI і куди це йде</summary>'+aiPrivWhatHTML()+'</details>'
+        +(voice===null&&!wakeBtn?'':'<div class="aip-lbl">'+L('Голос','Voice')+'</div>'
+          +(voice===null?'':sw('voice',voice,'🔊',L('Озвучувати відповіді','Read answers aloud'),voice?L('Увімкнено — відповіді читає голос','On — answers are read aloud'):L('Вимкнено','Off')))
+          +(wakeBtn?sw('wake',wakeBtn.classList.contains('on'),'🎙',L('Виклик голосом','Voice call'),L('Скажи імʼя помічника — і він слухає','Say the assistant’s name and it listens')):''))
+        +'<div class="aip-lbl">'+L('Памʼять і напарник','Memory and companion')+'</div>'
+        +(fn('aiMemSheetOpen')?row('mem','🧠',L('Памʼять','Memory'),(mem==null?'':mem+L(' фактів · ',' facts · '))+L('що помічник знає про тебе','what the assistant knows about you')):'')
+        +(fn('petPickerSheet')?row('pet','🐾',pet,L('обрати напарника','choose a companion')):'')
+        +(chatOpen&&fn('aiClearAskOpen')?'<div class="aip-lbl">'+L('Історія','History')+'</div>'+row('clear','🗑',L('Очистити цей чат…','Clear this chat…'),L('спершу спитає','asks first'),'aip-danger'):'')
         +(ok ? '<button class="asheet-item danger" data-aip-revoke><span class="tx"><span class="lab2">Відкликати згоду</span>'
                 +'<span class="sub2">Перед наступним запитом спитаю знову</span></span></button>'
              : '')
         +'<button class="asheet-cancel">Готово</button>'
         +'</div>';
       ov.querySelectorAll('[data-aip-tg]').forEach(b=>b.onclick=()=>{
-        const k=b.dataset.aipTg, o2=aiPrivGet();
-        if(k==='ai') o2.off=!o2.off; else o2.deny[k]=!o2.deny[k];
-        aiPrivSet(o2);
+        const k=b.dataset.aipTg;
+        if(k==='voice'){ if(fn('aiVoiceSet')) window.aiVoiceSet(!window.aiVoiceIsOn()); }
+        else if(k==='wake'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+        else { const o2=aiPrivGet(); if(k==='ai') o2.off=!o2.off; else o2.deny[k]=!o2.deny[k]; aiPrivSet(o2); }
         try{ window.platform.haptic('light'); }catch(_){}
         paint();
+      });
+      ov.querySelectorAll('[data-aip-mode]').forEach(b=>b.onclick=()=>{ if(fn('aiModeSet')) window.aiModeSet(b.dataset.aipMode==='auto'); paint(); });
+      ov.querySelectorAll('[data-aip-go]').forEach(b=>b.onclick=()=>{
+        const g=b.dataset.aipGo; ov.remove();
+        if(g==='mem') window.aiMemSheetOpen();
+        else if(g==='pet') window.petPickerSheet();
+        else if(g==='clear') window.aiClearAskOpen();
       });
       const rv=ov.querySelector('[data-aip-revoke]');
       if(rv) rv.onclick=()=>{ const o2=aiPrivGet(); o2.consent=0; o2.at=''; aiPrivSet(o2); paint(); };
