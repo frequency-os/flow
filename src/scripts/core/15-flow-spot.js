@@ -876,8 +876,8 @@
      відповіді (тап розгортає), полиця розділів і цифри ── */
   function aiTraceLiveHTML(){
     if(!aiTrace||!aiTrace.steps.length) return '';
-    return `<div class="ai-trace"><div class="tr-h">Флоу працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
-      +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')
+    return `<div class="ai-trace"><div class="tr-h">${esc(FLOW_PETS[petCur()].name)} працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
+      +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx${s.run?' ai-think':''}">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok ai-pop">✓</span>'}</div>`).join('')
       +`</div>`;
   }
   /* рядок сліду: «⚡ 2 кроки», тап — розгорнути кроки */
@@ -951,6 +951,8 @@
     el.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>aiTplStart(+b.dataset.tpl));
     // саме повідомлення беремо зараз, при малюванні: між показом і тапом історія могла стиснутись і номери зсунутись (рецензія безпеки)
     el.querySelectorAll('[data-tofold]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.tofold]; b.onclick=()=>aiToFolderPick(msg); });
+    el.querySelectorAll('[data-tofoldk]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.tofoldk], k=b.dataset.k; b.onclick=()=>aiSaveTo(msg,k,b); });
+    el.querySelectorAll('[data-unsave]').forEach(b=>{ const msg=aiChatMsgs[+b.dataset.unsave]; b.onclick=()=>aiUnsave(msg); });
     const hs=el.querySelector('#aiHamStagePet');
     if(hs){ hs.onclick=()=>aiHamWakeFrom(hs); aiHamRotStart(); }
   }
@@ -976,12 +978,70 @@
     if(!keys.length){ plToast('Ще нема папок — створи першу на Огляді'); return; }
     actionSheet({ title:'Зберегти відповідь у папку', sub:'ляже записом у кінець папки', items:keys.slice(0,30).map(k=>({
       ic:esc((folders[k].emoji||'📁').trim()||'📁'), label:folders[k].name||'Папка', sub:k===aiMentorFk?'цей чат':'',
-      onClick:async()=>{
-        const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
-        if(!blocks.length) return;
-        const r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human'});
-        if(r&&r.ok) try{ window.platform.haptic('success'); }catch(_){}
-      }}))});
+      onClick:()=>aiSaveTo(m,k,null)}))});
+  }
+  /* ── здогадка папки й «✓ У «…» · Скасувати» (пакет 2 «Ефекти», 09.12.2026) ──
+     Без запиту до ШІ: папка цього чату → папка, яку названо у відповіді чи в питанні перед нею.
+     Лише пропонує — «інша…» поруч відкриває повний список. Запис — те саме ядро (block.add від людини);
+     «Скасувати» тут, на місці кнопки, тому загальний тост ядра не дублюємо (undo:false, wantUndo:true).
+     Що вже збережено — памʼятаємо лише на цей сеанс (WeakMap): у сховище нічого нового не пишемо. */
+  const AI_SAVE_MIN=80;
+  const aiSaved=new WeakMap();
+  function aiSaveKeys(){ let keys=[]; try{ keys=orderedFolderKeys().filter(k=>k!=='fin'&&k!=='work'&&folders[k]&&folderVisible(k)); }catch(_){} return keys; }
+  const aiNameNorm=t=>String(t||'').toLowerCase().replace(/[ʼ'’`]/g,"'");
+  function aiFolderGuess(m,mi){
+    const keys=aiSaveKeys(); if(!keys.length) return '';
+    if(aiMentorFk&&keys.includes(aiMentorFk)) return aiMentorFk;
+    let q=''; for(let i=mi-1;i>=0;i--){ const x=aiChatMsgs[i]; if(x&&x.role==='user'){ q=String(x.content||''); break; } }
+    const hay=aiNameNorm(aiStreamText(m.content)+' '+q);
+    let best='', bestN=0;
+    keys.forEach(k=>{
+      const nm=aiNameNorm(folders[k].name).trim(); if(nm.length<3) return;
+      const stem=nm.length>5?nm.slice(0,-1):nm;   // «здоровʼя» ловить і «здоровʼю», «навчання» — «навчанні»
+      let n=0, i=0; while((i=hay.indexOf(stem,i))>=0){ n++; i+=stem.length; }
+      if(n>bestN){ best=k; bestN=n; }
+    });
+    return best;
+  }
+  function aiSaveRowHTML(m,mi){
+    const sv=aiSaved.get(m);
+    if(sv&&sv.pending) return `<div class="ai-msgact"><span class="ai-dots ai-think">Зберігаю…</span></div>`;
+    if(sv) return `<div class="ai-msgact ai-saved" role="status"><span class="ai-savedchip"><i class="ai-pop" aria-hidden="true">✓</i> У «${esc(sv.name)}»</span>${sv.undo?`<button type="button" data-unsave="${mi}">Скасувати</button>`:''}</div>`;
+    const g=aiFolderGuess(m,mi);
+    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
+    const nm=folders[g].name||'Папка';
+    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="Зберегти відповідь у папку «${esc(nm)}»">↧ У «${esc(nm)}»</button><button type="button" data-tofold="${mi}" aria-label="Зберегти в іншу папку">інша…</button></div>`;
+  }
+  function aiRenderKeepScroll(){
+    const b=document.getElementById('aiChatBody'), top=b?b.scrollTop:0;
+    aiRenderBody();
+    const b2=document.getElementById('aiChatBody'); if(b2) b2.scrollTop=top;
+  }
+  async function aiSaveTo(m,k,btn){
+    if(!m||m.role!=='assistant'||m.folderPrivate||aiSaved.has(m)) return;
+    if(!(window.Core&&typeof window.Core.run==='function')){ plToast('Не вийшло — спробуй ще раз'); return; }
+    if(!(folders[k]&&aiSaveKeys().includes(k))){ aiToFolderPick(m); return; }   // папку тим часом прибрали — даємо вибрати
+    const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
+    if(!blocks.length) return;
+    if(btn) btn.disabled=true;
+    // позначка «зберігаю» на самому повідомленні: другий швидкий тап («інша…») не запише копію в іншу папку (рецензія 09.12)
+    aiSaved.set(m,{pending:true});
+    let r=null; try{ r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human', undo:false, wantUndo:true}); }catch(err){ console.error('aiSaveTo',err); }
+    if(!(r&&r.ok)){ aiSaved.delete(m); if(btn) btn.disabled=false; return; }
+    try{ window.platform.haptic('success'); }catch(_){}
+    aiSaved.set(m,{k, name:folders[k]?folders[k].name||'Папка':'Папка', undo:r.undo||null});
+    // «пірнання»: відповідь на мить стискається й тьмяніє, далі кнопка стає «✓ У «…» · Скасувати»
+    const mi=aiChatMsgs.indexOf(m);
+    const el=mi>=0?document.querySelector('#aiChatBody .ai-msg.a[data-mi="'+mi+'"]'):null;
+    let still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+    if(el&&!still){ el.classList.add('ai-dive'); setTimeout(aiRenderKeepScroll,600); }
+    else aiRenderKeepScroll();
+  }
+  function aiUnsave(m){
+    const sv=m&&aiSaved.get(m); if(!sv||sv.pending) return;
+    aiSaved.delete(m);
+    if(sv.undo){ try{ sv.undo(); }catch(err){ console.error('aiUnsave',err); } try{ plToast('Скасовано — запис прибрано з «'+sv.name+'»'); }catch(_){} }
+    aiRenderKeepScroll();
   }
   /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
   const AI_TPL=[
@@ -1070,9 +1130,12 @@
   function aiBusyHTML(){
     const m=aiChatMsgs[aiChatMsgs.length-1];
     const t=(m&&m.role==='assistant'&&m.streaming)?aiStreamText(m.content):'';
-    const st=(typeof aiAgentStatus!=='undefined'&&aiAgentStatus)?'<div class="ai-dots">'+aiAgentStatus+'</div>':'';
+    const st=(typeof aiAgentStatus!=='undefined'&&aiAgentStatus)?'<div class="ai-dots ai-think">'+aiAgentStatus+'</div>':'';
     if(t) return aiMD(t)+(st||'<i class="ai-cursor"></i>');
-    return st||'<span class="ai-dots">думаю…</span>';
+    // до першого слова й кроку — «Спарк думає…» з мерехтінням, а не порожнеча (пакет 2 «Ефекти», 09.12.2026)
+    if(st) return st;
+    if(aiTrace&&aiTrace.steps&&aiTrace.steps.length) return '';   // кроки вже видно в картці над — «думає…» не дублюємо
+    return '<span class="ai-dots ai-think">'+esc(FLOW_PETS[petCur()].name)+' думає…</span>';
   }
   /* ── слеш-меню скілів над полем вводу ── */
   function aiSlashHide(){ const s=document.getElementById('aiSlash'); if(s) s.remove(); }
@@ -1383,7 +1446,7 @@
       const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
       const cnt=aiOpsCount(pr);
       let s=m.trace?aiTraceRowHTML(m.trace):'';
-      s+=`<div class="ai-msg a">${aiMD(pr.text)}`;
+      s+=`<div class="ai-msg a" data-mi="${mi}">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
@@ -1393,7 +1456,8 @@
       s+=`</div>`;
       if(m.trace) s+=aiShelfCardsHTML(m.trace, mi===lastTraceIdx);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
-      if(!m.folderPrivate&&String(pr.text||'').trim()) s+=`<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
+      // 09.12.2026 (пакет 2): лише під змістовною відповіддю; є здогадка — «↧ У «…»» одним тапом і «інша…»
+      if(!m.folderPrivate&&String(pr.text||'').trim().length>=AI_SAVE_MIN) s+=aiSaveRowHTML(m,mi);
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
     }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;

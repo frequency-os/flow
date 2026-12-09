@@ -187,6 +187,32 @@
       max-height:calc(100% - 140px);overflow:auto;}
     body.ai-open .undo-toast{bottom:calc(140px + env(safe-area-inset-bottom));}
   }
+  /* ── пакет 2 «Ефекти» (09.12.2026): «думає…», кроки, курсор, «↧ У «…»» ── */
+  @keyframes aiShim{0%{background-position:-220px 0}100%{background-position:220px 0}}
+  @keyframes aiPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+  @keyframes aiDive{0%{transform:none;opacity:1}45%{transform:scale(.95) translateY(6px);opacity:.35}100%{transform:none;opacity:1}}
+  .aiscr .ai-think{background:linear-gradient(90deg,var(--muted) 0%,var(--muted) 38%,var(--accent) 50%,var(--muted) 62%,var(--muted) 100%);
+    background-size:440px 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiShim 1.5s linear infinite;font-weight:700;}
+  .aiscr .ai-pop{display:inline-block;font-style:normal;animation:aiPop .35s ease-out both;}
+  .aiscr .ai-dive{animation:aiDive .6s ease-in-out;}
+  html.t-flat .aiscr .ai-cursor{width:2px;height:17px;border-radius:1px;vertical-align:-3px;background:var(--accent);}
+  /* картка кроків: кольори були під темну тему (#c3cbff) і на світлій ледве читались */
+  .aiscr .ai-trace .tr-h{font-size:11px;color:var(--muted);}
+  .aiscr .ai-trace .tr-h i{color:var(--accent);}
+  .aiscr .ai-trace .tr-st{font-size:13px;color:var(--text);}
+  .aiscr .ai-trace .tr-st .n{color:var(--muted);background:var(--card-2,rgba(127,127,127,.12));}
+  html.t-flat .aiscr .tr-st .ok{color:#1f8a4c;}
+  html.fq-dark .aiscr .tr-st .ok{color:#3ddc97;}
+  .aiscr .ai-msgact .ai-tofk{color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);font-weight:800;}
+  .aiscr .ai-msgact.ai-saved{align-items:center;}
+  .ai-savedchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;
+    background:color-mix(in srgb,#1f8a4c 13%,transparent);color:#17703c;font-size:13px;font-weight:800;}
+  html.fq-dark .ai-savedchip{color:#6fd59a;}
+  .aiscr .ai-msgact.ai-saved button{color:var(--text);text-decoration:underline;font-weight:700;}
+  @media (prefers-reduced-motion:reduce){
+    .aiscr .ai-think{animation:none;background:none;color:var(--muted);}
+    .aiscr .ai-pop,.aiscr .ai-dive{animation:none;}
+  }
   /* «Питати / Авто» у меню (телефон) */
   .ai-more .ai-mode{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--card-2,rgba(127,127,127,.12));}
   .ai-more .ai-mode button,html.t-flat .aiscr .ai-more .ai-mode button{min-height:40px;justify-content:center;border-radius:9px;background:transparent;font-weight:700;color:var(--muted);}
