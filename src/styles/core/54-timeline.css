@@ -40,3 +40,31 @@
   @media (prefers-reduced-motion:reduce){ .tl-ov,.tl-sheet{animation:none;} }
   @keyframes tlFade{from{opacity:0}to{opacity:1}}
   @keyframes tlUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+
+  /* ════════ Шкала часу, етап 2в: сітка «Години» (65-plan.js) і «хто виконує» в шторці блоку (15-flow-spot.js) ════════ */
+  /* смуги: блоки, що перетинаються (зокрема «поруч»), — поруч, кожен на свою частку ширини */
+  .pn-blk.pn-lane{right:auto;left:calc(36px + (100% - 38px) * var(--ln) / var(--nl));width:calc((100% - 38px) / var(--nl) - 3px);}
+  .pn-blk.pn-lane .pn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+  /* «Обʼєднати» — одна скляна рамка, два рядки, у кожного своя галочка */
+  .pn-blk.pn-pair{flex-direction:column;align-items:stretch;gap:0;padding:2px 0;
+    background:color-mix(in srgb,var(--fc) var(--pn-qa),transparent);border:1px solid color-mix(in srgb,var(--fc) 45%,transparent);
+    -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 3px 0 0 var(--fc),inset 0 1px 0 rgba(255,255,255,.18);}
+  .pn-prow{display:flex;align-items:center;min-height:36px;}
+  .pn-prow+.pn-prow{border-top:1px dashed color-mix(in srgb,var(--fc) 40%,transparent);}
+  .pn-prow .pn-chk{width:36px;height:36px;}
+  .pn-prow .pn-tx{padding:3px 8px 3px 0;}
+  .pn-prow.done .pn-t{text-decoration:line-through;opacity:.6;}
+  .pn-pair-t{font-style:normal;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fc);}
+  .pn-prow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+  /* «хто виконує» Claude чи команда — не мій час: пунктир і мітка */
+  .pn-blk.pn-who{background:color-mix(in srgb,var(--fc) 10%,transparent);box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--fc) 60%,transparent);}
+  .pn-who-t{font-style:normal;margin-left:6px;font-weight:700;color:var(--fc);}
+  /* перемикач у шторці блоку — капсули */
+  .pl-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent);}
+  .pl-who button{all:unset;cursor:pointer;box-sizing:border-box;min-height:40px;border-radius:999px;text-align:center;font-size:14px;font-weight:700;color:var(--muted);}
+  .pl-who button.on{background:var(--bg-2,var(--card));color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.2);}
+  .pl-who button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .pl-who-hint{display:block;margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.35;}
+  @media (prefers-reduced-transparency:reduce){ .pn-blk.pn-pair{-webkit-backdrop-filter:none;backdrop-filter:none;} }
+  .pn-pair .pn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+  .pn-blk.pn-lane .pn-pair-t{display:none;}   /* вузька смуга — разом і так видно з рамки, обрізане «Р…» лише заважає */

@@ -2505,6 +2505,9 @@
             <input type="time" step="300" class="pl-sheet-in" id="pbTo" value="${plHM(endVal)}"></div>
         </div>
         <div id="pbOverlapWarn"></div>
+        <label class="pl-sheet-l" id="pbWhoL">${tlL('Хто виконує','Who does it')}</label>
+        <div class="pl-who" role="radiogroup" aria-labelledby="pbWhoL">${[['',tlL('Я','Me')],['ai','✦ Claude'],['team',tlL('👥 Команда','👥 Team')]].map(w=>`<button type="button" role="radio" data-pbwho="${w[0]}" aria-checked="${(plWho(b)||'')===w[0]}" class="${(plWho(b)||'')===w[0]?'on':''}">${w[1]}</button>`).join('')}</div>
+        <small class="pl-who-hint">${tlL('Справа Claude чи команди не займає твій час — з нею нема перетину.','A task for Claude or the team does not take your time — no overlap with it.')}</small>
         <label class="pl-sheet-l">${plIco('remind',13)} Нагадати</label>
         <select class="pl-sheet-in" id="pbRemind">
           ${remindOpt('','— без нагадування —')}${remindOpt('0','У момент початку')}
@@ -2594,11 +2597,14 @@
       }
     }
     const fromSel=ov.querySelector('#pbFrom'), toSel=ov.querySelector('#pbTo');
+    let whoVal=plWho(b);   // шкала часу 2в: хто виконує — '' я · 'ai' Claude · 'team' команда (лише мітка, нічого не запускає)
+    ov.querySelectorAll('[data-pbwho]').forEach(x=>x.onclick=()=>{ whoVal=x.dataset.pbwho;
+      ov.querySelectorAll('[data-pbwho]').forEach(y=>{ const on=y===x; y.classList.toggle('on',on); y.setAttribute('aria-checked',String(on)); }); checkOverlap(); });
     function checkOverlap(){
       const from=plHMtoDec(fromSel.value), to=plHMtoDec(toSel.value);
       const warnEl=ov.querySelector('#pbOverlapWarn'); if(!warnEl) return;
       if(from==null||to==null){ warnEl.innerHTML=''; return; }
-      const conflict=plBusy(ds,from,to>from?to:to+24,{self:b?b.id:'', who:b?b.who:''})[0];
+      const conflict=plBusy(ds,from,to>from?to:to+24,{self:b?b.id:'', who:whoVal})[0];
       warnEl.innerHTML=conflict?`<div class="pl-sheet-sub" style="color:var(--owe)">${plIco('warn',12)} накладається з «${esc(conflict.t)}» (${plHM(conflict.h)}–${plHM(plBlockEnd(conflict))})</div>`:'';
     }
     fromSel.onchange=()=>{ checkOverlap(); };
@@ -2664,9 +2670,9 @@
       if(over.h!=null){ from=over.h; toNorm=over.endH; }
       // перетин — одне правило (plBusy) і одна шторка; повтор із шаблону — без шторки (лишається попередження вище)
       const repeatOn=!b&&!!(ov.querySelector('#pbRepeat')&&ov.querySelector('#pbRepeat').value);
-      const timeChanged=!b||from!==+b.h||toNorm!==plBlockEnd(b);
+      const timeChanged=!b||from!==+b.h||toNorm!==plBlockEnd(b)||(plWho(b)&&!whoVal);   // «Claude» → «Я»: тепер це мій час — перевірити
       if(!over.ok&&!repeatOn&&timeChanged&&typeof tlConflict==='function'){
-        const busy=plBusy(ds,from,toNorm,{self:b?b.id:'', who:b?b.who:''});
+        const busy=plBusy(ds,from,toNorm,{self:b?b.id:'', who:whoVal});
         if(busy.length){
           tlConflict({t, ds, h:from, endH:toNorm, busy, self:b?b.id:''}).then(ch=>{
             if(!ch) return;
@@ -2712,6 +2718,7 @@
         if(repeatVal){
           const repeatObj = repeatVal==='custom' ? {type:'custom', dows:[...customDows]} : {type:repeatVal};
           const tpl={id:'rt_'+Date.now(), t, h:from, endH:toNorm, c:col, link, tag, folder:folderKey, repeat:repeatObj, startDate:ds, remindOffset};
+          if(whoVal) tpl.who=whoVal;
           p.recurring.push(tpl); fromRecur=tpl.id;
           repeatLabel = repeatVal==='custom'
             ? [...customDows].sort().map(dv=>['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][dv]).join(',')
@@ -2726,6 +2733,7 @@
       // шкала часу: новий час — блок виходить із пари й «поруч»; далі — вибір зі шторки конфлікту
       const saved=b||list[list.length-1];
       if(saved){
+        if(whoVal) saved.who=whoVal; else if(plWho(saved)) delete saved.who;   // невідоме значення (новіша збірка) не стираємо
         if(b&&timeChanged) plUnpair(saved,ds);
         if(over.mark==='side') saved.side=true;
         if(over.mark==='merge'){ const bz=plBusy(ds,saved.h,plBlockEnd(saved),{self:saved.id});

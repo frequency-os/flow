@@ -56,7 +56,8 @@
       if(list.some(b=>b.fromRecur===tpl.id)) return;
       list.push({ id:'b_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), h:tpl.h, endH:tpl.endH, t:tpl.t,
         c:tpl.c, link:tpl.link?Object.assign({},tpl.link):null, tag:tpl.tag, folder:tpl.folder||'', done:false,
-        fromRecur:tpl.id, repeatLabel:PL_REPEAT_LABEL[tpl.repeat.type]||'', remindOffset:tpl.remindOffset });
+        fromRecur:tpl.id, repeatLabel:PL_REPEAT_LABEL[tpl.repeat.type]||'', remindOffset:tpl.remindOffset,
+        ...(plWho(tpl)?{who:tpl.who}:{}) });   // «хто виконує» повтору — на кожен його день (шкала часу 2в)
     });
   }
   // блоки конкретного дня

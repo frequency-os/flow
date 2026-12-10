@@ -236,9 +236,28 @@
     html+=free.length?`<div class="pn-tray">${free.map(x=>`<button class="pn-glass" style="--fc:${pnFolderColor(x.folder)||'var(--pn-tx3)'}" data-pnopen="t:${esc(x.id)}">${esc(x.t)}</button>`).join('')}</div>`
       :`<div class="pn-note">${esc(pnT('freeNone'))}</div>`;
     let hrs=''; for(let h=S;h<E;h++) hrs+=`<button class="pn-hr" data-pnhour="${h}" aria-label="${pnHM(h)}"><span>${String(h).padStart(2,'0')}</span></button>`;
-    const blk=timed.map(b=>{ const c=pnFolderColor(b.folder)||'var(--pn-acc)';
-      const top=(b.h-S)*H+2, ht=Math.max(26,(Math.min(b.end,E)-b.h)*H-4);
-      return `<div class="pn-blk${b.done?' done':''}" style="top:${top}px;height:${ht}px;--fc:${c}">${pnCheck(b)}<button class="pn-tx" data-pnopen="b:${esc(b.id)}"><span class="pn-t">${esc(b.t)}</span><small>${pnHM(b.h)}–${pnHM(Math.min(b.end,24))}</small></button></div>`; }).join('');
+    /* шкала часу 2в (09.12.2026): «Обʼєднати» — одна скляна рамка з двома рядками (у кожного своя галочка);
+       блоки, що перетинаються (зокрема «поруч»), стають смугами поруч, а не лягають один на одного;
+       «хто виконує» Claude чи команда — пунктирна рамка й мітка. */
+    const whoTag=b=>{ const w=plWho(b.ref); return w?`<em class="pn-who-t">${w==='ai'?'✦ Claude':esc(pnLang()==='en'?'👥 Team':'👥 Команда')}</em>`:''; };
+    const units=[], used=new Set();
+    timed.forEach(b=>{ if(used.has(b.id)) return; used.add(b.id);
+      const m=b.ref.pair?timed.find(x=>x!==b&&!used.has(x.id)&&x.ref.pair===b.ref.pair):null;
+      if(m){ used.add(m.id); const two=[b,m].sort((x,y)=>x.h-y.h); units.push({two, h:Math.min(b.h,m.h), end:Math.max(b.end,m.end)}); }
+      else units.push({one:b, h:b.h, end:b.end}); });
+    units.sort((x,y)=>x.h-y.h||y.end-x.end);
+    let cl=[], clEnd=-1;
+    const flush=()=>{ const lanes=[]; cl.forEach(u=>{ let i=lanes.findIndex(e=>e<=u.h+1e-9); if(i<0){ i=lanes.length; lanes.push(0); } lanes[i]=u.end; u.ln=i; }); cl.forEach(u=>{ u.nl=lanes.length; }); cl=[]; };
+    units.forEach(u=>{ if(cl.length&&u.h>=clEnd-1e-9){ flush(); clEnd=-1; } cl.push(u); clEnd=Math.max(clEnd,u.end); }); flush();
+    const blk=units.map(u=>{
+      const lane=u.nl>1?' pn-lane':'', pos=`--ln:${u.ln};--nl:${u.nl};`;
+      if(u.one){ const b=u.one, c=pnFolderColor(b.folder)||'var(--pn-acc)';
+        const top=(b.h-S)*H+2, ht=Math.max(26,(Math.min(b.end,E)-b.h)*H-4);
+        return `<div class="pn-blk${b.done?' done':''}${plWho(b.ref)?' pn-who':''}${lane}" style="top:${top}px;height:${ht}px;--fc:${c};${pos}">${pnCheck(b)}<button class="pn-tx" data-pnopen="b:${esc(b.id)}"><span class="pn-t">${esc(b.t)}</span><small>${pnHM(b.h)}–${pnHM(Math.min(b.end,24))}${whoTag(b)}</small></button></div>`; }
+      const a0=u.two[0], c=pnFolderColor(a0.folder)||'var(--pn-acc)', top=(u.h-S)*H+2, ht=Math.max(78,(Math.min(u.end,E)-u.h)*H-4);
+      return `<div class="pn-blk pn-pair${lane}" style="top:${top}px;height:${ht}px;--fc:${c};${pos}" role="group" aria-label="${esc(pnLang()==='en'?'Together':'Разом')}">`
+        +u.two.map((b,i)=>`<div class="pn-prow${b.done?' done':''}">${pnCheck(b)}<button class="pn-tx" data-pnopen="b:${esc(b.id)}"><span class="pn-t">${esc(b.t)}</span><small>${pnHM(b.h)}–${pnHM(Math.min(b.end,24))}${whoTag(b)}${i===0?`<em class="pn-pair-t" aria-hidden="true">${esc(pnLang()==='en'?'together':'разом')}</em>`:''}</small></button></div>`).join('')
+        +`</div>`; }).join('');
     let now=''; if(ds===pnToday()){ const d=new Date(), h=d.getHours()+d.getMinutes()/60; if(h>=S&&h<=E) now=`<div class="pn-now" style="top:${(h-S)*H}px"></div>`; }
     return html+`<div class="pn-lbl"><span>${esc(pnT('hours'))}</span><span class="pn-sm">${esc(pnT('tapHour'))}</span></div><div class="pn-tl" style="height:${(E-S)*H}px" data-pnstart="${S}">${hrs}${blk}${now}</div>`;
   }
