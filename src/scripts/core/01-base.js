@@ -282,7 +282,7 @@
       'Січень':'January', 'Лютий':'February', 'Березень':'March', 'Квітень':'April', 'Травень':'May', 'Червень':'June',
       'Липень':'July', 'Серпень':'August', 'Вересень':'September', 'Жовтень':'October', 'Листопад':'November', 'Грудень':'December',
       // профіль / шторка налаштувань
-      '✨ Відкрити напарника':'✨ Open companion', '⚙️ AI-проксі':'⚙️ AI proxy', '🌓 Змінити тему':'🌓 Switch theme',
+      '✨ Відкрити AI Core':'✨ Open AI Core', '⚙️ AI-проксі':'⚙️ AI proxy', '🌓 Змінити тему':'🌓 Switch theme',
       '⚙️ Всі налаштування':'⚙️ All settings', 'Гість':'Guest', 'Користувач':'User',
       // canvas bar (тайтли)
       'Вийти з повного екрана':'Exit fullscreen', 'Тапни, щоб перейти':'Tap to jump',
@@ -291,7 +291,7 @@
       'Стиль полотна':'Canvas style', 'Прилипання до сітки':'Snap to grid',
       // dev-режим
       'Вийти з режиму розробника?':'Exit developer mode?', '⚙️ Режим розробника':'⚙️ Developer mode',
-      'Повернутись до звичайного напарника.':'Return to the normal companion.', 'Вийти':'Exit', 'Увійти':'Enter',
+      'Повернутись до звичайного AI Core.':'Return to the normal AI Core.', 'Вийти':'Exit', 'Увійти':'Enter',
       // загальні кнопки
       'Зберегти':'Save', 'Скасувати':'Cancel', 'Видалити':'Delete', 'Готово':'Done',
       // коротке меню піднятого блока (03-premium-pack.js, 21.10.2026)
@@ -328,8 +328,8 @@
       'Загальний баланс':'Total balance', 'Новий':'New', '‹ Папки':'‹ Folders',
       // папка: кружечки, фільтри і Флоу під обкладинкою (36-chats.js, 18.11.2026)
       'Усе':'All', 'Завдання':'Tasks', 'Нотатки':'Notes', 'Фото':'Photos', 'Підпапка':'Subfolder',
-      'Підсумок від напарника':'Summary from your companion', 'Напарник · підсумок папки':'Companion · folder summary', 'Напарник читає папку…':'Your companion is reading the folder…',
-      'Напарник пропонує — ти вирішуєш':'Your companion suggests — you decide', 'Спитати напарника про папку':'Ask your companion about this folder', 'Напарник з фокусом на цю папку':'Your companion, focused on this folder', 'Відповіді нема. Спробуй ще раз.':'No answer. Try again.',
+      'Підсумок від AI Core':'Summary from AI Core', 'AI Core · підсумок папки':'AI Core · folder summary', 'AI Core читає папку…':'AI Core is reading the folder…',
+      'AI Core пропонує — ти вирішуєш':'AI Core suggests — you decide', 'Спитати AI Core про папку':'Ask AI Core about this folder', 'AI Core з фокусом на цю папку':'AI Core, focused on this folder', 'Відповіді нема. Спробуй ще раз.':'No answer. Try again.',
       'Оновити':'Refresh', 'Спробувати ще':'Try again',
       // «Мій рік» у Журналі (57-my-plan.js)
       'Точка Б':'Point B', 'ким ти будеш через рік':'who you will be in a year', 'Цілі':'Goals', 'Календар року':'Year calendar',

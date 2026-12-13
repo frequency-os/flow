@@ -86,7 +86,7 @@
   function aiNameSet(v){ const n=aiNameClean(v); try{ prefSet('ai_name',n); }catch(_){ try{ localStorage.setItem('ai_name',n); }catch(__){} } aiNameRefresh(); return n; }
   try{ prefCatchup('ai_name', aiNameRefresh); }catch(_){}
   try{ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',aiNameRefresh); else setTimeout(aiNameRefresh,0); }catch(_){}
-  function petPersona(){ return FLOW_PETS[petCur()].persona+' Твоє імʼя — AI Core: імʼя тварини вище лише описує характер, себе так не називай.'+' Ти залишаєшся асистентом-напарником системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
+  function petPersona(){ return FLOW_PETS[petCur()].persona+' Твоє імʼя — AI Core: імʼя тварини вище лише описує характер, себе так не називай.'+' Ти залишаєшся асистентом системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
   function petSVG(id,size){
     try{ const h=heroSVG(id,size); if(h) return h; }catch(_){ }   // герої загону — кадри з 48-hero.js
     try{ const r=window.fd26PetSVG&&window.fd26PetSVG(id,size); if(r) return r; }catch(_){ } // fd26: 3D-скін, фолбек нижче

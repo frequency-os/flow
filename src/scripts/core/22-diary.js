@@ -624,7 +624,7 @@
       if(st.nd<3){
         body='<div class="dan-empty"><p>'+(st.books?('За '+danDays+' '+diaPlural(danDays,'день','дні','днів')+' у щоденниках папки '+st.nd+' '+diaPlural(st.nd,'запис','записи','записів')+' з енергією й темами — для аналізу треба хоча б 3.')
           :'У цій папці ще нема щоденника. Додай його через «＋ → Щоденник».')+'</p>'
-          +'<p class="dan-mut">Кілька речень щодня — і напарник заповнить енергію, настрій і теми.</p></div>';
+          +'<p class="dan-mut">Кілька речень щодня — і AI Core заповнить енергію, настрій і теми.</p></div>';
       } else {
         const up=st.effects.slice(0,5);
         const moods=Object.keys(st.moods).sort((a,b)=>st.moods[b]-st.moods[a]);

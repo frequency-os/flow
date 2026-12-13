@@ -55,7 +55,7 @@
       card=`<div class="ylet ylet-empty">
         <div class="ylet-eb">Лист із точки Б</div>
         <div class="ylet-h">Напиши собі з ${esc(dTxt)}</div>
-        <div class="ylet-p">Як минає день, що в тебе є, що змінилось. Пиши як є, без цілей і цифр — напарник розкладе це на цілі й віхи по місяцях.</div>
+        <div class="ylet-p">Як минає день, що в тебе є, що змінилось. Пиши як є, без цілей і цифр — AI Core розкладе це на цілі й віхи по місяцях.</div>
         ${old?'<div class="ylet-p ylet-note">Твої Місія й Точки А/Б стануть чернеткою листа.</div>':''}
         <div class="ylet-btns"><button class="ylet-pri" data-yl="edit">Написати лист</button></div>
       </div>`;
@@ -71,7 +71,7 @@
         <div class="ylet-btns">
           <button data-yl="read">Читати</button>
           <button data-yl="edit">✎ Змінити</button>
-          <button class="ylet-pri" data-yl="ai">✨ Розкласти з напарником</button>
+          <button class="ylet-pri" data-yl="ai">✨ Розкласти з AI Core</button>
         </div>
       </div>`;
     }
@@ -112,8 +112,8 @@
     const now=cnt(cur), pace=ylPace(now);
     return `<div class="yroad-wrap">
       <div class="yroad-hd"><span>Дорога року</span>${now.t?`<span>віхи місяця ${now.d}/${now.t}</span>`:''}</div>
-      ${pace?`<div class="yroad-behind"><span>${esc(ylMonName(cur).replace(/^./,c=>c.toUpperCase()))}: ${now.d} з ${now.t} віх, минуло ${pace}% місяця</span><button data-yl="behind">Спитати напарника</button></div>`:''}
-      ${goals.length?'':'<div class="yroad-empty">Віх ще нема. Натисни «Розкласти з напарником» — або додай віху сам через «+ віха».</div>'}
+      ${pace?`<div class="yroad-behind"><span>${esc(ylMonName(cur).replace(/^./,c=>c.toUpperCase()))}: ${now.d} з ${now.t} віх, минуло ${pace}% місяця</span><button data-yl="behind">Спитати AI Core</button></div>`:''}
+      ${goals.length?'':'<div class="yroad-empty">Віх ще нема. Натисни «Розкласти з AI Core» — або додай віху сам через «+ віха».</div>'}
       <div class="yroad">${rows.join('')}</div>
     </div>`;
   }
@@ -164,7 +164,7 @@
       if(!Array.isArray(gl.ms)) gl.ms=[];
       gl.ms.push({id:'ms_'+Date.now()+'_'+Math.random().toString(36).slice(2,8), ym, t:v.slice(0,80), done:false});
       saveGoals(); renderGoals(); }});
-    if(!goals.length){ flowAlert('Віха належить цілі. Спершу додай ціль нижче або натисни «Розкласти з напарником».','Ще нема цілей'); return; }
+    if(!goals.length){ flowAlert('Віха належить цілі. Спершу додай ціль нижче або натисни «Розкласти з AI Core».','Ще нема цілей'); return; }
     if(goals.length===1){ add(goals[0]); return; }
     actionSheet({title:'Чия віха?', sub:ylMonName(ym), items:goals.map(gl=>({ic:'target', label:(gl.emoji||'🎯')+' '+(gl.name||'Ціль'), onClick:()=>add(gl)}))});
   }

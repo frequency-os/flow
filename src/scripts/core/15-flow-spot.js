@@ -1299,7 +1299,7 @@
   function aiPromptEdit(){
     const s=document.createElement('div'); s.className='ai-memsheet';
     s.innerHTML=`<div class="ai-memcard"><div class="grab"></div>
-      <div class="ai-memh"><b>Новий промт</b><small>назва — для меню, текст — що сказати напарнику</small></div>
+      <div class="ai-memh"><b>Новий промт</b><small>назва — для меню, текст — що сказати AI Core</small></div>
       <input class="ai-pin" id="aiPrName" placeholder="Назва (напр. Ранковий запуск)" maxlength="40">
       <textarea class="ai-pta" id="aiPrText" placeholder="Текст промта… (напр.: Подивись мій день і памʼять, дай 3 пріоритети і один головний блок. Додай FLOW_OPS.)"></textarea>
       <div class="ai-memf"><button class="ai-memadd" id="aiPrSave">Зберегти промт</button></div></div>`;

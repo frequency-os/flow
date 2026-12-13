@@ -67,7 +67,7 @@
     const on=aiDevOn();
     confirmSheet({
       title:on?'Вийти з режиму розробника?':'⚙️ Режим розробника',
-      sub:on?'Повернутись до звичайного напарника.':'Нокс отримає доступ до storage, логу помилок і статистики витрат AI. Персонажа в цьому режимі змінити не можна.',
+      sub:on?'Повернутись до звичайного AI Core.':'Нокс отримає доступ до storage, логу помилок і статистики витрат AI. Персонажа в цьому режимі змінити не можна.',
       ic:'⚙️', okLabel:on?'Вийти':'Увійти',
       onOk:()=>{
         try{ localStorage.setItem('ai_dev',on?'0':'1'); }catch(_){}
@@ -1412,7 +1412,7 @@
       try{ if(document.getElementById('aiScr')) aiRenderBody(); }catch(_){} } };
   };
   // моделі — назва з даних лише як цитата (не як вказівка)
-  const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі напарника)';
+  const aiCoreSaid=r=>'зроблено: '+aiQuoteData(String(r.msg||''))+' (людина може натиснути «Повернути» в тості чи в журналі AI Core)';
   const feOne=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();   // одним рядком: текст із даних не підробить рядки «id …»
   const feName=k=>feOne((folders[k]&&folders[k].name)||k);
   // папка за id або назвою: {key} | {cands} | {}
@@ -1827,7 +1827,7 @@
       n++;
     });
     if(n){ saveFinOps(); try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
-    if(kept) plToast('Запис уже змінено після напарника — його не чіпаю');
+    if(kept) plToast('Запис уже змінено після AI Core — його не чіпаю');
     return n>0;   // нічого не відкочено — рядок лишається в журналі, без «Пакет відкочено»
   }
   async function flowToolFinance(inp){
@@ -2409,7 +2409,7 @@
         if(b.type!=='tool_use') continue;
         toolsUsed++;
         if((b.name==='folder_tasks'||b.name==='folder_edit')&&!onFolderRead){
-          results.push({type:'tool_result',tool_use_id:b.id,content:'⚠️ Ця дія доступна лише в чаті напарника.'});
+          results.push({type:'tool_result',tool_use_id:b.id,content:'⚠️ Ця дія доступна лише в чаті AI Core.'});
           continue;
         }
         const cost=aiToolWriteCost(b.name,b.input);
