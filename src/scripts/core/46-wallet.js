@@ -100,7 +100,7 @@
     if(wlMode()!=='detail'){ const sb=document.getElementById('finSub'); if(sb) sb.textContent='гаманець героя · '+MO_NAMES[+wlYm().slice(5,7)-1].toLowerCase(); }
     { const sc=document.getElementById('scr-finance'); if(sc) sc.classList.toggle('wl-simple',wlMode()==='simple'); }   // «Просто»: один заголовок «Гаманець» (варіант А, 09.12.2026)
     if(wlMode()==='simple'){
-      body.innerHTML=wlModeSeg()+wlRemindHTML()+wlSimpleHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); if(typeof wiBind==='function') wiBind(body); return; }
+      body.innerHTML=wlModeSeg()+wlRemindHTML()+wlSimpleHTML()+wlChipsHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); if(typeof wiBind==='function') wiBind(body); return; }   // чіпси й у «Просто»: ★ головний, «Зробити головним»
     if(wlMode()==='mentor'){ body.innerHTML=wlModeSeg()+wlMentorHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlMentorBind(body); return; }
     // інша книга — свій компактний екран (конверти, План, віджети й інші валюти — в «Особистому»)
     if(booksOn()&&bookActive()!=='personal'){ body.innerHTML=wlModeSeg()+wlBookDetailHTML(bookActive())+'<div class="jn-pad"></div>'; wlBind(body); return; }
@@ -242,7 +242,7 @@
   /* «Що дивимось» (13.12.2026): вигляд великої картки «Є зараз» — усе разом чи один рахунок/валюта. Лише на цьому пристрої
      (localStorage wl_view), у хмару й дані не йде; зникле чи неіснуюче → просто «усе». '' | 'acc:<id>' | 'cur:<код>' */
   function wlView(){ try{ return localStorage.getItem('wl_view')||''; }catch(_){ return ''; } }
-  function wlViewSet(v){ try{ if(v) localStorage.setItem('wl_view',v); else localStorage.removeItem('wl_view'); }catch(_){} renderFinance(); }
+  function wlViewSet(v){ try{ if(v){ localStorage.setItem('wl_view',v); localStorage.setItem('wl_mode','detail'); } else localStorage.removeItem('wl_view'); }catch(_){} renderFinance(); }   // перегляд показує картка «Є зараз» — вона в «Детально», туди й переходимо
   function wlViewInfo(){
     const v=wlView(); if(!v) return null;
     if(v.startsWith('acc:')){ const a=accById(v.slice(4)); return a&&!a.ghost?{key:v, name:a.name, amt:wlMoney(accBalance(a.id))}:null; }
@@ -569,7 +569,7 @@
     c.querySelectorAll('[data-wladd]').forEach(b=>b.onclick=()=>wlOpSheet(b.dataset.wladd,''));
     { const cu=c.querySelector('[data-wlcur]'); if(cu) cu.onclick=()=>curPickSheet(); }
     c.querySelectorAll('[data-wlcb]').forEach(b=>b.onclick=()=>wlCurSheet(b.dataset.wlcb));
-    { const vi=wlViewInfo(), card=c.querySelector('.wl-card');   // перегляд одного рахунку: сума й підпис змінюються, дані — ні
+    { const vi=wlMode()==='detail'?wlViewInfo():null, card=c.querySelector('.wl-card');   // перегляд одного рахунку: сума й підпис змінюються, дані — ні
       if(vi&&card){
         const sm=card.querySelector(':scope>small'), bb=card.querySelector(':scope>b');
         if(sm) sm.textContent=wlT('Є зараз','You have now')+' · '+vi.name+' · '+wlT('дивишся зараз','viewing now');
