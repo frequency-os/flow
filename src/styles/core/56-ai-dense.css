@@ -39,7 +39,41 @@ html:root .aiscr.aid .td-seg button{border-color:transparent;background:var(--ca
 
 /* заливка замкнених форм (напрямок Б): стрілки й лінії лишаються контуром, а календар, гроші, ціль, папка, блискавка, полум'я, попередження — з легкою заливкою кольору глифа.
    Лише всередині плиток і чіпів: у шапці й полі вводу іконки — чиста лінія, як у макеті. */
-html:root .aiscr.aid :is(.ai-chips,.ai-tpls,.ai-msgact,.ai-trx,.ai-err) svg:is([data-ico="cal"],[data-ico="cash"],[data-ico="target"],[data-ico="folder"],[data-ico="doc"],[data-ico="image"],[data-ico="chip"],[data-ico="bolt"],[data-ico="flame"],[data-ico="warn"],[data-ico="tofolder"],[data-ico="scan"]){fill:currentColor;fill-opacity:.24;}
+html:root .aiscr.aid :is(.ai-chips,.ai-tpls,.ai-msgact,.ai-trx,.ai-err) svg:is([data-ico="cal"],[data-ico="book"],[data-ico="cash"],[data-ico="target"],[data-ico="folder"],[data-ico="doc"],[data-ico="image"],[data-ico="chip"],[data-ico="bolt"],[data-ico="flame"],[data-ico="warn"],[data-ico="tofolder"],[data-ico="scan"]){fill:currentColor;fill-opacity:.24;}
 /* «У «Папка»» мав власну підкладку-тінт — з плиткою глифа виходило подвійне виділення */
 html:root .aiscr.aid .ai-msgact .ai-tofk{background:transparent;color:var(--text);font-weight:700;}
 html:root .aiscr.aid .ai-msgact button{display:inline-flex;align-items:center;}
+
+/* ═══ Колонка-навігатор і тонкі контури (13.12.2026, макет «Розкладка AI Core», контур «Тонкий») ═══ */
+html:root .aiscr.aid{--aibc:color-mix(in srgb,var(--text) 16%,transparent);}
+/* особистість угорі колонки: лише коли колонка розгорнута на ноутбуці */
+.aiscr.aid .aic-who{display:none;}
+@media (min-width:1024px){
+  html:root body.aiw-full .aiscr.aid:not(.aicol-ic):not(.aicol-hid) .aic-who{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;padding:2px 0 8px;}
+  .aiscr.aid .aic-who .aic-wp{width:52px;height:52px;}
+  .aiscr.aid .aic-who .aic-wp svg{width:100%;height:100%;}
+  .aiscr.aid .aic-who b{font-size:17px;line-height:1.1;}
+  .aiscr.aid .aic-who small{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;}
+  .aiscr.aid .aic-who .ai-dot{width:7px;height:7px;border-radius:50%;background:#34c77b;display:inline-block;}
+  .aiscr.aid .aic-wback{position:static;align-self:flex-start;margin-bottom:2px;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 8px 0 4px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;border-radius:10px;}
+  .aiscr.aid .aic-wback:hover{background:var(--card);color:var(--text);}
+  /* розгорнута колонка: «‹» і котик у шапці розмови зайві — вони тепер у колонці */
+  html:root body.aiw-full .aiscr.aid:not(.aicol-ic):not(.aicol-hid) #aiBack,
+  html:root body.aiw-full .aiscr.aid:not(.aicol-ic):not(.aicol-hid) .ai-cap .cap-pet{display:none;}
+}
+/* «Новий чат» — головна кнопка колонки, нижче особистості; пошук — з контуром */
+html:root .aiscr.aid .aic-new{background:var(--accent-fill);color:var(--on-accent,#fff);border:0;border-radius:14px;min-height:44px;font-weight:700;}
+html:root .aiscr.aid .aic-search{border:1px solid var(--aibc);background:transparent;border-radius:12px;}
+html:root .aiscr.aid .aic-row .aic-ic{width:30px;height:30px;border-radius:10px;border:1px solid var(--aibc);display:grid;place-items:center;background:var(--bg);flex:none;}
+html:root .aiscr.aid .aic-row.on .aic-ic{background:var(--accent-fill);color:var(--on-accent,#fff);border-color:transparent;}
+html:root .aiscr.aid .aic-gl:not(.aic-grp){letter-spacing:.09em;}
+
+/* тонкі контури на плитках, чіпах, полі вводу, шапці й картках (було без рамок) */
+@media (max-width:1023px){ html:root .aiscr.aid .ai-head{border:1px solid var(--aibc);} }
+html:root .aiscr.aid .ai-in{border:1px solid var(--aibc);}
+html:root .aiscr.aid :is(.ai-chips,.ai-tpls) button{border:1px solid var(--aibc);background:var(--bg);}
+html:root .aiscr.aid .td-fcard{border:1px solid var(--aibc);background:var(--bg);}
+html:root .aiscr.aid .td-dcard .td-fc-warn{border:1px dashed var(--aibc);background:transparent;}
+html:root .aiscr.aid .td-dcard .td-fc-acts button,html:root .aiscr.aid .td-seg button{border:1px solid var(--aibc);background:var(--bg);}
+html:root .aiscr.aid .ai-msgact button .ai-ico,html:root .aiscr.aid .ai-msg.ai-err .ai-ico{border:1px solid var(--aibc);background:var(--bg);}
+html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px solid var(--aibc);background:transparent;}
