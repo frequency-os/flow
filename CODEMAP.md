@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 127 |
-| Рядків JS | 56064 |
+| Рядків JS | 56113 |
 | Файлів CSS | 62 |
-| Рядків CSS | 12691 |
-| Сутностей верхнього рівня | 4366 |
+| Рядків CSS | 12705 |
+| Сутностей верхнього рівня | 4368 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -104,7 +104,7 @@
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
-| `src/scripts/core/71-lenses.js` | 389 | 39 |
+| `src/scripts/core/71-lenses.js` | 438 | 41 |
 | `src/scripts/core/72-rit-finish.js` | 106 | 9 |
 | `src/scripts/core/73-rit-media.js` | 103 | 4 |
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
@@ -206,7 +206,7 @@
 | `src/styles/core/42-plan.css` | 333 | 2 |
 | `src/styles/core/43-year-planner.css` | 528 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
-| `src/styles/core/45-lenses.css` | 379 | 0 |
+| `src/styles/core/45-lenses.css` | 393 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
 | `src/styles/core/47-rit-media.css` | 40 | 0 |
 | `src/styles/core/48-wish-map2.css` | 35 | 0 |
@@ -3990,7 +3990,7 @@
 | `wishObsLibrary` | функція | `src/scripts/core/70-wish-path.js:154` |
 | `window.wishObsLibrary` | значення | `src/scripts/core/70-wish-path.js:199` |
 
-### `src/scripts/core/71-lenses.js` — 39 сутностей
+### `src/scripts/core/71-lenses.js` — 41 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4022,17 +4022,19 @@
 | `window.tdGoalsCardHTML` | значення | `src/scripts/core/71-lenses.js:239` |
 | `tdWaitCard` | функція | `src/scripts/core/71-lenses.js:247` |
 | `tdDayItems` | функція | `src/scripts/core/71-lenses.js:249` |
-| `tdDayCardHTML` | функція | `src/scripts/core/71-lenses.js:257` |
-| `window.tdDayCardHTML` | значення | `src/scripts/core/71-lenses.js:278` |
-| `window.tdDayItems` | значення | `src/scripts/core/71-lenses.js:279` |
-| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:281` |
-| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:302` |
-| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:309` |
-| `tdPathState` | функція | `src/scripts/core/71-lenses.js:310` |
-| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:326` |
-| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:348` |
-| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:377` |
-| `tdSoon` | функція | `src/scripts/core/71-lenses.js:383` |
+| `TD_ICO` | обʼєкт | `src/scripts/core/71-lenses.js:259` |
+| `tdDayConflict` | функція | `src/scripts/core/71-lenses.js:263` |
+| `tdDayCardHTML` | функція | `src/scripts/core/71-lenses.js:277` |
+| `window.tdDayCardHTML` | значення | `src/scripts/core/71-lenses.js:306` |
+| `window.tdDayItems` | значення | `src/scripts/core/71-lenses.js:307` |
+| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:309` |
+| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:330` |
+| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:337` |
+| `tdPathState` | функція | `src/scripts/core/71-lenses.js:338` |
+| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:354` |
+| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:376` |
+| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:426` |
+| `tdSoon` | функція | `src/scripts/core/71-lenses.js:432` |
 
 ### `src/scripts/core/72-rit-finish.js` — 9 сутностей
 

@@ -251,8 +251,28 @@
       const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
       let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
       // id і ds — щоб галочку в картці можна було поставити через ядро (plan.done); без них рядок лише читається
-      return blocks.map(b=>({id:b.id!=null?String(b.id):'', ds, time:tdHM(b.h), t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
+      return blocks.map(b=>({id:b.id!=null?String(b.id):'', ds, time:tdHM(b.h), h:+b.h||0, endH:+b.endH||(+b.h||0)+1, t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
         .concat(tasks.map(t=>({id:t.id!=null?String(t.id):'', ds:(typeof pnTaskDate==='function'&&pnTaskDate(t))||ds, time:'', t:String(t.t||''), done:!!t.done, live:false})));
+    }
+    /* Дії в картці дня (13.12.2026): конфлікт і «⋯» — усе через ядро (plan.edit / plan.to_inbox) зі «Повернути».
+       Конфлікт — два невиконані блоки з часом, що перетинаються; вільне місце бере plFreeSlots із Планера (та сама логіка, що в шторці «Цей час зайнято»). */
+    const TD_ICO={
+      warn:'<svg class="td-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
+      more:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>'
+    };
+    function tdDayConflict(items){
+      try{
+        if(typeof plFreeSlots!=='function') return null;
+        const L=items.filter(x=>x.id&&x.time&&!x.done).sort((a,b)=>a.h-b.h);
+        for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){
+          const a=L[i], b=L[j];
+          if(!(a.h<b.endH&&b.h<a.endH)) continue;
+          const sl=plFreeSlots(b.ds,b.endH-b.h,b.h,{self:b.id,n:1})[0];
+          if(!sl||sl.ds!==b.ds) return null;
+          return {a, b, h:sl.h, endH:sl.endH};
+        }
+      }catch(err){ console.error('tdDayConflict',err); }
+      return null;
     }
     function tdDayCardHTML(){
       const en=tdEn();
@@ -265,11 +285,19 @@
       const rows=show.map(x=>`<div class="td-fc-row${x.done?' done':''}">`+
         (x.id?`<button type="button" class="td-fc-dot td-fc-tick" data-td-tick="1" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}" data-done="${x.done?1:0}" aria-pressed="${x.done}" aria-label="${esc((x.done?(en?'Uncheck: ':'Зняти відмітку: '):(en?'Done: ':'Виконано: '))+x.t)}"></button>`:`<span class="td-fc-dot"></span>`)+
         `<span class="td-dc-time">${x.time?esc(x.time):'·'}</span><span class="td-dc-t">${esc(cut(x.t))}</span>`+
-        (x.live?`<span class="td-dc-now">${en?'now':'зараз'}</span>`:'')+`</div>`).join('');
+        (x.live?`<span class="td-dc-now">${en?'now':'зараз'}</span>`:'')+
+        (x.id&&!x.done?`<button type="button" class="td-fc-more" data-td-more="1" aria-expanded="false" aria-label="${en?'Actions: ':'Дії: '}${esc(cut(x.t))}">${TD_ICO.more}</button>`:'')+`</div>`+
+        (x.id&&!x.done?`<div class="td-fc-acts" role="group" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}" data-h="${x.time?x.h:''}" data-endh="${x.time?x.endH:''}">`+
+          (x.time&&x.endH+1<=24?`<button type="button" data-td-act="later">${en?'1 h later':'На годину пізніше'}</button>`:'')+
+          `<button type="button" data-td-act="tomorrow">${en?'To tomorrow':'На завтра'}</button>`+
+          (x.time?`<button type="button" data-td-act="drop">${en?'Take off the day':'Прибрати з дня'}</button>`:'')+`</div>`:'')).join('');
+      const cf=tdDayConflict(items);
+      const warn=cf?`<div class="td-fc-warn">${TD_ICO.warn}<span>«${esc(cut(cf.b.t))}» ${en?'overlaps':'накладається на'} «${esc(cut(cf.a.t))}»</span>`+
+        `<button type="button" data-td-fix="1" data-id="${esc(cf.b.id)}" data-ds="${esc(cf.b.ds)}" data-h="${cf.h}" data-endh="${cf.endH}">${en?'Move to ':'Перенести на '}${tdHM(cf.h)}</button></div>`:'';
       const dt=new Date();
       return `<div class="td-fcard td-dcard">`+
         `<div class="td-fc-head"><b>${en?'Today':'Сьогодні'}</b><span>${total?(en?done+' of '+total:done+' з '+total)+' · '+pct+'%':esc(en?dt.toLocaleDateString('en',{weekday:'long'}):TD_DAYS[dt.getDay()])}</span></div>`+
-        `<div class="td-fc-bar"><i style="width:${pct}%"></i></div>`+
+        `<div class="td-fc-bar"><i style="width:${pct}%"></i></div>`+warn+
         (total
           ? `<div class="td-fc-list">${rows}</div>`+(more>0?`<div class="td-gc-more">${en?'and '+more+' more':'і ще '+more}</div>`:'')
           : `<div class="td-fc-empty">${en?'The day is free.':'День вільний.'}</div>`)+
@@ -367,6 +395,27 @@
       const done=b.getAttribute('data-done')!=='1';
       Promise.resolve(window.Core.run('plan.done',{ds:b.getAttribute('data-ds'), blockId:b.getAttribute('data-id'), done}))
         .catch(err=>{ console.error('td tick',err); }).then(()=>{ b.disabled=false; });
+    });
+    document.addEventListener('click',e=>{
+      const m=e.target&&e.target.closest&&e.target.closest('[data-td-more]');
+      if(m){ e.preventDefault(); const row=m.closest('.td-fc-row'), open=!row.classList.contains('open');
+        row.classList.toggle('open',open); m.setAttribute('aria-expanded',open?'true':'false'); return; }
+      const f=e.target&&e.target.closest&&e.target.closest('[data-td-fix]');
+      const a=e.target&&e.target.closest&&e.target.closest('[data-td-act]');
+      const b=f||a; if(!b||b.disabled) return;
+      e.preventDefault();
+      const box=f?b:b.closest('.td-fc-acts'); if(!box) return;
+      const ds=box.getAttribute('data-ds'), id=box.getAttribute('data-id'), h=parseFloat(box.getAttribute('data-h')), eh=parseFloat(box.getAttribute('data-endh'));
+      let run=null;
+      if(f) run=window.Core.run('plan.edit',{ds, blockId:id, h:parseFloat(f.getAttribute('data-h')), endH:parseFloat(f.getAttribute('data-endh'))});
+      else{
+        const k=a.getAttribute('data-td-act');
+        if(k==='later'&&isFinite(h)&&isFinite(eh)) run=window.Core.run('plan.edit',{ds, blockId:id, h:h+1, endH:eh+1});
+        else if(k==='tomorrow') run=window.Core.run('plan.edit',{ds, blockId:id, toDs:(typeof plNextDs==='function'?plNextDs(ds):ds)});
+        else if(k==='drop') run=window.Core.run('plan.to_inbox',{ds, blockId:id});
+      }
+      if(!run) return; b.disabled=true;
+      Promise.resolve(run).catch(err=>{ console.error('td act',err); }).then(()=>{ b.disabled=false; });
     });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-folder]'); if(!b) return;
