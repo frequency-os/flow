@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 131 |
-| Рядків JS | 56638 |
+| Рядків JS | 56689 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12864 |
-| Сутностей верхнього рівня | 4398 |
+| Сутностей верхнього рівня | 4397 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -29,13 +29,13 @@
 | `src/scripts/01-crash-screen.js` | 111 | 14 |
 | `src/scripts/03-quota-banner.js` | 14 | 2 |
 | `src/scripts/04-boot-skeleton.js` | 25 | 4 |
-| `src/scripts/21-newyear-countdown.js` | 168 | 16 |
+| `src/scripts/21-newyear-countdown.js` | 167 | 15 |
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 863 | 0 |
-| `src/scripts/core/00-i18n.js` | 122 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 47 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 45 | 0 |
+| `src/scripts/core/00-i18n.js` | 135 | 1 |
+| `src/scripts/core/00a-i18n-uk.js` | 68 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 66 | 0 |
 | `src/scripts/core/01-base.js` | 509 | 42 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -51,7 +51,7 @@
 | `src/scripts/core/13-pets.js` | 268 | 26 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
-| `src/scripts/core/15-flow-spot.js` | 3040 | 195 |
+| `src/scripts/core/15-flow-spot.js` | 3035 | 194 |
 | `src/scripts/core/16-dashboard.js` | 1642 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -137,7 +137,7 @@
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 114 | 9 |
 | `tools/blockcheck.mjs` | 117 | 6 |
-| `tools/i18n-check.js` | 50 | 9 |
+| `tools/i18n-check.js` | 52 | 10 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/mcp-blocks.mjs` | 143 | 16 |
 | `tools/scriptcheck.js` | 98 | 12 |
@@ -320,7 +320,7 @@
 | `done` | функція | `src/scripts/04-boot-skeleton.js:17` |
 | `timer` | значення | `src/scripts/04-boot-skeleton.js:18` |
 
-### `src/scripts/21-newyear-countdown.js` — 16 сутностей
+### `src/scripts/21-newyear-countdown.js` — 15 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -331,15 +331,14 @@
 | `pointB` | функція | `src/scripts/21-newyear-countdown.js:10` |
 | `runEnd` | функція | `src/scripts/21-newyear-countdown.js:22` |
 | `goalEnd` | функція | `src/scripts/21-newyear-countdown.js:26` |
-| `enLang` | функція | `src/scripts/21-newyear-countdown.js:31` |
-| `tickWidget` | функція | `src/scripts/21-newyear-countdown.js:34` |
-| `window.__nycTap` | функція | `src/scripts/21-newyear-countdown.js:57` |
-| `curView` | значення | `src/scripts/21-newyear-countdown.js:65` |
-| `tickHero` | функція | `src/scripts/21-newyear-countdown.js:66` |
-| `renderView` | функція | `src/scripts/21-newyear-countdown.js:86` |
-| `refreshScreen` | функція | `src/scripts/21-newyear-countdown.js:141` |
-| `window.__nycRefresh` | значення | `src/scripts/21-newyear-countdown.js:142` |
-| `window.goNYC` | функція | `src/scripts/21-newyear-countdown.js:163` |
+| `tickWidget` | функція | `src/scripts/21-newyear-countdown.js:33` |
+| `window.__nycTap` | функція | `src/scripts/21-newyear-countdown.js:56` |
+| `curView` | значення | `src/scripts/21-newyear-countdown.js:64` |
+| `tickHero` | функція | `src/scripts/21-newyear-countdown.js:65` |
+| `renderView` | функція | `src/scripts/21-newyear-countdown.js:85` |
+| `refreshScreen` | функція | `src/scripts/21-newyear-countdown.js:140` |
+| `window.__nycRefresh` | значення | `src/scripts/21-newyear-countdown.js:141` |
+| `window.goNYC` | функція | `src/scripts/21-newyear-countdown.js:162` |
 
 ### `src/scripts/40-pets-3d.js` — порожньо на верхньому рівні
 
@@ -1520,7 +1519,7 @@
 | `capsule` | функція | `src/scripts/core/14a-voice.js:198` |
 | `window.Voice` | обʼєкт | `src/scripts/core/14a-voice.js:231` |
 
-### `src/scripts/core/15-flow-spot.js` — 195 сутностей
+### `src/scripts/core/15-flow-spot.js` — 194 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1695,30 +1694,29 @@
 | `plStreak` | функція | `src/scripts/core/15-flow-spot.js:2269` |
 | `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:2289` |
 | `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:2306` |
-| `heroDayWord` | функція | `src/scripts/core/15-flow-spot.js:2315` |
-| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:2321` |
-| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:2346` |
-| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:2360` |
-| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:2365` |
-| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:2366` |
-| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:2375` |
-| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:2381` |
-| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:2436` |
-| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:2498` |
-| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:2512` |
-| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:2526` |
-| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:2527` |
-| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:2550` |
-| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:2577` |
-| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:2582` |
-| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:2591` |
-| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:2608` |
-| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:2621` |
-| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2678` |
-| `plToast` | функція | `src/scripts/core/15-flow-spot.js:2695` |
-| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2703` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2986` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2989` |
+| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:2315` |
+| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:2341` |
+| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:2355` |
+| `DOW_UA` | масив | `src/scripts/core/15-flow-spot.js:2360` |
+| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:2361` |
+| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:2370` |
+| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:2376` |
+| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:2431` |
+| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:2493` |
+| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:2507` |
+| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:2521` |
+| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:2522` |
+| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:2545` |
+| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:2572` |
+| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:2577` |
+| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:2586` |
+| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:2603` |
+| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:2616` |
+| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2673` |
+| `plToast` | функція | `src/scripts/core/15-flow-spot.js:2690` |
+| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2698` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2981` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2984` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -4805,7 +4803,7 @@
 | `catIds` | функція | `tools/blockcheck.mjs:79` |
 | `shopKeys` | обʼєкт | `tools/blockcheck.mjs:86` |
 
-### `tools/i18n-check.js` — 9 сутностей
+### `tools/i18n-check.js` — 10 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4816,8 +4814,9 @@
 | `i18n` | значення | `tools/i18n-check.js:18` |
 | `eq` | функція | `tools/i18n-check.js:22` |
 | `U` | функція | `tools/i18n-check.js:23` |
-| `L` | значення | `tools/i18n-check.js:37` |
-| `used` | обʼєкт | `tools/i18n-check.js:40` |
+| `L` | значення | `tools/i18n-check.js:38` |
+| `used` | обʼєкт | `tools/i18n-check.js:41` |
+| `SCR` | значення | `tools/i18n-check.js:42` |
 
 ### `tools/make-icon.js` — 5 сутностей
 

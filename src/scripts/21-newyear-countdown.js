@@ -28,7 +28,6 @@
       var t=new Date(+b.ds.slice(0,4),+b.ds.slice(5,7)-1,+b.ds.slice(8,10)+1,0,0,0,0);   // до кінця дня фінішу
       return t>new Date()?{t:t,name:b.name}:null; }catch(_){ return null; }
   }
-  function enLang(){ try{ return typeof flowLang==='function'&&flowLang()==='en'; }catch(_){ return false; } }
 
   // ── дрібний віджет на головному ──
   function tickWidget(){
@@ -43,7 +42,7 @@
     document.getElementById('nycM').textContent=String(m).padStart(2,'0');
     document.getElementById('nycS').textContent=String(s).padStart(2,'0');
     var gn=gl?(gl.name.length>26?gl.name.slice(0,25)+'…':gl.name):'';
-    var title=gl?(enLang()?'Until “'+gn+'”':'До «'+gn+'»'):rn?'До фінішу забігу':pb?'До точки Б':'До '+t.getFullYear()+' року';
+    var title=gl?i18n.t('nyc.untilGoal',{name:gn}):rn?i18n.t('nyc.untilRun'):pb?i18n.t('nyc.untilB'):i18n.t('nyc.untilYear',{year:t.getFullYear()});
     var tt=document.getElementById('nycTitle');if(tt&&tt.textContent!==title)tt.textContent=title;
     var box=document.getElementById('nyCountdown');
     // значок: ціль — мішень; штрихову ялинку теми (41-theme-layer.js) не затираємо, а підміняємо й повертаємо
@@ -51,7 +50,7 @@
     if(em){ if(gl&&!em.dataset.goal){ em.dataset.orig=em.innerHTML; em.dataset.goal='1'; var sv=em.querySelector('svg');
         if(sv) sv.innerHTML='<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>'; else em.textContent='🎯'; }
       else if(!gl&&em.dataset.goal){ em.innerHTML=em.dataset.orig||'🎄'; delete em.dataset.goal; delete em.dataset.orig; } }
-    if(box){var al=gl?(enLang()?'Countdown to the nearest goal finish — open My goals':'Лічильник до найближчого фінішу цілі — відкрити «Мої цілі»'):rn?'Лічильник до фінішу забігу — відкрити Забіг':pb?'Лічильник до точки Б з листа — відкрити Рік у Журналі':'Лічильник до Нового року';if(box.getAttribute('aria-label')!==al)box.setAttribute('aria-label',al);}
+    if(box){var al=gl?i18n.t('nyc.ariaGoal'):rn?i18n.t('nyc.ariaRun'):pb?i18n.t('nyc.ariaB'):i18n.t('nyc.ariaYear');if(box.getAttribute('aria-label')!==al)box.setAttribute('aria-label',al);}
   }
   // тап по лічильнику на Огляді (onclick у index.html)
   window.__nycTap=function(){

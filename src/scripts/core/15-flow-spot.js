@@ -2287,7 +2287,7 @@
      й Карти бажань додано закриту справу дня: інакше місяць роботи в Журналі
      виглядав тут як «за місяць поки жодного дня». */
   function heroWeekDays(){
-    const labels=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+    const labels=i18n.weekdays('short');   // Пн…Нд / Mon…Sun — за мовою
     const today=new Date(); today.setHours(0,0,0,0);
     // понеділок цього тижня: у JS неділя = 0, тому зсуваємо на (day+6)%7
     const monday=new Date(today); monday.setDate(today.getDate()-((today.getDay()+6)%7));
@@ -2312,12 +2312,6 @@
     }
     return { pct: total?Math.round(filled/total*100):0, filled, total };
   }
-  function heroDayWord(n){
-    const n10=n%10, n100=n%100;
-    if(n10===1&&n100!==11) return 'день';
-    if(n10>=2&&n10<=4&&(n100<10||n100>=20)) return 'дні';
-    return 'днів';
-  }
   function renderHeroStreak(){
     try{
       const bigEl=document.getElementById('heroPctBig');
@@ -2330,17 +2324,18 @@
       bigEl.innerHTML=Math.round(w.filled/7*100)+'<small>%</small>';
       /* «3 з 7» тут не годиться: підпис іде у ВЕРХНЬОМУ регістрі, а там
          українське «з» не відрізнити від цифри 3 — виходило «3 З 7». */
-      if(labEl) labEl.innerHTML='Цього тижня · <b>'+w.filled+'/7</b>';
+      if(labEl) labEl.innerHTML=i18n.t('home.weekLabel',{n:w.filled+'/7'});
       if(weekEl) weekEl.innerHTML=w.days.map(d=>
         '<i class="'+(d.on?'on':'')+(d.future?' fut':'')+(d.today?' now':'')+'">'
         +'<span>'+d.l+'</span><b></b></i>').join('');
       const m=heroMonthDays();
       if(hintEl) hintEl.innerHTML = m.filled===0
-        ? 'За місяць поки жодного дня'
-        : 'За місяць — <b>'+m.pct+'%</b>, це <b>'+m.filled+'</b> '+heroDayWord(m.filled)+' із '+m.total;
+        ? i18n.t('home.monthNone')
+        : i18n.tp('home.monthDays', m.filled, {pct:m.pct, total:m.total});
       if(barEl) barEl.style.width=m.pct+'%';
     }catch(_){}
   }
+  i18n.onChange(()=>renderHeroStreak());   // мову змінили — підписи тижня й місяця перемальовуємо
   // ═══ Віджети плану в папці (📅 день / 🗓 місяць) ═══
   // блоки дня для читання: збережені + повторювані без мутації сховища
   function plBlocksDisplay(ds){

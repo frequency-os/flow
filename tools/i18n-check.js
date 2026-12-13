@@ -30,6 +30,7 @@ i18n.add('uk',{ '_p.hi':'Привіт, {name}!' });
 eq(i18n.t('_p.hi',{name:'Ярослав'},'uk'),'Привіт, Ярослав!','підстановка');
 eq(i18n.t('_p.hi',null,'en'),'Привіт, {name}!','запас: en не має — береться uk, {name} лишається');
 eq(i18n.systemLang(),'uk','systemLang uk');
+eq(i18n.weekdays('short','uk').join(','),'Пн,Вт,Ср,Чт,Пт,Сб,Нд','дні тижня uk'); eq(i18n.weekdays('short','en').join(','),'Mon,Tue,Wed,Thu,Fri,Sat,Sun','дні тижня en');
 eq(i18n.fmtDate(new Date(2026,11,14),null,'en'),'December 14','дата en');
 delete i18n.dump().uk['_p.hi'];
 
@@ -38,11 +39,12 @@ const L = i18n.dump(), uk = Object.keys(L.uk), en = Object.keys(L.en);
 uk.filter(k=>!(k in L.en)).forEach(k=>bad.push('ключа «'+k+'» нема в англійській'));
 en.filter(k=>!(k in L.uk)).forEach(k=>bad.push('ключа «'+k+'» нема в українській'));
 const used = {};
-fs.readdirSync(CORE).filter(f=>f.endsWith('.js') && !/^00[ab]?-i18n/.test(f)).forEach(f=>{
-  const src = fs.readFileSync(path.join(CORE,f),'utf8');
+const SCR = path.join(CORE,'..');
+[CORE, SCR].forEach(dir=>fs.readdirSync(dir).filter(f=>f.endsWith('.js') && !/^00[ab]?-i18n/.test(f)).forEach(f=>{
+  const src = fs.readFileSync(path.join(dir,f),'utf8');
   const re = /\bi18n\.(?:t|tp|has)\(\s*(['"`])([^'"`$]+)\1/g; let m;
   while((m=re.exec(src))) (used[m[2]] = used[m[2]]||[]).push(f);
-});
+}));
 Object.keys(used).filter(k=>!(k in L.uk)).forEach(k=>bad.push('у коді «'+k+'» ('+used[k][0]+'), а запису нема'));
 
 if(bad.length){ console.log('   ❌ '+bad.length+' проблем:'); bad.forEach(b=>console.log('      '+b)); process.exit(1); }

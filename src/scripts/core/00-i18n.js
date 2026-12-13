@@ -80,6 +80,19 @@
       catch(_){ return fmtNum(n, null, l)+' '+(cur||''); }
     }
 
+    // Дні тижня, починаючи з понеділка: weekdays('short') -> Пн…Нд / Mon…Sun; 'long' -> Понеділок… / Monday…
+    function weekdays(width, l){
+      const out = [];
+      try{
+        const f = new Intl.DateTimeFormat(intl(l), { weekday: width||'short' });
+        for(let i=0;i<7;i++){                                // 1 січня 2024 — понеділок
+          const w = f.format(new Date(2024, 0, 1+i)).replace(/\.$/, '');
+          out.push(w.charAt(0).toUpperCase()+w.slice(1));
+        }
+      }catch(_){}
+      return out;
+    }
+
     // Мова телефона/браузера: 'uk' або 'en'. Поки лише відповідь на питання —
     // сам вибір мови за нею вмикаємо, коли переклад буде повним (інакше нові
     // користувачі з англійським телефоном побачили б напівпереклад).
@@ -114,7 +127,7 @@
     document.addEventListener('flowlangchange', ()=>apply());
 
     return {
-      add, t, tp, lang, systemLang, onChange, apply, fmtDate, fmtNum, fmtMoney,
+      add, t, tp, lang, systemLang, onChange, apply, weekdays, fmtDate, fmtNum, fmtMoney,
       has: (key, l)=> !!(LOC[l||lang()] && LOC[l||lang()][key]!==undefined),
       dump: ()=> LOC,
       missing: ()=> Array.from(missing)
