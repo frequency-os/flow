@@ -397,3 +397,8 @@
 .aiscr .ai-msg.ai-err .ai-ico{margin-top:3px;flex:none;}
 .aiscr .ai-erract button{display:inline-flex;align-items:center;gap:6px;}
 .aiscr .ai-erract button[data-aierr-login]{color:var(--accent);font-weight:800;}
+
+/* «До розмови»: після того як AI Core відкрив розділ на телефоні (13.12.2026) */
+.ai-backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(77px + 66px + env(safe-area-inset-bottom));z-index:430;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);font:inherit;font-weight:700;box-shadow:0 8px 24px -8px var(--shadow,rgba(0,0,0,.35));cursor:pointer;animation:aiwdIn .22s ease both;}
+@media (prefers-reduced-motion:reduce){ .ai-backpill{animation:none;} }
+@media (min-width:1024px){ .ai-backpill{display:none;} }

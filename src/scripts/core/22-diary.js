@@ -141,6 +141,21 @@
   function goDiary(ds){ diaSelDate=(typeof ds==='string'&&DIA_DS_RE.test(ds))?ds:plTodayStr();
     diaViewWeek=diaMonday(diaSelDate); diaLabels(); renderDiary(); diaShowTab('write'); show('scr-diary'); }
   window.goDiary=goDiary;
+  /* «Друк» нового запису від AI Core (13.12.2026): запис УЖЕ збережено ядром (diary.add) — тут лише показ. value міняємо програмно,
+     тож oninput (автозбереження) не спрацьовує; тап чи клавіша людини зупиняє показ і ставить повний текст. */
+  window.diaTypeIn=function(ds,text){
+    try{
+      const inp=document.getElementById('diaInput'), t=String(text||'').replace(/\r/g,'').trim();
+      if(!inp||!t||ds!==diaSelDate) return;
+      const full=inp.value, i=full.lastIndexOf(t); if(i<0) return;
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const base=full.slice(0,i), step=Math.max(1,Math.ceil(t.length/50)); let n=0, stop=false;
+      const done=()=>{ if(stop) return; stop=true; inp.value=full; inp.classList.remove('dia-typing'); inp.removeEventListener('keydown',done); inp.removeEventListener('pointerdown',done); };
+      inp.addEventListener('keydown',done); inp.addEventListener('pointerdown',done); inp.classList.add('dia-typing');
+      const tick=()=>{ if(stop) return; n=Math.min(t.length,n+step); inp.value=base+t.slice(0,n); inp.scrollTop=inp.scrollHeight; if(n<t.length) setTimeout(tick,28); else done(); };
+      tick();
+    }catch(err){ console.error('diaTypeIn',err); }
+  };
   // місток для глобального пошуку: всі записи (щоденник + зошити)
   window.flowSearchDiary=function(){
     const out=[];

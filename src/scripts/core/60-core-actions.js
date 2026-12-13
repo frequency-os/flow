@@ -1218,7 +1218,7 @@
         if(!text) return {why:caL('Порожній запис','Empty entry')};
         return {val:{ds, text}};
       },
-      say(v){ return caL('Записати в щоденник за '+v.ds+': «'+caFlowTxt(v.text,140)+'»','Write to the diary for '+v.ds+': “'+caFlowTxt(v.text,140)+'”'); },
+      say(v){ return caL('Записати в щоденник за '+v.ds+': «'+caFlowTxt(v.text,600)+'»','Write to the diary for '+v.ds+': “'+caFlowTxt(v.text,600)+'”'); },
       run(v){
         const had=ceOwn(diaryEntries,v.ds)&&diaryEntries[v.ds]?diaryEntries[v.ds]:null;
         const prev=had?{text:had.text, ts:had.ts}:null;

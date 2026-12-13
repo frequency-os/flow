@@ -195,6 +195,7 @@
   /* ── повноекранний UI ── */
   function aiChatSheet(){
     setTimeout(()=>{ try{ if(aiMentorFk||aiThreadId) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
+    aiBackPillOff();
     if(document.getElementById('aiScr')) return;
     const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr';
     scr.innerHTML=`
@@ -296,6 +297,37 @@
   function aiLeaveForSection(){
     if(aiWide()&&document.getElementById('aiScr')&&!aiWinDot){ if(aiWinMode==='full') aiWinSet('side',true); return; }
     aiClose();
+  }
+  /* «Зайди в …»: перехід, замовлений інструментами open і diary, виконується тут — після того, як відповідь дописана.
+     Ноутбук: AI Core стискається в «панель збоку» (aiLeaveForSection), розмова лишається поруч. Телефон: вікно закривається
+     і зʼявляється плашка «До розмови». Щоденник після запису — ще й «друкує» новий запис (22-diary.js, diaTypeIn). */
+  function aiBackPillOff(){ const p=document.getElementById('aiBackPill'); if(p) p.remove(); }
+  function aiBackPill(){
+    aiBackPillOff();
+    const p=document.createElement('button'); p.id='aiBackPill'; p.type='button'; p.className='ai-backpill';
+    p.innerHTML=AI_SVG.back+'<span>До розмови</span>';
+    p.onclick=()=>{ aiBackPillOff(); try{ aiChatSheet(); }catch(err){ console.error('aiBackPill',err); } };
+    document.body.appendChild(p);
+    setTimeout(()=>{ if(p.isConnected) p.remove(); },60000);
+  }
+  function aiNavRun(){
+    const n=aiTurnNav; aiTurnNav=null; if(!n) return;
+    const wide=aiWide();
+    aiLeaveForSection();
+    const go=()=>{ try{
+      if(!wide&&document.body.classList.contains('ai-open')) return;   // за ці 180 мс вікно відкрили знову — не перебиваємо
+      if(n.where==='diary'){ if(window.goDiary) window.goDiary(n.ds); if(n.typed&&window.diaTypeIn) setTimeout(()=>window.diaTypeIn(n.ds,n.typed),260); }
+      else if(n.where==='folder'){ if(typeof goFolder==='function'&&folders&&folders[n.key]) goFolder(n.key); }
+      else if(n.where==='goals'){ if(typeof goGoals==='function') goGoals(); }
+      else if(n.where==='planner'){ if(typeof goPlanner==='function') goPlanner(); }
+      else if(n.where==='wishes'){ if(typeof goWishes==='function') goWishes(); }
+      else if(n.where==='journal'){ if(typeof goJournal==='function') goJournal(); }
+      else if(n.where==='wallet'){ if(typeof goFinance==='function') goFinance(); }
+      else if(n.where==='more'){ if(typeof goMore==='function') goMore(); }
+      else if(n.where==='home'){ if(typeof goHome==='function') goHome(); }
+      if(!wide) aiBackPill();
+    }catch(err){ console.error('aiNavRun',err); } };
+    if(wide) go(); else setTimeout(go,180);
   }
   function aiWinMinimize(){ aiWinDot=true; aiChatsToggle(false); aiWinApply(); }
   function aiDotShow(on){
@@ -1996,6 +2028,7 @@
     }
     aiChatSave(); ui.head(); ui.render();
     aiMaybeSummarize();
+    aiNavRun();   // перехід, який замовили open чи diary, — вже ПІСЛЯ відповіді
   }
   /* ── голос у полі Спарка (09.12.2026, рішення Ярослава — варіант А) ──
      Диктовка через спільний модуль Voice (14a-voice.js): слова зʼявляються в полі, поки людина
