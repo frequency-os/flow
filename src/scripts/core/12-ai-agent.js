@@ -647,7 +647,7 @@
         who:{ type:'string', description:'імʼя людини для debt_add/debt_pay/debt_edit/debt_delete (фрагмент наявного імені)' },
         new_who:{ type:'string', description:'нове імʼя для debt_edit, опційно' },
         direction:{ type:'string', enum:['owe','owed'], description:'debt_add: owe = я винен, owed = мені винні' },
-        cur:{ type:'string', enum:['UAH','USD','EUR','PLN'], description:'валюта боргу, дефолт EUR' },
+        cur:{ type:'string', enum:['UAH','USD','EUR','PLN'], description:'валюта боргу (дефолт EUR); для add_expense/add_income — валюта, яку НАЗВАЛА людина («4 євро» → EUR); не називала — не передавай, піде в головну валюту Гаманця' },
         date:{ type:'string', description:'op_edit: дата запису, який шукаємо (РРРР-ММ-ДД), опційно — щоб відрізнити однакові' },
         new_envelope:{ type:'string', description:'op_edit: нова категорія — назва наявного конверта витрат або «Інше»' },
         new_amount:{ type:'number', description:'op_edit: правильна сума' },
@@ -1972,18 +1972,21 @@
     }
     const DESCR={add_expense:'Витрата',add_income:'Дохід',env_deposit:'У конверт «'+(inp.envelope||'')+'»',env_spend:'З конверта «'+(inp.envelope||'')+'»'};
     // витрата: «Кава · 4 €» — назва і сума з валютою Гаманця (раніше «Витрата: 4 · Кава» без значка валюти)
-    const okTxt=a==='add_expense'?(label||DESCR[a])+' · '+String(amt).replace('.',',')+' '+curSym():(DESCR[a]||a)+': '+amt+(label?' · '+label:'');
+    // валюта названа й не головна → запис іде в окремий баланс цієї валюти (op.cur), не в головну (рішення 13.12.2026: «євро кажу — пише євро»)
+    const fcur=(a==='add_expense'||a==='add_income')&&typeof curOk==='function'&&curOk(String(inp.cur||'').toUpperCase())&&String(inp.cur).toUpperCase()!==mainCur()?String(inp.cur).toUpperCase():'';
+    const okTxt=a==='add_expense'?(label||DESCR[a])+' · '+String(amt).replace('.',',')+' '+curSym(fcur||undefined):(DESCR[a]||a)+': '+amt+(fcur?' '+curSym(fcur):'')+(label?' · '+label:'');
     const ok=await aiFinConfirm(okTxt);
     if(!ok) return 'людина скасувала запис — прийми це, не наполягай і не повторюй виклик';
     if(a==='add_expense'||a==='add_income'){
       const fo={ id:'fin_'+Date.now()+Math.random().toString(36).slice(2,6),
         type:(a==='add_income'?'in':'out'), amount:amt,
         label:label||(a==='add_income'?'Дохід':'Витрата'), date:ymdLocal(), _src:'ai' };
-      try{ if(cards.length) fo.card=mainCard().id; }catch(_){}
+      if(fcur) fo.cur=fcur;
+      else try{ if(cards.length) fo.card=mainCard().id; }catch(_){}
       // категорія витрати (09.12.2026): здогадка з підпису; не вгадали — запис піде в «без категорії» на розбір у Гаманці
       try{ if(a==='add_expense'&&typeof wlCatGuess==='function'){ const ck=wlCatGuess(fo.label); if(ck) fo.cat=ck; } }catch(_){}
       finOps.push(fo); saveFinOps();
-      try{ if(fo.cat&&typeof wiLimitCheck==='function') wiLimitCheck(fo); }catch(_){}
+      try{ if(fo.cat&&!fo.cur&&typeof wiLimitCheck==='function') wiLimitCheck(fo); }catch(_){}   // ліміти категорій — у головній валюті
       try{ renderFinance(); }catch(_){}
       try{ flowReact(a==='add_income'?'save':'spend',{amount:amt}); }catch(_){}
       try{ plToast('🤖 '+(a==='add_income'?'+':'-')+amt+' · '+fo.label); }catch(_){}
