@@ -131,8 +131,7 @@
       `<div class="mr-gb-ph">${ws.map(w=>`<button class="mr-ph" data-gpw="${esc(w.id)}" style="background-image:url('${esc(mrWishImg(w))}')" aria-label="${esc(w.cap||mrT('Фото','Photo'))}"></button>`).join('')}
         <button class="mr-ph add" data-gpphoto>${mrT('＋ Фото','＋ Photo')}</button></div>`);
     // Папка
-    h+=sec(mrT('Папка','Folder'), `<button class="mr-gb-a" data-gpfpick>${fk?mrT('Змінити','Change'):mrT('Привʼязати','Link')}</button>`,
-      fk?`<button class="mr-fold" data-gpfold>${safeEmoji(folders[fk].emoji,'📁')} ${esc(folders[fk].name||'Папка')} ›</button>`:`<p class="mr-gb-mut">${mrT('Без папки. Привʼяжи, де лежать нотатки й матеріали цілі.','No folder. Link the one with this goal’s notes.')}</p>`);
+    h+=sec(mrT('Папка','Folder'), '', moFolderCard(g,fk));
     h+=`<button class="mr-link" data-gpedit>${mrT('Редагувати все: роль, розклад, приз ›','Edit everything: role, schedule, prize ›')}</button></div>`;
     return h;
   }
@@ -175,9 +174,8 @@
       q('[data-gpw]').forEach(b=>b.onclick=()=>{ const w=(wishes||[]).find(x=>x&&String(x.id)===b.dataset.gpw); if(!w) return;
         actionSheet({title:w.cap||mrT('Фото','Photo'), items:[{ic:'trash', label:mrT('Прибрати з цілі','Remove from goal'), sub:mrT('у Карті бажань фото лишиться','stays on the Vision board'),
           onClick:()=>{ const x=(wishes||[]).find(y=>y&&String(y.id)===String(w.id)); if(x){ delete x.goalId; saveWishes(); try{ renderWishes(); }catch(_){} } draw(); }}]}); });
-      q('[data-gpfold]').forEach(b=>b.onclick=()=>{ const k=g.folderKey; ov.remove(); try{ goFolder(k); }catch(_){} });
+      moFolderBind(ov,g.id,{redraw:draw,close:()=>ov.remove()});   // картка папки (43-month.js)
       q('[data-gpedit]').forEach(b=>b.onclick=()=>jnEditor(g,{after:draw}));
-      q('[data-gpfpick]').forEach(b=>b.onclick=()=>mrPickFolder(g,draw));
     };
     draw();
   }

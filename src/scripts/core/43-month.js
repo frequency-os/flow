@@ -159,7 +159,72 @@
       ${notes.length?notes.map(b=>`<div class="mo-nt"><small>${b.at?jnDateTxt(ymdLocal(new Date(+b.at))):''}</small>${esc(String(b.text).slice(0,280))}</div>`).join(''):'<span class="mo-note">Ще нема нотаток. Записуй сюди думки, слова, висновки.</span>'}</div>`;
     const vs=`<div class="mo-card mo-vis"><div class="mo-h"><span>Бачення</span><button data-mpvis>${vis?'змінити':'записати'}</button></div>
       ${vis?`<p>${esc(String(vis.text||'').slice(0,600))}</p>`:'<span class="mo-note">Як виглядає результат, коли місію пройдено? Одним-двома реченнями.</span>'}</div>`;
-    return tr+nt+vs+`<button class="mo-fl" data-mpfolder><span class="mo-fl-em">${safeEmoji(f.emoji,'📁')}</span><span><b>${esc(f.name||'Папка')}</b><small>відкрити всю папку</small></span><i>›</i></button>`;
+    return tr+nt+vs+moFolderCard(g,fk,{quick:false});
+  }
+  /* ── Картка папки цілі/місії (одна на сторінку цілі 57-my-plan.js і вкладку «Папка» місії).
+     Показує папку з лічильниками, дає швидкі «＋» і меню «⋯»: змінити, перейменувати, відв’язати.
+     Усі записи — лише після тапу людини; «відв’язати» чіпає тільки g.folderKey, сама папка лишається. ── */
+  function moT(uk,en){ try{ return flowLang()==='en'?en:uk; }catch(_){ return uk; } }
+  function moFolderCard(g,fk,o){
+    o=o||{};
+    if(!fk) return `<div class="gfc gfc-empty"><p class="gfc-mut">${esc(moT('Без папки. У ній житимуть нотатки, трекер і чати цієї цілі.','No folder yet. Notes, a tracker and chats for this goal will live in it.'))}</p>
+      <div class="gfc-btns"><button class="pri" data-fccreate>${esc(moT('＋ Створити з назвою цілі','＋ Create from goal name'))}</button><button data-fclink>${esc(moT('Привʼязати наявну','Link existing'))}</button></div></div>`;
+    const f=folders[fk], t=moTracker(fk), notes=moBoard(fk).filter(b=>b&&b.type==='note'&&!b.vision).length;
+    let nch=0; try{ nch=chatsForFolder(fk).length; }catch(_){}
+    let st=0; try{ if(t) st=moStreak(t); }catch(_){}
+    const en=moT('',1)===1;
+    const bits=[ notes+' '+(en?(notes===1?'note':'notes'):pluralUk(notes,'нотатка','нотатки','нотаток')),
+      nch+' '+(en?(nch===1?'chat':'chats'):pluralUk(nch,'чат','чати','чатів')) ];
+    if(t&&st>0) bits.push('🔥 '+st);
+    const c=safeColor(g&&g.color,'#3ec7b4');
+    return `<div class="gfc" style="--c:${c}"><button class="gfc-main" data-fcopen aria-label="${esc(moT('Відкрити папку','Open folder'))}: ${esc(f.name||'')}">
+        <span class="gfc-em">${safeEmoji(f.emoji,'📁')}</span><span class="gfc-tx"><b>${esc(f.name||moT('Папка','Folder'))}</b><small>${esc(bits.join(' · '))}</small></span><i aria-hidden="true">›</i></button>
+      <div class="gfc-acts">${o.quick===false?'':`<button data-fcadd="note">${esc(moT('＋ Нотатка','＋ Note'))}</button>${t?'':`<button data-fcadd="tk">${esc(moT('＋ Трекер','＋ Tracker'))}</button>`}<button data-fcadd="chat">${esc(moT('＋ Чат','＋ Chat'))}</button>`}
+        <button class="gfc-more" data-fcmore aria-label="${esc(moT('Налаштування папки','Folder settings'))}">⋯</button></div></div>`;
+  }
+  // root — елемент сторінки; cb: {redraw(), close()} — як перемалювати й закрити сторінку-власника
+  function moFolderBind(root,gid,cb){
+    const goal=()=>(goalsData.goals||[]).find(x=>x&&String(x.id)===String(gid));
+    const fk=()=>{ const q=goal(); return q&&moOwnFolder(q.folderKey)?q.folderKey:''; };
+    const q=s=>root.querySelectorAll(s);
+    q('[data-fcopen]').forEach(b=>b.onclick=()=>{ const k=fk(); if(!k) return; cb.close(); try{ goFolder(k); }catch(_){} });
+    q('[data-fccreate]').forEach(b=>b.onclick=()=>{
+      const g=goal(); if(!g||g.folderKey) return;
+      if(foldersLoaded!==true){ try{ plToast(moT('Папки ще завантажуються — спробуй за мить','Folders are still loading — try again in a moment')); }catch(_){} return; }
+      const key='f_'+Date.now()+'_'+Math.random().toString(36).slice(2,4), used=order.length, em=safeEmoji(g.emoji,'🎯');
+      folders[key]={key, c:safeColor(g.color,FOLDER_COLORS[used%FOLDER_COLORS.length]), emoji:em, icon:(typeof folderIconFor==='function'?folderIconFor(em):''),
+        name:String(g.name||moT('Ціль','Goal')).slice(0,40), pct:0, photo:'', flayout:'a', pinned:false, custom:true, widgets:[]};
+      order.push(key); saveFolders(); g.folderKey=key; saveGoals();
+      try{ renderDashboard(); }catch(_){}
+      plToast('📁 '+moT('Папку створено','Folder created')); cb.redraw();
+    });
+    q('[data-fclink]').forEach(b=>b.onclick=()=>pickFolderForGoal(k=>{ const g=goal(); if(g&&moOwnFolder(k)){ g.folderKey=k; saveGoals(); } cb.redraw(); }, moT('Куди привʼязати?','Link to which folder?')));
+    q('[data-fcadd]').forEach(b=>b.onclick=()=>{
+      const k=fk(), g=goal(); if(!k||!g) return;
+      if(b.dataset.fcadd==='tk'){ if(moAddTracker(k,g)){ plToast(moT('Трекер додано в папку','Tracker added to the folder')); cb.redraw(); } }
+      else if(b.dataset.fcadd==='note') moTextSheet(moT('Нотатка','Note'),'',moT('Що хочеш запамʼятати?','What do you want to remember?'),v=>{ const k2=fk(); if(!k2||!v) return;
+        if(!Array.isArray(boards[k2])) boards[k2]=[];
+        boards[k2].push({id:'pg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), type:'note', text:v, title:'', at:Date.now(), by:'me'}); saveBoard(); cb.redraw(); });
+      else { const c=chatCreate({name:String(g.name||moT('Ціль','Goal')).slice(0,30)+' · '+moT('чат','chat'), emoji:'💬', folders:[k]});
+        try{ renderDashboard(); }catch(_){}
+        if(c&&c.id){ cb.close(); goChat(c.id,{from:'page',key:k}); } else cb.redraw(); }
+    });
+    q('[data-fcmore]').forEach(b=>b.onclick=()=>{
+      const k=fk(); if(!k) return; const f=folders[k];
+      actionSheet({title:String(f.name||moT('Папка','Folder')), items:[
+        {ic:'refresh', label:moT('Змінити папку','Change folder'), sub:moT('привʼязати іншу або створити нову','link another or create a new one'),
+          onClick:()=>pickFolderForGoal(k2=>{ const g=goal(); if(g){ g.folderKey=(k2&&moOwnFolder(k2))?k2:null; saveGoals(); } cb.redraw(); }, moT('Куди привʼязати?','Link to which folder?'))},
+        {ic:'edit', label:moT('Перейменувати','Rename'), sub:moT('назва й емодзі папки','folder name and emoji'),
+          onClick:()=>inputModal({title:moT('Назва папки','Folder name'), value:f.name||'', emoji:true, emojiVal:f.emoji||'📁', onOk:(nm,emo)=>{
+            if(foldersLoaded!==true||!moOwnFolder(k)) return;
+            const n=String(nm||'').trim().slice(0,40); if(n) folders[k].name=n;
+            if(emo!==undefined){ folders[k].emoji=emo||'📁'; try{ folders[k].icon=folderIconFor(folders[k].emoji); }catch(_){} }
+            saveFolders(); try{ renderDashboard(); }catch(_){} cb.redraw(); }})},
+        {ic:'trash', label:moT('Відвʼязати від цілі','Unlink from goal'), sub:moT('папка й усе в ній лишаються','the folder and its contents stay'), danger:true,
+          onClick:()=>confirmSheet({title:moT('Відвʼязати папку?','Unlink folder?'), sub:moT('Нічого не видалиться — просто ціль більше не вказуватиме на цю папку.','Nothing is deleted — the goal just stops pointing at this folder.'),
+            okLabel:moT('Відвʼязати','Unlink'), onOk:()=>{ const g=goal(); if(g){ g.folderKey=null; saveGoals(); } try{ renderDashboard(); }catch(_){} cb.redraw(); }})}
+      ]});
+    });
   }
   function moChatsTab(g,fk,chats){
     if(!fk&&g.folderKey) return `<div class="dy-empty"><b>Папка місії ще завантажується</b><span>Чати зʼявляться, коли папка підтягнеться.</span></div>`;
@@ -192,6 +257,7 @@
     });
     // шторка вибору папки живе нижче сторінки місії (z-index) — ховаємо сторінку на час вибору й відкриваємо знову
     ov.querySelectorAll('[data-mplink]').forEach(b=>b.onclick=()=>{ ov.remove(); pickFolderForGoal(k=>{ const q=goal(); if(!q) return; if(moOwnFolder(k)){ q.folderKey=k; saveGoals(); } moMissionPage(q,'folder'); }); });
+    moFolderBind(ov,g.id,{redraw,close:()=>ov.remove()});   // картка папки: відкрити / змінити / перейменувати / відвʼязати
     ov.querySelectorAll('[data-mpaddtk]').forEach(b=>b.onclick=()=>{ if(moAddTracker(fk(),goal())) redraw(); });
     ov.querySelectorAll('[data-mptk]').forEach(b=>b.onclick=()=>{ if(moToggleMark(fk(),b.dataset.mptk)!==null) redraw(); });
     ov.querySelectorAll('[data-mpnote]').forEach(b=>b.onclick=()=>moTextSheet('Нотатка місії','','Що хочеш запамʼятати?',v=>{ const k=fk(); if(!k||!v) return;

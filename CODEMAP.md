@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 127 |
-| Рядків JS | 56241 |
+| Рядків JS | 56305 |
 | Файлів CSS | 63 |
-| Рядків CSS | 12798 |
-| Сутностей верхнього рівня | 4380 |
+| Рядків CSS | 12818 |
+| Сутностей верхнього рівня | 4383 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -74,7 +74,7 @@
 | `src/scripts/core/40-year-letter.js` | 294 | 30 |
 | `src/scripts/core/41-journal.js` | 533 | 50 |
 | `src/scripts/core/42-day.js` | 204 | 25 |
-| `src/scripts/core/43-month.js` | 211 | 29 |
+| `src/scripts/core/43-month.js` | 277 | 32 |
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 27 | 4 |
 | `src/scripts/core/46-wallet.js` | 1292 | 113 |
@@ -91,7 +91,7 @@
 | `src/scripts/core/54-links.js` | 294 | 31 |
 | `src/scripts/core/55-focus.js` | 408 | 45 |
 | `src/scripts/core/57-core.js` | 179 | 17 |
-| `src/scripts/core/57-my-plan.js` | 371 | 34 |
+| `src/scripts/core/57-my-plan.js` | 369 | 34 |
 | `src/scripts/core/58-moods.js` | 364 | 41 |
 | `src/scripts/core/60-core-actions.js` | 2419 | 88 |
 | `src/scripts/core/61-folder-canvas.js` | 153 | 15 |
@@ -199,7 +199,7 @@
 | `src/styles/core/34-intro.css` | 106 | 0 |
 | `src/styles/core/35-focus.css` | 117 | 0 |
 | `src/styles/core/37-moods.css` | 86 | 0 |
-| `src/styles/core/37-my-plan.css` | 79 | 0 |
+| `src/styles/core/37-my-plan.css` | 99 | 0 |
 | `src/styles/core/39-folder-canvas.css` | 42 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 199 | 0 |
@@ -2763,7 +2763,7 @@
 | `dyWeekFind` | функція | `src/scripts/core/42-day.js:189` |
 | `dyTaskToDay` | функція | `src/scripts/core/42-day.js:196` |
 
-### `src/scripts/core/43-month.js` — 29 сутностей
+### `src/scripts/core/43-month.js` — 32 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2793,9 +2793,12 @@
 | `moToggleMark` | функція | `src/scripts/core/43-month.js:131` |
 | `moAddTracker` | функція | `src/scripts/core/43-month.js:139` |
 | `moFolderTab` | функція | `src/scripts/core/43-month.js:144` |
-| `moChatsTab` | функція | `src/scripts/core/43-month.js:164` |
-| `moTextSheet` | функція | `src/scripts/core/43-month.js:172` |
-| `moBindMission` | функція | `src/scripts/core/43-month.js:180` |
+| `moT` | функція | `src/scripts/core/43-month.js:167` |
+| `moFolderCard` | функція | `src/scripts/core/43-month.js:168` |
+| `moFolderBind` | функція | `src/scripts/core/43-month.js:186` |
+| `moChatsTab` | функція | `src/scripts/core/43-month.js:229` |
+| `moTextSheet` | функція | `src/scripts/core/43-month.js:237` |
+| `moBindMission` | функція | `src/scripts/core/43-month.js:245` |
 
 ### `src/scripts/core/44-prizes.js` — 24 сутностей
 
@@ -3452,17 +3455,17 @@
 | `mrUnlinkWishes` | функція | `src/scripts/core/57-my-plan.js:90` |
 | `mrWishImg` | функція | `src/scripts/core/57-my-plan.js:95` |
 | `mrGoalHTML` | функція | `src/scripts/core/57-my-plan.js:97` |
-| `mrPickFolder` | функція | `src/scripts/core/57-my-plan.js:142` |
-| `mrGoalPage` | функція | `src/scripts/core/57-my-plan.js:150` |
-| `mrWhySheet` | функція | `src/scripts/core/57-my-plan.js:186` |
-| `mrDueSheet` | функція | `src/scripts/core/57-my-plan.js:200` |
-| `mrSumSheet` | функція | `src/scripts/core/57-my-plan.js:209` |
-| `mrMoveSheet` | функція | `src/scripts/core/57-my-plan.js:230` |
-| `mrDeposit` | функція | `src/scripts/core/57-my-plan.js:255` |
-| `mrAddStep` | функція | `src/scripts/core/57-my-plan.js:269` |
-| `mrAddPhoto` | функція | `src/scripts/core/57-my-plan.js:284` |
-| `mrLinkWish` | функція | `src/scripts/core/57-my-plan.js:309` |
-| `mrNewGoal` | функція | `src/scripts/core/57-my-plan.js:326` |
+| `mrPickFolder` | функція | `src/scripts/core/57-my-plan.js:141` |
+| `mrGoalPage` | функція | `src/scripts/core/57-my-plan.js:149` |
+| `mrWhySheet` | функція | `src/scripts/core/57-my-plan.js:184` |
+| `mrDueSheet` | функція | `src/scripts/core/57-my-plan.js:198` |
+| `mrSumSheet` | функція | `src/scripts/core/57-my-plan.js:207` |
+| `mrMoveSheet` | функція | `src/scripts/core/57-my-plan.js:228` |
+| `mrDeposit` | функція | `src/scripts/core/57-my-plan.js:253` |
+| `mrAddStep` | функція | `src/scripts/core/57-my-plan.js:267` |
+| `mrAddPhoto` | функція | `src/scripts/core/57-my-plan.js:282` |
+| `mrLinkWish` | функція | `src/scripts/core/57-my-plan.js:307` |
+| `mrNewGoal` | функція | `src/scripts/core/57-my-plan.js:324` |
 
 ### `src/scripts/core/58-moods.js` — 41 сутностей
 
