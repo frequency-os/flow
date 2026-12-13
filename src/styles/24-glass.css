@@ -148,6 +148,31 @@ html.t-flat .aiscr .ai-more{position:absolute;z-index:6;top:calc(env(safe-area-i
 .td-gc-more{padding:2px 14px 6px;font-size:var(--ts-footnote);color:var(--muted);}
 .td-gcard .td-fc-empty{color:var(--muted);}
 
+/* ══════════ КАРТКА «ШЛЯХ» У ВІДПОВІДІ (71-lenses.js, пакет 2 віджетів AI Core, 13.12.2026) ══════════
+   Єдине яскраве — кільце прогресу головної цілі (акцент-інверсія). Шість кроків — колонка зі сполучною лінією:
+   зроблений = залита крапка з «✓», поточний = товста рамка, решта = тонка. Лише токени теми. */
+.td-pc-top{display:flex;align-items:center;gap:16px;padding:6px 14px 10px;}
+.td-pc-ring{flex:none;}
+.td-pc-trk{stroke:var(--card-2);}
+.td-pc-arc{stroke:var(--accent-fill,var(--accent));transition:stroke-dashoffset .25s ease;}
+.td-pc-pct{fill:var(--text);font:700 15px/1 var(--font-ui);font-variant-numeric:tabular-nums;}
+.td-pc-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.td-pc-info b{font-size:var(--ts-subhead);}
+.td-pc-info span{font-size:var(--ts-footnote);color:var(--muted);}
+.td-pc-steps{padding:0 14px 4px;}
+.td-pc-st{position:relative;display:flex;align-items:center;gap:12px;min-height:40px;color:var(--muted);font-size:var(--ts-subhead);}
+.td-pc-st:not(:last-child)::after{content:"";position:absolute;left:10px;top:30px;height:20px;border-left:2px solid var(--card-2);}
+.td-pc-st.ok:not(:last-child)::after{border-color:var(--accent-fill,var(--accent));}
+.td-pc-dot{flex:none;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid var(--card-2);background:var(--card);
+  display:grid;place-items:center;font-size:var(--ts-caption2);font-weight:700;z-index:1;}
+.td-pc-st.ok{color:var(--text);}
+.td-pc-st.ok .td-pc-dot{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent,#fff);}
+.td-pc-st.cur{color:var(--text);font-weight:600;}
+.td-pc-st.cur .td-pc-dot{border:3px solid var(--accent-fill,var(--accent));color:var(--text);}
+.td-pc-n{flex:1;min-width:0;}
+.td-pc-note{flex:none;font-size:var(--ts-footnote);font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
+@media (prefers-reduced-motion:reduce){ .td-pc-arc{transition:none;} }
+
 /* ══════════ КАРТКА ДНЯ Й КАРТКА ГАМАНЦЯ У ВІДПОВІДІ (71-lenses.js) ══════════
    Каркас той самий (.td-fcard). У дні єдине яскраве — смужка «зроблено»; у гаманці — сума. */
 .td-dcard .td-fc-bar i{background:var(--accent-fill,var(--accent));}

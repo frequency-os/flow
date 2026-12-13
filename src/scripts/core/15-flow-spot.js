@@ -1496,6 +1496,7 @@
         if(w.kind==='goals'&&typeof window.tdGoalsCardHTML==='function') return window.tdGoalsCardHTML();
         if(w.kind==='day'&&typeof window.tdDayCardHTML==='function') return window.tdDayCardHTML();
         if(w.kind==='wallet'&&typeof window.tdWalletCardHTML==='function') return window.tdWalletCardHTML();
+        if(w.kind==='path'&&typeof window.tdPathCardHTML==='function') return window.tdPathCardHTML();
       }catch(e){ console.error('widget',e); } return ''; }).join('');
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;

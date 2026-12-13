@@ -295,6 +295,52 @@
         `<button class="td-fc-open" data-td-open="wallet">${en?'Open Wallet':'Відкрити Гаманець'}</button></div>`;
     }
     window.tdWalletCardHTML=tdWalletCardHTML;
+
+    /* ── Картка «Шлях» (пакет 2 «віджети в AI Core», 13.12.2026) ──
+       Шість кроків продукту: Мрія → Перешкода → Крок на сьогодні → Звірка ввечері → Корекція щотижня → Прогрес.
+       ЛИШЕ ЗІ СПРАВЖНІХ СИГНАЛІВ: «✓» стоїть, коли дані це підтверджують; крок без сигналу лишається порожнім,
+       а не вигаданим. Кільце — прогрес головної цілі (кроки), а не «день N з 90»: дати старту цілі в даних нема.
+       Лише читання: Core.snapshot() + мрії (woop.obs) тут, на пристрої; у ШІ нічого не йде, нічого не пишеться. */
+    const TD_PATH_NAMES=[['Мрія','Dream'],['Перешкода','Obstacle'],['Крок на сьогодні','Step for today'],['Звірка ввечері','Evening check'],['Корекція щотижня','Weekly tune-up'],['Прогрес','Progress']];
+    function tdPathState(){
+      let s={}; try{ s=window.Core.snapshot()||{}; }catch(_){ s={}; }
+      const g=s.goals||{}, d=s.day||{}, di=s.diary||{}, w=s.week||{};
+      const list=g.list||[], main=list.find(x=>x.role==='main')||list[0]||null;
+      let wl=[]; try{ wl=Array.isArray(wishes)?wishes:[]; }catch(_){ wl=[]; }
+      const hasObs=wl.some(x=>x&&x.woop&&typeof x.woop==='object'&&String(x.woop.obs||'').trim());
+      const pct=main?Math.max(0,Math.min(100,Math.round(+main.pct||0))):0;
+      return {ready:!!g.ready, main, pct, steps:[
+        {ok:wl.length>0||list.length>0, note:''},
+        {ok:hasObs, note:''},
+        {ok:d.blocks>0&&d.done>=d.blocks, note:d.blocks>0?d.done+'/'+d.blocks:''},
+        {ok:!!di.today, note:''},
+        {ok:false, note:w.blocks>0?w.done+'/'+w.blocks:''},   // сигналу «корекцію зроблено» в даних нема — лише лічильник тижня
+        {ok:pct>=100, note:main?pct+'%':''}
+      ]};
+    }
+    function tdPathCardHTML(){
+      const en=tdEn(), st=tdPathState();
+      if(!st.ready) return tdWaitCard('td-pcard','Шлях ще звіряється — спробуй за хвилину.','The path is still syncing — try again in a minute.');
+      // «зараз» — перший із чотирьох щоденних кроків, що ще не зроблений
+      const cur=st.steps.slice(0,4).findIndex(x=>!x.ok);
+      const R=30, C=2*Math.PI*R, off=C*(1-st.pct/100);
+      const ring=`<svg class="td-pc-ring" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${R}" fill="none" stroke-width="7" class="td-pc-trk"/>`+
+        `<circle cx="38" cy="38" r="${R}" fill="none" stroke-width="7" stroke-linecap="round" class="td-pc-arc" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 38 38)"/>`+
+        `<text x="38" y="43" text-anchor="middle" class="td-pc-pct">${st.pct}%</text></svg>`;
+      const rows=TD_PATH_NAMES.map((n,i)=>{
+        const x=st.steps[i], cls=x.ok?'ok':(i===cur?'cur':'');
+        return `<div class="td-pc-st ${cls}"><span class="td-pc-dot">${x.ok?'✓':(i+1)}</span><span class="td-pc-n">${esc(n[en?1:0])}</span>`+
+          (x.note?`<span class="td-pc-note">${esc(x.note)}</span>`:'')+`</div>`;
+      }).join('');
+      const m=st.main;
+      return `<div class="td-fcard td-pcard">`+
+        `<div class="td-fc-head"><b>${en?'Path':'Шлях'}</b><span>${m?esc(String(m.name||'')).slice(0,40):''}</span></div>`+
+        `<div class="td-pc-top">${ring}<div class="td-pc-info"><b>${m?(en?'Main goal':'Головна ціль'):(en?'No goal yet':'Цілі ще нема')}</b>`+
+          `<span>${m?(m.steps?(en?m.done+' of '+m.steps+' steps':m.done+' з '+m.steps+' кроків'):(en?'no steps yet':'кроків ще нема')):(en?'Start with one dream':'Почни з однієї мрії')}</span></div></div>`+
+        `<div class="td-pc-steps">${rows}</div>`+
+        `<button class="td-fc-open" data-td-goals="1">${en?'Open goals':'Відкрити цілі'}</button></div>`;
+    }
+    window.tdPathCardHTML=tdPathCardHTML;
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-open]'); if(!b) return;
       const k=b.getAttribute('data-td-open');
