@@ -265,7 +265,7 @@
        «незавершений застосунок» (APP-8, BUGS-3, 10.10.2026). Тому рядок «Мова»
        бачить лише той, у кого EN уже стоїть, — щоб міг повернутись на українську.
        Сховище не чіпаємо, код перекладу лишається: повний переклад — поверне рядок. */
-    const langRow=lang==='en';
+    const langRow=lang==='en'||((typeof aiDevOn==='function')&&aiDevOn());   // решта побачить рядок, коли переклад буде повним
     const devOn=(typeof aiDevOn==='function')&&aiDevOn();
     const ctOn=(function(){ try{ return localStorage.getItem('dev_translate_content')==='1'; }catch(_){ return false; } })();
     const set=themeSetOf(theme), dark=themeIsDark(theme);
@@ -287,33 +287,33 @@
     }).join('');
     const seg=(attr,items,cur)=>'<span class="mr-seg">'+items.map(([v,l])=>`<button data-${attr}="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${l}</button>`).join('')+'</span>';
     host.innerHTML = `
-      <div class="mr-sl" data-sec="look">Вигляд</div>
+      <div class="mr-sl" data-sec="look">${i18n.t('set.look')}</div>
       <div class="mr-grp" data-sec="look">
         <div class="mr-row" data-pref="theme">${stgIco('theme','violet')}
-          <span class="mr-tx"><b>Тема</b><small>${THEME_META[theme]?THEME_META[theme][1]:''}</small></span>
-          ${seg('tm',[['light','Світла'],['dark','Темна']],dark?'dark':'light')}</div>
+          <span class="mr-tx"><b>${i18n.t('set.theme')}</b><small>${dark?i18n.t('set.themeDark'):i18n.t('set.themeLight')}</small></span>
+          ${seg('tm',[['light',i18n.t('set.themeLight')],['dark',i18n.t('set.themeDark')]],dark?'dark':'light')}</div>
         ${Object.keys(THEME_SETS).length>1?`<div class="mr-row">${stgIco('palette','pink')}
-          <span class="mr-tx"><b>Стиль</b><small>${THEME_SETS[set].name}</small></span>
+          <span class="mr-tx"><b>${i18n.t('set.style')}</b><small>${THEME_SETS[set].name}</small></span>
           <span class="mr-sws" id="stgThemeSetSeg">${swatches}</span></div>`:''}
         ${langRow?`<div class="mr-row" data-pref="lang">${stgIco('globe','teal')}
-          <span class="mr-tx"><b>Мова</b><small>Interface language</small></span>
+          <span class="mr-tx"><b>${i18n.t('set.lang')}</b><small>${i18n.t('set.langSub')}</small></span>
           <span class="mr-seg" id="stgLangSeg">
             <button data-l="uk" class="${lang==='uk'?'on':''}">UA</button>
             <button data-l="en" class="${lang==='en'?'on':''}">EN</button></span></div>`:''}
         <div class="mr-row" data-pref="game">${stgIco('mode','slate')}
-          <span class="mr-tx"><b>Гра</b><small>${um==='lite'?'Сховано':'На виду'}</small></span>
-          ${seg('uimode',[['pro','Показати'],['lite','Сховати']],um)}</div>
+          <span class="mr-tx"><b>${i18n.t('set.game')}</b><small>${um==='lite'?i18n.t('set.gameHidden'):i18n.t('set.gameShown')}</small></span>
+          ${seg('uimode',[['pro',i18n.t('set.show')],['lite',i18n.t('set.hide')]],um)}</div>
         <button class="mr-row" id="stgFolderView" data-pref="folderview">${stgIco('palette','blue')}
-          <span class="mr-tx"><b>Папки на Огляді</b><small>галерея, секції чи бенто · фото на плитці</small></span>
+          <span class="mr-tx"><b>${i18n.t('set.folderView')}</b><small>${i18n.t('set.folderViewSub')}</small></span>
           <span class="mr-chev">${stgSvg('chev')}</span></button>
         <div class="mr-row" data-pref="pet">${stgIco('paw','orange')}
-          <span class="mr-tx"><b>Показувати котика</b><small>на Огляді й у списках</small></span>
-          <button class="mr-tg ${petOn?'on':''}" id="stgPetSw" role="switch" aria-checked="${petOn}" aria-label="Показувати котика"></button></div>
+          <span class="mr-tx"><b>${i18n.t('set.pet')}</b><small>${i18n.t('set.petSub')}</small></span>
+          <button class="mr-tg ${petOn?'on':''}" id="stgPetSw" role="switch" aria-checked="${petOn}" aria-label="${i18n.t('set.pet')}"></button></div>
         <div class="mr-row" data-pref="inbox">${stgIco('mode','amber')}
-          <span class="mr-tx"><b>Вхідні</b><small>кнопка в Планері й «прострочені» на Огляді</small></span>
-          <button class="mr-tg ${ibOn?'on':''}" id="stgInboxSw" role="switch" aria-checked="${ibOn}" aria-label="Показувати Вхідні"></button></div>
+          <span class="mr-tx"><b>${i18n.t('set.inbox')}</b><small>${i18n.t('set.inboxSub')}</small></span>
+          <button class="mr-tg ${ibOn?'on':''}" id="stgInboxSw" role="switch" aria-checked="${ibOn}" aria-label="${i18n.t('set.inboxAria')}"></button></div>
         ${ibOn?`<div class="mr-row" data-pref="inboxold">${stgIco('mode','amber')}
-          <span class="mr-tx"><b>Вхідні: «давно»</b><small>через скільки днів справа стає помаранчевою</small></span>
+          <span class="mr-tx"><b>${i18n.t('set.inboxOld')}</b><small>${i18n.t('set.inboxOldSub')}</small></span>
           ${seg('ibold',[['3','3'],['7','7'],['14','14']],String(ibOld))}</div>`:''}
       </div>
       ${(showProxy||devOn)?`<div class="mr-grp" data-sec="adv">`:''}
@@ -329,7 +329,7 @@
       const l=b.dataset.l;
       if(l!==lang && window.flowSetLang) window.flowSetLang(l);
       // уже перекладені підписи назад не вертаються, а рядок «Мова» зараз зникне — кажемо чесно
-      if(l==='uk' && lang==='en'){ try{ plToast('Мову змінено на українську — решта підписів оновиться після перезапуску'); }catch(_){} }
+      if(l==='uk' && lang==='en'){ try{ plToast(i18n.t('set.langToUk')); }catch(_){} }
       renderSettingsCard();
     });
     host.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
@@ -523,7 +523,7 @@
     try{ prefSet('flowtheme', theme); }catch(_){}
     applyTheme();
     try{ if(typeof renderSettingsCard==='function') renderSettingsCard(); }catch(_){}
-    try{ if(typeof plToast==='function'){ const m=THEME_META[theme]; plToast((m[0]?m[0]+' ':'')+m[1]); } }catch(_){}
+    try{ if(typeof plToast==='function'){ const m=THEME_META[theme]; plToast((m[0]?m[0]+' ':'')+i18n.t(themeIsDark(theme)?'set.themeDark':'set.themeLight')); } }catch(_){}
     window.platform.haptic('light');
   }
   // вибір набору з Налаштувань: лишаємось на тій самій половині (світло/темно)

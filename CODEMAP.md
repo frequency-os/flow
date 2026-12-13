@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 131 |
-| Рядків JS | 56550 |
+| Рядків JS | 56638 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12864 |
 | Сутностей верхнього рівня | 4398 |
@@ -33,9 +33,9 @@
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 863 | 0 |
-| `src/scripts/core/00-i18n.js` | 104 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 12 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 10 | 0 |
+| `src/scripts/core/00-i18n.js` | 122 | 1 |
+| `src/scripts/core/00a-i18n-uk.js` | 47 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 45 | 0 |
 | `src/scripts/core/01-base.js` | 509 | 42 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |

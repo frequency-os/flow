@@ -95,8 +95,26 @@
       document.addEventListener('flowlangchange', e=>{ try{ fn((e&&e.detail&&e.detail.lang)||lang()); }catch(_){} });
     }
 
+    // Статичний HTML (нижня панель, бічна панель): <span data-i18n="nav.home">Огляд</span>
+    // і атрибути: data-i18n-attr="title:nav.home;aria-label:nav.homeAria".
+    // Текст усередині — запасний, поки скрипти не запустились (і для тих, хто бачить сторінку без JS).
+    function apply(root){
+      const r = root || document;
+      try{
+        r.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+        r.querySelectorAll('[data-i18n-attr]').forEach(el=>{
+          el.getAttribute('data-i18n-attr').split(';').forEach(pair=>{
+            const i = pair.indexOf(':'); if(i<1) return;
+            el.setAttribute(pair.slice(0,i).trim(), t(pair.slice(i+1).trim()));
+          });
+        });
+      }catch(_){}
+    }
+    document.addEventListener('DOMContentLoaded', ()=>apply());
+    document.addEventListener('flowlangchange', ()=>apply());
+
     return {
-      add, t, tp, lang, systemLang, onChange, fmtDate, fmtNum, fmtMoney,
+      add, t, tp, lang, systemLang, onChange, apply, fmtDate, fmtNum, fmtMoney,
       has: (key, l)=> !!(LOC[l||lang()] && LOC[l||lang()][key]!==undefined),
       dump: ()=> LOC,
       missing: ()=> Array.from(missing)
