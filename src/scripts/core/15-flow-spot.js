@@ -281,6 +281,7 @@
     const covers=!aiWide()||(!aiWinDot&&aiWinMode==='full');
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=covers; }
     aiDotShow(aiWinDot&&aiWide());
+    if(aiWinDot&&aiWide()) aiDotPlace();   // ширина вікна змінилась — котик міг посунутись
   }
   function aiWinSet(m){
     if(!AIW_MODES.includes(m)) return;
@@ -298,6 +299,17 @@
     d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/></svg>';
     d.onclick=()=>{ aiWinDot=false; aiWinApply(); try{ aiRenderHead(); }catch(_){} const i=document.getElementById('aiInput'); if(i) i.focus(); };
     document.body.appendChild(d);
+    aiDotPlace(d);
+  }
+  /* кружок ✦ і котик стоять в одному куті (right/bottom 22px) — кружок накривав котика (знайшов Ярослав 13.12.2026).
+     Котик видно — кружок стає ліворуч від нього з проміжком 12px; котика сховано — кружок лишається в куті. */
+  function aiDotPlace(d){
+    d=d||document.getElementById('aiDot'); if(!d) return;
+    d.style.right='';
+    const c=document.getElementById('flowCap'); if(!c||getComputedStyle(c).display==='none') return;
+    const cr=c.getBoundingClientRect(), dr=d.getBoundingClientRect(); if(!cr.width) return;
+    const hit=dr.left<cr.right&&dr.right>cr.left&&dr.top<cr.bottom&&dr.bottom>cr.top;
+    if(hit) d.style.right=Math.round(window.innerWidth-cr.left+12)+'px';
   }
   // колонка: у весь екран — розгорнута → іконки → прихована; у панелі й міні — іконки ⇄ прихована
   function aiColCycle(){
