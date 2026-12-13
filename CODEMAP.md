@@ -15,8 +15,8 @@
 |---|---|
 | Файлів JS | 127 |
 | Рядків JS | 56215 |
-| Файлів CSS | 62 |
-| Рядків CSS | 12719 |
+| Файлів CSS | 63 |
+| Рядків CSS | 12757 |
 | Сутностей верхнього рівня | 4377 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -218,6 +218,7 @@
 | `src/styles/core/54-ds-block.css` | 124 | 1 |
 | `src/styles/core/54-timeline.css` | 70 | 0 |
 | `src/styles/core/55-start-core.css` | 57 | 0 |
+| `src/styles/core/56-ai-dense.css` | 38 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 

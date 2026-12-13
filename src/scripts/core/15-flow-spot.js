@@ -197,7 +197,7 @@
     setTimeout(()=>{ try{ if(aiMentorFk||aiThreadId) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
     aiBackPillOff();
     if(document.getElementById('aiScr')) return;
-    const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr';
+    const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr aid';   // aid — «щільний» вигляд (56-ai-dense.css, 13.12.2026, макет напрямок Б)
     scr.innerHTML=`
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
