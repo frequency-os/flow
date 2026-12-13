@@ -210,6 +210,7 @@
         `<button class="td-fc-open" data-td-folder="${esc(key)}">Відкрити папку</button></div>`;
     }
     window.tdFolderCardHTML=tdFolderCardHTML;
+    window.tdFolderFind=tdFolderFind;   // для інструмента show (12-ai-agent.js): знайти папку за назвою
 
     /* ── Картка цілей у чаті (новий вигляд, 05.12.2026) ──
        Дані — з Core.snapshot().goals (57-core.js): ті самі цифри, що бачать інші екрани.

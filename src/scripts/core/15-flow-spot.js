@@ -126,7 +126,7 @@
       // слід дій і картки (день, цілі, гаманець, папка) мають кнопки лише у великому чаті — тут тільки вказівка туди
       if(m.trace&&m.trace.steps&&m.trace.steps.length) s+=`<div class="fs-done">⚡ ${aiPlz(m.trace.steps.length,'крок','кроки','кроків')}</div>`;
       s+=`<div class="fs-msg">${aiMD(pr.text)}</div>`;
-      if(m.fcard||m.gcard||m.dcard||m.wcard||(m.trace&&m.trace.steps&&m.trace.steps.length)) s+=`<button type="button" class="fs-chip" data-spotfull="1">${en?'Show in chat':'Показати в чаті'} ›</button>`;
+      if(m.fcard||m.gcard||m.dcard||m.wcard||m.widgets||(m.trace&&m.trace.steps&&m.trace.steps.length)) s+=`<button type="button" class="fs-chip" data-spotfull="1">${en?'Show in chat':'Показати в чаті'} ›</button>`;
       return s;
     }).join('');
     if(aiBusy) h+=`<div class="fs-msg" id="fsStream">${aiBusyHTML()}</div>`;
@@ -1490,6 +1490,13 @@
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
       if(m.wcard&&typeof window.tdWalletCardHTML==='function') s+=window.tdWalletCardHTML(); // картка гаманця
+      // картки, які показала модель інструментом show (12-ai-agent.js) — ті самі жива-картки, лише за рішенням моделі
+      if(m.widgets) s+=m.widgets.map(w=>{ try{
+        if(w.kind==='folder'&&typeof window.tdFolderCardHTML==='function') return window.tdFolderCardHTML(w.key);
+        if(w.kind==='goals'&&typeof window.tdGoalsCardHTML==='function') return window.tdGoalsCardHTML();
+        if(w.kind==='day'&&typeof window.tdDayCardHTML==='function') return window.tdDayCardHTML();
+        if(w.kind==='wallet'&&typeof window.tdWalletCardHTML==='function') return window.tdWalletCardHTML();
+      }catch(e){ console.error('widget',e); } return ''; }).join('');
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
@@ -1782,6 +1789,7 @@
         txt=await aiAgentTurn(sysStable,sysDyn,msgs,shown,onDelta,()=>{m.folderPrivate=true;});
         usedW=aiTurnWrites;
         const tr=aiTraceFinish(); if(tr) m.trace=tr;
+        if(aiTurnShows.length) m.widgets=aiTurnShows.slice();   // картки show — у памʼяті сесії, у сховище не йдуть
       } else {
         txt=await aiCall(sys,msgs,onDelta);
       }
