@@ -1052,45 +1052,45 @@
     const rows=[];
     (pr.blocks||[]).forEach(b=>{
       const gl=b.goal?aiFindGoal(b.goal):null;
-      rows.push(`<div class="ai-act new"><span class="ic">${aiIco('plus',13)}</span><span class="tx">${esc(b.t||'Блок')}<small>${esc(b.ds||plTodayStr())} · ${plHM(+b.h||0)}–${plHM(+b.endH||0)}${gl?' · 🎯 '+esc(gl.name):''}</small></span></div>`);
+      rows.push(`<div class="ai-act new"><span class="ic">${aiIco('plus',13)}</span><span class="tx">${esc(b.t||i18n.t('aip.block'))}<small>${esc(b.ds||plTodayStr())} · ${plHM(+b.h||0)}–${plHM(+b.endH||0)}${gl?' · 🎯 '+esc(gl.name):''}</small></span></div>`);
     });
     (pr.steps||[]).forEach(s=>{
-      rows.push(`<div class="ai-act goal"><span class="ic">${aiIco('target',13)}</span><span class="tx">${esc(s.t||'Крок')}<small>у ціль «${esc(s.goal||'')}»</small></span></div>`);
+      rows.push(`<div class="ai-act goal"><span class="ic">${aiIco('target',13)}</span><span class="tx">${esc(s.t||i18n.t('aip.step'))}<small>${i18n.t('aip.intoGoal',{goal:esc(s.goal||'')})}</small></span></div>`);
     });
     (pr.folders||[]).forEach(f=>{
       const isP=f.role==='project';
       // віджетів папка ніде не показує — прев'ю їх і не рахує, щоб не обіцяти порожнечу (UX-4)
-      const meta=[isP?'проєкт':'папка', f.due?('до '+esc(f.due)):''].filter(Boolean).join(' · ');
-      rows.push(`<div class="ai-act goal"><span class="ic">${aiIco(isP?'target':'folder',13)}</span><span class="tx">${isP?'Проєкт':'Папка'} «${esc(f.name||'')}»<small>${meta}</small></span></div>`);
+      const meta=[i18n.t(isP?'aip.project':'aip.folder'), f.due?i18n.t('aip.until',{d:esc(f.due)}):''].filter(Boolean).join(' · ');
+      rows.push(`<div class="ai-act goal"><span class="ic">${aiIco(isP?'target':'folder',13)}</span><span class="tx">${i18n.t(isP?'aip.projectCap':'aip.folderCap',{name:esc(f.name||'')})}<small>${meta}</small></span></div>`);
     });
     (pr.move||[]).forEach(mv=>{
       const b=aiOpBlock(mv);
-      rows.push(`<div class="ai-act mv"><span class="ic">${aiIco('move',13)}</span><span class="tx">${esc(b?b.t:mv.t||'Блок')}<small>${b?plHM(b.h)+'–'+plHM(plBlockEnd(b))+' → ':''}${plHM(+mv.h||0)}–${plHM(+mv.endH||0)}${b?'':aiOpWarn(mv)}</small></span></div>`);
+      rows.push(`<div class="ai-act mv"><span class="ic">${aiIco('move',13)}</span><span class="tx">${esc(b?b.t:mv.t||i18n.t('aip.block'))}<small>${b?plHM(b.h)+'–'+plHM(plBlockEnd(b))+' → ':''}${plHM(+mv.h||0)}–${plHM(+mv.endH||0)}${b?'':aiOpWarn(mv)}</small></span></div>`);
     });
     (pr.done||[]).forEach(dn=>{
       const b=aiOpBlock(dn);
-      rows.push(`<div class="ai-act dn"><span class="ic">${aiIco('check',13)}</span><span class="tx">${esc(b?b.t:dn.t||'Блок')}<small>відмітити виконаним${b?'':aiOpWarn(dn)}</small></span></div>`);
+      rows.push(`<div class="ai-act dn"><span class="ic">${aiIco('check',13)}</span><span class="tx">${esc(b?b.t:dn.t||i18n.t('aip.block'))}<small>${i18n.t('aip.markDone')}${b?'':aiOpWarn(dn)}</small></span></div>`);
     });
     (pr.del||[]).forEach(dl=>{
       const b=aiOpBlock(dl);
-      rows.push(`<div class="ai-act rm"><span class="ic">${aiIco('x',13)}</span><span class="tx">${esc(b?b.t:dl.t||'Блок')}<small>видалити з дня${b?'':aiOpWarn(dl)}</small></span></div>`);
+      rows.push(`<div class="ai-act rm"><span class="ic">${aiIco('x',13)}</span><span class="tx">${esc(b?b.t:dl.t||i18n.t('aip.block'))}<small>${i18n.t('aip.removeDay')}${b?'':aiOpWarn(dl)}</small></span></div>`);
     });
     (pr.pages||[]).forEach(pg=>{
       const fk=aiFindFolderKey(pg.folder);
       const bc=Array.isArray(pg.blocks)?pg.blocks.length:0;
-      rows.push(`<div class="ai-act pg"><span class="ic">${aiIco('doc',13)}</span><span class="tx">Сторінка «${esc(pg.title||'')}»<small>${bc?bc+' блок'+(bc===1?'':'и')+' · ':''}у «${esc(pg.folder||'')}»${fk?'':' · ⚠️ папку не знайдено'}</small></span></div>`);
+      rows.push(`<div class="ai-act pg"><span class="ic">${aiIco('doc',13)}</span><span class="tx">${i18n.t('aip.page',{title:esc(pg.title||'')})}<small>${bc?i18n.tp('aip.nBlocks',bc)+' · ':''}${i18n.t('aip.inFolder',{folder:esc(pg.folder||'')})}${fk?'':i18n.t('aip.noFolder')}</small></span></div>`);
     });
     return `<div class="ai-acts">${aiTlHTML(pr)}${rows.join('')}
       <div class="ai-apply">
-        <button class="ok" data-commit="${mi}">✓ Застосувати ${rows.length}</button>
-        <button class="no" data-decline="${mi}">Відхилити</button>
+        <button class="ok" data-commit="${mi}">✓ ${i18n.t('aip.apply')} ${rows.length}</button>
+        <button class="no" data-decline="${mi}">${i18n.t('aip.decline')}</button>
       </div></div>`;
   }
   /* ── слід агента: жива картка кроків (поки думає), згорнутий рядок у
      відповіді (тап розгортає), полиця розділів і цифри ── */
   function aiTraceLiveHTML(){
     if(!aiTrace||!aiTrace.steps.length) return '';
-    return `<div class="ai-trace"><div class="tr-h">${esc(aiName())} працює з твоїми даними<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
+    return `<div class="ai-trace"><div class="tr-h">${i18n.t('aip.working',{name:esc(aiName())})}<i>${aiTrace.steps.filter(s=>!s.run).length}/${aiTrace.steps.length}</i></div>`
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx${s.run?' ai-think':''}">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok ai-pop">✓</span>'}</div>`).join('')
       +`</div>`;
   }
@@ -1104,7 +1104,7 @@
   };
   /* рядок сліду: «2 кроки», тап — розгорнути кроки */
   function aiTraceRowHTML(tr){
-    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">${AI_EMO_ICO.bolt} <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>
+    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">${AI_EMO_ICO.bolt} <b>${i18n.tp('aip.steps',tr.steps.length)}</b></button>
       <div class="tr-full">${tr.steps.map(s=>`<div class="tr-st"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')}</div></div>`;
   }
   /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
@@ -1117,23 +1117,23 @@
     const pc=g=>{ try{ return goalPct(g); }catch(_){ return 0; } };
     const open=gs.filter(g=>pc(g)<100);
     const g=(open.length?open:gs).slice().sort((a,b)=>pc(b)-pc(a))[0];
-    return {name:String(g.name||'Ціль'), pct:pc(g), n:gs.length};
+    return {name:String(g.name||i18n.t('aip.goal')), pct:pc(g), n:gs.length};
   }
   function aiShelfCardData(x,live){
-    const c={main:x.meta||'переглянуто', bar:null, sub:''};
+    const c={main:x.meta||i18n.t('aip.viewed'), bar:null, sub:''};
     if(!live) return c;
     try{
       if(x.k==='day'){
         const d=aiDayPct(), st=plStreak();
-        c.main=d.tot?`${d.done} з ${aiPlz(d.tot,'кроку','кроків','кроків')}`:'План порожній';
+        c.main=d.tot?i18n.tp('aip.doneOf',d.tot,{done:d.done}):i18n.t('aip.planEmpty');
         c.bar=d.tot?d.pct:0;
-        c.sub=st?`${AI_EMO_ICO.flame} серія ${aiPlz(st,'день','дні','днів')}`:'серія ще не почалась';
+        c.sub=st?i18n.tp('aip.streak',st):i18n.t('aip.streakNone'); if(st) c.ico='flame';   // значок окремо: esc(c.sub) показував <svg …> текстом
       } else if(x.k==='goals'||x.k==='journal'){
         const g=aiShelfMainGoal();
-        if(g){ c.main=`${g.name} · ${g.pct}%`; c.bar=g.pct; c.sub=g.n>1?`ще ${aiPlz(g.n-1,'ціль','цілі','цілей')}`:'головна ціль'; }
+        if(g){ c.main=`${g.name} · ${g.pct}%`; c.bar=g.pct; c.sub=g.n>1?i18n.tp('aip.moreGoals',g.n-1):i18n.t('aip.mainGoal'); }
       } else if(x.k==='fin'&&typeof aiFinMonthNet==='function'){
         const n=aiFinMonthNet();
-        if(n!==null){ c.main=(n>0?'+':'')+fmt(n); c.sub='за місяць'; c.neg=n<0; }
+        if(n!==null){ c.main=(n>0?'+':'')+fmt(n); c.sub=i18n.t('aip.perMonth'); c.neg=n<0; }
       }
     }catch(_){}
     return c;
@@ -1142,11 +1142,11 @@
     if(!tr.shelf||!tr.shelf.length) return '';
     return `<div class="ai-shcards">`+tr.shelf.slice(0,4).map(x=>{
       const go=AI_SHELF_GO[x.k], c=aiShelfCardData(x,live), tag=go?'button':'div';
-      return `<${tag}${go?` type="button" data-shgo="${go}" aria-label="Відкрити: ${esc(x.name)}"`:''} class="ai-shcard">
+      return `<${tag}${go?` type="button" data-shgo="${go}" aria-label="${i18n.t('aip.openName',{name:esc(x.name)})}"`:''} class="ai-shcard">
         <span class="sc-l">${esc(x.e||'📄')} ${esc(x.name)}</span>
         <b class="sc-v${c.neg?' neg':''}" data-i18n-skip="1">${esc(c.main)}</b>
         ${c.bar!==null?`<span class="sc-bar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,+c.bar||0))}%"></i></span>`:''}
-        ${c.sub?`<span class="sc-s">${esc(c.sub)}</span>`:''}</${tag}>`;
+        ${c.sub?`<span class="sc-s">${c.ico?AI_EMO_ICO[c.ico]+' ':''}${esc(c.sub)}</span>`:''}</${tag}>`;
     }).join('')+`</div>`;
   }
   function aiWireBody(el){
@@ -1196,12 +1196,12 @@
   }
   function aiToFolderPick(m){
     if(!m||m.role!=='assistant'||m.folderPrivate) return;
-    if(!(window.Core&&typeof window.Core.run==='function')){ plToast('Не вийшло — спробуй ще раз'); return; }
+    if(!(window.Core&&typeof window.Core.run==='function')){ plToast(i18n.t('aiv.fail')); return; }
     let keys=[]; try{ keys=orderedFolderKeys().filter(k=>k!=='fin'&&k!=='work'&&folders[k]&&folderVisible(k)); }catch(_){}
     if(aiMentorFk&&keys.includes(aiMentorFk)) keys=[aiMentorFk].concat(keys.filter(k=>k!==aiMentorFk));   // чат папки — його папка першою
-    if(!keys.length){ plToast('Ще нема папок — створи першу на Огляді'); return; }
-    actionSheet({ title:'Зберегти відповідь у папку', sub:'ляже записом у кінець папки', items:keys.slice(0,30).map(k=>({
-      ic:esc((folders[k].emoji||'📁').trim()||'📁'), label:folders[k].name||'Папка', sub:k===aiMentorFk?'цей чат':'',
+    if(!keys.length){ plToast(i18n.t('aiv.noFolders')); return; }
+    actionSheet({ title:i18n.t('aiv.saveAria'), sub:i18n.t('aiv.saveSub'), items:keys.slice(0,30).map(k=>({
+      ic:esc((folders[k].emoji||'📁').trim()||'📁'), label:folders[k].name||i18n.t('aic.folderDflt'), sub:k===aiMentorFk?i18n.t('aiv.thisChat'):'',
       onClick:()=>aiSaveTo(m,k,null)}))});
   }
   /* ── здогадка папки й «✓ У «…» · Скасувати» (пакет 2 «Ефекти», 09.12.2026) ──
@@ -1229,12 +1229,12 @@
   }
   function aiSaveRowHTML(m,mi){
     const sv=aiSaved.get(m);
-    if(sv&&sv.pending) return `<div class="ai-msgact"><span class="ai-dots ai-think">Зберігаю…</span></div>`;
-    if(sv) return `<div class="ai-msgact ai-saved" role="status"><span class="ai-savedchip"><i class="ai-pop" aria-hidden="true">✓</i> У «${esc(sv.name)}»</span>${sv.undo?`<button type="button" data-unsave="${mi}">Скасувати</button>`:''}</div>`;
+    if(sv&&sv.pending) return `<div class="ai-msgact"><span class="ai-dots ai-think">${i18n.t('aiv.saving')}</span></div>`;
+    if(sv) return `<div class="ai-msgact ai-saved" role="status"><span class="ai-savedchip"><i class="ai-pop" aria-hidden="true">✓</i> ${i18n.t('aiv.intoFolder',{name:esc(sv.name)})}</span>${sv.undo?`<button type="button" data-unsave="${mi}">${i18n.t('common.undo')}</button>`:''}</div>`;
     const g=aiFolderGuess(m,mi);
-    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">${AI_EMO_ICO.tofolder} В папку</button></div>`;
-    const nm=folders[g].name||'Папка';
-    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="Зберегти відповідь у папку «${esc(nm)}»">${AI_EMO_ICO.tofolder} У «${esc(nm)}»</button><button type="button" data-tofold="${mi}" aria-label="Зберегти в іншу папку">інша…</button></div>`;
+    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="${i18n.t('aiv.saveAria')}">${AI_EMO_ICO.tofolder} ${i18n.t('aiv.toFolder')}</button></div>`;
+    const nm=folders[g].name||i18n.t('aic.folderDflt');
+    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="${i18n.t('aiv.saveToAria',{name:esc(nm)})}">${AI_EMO_ICO.tofolder} ${i18n.t('aiv.intoFolder',{name:esc(nm)})}</button><button type="button" data-tofold="${mi}" aria-label="${i18n.t('aiv.saveOtherAria')}">${i18n.t('aiv.other')}</button></div>`;
   }
   function aiRenderKeepScroll(){
     const b=document.getElementById('aiChatBody'), top=b?b.scrollTop:0;
@@ -1243,7 +1243,7 @@
   }
   async function aiSaveTo(m,k,btn){
     if(!m||m.role!=='assistant'||m.folderPrivate||aiSaved.has(m)) return;
-    if(!(window.Core&&typeof window.Core.run==='function')){ plToast('Не вийшло — спробуй ще раз'); return; }
+    if(!(window.Core&&typeof window.Core.run==='function')){ plToast(i18n.t('aiv.fail')); return; }
     if(!(folders[k]&&aiSaveKeys().includes(k))){ aiToFolderPick(m); return; }   // папку тим часом прибрали — даємо вибрати
     const blocks=aiNoteChunks(m.content).map(text=>({k:'note',text}));
     if(!blocks.length) return;
@@ -1253,7 +1253,7 @@
     let r=null; try{ r=await window.Core.run('block.add',{folderKey:k, blocks},{by:'human', undo:false, wantUndo:true}); }catch(err){ console.error('aiSaveTo',err); }
     if(!(r&&r.ok)){ aiSaved.delete(m); if(btn) btn.disabled=false; return; }
     try{ window.platform.haptic('success'); }catch(_){}
-    aiSaved.set(m,{k, name:folders[k]?folders[k].name||'Папка':'Папка', undo:r.undo||null});
+    aiSaved.set(m,{k, name:folders[k]?folders[k].name||i18n.t('aic.folderDflt'):i18n.t('aic.folderDflt'), undo:r.undo||null});
     // «пірнання»: відповідь на мить стискається й тьмяніє, далі кнопка стає «✓ У «…» · Скасувати»
     const mi=aiChatMsgs.indexOf(m);
     const el=mi>=0?document.querySelector('#aiChatBody .ai-msg.a[data-mi="'+mi+'"]'):null;
@@ -1264,29 +1264,29 @@
   function aiUnsave(m){
     const sv=m&&aiSaved.get(m); if(!sv||sv.pending) return;
     aiSaved.delete(m);
-    if(sv.undo){ try{ sv.undo(); }catch(err){ console.error('aiUnsave',err); } try{ plToast('Скасовано — запис прибрано з «'+sv.name+'»'); }catch(_){} }
+    if(sv.undo){ try{ sv.undo(); }catch(err){ console.error('aiUnsave',err); } try{ plToast(i18n.t('aiv.unsaved',{name:sv.name})); }catch(_){} }
     aiRenderKeepScroll();
   }
   /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
   const AI_TPL=[
-    {e:'📅', ico:'cal', n:'План дня', q:'Склади мені план на сьогодні: що головне, що можна відкласти, і з чого почати просто зараз.'},
-    {e:'💰', ico:'cash', n:'Гроші тижня', q:'Підсумок моїх грошей за цей тиждень: скільки витратив, на що найбільше, і одна порада на наступний тиждень.'},
-    {e:'🎯', ico:'target', n:'Розбір цілі', q:'Розбери мою найважливішу ціль: де я зараз, що заважає, і який один наступний крок.'}
+    {e:'📅', ico:'cal', n:'aitpl.day.n', q:'aitpl.day.q'},
+    {e:'💰', ico:'cash', n:'aitpl.money.n', q:'aitpl.money.q'},
+    {e:'🎯', ico:'target', n:'aitpl.goal.n', q:'aitpl.goal.q'}
   ];
   function aiTplHTML(){
     if(aiMentorFk) return '';
-    return `<div class="ai-tpls" role="group" aria-label="Шаблони чатів">${AI_TPL.map((t,i)=>`<button type="button" data-tpl="${i}">${aiIco(t.ico,14)}<span>${esc(t.n)}</span></button>`).join('')}</div>`;
+    return `<div class="ai-tpls" role="group" aria-label="${i18n.t('aiv.tplAria')}">${AI_TPL.map((t,i)=>`<button type="button" data-tpl="${i}">${aiIco(t.ico,14)}<span>${esc(i18n.t(t.n))}</span></button>`).join('')}</div>`;
   }
   async function aiTplStart(i){
     const t=AI_TPL[i]; if(!t||aiBusy) return;
     const cur=aiThreadId&&aiThreads[aiThreadId];
     if(!(cur&&cur.fresh&&!aiChatMsgs.length)){ const id=await aiThreadNew();
-      if(id==='max'){ plToast('Вже '+AI_THREADS_MAX+' чатів — видали непотрібні'); return; }
-      if(!id){ plToast('Звіряюсь із хмарою — спробуй за мить'); return; } }
+      if(id==='max'){ plToast(i18n.t('aiv.max',{n:AI_THREADS_MAX})); return; }
+      if(!id){ plToast(i18n.t('aiv.syncing')); return; } }
     const e=aiThreads[aiThreadId]; if(!e) return;
-    const d=new Date(); e.name=t.n+' · '+d.toLocaleDateString('uk-UA',{day:'numeric',month:'short'}); e.emoji=t.e;
+    const d=new Date(); e.name=i18n.t(t.n)+' · '+i18n.fmtDate(d,{day:'numeric',month:'short'}); e.emoji=t.e;
     aiChatsAfterSwitch();
-    aiChatSend(t.q);
+    aiChatSend(i18n.t(t.q));
   }
   /* «Повторити» під збоєм: забираємо питання й помилку з розмови і шлемо те саме питання ще раз (вкладення, якщо були, треба прикріпити знову) */
   function aiErrRetry(i){
@@ -1299,8 +1299,8 @@
   }
   function aiChipsHTML(){
     return aiTplHTML()+`<div class="ai-chips">
-      ${Object.keys(AI_SKILLS).map(k=>`<button data-chip="/${k}">${aiIco(AI_SKILLS[k].ico,14)}<span>${esc(AI_SKILLS[k].t)}</span></button>`).join('')}
-      <button data-chip="Що зараз найважливіше зробити і чому саме це?">${aiIco('target',14)}<span>Що зараз важливо</span></button>
+      ${Object.keys(AI_SKILLS).map(k=>`<button data-chip="/${k}">${aiIco(AI_SKILLS[k].ico,14)}<span>${esc(i18n.t('aiskill.'+AI_SKILLS[k].ico))}</span></button>`).join('')}
+      <button data-chip="${esc(i18n.t('aiv.chipNowQ'))}">${aiIco('target',14)}<span>${i18n.t('aiv.chipNow')}</span></button>
     </div>`;
   }
   const AI_SVG={
@@ -1686,12 +1686,12 @@
       if(m.err){   // збій: рядок з іконкою + «Повторити» (лише під останнім) і «Увійти», якщо причина — вхід
         const last=mi===aiChatMsgs.length-1;
         return `<div class="ai-msg a ai-err" role="alert" data-mi="${mi}">${AI_EMO_ICO.warn}<span>${esc(m.content).replace(/\n/g,'<br>')}</span></div>`
-          +(last?`<div class="ai-msgact ai-erract">${m.err==='auth'?`<button type="button" data-aierr-login="1">Увійти</button>`:''}<button type="button" data-aierr-retry="${mi}">${AI_EMO_ICO.retry} Повторити</button></div>`:'');
+          +(last?`<div class="ai-msgact ai-erract">${m.err==='auth'?`<button type="button" data-aierr-login="1">${i18n.t('aiv.login')}</button>`:''}<button type="button" data-aierr-retry="${mi}">${AI_EMO_ICO.retry} ${i18n.t('aiv.retry')}</button></div>`:'');
       }
       const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
       const cnt=aiOpsCount(pr);
       let s=m.trace?aiTraceRowHTML(m.trace):'';
-      s+=`<div class="ai-msg a" data-mi="${mi}">${aiMD(pr.text)}`;
+      s+=`<div class="ai-msg a" data-mi="${mi}" data-i18n-skip="1">${aiMD(pr.text)}`;
       if(m.fcard&&typeof window.tdFolderCardHTML==='function') s+=window.tdFolderCardHTML(m.fcard);
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
