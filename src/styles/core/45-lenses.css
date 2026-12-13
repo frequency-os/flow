@@ -170,8 +170,14 @@
     .aiscr .ai-trust{display:none;}
     .aiscr .ai-cap{justify-content:center;text-align:center;}
   }
-  /* ноутбук, весь екран із розгорнутою колонкою: там уже є «＋ Новий чат» угорі колонки */
-  @media (min-width:1024px){ body.aiw-full .aiscr:not(.aicol-ic):not(.aicol-hid) .ai-newb{display:none;} }
+  /* ноутбук: «новий чат» уже є в колонці чатів (розгорнутій чи іконками) — ✎ у шапці лише коли колонку сховано.
+     У панелі збоку (≈380px) ✎ поруч із «Питати» й кнопками вигляду вивалював «⋯» за край і стискав імʼя до 22px (13.12.2026);
+     там же ховаємо підпис «Зміни» — лишається сам перемикач. */
+  @media (min-width:1024px){
+    .aiscr:not(.aicol-hid) .ai-newb{display:none;}
+    body:is(.aiw-side,.aiw-mini) .aiscr .ai-trust-l{display:none;}
+    body:is(.aiw-side,.aiw-mini) .aiscr .ai-cap .cap-pet{display:none;}   /* котик у вузькій шапці забирав місце в імені («AI Cor…») */
+  }
   /* ── пакет 2 «Ефекти» (09.12.2026): «думає…», кроки, курсор, «↧ У «…»» ── */
   @keyframes aiShim{0%{background-position:-220px 0}100%{background-position:220px 0}}
   @keyframes aiPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
