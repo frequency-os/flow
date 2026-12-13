@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 127 |
-| Рядків JS | 56305 |
+| Файлів JS | 131 |
+| Рядків JS | 56481 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12818 |
-| Сутностей верхнього рівня | 4383 |
+| Сутностей верхнього рівня | 4393 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -33,6 +33,9 @@
 | `src/scripts/40-pets-3d.js` | 297 | 0 |
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 863 | 0 |
+| `src/scripts/core/00-i18n.js` | 104 | 1 |
+| `src/scripts/core/00a-i18n-uk.js` | 12 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 10 | 0 |
 | `src/scripts/core/01-base.js` | 509 | 42 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -134,6 +137,7 @@
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 114 | 9 |
 | `tools/blockcheck.mjs` | 117 | 6 |
+| `tools/i18n-check.js` | 50 | 9 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/mcp-blocks.mjs` | 143 | 16 |
 | `tools/scriptcheck.js` | 98 | 12 |
@@ -342,6 +346,16 @@
 ### `src/scripts/41-theme-layer.js` — порожньо на верхньому рівні
 
 ### `src/scripts/42-voice-island.js` — порожньо на верхньому рівні
+
+### `src/scripts/core/00-i18n.js` — 1 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `window.i18n` | значення | `src/scripts/core/00-i18n.js:16` |
+
+### `src/scripts/core/00a-i18n-uk.js` — порожньо на верхньому рівні
+
+### `src/scripts/core/00b-i18n-en.js` — порожньо на верхньому рівні
 
 ### `src/scripts/core/01-base.js` — 42 сутностей
 
@@ -4785,6 +4799,20 @@
 | `reg` | обʼєкт | `tools/blockcheck.mjs:63` |
 | `catIds` | функція | `tools/blockcheck.mjs:79` |
 | `shopKeys` | обʼєкт | `tools/blockcheck.mjs:86` |
+
+### `tools/i18n-check.js` — 9 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `fs` | значення | `tools/i18n-check.js:6` |
+| `CORE` | значення | `tools/i18n-check.js:7` |
+| `bad` | масив | `tools/i18n-check.js:8` |
+| `sb` | обʼєкт | `tools/i18n-check.js:11` |
+| `i18n` | значення | `tools/i18n-check.js:18` |
+| `eq` | функція | `tools/i18n-check.js:22` |
+| `U` | функція | `tools/i18n-check.js:23` |
+| `L` | значення | `tools/i18n-check.js:37` |
+| `used` | обʼєкт | `tools/i18n-check.js:40` |
 
 ### `tools/make-icon.js` — 5 сутностей
 

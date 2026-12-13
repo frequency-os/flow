@@ -119,6 +119,9 @@ node tools/blockcheck.mjs || bad=$((bad+1))
 echo "13) Довідник блоків для конектора Claude (worker/frequency-mcp-worker.js — з того самого реєстру):"
 node tools/mcp-blocks.mjs || bad=$((bad+1))
 
+echo "14) Переклади (i18n: множина, ключі uk = en, кожен i18n.t('…') має запис):"
+node tools/i18n-check.js || bad=$((bad+1))
+
 echo "10) Робочі копії (git worktree) — нагадування, перевірку не валить:"
 # Старі копії тримають старий код: сесія чи прев'ю звідти показують «не ту» програму.
 python3 tools/tidy.py --quiet || echo "   (не вдалось порахувати копії — пропущено)"
