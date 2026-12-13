@@ -201,6 +201,7 @@
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
       <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі AI Core" title="Потягни, щоб змінити ширину"></div>
+      <aside class="ai-widgets" id="aiWidgets" aria-label="Віджети"></aside>
       <div class="ai-head" id="aiHead"></div>
       <div class="ai-body" id="aiChatBody"></div>
       <div class="ai-dock">
@@ -282,6 +283,7 @@
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=covers; }
     aiDotShow(aiWinDot&&aiWide());
     if(aiWinDot&&aiWide()) aiDotPlace();   // ширина вікна змінилась — котик міг посунутись
+    try{ aiWdSync(); }catch(e){ console.error('aiWdSync',e); }   // режим чи ширина змінились — права панель могла з'явитись чи зникнути
   }
   function aiWinSet(m){
     if(!AIW_MODES.includes(m)) return;
@@ -332,6 +334,72 @@
       window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
     };
   }
+  /* ── Права панель віджетів (пакет 3 «віджети в AI Core», 13.12.2026) ──
+     Лише ноутбук (≥1024) і режим «на весь екран»: розмова посередині, картки, які показала модель (m.widgets, інструмент show),
+     — праворуч, вкладками. Панелі нема, доки нічого не показано: порожнього вікна не буває.
+     Два вигляди: «Текст + віджети» (за замовчуванням) і «Лише текст» (✕ в панелі): тоді картки лишаються в розмові,
+     а під ними зʼявляється «Показувати справа». Вигляд — на цьому пристрої (localStorage ai_wd_pane), у хмару не йде;
+     даних панель не чіпає: картки живі й лише читають, як і в розмові. */
+  const AIWD_NAMES={day:['День','Day'],wallet:['Гаманець','Wallet'],goals:['Цілі','Goals'],path:['Шлях','Path']};
+  let aiWdOn=true, aiWdActive='', aiWdSig='', aiWdLastOk=null;
+  try{ aiWdOn=localStorage.getItem('ai_wd_pane')!=='off'; }catch(_){}
+  function aiWdSave(){ try{ localStorage.setItem('ai_wd_pane',aiWdOn?'on':'off'); }catch(_){} }
+  const aiWdFull=()=>aiWide()&&!aiWinDot&&aiWinMode==='full';   // де панель взагалі можлива
+  const aiWdPaneOK=()=>aiWdFull()&&aiWdOn;
+  function aiWidgetHTML(w){
+    try{
+      if(w.kind==='folder'&&typeof window.tdFolderCardHTML==='function') return window.tdFolderCardHTML(w.key);
+      if(w.kind==='goals'&&typeof window.tdGoalsCardHTML==='function') return window.tdGoalsCardHTML();
+      if(w.kind==='day'&&typeof window.tdDayCardHTML==='function') return window.tdDayCardHTML();
+      if(w.kind==='wallet'&&typeof window.tdWalletCardHTML==='function') return window.tdWalletCardHTML();
+      if(w.kind==='path'&&typeof window.tdPathCardHTML==='function') return window.tdPathCardHTML();
+    }catch(e){ console.error('widget',e); }
+    return '';
+  }
+  // унікальні картки розмови; показана знову стає найновішою
+  function aiWdList(){
+    const order=[], map={};
+    aiChatMsgs.forEach(m=>(m.widgets||[]).forEach(w=>{
+      const id=w.kind+(w.key?':'+w.key:''), i=order.indexOf(id); if(i>=0) order.splice(i,1);
+      order.push(id); map[id]=Object.assign({id},w);
+    }));
+    return order.map(id=>map[id]);
+  }
+  const aiWdOpenNow=()=>aiWdPaneOK()&&aiWdList().length>0;
+  function aiWdName(w){
+    const en=(typeof flowLang==='function'&&flowLang()==='en');
+    if(w.kind==='folder'){ try{ return String(folders[w.key].name||'').slice(0,18)||'…'; }catch(_){ return '…'; } }
+    return (AIWD_NAMES[w.kind]||[w.kind,w.kind])[en?1:0];
+  }
+  function aiWdRender(){
+    const scr=document.getElementById('aiScr'), el=document.getElementById('aiWidgets'); if(!scr||!el) return;
+    const list=aiWdList(), open=aiWdPaneOK()&&list.length>0;
+    scr.classList.toggle('aiwd-on',open);
+    if(!open){ el.innerHTML=''; aiWdSig=''; return; }
+    const sig=list.map(w=>w.id).join('|');
+    if(sig!==aiWdSig){ aiWdSig=sig; aiWdActive=list[list.length-1].id; }   // зʼявилась нова картка — одразу її вкладка
+    if(!list.some(w=>w.id===aiWdActive)) aiWdActive=list[list.length-1].id;
+    const cur=list.find(w=>w.id===aiWdActive), en=(typeof flowLang==='function'&&flowLang()==='en');
+    const keep=el.querySelector('.aiwd-b'), top=keep?keep.scrollTop:0;
+    el.innerHTML=`<div class="aiwd-h"><div class="aiwd-tabs" role="tablist" aria-label="${en?'Widgets':'Віджети'}">${list.map(w=>`<button type="button" role="tab" class="${w.id===aiWdActive?'on':''}" aria-selected="${w.id===aiWdActive}" data-aiwd="${esc(w.id)}">${esc(aiWdName(w))}</button>`).join('')}</div>`+
+      `<button type="button" class="aiwd-x" data-aiwd-x="1" title="${en?'Text only':'Лише текст'}" aria-label="${en?'Text only: hide the side panel':'Лише текст: сховати панель справа'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`+
+      `<div class="aiwd-b" role="tabpanel">${cur?aiWidgetHTML(cur):''}</div>`;
+    const nb=el.querySelector('.aiwd-b'); if(nb&&top) nb.scrollTop=top;
+  }
+  // режим чи ширина вікна змінились: панель могла з'явитись чи зникнути — картки переїжджають між розмовою й панеллю
+  function aiWdSync(){
+    const ok=aiWdPaneOK();
+    aiWdRender();
+    if(aiWdLastOk!==null&&ok!==aiWdLastOk&&aiChatMsgs.length&&document.getElementById('aiChatBody')) aiRenderBody();
+    aiWdLastOk=ok;
+  }
+  document.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target:null; if(!t) return;
+    const tab=t.closest('[data-aiwd]');
+    if(tab){ aiWdActive=tab.getAttribute('data-aiwd'); aiWdRender(); return; }
+    if(t.closest('[data-aiwd-x]')){ aiWdOn=false; aiWdSave(); aiRenderBody(); return; }
+    if(t.closest('[data-aiwd-on]')){ aiWdOn=true; aiWdSave(); aiRenderBody(); }
+  });
   try{ window.addEventListener('resize',()=>{ if(document.getElementById('aiScr')) aiWinApply(); }); }catch(_){}
   /* клавіші (ноутбук): ⌘K / Ctrl+K — пошук у чатах, ⌘⇧O / Ctrl+Shift+O — новий чат, Esc — закрити розгорнутий список.
      За e.code, а не e.key: на українській розкладці K — це «л» */
@@ -1442,6 +1510,8 @@
   function aiRenderBody(){
     const el=document.getElementById('aiChatBody'); if(!el) return;
     el.className='ai-body v-uni';
+    aiWdRender();   // права панель віджетів (лише ноутбук) — разом із розмовою
+    const wdSide=aiWdOpenNow();   // картки в панелі справа — тоді в розмові їх не дублюємо
     // ментор папки: смуга зверху; порожня розмова — привітання ментора, а не лінзи «Сьогодні»
     if(aiMentorFk){
       if(!aiChatMsgs.length&&!aiBusy){ el.innerHTML=aiMentorBarHTML()+aiMentorEmptyHTML(); aiMentorBind(el); return; }
@@ -1491,13 +1561,11 @@
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
       if(m.wcard&&typeof window.tdWalletCardHTML==='function') s+=window.tdWalletCardHTML(); // картка гаманця
       // картки, які показала модель інструментом show (12-ai-agent.js) — ті самі жива-картки, лише за рішенням моделі
-      if(m.widgets) s+=m.widgets.map(w=>{ try{
-        if(w.kind==='folder'&&typeof window.tdFolderCardHTML==='function') return window.tdFolderCardHTML(w.key);
-        if(w.kind==='goals'&&typeof window.tdGoalsCardHTML==='function') return window.tdGoalsCardHTML();
-        if(w.kind==='day'&&typeof window.tdDayCardHTML==='function') return window.tdDayCardHTML();
-        if(w.kind==='wallet'&&typeof window.tdWalletCardHTML==='function') return window.tdWalletCardHTML();
-        if(w.kind==='path'&&typeof window.tdPathCardHTML==='function') return window.tdPathCardHTML();
-      }catch(e){ console.error('widget',e); } return ''; }).join('');
+      if(m.widgets&&!wdSide){
+        s+=m.widgets.map(aiWidgetHTML).join('');
+        // «Лише текст» на ноутбуці: підказка, як повернути панель справа (лише під останньою відповіддю з картками)
+        if(aiWdFull()&&!aiWdOn&&mi===aiChatMsgs.map(x=>x.widgets?1:0).lastIndexOf(1)) s+=`<button type="button" class="aiwd-on-chip" data-aiwd-on="1">⇥ ${(typeof flowLang==='function'&&flowLang()==='en')?'Show widgets on the right':'Показувати віджети справа'}</button>`;
+      }
       if(cnt&&m.applied&&mi!==lastOpsIdx) s+=`<span class="ai-done">✓ застосовано (${cnt})</span>`;
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
