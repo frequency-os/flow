@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 127 |
-| Рядків JS | 56039 |
+| Рядків JS | 56064 |
 | Файлів CSS | 62 |
 | Рядків CSS | 12691 |
-| Сутностей верхнього рівня | 4365 |
+| Сутностей верхнього рівня | 4366 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -115,7 +115,7 @@
 | `src/scripts/core/79-capacity.js` | 132 | 18 |
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
 | `src/scripts/core/81-timeline.js` | 67 | 8 |
-| `src/scripts/core/82-start-core.js` | 259 | 36 |
+| `src/scripts/core/82-start-core.js` | 284 | 37 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
@@ -4243,7 +4243,7 @@
 | `tlConflict` | функція | `src/scripts/core/81-timeline.js:25` |
 | `window.tlConflict` | значення | `src/scripts/core/81-timeline.js:67` |
 
-### `src/scripts/core/82-start-core.js` — 36 сутностей
+### `src/scripts/core/82-start-core.js` — 37 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4269,20 +4269,21 @@
 | `scsParse` | функція | `src/scripts/core/82-start-core.js:116` |
 | `scsFmt` | функція | `src/scripts/core/82-start-core.js:139` |
 | `scsGuest` | функція | `src/scripts/core/82-start-core.js:140` |
-| `scsIntent` | функція | `src/scripts/core/82-start-core.js:143` |
-| `window.scsIntent` | значення | `src/scripts/core/82-start-core.js:167` |
-| `window.scsAfter` | функція | `src/scripts/core/82-start-core.js:169` |
-| `scsMarkDone` | функція | `src/scripts/core/82-start-core.js:174` |
-| `window.scsActionsHTML` | функція | `src/scripts/core/82-start-core.js:177` |
-| `scsToday` | функція | `src/scripts/core/82-start-core.js:186` |
-| `scsRowsHTML` | функція | `src/scripts/core/82-start-core.js:195` |
-| `window.scsPaneOn` | функція | `src/scripts/core/82-start-core.js:204` |
-| `window.scsPaneHTML` | функція | `src/scripts/core/82-start-core.js:205` |
-| `scsInOpen` | значення | `src/scripts/core/82-start-core.js:210` |
-| `window.scsInlineHTML` | функція | `src/scripts/core/82-start-core.js:211` |
-| `scsDeepLink` | функція | `src/scripts/core/82-start-core.js:230` |
-| `scsAutoOpen` | функція | `src/scripts/core/82-start-core.js:239` |
-| `scsBoot` | функція | `src/scripts/core/82-start-core.js:246` |
+| `scsPickCur` | функція | `src/scripts/core/82-start-core.js:145` |
+| `scsIntent` | функція | `src/scripts/core/82-start-core.js:161` |
+| `window.scsIntent` | значення | `src/scripts/core/82-start-core.js:192` |
+| `window.scsAfter` | функція | `src/scripts/core/82-start-core.js:194` |
+| `scsMarkDone` | функція | `src/scripts/core/82-start-core.js:199` |
+| `window.scsActionsHTML` | функція | `src/scripts/core/82-start-core.js:202` |
+| `scsToday` | функція | `src/scripts/core/82-start-core.js:211` |
+| `scsRowsHTML` | функція | `src/scripts/core/82-start-core.js:220` |
+| `window.scsPaneOn` | функція | `src/scripts/core/82-start-core.js:229` |
+| `window.scsPaneHTML` | функція | `src/scripts/core/82-start-core.js:230` |
+| `scsInOpen` | значення | `src/scripts/core/82-start-core.js:235` |
+| `window.scsInlineHTML` | функція | `src/scripts/core/82-start-core.js:236` |
+| `scsDeepLink` | функція | `src/scripts/core/82-start-core.js:255` |
+| `scsAutoOpen` | функція | `src/scripts/core/82-start-core.js:264` |
+| `scsBoot` | функція | `src/scripts/core/82-start-core.js:271` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 

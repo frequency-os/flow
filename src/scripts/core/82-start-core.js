@@ -139,23 +139,48 @@
   const scsFmt=n=>{ const v=Math.round((+n||0)*100)/100; return v.toLocaleString('uk-UA',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' '+curSym(); };
   const scsGuest=()=>!window.FLOW_NATIVE&&typeof window.sbSignInGoogle==='function'&&!(window.sbUser&&window.sbUser());
 
+  /* Валюта першого запису. Лише коли Гаманець порожній (ні справжніх записів, ні грошей у конвертах) і людина ще не вибирала.
+     true/'guest' — тепер головна = code ('guest': гість у вебі, вибір лише в localStorage без prefSet, бо хмарну валюту акаунта
+     гість перебити не вправі); false — не можна (відмова); null — людина скасувала. */
+  async function scsPickCur(code){
+    try{
+      if(!CUR_LIST[code]) return false;
+      const guest=scsGuest();
+      if(!guest&&curLocked()) return false;
+      if((finOps||[]).some(o=>o&&!String(o.id||'').startsWith('start_'))||(envelopes||[]).some(e=>e&&envSaved(e)>0)) return false;
+      if(scsLS('main_cur')) return false;   // валюту вже обрано свідомо
+      const sy=CUR_LIST[code].s;
+      const ok=await aiToolConfirm(scsT('Гаманець ще порожній. Вести його в '+sy+'?','The wallet is still empty. Keep it in '+sy+'?'),
+        {title:scsT('💶 Валюта Гаманця','💶 Wallet currency'), okLabel:scsT('Так, у '+sy,'Yes, '+sy), cancelLabel:scsT('Скасувати','Cancel')});
+      if(!ok) return null;
+      if(guest){ scsLS('main_cur',code); return mainCur()===code?'guest':false; }
+      setMainCur(code); return mainCur()===code;
+    }catch(e){ console.error('scsPickCur',e); return false; }
+  }
   /* Повертає null (не наше) або async-роботу → {text, ok?, scs?}. Нічого не пише сама: пише flowToolFinance після «Підтвердити». */
   function scsIntent(q){
     const p=scsParse(q); if(!p) return null;
     return async()=>{
       if((typeof window.sbDataTrusted==='function'&&!window.sbDataTrusted())||(window.storeKeyReady&&!window.storeKeyReady('fin_ops')))
         return {text:scsT('Гаманець ще звіряється з хмарою — нічого не записано. Спробуй за хвилину.','The wallet is still syncing — nothing was saved. Try again in a minute.')};
-      const main=mainCur();
+      let main=mainCur(), stamp='';
       if(p.cur&&p.cur!==main){
         const sy=curSym(main);
-        return {text:scsT('Гаманець зараз веде облік у '+sy+', тож суму в іншій валюті не записую. Напиши її в '+sy+' — наприклад: «'+scsExample()+'». Нічого не записано.',
+        const pick=await scsPickCur(p.cur);   // порожній Гаманець: питаємо один раз, чи вести його в цій валюті
+        if(pick===null) return {text:scsT('Скасовано. Валюту Гаманця не змінено, нічого не записано.','Cancelled. The wallet currency is unchanged, nothing was saved.')};
+        if(pick===false) return {text:scsT('Гаманець зараз веде облік у '+sy+', тож суму в іншій валюті не записую. Напиши її в '+sy+' — наприклад: «'+scsExample()+'». Нічого не записано.',
                           'The wallet is kept in '+sy+', so I do not save an amount in another currency. Write it in '+sy+' — for example: “'+scsExample()+'”. Nothing was saved.')};
+        stamp=pick;   // 'guest' — вибір лише на пристрої: запис позначимо валютою явно
+        main=mainCur();
       }
       const before=new Set((finOps||[]).map(o=>o&&o.id));
       const r=await flowToolFinance({action:'add_expense',amount:p.amount,label:p.label});   // картка «Кава · 4 €»; запис — лише після «Підтвердити»
       if(/^людина скасувала/.test(String(r))) return {text:scsT('Скасовано. Нічого не записано.','Cancelled. Nothing was saved.')};
       const op=(finOps||[]).find(o=>o&&!before.has(o.id)&&o.type==='out'&&Math.abs((+o.amount||0)-p.amount)<0.005);
       if(!op) return {text:scsT('Не вдалося записати. Нічого не змінено.','Could not save. Nothing was changed.')+(String(r).startsWith('⚠️')?' '+String(r).replace(/^⚠️\s*/,''):'')};
+      /* Гостьовий вибір валюти живе лише на цьому пристрої (у хмару не пишемо). Після входу валюту акаунта поверне prefCatchup,
+         тож запис несе свою валюту явно: у валюті акаунта він збігається, в іншій — стає окремим балансом, а не мовчки «4 ₴» */
+      if(stamp==='guest'&&!op.cur){ op.cur=p.cur; try{ saveFinOps(); }catch(_){} }
       // «записано» лише коли запис справді лежить у сховищі, а не тільки в памʼяті
       let stored=false;
       try{ const g=await window.storage.get('fin_ops'); stored=!!(g&&g.value&&String(g.value).indexOf(String(op.id))>=0); }catch(_){ stored=false; }
