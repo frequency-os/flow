@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 126 |
-| Рядків JS | 55776 |
-| Файлів CSS | 61 |
-| Рядків CSS | 12634 |
-| Сутностей верхнього рівня | 4328 |
+| Файлів JS | 127 |
+| Рядків JS | 56039 |
+| Файлів CSS | 62 |
+| Рядків CSS | 12691 |
+| Сутностей верхнього рівня | 4365 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -44,7 +44,7 @@
 | `src/scripts/core/09-goals.js` | 808 | 34 |
 | `src/scripts/core/10-planner.js` | 352 | 34 |
 | `src/scripts/core/11-ai-flow.js` | 869 | 108 |
-| `src/scripts/core/12-ai-agent.js` | 2963 | 135 |
+| `src/scripts/core/12-ai-agent.js` | 2965 | 135 |
 | `src/scripts/core/13-pets.js` | 268 | 26 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
@@ -87,7 +87,7 @@
 | `src/scripts/core/51-money-reset.js` | 149 | 16 |
 | `src/scripts/core/52-fresh-start.js` | 235 | 32 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
-| `src/scripts/core/54-intro.js` | 131 | 13 |
+| `src/scripts/core/54-intro.js` | 132 | 13 |
 | `src/scripts/core/54-links.js` | 294 | 31 |
 | `src/scripts/core/55-focus.js` | 408 | 45 |
 | `src/scripts/core/57-core.js` | 179 | 17 |
@@ -104,7 +104,7 @@
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
-| `src/scripts/core/71-lenses.js` | 388 | 38 |
+| `src/scripts/core/71-lenses.js` | 389 | 39 |
 | `src/scripts/core/72-rit-finish.js` | 106 | 9 |
 | `src/scripts/core/73-rit-media.js` | 103 | 4 |
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
@@ -115,6 +115,7 @@
 | `src/scripts/core/79-capacity.js` | 132 | 18 |
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
 | `src/scripts/core/81-timeline.js` | 67 | 8 |
+| `src/scripts/core/82-start-core.js` | 259 | 36 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
@@ -216,6 +217,7 @@
 | `src/styles/core/53-voice-capsule.css` | 42 | 0 |
 | `src/styles/core/54-ds-block.css` | 124 | 1 |
 | `src/styles/core/54-timeline.css` | 70 | 0 |
+| `src/styles/core/55-start-core.css` | 57 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 
@@ -1358,53 +1360,53 @@
 | `flowToolOpEdit` | функція | `src/scripts/core/12-ai-agent.js:1763` |
 | `aiUndoFinEdit` | функція | `src/scripts/core/12-ai-agent.js:1832` |
 | `flowToolFinance` | функція | `src/scripts/core/12-ai-agent.js:1848` |
-| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:2002` |
-| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:2060` |
-| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:2081` |
-| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:2107` |
-| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:2116` |
-| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:2191` |
-| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:2192` |
-| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:2199` |
-| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:2204` |
-| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:2209` |
-| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:2220` |
-| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:2238` |
-| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:2244` |
-| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:2320` |
-| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:2332` |
-| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:2333` |
-| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:2334` |
-| `aiTurnShows` | масив | `src/scripts/core/12-ai-agent.js:2335` |
-| `flowToolShow` | функція | `src/scripts/core/12-ai-agent.js:2338` |
-| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:2357` |
-| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:2380` |
-| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:2390` |
-| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:2391` |
-| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:2396` |
-| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2478` |
-| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2486` |
-| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2506` |
-| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2550` |
-| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2554` |
-| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2585` |
-| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2590` |
-| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2600` |
-| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2601` |
-| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2611` |
-| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2612` |
-| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2614` |
-| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2626` |
-| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2640` |
-| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2647` |
-| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2654` |
-| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2674` |
-| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2682` |
-| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2700` |
-| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2723` |
-| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2813` |
-| `aiUndoGoalDone` | функція | `src/scripts/core/12-ai-agent.js:2830` |
-| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2841` |
+| `flowToolDiary` | функція | `src/scripts/core/12-ai-agent.js:2004` |
+| `flowToolPatterns` | функція | `src/scripts/core/12-ai-agent.js:2062` |
+| `flowToolMemory` | функція | `src/scripts/core/12-ai-agent.js:2083` |
+| `aiMemGate` | функція | `src/scripts/core/12-ai-agent.js:2109` |
+| `flowToolFolders` | функція | `src/scripts/core/12-ai-agent.js:2118` |
+| `AI_MAIN_RE` | значення | `src/scripts/core/12-ai-agent.js:2193` |
+| `aiPickModel` | функція | `src/scripts/core/12-ai-agent.js:2194` |
+| `aiCacheMin` | функція | `src/scripts/core/12-ai-agent.js:2201` |
+| `aiTokEst` | функція | `src/scripts/core/12-ai-agent.js:2206` |
+| `aiCacheTail` | функція | `src/scripts/core/12-ai-agent.js:2211` |
+| `aiUsageAdd` | функція | `src/scripts/core/12-ai-agent.js:2222` |
+| `aiUsageFromReply` | функція | `src/scripts/core/12-ai-agent.js:2240` |
+| `aiCallRaw` | функція | `src/scripts/core/12-ai-agent.js:2246` |
+| `aiToolIsWrite` | функція | `src/scripts/core/12-ai-agent.js:2322` |
+| `AI_WRITE_LIMIT` | значення | `src/scripts/core/12-ai-agent.js:2334` |
+| `aiTurnWrites` | значення | `src/scripts/core/12-ai-agent.js:2335` |
+| `aiTurnDone` | масив | `src/scripts/core/12-ai-agent.js:2336` |
+| `aiTurnShows` | масив | `src/scripts/core/12-ai-agent.js:2337` |
+| `flowToolShow` | функція | `src/scripts/core/12-ai-agent.js:2340` |
+| `aiDoneLine` | функція | `src/scripts/core/12-ai-agent.js:2359` |
+| `aiToolWriteCost` | функція | `src/scripts/core/12-ai-agent.js:2382` |
+| `AI_TOOL_OUT_MAX` | обʼєкт | `src/scripts/core/12-ai-agent.js:2392` |
+| `aiToolOut` | функція | `src/scripts/core/12-ai-agent.js:2393` |
+| `aiAgentTurn` | функція | `src/scripts/core/12-ai-agent.js:2398` |
+| `aiFinMonthNet` | функція | `src/scripts/core/12-ai-agent.js:2480` |
+| `aiFinCtx` | функція | `src/scripts/core/12-ai-agent.js:2488` |
+| `aiCtx` | функція | `src/scripts/core/12-ai-agent.js:2508` |
+| `aiFindGoal` | функція | `src/scripts/core/12-ai-agent.js:2552` |
+| `aiParseBlocks` | функція | `src/scripts/core/12-ai-agent.js:2556` |
+| `aiOpsCount` | функція | `src/scripts/core/12-ai-agent.js:2587` |
+| `aiStreamText` | функція | `src/scripts/core/12-ai-agent.js:2592` |
+| `aiOpDs` | функція | `src/scripts/core/12-ai-agent.js:2602` |
+| `aiOpMatches` | функція | `src/scripts/core/12-ai-agent.js:2603` |
+| `aiOpBlock` | функція | `src/scripts/core/12-ai-agent.js:2613` |
+| `aiFindBlockByT` | функція | `src/scripts/core/12-ai-agent.js:2614` |
+| `aiOpWarn` | функція | `src/scripts/core/12-ai-agent.js:2616` |
+| `aiResolveOps` | функція | `src/scripts/core/12-ai-agent.js:2628` |
+| `aiMissText` | функція | `src/scripts/core/12-ai-agent.js:2642` |
+| `aiOpRow` | функція | `src/scripts/core/12-ai-agent.js:2649` |
+| `aiGateOps` | функція | `src/scripts/core/12-ai-agent.js:2656` |
+| `aiFindFolderKey` | функція | `src/scripts/core/12-ai-agent.js:2676` |
+| `aiBuildPageBlock` | функція | `src/scripts/core/12-ai-agent.js:2684` |
+| `aiApplyPages` | функція | `src/scripts/core/12-ai-agent.js:2702` |
+| `aiApplyActions` | функція | `src/scripts/core/12-ai-agent.js:2725` |
+| `aiCommit` | функція | `src/scripts/core/12-ai-agent.js:2815` |
+| `aiUndoGoalDone` | функція | `src/scripts/core/12-ai-agent.js:2832` |
+| `aiUndo` | функція | `src/scripts/core/12-ai-agent.js:2843` |
 
 ### `src/scripts/core/13-pets.js` — 26 сутностей
 
@@ -3292,14 +3294,14 @@
 | `inSeen` | функція | `src/scripts/core/54-intro.js:14` |
 | `inMark` | функція | `src/scripts/core/54-intro.js:15` |
 | `introMaybe` | функція | `src/scripts/core/54-intro.js:17` |
-| `IN_T` | обʼєкт | `src/scripts/core/54-intro.js:22` |
-| `inT` | функція | `src/scripts/core/54-intro.js:54` |
-| `inPh` | функція | `src/scripts/core/54-intro.js:55` |
-| `inTime` | масив | `src/scripts/core/54-intro.js:56` |
-| `inSlides` | функція | `src/scripts/core/54-intro.js:57` |
-| `inOpen` | функція | `src/scripts/core/54-intro.js:86` |
-| `introRefresh` | функція | `src/scripts/core/54-intro.js:121` |
-| `window.introOpen` | функція | `src/scripts/core/54-intro.js:130` |
+| `IN_T` | обʼєкт | `src/scripts/core/54-intro.js:23` |
+| `inT` | функція | `src/scripts/core/54-intro.js:55` |
+| `inPh` | функція | `src/scripts/core/54-intro.js:56` |
+| `inTime` | масив | `src/scripts/core/54-intro.js:57` |
+| `inSlides` | функція | `src/scripts/core/54-intro.js:58` |
+| `inOpen` | функція | `src/scripts/core/54-intro.js:87` |
+| `introRefresh` | функція | `src/scripts/core/54-intro.js:122` |
+| `window.introOpen` | функція | `src/scripts/core/54-intro.js:131` |
 
 ### `src/scripts/core/54-links.js` — 31 сутностей
 
@@ -3988,7 +3990,7 @@
 | `wishObsLibrary` | функція | `src/scripts/core/70-wish-path.js:154` |
 | `window.wishObsLibrary` | значення | `src/scripts/core/70-wish-path.js:199` |
 
-### `src/scripts/core/71-lenses.js` — 38 сутностей
+### `src/scripts/core/71-lenses.js` — 39 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4022,14 +4024,15 @@
 | `tdDayItems` | функція | `src/scripts/core/71-lenses.js:249` |
 | `tdDayCardHTML` | функція | `src/scripts/core/71-lenses.js:257` |
 | `window.tdDayCardHTML` | значення | `src/scripts/core/71-lenses.js:278` |
-| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:280` |
-| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:301` |
-| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:308` |
-| `tdPathState` | функція | `src/scripts/core/71-lenses.js:309` |
-| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:325` |
-| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:347` |
-| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:376` |
-| `tdSoon` | функція | `src/scripts/core/71-lenses.js:382` |
+| `window.tdDayItems` | значення | `src/scripts/core/71-lenses.js:279` |
+| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:281` |
+| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:302` |
+| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:309` |
+| `tdPathState` | функція | `src/scripts/core/71-lenses.js:310` |
+| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:326` |
+| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:348` |
+| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:377` |
+| `tdSoon` | функція | `src/scripts/core/71-lenses.js:383` |
 
 ### `src/scripts/core/72-rit-finish.js` — 9 сутностей
 
@@ -4239,6 +4242,47 @@
 | `tlOpen` | значення | `src/scripts/core/81-timeline.js:24` |
 | `tlConflict` | функція | `src/scripts/core/81-timeline.js:25` |
 | `window.tlConflict` | значення | `src/scripts/core/81-timeline.js:67` |
+
+### `src/scripts/core/82-start-core.js` — 36 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `SCS_DONE` | значення | `src/scripts/core/82-start-core.js:15` |
+| `scsT` | функція | `src/scripts/core/82-start-core.js:16` |
+| `scsLS` | функція | `src/scripts/core/82-start-core.js:17` |
+| `scsDone` | функція | `src/scripts/core/82-start-core.js:18` |
+| `scsTrusted` | функція | `src/scripts/core/82-start-core.js:21` |
+| `scsHasData` | функція | `src/scripts/core/82-start-core.js:29` |
+| `scsFirstRun` | функція | `src/scripts/core/82-start-core.js:39` |
+| `scsGaveUp` | значення | `src/scripts/core/82-start-core.js:40` |
+| `scsWaiting` | функція | `src/scripts/core/82-start-core.js:41` |
+| `window.scsFirstRun` | значення | `src/scripts/core/82-start-core.js:42` |
+| `SCS_DLG` | обʼєкт | `src/scripts/core/82-start-core.js:45` |
+| `scsExample` | функція | `src/scripts/core/82-start-core.js:54` |
+| `scsStartDialog` | функція | `src/scripts/core/82-start-core.js:59` |
+| `scsChipsHTML` | функція | `src/scripts/core/82-start-core.js:70` |
+| `scsWelcome` | функція | `src/scripts/core/82-start-core.js:74` |
+| `window.scsWelcome` | значення | `src/scripts/core/82-start-core.js:97` |
+| `SCS_CUR` | масив | `src/scripts/core/82-start-core.js:100` |
+| `scsCurCode` | функція | `src/scripts/core/82-start-core.js:104` |
+| `scsLabel` | функція | `src/scripts/core/82-start-core.js:106` |
+| `scsParse` | функція | `src/scripts/core/82-start-core.js:116` |
+| `scsFmt` | функція | `src/scripts/core/82-start-core.js:139` |
+| `scsGuest` | функція | `src/scripts/core/82-start-core.js:140` |
+| `scsIntent` | функція | `src/scripts/core/82-start-core.js:143` |
+| `window.scsIntent` | значення | `src/scripts/core/82-start-core.js:167` |
+| `window.scsAfter` | функція | `src/scripts/core/82-start-core.js:169` |
+| `scsMarkDone` | функція | `src/scripts/core/82-start-core.js:174` |
+| `window.scsActionsHTML` | функція | `src/scripts/core/82-start-core.js:177` |
+| `scsToday` | функція | `src/scripts/core/82-start-core.js:186` |
+| `scsRowsHTML` | функція | `src/scripts/core/82-start-core.js:195` |
+| `window.scsPaneOn` | функція | `src/scripts/core/82-start-core.js:204` |
+| `window.scsPaneHTML` | функція | `src/scripts/core/82-start-core.js:205` |
+| `scsInOpen` | значення | `src/scripts/core/82-start-core.js:210` |
+| `window.scsInlineHTML` | функція | `src/scripts/core/82-start-core.js:211` |
+| `scsDeepLink` | функція | `src/scripts/core/82-start-core.js:230` |
+| `scsAutoOpen` | функція | `src/scripts/core/82-start-core.js:239` |
+| `scsBoot` | функція | `src/scripts/core/82-start-core.js:246` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
