@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-13-1735-754ad38';
+  var BUILD='2026-12-13-1807-9fe0ca4';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10583,6 +10583,44 @@ button.scs-row{cursor:pointer;}
 /* на ноутбуці в режимі «на весь екран» «Сьогодні» живе справа — зверху її не дублюємо */
 .aiscr.scs-pane .scs-in{display:none;}
 @media (prefers-reduced-motion:reduce){ .scs-in summary::after{transition:none;} }
+/* AI Core · напрямок Б «Щільні» (13.12.2026, обрано на макеті): заповнені глифи в плитках, чіпи й картки без рамок на --card,
+   твоє повідомлення — інверсія (--accent-fill), поле вводу й шапка — на --card. Чорно-біла система, жодних кольорів.
+   Усе під .aid (ставить aiChatSheet): прибрати клас — повернеться попередній вигляд. Лише вигляд, даних не торкається. */
+
+/* шапка (телефон): плитка на --card замість рамки; Спарк більший */
+@media (max-width:1023px){
+  html:root .aiscr.aid .ai-head{border:0;background:var(--card);}
+}
+html:root .aiscr.aid #aiCapPet .cap-pet{width:44px !important;height:44px !important;}
+html:root .aiscr.aid #aiCapPet .cap-pet svg{width:100%;height:100%;}
+
+/* повідомлення людини — інверсна «бульбашка» */
+html:root .aiscr.aid .ai-msg.u{background:var(--accent-fill);color:var(--on-accent,#fff);border:0;box-shadow:none;}
+
+/* поле вводу: плитка на --card, без рамки; фокус — тонке кільце */
+html:root .aiscr.aid .ai-in{border:0;background:var(--card);}
+html:root .aiscr.aid .ai-in:focus-within{box-shadow:0 0 0 1.5px var(--text);}
+html:root .aiscr.aid.scs-first .ai-in{box-shadow:none;}
+html:root .aiscr.aid.scs-first .ai-in:focus-within{box-shadow:0 0 0 1.5px var(--text);}
+
+/* чіпи й шаблони: щільні плитки з глифом у чорній (білій у темній) плитці */
+html:root .aiscr.aid :is(.ai-chips,.ai-tpls) button{background:var(--card);border:0;border-radius:16px;min-height:48px;padding:0 16px 0 8px;color:var(--text);font-weight:700;gap:10px;}
+html:root .aiscr.aid :is(.ai-chips,.ai-tpls) button>svg:first-child{width:32px;height:32px;padding:8px;box-sizing:border-box;border-radius:10px;background:var(--accent-fill);color:var(--on-accent,#fff);opacity:1;flex:none;}
+html:root .aiscr.aid :is(.ai-chips,.ai-tpls) button:active{transform:scale(.97);}
+
+/* дії під відповіддю («В папку», «Повторити») і «N кроків»: глиф у світлій плитці */
+html:root .aiscr.aid .ai-msgact button{color:var(--text);gap:10px;}
+html:root .aiscr.aid .ai-msgact button .ai-ico{width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--card);margin-right:0;}
+html:root .aiscr.aid .ai-tracerow .ai-trx{gap:8px;}
+html:root .aiscr.aid .ai-tracerow .ai-trx .ai-ico{width:24px;height:24px;padding:5px;box-sizing:border-box;border-radius:8px;background:var(--accent-fill);color:var(--on-accent,#fff);vertical-align:middle;}
+html:root .aiscr.aid .ai-msg.ai-err .ai-ico{width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--card);color:var(--text);margin-top:0;}
+
+/* картки віджетів: без рамок, на --card, більший радіус */
+html:root .aiscr.aid .td-fcard{border:0;border-radius:22px;}
+html:root .aiscr.aid .td-dcard .td-fc-warn{background:var(--bg);border:0;}
+html:root .aiscr.aid .td-dcard .td-fc-row{border-bottom-color:var(--hair-2,var(--line));}
+html:root .aiscr.aid .td-dcard .td-fc-acts button{background:var(--bg);border:0;}
+html:root .aiscr.aid .td-seg button{border-color:transparent;background:var(--card);}
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -25284,7 +25322,7 @@ button.scs-row{cursor:pointer;}
     setTimeout(()=>{ try{ if(aiMentorFk||aiThreadId) return; aiMorningMaybe(); aiWeeklyMaybe(); }catch(_){} }, 700);   // бриф — лише в загальному чаті
     aiBackPillOff();
     if(document.getElementById('aiScr')) return;
-    const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr';
+    const scr=document.createElement('div'); scr.id='aiScr'; scr.className='aiscr aid';   // aid — «щільний» вигляд (56-ai-dense.css, 13.12.2026, макет напрямок Б)
     scr.innerHTML=`
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
