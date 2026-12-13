@@ -1625,7 +1625,7 @@
       if(m.trace&&mi===lastTraceIdx) s+=aiShowChipsHTML(m,mi);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
       // 09.12.2026 (пакет 2): лише під змістовною відповіддю; є здогадка — «↧ У «…»» одним тапом і «інша…»
-      if(!m.folderPrivate&&String(pr.text||'').trim().length>=AI_SAVE_MIN) s+=aiSaveRowHTML(m,mi);
+      if(!m.folderPrivate&&!m.scs&&String(pr.text||'').trim().length>=AI_SAVE_MIN) s+=aiSaveRowHTML(m,mi);   // без «↧ В папку» під нашими підказками й квитанціями (82-start-core.js)
       if(cnt&&mi===lastOpsIdx&&!m.declined) s+=aiPlanCardHTML(pr,mi,m);
       return s;
     }).join('')}${aiLogHTML(true)}${aiBusy?'<div id="aiTraceLive">'+aiTraceLiveHTML()+'</div><div class="ai-msg a"><span id="aiStreamTxt">'+aiBusyHTML()+'</span></div>':''}</div>`;
@@ -1860,10 +1860,10 @@
         let say='';
         try{ say=await job(); }catch(e){ console.error('scsIntent',e); say={text:'Не вдалося. Нічого не записано.'}; }
         aiBusy=false; ui.busy(false);
+        try{ window.scsAfter&&window.scsAfter(say); }catch(_){}   // перший успіх → «перший запуск» закрито ДО перемальовування, тож «Сьогодні» зʼявляється одразу
         const am={role:'assistant',content:say.text}; if(say.scs) am.scs=say.scs;   // scs — лише в памʼяті сесії, aiMsgSer його не зберігає
         aiChatMsgs.push(am);
         aiChatSave(); ui.render(); ui.head();
-        try{ window.scsAfter&&window.scsAfter(say); }catch(_){}
         return;
       }
     }

@@ -1,0 +1,57 @@
+/* ════════ Старт з AI Core (55-start-core.css ↔ 82-start-core.js, 13.12.2026) ════════
+   Лише токени теми (--bg --card --line --text --muted --accent): темна, світла й flat-теми підхоплюють самі.
+   Привітання: заголовок, поле з мікрофоном і «надіслати» (те саме .ai-dock, що в розмові), три підказки під полем.
+   «Сьогодні»: права панель на ноутбуці (колонка .ai-widgets з 45-lenses.css) і згортний блок над розмовою на телефоні. */
+
+/* ── привітання: шапка зверху, заголовок + поле + підказки посередині, багато повітря ── */
+.aiscr.scs-first>.ai-head{margin-bottom:auto!important;}
+.aiscr.scs-first>.ai-body{flex:0 0 auto;overflow:visible;padding:0 24px;}
+.aiscr.scs-first>.ai-dock{margin-bottom:auto;width:100%;max-width:600px;align-self:center;padding-top:22px;}
+.aiscr.scs-first .ai-body.scs-body{align-items:center;gap:0;}
+.aiscr.scs-first .ai-plusb{display:none;}   /* на першому екрані лише поле, мікрофон і «надіслати» — «＋» зʼявиться з першою розмовою */
+.scs-wel{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.scs-q{margin:0;font-size:clamp(26px,6.4vw,38px);line-height:1.15;font-weight:650;letter-spacing:-.01em;color:var(--text);max-width:14em;}
+.aiscr.scs-first .ai-in{box-shadow:0 0 0 1px var(--line);}
+.aiscr.scs-first .ai-in:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent);}
+.scs-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 4px 0;}
+.scs-chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);
+  font:inherit;font-size:var(--ts-subhead,15px);font-weight:550;cursor:pointer;}
+@media (hover:hover){ .scs-chip:hover{border-color:var(--accent);color:var(--text);} }
+.scs-chip:active{background:var(--card-2,var(--card));}
+.scs-chip:focus-visible,.scs-btn:focus-visible,.scs-link:focus-visible,.scs-row:focus-visible,.scs-in summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* ── кнопки під відповіддю ── */
+.scs-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;}
+.scs-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--accent-fill,var(--text));color:var(--on-accent,var(--bg));
+  font:inherit;font-size:var(--ts-subhead,15px);font-weight:600;cursor:pointer;}
+.scs-sign{display:inline-flex;align-items:center;gap:2px;}
+.scs-link{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:var(--ts-footnote,13px);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+@media (hover:hover){ .scs-link:hover{color:var(--text);} }
+.scs-x{width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:999px;}
+
+/* ── «Сьогодні» ── */
+.scs-today{display:flex;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;}
+.scs-th{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.scs-th b{font-size:var(--ts-headline,17px);color:var(--text);}
+.scs-th span{font-size:var(--ts-footnote,13px);color:var(--muted);}
+.scs-row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;}
+button.scs-row{cursor:pointer;}
+.scs-row small{font-size:var(--ts-caption1,12px);color:var(--muted);}
+.scs-row b{font-size:var(--ts-body,16px);font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.scs-row .scs-none{color:var(--muted);font-weight:500;}
+.scs-row .scs-link{padding:0;min-height:36px;color:var(--accent);}
+.aiscr.scs-pane .ai-widgets .scs-today{padding-top:calc(14px + env(safe-area-inset-top));}
+
+/* телефон: згортний блок над розмовою — частина прокрутки, поле вводу й клавіатуру не перекриває */
+.scs-in{margin:0 0 4px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 12px;}
+.scs-in summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none;color:var(--text);}
+.scs-in summary::-webkit-details-marker{display:none;}
+.scs-in summary b{font-size:var(--ts-subhead,15px);}
+.scs-in summary span{font-size:var(--ts-footnote,13px);color:var(--muted);}
+.scs-in summary::after{content:"›";color:var(--muted);transform:rotate(90deg);transition:transform .15s;}
+.scs-in[open] summary::after{transform:rotate(-90deg);}
+.scs-in .scs-row{margin:0 0 10px;}
+/* на ноутбуці в режимі «на весь екран» «Сьогодні» живе справа — зверху її не дублюємо */
+.aiscr.scs-pane .scs-in{display:none;}
+@media (prefers-reduced-motion:reduce){ .scs-in summary::after{transition:none;} }

@@ -1971,7 +1971,9 @@
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
     const DESCR={add_expense:'Витрата',add_income:'Дохід',env_deposit:'У конверт «'+(inp.envelope||'')+'»',env_spend:'З конверта «'+(inp.envelope||'')+'»'};
-    const ok=await aiFinConfirm((DESCR[a]||a)+': '+amt+(label?' · '+label:''));
+    // витрата: «Кава · 4 €» — назва і сума з валютою Гаманця (раніше «Витрата: 4 · Кава» без значка валюти)
+    const okTxt=a==='add_expense'?(label||DESCR[a])+' · '+String(amt).replace('.',',')+' '+curSym():(DESCR[a]||a)+': '+amt+(label?' · '+label:'');
+    const ok=await aiFinConfirm(okTxt);
     if(!ok) return 'людина скасувала запис — прийми це, не наполягай і не повторюй виклик';
     if(a==='add_expense'||a==='add_income'){
       const fo={ id:'fin_'+Date.now()+Math.random().toString(36).slice(2,6),

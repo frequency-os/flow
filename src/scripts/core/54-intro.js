@@ -16,6 +16,7 @@
   // викликає starterRender: лише коли набір справді показується
   function introMaybe(){
     if(inShownNow||inSeen()) return;
+    try{ if(window.scsFirstRun&&window.scsFirstRun()) return; }catch(_){}   // перший запуск — AI Core (82-start-core.js), картки не накладаємо
     inShownNow=true;
     inOpen();
   }

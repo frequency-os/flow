@@ -276,6 +276,7 @@
         `<button class="td-fc-open" data-td-open="planner">${total?(en?'Open Planner':'Відкрити Планер'):(en?'Plan the day':'Спланувати день')}</button></div>`;
     }
     window.tdDayCardHTML=tdDayCardHTML;
+    window.tdDayItems=tdDayItems;   // для «Сьогодні» на старті (82-start-core.js): та сама вибірка справ дня, що й у картці
 
     function tdWalletCardHTML(){
       const en=tdEn();
