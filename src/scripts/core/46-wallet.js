@@ -239,12 +239,23 @@
     if(booksOn()) items.push({ic:'edit', label:'Книга «'+((bookList().find(b=>b.id===bk)||{}).name||'')+'» ⋯', sub:'перейменувати, прибрати', onClick:()=>wlBookSheet()});
     actionSheet({title:booksOn()?'Книги':'Гаманець', sub:booksOn()?'':'Книги — окремі бюджети зі своїми рахунками', items});
   }
+  /* «Що дивимось» (13.12.2026): вигляд великої картки «Є зараз» — усе разом чи один рахунок/валюта. Лише на цьому пристрої
+     (localStorage wl_view), у хмару й дані не йде; зникле чи неіснуюче → просто «усе». '' | 'acc:<id>' | 'cur:<код>' */
+  function wlView(){ try{ return localStorage.getItem('wl_view')||''; }catch(_){ return ''; } }
+  function wlViewSet(v){ try{ if(v) localStorage.setItem('wl_view',v); else localStorage.removeItem('wl_view'); }catch(_){} renderFinance(); }
+  function wlViewInfo(){
+    const v=wlView(); if(!v) return null;
+    if(v.startsWith('acc:')){ const a=accById(v.slice(4)); return a&&!a.ghost?{key:v, name:a.name, amt:wlMoney(accBalance(a.id))}:null; }
+    if(v.startsWith('cur:')){ const c=v.slice(4); return CUR_LIST[c]&&wlCurList().includes(c)?{key:v, name:CUR_LIST[c].n||c, amt:money(curBalance(c),c)}:null; }
+    return null;
+  }
   // рахунки відкритої книги й баланси в інших валютах — один ряд чипів; «＋» — меню
   function wlChipsHTML(){
     const bk=bookActive(), personal=!booksOn()||bk==='personal', A0=accList().filter(a=>bookOf(a)===bk), A=A0.filter(a=>!a.nochip), C=personal?wlCurList():[];
     const gp=a=>a.kind==='save'&&a.goal?' · '+Math.max(0,Math.min(100,Math.round(accBalance(a.id)/a.goal.amt*100)))+'%':'';
-    const acc=(A0.length>1||!personal)?A.map(a=>`<button class="wl-chip2${a.kind==='save'?' save':''}" data-wlacc="${esc(a.id)}"><small>${esc(a.name+gp(a))}</small><b>${esc(wlMoney(accBalance(a.id)))}</b></button>`).join(''):'';
-    const cur=C.map(c=>`<button class="wl-chip2 cur" data-wlcb="${c}"><small>${esc((CUR_LIST[c]||{}).n||c)}</small><b>${esc(money(curBalance(c),c))}</b></button>`).join('');
+    const dv=wlDefAcc(bk), vi=wlViewInfo();   // ★ — головний рахунок (куди йде витрата за замовчуванням); sel — його зараз дивимось
+    const acc=(A0.length>=1||!personal)?A.map(a=>`<button class="wl-chip2${a.kind==='save'?' save':''}${vi&&vi.key==='acc:'+a.id?' sel':''}" data-wlacc="${esc(a.id)}"><small>${a.id===dv?'★ ':''}${esc(a.name+gp(a))}</small><b>${esc(wlMoney(accBalance(a.id)))}</b></button>`).join(''):'';
+    const cur=C.map(c=>`<button class="wl-chip2 cur${vi&&vi.key==='cur:'+c?' sel':''}" data-wlcb="${c}"><small>${esc((CUR_LIST[c]||{}).n||c)}</small><b>${esc(money(curBalance(c),c))}</b></button>`).join('');
     const cash=personal&&typeof wiCashAcc==='function'&&!wiCashAcc()?`<button class="wl-chip2 cash" data-wlcash><small>${esc(wlT('Готівка','Cash'))}</small><b>＋</b></button>`:'';
     return `<div class="wl-chips2">${acc}${cur}${cash}<button class="wl-chip2 add" data-wlplus aria-label="Додати рахунок, валюту чи книгу">＋</button></div>`;
   }
@@ -558,6 +569,15 @@
     c.querySelectorAll('[data-wladd]').forEach(b=>b.onclick=()=>wlOpSheet(b.dataset.wladd,''));
     { const cu=c.querySelector('[data-wlcur]'); if(cu) cu.onclick=()=>curPickSheet(); }
     c.querySelectorAll('[data-wlcb]').forEach(b=>b.onclick=()=>wlCurSheet(b.dataset.wlcb));
+    { const vi=wlViewInfo(), card=c.querySelector('.wl-card');   // перегляд одного рахунку: сума й підпис змінюються, дані — ні
+      if(vi&&card){
+        const sm=card.querySelector(':scope>small'), bb=card.querySelector(':scope>b');
+        if(sm) sm.textContent=wlT('Є зараз','You have now')+' · '+vi.name+' · '+wlT('дивишся зараз','viewing now');
+        if(bb) bb.textContent=vi.amt;
+        card.querySelectorAll('.wl-sp,.wl-debt').forEach(x=>{ x.style.display='none'; });   // «можна витратити», борги — про всю суму, не про один рахунок
+        const all=document.createElement('button'); all.className='wl-vall'; all.textContent=wlT('Усе','All'); all.onclick=()=>wlViewSet('');
+        card.appendChild(all);
+      } }
     { const w=c.querySelector('[data-wlwork]'); if(w) w.onclick=()=>{ try{ goWork(); }catch(_){} }; }
     c.querySelectorAll('[data-wltab]').forEach(b=>b.onclick=()=>{ wlState.tab=b.dataset.wltab; renderFinance(); });
     c.querySelectorAll('[data-wlmper]').forEach(b=>b.onclick=()=>{ wlState.mPer=b.dataset.wlmper; renderFinance(); });
@@ -992,6 +1012,10 @@
     if(!a.ghost) rows.push(`<button class="wl-set-r" data-wlan role="switch" aria-checked="${a.nochip?'false':'true'}"><span>Показувати на головній<small>${a.nochip?'зараз сховано — гроші рахуються як і були':'у ряду рахунків під карткою'}</small></span><span class="wl-tg${a.nochip?'':' on'}" aria-hidden="true"></span></button>`);
     if(ast||(id==='main'&&!startOf())) rows.push(`<button class="wl-set-r" data-wlast><span>Стартовий залишок<small>${ast?(ast.d?'від '+esc(jnDateTxt(ast.d))+' · ':'')+'не дохід, точка відліку':'скільки було, коли почав вести Гаманець'}</small></span><i>${ast?esc(wlMoney(ast.a)):'＋'} ›</i></button>`);
     if(!a.ghost) rows.push(`<button class="wl-set-r" data-wlrec><span>Звірити баланс<small>введи, скільки насправді, — різницю запишу сам</small></span><i>›</i></button>`);
+    if(!a.ghost&&!save){ const isMain=wlDefAcc(bookOf(a))===id;
+      rows.push(isMain?`<div class="wl-set-r"><span>★ Головний рахунок<small>сюди йде витрата за замовчуванням</small></span></div>`
+        :`<button class="wl-set-r" data-wlmain><span>Зробити головним<small>витрата за замовчуванням піде сюди</small></span><i>›</i></button>`); }
+    if(!a.ghost) rows.push(`<button class="wl-set-r" data-wlview><span>Показувати зараз<small>велика картка покаже цей рахунок; «Усе» поверне загальну суму</small></span><i>›</i></button>`);
     rows.push(`<button class="wl-set-r" data-wlah><span>Записи цього рахунку</span><i>${n} ›</i></button>`);
     if(id!=='main'&&!a.ghost&&booksOn()) rows.push(`<button class="wl-set-r" data-wlab><span>Книга</span><i>${esc(bk)} ›</i></button>`);
     if(id!=='main'&&!used&&!ast&&!a.ghost) rows.push(`<button class="wl-set-r wl-ar-del" data-wlad><span>Прибрати рахунок<small>на ньому нема жодного запису</small></span></button>`);
@@ -1016,6 +1040,8 @@
           if(upd(ex=>{ if(amt>0) ex.goal={amt, name:gname}; else delete ex.goal; })){ plToast(amt>0?'Ціль «'+(gname||a.name)+'» — '+wlMoney(amt):'Ціль прибрано'); again(); } }}); }});
       ov.querySelectorAll('[data-wlak]').forEach(b=>b.onclick=()=>{ const k=b.dataset.wlak==='save'?'save':'spend'; if(k===((accById(id)||a).kind==='save'?'save':'spend')) return; if(upd(ex=>{ ex.kind=k; })) again(); });
       const an=ov.querySelector('[data-wlan]'); if(an) an.onclick=()=>{ if(upd(ex=>{ if(ex.nochip) delete ex.nochip; else ex.nochip=true; })) again(); };
+      { const mb=ov.querySelector('[data-wlmain]'); if(mb) mb.onclick=()=>{ if(!accTrusted()){ busy(); return; } if(wlPrefSave({acc:id})===false) return; renderFinance(); plToast('«'+a.name+'» — головний рахунок'); again(); }; }
+      { const vb=ov.querySelector('[data-wlview]'); if(vb) vb.onclick=()=>{ ov.remove(); wlViewSet('acc:'+id); }; }
       ov.querySelector('[data-wlah]').onclick=()=>{ ov.remove(); wlHistory(id); };
       const ab=ov.querySelector('[data-wlab]'); if(ab) ab.onclick=()=>actionSheet({title:'У яку книгу?', items:bookList().filter(b=>b.id!==bookOf(a)).map(b=>({ic:'target', label:b.name, onClick:()=>{
         if(!bookTrusted()){ busy(); return; }
@@ -1070,10 +1096,11 @@
       <div class="wl-cbig"><b>${esc(money(curBalance(c),c))}</b><small>≈ ${esc(money(curBalance(c)*(r||0)))} · курс 1 ${esc(curSym(c))} = ${esc(String(r||'—'))} ${esc(curSym())}</small></div>
       <small class="dy-fm-sub">${esc(MO_NAMES[+ym.slice(5,7)-1])}: дохід ${esc(money(inc,c))} · витрати ${esc(money(out,c))}</small>
       <div class="wl-acts"><button class="pri" data-wlcop="out">− Витрата</button><button data-wlcop="in">＋ Дохід</button><button data-wlcx>⇄ Обмін</button></div>
-      <div class="wl-set-g"><button class="wl-set-r" data-wlcrec><span>Звірити баланс<small>скільки насправді в ${esc(curSym(c))}</small></span><i>›</i></button><button class="wl-set-r" data-wlcst><span>Стартовий залишок<small>${cst?(cst.d?'від '+esc(jnDateTxt(cst.d))+' · ':'')+'не дохід':'точка відліку балансу'}</small></span><i>${cst?esc(money(cst.a,c)):'＋'} ›</i></button></div>
+      <div class="wl-set-g"><button class="wl-set-r" data-wlcview><span>Показувати зараз<small>велика картка покаже цей баланс; «Усе» поверне загальну суму</small></span><i>›</i></button><button class="wl-set-r" data-wlcrec><span>Звірити баланс<small>скільки насправді в ${esc(curSym(c))}</small></span><i>›</i></button><button class="wl-set-r" data-wlcst><span>Стартовий залишок<small>${cst?(cst.d?'від '+esc(jnDateTxt(cst.d))+' · ':'')+'не дохід':'точка відліку балансу'}</small></span><i>${cst?esc(money(cst.a,c)):'＋'} ›</i></button></div>
       <div class="wl-ops">${ops.length?ops.map(wlOpRow).join(''):'<div class="dy-empty"><span>Записів ще нема.</span></div>'}</div>
       ${ops.length||cst?'':`<button class="mo-set" data-wlcdel>Прибрати цей баланс</button>`}`, ov=>{
       ov.querySelector('[data-wlcst]').onclick=()=>{ ov.remove(); wlStartSheet(c); };
+      ov.querySelector('[data-wlcview]').onclick=()=>{ ov.remove(); wlViewSet('cur:'+c); };
       ov.querySelector('[data-wlcrec]').onclick=()=>{ ov.remove(); wlReconcile('',c); };
       ov.querySelectorAll('[data-wlcop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpSheet(b.dataset.wlcop,'',{cur:c}); });
       ov.querySelector('[data-wlcx]').onclick=()=>{ ov.remove(); wlExchange(c); };
