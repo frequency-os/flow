@@ -192,15 +192,62 @@
   .yp-lv:focus-visible,.yp-add:focus-visible,.yp-map:focus-visible,.yp-flowtop:focus-visible,.yp-flow:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   /* ════ Етап 7: картка цілі під обкладинкою папки (П1) — fhBelowRender, 36-chats.js ════ */
-  .ypf{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px;padding:14px;border-radius:20px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));box-shadow:var(--dp-shadow-s,none);}
-  .ypf-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;color:var(--text);}
-  .ypf-h img,.ypf-dot{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none;}
-  .ypf-dot{background:color-mix(in srgb,var(--c) 60%,var(--card));}
+  .ypf{container-type:inline-size;display:flex;flex-direction:column;gap:10px;margin:4px 0 14px;padding:14px;border-radius:20px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));box-shadow:var(--dp-shadow-s,none);}
+  .ypf-top{position:relative;display:flex;align-items:center;gap:6px;border-radius:16px;padding:12px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,var(--card)),color-mix(in srgb,var(--c) 8%,var(--card)));background-size:cover;background-position:center;}
+  .ypf-top.ph::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.25));}
+  .ypf-top>*{position:relative;}
+  .ypf-top.ph{color:#fff;}
+  .ypf-h{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:14px;color:inherit;}
+  .ypf-ring{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p,0)*1%),color-mix(in srgb,var(--text) 14%,transparent) 0);}
+  .ypf-ring i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--card);color:var(--text);}
   .ypf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .ypf-t small{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
-  .ypf-t b{font-size:18px;font-weight:800;line-height:1.2;overflow-wrap:break-word;}
-  .ypf .yp-ring{width:44px;height:44px;color:var(--accent);}
-  .ypf .yp-ring i{width:34px;height:34px;font-size:11px;background:var(--card);color:var(--text);}
+  .ypf-t small{font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.75;}
+  .ypf-t b{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:break-word;}
+  .ypf-t em{font-style:normal;font-size:13px;opacity:.85;}
+  .ypf-cfg{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:inherit;background:color-mix(in srgb,currentColor 12%,transparent);align-self:flex-start;margin:-4px -4px 0 0;}
+  .ypf-next{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg-2);}
+  .ypf-ck{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;height:44px;margin:-6px 0 -6px -8px;display:grid;place-items:center;}
+  .ypf-ck i{width:26px;height:26px;border-radius:9px;border:2px solid color-mix(in srgb,var(--c) 70%,var(--text));box-sizing:border-box;}
+  .ypf-nt{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;min-height:44px;justify-content:center;}
+  .ypf-nt small{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c);}
+  .ypf-nt b{font-size:15px;font-weight:700;color:var(--text);overflow-wrap:anywhere;}
+  .ypf-next.done b{font-size:14px;color:var(--c);}
+  .ypf-next.empty{justify-content:space-between;}
+  .ypf-next.empty span{font-size:13px;line-height:1.4;color:var(--muted);flex:1;}
+  .ypf-next.empty button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:12px;font-size:14px;font-weight:800;color:var(--on-accent,#fff);background:var(--accent);}
+  .ypf-chips{display:flex;gap:8px;}
+  .ypf-chip{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;min-height:56px;padding:9px 12px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:1px;background:var(--bg-2);}
+  .ypf-chip b{font-size:16px;font-weight:800;color:var(--text);}
+  .ypf-chip small{font-size:12px;color:var(--muted);}
+  .ypf-chip.on{background:color-mix(in srgb,var(--c) 18%,var(--bg-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);}
+  .ypf-chip.on small{color:var(--c);font-weight:800;}
+  .ypf-chip.add{border:1px dashed var(--line);background:transparent;}
+  .ypf-mb{display:block;height:4px;border-radius:4px;margin-top:5px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;}
+  .ypf-mb u{display:block;height:100%;background:var(--c);}
+  .ypf-pre{display:flex;gap:8px;margin-bottom:6px;}
+  .ypf-pre button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:44px;display:grid;place-items:center;border-radius:12px;font-size:14px;font-weight:800;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));}
+  .ypf-sw{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line);}
+  .ypf-sw span{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .ypf-sw b{font-size:15px;font-weight:700;color:var(--text);}
+  .ypf-sw small,.ypf-hint{font-size:12.5px;color:var(--muted);}
+  .ypf-hint{display:block;margin-top:8px;}
+  .ypf-cfg:focus-visible,.ypf-chip:focus-visible,.ypf-ck:focus-visible,.ypf-nt:focus-visible,.ypf-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* гібрид А+Б: вузько — .ypf-a (вертикальна картка), широко — .ypf-b (смуга з цифрами) */
+  .ypf-a{display:flex;flex-direction:column;gap:10px;}
+  .ypf-b{display:none;flex-direction:column;gap:8px;}
+  .ypf-b .ypf-top{gap:16px;padding:14px 16px;}
+  .ypf-ring.big{width:80px;height:80px;} .ypf-ring.big i{width:64px;height:64px;font-size:17px;}
+  .ypf-bn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;max-width:280px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:12px;font-size:14px;font-weight:700;background:var(--text);color:var(--card);}
+  .ypf-bn i{font-style:normal;font-weight:800;} .ypf-bn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ypf-bd{font-size:14px;font-weight:800;color:var(--c);}
+  .ypf-stats{display:flex;flex-wrap:wrap;gap:6px 22px;padding:2px 4px;}
+  .ypf-st{all:unset;box-sizing:border-box;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;}
+  div.ypf-st{cursor:default;}
+  .ypf-st b{font-size:16px;font-weight:800;color:var(--text);} .ypf-st b span{font-weight:500;color:var(--muted);font-size:13px;}
+  .ypf-st small{font-size:12px;color:var(--muted);}
+  .ypf-st.on b,.ypf-st.on small{color:var(--c);}
+  .ypf-bn:focus-visible,.ypf-st:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @container (min-width:560px){ .ypf-a{display:none;} .ypf-b{display:flex;} .ypf-b .ypf-top{flex-wrap:nowrap;align-items:center;} }
   .ypf-qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
   .ypf-q{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px;border-radius:12px;background:var(--bg-2);}
   .ypf-q.now{background:color-mix(in srgb,var(--accent) 14%,var(--bg-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent);}
@@ -210,7 +257,6 @@
   .ypf-q i{font-style:normal;font-size:10px;color:var(--muted);}
   .ypf .yp-week{background:var(--bg-2);}
   .ypf .mr-link{min-height:40px;}
-  .ypf-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   /* ════ Етап 9: ціль у «Плані» (65-plan.js) — на токенах «Плану» (--pn-*) ════ */
   .pn-gchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;max-width:160px;padding:2px 8px 2px 3px;border-radius:9px;margin-right:6px;

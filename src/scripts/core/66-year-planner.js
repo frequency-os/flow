@@ -200,6 +200,9 @@
   }
   // goals_data ще не прочитано (старт без мережі) — не пишемо, як «Забіг» (56-run.js rnReady)
   function ypReady(){ try{ return typeof window.storeKeyReady!=='function'||window.storeKeyReady('goals_data')===true; }catch(_){ return false; } }
+  // дошки (ключ board) ще не звірились із хмарою — трекер і відмітки не пишемо (як у Фокусі й віджеті «Звичка папки»)
+  function ypBoardReady(){ try{ return typeof window.storeKeyReady!=='function'||window.storeKeyReady('board')===true; }catch(_){ return false; } }
+  function ypBoardNotReady(){ try{ plToast(ypT('Хмара ще звіряється — спробуй за хвилину','Cloud is still syncing — try again in a minute')); }catch(_){} }
   function ypNotReady(){ try{ plToast(ypT('Ще завантажуються цілі — спробуй за мить','Goals are still loading — try again in a moment')); }catch(_){} }
   /* ── Розмір кроку S/M/L (28.11.2026) ── поле справи sz: 's' | 'l'; нема поля = M (старі кроки — M без міграції).
      Хвилини — для суми тижня; далі на них стане «Скільки влазить» (профіль ресурсів). */
@@ -342,6 +345,9 @@
     q('[data-ypshelf]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypshelf); if(g) mrGoalPage(g); });
     q('[data-ypnumset]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) jnEditor(g,{after:rer}); });
     q('[data-ypyear]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypSel=String(g.id); goYearPlan({from:'folder', fk:b.dataset.ypyear}); });
+    q('[data-ypfcfg]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypFcardSheet(g,rer); });
+    q('[data-ypfmark]').forEach(b=>b.onclick=()=>{ if(!ypBoardReady()){ ypBoardNotReady(); return; } const g=cur(); if(g&&moOwnFolder(g.folderKey)&&moToggleMark(g.folderKey,ymdLocal())!==null) rer(); });
+    q('[data-ypfaddtk]').forEach(b=>b.onclick=()=>{ if(!ypBoardReady()){ ypBoardNotReady(); return; } const g=cur(); if(g&&moAddTracker(g.folderKey,g)){ try{ plToast(ypT('Трекер додано в папку','Tracker added to the folder')); }catch(_){} rer(); } });
     q('[data-ypt]').forEach(b=>b.onclick=()=>{
       if(!ypReady()){ ypNotReady(); return; }
       const t=(plData().tasks||[]).find(x=>x&&String(x.id)===b.dataset.ypt); if(!t) return;
@@ -482,22 +488,85 @@
   function ypGoalsOfFolder(fk){ try{ return mrActive().filter(g=>g&&String(g.folderKey||'')===String(fk)); }catch(_){ return []; } }
   function ypFolderGoalPhoto(fk){ const g=ypGoalsOfFolder(fk)[0]; return g?jnMissionPhoto(g):''; }
   function ypFolderGoalFocus(fk){ const g=ypGoalsOfFolder(fk)[0]; return g?jnMissionFocus(g):''; }   // точка фокусу для обкладинки папки
+  /* Налаштування картки — поле цілі g.fcard {s,m,q,w} (серія, гроші, квартали, тиждень; 1 = показати).
+     Свого ключа сховища нема: поле їде разом із goals_data. Нема поля — типові значення: серія й гроші так, квартали й тиждень ні. */
+  const YP_FC_DEF={s:1,m:1,q:0,w:0};
+  function ypFcOn(g,k){ const c=g&&g.fcard&&typeof g.fcard==='object'?g.fcard:null; return c&&(c[k]===0||c[k]===1)?c[k]===1:YP_FC_DEF[k]===1; }
   function ypFolderGoalHTML(fk){
     const gs=ypGoalsOfFolder(fk); if(!gs.length) return '';
     const g=gs[0], ph=jnMissionPhoto(g), pct=ypPct(g), fin=mrFinish(g), c=safeColor(g.color,'#5b8def');
-    const qs=mrQuarters().map((qq,i)=>{ const lv=mrLvIn(g,qq), d=lv.filter(m=>m.done).length;
-      return `<span class="ypf-q${i===0?' now':''}"><small>${YP_QN[qq.q]}${i===0?' · '+ypT('зараз','now'):''}</small>`
-        +`<b>${lv.length?esc(String(lv[0].t||''))+(lv.length>1?' +'+(lv.length-1):''):'—'}</b>${lv.length?`<i>${d}/${lv.length}</i>`:''}</span>`; }).join('');
+    const lv=jnLevels(g), nx=lv.find(m=>!m.done), left=mrDaysLeft(mrDueDs(g));
+    const sub=[fin?ypT('до ','by ')+fin:'', left!==null?(left>=0?left+' '+(mrEn()?(left===1?'day left':'days left'):pluralUk(left,'день','дні','днів')+' лишилось'):ypT('термін минув','overdue')):''].filter(Boolean).join(' · ');
     const more=gs.length>1?(mrEn()?' · +'+(gs.length-1)+' more':' · ще '+(gs.length-1)):'';
+    // «Далі»: найближчий невиконаний крок з відміткою; нема кроків — запрошення; усе зроблено — підтвердження
+    let next;
+    if(nx) next=`<div class="ypf-next"><button class="ypf-ck" data-ypms="${esc(nx.id)}" aria-label="${esc(ypT('Позначити крок виконаним','Mark step done'))}"><i aria-hidden="true"></i></button>
+        <button class="ypf-nt" data-ypopen><small>${ypT('далі','next')}${nx.due?' · '+esc(mrDate(nx.due)):''}</small><b>${esc(String(nx.t||'').slice(0,80))}</b></button></div>`;
+    else if(lv.length) next=`<div class="ypf-next done"><b>✓ ${ypT('Усі кроки зроблено','All steps done')}</b></div>`;
+    else next=`<div class="ypf-next empty"><span>${ypT('Розбий ціль на 3–4 кроки — і тут зʼявиться «далі».','Split the goal into 3–4 steps and “next” will appear here.')}</span><button data-ypstep>＋ ${ypT('Крок','Step')}</button></div>`;
+    // живі чіпи: серія з відміткою «сьогодні» і гроші
+    const chips=[], fkOwn=moOwnFolder(g.folderKey)?g.folderKey:'';
+    if(ypFcOn(g,'s')&&fkOwn){ const tr=moTracker(fkOwn);
+      if(tr){ const st=moStreak(tr), on=moMarked(tr,ymdLocal());
+        chips.push(`<button class="ypf-chip${on?' on':''}" data-ypfmark aria-pressed="${on}"><b>🔥 ${st}</b><small>${on?ypT('сьогодні ✓','today ✓'):ypT('відзначити сьогодні','mark today')}</small></button>`); }
+      else chips.push(`<button class="ypf-chip add" data-ypfaddtk><b>＋ ${ypT('Трекер','Tracker')}</b><small>${ypT('серія днів','day streak')}</small></button>`); }
+    const sum=mrMoneySum(g);
+    if(ypFcOn(g,'m')&&sum){ const sv=mrSaved(g);
+      chips.push(`<button class="ypf-chip money" data-ypopen><b>${esc(mrK(sv,g))}</b><small>${ypT('з','of')} ${esc(mrK(sum,g))}</small><i class="ypf-mb"><u style="width:${Math.min(100,Math.round(sv/sum*100))}%"></u></i></button>`); }
+    const qs=ypFcOn(g,'q')?'<div class="ypf-qs">'+mrQuarters().map((qq,i)=>{ const l=mrLvIn(g,qq), d=l.filter(m=>m.done).length;
+      return `<span class="ypf-q${i===0?' now':''}"><small>${YP_QN[qq.q]}${i===0?' · '+ypT('зараз','now'):''}</small>`
+        +`<b>${l.length?esc(String(l[0].t||''))+(l.length>1?' +'+(l.length-1):''):'—'}</b>${l.length?`<i>${d}/${l.length}</i>`:''}</span>`; }).join('')+'</div>':'';
+    /* Гібрид А+Б (14.12.2026): вузько — вертикальна картка (А), широко (від ~560px шириною картки) — смуга з цифрами (Б).
+       Малюємо обидві, показує одну CSS-ове @container (43-year-planner.css); дані й обробники ті самі. */
+    const cfg=`<button class="ypf-cfg" data-ypfcfg aria-label="${esc(ypT('Що показувати в картці цілі','What the goal card shows'))}">⚙</button>`;
+    const subHtml=sub?`<em>${esc(sub)}</em>`:'';
+    const nm=esc(g.name||ypT('Ціль','Goal')), cap=ypT('ціль цієї папки','goal of this folder');
+    const doneN=lv.filter(m=>m.done).length;
+    let wideNext;
+    if(nx) wideNext=`<button class="ypf-bn" data-ypms="${esc(nx.id)}"><i aria-hidden="true">✓</i><span>${esc(String(nx.t||'').slice(0,60))}</span></button>`;
+    else if(lv.length) wideNext=`<span class="ypf-bd">✓ ${ypT('Усі кроки зроблено','All steps done')}</span>`;
+    else wideNext=`<button class="ypf-bn" data-ypstep><span>＋ ${ypT('Крок','Step')}</span></button>`;
+    const stats=[];
+    if(ypFcOn(g,'s')&&fkOwn){ const tr=moTracker(fkOwn);
+      if(tr){ const st2=moStreak(tr), on=moMarked(tr,ymdLocal()); stats.push(`<button class="ypf-st${on?' on':''}" data-ypfmark aria-pressed="${on}"><b>🔥 ${st2}${on?' · '+ypT('сьогодні ✓','today ✓'):''}</b><small>${on?ypT('серія днів','day streak'):ypT('відзначити сьогодні','mark today')}</small></button>`); }
+      else stats.push(`<button class="ypf-st" data-ypfaddtk><b>＋ ${ypT('Трекер','Tracker')}</b><small>${ypT('серія днів','day streak')}</small></button>`); }
+    if(ypFcOn(g,'m')&&sum){ const sv2=mrSaved(g); stats.push(`<button class="ypf-st" data-ypopen><b>${esc(mrK(sv2,g))} <span>${ypT('з','of')} ${esc(mrK(sum,g))}</span></b><small>${ypT('зібрано','saved')}</small></button>`); }
+    if(lv.length) stats.push(`<div class="ypf-st"><b>${doneN} ${ypT('з','of')} ${lv.length}</b><small>${ypT('кроків','steps')}</small></div>`);
     return `<section class="ypf" data-ypfg="${esc(g.id)}" style="--c:${c};--p:${pct}">
-      <button class="ypf-h" data-ypopen>${ph?`<img src="${esc(ph)}" alt="" style="${jnMissionFocus(g,'obj')}">`:'<span class="ypf-dot" aria-hidden="true"></span>'}
-        <span class="ypf-t"><small>${ypT('ціль цієї папки','goal of this folder')}${fin?' · '+ypT('до ','by ')+esc(fin):''}</small><b>${esc(g.name||ypT('Ціль','Goal'))}</b></span>
-        <span class="yp-ring" aria-hidden="true"><i>${pct}</i></span></button>
-      <div class="ypf-qs">${qs}</div>
-      ${ypTrackers(g)}
-      ${ypWeekHTML(g)}
+      <div class="ypf-a">
+        <div class="ypf-top${ph?' ph':''}"${ph?` style="background-image:url('${esc(ph)}');${jnMissionFocus(g)}"`:''}>
+          <button class="ypf-h" data-ypopen><span class="ypf-ring" aria-hidden="true"><i>${pct}%</i></span>
+            <span class="ypf-t"><small>${cap}</small><b>${nm}</b>${subHtml}</span></button>${cfg}</div>
+        ${next}${chips.length?`<div class="ypf-chips">${chips.join('')}</div>`:''}
+      </div>
+      <div class="ypf-b">
+        <div class="ypf-top${ph?' ph':''}"${ph?` style="background-image:url('${esc(ph)}');${jnMissionFocus(g)}"`:''}>
+          <button class="ypf-h" data-ypopen><span class="ypf-ring big" aria-hidden="true"><i>${pct}%</i></span>
+            <span class="ypf-t"><small>${cap}</small><b>${nm}</b>${subHtml}</span></button>${wideNext}${cfg}</div>
+        ${stats.length?`<div class="ypf-stats">${stats.join('')}</div>`:''}
+      </div>
+      ${qs}
+      ${ypFcOn(g,'w')?ypWeekHTML(g):''}
       <button class="mr-link" data-ypyear="${esc(fk)}">${ypT('Уся ціль у «Моїх цілях» ›','The whole goal in My goals ›')}${esc(more)}</button>
     </section>`;
+  }
+  // шторка «Що показувати»: чотири перемикачі + дві заготовки. Пише лише g.fcard після тапу.
+  function ypFcardSheet(g,rer){
+    const rows=[['s',ypT('Серія днів','Day streak'),ypT('трекер папки і відмітка «сьогодні»','folder tracker and a “today” mark')],
+      ['m',ypT('Гроші','Money'),ypT('зібрано з суми цілі, якщо вона є','saved of the goal amount, if set')],
+      ['q',ypT('Квартали','Quarters'),ypT('кроки по чотирьох кварталах','steps across four quarters')],
+      ['w',ypT('Цей тиждень','This week'),ypT('кроки тижня з «Плану»','this week’s steps from Plan')]];
+    jnOverlay(`<div class="jn-ed-h"><b>${ypT('Картка цілі в папці','Goal card in the folder')}</b><button data-jnx aria-label="${esc(ypT('Закрити','Close'))}">✕</button></div>
+      <div class="ypf-pre"><button data-ypfpre="c">${ypT('Компактно','Compact')}</button><button data-ypfpre="x">${ypT('Розгорнуто','Expanded')}</button></div>
+      ${rows.map(r=>`<div class="ypf-sw"><span><b>${r[1]}</b><small>${r[2]}</small></span><button class="lk-tg${ypFcOn(g,r[0])?' on':''}" data-ypfsw="${r[0]}" role="switch" aria-checked="${ypFcOn(g,r[0])}" aria-label="${esc(r[1])}"><i></i></button></div>`).join('')}
+      <small class="ypf-hint">${ypT('«Далі» і прогрес показуються завжди.','“Next” and progress are always shown.')}</small>`, ov=>{
+      const set=(k,v)=>{ if(!ypReady()){ ypNotReady(); return false; }
+        const c=jnGoalById(g.id); if(!c) return false;
+        if(!c.fcard||typeof c.fcard!=='object') c.fcard={}; c.fcard[k]=v?1:0; saveGoals(); return true; };
+      const paint=()=>ov.querySelectorAll('[data-ypfsw]').forEach(b=>{ const on=ypFcOn(jnGoalById(g.id),b.dataset.ypfsw); b.classList.toggle('on',on); b.setAttribute('aria-checked',on); });
+      ov.querySelectorAll('[data-ypfsw]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ypfsw; if(set(k,!ypFcOn(jnGoalById(g.id),k))){ paint(); rer(); } });
+      ov.querySelectorAll('[data-ypfpre]').forEach(b=>b.onclick=()=>{ const x=b.dataset.ypfpre==='x'; let ok=true; ['s','m','q','w'].forEach(k=>{ if(!set(k,x?true:(k==='s'||k==='m'))) ok=false; }); if(ok){ paint(); rer(); } });
+    });
   }
   function ypFolderGoalBind(box,fk,rer){
     const sec=box&&box.querySelector('.ypf'); if(!sec) return;
