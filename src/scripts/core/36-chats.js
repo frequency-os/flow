@@ -399,8 +399,8 @@
   function htInfo(id){
     const tabs=document.getElementById('homeTabs');
     const ic=k=>{ const s=tabs&&tabs.querySelector('[data-htab="'+k+'"] .htab-ic'); return s?s.outerHTML:''; };
-    if(id==='folders') return {ic:ic('folders'), name:'Папки', n:homeFolderCount('')};
-    if(id==='chats') return {ic:ic('chats'), name:'Чати', n:chats.filter(c=>!itemTab(c)).length};
+    if(id==='folders') return {ic:ic('folders'), name:i18n.t('nav.folders'), n:homeFolderCount('')};
+    if(id==='chats') return {ic:ic('chats'), name:i18n.t('chats.tab'), n:chats.filter(c=>!itemTab(c)).length};
     const t=utById(id); if(!t) return null;
     return {ic:t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:ic('folders'), name:t.name, n:homeFolderCount(id)+chats.filter(c=>itemTab(c)===id).length, user:true};
   }
@@ -419,7 +419,7 @@
     btn.innerHTML=`${cur.ic}<span class="htdrop-n" data-i18n-skip="1">${esc(cur.name)}</span><span class="count">${cur.n}</span><svg class="htdrop-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
     btn.setAttribute('aria-expanded', htDropOpen?'true':'false');
     btn.classList.toggle('open', htDropOpen);
-    btn.setAttribute('aria-label','Вкладка: '+cur.name+(htDropOpen?' — сховати вибір':' — вибрати іншу'));
+    btn.setAttribute('aria-label',i18n.t(htDropOpen?'fold.tabHide':'fold.tabPick',{name:cur.name}));
     pan.hidden=!htDropOpen;
     if(!htDropOpen){ pan.innerHTML=''; return; }
     pan.innerHTML=htOrderIds().map(id=>{ const x=htInfo(id), on=id===homeTab, t=utById(id);

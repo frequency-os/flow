@@ -85,7 +85,7 @@
   const FPRIO_ORDER=['h','m','l'];
   function folderPrioOk(p){ return p==='h'||p==='m'||p==='l'; }
   function folderPrio(k){ const p=folders[k]&&folders[k].prio; return folderPrioOk(p)?p:''; }
-  function prioDot(k){ const p=folderPrio(k); return p?`<span class="prio-dot" style="--pc:${FPRIO[p][1]}" title="Пріоритет: ${FPRIO[p][0]}" aria-label="Пріоритет: ${FPRIO[p][0]}" role="img"></span>`:''; }
+  function prioDot(k){ const p=folderPrio(k); return p?`<span class="prio-dot" style="--pc:${FPRIO[p][1]}" title="${i18n.t('fold.prioIs',{name:i18n.t('prio.'+p)})}" aria-label="${i18n.t('fold.prioIs',{name:i18n.t('prio.'+p)})}" role="img"></span>`:''; }
   function folderVisible(k){ return !!folders[k] && !folderDelPending[k]; }
   function folderDeleteLater(key, ms){
     if(!folders[key] || !folders[key].custom) return false;

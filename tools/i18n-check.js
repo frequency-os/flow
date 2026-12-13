@@ -45,7 +45,8 @@ const SCR = path.join(CORE,'..');
   const re = /\bi18n\.(?:t|tp|has)\(\s*(['"`])([^'"`$]+)\1/g; let m;
   while((m=re.exec(src))) (used[m[2]] = used[m[2]]||[]).push(f);
 }));
-Object.keys(used).filter(k=>!(k in L.uk)).forEach(k=>bad.push('у коді «'+k+'» ('+used[k][0]+'), а запису нема'));
+// динамічні ключі ('prio.'+p): достатньо, що є хоч один із таким початком
+Object.keys(used).filter(k=>k.endsWith('.') ? !uk.some(x=>x.startsWith(k)) : !(k in L.uk)).forEach(k=>bad.push('у коді «'+k+'» ('+used[k][0]+'), а запису нема'));
 
 if(bad.length){ console.log('   ❌ '+bad.length+' проблем:'); bad.forEach(b=>console.log('      '+b)); process.exit(1); }
 console.log('   ✅ рушій: множина uk/en, підстановка, запас — гаразд');

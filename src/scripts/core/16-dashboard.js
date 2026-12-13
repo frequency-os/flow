@@ -31,8 +31,9 @@
   }
   function applyFolderViewIcon(){
     const b=document.getElementById('folderLookBtn');
-    if(b) b.setAttribute('aria-label','Вигляд папок: '+FV_NAME[homeFolderView]);
+    if(b) b.setAttribute('aria-label',i18n.t('fold.viewAria',{name:i18n.t('fold.v.'+homeFolderView)}));
   }
+  i18n.onChange(()=>{ try{ renderDashboard(); }catch(_){} });   // мову змінено — плитки й підписи папок перемальовуємо
   function setFolderView(v){
     if(!FV_ORDER.includes(v)||v===homeFolderView){ applyFolderViewIcon(); return; }
     homeFolderView=v;
@@ -77,13 +78,13 @@
     }
     // підказка один раз за сеанс: що робить перетягування
     let hinted=false;
-    function dragHint(){ if(hinted) return; hinted=true; try{ (window.__flowToast||function(){})('Відпусти між папками — переставити · затримай на папці — покласти всередину'); }catch(_){} }
+    function dragHint(){ if(hinted) return; hinted=true; try{ (window.__flowToast||function(){})(i18n.t('fold.dragHint')); }catch(_){} }
     // напис угорі екрана, поки палець тримає папку над іншою: плитку-ціль закриває «привид»
     function intoPill(name){
       let p=document.getElementById('fdropPill');
       if(name==null){ if(p) p.remove(); return; }
       if(!p){ p=document.createElement('div'); p.id='fdropPill'; p.className='fdrop-pill'; p.setAttribute('role','status'); document.body.appendChild(p); }
-      p.textContent='Відпусти — покласти в «'+name+'»';
+      p.textContent=i18n.t('fold.dropInto',{name:name});
     }
     function begin(card,x,y){
       const key=card.dataset.fkey; if(!key) return;
@@ -160,7 +161,7 @@
         const prevGroup=!!(folders[targetKey]&&folders[targetKey].group);
         if(folders[targetKey]) folders[targetKey].group=true;   // зібрали дві папки з Огляду — це група (21.11.2026)
         moveFolderTo(key,targetKey);
-        try{ hideFolderHint(); if(window.flowUndoToast&&folders[key]&&folders[targetKey]) window.flowUndoToast('Покладено в «'+folders[targetKey].name+'»', ()=>{ if(folders[targetKey]&&!prevGroup) delete folders[targetKey].group; moveFolderTo(key,prevParent); }, 7000); }catch(_){}
+        try{ hideFolderHint(); if(window.flowUndoToast&&folders[key]&&folders[targetKey]) window.flowUndoToast(i18n.t('fold.putInto',{name:folders[targetKey].name}), ()=>{ if(folders[targetKey]&&!prevGroup) delete folders[targetKey].group; moveFolderTo(key,prevParent); }, 7000); }catch(_){}
         return; }
       if(commit && mode==='reorder'){ try{window.platform.haptic('light');}catch(_){} moveOrderItem(key,targetKey); saveFolders(); renderDashboard(); return; }
       renderDashboard();
@@ -212,14 +213,14 @@
     // вкладені глибше теж рахуємо: інакше папка, покладена в підпапку, «зникала» — підпис не мінявся (15.11.2026)
     if(n){ let all=0; const seen={}; const walk=(x,d)=>{ if(d>20) return; groupKids(x).forEach(c=>{ if(seen[c]) return; seen[c]=1; all++; walk(c,d+1); }); }; walk(k,0);   // запобіжник від циклу parent
       const names=groupKids(k).slice(0,3).map(c=>String(folders[c].name||'').trim()).filter(Boolean).join(' · ');
-      return (names||('група · '+n+' '+pluralUk(n,'папка','папки','папок')))+(n>3?' · ще '+(n-3):'')+(all>n?' · '+(all-n)+' глибше':''); }
-    if(f.role==='page') return 'сторінка';
+      return (names||i18n.tp('fold.groupLead',n))+(n>3?i18n.t('fold.more',{n:n-3}):'')+(all>n?i18n.t('fold.deeper',{n:all-n}):''); }
+    if(f.role==='page') return i18n.t('fold.page');
     // папка-сфера з місією (12.10.2026): відсоток місії і справи цього тижня — щоб з Огляду було видно рух
     try{ const g=wgFolderMission(k); if(g){ let done=0, plan=0;
       jnWeek().forEach(ds=>jnDayBlocks(ds).forEach(b=>{ if(jnBlockGoal(b)===String(g.id)){ plan++; if(b.done) done++; } }));
-      return goalPct(g)+'%'+(plan?' · '+done+' з '+plan+' цього тижня':''); } }catch(_){}
+      return goalPct(g)+'%'+(plan?i18n.t('fold.weekOf',{done:done,plan:plan}):''); } }catch(_){}
     const active=(f.widgets||[]).filter(w=>w.ready).length;
-    return active ? (active+' '+pluralUk(active,'активний','активні','активних')) : '';
+    return active ? i18n.tp('fold.active',active) : '';
   }
   /* кільце тижня на картці папки (22.11.2026, крок 4 «Трекера цілі»): тап — позначка за сьогодні в трекері місії
      (moToggleMark, як у віджеті), решта картки відкриває папку. Сховати — шторка віджета, «Кільце на Огляді» (t.ov=false). */
@@ -229,7 +230,7 @@
       const t=moTracker(g.folderKey); if(!t||t.ov===false) return '';
       const td=ymdLocal(), on=moMarked(t,td), r=moRhythm(t), gl=r.k==='week'?r.n:Math.max(1,7-moRest(t).length);
       const n=jnWeek().filter(ds=>ds<=td&&moMarked(t,ds)).length, p=Math.min(100,Math.round(n/gl*100));
-      return `<button class="fc3-ring${on?' on':''}" data-fring="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Зняти позначку за сьогодні':'Позначити сьогодні'} · ${escAttr(g.name||'')} · ${n} з ${gl} цього тижня">`
+      return `<button class="fc3-ring${on?' on':''}" data-fring="${esc(k)}" aria-pressed="${on}" aria-label="${i18n.t(on?'fold.ringOff':'fold.ringOn')}${i18n.t('fold.ringTail',{name:escAttr(g.name||''),n:n,gl:gl})}">`
         +`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/><circle cx="18" cy="18" r="15" class="vl" pathLength="100" stroke-dasharray="${p} 100"/>`
         +`${on?'<path class="ck" d="M12 18.5l4 4 8-9"/>':''}</svg>${on?'':`<b>${n}</b>`}</button>`;
     }catch(_){ return ''; }   // трекер ще не готовий (порядок файлів) — картка без кільця
@@ -238,12 +239,12 @@
     const rb=el.querySelector('[data-fring]'); if(!rb) return;
     rb.onclick=e=>{ e.stopPropagation();
       // дошки ще не звірились із хмарою — не пишемо, як у Фокусі (55-focus.js) (23.11.2026)
-      if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ plToast('Хмара ще звіряється — спробуй за хвилину'); return; }
+      if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ plToast(i18n.t('fold.cloudWait')); return; }
       let g=null; try{ g=wgFolderMission(k); }catch(_){}
       const r=g?moToggleMark(g.folderKey,ymdLocal()):null;   // той самий запис, що й у віджеті трекера
-      if(r===null){ plToast('Не вийшло позначити — відкрий папку'); return; }
+      if(r===null){ plToast(i18n.t('fold.markFail')); return; }
       try{ window.platform.haptic('light'); }catch(_){}
-      plToast(r?'✓ Позначено на сьогодні':'Позначку за сьогодні знято');
+      plToast(i18n.t(r?'fold.marked':'fold.unmarked'));
       const nh=fc3Ring(k); if(nh){ rb.outerHTML=nh; fc3RingBind(el,k); } else rb.remove();
       try{ wgRefresh(); }catch(_){}
     };
@@ -279,13 +280,13 @@
       h+=`<span class="fc3-ic"><span class="fc2-emj">${emojiShow}</span><svg class="ico fc2-ico" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg></span>`;
       // камера — лише коли фото справді нема: при вимкненому «Фото на всю плитку»
       // знімок у папки є, і новий тихо затер би його (той самий id 'ph_'+key, і в хмарі)
-      if(!f.photo) h+=`<button class="fc3-photo" data-fphoto="${esc(k)}" aria-label="Додати фото-обкладинку">${fc3Svg('cam')}</button>`;
+      if(!f.photo) h+=`<button class="fc3-photo" data-fphoto="${esc(k)}" aria-label="${i18n.t('fold.addPhoto')}">${fc3Svg('cam')}</button>`;
     }
     const ring=isGroup?'':fc3Ring(k); if(ring){ h+=ring; el.classList.add('fc3-hasring'); }
-    h+=`<div class="fc3-label"><div class="fc3-name" data-i18n-skip="1">${prioDot(k)}${f.pinned?`<span class="fc3-pin" title="Закріплена">${fc3Svg('pin')}</span>`:''}${esc(f.name)}</div>${meta?`<div class="fc3-meta">${esc(meta)}</div>`:''}</div>`;
-    h+=`<button class="fmenu fc3-menu" data-fmenu="${esc(k)}" aria-label="Меню папки «${escAttr(f.name)}»" title="Налаштування">⋯</button>`;
+    h+=`<div class="fc3-label"><div class="fc3-name" data-i18n-skip="1">${prioDot(k)}${f.pinned?`<span class="fc3-pin" title="${i18n.t('fold.pinned')}">${fc3Svg('pin')}</span>`:''}${esc(f.name)}</div>${meta?`<div class="fc3-meta">${esc(meta)}</div>`:''}</div>`;
+    h+=`<button class="fmenu fc3-menu" data-fmenu="${esc(k)}" aria-label="${i18n.t('fold.menuAria',{name:escAttr(f.name)})}" title="${i18n.t('nav.settings')}">⋯</button>`;
     // ручка для мишки (15.11.2026): видно лише при наведенні на комп'ютері; на телефоні — затиснути плитку
-    h+=`<span class="fdrag-handle fc3-grip" aria-hidden="true" title="Тягни: на папку — всередину, між папками — переставити">⠿</span>`;
+    h+=`<span class="fdrag-handle fc3-grip" aria-hidden="true" title="${i18n.t('fold.gripTitle')}">⠿</span>`;
     el.innerHTML=h;
     fc3RingBind(el,k);
     el.onclick=(e)=>{ if(e.target.closest('.fmenu')||e.target.closest('.fc3-photo')||e.target.closest('.fdrag-handle')||e.target.closest('.fc3-ring')) return;
@@ -305,8 +306,8 @@
       return `<span class="fc3-th" style="--i:${i};--c:${safeColor(cf.c,'#6a7dff')};${ph?`background-image:url('${esc(safeImg(window.photoSrc(cf.photo)))}')`:''}"></span>`;
     }).reverse().join('');
     el.innerHTML=`<span class="fc3-stack" aria-hidden="true">${th}</span>`+
-      `<span class="fc3-gt"><b data-i18n-skip="1">${esc(f.name)}</b><small>${kids.length} ${pluralUk(kids.length,'папка','папки','папок')} всередині</small></span>`+
-      `<button class="fmenu fc3-menu" data-fmenu="${esc(k)}" aria-label="Меню групи «${escAttr(f.name)}»" title="Налаштування">⋯</button>`;
+      `<span class="fc3-gt"><b data-i18n-skip="1">${esc(f.name)}</b><small>${i18n.tp('fold.inside',kids.length)}</small></span>`+
+      `<button class="fmenu fc3-menu" data-fmenu="${esc(k)}" aria-label="${i18n.t('fold.groupMenuAria',{name:escAttr(f.name)})}" title="${i18n.t('nav.settings')}">⋯</button>`;
     el.onclick=(e)=>{ if(e.target.closest('.fmenu')) return;
       if(window.__folderDragJustEnded && Date.now()-window.__folderDragJustEnded<400) return;
       openGroupAsChosen(k); };
@@ -314,7 +315,7 @@
   }
   function fc3Add(){
     const a=document.createElement('button'); a.type='button'; a.className='fc3-add';
-    a.innerHTML='<span class="fc3-plus" aria-hidden="true">＋</span><span>Нова папка</span>';
+    a.innerHTML='<span class="fc3-plus" aria-hidden="true">＋</span><span>'+i18n.t('fold.new')+'</span>';
     a.onclick=()=>openNewFolderChoice();
     return a;
   }
@@ -324,7 +325,7 @@
   function prioHeadMaybe(box,k){
     if(!prioHeadOn) return; const p=folderPrio(k); if(p===prioHeadLast) return; prioHeadLast=p;
     const h=document.createElement('div'); h.className='fprio-h'; if(p) h.style.setProperty('--pc',FPRIO[p][1]);
-    h.innerHTML=`<span class="prio-dot"${p?'':' style="--pc:transparent"'}></span>${p?FPRIO[p][0]:'Без пріоритету'}`;
+    h.innerHTML=`<span class="prio-dot"${p?'':' style="--pc:transparent"'}></span>${p?i18n.t('prio.'+p):i18n.t('prio.none')}`;
     box.appendChild(h);
   }
   function renderFolderCovers(grid, keys){
@@ -339,9 +340,9 @@
         s.innerHTML=`<div class="fsec-h"><span>${title}</span>${n?`<small>${n}</small>`:''}</div><div class="${cls}"></div>`;
         grid.appendChild(s); return s.lastElementChild;
       };
-      if(pinned.length){ const row=sec('Закріплені',pinned.length,'fsec-row'); pinned.forEach(k=>row.appendChild(fc3Tile(k,'wide'))); }
-      if(groups.length){ const box=sec('Групи',groups.length,'fsec-groups'); groups.forEach(k=>box.appendChild(fc3GroupRow(k))); }
-      const all=sec((pinned.length||groups.length)?'Усі папки':'Папки',0,'fsec-grid');
+      if(pinned.length){ const row=sec(i18n.t('fold.secPinned'),pinned.length,'fsec-row'); pinned.forEach(k=>row.appendChild(fc3Tile(k,'wide'))); }
+      if(groups.length){ const box=sec(i18n.t('fold.secGroups'),groups.length,'fsec-groups'); groups.forEach(k=>box.appendChild(fc3GroupRow(k))); }
+      const all=sec((pinned.length||groups.length)?i18n.t('fold.secAll'):i18n.t('nav.folders'),0,'fsec-grid');
       prioHeadReset(rest);   /* у «Секціях» групи окремо — розділи рахуємо лише по решті папок */
       rest.forEach(k=>{ prioHeadMaybe(all,k); all.appendChild(fc3Tile(k,'')); });
       all.appendChild(fc3Add());
@@ -405,7 +406,7 @@
     }
 
     const english=flowLang()==='en';
-    input.placeholder=english?'Folder name':'Назва папки';
+    input.placeholder=i18n.t('fold.namePh');
     const today=Date.parse(ymdLocal());
     const weekEnd=today+7*86400000;
     const projects=keys.filter(key=>folderTabOf(key)===''&&folders[key].role==='project'&&folders[key].status!=='done')
@@ -418,7 +419,7 @@
       const detail=document.createElement('small');
       if(date<today){
         const overdue=document.createElement('span');
-        overdue.textContent=english?'Overdue':'Прострочено';
+        overdue.textContent=i18n.t('fold.overdue');
         detail.append(overdue,' · ');
       }
       detail.append(format.format(date));
@@ -486,7 +487,7 @@
       // метарядок залежно від ролі папки
       let metaHtml;
       if(isGroup){
-        metaHtml=`<div class="fstat fgrp-stat"><span class="fgrp-mini" aria-hidden="true">${kids.slice(0,3).map(ck=>fgIcon(folders[ck],'fgrp-mi')).join('')}</span><b>${kids.length}</b> ${pluralUk(kids.length,'папка','папки','папок')} · група</div>`;
+        metaHtml=`<div class="fstat fgrp-stat"><span class="fgrp-mini" aria-hidden="true">${kids.slice(0,3).map(ck=>fgIcon(folders[ck],'fgrp-mi')).join('')}</span>${i18n.tp('fold.groupN',kids.length)}</div>`;
       } else if(f.role==='project'){
         const st=projStatusMeta(f.status||'active');
         const pr=folderProgress(k);
@@ -497,18 +498,18 @@
             ${dl?`<span class="fdue ${dl.late?'late':''}">${dl.t}</span>`:''}
           </div>`;
       } else if(f.role==='page'){
-        metaHtml=`<div class="fstat">📄 сторінка</div>`;
+        metaHtml=`<div class="fstat">📄 ${i18n.t('fold.page')}</div>`;
       } else {
         metaHtml=f.pct?`<div class="fstat">${f.pct}%</div>`:'';
       }
       // ── «Рядки» (макет №4): компактний рядок — кольорова іконка, назва, підпис, тонкий прогрес, одна ⋯ ──
       if(homeFolderView==='rows'){
-        const pr=folderProgress(k), sub=isGroup?(kids.length+' '+pluralUk(kids.length,'папка','папки','папок')+' · група'):fgSub(k);
+        const pr=folderProgress(k), sub=isGroup?i18n.tp('fold.groupPlain',kids.length):fgSub(k);
         const r=document.createElement('div'); r.className='fcard fr'+(isGroup?' fr-group':''); r.dataset.fkey=k;
         r.style.setProperty('--c',safeColor(f.c,'#6a7dff'));
         r.innerHTML=`<span class="fr-ic"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg></span>
           <span class="fr-b"><b data-i18n-skip="1">${prioDot(k)}${esc(f.name)}</b><small>${f.pinned?'📌 ':''}${esc(sub)}</small>${!isGroup&&pr.total?`<span class="fr-bar"><i style="width:${Math.max(0,Math.min(100,+pr.pct||0))}%"></i></span>`:''}</span>
-          <button class="fmenu" data-fmenu="${esc(k)}" title="Налаштування" aria-label="Налаштування папки «${esc(String(f.name||'').slice(0,30))}»">⋯</button>`;
+          <button class="fmenu" data-fmenu="${esc(k)}" title="${i18n.t('nav.settings')}" aria-label="${i18n.t('fold.settingsAria',{name:esc(String(f.name||'').slice(0,30))})}">⋯</button>`;
         r.onclick=(e)=>{ if(e.target.closest('.fmenu')) return;
           if(window.__folderDragJustEnded && Date.now()-window.__folderDragJustEnded<400) return;
           if(isGroup){ openGroupAsChosen(k); return; } goFolder(k); };
@@ -537,8 +538,8 @@
       inner+=`<div class="fc2-em"><span class="fc2-emj">${emojiShow}</span>`+
              `<svg class="ico fc2-ico" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg></div>`;
       inner+=`<div class="fc2-body"><div class="fc2-name" data-i18n-skip="1">${prioDot(k)}${esc(f.name)}</div>${metaHtml}</div>`;
-      inner+=`<button class="fmenu" data-fmenu="${esc(k)}" title="Налаштування" aria-label="Налаштування папки">⋯</button>`+
-             `<button class="fdrag-handle" title="Перетягнути" aria-label="Перетягнути">⠿</button>`;
+      inner+=`<button class="fmenu" data-fmenu="${esc(k)}" title="${i18n.t('nav.settings')}" aria-label="${i18n.t('fold.settingsAria0')}">⋯</button>`+
+             `<button class="fdrag-handle" title="${i18n.t('fold.drag')}" aria-label="${i18n.t('fold.drag')}">⠿</button>`;
       el.innerHTML=inner;
       el.onclick=(e)=>{ if(e.target.closest('.fmenu')) return;
         if(window.__folderDragJustEnded && Date.now()-window.__folderDragJustEnded<400) return;
@@ -550,7 +551,7 @@
     const add=document.createElement('button');
     add.type='button';
     add.className=homeFolderView==='rows'?'fr fr-add':'fc2 fc2-add '+(homeFolderView==='mag'?'fc2-mag-add':'fc2-row-add');
-    add.innerHTML=homeFolderView==='rows'?`<span class="fr-ic" style="background:transparent;box-shadow:none;color:var(--accent);font-size:22px">＋</span><span>Нова папка</span>`:`<div class="fc2-plus">＋</div><div class="fc2-addt">Нова папка</div>`;
+    add.innerHTML=homeFolderView==='rows'?`<span class="fr-ic" style="background:transparent;box-shadow:none;color:var(--accent);font-size:22px">＋</span><span>${i18n.t('fold.new')}</span>`:`<div class="fc2-plus">＋</div><div class="fc2-addt">${i18n.t('fold.new')}</div>`;
     add.onclick=()=>openNewFolderChoice();
     grid.appendChild(add);
     }
@@ -655,10 +656,10 @@
   }
   function fgSub(ck){
     const n=isFolderGroup(ck)?groupKids(ck).length:0;
-    if(n) return n+' '+pluralUk(n,'папка','папки','папок')+' · група';
+    if(n) return i18n.tp('fold.groupPlain',n);
     const pr=folderProgress(ck), open=pr.total-pr.done;
-    if(!pr.total) return 'поки порожньо';
-    return open ? (open+' '+pluralUk(open,'справа','справи','справ')+' відкрито') : 'усі справи виконано';
+    if(!pr.total) return i18n.t('fold.empty');
+    return open ? i18n.tp('fold.openTasks',open) : i18n.t('fold.allDone');
   }
   function fgToast(m){ try{ (window.__flowToast||function(){})(m); }catch(_){} }
   function fgSheet(html, bind){
