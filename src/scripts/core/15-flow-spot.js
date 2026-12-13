@@ -285,11 +285,17 @@
     if(aiWinDot&&aiWide()) aiDotPlace();   // ширина вікна змінилась — котик міг посунутись
     try{ aiWdSync(); }catch(e){ console.error('aiWdSync',e); }   // режим чи ширина змінились — права панель могла з'явитись чи зникнути
   }
-  function aiWinSet(m){
+  function aiWinSet(m,tmp){   // tmp — лише на цей сеанс: вибір людини в налаштуваннях не перезаписуємо
     if(!AIW_MODES.includes(m)) return;
-    aiWinDot=false; aiWinMode=m; try{ prefSet('ai_win_mode',m); }catch(_){}
+    aiWinDot=false; aiWinMode=m; if(!tmp){ try{ prefSet('ai_win_mode',m); }catch(_){} }
     aiWinApply(); try{ aiRenderHead(); }catch(_){} aiChatsRender();
     try{ window.platform.haptic('select'); }catch(_){}
+  }
+  /* Перехід з картки (День → Планер, Цілі, Гаманець, папка). Ноутбук: AI Core стискається в «панель збоку» і лишається
+     поруч, розмова не зникає, а розділ відкривається ліворуч. Телефон і вузьке вікно — як було: вікно закривається. */
+  function aiLeaveForSection(){
+    if(aiWide()&&document.getElementById('aiScr')&&!aiWinDot){ if(aiWinMode==='full') aiWinSet('side',true); return; }
+    aiClose();
   }
   function aiWinMinimize(){ aiWinDot=true; aiChatsToggle(false); aiWinApply(); }
   function aiDotShow(on){
@@ -393,8 +399,38 @@
     if(aiWdLastOk!==null&&ok!==aiWdLastOk&&aiChatMsgs.length&&document.getElementById('aiChatBody')) aiRenderBody();
     aiWdLastOk=ok;
   }
+  /* Чіпси «Показати» під текстовою відповіддю (пакет 4, 13.12.2026): слід відповіді каже, що модель читала день, цілі чи гаманець
+     (m.trace.shelf), а картки в ній нема — тоді одна кнопка на кожну. Тап додає картку до цього повідомлення (лише сесія).
+     Гаманець — лише коли розділ «Фінанси» відкритий для AI, як і в інструменті show. */
+  const AI_SHOW_SHELF={day:['day','День','Day'],goals:['goals','Цілі','Goals'],fin:['wallet','Гаманець','Wallet']};
+  function aiShowChipsHTML(m,mi){
+    if(m.streaming||m.folderPrivate||!m.trace||!Array.isArray(m.trace.shelf)) return '';
+    const en=(typeof flowLang==='function'&&flowLang()==='en'), have=(m.widgets||[]).map(w=>w.kind), seen={};
+    const chips=m.trace.shelf.map(x=>AI_SHOW_SHELF[x.k]).filter(c=>{
+      if(!c||seen[c[0]]||have.includes(c[0])) return false; seen[c[0]]=1;
+      return !(c[0]==='wallet'&&aiSectionOff('finance'));
+    });
+    if(!chips.length) return '';
+    return `<div class="aiwd-chips">${chips.map(c=>`<button type="button" class="aiwd-chip" data-aiwd-show="${c[0]}" data-mi="${mi}">▦ ${en?'Show: ':'Показати: '}${c[en?2:1]}</button>`).join('')}</div>`;
+  }
+  // дія через ядро змінила дані: картки в розмові й у панелі показують живі дані — оновлюємо їх на місці, без стрибка прокрутки
+  let aiWdFreshT=0;
+  document.addEventListener('flowcorechange',()=>{
+    if(!document.getElementById('aiScr')) return;
+    clearTimeout(aiWdFreshT);
+    aiWdFreshT=setTimeout(()=>{ try{
+      aiWdRender();
+      const B={'td-dcard':'tdDayCardHTML','td-gcard':'tdGoalsCardHTML','td-pcard':'tdPathCardHTML','td-wcard':'tdWalletCardHTML'};
+      document.querySelectorAll('#aiChatBody .td-fcard').forEach(c=>{
+        const k=Object.keys(B).find(x=>c.classList.contains(x)); if(!k||typeof window[B[k]]!=='function') return;
+        c.outerHTML=window[B[k]]();
+      });
+    }catch(e){ console.error('aiWdFresh',e); } },80);
+  });
   document.addEventListener('click',e=>{
     const t=e.target&&e.target.closest?e.target:null; if(!t) return;
+    const sh=t.closest('[data-aiwd-show]');
+    if(sh){ const m=aiChatMsgs[+sh.getAttribute('data-mi')]; if(m){ (m.widgets=m.widgets||[]).push({kind:sh.getAttribute('data-aiwd-show')}); aiRenderBody(); } return; }
     const tab=t.closest('[data-aiwd]');
     if(tab){ aiWdActive=tab.getAttribute('data-aiwd'); aiWdRender(); return; }
     if(t.closest('[data-aiwd-x]')){ aiWdOn=false; aiWdSave(); aiRenderBody(); return; }
@@ -1570,6 +1606,8 @@
       if(cnt&&m.declined) s+=`<span class="ai-done off">відхилено</span>`;
       s+=`</div>`;
       if(m.trace) s+=aiShelfCardsHTML(m.trace, mi===lastTraceIdx);
+      // «Показати» (пакет 4): відповідь була текстом, але модель дивилась день/цілі/гаманець — пропонуємо картку, не нав'язуємо
+      if(m.trace&&mi===lastTraceIdx) s+=aiShowChipsHTML(m,mi);
       // «↧ В папку» (набір Б, 06.12.2026): відповідь стає записом у папці — через ядро (block.add), зі «Скасувати»
       // 09.12.2026 (пакет 2): лише під змістовною відповіддю; є здогадка — «↧ У «…»» одним тапом і «інша…»
       if(!m.folderPrivate&&String(pr.text||'').trim().length>=AI_SAVE_MIN) s+=aiSaveRowHTML(m,mi);

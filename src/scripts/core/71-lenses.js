@@ -151,10 +151,12 @@
       }
       /* «мій день», «що в мене сьогодні», «план на сьогодні», «що далі» → картка дня просто у відповіді
          (05.12.2026). Раніше це відкривало лінзу «День» нагорі, а в довгій розмові верх далеко. */
-      if(/^(що|шо)(\s+(в|у)\s+мене)?(\s+(на|по))?\s+(сьогодні|план(у|і)?(\s+на\s+сьогодні)?)$|^((покажи|відкрий)\s+)?(мій\s+)?(день|сьогодні)$|^що далі$|^(what'?s (on )?today|my day)$/.test(q))
+      /* 13.12.2026 (пакет 4 «віджети в AI Core»): картку дня миттєво показує лише ПРОХАННЯ показати («покажи мій день», «мій день»).
+         Просте питання («що в мене сьогодні?», «що далі?», «який план на сьогодні?») — це розмова: відповідає AI Core текстом,
+         а картку сам додає інструментом show, коли вона справді допомагає (рішення Ярослава: «просто питає — просто розкажи»). */
+      if(/^(покажи|відкрий)\s+(мій\s+)?(день|сьогодні)$|^мій день$|^(show my day|my day)$/.test(q))
         return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
-      // «план на сьогодні», «план дня» — двозначні: коли план є, показуємо його; коли день порожній — це прохання СКЛАСТИ план, його читає ШІ
-      if(/^план\s+(на\s+)?(сьогодні|дня|день)$|^(today'?s plan|plan for today)$/.test(q) && tdDayItems().length)
+      if(/^(покажи|відкрий)\s+план\s+(на\s+)?(сьогодні|дня|день)$|^show (today'?s plan|plan for today)$/.test(q) && tdDayItems().length)
         return {reply: tdEn()?'Here is your day.':'Ось твій день.', dcard:1};
       /* «що по грошах», «скільки грошей», «мій гаманець», «скільки витрачено» → картка гаманця (05.12.2026).
          «Баланс» лишається за лінзою (там баланс життя, а не рахунку). */
@@ -248,8 +250,9 @@
       const now=tdNowH(), ds=ymdLocal();
       const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
       let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
-      return blocks.map(b=>({time:tdHM(b.h), t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
-        .concat(tasks.map(t=>({time:'', t:String(t.t||''), done:!!t.done, live:false})));
+      // id і ds — щоб галочку в картці можна було поставити через ядро (plan.done); без них рядок лише читається
+      return blocks.map(b=>({id:b.id!=null?String(b.id):'', ds, time:tdHM(b.h), t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
+        .concat(tasks.map(t=>({id:t.id!=null?String(t.id):'', ds:(typeof pnTaskDate==='function'&&pnTaskDate(t))||ds, time:'', t:String(t.t||''), done:!!t.done, live:false})));
     }
     function tdDayCardHTML(){
       const en=tdEn();
@@ -259,7 +262,8 @@
       const total=items.length, done=items.filter(x=>x.done).length, pct=total?Math.round(done/total*100):0;
       const show=items.filter(x=>!x.done).concat(items.filter(x=>x.done)).slice(0,5), more=total-show.length;
       const cut=s=>s.length>80?s.slice(0,79)+'…':s;
-      const rows=show.map(x=>`<div class="td-fc-row${x.done?' done':''}"><span class="td-fc-dot"></span>`+
+      const rows=show.map(x=>`<div class="td-fc-row${x.done?' done':''}">`+
+        (x.id?`<button type="button" class="td-fc-dot td-fc-tick" data-td-tick="1" data-id="${esc(x.id)}" data-ds="${esc(x.ds)}" data-done="${x.done?1:0}" aria-pressed="${x.done}" aria-label="${esc((x.done?(en?'Uncheck: ':'Зняти відмітку: '):(en?'Done: ':'Виконано: '))+x.t)}"></button>`:`<span class="td-fc-dot"></span>`)+
         `<span class="td-dc-time">${x.time?esc(x.time):'·'}</span><span class="td-dc-t">${esc(cut(x.t))}</span>`+
         (x.live?`<span class="td-dc-now">${en?'now':'зараз'}</span>`:'')+`</div>`).join('');
       const dt=new Date();
@@ -345,20 +349,34 @@
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-open]'); if(!b) return;
       const k=b.getAttribute('data-td-open');
       try{
-        if(typeof aiClose==='function') aiClose();
+        tdLeaveAI();
         if(k==='planner'&&typeof goPlanner==='function') goPlanner();
         else if(k==='wallet'&&typeof goFinance==='function') goFinance();
       }catch(err){ console.error('td open '+k,err); }
     });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-goals]'); if(!b) return;
-      try{ if(typeof aiClose==='function') aiClose(); if(typeof goGoals==='function') goGoals(); }catch(err){ console.error('td goals',err); }
+      try{ tdLeaveAI(); if(typeof goGoals==='function') goGoals(); }catch(err){ console.error('td goals',err); }
+    });
+    /* Галочка в картці дня (пакет 4): та сама дія ядра plan.done, що в «Зараз» і в Планері, зі «Скасувати».
+       Ядро саме відмовить зрозумілим тостом, якщо блок старий чи записує дохід — тоді людина відмічає його в Планері. */
+    document.addEventListener('click',e=>{
+      const b=e.target&&e.target.closest&&e.target.closest('[data-td-tick]'); if(!b||b.disabled) return;
+      e.preventDefault(); b.disabled=true;
+      const done=b.getAttribute('data-done')!=='1';
+      Promise.resolve(window.Core.run('plan.done',{ds:b.getAttribute('data-ds'), blockId:b.getAttribute('data-id'), done}))
+        .catch(err=>{ console.error('td tick',err); }).then(()=>{ b.disabled=false; });
     });
     document.addEventListener('click',e=>{
       const b=e.target&&e.target.closest&&e.target.closest('[data-td-folder]'); if(!b) return;
       const k=b.getAttribute('data-td-folder');
-      try{ if(typeof aiClose==='function') aiClose(); if(typeof goFolder==='function'&&folders&&folders[k]) goFolder(k); }catch(err){ console.error('td folder',err); }
+      try{ tdLeaveAI(); if(typeof goFolder==='function'&&folders&&folders[k]) goFolder(k); }catch(err){ console.error('td folder',err); }
     });
+    // вихід з розмови в розділ: на ноутбуці AI Core лишається поруч (15-flow-spot.js), на телефоні вікно закривається
+    function tdLeaveAI(){
+      if(typeof aiLeaveForSection==='function') aiLeaveForSection();
+      else if(typeof aiClose==='function') aiClose();
+    }
     /* Коли перемальовувати: старт, синк зі сховищем, дія через Core.run, повернення
        на вкладку і раз на хвилину (острівець рахує хвилини). */
     function tdSoon(){ clearTimeout(tdSoon.t); tdSoon.t=setTimeout(()=>{ try{ tdRender(); }catch(e){ console.error('tdRender',e); } },60); }

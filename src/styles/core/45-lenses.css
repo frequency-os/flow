@@ -264,6 +264,17 @@
      Панель — окремий стовпець праворуч, як колонка чатів ліворуч: .aiscr лишає під нього місце (padding-right),
      тож шапка, розмова й поле вводу самі стають вужчими. Без карток панелі нема (.aiwd-on ставить 15-flow-spot.js). */
   .aiscr .ai-widgets{display:none;}
+  /* галочка в картці дня (пакет 4): кружок став кнопкою; невидима зона навколо — щоб влучити пальцем (мінімум 44×44) */
+  button.td-fc-tick{position:relative;padding:0;background:transparent;cursor:pointer;color:inherit;}
+  button.td-fc-tick::after{content:"";position:absolute;inset:-13px;}
+  button.td-fc-tick:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .td-fc-row.done button.td-fc-tick{border-color:var(--muted);}
+  /* «Показати: …» під текстовою відповіддю (пакет 4) */
+  .aiwd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px;}
+  .aiwd-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font:600 var(--ts-footnote,13px)/1 var(--font-ui);cursor:pointer;}
+  .aiwd-chip:hover{background:var(--card-2);}
+  .aiwd-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   @media (min-width:1024px){
     .aiscr{--aiwp:400px;}
     body.aiw-full .aiscr.aiwd-on{padding-right:var(--aiwp);}
