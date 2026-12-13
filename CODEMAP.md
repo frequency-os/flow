@@ -16,7 +16,7 @@
 | Файлів JS | 126 |
 | Рядків JS | 55517 |
 | Файлів CSS | 61 |
-| Рядків CSS | 12518 |
+| Рядків CSS | 12533 |
 | Сутностей верхнього рівня | 4303 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -167,7 +167,7 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 206 | 0 |
 | `src/styles/23-doc-readable.css` | 100 | 4 |
-| `src/styles/24-glass.css` | 250 | 3 |
+| `src/styles/24-glass.css` | 265 | 3 |
 | `src/styles/core/01-tokens-base.css` | 340 | 7 |
 | `src/styles/core/02-page-editor.css` | 1372 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |

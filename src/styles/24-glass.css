@@ -248,3 +248,18 @@ html.t-flat .aiscr .td-seg{display:flex;gap:6px;padding:0;background:transparent
 html.t-flat .aiscr .td-seg button{flex:none;height:34px;padding:0 14px;border:1px solid var(--hair-2);border-radius:999px;
   background:var(--bg);color:var(--muted);box-shadow:none;}
 html.t-flat .aiscr .td-seg button.on{border-color:var(--text);color:var(--text);font-weight:650;box-shadow:none;}
+
+/* ══════════ НИЖНЯ ПАНЕЛЬ · «Б · СКЛО» (13.12.2026) ══════════
+   Капсула з тонкою лінією. Активний пункт — сіра пігулка зі значком і назвою
+   в один рядок, решта — лише значки (назва лишається для читача екрана:
+   font-size:0 ховає текст, але не прибирає його з доступного імені).
+   Пункти й порядок ті самі (рішення 12.10), ✦ посередині — кругла кнопка. */
+html.t-flat .nav{border-radius:999px;border:1px solid var(--hair-2);box-shadow:0 8px 24px -10px var(--shadow);padding:3px;}   /* 52 − 2 лінії − 2×3 = 44 px — палець */
+html.t-flat .nav a{flex:1 1 0;flex-direction:row;gap:6px;font-size:0;line-height:1;color:var(--nav-ink);border-radius:999px;
+  transition:flex-grow .22s ease,color .22s ease;}
+html.t-flat .nav a.on{flex-grow:1.9;font-size:13px;font-weight:650;color:var(--text);}
+html.t-flat .nav a.on::after{inset:0 2px;border-radius:999px;background:var(--card-2);border:0;box-shadow:none;}
+html.t-flat .nav #navAI{flex-grow:1;}
+html.t-flat .nav #navAI.on::after{display:none;}
+html.t-flat .nav #navAI .ni{width:40px;height:40px;border-radius:999px;background:var(--accent-fill);box-shadow:none;}
+@media (prefers-reduced-motion:reduce){ html.t-flat .nav a{transition:none;} html.t-flat .nav a.on::after{animation:none;} }
