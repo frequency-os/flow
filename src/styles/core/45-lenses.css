@@ -391,3 +391,9 @@
 .td-dcard .td-fc-row.open+.td-fc-acts{display:flex;}
 .td-dcard .td-fc-row.open{border-bottom-color:transparent;}
 .td-dcard .td-fc-acts button:disabled,.td-dcard .td-fc-warn button:disabled{opacity:.5;}
+
+/* збій відповіді AI: іконка замість ⚠️, «Повторити» в тому ж ряду дій, що «В папку» */
+.aiscr .ai-msg.ai-err{display:flex;gap:8px;align-items:flex-start;color:var(--muted);}
+.aiscr .ai-msg.ai-err .ai-ico{margin-top:3px;flex:none;}
+.aiscr .ai-erract button{display:inline-flex;align-items:center;gap:6px;}
+.aiscr .ai-erract button[data-aierr-login]{color:var(--accent);font-weight:800;}

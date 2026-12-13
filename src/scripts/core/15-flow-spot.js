@@ -1031,6 +1031,8 @@
   const AI_EMO_ICO={
     bolt:'<svg class="ai-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
     flame:'<svg class="ai-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z"/></svg>',
+    warn:'<svg class="ai-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
+    retry:'<svg class="ai-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>',
     tofolder:'<svg class="ai-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v5m-2.5-2.5L12 15l2.5-2.5"/></svg>'
   };
   /* рядок сліду: «2 кроки», тап — розгорнути кроки */
@@ -1100,6 +1102,8 @@
       const m=aiChatMsgs[+b.dataset.decline]; if(!m) return;
       m.declined=true; aiChatSave(); aiRenderBody();
     });
+    el.querySelectorAll('[data-aierr-retry]').forEach(b=>b.onclick=()=>aiErrRetry(+b.dataset.aierrRetry));
+    el.querySelectorAll('[data-aierr-login]').forEach(b=>b.onclick=()=>{ try{ aiLeaveForSection(); if(typeof goMore==='function') goMore(); }catch(err){ console.error('aiErrLogin',err); } });
     el.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>aiChatSend(b.dataset.chip));
     el.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>aiTplStart(+b.dataset.tpl));
     // саме повідомлення беремо зараз, при малюванні: між показом і тапом історія могла стиснутись і номери зсунутись (рецензія безпеки)
@@ -1216,6 +1220,15 @@
     const d=new Date(); e.name=t.n+' · '+d.toLocaleDateString('uk-UA',{day:'numeric',month:'short'}); e.emoji=t.e;
     aiChatsAfterSwitch();
     aiChatSend(t.q);
+  }
+  /* «Повторити» під збоєм: забираємо питання й помилку з розмови і шлемо те саме питання ще раз (вкладення, якщо були, треба прикріпити знову) */
+  function aiErrRetry(i){
+    const m=aiChatMsgs[i]; if(!m||!m.err||aiBusy||i!==aiChatMsgs.length-1) return;
+    let u=i-1; while(u>=0&&aiChatMsgs[u].role!=='user') u--;
+    if(u<0) return;
+    const q=aiChatMsgs[u].content;
+    aiChatMsgs.splice(u,i-u+1); aiChatSave(); aiRenderBody();
+    aiChatSend(q);
   }
   function aiChipsHTML(){
     return aiTplHTML()+`<div class="ai-chips">
@@ -1602,6 +1615,11 @@
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
       if(m.role==='user') return `<div class="ai-msg u" data-i18n-skip="1">${esc(m.content)}</div>`;
       if(m.streaming) return '';
+      if(m.err){   // збій: рядок з іконкою + «Повторити» (лише під останнім) і «Увійти», якщо причина — вхід
+        const last=mi===aiChatMsgs.length-1;
+        return `<div class="ai-msg a ai-err" role="alert" data-mi="${mi}">${AI_EMO_ICO.warn}<span>${esc(m.content).replace(/\n/g,'<br>')}</span></div>`
+          +(last?`<div class="ai-msgact ai-erract">${m.err==='auth'?`<button type="button" data-aierr-login="1">Увійти</button>`:''}<button type="button" data-aierr-retry="${mi}">${AI_EMO_ICO.retry} Повторити</button></div>`:'');
+      }
       const pr=m.folderPrivate?{text:aiStreamText(m.content)}:aiParseBlocks(m.content);
       const cnt=aiOpsCount(pr);
       let s=m.trace?aiTraceRowHTML(m.trace):'';
@@ -1778,7 +1796,7 @@
     // для ЯКОЇ історії стискаємо: поки модель думала, людина могла закрити ментора чи відкрити його (рецензія даних 30.11)
     const tgt=aiConvKey(), arrRef=aiChatMsgs;
     try{
-      const old=aiChatMsgs.slice(0,aiChatMsgs.length-16).filter(m=>!m.folderPrivate);
+      const old=aiChatMsgs.slice(0,aiChatMsgs.length-16).filter(m=>!m.folderPrivate&&!m.err);
       const dlg=old.map(m=>(m.role==='user'?'Я: ':aiName()+': ')+aiStreamText(m.content).slice(0,300)).join('\n');
       const s=await aiCall('Стисни діалог у резюме до 500 символів українською: факти про людину, рішення, домовленості, незакриті теми. Без води, без markdown. Якщо є попереднє резюме — обʼєднай.',
         [{role:'user',content:(aiSum?'ПОПЕРЕДНЄ РЕЗЮМЕ: '+aiSum+'\n\n':'')+'ДІАЛОГ:\n'+dlg}], null, {bg:true});
@@ -1891,7 +1909,7 @@
       if(addon) sys+='\n\n'+addon;
       if(sk) sys+='\n\n'+AI_SKILLS[sk.key].sys;
       sys+='\n\nКОНТЕКСТ:\n'+aiCtx(sk?AI_SKILLS[sk.key].ctx:null);
-      const msgs=aiChatMsgs.slice(-13,-1).map(x=>({role:x.role==='user'?'user':'assistant',
+      const msgs=aiChatMsgs.slice(-13,-1).filter(x=>!x.err).map(x=>({role:x.role==='user'?'user':'assistant',
         content:x.folderPrivate?'[Попередня відповідь містила приватний вміст папки.]':x.content}));
       if(att.length){ // останнє user-повідомлення стає мультимодальним
         const blocks=[];
@@ -1969,6 +1987,7 @@
           +done.map(x=>'• '+x).join('\n')
           +'\n\nЦе вже збережено. Не повторюй запит цілком — вийде дубль. Попроси лише те, чого тут нема.'
         : aiHumanError(e);
+      if(!(e&&e.aiOff)){ m.err=(e&&e.auth)?'auth':1; m.content=String(m.content).replace(/^(⚠️|📡)\s*/,''); }   // помилка: свій вигляд, «Повторити», і в модель не йде
       delete m.streaming;
     }finally{
       // що б не сталось (зависання, шторка, виняток) — чат знову приймає повідомлення (AI-8)

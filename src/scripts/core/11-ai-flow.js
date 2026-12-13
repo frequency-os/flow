@@ -78,6 +78,7 @@
   function aiMsgSer(m){
     const o={role:m.role,content:aiStoreContent(m.content),applied:!!m.applied,declined:!!m.declined};
     if(m.folderPrivate) o.folderPrivate=true;
+    if(m.err) o.err=m.err;   // повідомлення-помилка: у моделі не йде, малюється з «Повторити»
     if(m.trace) o.trace=m.trace;   // слід агента: вже компактний (aiTraceFinish обрізає)
     return o;
   }
@@ -152,6 +153,7 @@
     const msgs=(Array.isArray(x.msgs)?x.msgs:[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-30).map(m=>{
       const o={role:m.role,content:m.content,applied:!!m.applied,declined:!!m.declined};
       if(m.folderPrivate) o.folderPrivate=true;
+      if(m.err) o.err=m.err;
       if(m.trace&&typeof m.trace==='object') o.trace=m.trace;
       return o;
     });
@@ -727,6 +729,7 @@
     if(res.status===429) msg='Забагато запитів — спробуй за хвилину';
     const e=new Error(msg||('HTTP '+res.status));
     if(msg) e.human=true;
+    if(res.status===401||res.status===403) e.auth=true;   // чат покаже кнопку «Увійти»
     if(res.status===529||res.status===503) e.overloaded=true;   // Anthropic перевантажений: «спробуй за хвилину», а не «HTTP 529»
     return e;
   }
