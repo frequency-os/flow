@@ -380,6 +380,10 @@
   function aiWdRender(){
     const scr=document.getElementById('aiScr'), el=document.getElementById('aiWidgets'); if(!scr||!el) return;
     const list=aiWdList(), open=aiWdPaneOK()&&list.length>0;
+    /* Поки модель нічого не показала, правий стовпець — компактна «Сьогодні» (82-start-core.js): лише ноутбук, режим «на весь екран» */
+    let scsOn=false; try{ scsOn=!open&&!aiMentorFk&&!aiThreadId&&aiWdPaneOK()&&typeof window.scsPaneOn==='function'&&window.scsPaneOn(); }catch(_){}
+    if(scsOn){ scr.classList.add('aiwd-on','scs-pane'); aiWdSig=''; el.innerHTML=window.scsPaneHTML(); return; }
+    scr.classList.remove('scs-pane');
     scr.classList.toggle('aiwd-on',open);
     if(!open){ el.innerHTML=''; aiWdSig=''; return; }
     const sig=list.map(w=>w.id).join('|');
@@ -1194,13 +1198,13 @@
   }
   /* шаблони чатів (05.12.2026, набір А): тап — новий чат із назвою й емодзі шаблону і першим питанням */
   const AI_TPL=[
-    {e:'📅', n:'План дня', q:'Склади мені план на сьогодні: що головне, що можна відкласти, і з чого почати просто зараз.'},
-    {e:'💰', n:'Гроші тижня', q:'Підсумок моїх грошей за цей тиждень: скільки витратив, на що найбільше, і одна порада на наступний тиждень.'},
-    {e:'🎯', n:'Розбір цілі', q:'Розбери мою найважливішу ціль: де я зараз, що заважає, і який один наступний крок.'}
+    {e:'📅', ico:'cal', n:'План дня', q:'Склади мені план на сьогодні: що головне, що можна відкласти, і з чого почати просто зараз.'},
+    {e:'💰', ico:'cash', n:'Гроші тижня', q:'Підсумок моїх грошей за цей тиждень: скільки витратив, на що найбільше, і одна порада на наступний тиждень.'},
+    {e:'🎯', ico:'target', n:'Розбір цілі', q:'Розбери мою найважливішу ціль: де я зараз, що заважає, і який один наступний крок.'}
   ];
   function aiTplHTML(){
     if(aiMentorFk) return '';
-    return `<div class="ai-tpls" role="group" aria-label="Шаблони чатів">${AI_TPL.map((t,i)=>`<button type="button" data-tpl="${i}"><span aria-hidden="true">${t.e}</span>${esc(t.n)}</button>`).join('')}</div>`;
+    return `<div class="ai-tpls" role="group" aria-label="Шаблони чатів">${AI_TPL.map((t,i)=>`<button type="button" data-tpl="${i}">${aiIco(t.ico,14)}<span>${esc(t.n)}</span></button>`).join('')}</div>`;
   }
   async function aiTplStart(i){
     const t=AI_TPL[i]; if(!t||aiBusy) return;
@@ -1554,6 +1558,8 @@
     el.className='ai-body v-uni';
     aiWdRender();   // права панель віджетів (лише ноутбук) — разом із розмовою
     const wdSide=aiWdOpenNow();   // картки в панелі справа — тоді в розмові їх не дублюємо
+    // перший запуск (82-start-core.js): порожній чат нової людини — «Що ти хочеш змінити?» замість лінз і гамака
+    if(!aiMentorFk&&!aiThreadId&&typeof window.scsWelcome==='function'&&window.scsWelcome(el)) return;
     // ментор папки: смуга зверху; порожня розмова — привітання ментора, а не лінзи «Сьогодні»
     if(aiMentorFk){
       if(!aiChatMsgs.length&&!aiBusy){ el.innerHTML=aiMentorBarHTML()+aiMentorEmptyHTML(); aiMentorBind(el); return; }
@@ -1591,6 +1597,8 @@
     }
     // лінзи «Сьогодні» завжди нагорі розмови — компактна смужка, тап розгортає (71-lenses.js, 28.11.2026)
     html+=`<div class="td-flow-bar"><div class="td-flow-host td-compact"></div></div>`;
+    // «Сьогодні» (82-start-core.js): на телефоні — згортний блок над розмовою; на ноутбуці її місце — права панель
+    try{ if(!aiMentorFk&&!aiThreadId&&typeof window.scsInlineHTML==='function') html+=window.scsInlineHTML(); }catch(e){ console.error('scsInline',e); }
     html+=`<div class="ai-clog">${aiChatMsgs.map((m,mi)=>{
       if(m.role==='user') return `<div class="ai-msg u" data-i18n-skip="1">${esc(m.content)}</div>`;
       if(m.streaming) return '';
@@ -1602,6 +1610,7 @@
       if(m.gcard&&typeof window.tdGoalsCardHTML==='function') s+=window.tdGoalsCardHTML();   // картка цілей — щоразу з поточних даних
       if(m.dcard&&typeof window.tdDayCardHTML==='function') s+=window.tdDayCardHTML();       // картка дня
       if(m.wcard&&typeof window.tdWalletCardHTML==='function') s+=window.tdWalletCardHTML(); // картка гаманця
+      if(m.scs&&typeof window.scsActionsHTML==='function') s+=window.scsActionsHTML(m.scs);   // «Показати в Гаманці» / «Увійти для синхронізації» (82-start-core.js)
       // картки, які показала модель інструментом show (12-ai-agent.js) — ті самі жива-картки, лише за рішенням моделі
       if(m.widgets&&!wdSide){
         s+=m.widgets.map(aiWidgetHTML).join('');
@@ -1837,6 +1846,24 @@
         // лінза відкрилась НАГОРІ розмови — показати її, а не кінець чату
         if(hit.top) ui.toTop();
         try{ window.platform.haptic('light'); }catch(_){}
+        return;
+      }
+    }
+    /* «4 євро за каву» — правилом, без мережі й ШІ (82-start-core.js): розбір суми й назви, далі ТА САМА дія
+       flowToolFinance зі своєю карткою «Підтвердити / Скасувати». Запис — лише після «Підтвердити». */
+    if(!(useAtt&&aiAttach.length) && typeof window.scsIntent==='function'){
+      const job=window.scsIntent(q);
+      if(job){
+        aiChatMsgs.push({role:'user',content:q});
+        aiBusy=true; ui.busy(true); ui.render();
+        try{ window.platform.haptic('light'); }catch(_){}
+        let say='';
+        try{ say=await job(); }catch(e){ console.error('scsIntent',e); say={text:'Не вдалося. Нічого не записано.'}; }
+        aiBusy=false; ui.busy(false);
+        const am={role:'assistant',content:say.text}; if(say.scs) am.scs=say.scs;   // scs — лише в памʼяті сесії, aiMsgSer його не зберігає
+        aiChatMsgs.push(am);
+        aiChatSave(); ui.render(); ui.head();
+        try{ window.scsAfter&&window.scsAfter(say); }catch(_){}
         return;
       }
     }

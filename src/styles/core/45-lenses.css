@@ -373,3 +373,7 @@
 /* іконки AI Core: стоять на лінії тексту */
 .aiscr .ai-ico{display:inline-block;vertical-align:-2px;flex:none;}
 .aiscr .ai-msgact button .ai-ico{margin-right:4px;}
+
+/* порожній чат (13.12.2026): усі чіпи — зона дотику 44, видимий розмір той самий */
+.aiscr :is(.ai-tpls,.ai-chips) button,.aiscr .td-seg button{position:relative;}
+.aiscr :is(.ai-tpls,.ai-chips) button::after,.aiscr .td-seg button::after{content:"";position:absolute;inset:-5px -2px;}
