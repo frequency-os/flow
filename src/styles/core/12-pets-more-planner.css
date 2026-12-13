@@ -245,7 +245,7 @@
   .pl-sheet-in:focus{outline:none;border-color:var(--accent);}
   .pl-dow-chips{display:flex;gap:6px;}
   .pl-dow-chip{flex:1;background:var(--field);border:1.5px solid var(--line);color:var(--muted);font:700 12px Manrope;padding:9px 0;border-radius:10px;cursor:pointer;}
-  .pl-dow-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .pl-dow-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);}
   select.pl-sheet-in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b93a3' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px;}
   .pl-sheet-row{display:flex;gap:12px;}
   .pl-sheet-col{flex:1;min-width:0;}
@@ -265,7 +265,7 @@
   .pf-btns{display:flex;gap:12px;}
   .pf-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;
     padding:14px 26px;font:800 14px Manrope;cursor:pointer;}
-  .pf-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .pf-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);}
   .pf-stats{font:600 12px Manrope;color:var(--muted);}
 
   /* денне зведення екосистеми */
@@ -693,7 +693,7 @@
   .acc-head .acc-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a06bff);display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;}
   .acc-head .acc-av img{width:100%;height:100%;object-fit:cover;}
   .acc-av-wrap{position:relative;flex-shrink:0;cursor:pointer;}
-  .acc-av-edit{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card);cursor:pointer;}
+  .acc-av-edit{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card);cursor:pointer;}
   .acc-hint-av{padding:0 16px 12px;}
   .acc-mini-link{background:none;border:none;color:var(--accent);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;padding:0;margin-left:2px;text-decoration:underline;}
   .acc-hinfo{flex:1;min-width:0;}

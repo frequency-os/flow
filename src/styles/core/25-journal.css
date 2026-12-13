@@ -36,13 +36,13 @@
   .jn-colors button.on{border-color:var(--text);}
   .jn-seg{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;}
   .jn-seg button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--muted);border-radius:9px;padding:10px 0;}
-  .jn-seg button.on{background:var(--accent);color:#fff;}
+  .jn-seg button.on{background:var(--accent);color:var(--on-accent,#fff);}
   .jn-chips{display:flex;flex-wrap:wrap;gap:6px;}
   .jn-chip{all:unset;cursor:pointer;min-width:40px;min-height:44px;box-sizing:border-box;text-align:center;font-size:14px;font-weight:700;color:var(--text);
     background:var(--field);border:1px solid var(--line);border-radius:11px;padding:11px 8px;}
   #jnDows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
   #jnDows .jn-chip{min-width:0;padding:11px 0;}
-  .jn-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .jn-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);}
   .jn-lv{display:grid;grid-template-columns:34px 1fr 146px 32px;gap:6px;align-items:center;margin-bottom:6px;}
   .jn-lv-ck,.jn-lv-x{all:unset;cursor:pointer;width:36px;height:44px;display:grid;place-items:center;font-weight:800;color:var(--muted);}
   .jn-lv-ck{border:2px solid var(--line);border-radius:10px;height:32px;width:32px;color:#fff;}
@@ -53,7 +53,7 @@
   .jn-ed-foot{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));
     background:var(--bg-2,var(--card));padding:10px 0 4px;margin-top:4px;}
   .jn-btn{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-height:48px;text-align:center;font-weight:800;font-size:15px;
-    border-radius:13px;padding:13px 12px;background:var(--accent);color:#fff;}
+    border-radius:13px;padding:13px 12px;background:var(--accent);color:var(--on-accent,#fff);}
   .jn-btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--line);}
   .jn-btn.danger{flex:0 0 auto;background:transparent;color:var(--danger,#ff5a5f);border:1px solid color-mix(in srgb,var(--danger,#ff5a5f) 45%,transparent);}
   @media (max-width:380px){ .jn-r{padding:8px 7px;} .jn-lv{grid-template-columns:32px 1fr 138px 30px;} }

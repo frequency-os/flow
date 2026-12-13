@@ -10,7 +10,7 @@
   .rl-offer-b{display:grid;grid-template-columns:1.4fr 1fr;gap:7px;}
   .rl-offer-b button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;min-height:44px;padding:0 8px;display:grid;place-items:center;border-radius:13px;font-size:14px;font-weight:800;
     color:var(--text);background:var(--field,rgba(127,127,127,.12));}
-  .rl-offer-b button.y{background:var(--accent);color:#fff;}
+  .rl-offer-b button.y{background:var(--accent);color:var(--on-accent,#fff);}
   .rl-disc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin:10px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);}
   .rl-disc>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;}
   .rl-disc b{font-size:15px;font-weight:800;color:var(--text);} .rl-disc small{font-size:13px;color:var(--muted);} .rl-disc>i{font-style:normal;color:var(--muted);font-size:20px;}

@@ -2540,7 +2540,7 @@
           </div>
           <div style="display:flex;gap:6px">
             <input class="pl-sheet-in" id="pbSubInput" placeholder="Новий підпункт..." style="flex:1;padding:9px 10px;font-size:13px">
-            <button id="pbSubAdd" style="background:var(--accent);border:none;color:#fff;font:700 13px inherit;padding:9px 14px;border-radius:11px;cursor:pointer">+</button>
+            <button id="pbSubAdd" style="background:var(--accent);border:none;color:var(--on-accent,#fff);font:700 13px inherit;padding:9px 14px;border-radius:11px;cursor:pointer">+</button>
           </div>
         </div>`:''}
       </div>`;

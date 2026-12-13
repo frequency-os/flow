@@ -135,7 +135,7 @@
 .dds-range{width:100%;accent-color:var(--accent);min-height:32px;}
 .dds-chips{display:flex;flex-wrap:wrap;gap:8px;}
 .dds-c{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;}
-.dds-c.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.dds-c.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:700;}
 .dds-in{min-height:36px;padding:0 12px;border-radius:18px;border:1px dashed var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;width:110px;}
 .dds-save{margin-top:6px;min-height:48px;border:0;border-radius:14px;background:var(--text);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer;}
 /* «Аналіз» папки (30.11.2026, етап 4) */

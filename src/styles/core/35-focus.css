@@ -5,7 +5,7 @@
   #homeFocusBtn{position:relative;}
   #homeFocusBtn.fc-on{color:var(--accent);border-color:var(--accent);}
   .fc-bd{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;box-sizing:border-box;
-    display:flex;align-items:center;justify-content:center;font:800 10px/1 Manrope,system-ui,sans-serif;color:#fff;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;font:800 10px/1 Manrope,system-ui,sans-serif;color:var(--on-accent,#fff);background:var(--accent);
     pointer-events:none;}
   .fc-bd[hidden]{display:none;}
   /* «Панель віджетів» працює лише на ноутбуці — на телефоні кнопку ховаємо, місце бере «Фокус» */
@@ -42,7 +42,7 @@
   .fc-dur.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
 
   .fc-pri{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:54px;line-height:54px;text-align:center;
-    border-radius:16px;font-size:17px;font-weight:800;color:#fff;background:var(--accent);}
+    border-radius:16px;font-size:17px;font-weight:800;color:var(--on-accent,#fff);background:var(--accent);}
   .fc-pri:active,.fc-sec:active,.fc-dur:active{transform:scale(.98);}
   /* темні теми: світлий акцент (#7c93ff, #d4a24c…) з білим текстом дає контраст 2.3–2.8 — беремо темний текст (6–8) */
   html:not(.t-light) .fc-pri,html:not(.t-light) .fc-bd{color:#10131a;}

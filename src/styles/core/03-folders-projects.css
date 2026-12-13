@@ -52,7 +52,7 @@
   /* утримання над папкою (21.11.2026): «привид» блідне, щоб було видно ціль; напис угорі — куди ляже */
   .fdrag-ghost.fdrag-into{opacity:.5;}
   .fdrop-pill{position:fixed;z-index:10000;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);
-    max-width:calc(100vw - 32px);padding:10px 16px;border-radius:99px;background:var(--accent,#5b6cf0);color:#fff;
+    max-width:calc(100vw - 32px);padding:10px 16px;border-radius:99px;background:var(--accent,#5b6cf0);color:var(--on-accent,#fff);
     font-size:14px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .fdrag-ghost{position:fixed;z-index:9999;pointer-events:none;left:0;top:0;border-radius:18px;overflow:hidden;
     opacity:.96;box-shadow:0 18px 40px rgba(0,0,0,.45);transform-origin:center;
@@ -442,7 +442,7 @@
   .fgm-chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;}
   .fgs-row.on .fgm-chk{background:var(--accent);border-color:var(--accent);}
   .fgs-row.on .fgm-chk::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg);}
-  .fgm-ok{width:100%;height:50px;margin-top:12px;border-radius:15px;border:0;background:var(--accent);color:#fff;
+  .fgm-ok{width:100%;height:50px;margin-top:12px;border-radius:15px;border:0;background:var(--accent);color:var(--on-accent,#fff);
     font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
   .fgm-ok:disabled{background:var(--card-2);color:var(--muted);cursor:default;}
   .fmi .fmi-sub{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;}

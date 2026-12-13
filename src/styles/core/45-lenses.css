@@ -32,13 +32,13 @@
     padding:8px 16px;box-sizing:border-box;font-size:var(--ts-caption1);font-weight:600;color:var(--muted);}
   .td-back span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .td-main{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;
-    background:var(--accent);color:#fff;}
+    background:var(--accent);color:var(--on-accent,#fff);}
   .td-main.td-free{background:var(--card);color:var(--text);}
   .td-cap{font-size:var(--ts-caption1);font-weight:600;letter-spacing:.04em;opacity:.9;}
   .td-big{font-size:var(--ts-title2);line-height:1.2;font-weight:700;overflow-wrap:anywhere;}
   .td-btn{align-self:flex-start;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff;color:#1c1c1e;
     font:600 var(--ts-subhead)/1 var(--font-ui);cursor:pointer;}
-  .td-free .td-btn{background:var(--accent);color:#fff;}
+  .td-free .td-btn{background:var(--accent);color:var(--on-accent,#fff);}
 
   .td-list{display:flex;flex-direction:column;border-radius:16px;background:var(--card);padding:2px 16px;}
   .td-row{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:var(--ts-subhead);}
@@ -210,7 +210,7 @@
   .ai-more .ai-mode button.on,html.t-flat .aiscr .ai-more .ai-mode button.on{background:var(--card);color:var(--text);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08);}
   .ai-more .ai-mode small{grid-column:1/-1;padding:4px 6px 2px;font-size:12px;line-height:1.35;}
   .ai-dot-fab{position:fixed;right:22px;bottom:22px;z-index:430;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;
-    background:var(--accent-fill,var(--accent));color:#fff;cursor:pointer;box-shadow:0 10px 28px -6px rgba(0,0,0,.45);animation:aicUp .2s ease-out;}
+    background:var(--accent-fill,var(--accent));color:var(--on-accent,#fff);cursor:pointer;box-shadow:0 10px 28px -6px rgba(0,0,0,.45);animation:aicUp .2s ease-out;}
   .ai-dot-fab:active{transform:scale(.94);}
 
   /* ── ноутбук (≥1024): колонка чатів і режими вікна ── */

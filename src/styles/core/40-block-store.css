@@ -41,7 +41,7 @@
   .bs-get{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-width:82px;min-height:34px;padding:0 14px;border-radius:999px;display:grid;place-items:center;
     font-size:14px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--text) 9%,transparent);}
   .bs-get.got{color:#1ea566;background:color-mix(in srgb,#34c77b 16%,transparent);}
-  .bs-get.big{min-height:38px;font-size:15px;background:var(--accent);color:#fff;}
+  .bs-get.big{min-height:38px;font-size:15px;background:var(--accent);color:var(--on-accent,#fff);}
   .bs-get.big.got{background:color-mix(in srgb,#34c77b 18%,transparent);color:#1ea566;}
   .bs-get:focus-visible,.bs-rm:focus-visible,.bs-rel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .bs-empty{padding:30px 16px;text-align:center;color:var(--muted);}

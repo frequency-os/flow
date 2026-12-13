@@ -51,7 +51,7 @@
     width:max-content;}
   .undo-toast.show{display:flex;animation:slideUp .2s ease;}
   .undo-toast .ut-msg{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .undo-toast .ut-btn{flex:0 0 auto;background:var(--accent);color:#fff;border:none;border-radius:10px;
+  .undo-toast .ut-btn{flex:0 0 auto;background:var(--accent);color:var(--on-accent,#fff);border:none;border-radius:10px;
     padding:8px 14px;font:800 13px Manrope,inherit;cursor:pointer;}
   @keyframes slideUp{from{transform:translate(-50%,14px);opacity:0;}to{transform:translate(-50%,0);opacity:1;}}
 

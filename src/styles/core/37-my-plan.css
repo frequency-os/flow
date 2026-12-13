@@ -44,7 +44,7 @@
   .mr-gb-btns{display:flex;flex-wrap:wrap;gap:8px;}
   .mr-gb-btns button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:12px;font-size:14px;font-weight:800;
     color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));}
-  .mr-gb-btns button.pri{background:var(--accent);color:#fff;border-color:transparent;}
+  .mr-gb-btns button.pri{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent;}
   .mr-gb-steps{display:flex;flex-direction:column;}
   .mr-st{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;color:var(--text);}
   .mr-st:first-child{border-top:0;}

@@ -19,7 +19,7 @@
 html.t-flat[data-theme="fq-light"]{
   --bg:#ffffff; --bg-2:#ffffff; --card:#f4f4f5; --card-2:#eaeaec; --field:#e9e9eb;
   --text:#0f0f10; --muted:#66666b; --line:#e4e4e7;
-  --accent:#5b54e0; --accent-fill:#5b54e0;
+  --accent:#0f0f10; --accent-fill:#0f0f10; --on-accent:#ffffff;   /* інверсія, 13.12.2026: акцент = колір тексту */
   --hair:rgba(0,0,0,.05);
   --hair-2:rgba(0,0,0,.12);
   --glass:rgba(255,255,255,.72);
@@ -29,21 +29,21 @@ html.t-flat[data-theme="fq-light"]{
   --nav-bg:rgba(255,255,255,.78);
   --nav-line:#e4e4e7;
   --nav-ink:#66666b;
-  --nav-ink-on:#5b54e0;
+  --nav-ink-on:#0f0f10;
   --ico:#66666b;
-  --ico-on:#5b54e0;
+  --ico-on:#0f0f10;
   --folder-fill:#f4f4f5;
   --folder-line:#e4e4e7;
-  --sel:rgba(91,84,224,.10);
+  --sel:rgba(0,0,0,.06);
 }
 
 /* ── темна тема: чорний фон, графітові картки ──────────────────────────
-   Акцент тут світліший: ним пишеться й текст, а #5b54e0 на чорному має
-   контраст лише 3,6 (треба від 4,5); #8c86ff дає 6,9. */
+   Акцент (13.12.2026, рішення «Скло») — без кольору: інверсія. Заливка біла,
+   літери на ній — --on-accent (чорні). Раніше тут був фіолетовий #8c86ff. */
 html.t-flat[data-theme="fq-dark"]{
   --bg:#000000; --bg-2:#0a0a0a; --card:#161616; --card-2:#232323; --field:#1c1c1c;
   --text:#f5f5f5; --muted:#a3a3a3; --line:#262626;
-  --accent:#8c86ff; --accent-fill:#5b54e0;
+  --accent:#f5f5f5; --accent-fill:#f5f5f5; --on-accent:#000000;   /* інверсія: біла заливка, чорні літери */
   --hair:rgba(255,255,255,.05);
   --hair-2:rgba(255,255,255,.12);
   --glass:rgba(22,22,22,.72);
@@ -51,12 +51,12 @@ html.t-flat[data-theme="fq-dark"]{
   --nav-bg:rgba(18,18,18,.78);
   --nav-line:#262626;
   --nav-ink:#a3a3a3;
-  --nav-ink-on:#8c86ff;
+  --nav-ink-on:#f5f5f5;
   --ico:#a3a3a3;
-  --ico-on:#8c86ff;
+  --ico-on:#f5f5f5;
   --folder-fill:#161616;
   --folder-line:#262626;
-  --sel:rgba(140,134,255,.16);
+  --sel:rgba(255,255,255,.10);
 }
 
 /* ── банер «Карта бажань» без домішки акценту ──────────────────────────
@@ -71,8 +71,8 @@ html.t-flat.t-light{
 /* ══════════ ВІКНО ШІ (пакет 1.4) ══════════
    Раніше вікно мало власні кольори, вписані прямо в правила (синьо-бузкові
    градієнти), і не слухалось теми. Тут воно переходить на спільні значення.
-   --accent-fill — колір ЗАЛИВКИ під білий текст: однаковий в обох темах,
-   бо світлий акцент темної теми (#8c86ff) під білими літерами дав би 2,9. */
+   --accent-fill — колір ЗАЛИВКИ, --on-accent — колір літер на ній
+   (з 13.12.2026 інверсія: чорне/біле у світлій, біле/чорне в темній). */
 html.t-flat .aiscr{background:var(--bg);color:var(--text);}
 html.t-flat .aiscr::before{background:none;}
 html.t-flat .aiscr .ai-aurora{display:none;}
@@ -90,7 +90,7 @@ html.t-flat .aiscr .ai-ht small{font-size:var(--ts-caption2);color:var(--muted);
 html.t-flat .aiscr .ai-trust{border-color:var(--line);background:var(--card);border-radius:14px;padding:3px;}
 html.t-flat .aiscr .ai-trust i{font-size:var(--ts-caption1);padding:0 10px;min-height:36px;
   display:inline-flex;align-items:center;color:var(--muted);border-radius:11px;}
-html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:#fff;box-shadow:none;}
+html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:var(--on-accent,#fff);box-shadow:none;}
 /* телефон: у шапці додалась ☰ чатів (05.12.2026) — «Питати/Авто» показує лише поточний режим, тап перемикає;
    так імʼя помічника не стискається. Обробник — 15-flow-spot.js (aiRenderHead) */
 @media (max-width:520px){ html.t-flat .aiscr .ai-trust i:not(.on), .aiscr .ai-trust i:not(.on){display:none;} }
@@ -99,7 +99,7 @@ html.t-flat .aiscr .ai-trust i.on{background:var(--accent-fill);color:#fff;box-s
 
 /* розмова */
 html.t-flat .aiscr .ai-msg{font-size:var(--ts-subhead);font-weight:500;}
-html.t-flat .aiscr .ai-msg.u{background:var(--accent-fill);box-shadow:none;}
+html.t-flat .aiscr .ai-msg.u{background:var(--accent-fill);color:var(--on-accent,#fff);box-shadow:none;}
 html.t-flat .aiscr .ai-msg.a{background:var(--card);border-color:var(--line);color:var(--text);
   box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
 /* смужка «День · Баланс · Курс» у розмові: була липка й розмивала повідомлення під собою,
@@ -117,7 +117,7 @@ html.t-flat .aiscr .ai-in input{background:var(--card);border-color:var(--line);
 html.t-flat .aiscr .ai-in input::placeholder{color:var(--muted);}
 html.t-flat .aiscr .ai-mic{background:var(--card);border-color:var(--line);color:var(--text);}
 html.t-flat .aiscr .ai-mic.ai-plusb{color:var(--text);}
-html.t-flat .aiscr .ai-send{background:var(--accent-fill);box-shadow:none;}
+html.t-flat .aiscr .ai-send{background:var(--accent-fill);color:var(--on-accent,#fff);box-shadow:none;}
 /* чат папки (ментор): кнопки смуги й підказки мали білі напівпрозорі рамки — на білому їх не було видно */
 html.t-flat .aiscr .ai-mbar-b,
 html.t-flat .aiscr .ai-mchips button{background:var(--card);border-color:var(--line);color:var(--text);}
@@ -193,7 +193,7 @@ html.t-flat #flowSpot .fs-add:focus-visible{outline:2px solid var(--accent);outl
 html.t-flat #flowSpot #fdvWakeFs{display:none;}
 html.t-flat #flowSpot .fs-chips:empty{display:none;}
 html.t-flat #flowSpot .fs-msg{background:var(--card);border-color:var(--line);font-size:var(--ts-subhead);}
-html.t-flat #flowSpot .fs-msg.u{background:var(--accent-fill);color:#fff;}
+html.t-flat #flowSpot .fs-msg.u{background:var(--accent-fill);color:var(--on-accent,#fff);}
 html.t-flat.t-light #flowSpot .fs-done{color:#1f7a45;}
 html.t-flat #flowSpot .fs-chip{background:var(--card);color:var(--text);border:1px solid var(--line);
   font-size:var(--ts-footnote);padding:8px 12px;}
@@ -263,3 +263,10 @@ html.t-flat .nav #navAI{flex-grow:1;}
 html.t-flat .nav #navAI.on::after{display:none;}
 html.t-flat .nav #navAI .ni{width:40px;height:40px;border-radius:999px;background:var(--accent-fill);box-shadow:none;}
 @media (prefers-reduced-motion:reduce){ html.t-flat .nav a{transition:none;} html.t-flat .nav a.on::after{animation:none;} }
+/* значок на акцентній заливці — колір літер акценту (інверсія, 13.12.2026) */
+html.t-flat .nav #navAI .ni svg{color:var(--on-accent,#fff);}
+html.t-flat #flowSpot .fs-send{color:var(--on-accent,#fff);}
+/* ✦ у рядку Планера мав фіолетово-рожевий градієнт — тепер той самий інверсний акцент */
+html.t-flat .pn-sp{background:var(--accent-fill);color:var(--on-accent,#fff);}
+/* Планер мав власний фіолетовий акцент --pn-acc (42-plan.css) — тепер той самий інверсний акцент теми */
+html.t-flat body.in-plan{--pn-acc:var(--accent);}

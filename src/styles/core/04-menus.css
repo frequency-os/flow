@@ -90,7 +90,7 @@
     background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 40%,#a06bff));opacity:.55;}
   .pgsz-opt.on .pgsz-bar{opacity:.95;}
   .pgsz-chk{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--accent);
-    color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;line-height:1;}
+    color:var(--on-accent,#fff);font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;line-height:1;}
   .pgsz-opt.on .pgsz-chk{display:flex;}
   .pgsz-opt b{font-size:12px;font-weight:700;color:var(--text);}
   .pgsz-cancel{width:100%;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;

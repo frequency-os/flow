@@ -18,7 +18,7 @@
   .in-slide p{margin:0;font-size:16px;line-height:1.45;color:var(--muted);}
   .in-foot{padding:12px 24px 0;}
   .in-next{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;min-height:54px;line-height:54px;
-    border-radius:16px;font-size:16px;font-weight:800;color:#fff;background:var(--accent);
+    border-radius:16px;font-size:16px;font-weight:800;color:var(--on-accent,#fff);background:var(--accent);
     box-shadow:0 8px 24px -8px color-mix(in srgb,var(--accent) 70%,transparent);}
   .in-next:active{transform:scale(.98);}
 

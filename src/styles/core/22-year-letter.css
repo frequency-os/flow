@@ -14,7 +14,7 @@
   .ylet-bar i{display:block;height:100%;border-radius:4px;background:var(--hab);}
   .ylet-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px;}
   .ylet-btns button{border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-weight:800;font-size:13px;border-radius:11px;padding:9px 12px;cursor:pointer;min-height:40px;}
-  .ylet-btns .ylet-pri{background:var(--accent);border-color:var(--accent);color:#fff;flex:1;}
+  .ylet-btns .ylet-pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);flex:1;}
   .ylet-empty{border-style:dashed;}
 
   .yroad-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:16px;}
@@ -67,4 +67,4 @@
   .im-in.ylet-ed .im-grip,.im-in.ylet-rd .im-grip{background:var(--line);}
   .yroad-behind{display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,var(--owe,#e86e6e) 12%,transparent);
     border:1px solid color-mix(in srgb,var(--owe,#e86e6e) 35%,transparent);border-radius:12px;padding:8px 10px;margin:-2px 0 12px;font-size:13px;font-weight:700;color:var(--text);}
-  .yroad-behind button{flex:none;border:0;background:var(--accent);color:#fff;font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:7px 10px;min-height:34px;cursor:pointer;}
+  .yroad-behind button{flex:none;border:0;background:var(--accent);color:var(--on-accent,#fff);font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:7px 10px;min-height:34px;cursor:pointer;}

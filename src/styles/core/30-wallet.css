@@ -14,7 +14,7 @@
   .jn-ed .wl-acts{grid-template-columns:1fr 1fr;margin:0;}
   .wl-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;}
   .wl-seg button{all:unset;cursor:pointer;text-align:center;min-height:38px;display:grid;place-items:center;border-radius:10px;font-size:14px;font-weight:800;color:var(--muted);}
-  .wl-seg button.on{background:var(--accent);color:#fff;}
+  .wl-seg button.on{background:var(--accent);color:var(--on-accent,#fff);}
   .wl-rings{display:flex;justify-content:space-around;gap:8px;margin:4px 0 2px;}
   .wl-r{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;}
   .wl-r>b{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--field) 0);}
@@ -122,7 +122,7 @@
   .fs-li>span:first-child{width:24px;text-align:center;font-size:18px;} .fs-li>span:last-child{display:flex;flex-direction:column;}
   .fs-li b{font-size:14px;font-weight:800;color:var(--text);} .fs-li small{font-size:12px;color:var(--muted);}
   .fs-li.on{opacity:1;background:var(--card);border:1px solid var(--line);} .fs-li.ok{opacity:.85;} .fs-li.ok>span:first-child{color:#34c77b;font-weight:800;}
-  .wl-start .fs-go{all:unset;cursor:pointer;box-sizing:border-box;min-height:48px;display:grid;justify-content:center;place-items:center;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;}
+  .wl-start .fs-go{all:unset;cursor:pointer;box-sizing:border-box;min-height:48px;display:grid;justify-content:center;place-items:center;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);font-size:15px;font-weight:800;}
   .fs-dots{display:flex;gap:6px;margin:-4px 0 10px;} .fs-dots i{flex:1;height:5px;border-radius:5px;background:var(--line);}
   .fs-dots i.ok{background:#34c77b;} .fs-dots i.on{background:var(--accent);}
   .fs-split{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px;}
@@ -143,7 +143,7 @@
   .fs-week>span{display:block;height:7px;border-radius:7px;background:var(--line);overflow:hidden;}
   .fs-week>span::before{content:"";display:block;height:100%;width:calc(var(--p)*1%);background:#34c77b;border-radius:inherit;}
   .fs-today-a{display:flex;gap:8px;} .fs-today-a button{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-height:44px;display:grid;place-items:center;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--text);}
-  .fs-today-a button.pri{background:var(--accent);border-color:transparent;color:#fff;}
+  .fs-today-a button.pri{background:var(--accent);border-color:transparent;color:var(--on-accent,#fff);}
   /* борги на картці балансу */
   .wl-card .wl-debt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.16);color:inherit;font-size:13px;font-weight:600;}
   .wl-card .wl-debt span:last-child{font-size:14px;} .wl-card .wl-debt b{font-weight:800;font-variant-numeric:tabular-nums;}
@@ -190,17 +190,17 @@
   .wl-step{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;}
   .wl-step small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);}
   .wl-step p{margin:0;font-size:15px;font-weight:700;line-height:1.4;color:var(--text);}
-  .wl-step button{all:unset;cursor:pointer;box-sizing:border-box;min-height:46px;display:grid;place-items:center;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;}
+  .wl-step button{all:unset;cursor:pointer;box-sizing:border-box;min-height:46px;display:grid;place-items:center;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);font-size:15px;font-weight:800;}
   .wl-step button:focus-visible,.wl-mask button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .wl-m-all{margin:0;min-height:36px;text-transform:none;letter-spacing:0;}
   .wl-mmsgs{display:flex;flex-direction:column;gap:6px;}
   .wl-mmsg{margin:0;max-width:85%;padding:9px 13px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;}
-  .wl-mmsg.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--accent);color:#fff;}
+  .wl-mmsg.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--accent);color:var(--on-accent,#fff);}
   .wl-mmsg.fl{align-self:flex-start;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line);color:var(--text);}
   .wl-mask{display:flex;gap:8px;align-items:center;margin-top:12px;}
   .wl-mask input{all:unset;box-sizing:border-box;flex:1;min-width:0;min-height:48px;padding:0 16px;border-radius:24px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--text);}
   .wl-mask input:focus{border-color:var(--accent);}
-  .wl-mask button{all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;font-weight:800;}
+  .wl-mask button{all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:20px;font-weight:800;}
   #scr-finance .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   /* котик-напарник лягав на кнопку «Надіслати» вкладки «Наставник» (elementFromPoint повертав котика) —
      ховаємо лише тут, як на «Ще» і в Каналі; наставник і є Флоу, тож нічого не губиться */
@@ -212,7 +212,7 @@
   .fs-cur button span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--field,var(--bg-2));font-size:17px;font-weight:800;}
   .fs-cur button b{font-size:16px;font-weight:700;}
   .fs-cur button.on{border:2px solid var(--accent);}
-  .fs-cur button.on span{background:var(--accent);color:#fff;}
+  .fs-cur button.on span{background:var(--accent);color:var(--on-accent,#fff);}
   .fs-cur button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* Рахунки (01.12.2026) */
   /* Книги (01.12.2026) */
@@ -222,7 +222,7 @@
   .wl-hbook svg{flex:none;color:var(--muted);}
   .wl-hmode{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line);flex:none;}
   .wl-hmode button{all:unset;cursor:pointer;min-height:36px;min-width:36px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted);}
-  .wl-hmode button.on{background:var(--accent);color:#fff;}
+  .wl-hmode button.on{background:var(--accent);color:var(--on-accent,#fff);}
   .wl-hbook:focus-visible,.wl-hmode button:focus-visible,.wl-chip2:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .wl-chips2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px;}
   .wl-chips2::-webkit-scrollbar{display:none;}

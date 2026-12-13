@@ -91,7 +91,7 @@
 #scr-more .acc-mem-row .acc-rsub{white-space:normal;}
 #scr-more .mr-chev{display:grid;place-items:center;color:var(--muted);flex:none;opacity:.7;}
 #scr-more .mr-chev svg{width:16px;height:16px;}
-#scr-more .mr-pill{font-size:11px;font-weight:800;background:var(--accent);color:#fff;border-radius:99px;
+#scr-more .mr-pill{font-size:11px;font-weight:800;background:var(--accent);color:var(--on-accent,#fff);border-radius:99px;
   padding:1px 8px;flex:none;}
 
 /* сегменти (Світла/Темна, UA/EN, Lite/Pro) */

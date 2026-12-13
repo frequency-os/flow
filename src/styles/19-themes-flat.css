@@ -54,8 +54,8 @@ html.t-flat .pl-toplvl button.on{background:var(--accent);background-image:none;
 html.t-flat .pl-icst-b.on{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
 html.t-flat .ai-actions .pri{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
 html.t-flat .ai-load .orb{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */  /* 12-pets-more-planner.css */
-html.t-flat .acc-av{background:var(--accent);background-image:none;box-shadow:none;}  /* 12-pets-more-planner.css */
-html.t-flat .acc-head .acc-av{background:var(--accent);background-image:none;}  /* 12-pets-more-planner.css */
+html.t-flat .acc-av{background:var(--accent);background-image:none;box-shadow:none;color:var(--on-accent,#fff);}  /* 12-pets-more-planner.css */
+html.t-flat .acc-head .acc-av{background:var(--accent);background-image:none;color:var(--on-accent,#fff);}  /* 12-pets-more-planner.css */
 
 /* ── --accent2 ──
    Змінна використовується у 9 місцях, але НІДЕ не оголошена: усюди мовчки
