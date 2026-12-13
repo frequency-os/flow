@@ -81,7 +81,7 @@
     try{ if(typeof flowCapRender==='function') flowCapRender(); }catch(_){} }
   window.aiNameRefresh=aiNameRefresh;
   // підказка в полі чату: імʼя в називному — «Луна слухає…», а не «Напиши Луна…» (імʼя не відмінюється)
-  function aiInputPh(){ const n=aiName(); return (typeof flowLang==='function'&&flowLang()==='en')?n+' is listening…':n+' слухає…'; }
+  function aiInputPh(){ return i18n.t('ai.listening',{name:aiName()}); }
   window.aiInputPh=aiInputPh;
   function aiNameSet(v){ const n=aiNameClean(v); try{ prefSet('ai_name',n); }catch(_){ try{ localStorage.setItem('ai_name',n); }catch(__){} } aiNameRefresh(); return n; }
   try{ prefCatchup('ai_name', aiNameRefresh); }catch(_){}
