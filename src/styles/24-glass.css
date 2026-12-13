@@ -269,4 +269,7 @@ html.t-flat #flowSpot .fs-send{color:var(--on-accent,#fff);}
 /* ✦ у рядку Планера мав фіолетово-рожевий градієнт — тепер той самий інверсний акцент */
 html.t-flat .pn-sp{background:var(--accent-fill);color:var(--on-accent,#fff);}
 /* Планер мав власний фіолетовий акцент --pn-acc (42-plan.css) — тепер той самий інверсний акцент теми */
-html.t-flat body.in-plan{--pn-acc:var(--accent);}
+html.t-flat body.in-plan{--pn-acc:var(--accent);
+  /* шпалери «Ранкове/Нічне скло» з фіолетово-рожевими розводами (42-plan.css) — прибрано 13.12.2026:
+     чистий фон теми, як на інших екранах; картки — щільні картки теми з лінією, без бузкової тіні */
+  --pn-wall:var(--bg); --pn-card:var(--card); --pn-cbd:var(--line); --pn-csh:none;}
