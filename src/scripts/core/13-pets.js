@@ -77,7 +77,6 @@
   function aiNameRefresh(){ const n=aiName();
     try{ document.querySelectorAll('#navAI .nl, [data-dnav="ai"] > span').forEach(e=>{ e.textContent=n; }); }catch(_){}
     try{ const d=document.querySelector('[data-dnav="ai"]'); if(d) d.title=n; }catch(_){}
-    try{ const tb=document.getElementById('aiTabbar'); if(tb) tb.setAttribute('aria-label',n); }catch(_){}   // нижня панель чату (для читалки)
     try{ if(typeof flowCapRender==='function') flowCapRender(); }catch(_){} }
   window.aiNameRefresh=aiNameRefresh;
   // підказка в полі чату: імʼя в називному — «Луна слухає…», а не «Напиши Луна…» (імʼя не відмінюється)

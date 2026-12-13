@@ -223,3 +223,28 @@ html.t-flat .ai-chu:focus-visible{outline:2px solid var(--accent);outline-offset
   html.t-flat[data-theme="fq-light"]{--glass:#ffffff;--nav-bg:#ffffff;}
   html.t-flat[data-theme="fq-dark"]{--glass:#161616;--nav-bg:#121212;}
 }
+
+/* ══════════ ВІКНО AI CORE · «Б · СКЛО» (13.12.2026) ══════════
+   Рішення Ярослава 13.12 (бриф, розділ 18): тонкі лінії замість заливок, усе
+   «пливе» над розмовою. Шапка й рядок вводу — капсули з лінією; кнопки в шапці
+   круглі й прозорі; твої повідомлення й картки відповіді — обведені, без заливки.
+   Лише вигляд: розмітку дає 15-flow-spot.js, даних не торкається. */
+html.t-flat .aiscr .ai-head :is(.ai-back,.ai-clear){border-color:transparent;background:transparent;border-radius:999px;}
+@media (hover:hover){ html.t-flat .aiscr .ai-head :is(.ai-back,.ai-clear):hover{background:var(--card);} }
+html.t-flat .aiscr .ai-head :is(.ai-back,.ai-clear):active{background:var(--card-2);}
+@media (max-width:1023px){
+  html.t-flat .aiscr .ai-head{margin:calc(6px + env(safe-area-inset-top)) 12px 4px;padding:3px;gap:2px;
+    border:1px solid var(--hair-2);border-radius:999px;background:var(--bg);}
+}
+html.t-flat .aiscr .ai-msg.u{background:var(--bg);color:var(--text);border:1px solid var(--hair-2);}
+html.t-flat .aiscr .ai-msg.a{background:var(--bg);border-color:var(--hair-2);}
+html.t-flat .aiscr .ai-in{border:1px solid var(--hair-2);border-radius:999px;padding:4px;gap:4px;background:var(--bg);}
+html.t-flat .aiscr .ai-in input{border-color:transparent;background:transparent;border-radius:999px;padding:10px 6px;}
+html.t-flat .aiscr .ai-in .ai-mic{border-color:transparent;background:transparent;border-radius:999px;}
+html.t-flat .aiscr .ai-in .ai-send{border-radius:999px;}
+html.t-flat .aiscr .ai-chips button{background:var(--bg);border-color:var(--hair-2);border-radius:999px;}
+/* «День · Баланс · Курс» у вікні — окремі капсули з лінією; обрана — темніша лінія й жирніший текст */
+html.t-flat .aiscr .td-seg{display:flex;gap:6px;padding:0;background:transparent;border-radius:0;}
+html.t-flat .aiscr .td-seg button{flex:none;height:34px;padding:0 14px;border:1px solid var(--hair-2);border-radius:999px;
+  background:var(--bg);color:var(--muted);box-shadow:none;}
+html.t-flat .aiscr .td-seg button.on{border-color:var(--text);color:var(--text);font-weight:650;box-shadow:none;}

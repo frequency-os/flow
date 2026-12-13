@@ -211,14 +211,12 @@
           <button class="ai-mic" id="aiMic" title="Диктувати" aria-label="Диктувати">${AI_SVG.mic}</button>
           <button class="ai-send" id="aiSend" title="Надіслати" aria-label="Надіслати">${AI_SVG.send}</button>
         </div>
-      </div>
-      ${aiTabbarHTML()}`;
+      </div>`;
     document.body.appendChild(scr);
     document.body.classList.add('ai-open');
     aiWinDot=false; aiWinApply(); aiWinGripBind();
     { const lk=document.getElementById('lkAside'); if(lk) lk.inert=true; }   // «Звʼязки» під Флоу — недосяжні для Tab і читалки (30.11.2026)
     scr.querySelector('#aiPlusBtn').onclick=e=>{ e.stopPropagation(); aiPlusSheet(); };
-    aiTabbarBind(scr);
     scr.querySelector('#aiSend').onclick=()=>aiChatSend(document.getElementById('aiInput').value);
     scr.querySelector('#aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiChatSend(e.target.value); });
     scr.querySelector('#aiInput').addEventListener('input',e=>{
@@ -340,32 +338,15 @@
     setTimeout(()=>{ const q=document.getElementById('aicQ'); if(q){ q.focus(); q.select(); } },60);
   }
 
-  /* ══════════ НИЖНЯ ПАНЕЛЬ СПАРКА НА ТЕЛЕФОНІ (09.12.2026, оболонка, пакет 1) ══════════
-     Рішення Ярослава 09.12 (макет V9RuEHuxtar5487iUxZra7): угорі лишається «‹ назад» і назва,
-     а ☰, «Питати/Авто» і «⋯» — вниз: Меню · Новий чат · Щоденники · Чати.
-     Видно лише до 1024px (45-lenses.css); на ноутбуці — колонка чатів і «⋯», як було. */
+  /* ══════════ ТЕЛЕФОН: ШАПКА ЗАМІСТЬ НИЖНЬОЇ СМУГИ (13.12.2026, варіант «Б · Скло») ══════════
+     Рішення Ярослава 13.12 скасовує смугу «Меню · Новий чат · Щоденники · Чати» від 09.12:
+     «‹ назад» і ☰ чати — зліва в шапці, ✎ новий чат і «⋯» — справа; «Щоденники» й «Питати/Авто» — у «⋯». */
   const aiIsPhone=()=>window.innerWidth<1024;
-  function aiTabbarHTML(){
-    const en=(typeof flowLang==='function'&&flowLang()==='en');
-    const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    return `<nav class="ai-tabbar" id="aiTabbar" aria-label="${esc(aiName())}">
-        <button type="button" data-aitab="menu" aria-haspopup="menu" aria-expanded="false">${I('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>${en?'Menu':'Меню'}</span></button>
-        <button type="button" data-aitab="new">${I('<path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}<span>${en?'New chat':'Новий чат'}</span></button>
-        <button type="button" data-aitab="diary">${I('<path d="M6 3h11a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L4 21V5a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h5"/>')}<span>${en?'Diaries':'Щоденники'}</span></button>
-        <button type="button" data-aitab="chats" aria-haspopup="dialog">${I('<path d="M4 5h16v11H9l-5 4z"/>')}<span>${en?'Chats':'Чати'}</span></button>
-      </nav>`;
-  }
-  function aiTabbarBind(scr){
-    scr.querySelectorAll('[data-aitab]').forEach(b=>b.onclick=e=>{
-      e.stopPropagation();
-      const t=b.dataset.aitab;
-      if(t==='menu') aiMoreSheet({fromBar:true});
-      else if(t==='new'){ const m=document.getElementById('aiMoreMenu'); if(m&&m._close) m._close(); aiChatsNew(); }
-      else if(t==='chats') aiChatsToggle(true);
-      // «Щоденники» — одразу вкладка окремих щоденників (вдячність, ідеї, сни), а не «Запис» дня
-      else if(t==='diary'){ aiClose(); setTimeout(()=>{ try{ if(document.body.classList.contains('ai-open')) return;   // за ці 180 мс Спарка відкрили знову — не перебиваємо
-          if(window.goDiary) window.goDiary(); if(typeof diaShowTab==='function') diaShowTab('books'); }catch(err){ console.error('aiTab diary',err); } },180); }
-    });
+  // «Щоденники» — одразу вкладка окремих щоденників (вдячність, ідеї, сни), а не «Запис» дня
+  function aiDiaryOpen(){
+    aiClose();
+    setTimeout(()=>{ try{ if(document.body.classList.contains('ai-open')) return;   // за ці 180 мс вікно відкрили знову — не перебиваємо
+      if(window.goDiary) window.goDiary(); if(typeof diaShowTab==='function') diaShowTab('books'); }catch(err){ console.error('aiDiaryOpen',err); } },180);
   }
 
   /* ══════════ СПИСОК ЧАТІВ (05.12.2026, крок 5) ══════════
@@ -707,9 +688,11 @@
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><span class="ai-trust-l" aria-hidden="true">${en?'Changes':'Зміни'}</span><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>
+      <button class="ai-back ai-newb" id="aiNewBtn" title="${en?'New chat':'Новий чат'}" aria-label="${en?'New chat':'Новий чат'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       <button class="ai-clear" id="aiMore" title="${en?'Chat menu':'Меню чату'}" aria-label="${en?'Chat menu':'Меню чату'}" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`;
     h.querySelector('#aiBack').onclick=aiClose;
     h.querySelector('#aiChatsBtn').onclick=()=>aiChatsToggle(true);
+    h.querySelector('#aiNewBtn').onclick=()=>{ const m=document.getElementById('aiMoreMenu'); if(m&&m._close) m._close(); aiChatsNew(); };
     h.querySelector('#aiColBtn').onclick=aiColCycle;
     h.querySelectorAll('[data-aiw]').forEach(b=>b.onclick=()=>{ if(b.dataset.aiw==='dot') aiWinMinimize(); else aiWinSet(b.dataset.aiw); });
     (function(){
@@ -757,20 +740,21 @@
   }
   function aiMoreSheet(o){
     o=o||{};
-    const tab=document.querySelector('[data-aitab="menu"]');
+    const tab=document.getElementById('aiMore');
     const old=document.getElementById('aiMoreMenu'); if(old){ if(old._close) old._close(); else old.remove(); if(tab) tab.setAttribute('aria-expanded','false'); return; }
     const phone=aiIsPhone();
     const en=(typeof flowLang==='function'&&flowLang()==='en');
     const wake=document.getElementById('fdvWakeAi');          // кнопка «виклик голосом» з 42-voice-island.js (у рядку вводу схована)
     const wakeOn=!!(wake&&wake.classList.contains('on'));
     const onOff=v=>v?(en?'on':'увімкнено'):(en?'off':'вимкнено');
-    const s=document.createElement('div'); s.id='aiMoreMenu'; s.className='ai-plus ai-more'+(o.fromBar?' from-bar':''); s.setAttribute('role','menu');
+    const s=document.createElement('div'); s.id='aiMoreMenu'; s.className='ai-plus ai-more'; s.setAttribute('role','menu');
     // телефон: «Питати / Авто» і «Мої промти» переїхали сюди з шапки й «＋» (09.12.2026)
     const modeRow=phone?`<div class="ai-mode" role="group" aria-label="${esc(en?'How '+aiName()+' changes your data':'Як '+aiName()+' змінює дані')}">
         <button type="button" data-m="ask" aria-pressed="${!aiAuto}" class="${aiAuto?'':'on'}">${en?'Ask':'Питати'}</button>
         <button type="button" data-m="auto" aria-pressed="${!!aiAuto}" class="${aiAuto?'on':''}">${en?'Auto':'Авто'}</button>
         <small>${aiAuto?(en?'Changes are made right away, with Undo':'Зміни робить одразу, з «Скасувати»'):(en?'Shows each change and waits for your yes':'Перед кожною зміною покаже, що зміниться')}</small></div>`:'';
     s.innerHTML=`${modeRow}
+      ${phone?`<button data-m="diary" role="menuitem"><span class="ic t3" aria-hidden="true">📔</span><div>${en?'Diaries':'Щоденники'}<small>${en?'gratitude, ideas, dreams':'вдячність, ідеї, сни'}</small></div></button>`:''}
       ${phone?`<button data-m="prompts" role="menuitem"><span class="ic t1">${aiIco('slashsq',17)}</span><div>${en?'My prompts':'Мої промти'}<small>${aiPrompts.length?aiPrompts.length+(en?' saved':' збережено'):(en?'ready requests in one tap':'готові запити одним тапом')}</small></div></button>`:''}
       <button data-m="mem" role="menuitem"><span class="ic t2">${aiIco('chip',17)}</span><div>${en?'Memory':'Памʼять'}<small>${aiMem.length} ${en?'facts':'фактів'}</small></div></button>
       <button data-m="voice" role="menuitem"><span class="ic t3">${aiIco(aiVoiceOn?'spk':'spkoff',17)}</span><div>${en?'Read answers aloud':'Озвучувати відповіді'}<small>${onOff(aiVoiceOn)}</small></div></button>
@@ -781,7 +765,7 @@
       <button data-m="talk" role="menuitem"><span class="ic t1" aria-hidden="true">🎙</span><div>${en?'Voice conversation':'Розмова голосом'}<small>${en?'talk, it answers aloud':'говориш — відповідає голосом'}</small></div></button>
       <button data-m="settings" role="menuitem"><span class="ic t2" aria-hidden="true">⚙︎</span><div>${en?'Settings':'Налаштування'}<small>${en?'what it sees, mode, voice':'що бачить, режим, голос'}</small></div></button>
       <button data-m="clear" role="menuitem"><span class="ic t4">${aiIco('trash',17)}</span><div>${en?'Clear history…':'Очистити історію…'}<small>${en?'asks first':'спершу спитає'}</small></div></button>`;
-    const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore,[data-aitab="menu"]'))) close(); };
+    const onDoc=e=>{ if(!s.contains(e.target)&&!(e.target.closest&&e.target.closest('#aiMore'))) close(); };
     function close(){ s.remove(); document.removeEventListener('click',onDoc,{capture:true}); if(tab) tab.setAttribute('aria-expanded','false'); }
     s._close=close;   // закрити ззовні (повторний тап «Меню», «Новий чат») — разом зі слухачем кліків (рецензія 09.12)
     s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -792,6 +776,7 @@
         if(was!==aiAuto) try{ plToast(aiAuto?(en?'Auto: '+aiName()+' makes changes right away':'Авто: '+aiName()+' робить зміни одразу'):(en?'Ask: '+aiName()+' shows changes and waits for your yes':'Питати: '+aiName()+' покаже зміни й чекатиме твого «так»')); }catch(_){}
       }
       else if(m==='prompts') aiPromptsSheet();
+      else if(m==='diary') aiDiaryOpen();
       else if(m==='settings'){ if(window.aiPrivacySheet) window.aiPrivacySheet(); }
       else if(m==='talk') aiTalkOpen();
       else if(m==='mem') aiMemSheet();
