@@ -42,7 +42,7 @@ const used = {};
 const SCR = path.join(CORE,'..');
 [CORE, SCR].forEach(dir=>fs.readdirSync(dir).filter(f=>f.endsWith('.js') && !/^00[ab]?-i18n/.test(f)).forEach(f=>{
   const src = fs.readFileSync(path.join(dir,f),'utf8');
-  const re = /\bi18n\.(?:t|tp|has)\(\s*(['"`])([^'"`$]+)\1/g; let m;
+  const re = /\bi18n\.(?:t|tp|has|list)\(\s*(['"`])([^'"`$]+)\1/g; let m;
   while((m=re.exec(src))) (used[m[2]] = used[m[2]]||[]).push(f);
 }));
 // динамічні ключі ('prio.'+p): достатньо, що є хоч один із таким початком

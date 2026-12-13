@@ -152,13 +152,14 @@
         /* На native лишаємо нейтральний текст: рецензент App Store не має
            бачити пропозицію відкрити апку деінде (правило 2.1). */
         nm.innerHTML=window.FLOW_NATIVE
-          ? 'Цей пристрій<small>дані зберігаються локально</small>'
-          : 'Гість<small>увійди, щоб дані були на всіх пристроях</small>';
+          ? i18n.t('prof.device')+'<small>'+i18n.t('prof.deviceSub')+'</small>'
+          : i18n.t('prof.guest')+'<small>'+i18n.t('prof.guestSub')+'</small>';
         if(customAvatar){ av.style.background='url('+customAvatar+') center/cover'; av.textContent=''; }
         else{ av.style.background=''; av.textContent='F'; av.style.display='grid'; av.style.placeItems='center'; av.style.fontWeight='800'; av.style.color='#fff'; }
       }
     }catch(e){ console.error('dsbFillUser',e); }
   }
+  i18n.onChange(()=>dsbFillUser());   // мову змінено — підпис профілю оновлюємо
   window.dsbFillUser=dsbFillUser;
   function dsbProfileSheet(){
     const old=document.getElementById('dsbProf'); if(old){ old.remove(); return; }

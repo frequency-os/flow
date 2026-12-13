@@ -65,6 +65,12 @@
       return fill(s, Object.assign({ n:n }, p||{}));
     }
 
+    // i18n.list('pet.say.spark') — масив фраз потрібною мовою (порожній, якщо ключа нема)
+    function list(key, l){
+      const hit = find(key, l||lang());
+      return hit && Array.isArray(hit.v) ? hit.v.slice() : [];
+    }
+
     // дати, числа, гроші — через Intl, у мові застосунку
     function fmtDate(d, opts, l){
       const dt = d instanceof Date ? d : new Date(d);
@@ -127,7 +133,7 @@
     document.addEventListener('flowlangchange', ()=>apply());
 
     return {
-      add, t, tp, lang, systemLang, onChange, apply, weekdays, fmtDate, fmtNum, fmtMoney,
+      add, t, tp, list, lang, systemLang, onChange, apply, weekdays, fmtDate, fmtNum, fmtMoney,
       has: (key, l)=> !!(LOC[l||lang()] && LOC[l||lang()][key]!==undefined),
       dump: ()=> LOC,
       missing: ()=> Array.from(missing)

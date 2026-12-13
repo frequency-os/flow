@@ -278,7 +278,7 @@ html.t-flat #scr-home .summary .wishlink,
 html.t-flat #scr-home .summary.has-wish .wishlink{display:block;order:0;
   position:static;z-index:2;margin:0 0 auto;font-size:0;color:#fff;
   text-shadow:0 1px 12px rgba(0,0,0,.5);}
-html.t-flat #scr-home .summary .wishlink::before{content:"Карта бажань";
+html.t-flat #scr-home .summary .wishlink::before{content:attr(data-title);
   /* 28.11.2026 етап 0 нової оболонки: замість рукописного Caveat — системний шрифт Apple,
      як заголовок картки в iOS (одна родина шрифтів на весь застосунок). */
   font-family:var(--font-ui);
