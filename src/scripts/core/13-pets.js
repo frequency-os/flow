@@ -69,9 +69,10 @@
   const AI_NAME_MAX=20;
   function aiNameClean(v){ return String(v==null?'':v).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,AI_NAME_MAX).trim(); }
   function aiNameOwn(){ try{ return aiNameClean(localStorage.getItem('ai_name')); }catch(_){ return ''; } }
-  function aiName(){ const own=aiNameOwn(); if(own) return own;
-    try{ const q=FLOW_PETS[petCur()]; if(q&&q.name) return q.name; }catch(_){}
-    return (typeof flowLang==='function'&&flowLang()==='en')?'Companion':'Напарник'; }
+  /* 12.12.2026 (бриф, розділ 18): помічник ШІ має одне імʼя — «AI Core», uk і en однаково.
+     Власного імені й імені котика більше нема: котик — лише картинка. Збережене колись ai_name
+     не стираємо (дані людини), а просто не показуємо. */
+  function aiName(){ return 'AI Core'; }
   window.aiName=aiName;
   // статичні підписи з index.html («AI Core» у меню) — перемалювати при старті, зміні імені чи котика
   function aiNameRefresh(){ const n=aiName();
@@ -85,7 +86,7 @@
   function aiNameSet(v){ const n=aiNameClean(v); try{ prefSet('ai_name',n); }catch(_){ try{ localStorage.setItem('ai_name',n); }catch(__){} } aiNameRefresh(); return n; }
   try{ prefCatchup('ai_name', aiNameRefresh); }catch(_){}
   try{ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',aiNameRefresh); else setTimeout(aiNameRefresh,0); }catch(_){}
-  function petPersona(){ const own=aiNameOwn(); return FLOW_PETS[petCur()].persona+(own?' Людина дала тобі імʼя «'+own+'» — називай себе так.':'')+' Ти залишаєшся асистентом-напарником системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
+  function petPersona(){ return FLOW_PETS[petCur()].persona+' Твоє імʼя — AI Core: імʼя тварини вище лише описує характер, себе так не називай.'+' Ти залишаєшся асистентом-напарником системи: усі правила і формат відповіді незмінні, характер впливає лише на тон.'; }
   function petSVG(id,size){
     try{ const h=heroSVG(id,size); if(h) return h; }catch(_){ }   // герої загону — кадри з 48-hero.js
     try{ const r=window.fd26PetSVG&&window.fd26PetSVG(id,size); if(r) return r; }catch(_){ } // fd26: 3D-скін, фолбек нижче
@@ -136,11 +137,8 @@
         <div style="display:flex;justify-content:center">${petSVG(id,56)}</div>
         <b>${q.name}</b><small>${q.kind}</small><span class="pv" style="color:${q.glow}">${q.vibe}</span></div>`; }).join('');
     const en=(typeof flowLang==='function'&&flowLang()==='en'); let own=aiNameOwn();   // що було при відкритті: пишемо лише те, що людина справді змінила (рецензія даних 09.12 — інакше порожнє поле затирало імʼя, що тим часом прийшло з хмари)
-    ov.innerHTML=`<div class="ai-sheet"><h3>🐾 ${en?'Your companion':'Твій напарник'}</h3>
+    ov.innerHTML=`<div class="ai-sheet"><h3>🐾 ${en?'AI Core look':'Образ AI Core'}</h3>
       <div class="sub">${en?'The character changes the tone — the mind stays the same.':'Характер міняє тон — сам розум той самий.'}</div>
-      <label class="pet-name" for="petNameIn"><b>${en?'Name':'Імʼя'}</b>
-        <input id="petNameIn" maxlength="${AI_NAME_MAX}" autocomplete="off" value="${esc(own)}" placeholder="${esc(en?'like the character: ':'як у характеру: ')}${esc(FLOW_PETS[petCur()].name)}">
-        <small>${en?'Empty — the name of the chosen character.':'Порожньо — імʼя вибраного характеру.'}</small></label>
       <div class="pet-grid">${cards}</div>
       <div class="fx-set" id="fxSet">
         <div class="fx-h">Ефекти та реакції</div>
@@ -150,11 +148,11 @@
           <button data-fx="off">○ Вимк.</button>
         </div>
         <label class="fx-row" id="fxSayRow">
-          <div><b>Фрази напарника</b><small>короткі репліки на дії</small></div>
+          <div><b>Фрази котика</b><small>короткі репліки на дії</small></div>
           <span class="fx-toggle" id="fxSay"></span>
         </label>
         <label class="fx-row" id="fxShowRow">
-          <div><b>Показувати на екрані</b><small>вимкнеш — напарник зникне з Огляду</small></div>
+          <div><b>Показувати на екрані</b><small>вимкнеш — котик зникне з Огляду</small></div>
           <span class="fx-toggle" id="fxShow"></span>
         </label>
         <button class="fx-test" id="fxTest">Показати приклад</button>

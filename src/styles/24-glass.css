@@ -273,3 +273,14 @@ html.t-flat body.in-plan{--pn-acc:var(--accent);
   /* шпалери «Ранкове/Нічне скло» з фіолетово-рожевими розводами (42-plan.css) — прибрано 13.12.2026:
      чистий фон теми, як на інших екранах; картки — щільні картки теми з лінією, без бузкової тіні */
   --pn-wall:var(--bg); --pn-card:var(--card); --pn-cbd:var(--line); --pn-csh:none;}
+/* шторка «Образ AI Core» (13-pets.js): «Ефекти та реакції» мали бузкові градієнти й підписи — тепер кольори теми */
+html.t-flat .fx-h{color:var(--muted);}
+html.t-flat .fx-seg button.on{background:var(--accent-fill);color:var(--on-accent,#fff);box-shadow:none;}
+html.t-flat .fx-toggle{background:var(--card-2);}
+html.t-flat .fx-toggle.on{background:var(--accent-fill);}
+html.t-flat .fx-toggle.on::after{background:var(--on-accent,#fff);}
+html.t-flat .fx-test{border-color:var(--line);background:var(--card);color:var(--text);}
+html.t-flat .fx-row small{color:var(--muted);}
+/* кнопки шторок: .sec брала колір з --fg, якого в чистих темах нема, — падало на світлий #eef1fb, і «Готово» на білому не було видно */
+html.t-flat .ai-actions .sec{color:var(--text);}
+html.t-flat .ai-actions .pri{color:var(--on-accent,#fff);}

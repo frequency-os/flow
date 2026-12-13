@@ -14,9 +14,9 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 126 |
-| Рядків JS | 55529 |
+| Рядків JS | 55527 |
 | Файлів CSS | 61 |
-| Рядків CSS | 12543 |
+| Рядків CSS | 12554 |
 | Сутностей верхнього рівня | 4304 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -45,7 +45,7 @@
 | `src/scripts/core/10-planner.js` | 352 | 34 |
 | `src/scripts/core/11-ai-flow.js` | 869 | 108 |
 | `src/scripts/core/12-ai-agent.js` | 2927 | 133 |
-| `src/scripts/core/13-pets.js` | 270 | 26 |
+| `src/scripts/core/13-pets.js` | 268 | 26 |
 | `src/scripts/core/14-react.js` | 343 | 43 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
 | `src/scripts/core/15-flow-spot.js` | 2814 | 172 |
@@ -167,7 +167,7 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 206 | 0 |
 | `src/styles/23-doc-readable.css` | 100 | 4 |
-| `src/styles/24-glass.css` | 275 | 3 |
+| `src/styles/24-glass.css` | 286 | 3 |
 | `src/styles/core/01-tokens-base.css` | 340 | 7 |
 | `src/styles/core/02-page-editor.css` | 1372 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
@@ -1416,24 +1416,24 @@
 | `AI_NAME_MAX` | значення | `src/scripts/core/13-pets.js:69` |
 | `aiNameClean` | функція | `src/scripts/core/13-pets.js:70` |
 | `aiNameOwn` | функція | `src/scripts/core/13-pets.js:71` |
-| `aiName` | функція | `src/scripts/core/13-pets.js:72` |
-| `window.aiName` | значення | `src/scripts/core/13-pets.js:75` |
-| `aiNameRefresh` | функція | `src/scripts/core/13-pets.js:77` |
-| `window.aiNameRefresh` | значення | `src/scripts/core/13-pets.js:81` |
-| `aiInputPh` | функція | `src/scripts/core/13-pets.js:83` |
-| `window.aiInputPh` | значення | `src/scripts/core/13-pets.js:84` |
-| `aiNameSet` | функція | `src/scripts/core/13-pets.js:85` |
-| `petPersona` | функція | `src/scripts/core/13-pets.js:88` |
-| `petSVG` | функція | `src/scripts/core/13-pets.js:89` |
-| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:131` |
-| `petSleeping` | функція | `src/scripts/core/13-pets.js:210` |
-| `petSleepSet` | функція | `src/scripts/core/13-pets.js:211` |
-| `window.petWake` | функція | `src/scripts/core/13-pets.js:212` |
-| `fcPos` | функція | `src/scripts/core/13-pets.js:213` |
-| `fcClamp` | функція | `src/scripts/core/13-pets.js:214` |
-| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:219` |
-| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:225` |
-| `fcBurst` | функція | `src/scripts/core/13-pets.js:263` |
+| `aiName` | функція | `src/scripts/core/13-pets.js:75` |
+| `window.aiName` | значення | `src/scripts/core/13-pets.js:76` |
+| `aiNameRefresh` | функція | `src/scripts/core/13-pets.js:78` |
+| `window.aiNameRefresh` | значення | `src/scripts/core/13-pets.js:82` |
+| `aiInputPh` | функція | `src/scripts/core/13-pets.js:84` |
+| `window.aiInputPh` | значення | `src/scripts/core/13-pets.js:85` |
+| `aiNameSet` | функція | `src/scripts/core/13-pets.js:86` |
+| `petPersona` | функція | `src/scripts/core/13-pets.js:89` |
+| `petSVG` | функція | `src/scripts/core/13-pets.js:90` |
+| `petPickerSheet` | функція | `src/scripts/core/13-pets.js:132` |
+| `petSleeping` | функція | `src/scripts/core/13-pets.js:208` |
+| `petSleepSet` | функція | `src/scripts/core/13-pets.js:209` |
+| `window.petWake` | функція | `src/scripts/core/13-pets.js:210` |
+| `fcPos` | функція | `src/scripts/core/13-pets.js:211` |
+| `fcClamp` | функція | `src/scripts/core/13-pets.js:212` |
+| `fcApplyPos` | функція | `src/scripts/core/13-pets.js:217` |
+| `fcBindDrag` | функція | `src/scripts/core/13-pets.js:223` |
+| `fcBurst` | функція | `src/scripts/core/13-pets.js:261` |
 
 ### `src/scripts/core/14-react.js` — 43 сутностей
 

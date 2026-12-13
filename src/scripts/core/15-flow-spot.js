@@ -200,7 +200,7 @@
     scr.innerHTML=`
       <div class="ai-aurora"></div>
       <aside class="ai-chats" id="aiChats" aria-label="Чати"></aside>
-      <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі напарника" title="Потягни, щоб змінити ширину"></div>
+      <div class="aiw-grip" id="aiwGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панелі AI Core" title="Потягни, щоб змінити ширину"></div>
       <div class="ai-head" id="aiHead"></div>
       <div class="ai-body" id="aiChatBody"></div>
       <div class="ai-dock">
@@ -295,7 +295,7 @@
     if(!on){ if(d) d.remove(); return; }
     if(d) return;
     d=document.createElement('button'); d.id='aiDot'; d.type='button'; d.className='ai-dot-fab';
-    d.setAttribute('aria-label','Повернути напарника · '+aiConvTitle()); d.title='Повернути напарника';
+    d.setAttribute('aria-label','Повернути AI Core · '+aiConvTitle()); d.title='Повернути AI Core';
     d.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/></svg>';
     d.onclick=()=>{ aiWinDot=false; aiWinApply(); try{ aiRenderHead(); }catch(_){} const i=document.getElementById('aiInput'); if(i) i.focus(); };
     document.body.appendChild(d);
@@ -608,7 +608,7 @@
       {ic:AIC_IC.box, label:e.arch?'Повернути з архіву':'В архів', sub:e.arch?'знову в списку чатів':'сховати зі списку, нічого не видаляючи', onClick:()=>{
         if(aiThreadArchive(id,!e.arch)){ aiChatsRender(); plToast(e.arch?'Чат в архіві':'Чат повернуто з архіву'); } }},
       {ic:'trash', label:'Видалити чат', sub:'розмова зітреться на всіх пристроях', danger:true, onClick:()=>confirmSheet({
-        title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять напарника про тебе лишиться.', okLabel:'Видалити чат',
+        title:'Видалити «'+nm+'»?', sub:'Розмову не повернути. Памʼять AI Core про тебе лишиться.', okLabel:'Видалити чат',
         onOk:()=>{ const was=id===aiThreadId; if(aiThreadDelete(id)){ if(was){ try{ aiRenderHead(); aiRenderViews(); aiRenderBody(); }catch(_){} } aiChatsRender(); try{ plToast('Чат видалено'); }catch(_){} }
           else { try{ plToast('Зачекай — '+aiName()+' ще відповідає'); }catch(_){} } } })}
     ]});
@@ -746,7 +746,7 @@
      без підписів, а кошик — поруч з основними кнопками. Через них імені помічника на
      телефоні лишалось 8 px із 43. Тепер у шапці головне, решта — тут, словами. */
   function aiClearAsk(){
-    confirmSheet({title:'Очистити історію чатів напарника?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
+    confirmSheet({title:'Очистити історію чатів AI Core?', sub:'Розмови, резюме і журнал змін зітруться. Довготривала памʼять (🧠) залишиться.', okLabel:'Очистити', onOk:()=>{
       aiChatMsgs=[]; if(!aiMentorFk&&!aiThreadId) aiLog=[]; aiSum=''; aiChatSave(); aiRenderBody();   // у менторі журнал змін спільний — не чіпаємо
     }});
   }
@@ -812,7 +812,7 @@
       ? aiMem.map((f,i)=>`<div class="ai-memrow"><span>${esc(f)}</span><button data-mdel="${i}">${aiIco('x',12)}</button></div>`).join('')
       : '<div class="ai-memempty">Поки порожньо. '+esc(aiName())+' запамʼятовує важливе з розмов — імʼя, обставини, рішення.</div>';
     s.innerHTML=`<div class="ai-memcard"><div class="grab"></div>
-      <div class="ai-memh"><b><span class="mi">${aiIco('chip',15)}</span>Памʼять напарника</b><small>${aiMem.length} фактів · живе між розмовами</small></div>
+      <div class="ai-memh"><b><span class="mi">${aiIco('chip',15)}</span>Памʼять AI Core</b><small>${aiMem.length} фактів · живе між розмовами</small></div>
       <div class="ai-memlist">${rows}</div>
       <div class="ai-memf">
         <button class="ai-memadd" id="aiMemAddBtn">+ Додати факт</button>
@@ -1623,7 +1623,7 @@
       `<div class="ai-mrole">`
       +AI_MENTOR_ROLES.map(r=>`<button class="ch-sheet-row${pick===r.t?' on':''}" data-mr="${esc(r.t)}" aria-pressed="${pick===r.t}"><span>${esc(r.t)}<small>${esc(r.d)}</small></span></button>`).join('')
       +`<label class="ai-mrole-l" for="aiMrOwn">Своя роль</label><input id="aiMrOwn" class="ai-mrole-in" maxlength="24" placeholder="напр. Кухар-наставник" value="${own?esc(pick):''}">`
-      +`<label class="ai-mrole-l" for="aiMrKnow">${fk===AI_WALLET_FK?'Що напарнику варто знати про твої гроші':'Що напарнику варто знати в цій папці'}</label>`
+      +`<label class="ai-mrole-l" for="aiMrKnow">${fk===AI_WALLET_FK?'Що AI Core варто знати про твої гроші':'Що AI Core варто знати в цій папці'}</label>`
       +`<textarea id="aiMrKnow" class="ai-mrole-in" rows="3" maxlength="600" placeholder="${fk===AI_WALLET_FK?'напр. Відкладаю на ноутбук до березня, кредитку хочу закрити першою':'напр. Готуюсь до напівмарафону у квітні, болить ліве коліно'}">${esc(m.know||'')}</textarea>`
       +`<button class="dds-save" id="aiMrSave">Готово</button></div>`,
       (ov,close)=>{
