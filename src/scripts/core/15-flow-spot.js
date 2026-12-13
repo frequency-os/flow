@@ -797,10 +797,10 @@
       <button class="ai-back" id="aiBack" title="${en?'Back':'Назад'}" aria-label="${en?'Back':'Назад'}">${AI_SVG.back}</button>
       <button class="ai-back aiw-colb" id="aiColBtn" title="${en?'Chat list':'Колонка чатів'}" aria-label="${en?'Chat list: expanded, icons, hidden':'Колонка чатів: розгорнута, іконки, прихована'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
       <button class="ai-back ai-chatsb" id="aiChatsBtn" title="${en?'Chats':'Чати'}" aria-label="${en?'Chats':'Чати'} · ${esc(aiConvTitle())}" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-      <div class="ai-cap ai-glass" id="aiCapPet" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
-        <div class="cap-pet" style="width:28px;height:28px;flex:none">${petSleeping()?petSVGSleep(petCur(),28):petSVG(petCur(),28)}</div>
+      <div class="ai-cap ai-glass" id="aiCapPet" role="button" aria-label="${petSleeping()?'Розбудити':'Обрати друга'}" title="${petSleeping()?'Розбудити':'Обрати друга'}" style="min-width:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
+        <div class="cap-pet" style="width:36px;height:36px;flex:none">${petSleeping()?petSVGSleep(petCur(),36):petSVG(petCur(),36)}</div>
         ${petSleeping()?'<span class="cap-z">💤</span><span class="cap-z2">💤</span>':''}
-        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${esc(aiName())}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>${en?'online':'онлайн'}${d.tot?`<span class="ai-st-x"> · ${en?'today':'сьогодні'} ${d.done}/${d.tot}</span>`:''}${stk?`<span class="ai-st-x"> · 🔥 ${stk}</span>`:''}`}`}</small></div>
+        <div class="ai-ht" style="min-width:0"><b style="white-space:nowrap">${esc(aiName())}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${petSleeping()?'💤 відпочиває · тапни':`${aiConvKey()?`<span data-i18n-skip="1">${esc(aiConvTitle())}${(()=>{ const L=aiThreadId?aiThreadLinkInfo(aiThreads[aiThreadId]):null; return L?' · '+esc(L.emoji)+' '+esc(L.name):''; })()}</span>`:`<span class="ai-dot"></span>${en?'online':'онлайн'}${d.tot?`<span class="ai-st-x"> · ${en?'today':'сьогодні'} ${d.done}/${d.tot}</span>`:''}${stk?`<span class="ai-st-x"> · ${AI_EMO_ICO.flame} ${stk}</span>`:''}`}`}</small></div>
       </div>
       <div class="ai-trust" id="aiTrust" role="group" aria-label="${en?'Change mode':'Режим змін'}" title="${en?'Ask: shows the change and waits for your yes. Auto: does it right away.':'Питати — показує зміну й чекає твого «так». Авто — робить одразу.'}"><span class="ai-trust-l" aria-hidden="true">${en?'Changes':'Зміни'}</span><i class="${aiAuto?'':'on'}" data-a="0" role="button" tabindex="0" aria-pressed="${!aiAuto}">${en?'Ask':'Питати'}</i><i class="${aiAuto?'on':''}" data-a="1" role="button" tabindex="0" aria-pressed="${!!aiAuto}">${en?'Auto':'Авто'}</i></div>
       <div class="aiw-btns" role="group" aria-label="${en?'Window':'Вигляд вікна'}">${AIW_BTNS.map(b=>`<button type="button" data-aiw="${b[0]}" class="${(b[0]===(aiWinDot?'dot':aiWinMode))?'on':''}" title="${b[1]}" aria-label="${b[1]}" aria-pressed="${b[0]===aiWinMode?'true':'false'}">${b[2]}</button>`).join('')}</div>
@@ -1023,9 +1023,15 @@
       +aiTrace.steps.map(s=>`<div class="tr-st${s.run?' run':''}"><span class="tx${s.run?' ai-think':''}">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.run?'<span class="spin"></span>':s.cancelled?'':'<span class="ok ai-pop">✓</span>'}</div>`).join('')
       +`</div>`;
   }
-  /* рядок сліду: «⚡ 2 кроки», тап — розгорнути кроки */
+  /* лінійні іконки AI Core замість емодзі й текстових символів (13.12.2026): колір бере з тексту */
+  const AI_EMO_ICO={
+    bolt:'<svg class="ai-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    flame:'<svg class="ai-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z"/></svg>',
+    tofolder:'<svg class="ai-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v5m-2.5-2.5L12 15l2.5-2.5"/></svg>'
+  };
+  /* рядок сліду: «2 кроки», тап — розгорнути кроки */
   function aiTraceRowHTML(tr){
-    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">⚡ <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>
+    return `<div class="ai-tracerow"><button type="button" class="ai-trx" data-trx="1" aria-expanded="false">${AI_EMO_ICO.bolt} <b>${aiPlz(tr.steps.length,'крок','кроки','кроків')}</b></button>
       <div class="tr-full">${tr.steps.map(s=>`<div class="tr-st"><span class="tx">${esc(s.t)}</span>${s.n?`<span class="n">${esc(s.n)}</span>`:''}${s.cancelled?'':'<span class="ok">✓</span>'}</div>`).join('')}</div></div>`;
   }
   /* ── живі картки розділів (варіант А, 06.12.2026): замість темних мініатюр «Флоу переглянув»
@@ -1048,7 +1054,7 @@
         const d=aiDayPct(), st=plStreak();
         c.main=d.tot?`${d.done} з ${aiPlz(d.tot,'кроку','кроків','кроків')}`:'План порожній';
         c.bar=d.tot?d.pct:0;
-        c.sub=st?`🔥 серія ${aiPlz(st,'день','дні','днів')}`:'серія ще не почалась';
+        c.sub=st?`${AI_EMO_ICO.flame} серія ${aiPlz(st,'день','дні','днів')}`:'серія ще не почалась';
       } else if(x.k==='goals'||x.k==='journal'){
         const g=aiShelfMainGoal();
         if(g){ c.main=`${g.name} · ${g.pct}%`; c.bar=g.pct; c.sub=g.n>1?`ще ${aiPlz(g.n-1,'ціль','цілі','цілей')}`:'головна ціль'; }
@@ -1151,9 +1157,9 @@
     if(sv&&sv.pending) return `<div class="ai-msgact"><span class="ai-dots ai-think">Зберігаю…</span></div>`;
     if(sv) return `<div class="ai-msgact ai-saved" role="status"><span class="ai-savedchip"><i class="ai-pop" aria-hidden="true">✓</i> У «${esc(sv.name)}»</span>${sv.undo?`<button type="button" data-unsave="${mi}">Скасувати</button>`:''}</div>`;
     const g=aiFolderGuess(m,mi);
-    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">↧ В папку</button></div>`;
+    if(!g) return `<div class="ai-msgact"><button type="button" data-tofold="${mi}" aria-label="Зберегти відповідь у папку">${AI_EMO_ICO.tofolder} В папку</button></div>`;
     const nm=folders[g].name||'Папка';
-    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="Зберегти відповідь у папку «${esc(nm)}»">↧ У «${esc(nm)}»</button><button type="button" data-tofold="${mi}" aria-label="Зберегти в іншу папку">інша…</button></div>`;
+    return `<div class="ai-msgact"><button type="button" class="ai-tofk" data-tofoldk="${mi}" data-k="${esc(g)}" aria-label="Зберегти відповідь у папку «${esc(nm)}»">${AI_EMO_ICO.tofolder} У «${esc(nm)}»</button><button type="button" data-tofold="${mi}" aria-label="Зберегти в іншу папку">інша…</button></div>`;
   }
   function aiRenderKeepScroll(){
     const b=document.getElementById('aiChatBody'), top=b?b.scrollTop:0;

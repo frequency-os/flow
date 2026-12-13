@@ -238,7 +238,8 @@
     .aiscr:is(.aicol-ic,.aicol-hid) .ai-chats.open{width:290px;z-index:40;background:var(--bg);box-shadow:16px 0 44px -12px var(--shadow,rgba(0,0,0,.4));}
     .aiscr .aiw-colb{display:grid;}
     .aiscr .aiw-btns{display:flex;gap:2px;padding:3px;border-radius:14px;background:var(--card);border:1px solid var(--line);flex:none;}
-    .aiw-btns button{width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;}
+    .aiw-btns button{position:relative;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;}
+    .aiw-btns button::after{content:"";position:absolute;inset:-6px -2px;}   /* зона дотику 44×44 при видимих 32 */
     .aiw-btns button.on{background:var(--text);color:var(--bg);}
     .aiw-btns button:hover:not(.on){color:var(--text);}
     /* панель збоку: застосунок видно ліворуч, ширину тягнуть за лівий край */
@@ -368,3 +369,7 @@
   .aic-open .aic-tx small{font-size:12px;}
   .aiscr.aicol-ic .ai-chats:not(.open) .aic-tx{display:none;}
   @media (hover:hover){ .aic-row:not(:hover):not(:focus-within) .aic-more{opacity:0;} }
+
+/* іконки AI Core: стоять на лінії тексту */
+.aiscr .ai-ico{display:inline-block;vertical-align:-2px;flex:none;}
+.aiscr .ai-msgact button .ai-ico{margin-right:4px;}
