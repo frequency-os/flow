@@ -12,3 +12,5 @@
 @media (prefers-reduced-motion:reduce){
   .aiscr,.aiscr *,.aiscr *::before,.aiscr *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
 }
+.aiux-next{margin:8px 0 4px;}
+.aiux-next .aiwd-chip{min-height:44px;}

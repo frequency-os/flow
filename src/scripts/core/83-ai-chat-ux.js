@@ -32,6 +32,34 @@
     const b=document.getElementById('aiChatBody'), d=document.getElementById('aiuxDown'); if(!b||!d) return;
     d.hidden=!(b.scrollHeight-b.scrollTop-b.clientHeight>160);
   }
+  /* F. «Що далі»: 1–3 чіпи під ОСТАННЬОЮ відповіддю — за тим, що в ній було (картка/слід дня, цілей, грошей, запис витрати).
+     Правила на пристрої: без додаткового виклику моделі. Тап надсилає текст як звичайне повідомлення (видно в розмові) або починає діалог. */
+  function aiuxNext(){
+    const n=aiChatMsgs.length, m=aiChatMsgs[n-1];
+    if(!m||m.role!=='assistant'||m.streaming||m.err||m.folderPrivate||aiBusy||aiMentorFk) return [];
+    const kinds=new Set((m.widgets||[]).map(w=>w.kind));
+    if(m.dcard) kinds.add('day'); if(m.wcard) kinds.add('wallet'); if(m.gcard) kinds.add('goals');
+    const sh=(m.trace&&Array.isArray(m.trace.shelf))?m.trace.shelf:[];
+    sh.forEach(x=>{ if(x.k==='day') kinds.add('day'); else if(x.k==='goals') kinds.add('goals'); else if(x.k==='fin') kinds.add('wallet'); });
+    const money=!aiSectionOff('finance');
+    const out=[], add=(uk,en,kind,send)=>{ if(!out.some(c=>c.uk===uk)) out.push({uk,en,kind,send}); };
+    const shown=k=>(m.widgets||[]).some(w=>w.kind===k)||(k==='day'&&m.dcard)||(k==='wallet'&&m.wcard)||(k==='goals'&&m.gcard);
+    if(m.scs&&m.scs.wallet){ add('Записати ще витрату','Log another expense','act','spend'); add('Що по грошах?','How is my money?','send','Що по грошах?'); }
+    else {
+      if(kinds.has('day')){ if(!shown('day')) add('Покажи мій день','Show my day','send','Покажи мій день'); add('Що зараз найважливіше?','What matters most right now?','send','Що зараз найважливіше?'); }
+      if(kinds.has('wallet')&&money){ if(!shown('wallet')) add('Що по грошах?','How is my money?','send','Що по грошах?'); add('Записати витрату','Log an expense','act','spend'); }
+      if(kinds.has('goals')){ if(!shown('goals')) add('Що по цілях?','How are my goals?','send','Що по цілях?'); add('Який наступний крок?','What is the next step?','send','Який наступний крок до головної цілі?'); }
+    }
+    return out.slice(0,3);
+  }
+  function aiuxNextRender(el){
+    el.querySelectorAll('.aiux-next').forEach(x=>x.remove());
+    const clog=el.querySelector('.ai-clog'); if(!clog) return;
+    const list=aiuxNext(); if(!list.length) return;
+    const d=document.createElement('div'); d.className='aiux-next aiwd-chips'; d.setAttribute('role','group'); d.setAttribute('aria-label',aiuxT('Що далі','Next'));
+    d.innerHTML=list.map(c=>`<button type="button" class="aiwd-chip" data-aiux-${c.kind}="${esc(aiuxT(c.send,c.en))}">${esc(aiuxT(c.uk,c.en))}</button>`).join('');
+    clog.appendChild(d);
+  }
   function aiuxAfterRender(el){
     const scr=document.getElementById('aiScr'); if(!scr) return;
     // A. «Копіювати» під кожною завершеною відповіддю
@@ -67,11 +95,17 @@
       if(last&&last.role==='assistant'&&!last.streaming) live.textContent=aiuxMsgText(n-1).slice(0,400);
       aiuxAnn=n;
     }
+    aiuxNextRender(el);   // F
   }
   window.aiuxAfterRender=aiuxAfterRender;
 
   // кліки — один раз на документ, у фазі захоплення: «Зупинити» має випередити звичайний обробник надсилання
   document.addEventListener('click',e=>{
+    const nx=e.target.closest&&e.target.closest('.aiux-next .aiwd-chip');
+    if(nx){ e.preventDefault(); if(aiBusy) return;
+      if(nx.dataset.aiuxAct==='spend'){ try{ if(typeof scsStartDialog==='function') scsStartDialog('spend'); }catch(err){ console.error('aiux act',err); } }
+      else if(nx.dataset.aiuxSend){ try{ aiChatSend(nx.dataset.aiuxSend); }catch(err){ console.error('aiux send',err); } }
+      return; }
     const t=e.target.closest&&e.target.closest('#aiSend,[data-aiux-copy],#aiuxDown'); if(!t) return;
     if(t.id==='aiSend'){
       if(t.classList.contains('aiux-stop')){ e.preventDefault(); e.stopImmediatePropagation(); try{ window.aiUserStop(); }catch(err){ console.error('aiUserStop',err); } }

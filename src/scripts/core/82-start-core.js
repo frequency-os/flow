@@ -169,7 +169,8 @@
     scsMarkDone();
     try{ aiWdRender(); }catch(_){}
   };
-  function scsMarkDone(){ scsLS(SCS_DONE,'1'); }
+  // перший крок зроблено — картки «Що таке Frequency» (54-intro.js) більше не вискакують поверх AI Core; відкрити їх можна в «Ще → Про застосунок»
+  function scsMarkDone(){ scsLS(SCS_DONE,'1'); if(!scsLS('flow_intro')) scsLS('flow_intro','seen'); }
 
   /* ── кнопки під відповіддю ── */
   window.scsActionsHTML=function(s){
