@@ -285,7 +285,6 @@
   function booksOn(){ return bookList().length>1; }
   function bookOf(a){ const b=a&&a.book; return b&&b!=='personal'&&books.some(x=>x.id===b&&!x.hidden)?b:'personal'; }   // невідома чи схована книга — «Особисте»
   function bookActive(){ let v=''; try{ v=localStorage.getItem('wl_book')||''; }catch(_){} return bookList().some(b=>b.id===v)?v:'personal'; }
-  function bookAccIds(b){ return accList().filter(a=>bookOf(a)===b).map(a=>a.id); }
   // запис належить книзі: головна валюта — за рахунком; інші валюти й рухи конвертів — «Особисте»
   function opInBook(o,b){ if(!booksOn()) return true; if(!o) return false;
     if(!opMain(o)||o.envId||o.envSpend) return b==='personal';
@@ -726,7 +725,6 @@
 
 
   let finView='dash'; // 'dash' | 'envelopes'
-  function finBalance(){ return walletBalance(); }   // = баланс головної валюти зі стартом (08.12.2026: старт — поле рахунку)
 
   function renderFinance(){
     try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}   // віджети «Гроші» в папці й на Огляді бачать ту саму зміну

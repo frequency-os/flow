@@ -2274,10 +2274,6 @@
       return '';
     }
   }
-  async function aiTranscribe(blob){
-    const t=await aiTranscribeBlob(blob);
-    if(t){ const inp=document.getElementById('aiInput'); if(inp) inp.value=''; aiChatSend('🎙 '+t); }
-  }
   window.aiChatSheet=aiChatSheet;
 
   function plStreak(){
@@ -2503,90 +2499,11 @@
     paint();
   }
 
-  // запис із квадрата → блок у розклад (з діалогом часу)
-  function plMxSchedule(k,id){
-    const p=plData();
-    const it=(p.matrix[k]||[]).find(x=>x.id===id); if(!it) return;
-    const ds=p.selDate||plTodayStr();
-    const list=plBlocksFor(ds);
-    const H0=p.dayStart, H1=p.dayEnd;
-    const col=k==='q1'?'fin':(k==='q2'?'val':(k==='q3'?'gold':'skl'));
-    const nb={id:'b_'+Date.now(), h:H0, endH:Math.min(H0+1,H1), t:it.t, c:col, tag:'', fromMx:k+'|'+id};
-    list.push(nb); it.sch=true; saveGoals();
-    plRerender();
-    plBlockSheet(nb.id, null);
-  }
-
-  // задача бек-логу → блок розкладу (через повний діалог з-до)
-  function plSlotTask(taskId){
-    const p=plData();
-    const t=p.tasks.find(x=>x.id===taskId); if(!t) return;
-    const ds=p.selDate||plTodayStr();
-    const list=plBlocksFor(ds);
-    const H0=p.dayStart, H1=p.dayEnd;
-    // створюємо блок з задачі й одразу відкриваємо його на редагування часу
-    const nb={id:'b_'+Date.now(), h:H0, endH:Math.min(H0+1,H1), t:t.t, c:t.c||'val', tag:t.tag||t.goal||'', fromTask:t.id};
-    list.push(nb); t.slotted=true; saveGoals();
-    plRerender();
-    plBlockSheet(nb.id, null);
-  }
 
   // нормалізує блок: гарантує h та endH (мігрує старий span)
   function plBlockEnd(b){ if(typeof b.endH==='number') return b.endH; return (+b.h||0)+(+b.span||1); }   // h з хмари може бути рядком: "9"+1 дало б "91"
-  function plTaskCard(t){
-    const prio=t.p?`<span class="pl-prio" style="background:${PL_PRIO[t.p]}">P${t.p}</span>`:'';
-    const cc=PL_COL[t.c]||'#5b8def';
-    const meta=[];
-    if(t.tag) meta.push(`<span class="pl-tag" style="background:rgba(${PL_RGB[t.c]||'91,141,239'},.18);color:${cc}">${esc(t.tag)}</span>`);
-    if(t.ddl) meta.push(`<span class="pl-ddl">📅 ${esc(t.ddl)}</span>`);
-    if(t.goal) meta.push(`<span class="pl-lk">🎯 ${esc(t.goal)}</span>`);
-    const subs=t.subs||[]; const sd=subs.filter(s=>s.d).length;
-    let subsHtml='';
-    if(subs.length){
-      subsHtml=`<div class="pl-subs"><div class="pl-subprog">Підзадачі · ${sd}/${subs.length}</div><div class="pl-subin">`+
-        subs.map((s,i)=>`<div class="pl-sub ${s.d?'sdone':''}" data-plsub="${t.id}|${i}"><div class="pl-sc">${s.d?'✓':''}</div><span>${esc(s.t)}</span></div>`).join('')+
-        `</div></div>`;
-    }
-    const exp=subs.length?`<span class="pl-exp" data-pltoggle="${t.id}">${t.open?'▾':'▸'}</span>`:`<span class="pl-exp" data-pldel="${t.id}" style="opacity:.4">×</span>`;
-    return `<div class="pl-tcard ${t.done?'done':''} ${t.open?'open':''}">
-      <div class="pl-trow">
-        <div class="pl-tcheck" data-plcheck="${t.id}">${t.done?'✓':''}</div>
-        <div class="pl-ttx"><h5>${prio}${esc(t.t)}</h5>${meta.length?`<div class="pl-meta">${meta.join('')}</div>`:''}</div>
-        ${exp}
-      </div>${subsHtml}</div>`;
-  }
 
-  function plAdd(){
-    const p=plData();
-    if(p.scope==='quarter'){
-      // делегуємо на створення цілі
-      const nb=document.getElementById('gNewGoal');
-      inputModal({title:'Нова ціль', placeholder:'Назва цілі', emoji:true, emojiVal:'🎯', onOk:(name,emojiVal)=>{
-        if(!name) return;
-        const colors=['#5b8def','#34c77b','#e8843c','#c77dff','#f0b429','#4ecdc4'];
-        goalsData.goals.push({ id:'g_'+Date.now(), name, emoji:(emojiVal!==undefined?emojiVal:'🎯'),
-          color:colors[goalsData.goals.length%colors.length], steps:[], track:{}, open:true });
-        saveGoals(); plRerender();
-      }});
-      return;
-    }
-    if(p.scope==='day'){
-      plAddBlockAt(9);
-      return;
-    }
-    inputModal({title:'Нова задача', placeholder:'Назва задачі', onOk:(v)=>{
-      if(!v) return;
-      const cols=['val','hab','fin','skl','cyan','gold'];
-      p.tasks.push({id:'t_'+Date.now(), scope:p.scope, t:v, c:cols[p.tasks.length%cols.length], p:2, tag:'', done:false, open:false, subs:[]});
-      saveGoals(); plRerender();
-    }});
-  }
 
-  // додати блок часу — відкриває повний діалог з вибором з/до
-  function plAddBlockAt(hour){
-    const p=plData();
-    plBlockSheet(null, hour);
-  }
   // текст-чип зі структурованого зв'язку блоку
   function plLinkTag(link){
     if(!link||!link.type) return '';
@@ -2612,19 +2529,6 @@
       link:{type:'goalstep', goalId:(gl.id||gl.name), goalName:gl.name, stepId:st.id} });
     saveGoals(); try{ window.platform.haptic('light'); }catch(_){}
     plToast('📅 «'+st.name+'» → сьогодні '+plHM(h));
-  }
-  // АНТИ-НУЛЬ: пропущений блок стискається до 15 хв від «зараз»
-  function plMicroBlock(blockId){
-    const p=plData(); const ds=p.selDate||plTodayStr();
-    const list=plBlocksFor(ds);
-    const b=list.find(x=>x.id===blockId); if(!b||b.done) return;
-    const now=new Date(); const nd=now.getHours()+now.getMinutes()/60;
-    b.h=Math.max(0, Math.min(23.75, Math.round(nd*12)/12));
-    b.endH=Math.min(24, b.h+0.25);
-    b.micro=true;
-    saveGoals(); try{ window.platform.haptic('light'); }catch(_){}
-    plRerender();
-    plToast('⚡ 15 хв зараз — виконай, і день не нуль');
   }
   // ЯДРО: завершення блоку пише в модуль (дохід/звичка/крок цілі)
   function plCompleteBlock(blockId){

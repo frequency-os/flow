@@ -37,7 +37,6 @@
   }
   // те саме, але адреса посилання не губиться: «текст (https://…)» — коли рядок стає заголовком
   function txPlainKeep(s){ return txPlain(String(s==null?'':s).replace(TX_LINK,(m,t,u)=>t+' ('+u+')')); }
-  function txHas(s){ const t=String(s==null?'':s); return t!==txPlain(t); }
   // DOM поля (або вставленого HTML) → рядок з позначками. Невідомі теги — лише їхній текст
   var TX_BLOCK={DIV:1,P:1,LI:1,H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,TR:1,BLOCKQUOTE:1,PRE:1,UL:1,OL:1,TABLE:1};
   // яка позначка в тега (або '' — звичайний)
