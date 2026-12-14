@@ -36,7 +36,7 @@
     let p=null; try{ p=raw?JSON.parse(raw):null; }catch(e){ console.error('home tabs parse',e); return null; }
     if(!Array.isArray(p)) return null;
     return p.filter(t=>t&&utIdOk(t.id))
-      .map(t=>{ const o={id:t.id, name:String(t.name||'Вкладка').slice(0,40), emoji:String(t.emoji||'').slice(0,16), at:Math.max(0,+t.at||0)};
+      .map(t=>{ const o={id:t.id, name:String(t.name||i18n.t('ut.def')).slice(0,40), emoji:String(t.emoji||'').slice(0,16), at:Math.max(0,+t.at||0)};
         // місце й 📌 (05.12.2026): необовʼязкові поля — стара версія їх просто не бачить
         if(t.pos!=null && isFinite(+t.pos)) o.pos=+t.pos;
         if(t.pin) o.pin=1;
@@ -83,7 +83,7 @@
     const pin=!t.pin, pins=userTabs.filter(x=>x.pin&&x!==t), rest=userTabs.filter(x=>!x.pin&&x!==t);
     const ids=pins.concat([t],rest).map(x=>x.id);
     if(utApplyOrder(ids, {[id]:pin})){ try{ window.platform.haptic('medium'); }catch(_){}
-      chToast(pin?'📌 «'+t.name+'» — тепер перша, перед «Папками»':'«'+t.name+'» відкріплено'); }
+      chToast(pin?i18n.t('ut.pinned',{name:t.name}):i18n.t('ut.unpinned',{name:t.name})); }
   }
   // ‹ / ›: крок у межах своєї групи (закріплені не перескакують до звичайних і навпаки)
   function utCanMove(id, dir){
@@ -157,7 +157,7 @@
   }
   function setHomeStart(id){
     homeStart=utById(id)?id:''; try{ prefSet(HSTART_KEY, homeStart); }catch(_){}
-    const t=utById(homeStart); chToast(t?'Застосунок відкриватиметься з «'+t.name+'»':'Відкриватиметься остання вкладка');
+    const t=utById(homeStart); chToast(t?i18n.t('ut.startWith',{name:t.name}):i18n.t('ut.startLast'));
   }
   /* на холодному старті сесії ще нема — prefCatchup бачить лише локальне; доганяємо хмару, коли сесія зʼявилась
      і після звірок (як 62-block-store.js), інакше новий пристрій не побачив би вкладок з іншого */
@@ -170,7 +170,7 @@
   // поки хмару не звірено (є вхід, а дані ще не довірені) — список вкладок не пишемо: запис цілком затер би вкладки з іншого пристрою
   function utTrusted(){
     let ok=true; try{ ok = typeof window.sbDataTrusted!=='function' || window.sbDataTrusted(); }catch(_){}
-    if(!ok){ try{ chToast('Звіряюсь із хмарою — спробуй за мить'); }catch(_){} }
+    if(!ok){ try{ chToast(i18n.t('ut.syncing')); }catch(_){} }
     return ok;
   }
   function homeUserTab(){ return utById(homeTab)?homeTab:''; }
@@ -186,7 +186,7 @@
   function chatFolders(c){ return ((c&&c.folders)||[]).filter(k=>folders[k]).map(k=>folders[k]); }
   function chatUid(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
   function normChat(c){
-    return { id:String(c.id), name:String(c.name||'Чат'), emoji:String(c.emoji||'💬').slice(0,4), c:c.c||CHAT_PALETTE[0],
+    return { id:String(c.id), name:String(c.name||i18n.t('chat.def')), emoji:String(c.emoji||'💬').slice(0,4), c:c.c||CHAT_PALETTE[0],
       members:(Array.isArray(c.members)&&c.members.length)?c.members:['me'],
       folders:Array.isArray(c.folders)?c.folders.filter(k=>typeof k==='string'):[],
       at:+c.at||0, pinned:!!c.pinned, ...(utIdOk(c.tab)?{tab:c.tab}:{}) };
@@ -224,7 +224,7 @@
   function chatCreate(o){
     o=o||{};
     const n=chats.length;
-    const c={ id:o.id||chatUid(), name:(o.name||'').trim()||('Чат '+(n+1)),
+    const c={ id:o.id||chatUid(), name:(o.name||'').trim()||i18n.t('chat.defN',{n:n+1}),
       emoji:((o.emoji!=null?o.emoji:'💬')||'').trim().slice(0,4), c:o.c||CHAT_PALETTE[n%CHAT_PALETTE.length],
       members:['me'], folders:(o.folders||[]).filter(k=>folders[k]), at:Date.now(), pinned:false };
     if(utById(o.tab)) c.tab=o.tab;   // створено у своїй вкладці Огляду
@@ -236,7 +236,7 @@
   // діалог «Новий чат»; o.folders — одразу прикріпити; o.then(chat) — що робити далі (типово — відкрити)
   function createChat(o){
     o=o||{};
-    inputModal({ title:'Новий чат', placeholder:'Назва чату', emoji:true, emojiVal:'💬',
+    inputModal({ title:i18n.t('chat.new'), placeholder:i18n.t('chat.namePh'), emoji:true, emojiVal:'💬',
       onOk:(name,em)=>{
         const c=chatCreate({name, emoji:(em!==undefined?em:'💬'), folders:o.folders, tab:o.tab});
         try{ renderDashboard(); }catch(_){}
@@ -245,7 +245,7 @@
   }
   function chatRename(id){
     const c=chatById(id); if(!c) return;
-    inputModal({ title:'Перейменувати чат', value:c.name, placeholder:'Назва чату', emoji:true, emojiVal:c.emoji||'',
+    inputModal({ title:i18n.t('chat.rename'), value:c.name, placeholder:i18n.t('chat.namePh'), emoji:true, emojiVal:c.emoji||'',
       onOk:(name,em)=>{
         if(name) c.name=name;
         if(em!==undefined) c.emoji=((em||'').trim().slice(0,4))||'💬';
@@ -255,8 +255,8 @@
   function chatDelete(id){
     const c=chatById(id); if(!c||id===INBOX_CHAT) return;
     const n=(boards[chatBk(id)]||[]).length;
-    confirmSheet({ title:'Видалити чат «'+c.name+'»?',
-      sub:(n?('Разом із '+n+' '+pluralUk(n,'записом','записами','записами')+'. '):'')+'Прикріплені папки лишаються.',
+    confirmSheet({ title:i18n.t('chat.delTitle',{name:c.name}),
+      sub:(n?(i18n.tp('chat.delWith',n)+'. '):'')+i18n.t('chat.delKeep'),
       onOk:()=>{
         chats=chats.filter(x=>x.id!==id); delete boards[chatBk(id)];
         try{ const api=window.__pgCovers; if(api) api.clear(chatBk(id)); }catch(_){}
@@ -345,11 +345,11 @@
   function chatAddSheet(cid){
     const c=chatById(cid); if(!c) return;
     const fl=chatFolders(c);
-    const cur = fl.length ? `<div class="ch-sheet-t">Прикріплені</div>`+fl.map(f=>
-      `<div class="ch-sheet-row static"><span class="ic e">${esc(f.emoji||'📁')}</span><span class="grow" data-i18n-skip="1">${esc(f.name)}</span><button class="ch-x" data-unlink="${esc(f.key)}" aria-label="Відкріпити">${chI('close')}</button></div>`).join('') : '';
-    chSheet('Додати в чат «'+esc(c.name)+'»',
-      `<button class="ch-sheet-row" data-ca="newf"><span class="ic">${chI('folderPlus')}</span><span>Нова папка<small>Документ, прикріплений до цього чату</small></span></button>
-       <button class="ch-sheet-row" data-ca="linkf"><span class="ic">${chI('link')}</span><span>Прикріпити наявну папку<small>Вибрати з усіх папок</small></span></button>
+    const cur = fl.length ? `<div class="ch-sheet-t">${i18n.t('chat.attached')}</div>`+fl.map(f=>
+      `<div class="ch-sheet-row static"><span class="ic e">${esc(f.emoji||'📁')}</span><span class="grow" data-i18n-skip="1">${esc(f.name)}</span><button class="ch-x" data-unlink="${esc(f.key)}" aria-label="${i18n.t('chat.unlink')}">${chI('close')}</button></div>`).join('') : '';
+    chSheet(i18n.t('chat.addTo',{name:esc(c.name)}),
+      `<button class="ch-sheet-row" data-ca="newf"><span class="ic">${chI('folderPlus')}</span><span>${i18n.t('chat.newFolder')}<small>${i18n.t('chat.newFolderSub')}</small></span></button>
+       <button class="ch-sheet-row" data-ca="linkf"><span class="ic">${chI('link')}</span><span>${i18n.t('chat.linkFolder')}<small>${i18n.t('chat.linkFolderSub')}</small></span></button>
        ${cur}`,
       (ov,close)=>{
         ov.querySelector('[data-ca="newf"]').onclick=()=>{ close(); setTimeout(()=>newFolderForChat(cid),200); };
@@ -358,25 +358,25 @@
       });
   }
   function newFolderForChat(cid){
-    inputModal({ title:'Нова папка', placeholder:'Назва папки', emoji:true, emojiVal:'📁',
+    inputModal({ title:i18n.t('chat.newFolder'), placeholder:i18n.t('chat.folderPh'), emoji:true, emojiVal:'📁',
       onOk:(name,em)=>{
-        const used=order.length, nm=name||('Папка '+(used+1)), key='f_'+Date.now();
+        const used=order.length, nm=name||i18n.t('chat.folderDef',{n:used+1}), key='f_'+Date.now();
         const e=(em!==undefined?em:FOLDER_EMOJIS[used%FOLDER_EMOJIS.length]);
         folders[key]={ key, c:FOLDER_COLORS[used%FOLDER_COLORS.length], emoji:e, icon:folderIconFor(e),
           name:nm, pct:0, photo:'', flayout:'a', pinned:false, custom:true, widgets:[] };
         order.push(key); saveFolders();
         chatLinkFolder(cid,key);
-        chToast('Папку «'+nm+'» створено і прикріплено');
+        chToast(i18n.t('chat.folderMade',{name:nm}));
       }});
   }
   function pickFolderForChat(cid){
     const keys=linkableFolders(cid);
-    if(!keys.length){ chToast(Object.keys(folders).length?'Усі папки вже прикріплені':'Папок ще нема'); return; }
-    chSheet('Прикріпити папку',
+    if(!keys.length){ chToast(Object.keys(folders).length?i18n.t('chat.allAttached'):i18n.t('chat.noFolders')); return; }
+    chSheet(i18n.t('chat.attachFolder'),
       `<div class="ch-pick">${keys.map(k=>{ const f=folders[k];
         return `<button class="ch-sheet-row" data-pick="${esc(k)}"><span class="ic e">${esc(f.emoji||'📁')}</span><span data-i18n-skip="1">${esc(f.name)}</span></button>`; }).join('')}</div>`,
       (ov,close)=>{ ov.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ close();
-        if(chatLinkFolder(cid,b.dataset.pick)){ chHaptic('medium'); chToast('Прикріплено «'+folders[b.dataset.pick].name+'»'); } }); });
+        if(chatLinkFolder(cid,b.dataset.pick)){ chHaptic('medium'); chToast(i18n.t('chat.attachedToast',{name:folders[b.dataset.pick].name})); } }); });
   }
 
   /* ── Огляд: вкладки і список чатів ── */
@@ -423,9 +423,9 @@
     pan.hidden=!htDropOpen;
     if(!htDropOpen){ pan.innerHTML=''; return; }
     pan.innerHTML=htOrderIds().map(id=>{ const x=htInfo(id), on=id===homeTab, t=utById(id);
-        return `<button type="button" class="htp-t${on?' on':''}" data-htp="${esc(id)}" aria-pressed="${on}">${t&&t.pin?'<span class="htp-pin" aria-label="закріплено">📌</span>':''}${x.ic}<b data-i18n-skip="1">${esc(x.name)}</b><small>${x.n}</small></button>`; }).join('')
-      +(userTabs.length<UTAB_MAX?`<button type="button" class="htp-t htp-add" data-htpnew="1"><span aria-hidden="true">＋</span><b>Вкладка</b></button>`:'')
-      +`<div class="htp-foot">${userTabs.length?'<p class="htp-hint">Утримай свою вкладку — меню</p>':'<span></span>'}<button type="button" class="htp-arr" data-htparr="1">Упорядкувати</button></div>`;
+        return `<button type="button" class="htp-t${on?' on':''}" data-htp="${esc(id)}" aria-pressed="${on}">${t&&t.pin?'<span class="htp-pin" aria-label="'+i18n.t('ut.pinnedAria')+'">📌</span>':''}${x.ic}<b data-i18n-skip="1">${esc(x.name)}</b><small>${x.n}</small></button>`; }).join('')
+      +(userTabs.length<UTAB_MAX?`<button type="button" class="htp-t htp-add" data-htpnew="1"><span aria-hidden="true">＋</span><b>${i18n.t('ut.tab')}</b></button>`:'')
+      +`<div class="htp-foot">${userTabs.length?'<p class="htp-hint">'+i18n.t('ut.holdHint')+'</p>':'<span></span>'}<button type="button" class="htp-arr" data-htparr="1">${i18n.t('ut.arrange')}</button></div>`;
     const ar=pan.querySelector('[data-htparr]'); if(ar) ar.onclick=()=>{ htDropOpen=false; renderHtDrop(); userTabsArrange(); };
     pan.querySelectorAll('[data-htp]').forEach(b=>{ const id=b.dataset.htp;
       const pick=()=>{ htDropOpen=false; if(id===homeTab) renderDashboard(); else setHomeTab(id); };
@@ -452,7 +452,7 @@
       const b=document.createElement('button');
       b.className='htab htab-u'; b.dataset.htab=t.id; b.dataset.utab=t.id;
       b.setAttribute('data-i18n-skip','1');
-      b.innerHTML=(t.pin?'<span class="htab-pin" aria-label="закріплено">📌</span>':'')+(t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:'')+esc(t.name)+`<span class="count">${n}</span>`;
+      b.innerHTML=(t.pin?'<span class="htab-pin" aria-label="'+i18n.t('ut.pinnedAria')+'">📌</span>':'')+(t.emoji?`<span class="htab-e" aria-hidden="true">${esc(t.emoji)}</span>`:'')+esc(t.name)+`<span class="count">${n}</span>`;
       bindUserTab(b, t.id);
       // 📌 — перед «Папками», решта — між «Чатами» і «＋»
       tabs.insertBefore(b, (t.pin&&first)?first:(plus||null));
@@ -471,36 +471,36 @@
   }
   function newUserTab(){
     if(!utTrusted()) return;
-    if(userTabs.length>=UTAB_MAX){ chToast('Вже '+UTAB_MAX+' вкладок — це максимум'); return; }
-    inputModal({ title:'Нова вкладка', placeholder:'Назва, напр. Робота', emoji:true, emojiVal:'', emojiPh:'🗂',
+    if(userTabs.length>=UTAB_MAX){ chToast(i18n.t('ut.max',{n:UTAB_MAX})); return; }
+    inputModal({ title:i18n.t('ut.new'), placeholder:i18n.t('ut.namePh'), emoji:true, emojiVal:'', emojiPh:'🗂',
       emojiPicks:['💼','🏡','📚','💪','🎨','💰','✈️','🧠'],
       onOk:(name,em)=>{
         if(!utTrusted()) return;
-        const t={ id:'t'+Date.now().toString(36), name:(name||'').trim().slice(0,40)||('Вкладка '+(userTabs.length+1)),
+        const t={ id:'t'+Date.now().toString(36), name:(name||'').trim().slice(0,40)||i18n.t('ut.defN',{n:userTabs.length+1}),
           emoji:((em||'').trim()).slice(0,16), at:Date.now() };
         userTabs.push(t); saveUTabs();
         homeTab=''; setHomeTab(t.id);
-        chToast('Вкладка «'+t.name+'» — додавай сюди папки й чати');
+        chToast(i18n.t('ut.made',{name:t.name}));
       }});
   }
   function userTabMenu(id){
     const t=utById(id); if(!t) return;
     const items=[
-      {ic:'plus', label:'Додати сюди', sub:'папку, групу папок чи чат', onClick:()=>userTabAddSheet(id)},
-      {ic:UT_IC.pin, label:t.pin?'Відкріпити':'Закріпити', sub:t.pin?'повернеться після «Чатів»':'стане першою, перед «Папками»', onClick:()=>utTogglePin(id)}];
-    if(utCanMove(id,-1)) items.push({ic:UT_IC.left, label:'Посунути ліворуч', onClick:()=>utMove(id,-1)});
-    if(utCanMove(id,1)) items.push({ic:UT_IC.right, label:'Посунути праворуч', onClick:()=>utMove(id,1)});
+      {ic:'plus', label:i18n.t('ut.addHere'), sub:i18n.t('ut.addHereSub'), onClick:()=>userTabAddSheet(id)},
+      {ic:UT_IC.pin, label:t.pin?i18n.t('ut.unpin'):i18n.t('ut.pin'), sub:t.pin?i18n.t('ut.unpinSub'):i18n.t('ut.pinSub'), onClick:()=>utTogglePin(id)}];
+    if(utCanMove(id,-1)) items.push({ic:UT_IC.left, label:i18n.t('ut.left'), onClick:()=>utMove(id,-1)});
+    if(utCanMove(id,1)) items.push({ic:UT_IC.right, label:i18n.t('ut.right'), onClick:()=>utMove(id,1)});
     items.push(
-      {ic:UT_IC.home, label:homeStart===id?'Не відкривати при запуску':'Відкривати при запуску', sub:homeStart===id?'стартуватиме остання відкрита':'застосунок стартує з цієї вкладки', onClick:()=>setHomeStart(homeStart===id?'':id)},
-      {ic:UT_IC.sort, label:'Упорядкувати вкладки', sub:'перетягнути, закріпити, сховати «Чати»', onClick:()=>userTabsArrange()},
-      {ic:'edit', label:'Перейменувати', onClick:()=>inputModal({ title:'Перейменувати вкладку', value:t.name, placeholder:'Назва вкладки',
+      {ic:UT_IC.home, label:homeStart===id?i18n.t('ut.noStart'):i18n.t('ut.startHere'), sub:homeStart===id?i18n.t('ut.noStartSub'):i18n.t('ut.startHereSub'), onClick:()=>setHomeStart(homeStart===id?'':id)},
+      {ic:UT_IC.sort, label:i18n.t('ut.arrangeTabs'), sub:i18n.t('ut.arrangeSub'), onClick:()=>userTabsArrange()},
+      {ic:'edit', label:i18n.t('ut.rename'), onClick:()=>inputModal({ title:i18n.t('ut.renameTab'), value:t.name, placeholder:i18n.t('ut.tabNamePh'),
         emoji:true, emojiVal:t.emoji||'', onOk:(name,em)=>{
           if(!utTrusted()) return;
           if((name||'').trim()) t.name=name.trim().slice(0,40);
           if(em!==undefined) t.emoji=((em||'').trim()).slice(0,16);
           t.at=Date.now();   // новіша зміна перемагає при злитті
           saveUTabs(); renderDashboard(); }})},
-      {ic:'trash', label:'Видалити вкладку', sub:'папки й чати повернуться в «Папки» і «Чати»', danger:true, onClick:()=>deleteUserTab(id)});
+      {ic:'trash', label:i18n.t('ut.del'), sub:i18n.t('ut.delSub'), danger:true, onClick:()=>deleteUserTab(id)});
     actionSheet({ title:(t.emoji?t.emoji+' ':'')+t.name, items });
   }
   const UT_SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -518,24 +518,24 @@
     const rowsHtml=()=>{
       const pins=userTabs.filter(t=>t.pin), rest=userTabs.filter(t=>!t.pin);
       const row=t=>`<li class="uta-row${t.pin?' pin':''}" data-uta="${esc(t.id)}">
-          <button type="button" class="uta-grip" aria-label="Перетягнути «${esc(t.name)}»">${UT_IC.grip}</button>
+          <button type="button" class="uta-grip" aria-label="${i18n.t('ut.drag',{name:esc(t.name)})}">${UT_IC.grip}</button>
           <span class="uta-e" aria-hidden="true">${t.emoji?esc(t.emoji):'▢'}</span>
           <b data-i18n-skip="1">${esc(t.name)}</b>
-          ${homeStart===t.id?'<small class="uta-start">при запуску</small>':''}
-          <button type="button" class="uta-pin${t.pin?' on':''}" data-utapin="${esc(t.id)}" aria-pressed="${t.pin?'true':'false'}" aria-label="${t.pin?'Відкріпити':'Закріпити'} «${esc(t.name)}»">${UT_IC.pin}</button>
+          ${homeStart===t.id?'<small class="uta-start">'+i18n.t('ut.atLaunch')+'</small>':''}
+          <button type="button" class="uta-pin${t.pin?' on':''}" data-utapin="${esc(t.id)}" aria-pressed="${t.pin?'true':'false'}" aria-label="${t.pin?i18n.t('ut.unpin'):i18n.t('ut.pin')} «${esc(t.name)}»">${UT_IC.pin}</button>
         </li>`;
-      const fixed=(ic,name)=>`<li class="uta-row uta-fixed"><span class="uta-grip off" aria-hidden="true"></span><span class="uta-e" aria-hidden="true">${ic}</span><b>${name}</b><small>завжди тут</small></li>`;
+      const fixed=(ic,name)=>`<li class="uta-row uta-fixed"><span class="uta-grip off" aria-hidden="true"></span><span class="uta-e" aria-hidden="true">${ic}</span><b>${name}</b><small>${i18n.t('ut.alwaysHere')}</small></li>`;
       return (pins.length?`<ul class="uta-list" data-utagrp="pin">${pins.map(row).join('')}</ul>`:'')
-        +`<ul class="uta-list">${fixed('▤','Папки')}${chatsTabOff?'':fixed('💬','Чати')}</ul>`
+        +`<ul class="uta-list">${fixed('▤',i18n.t('nav.folders'))}${chatsTabOff?'':fixed('💬',i18n.t('chats.tab'))}</ul>`
         +(rest.length?`<ul class="uta-list" data-utagrp="rest">${rest.map(row).join('')}</ul>`:'')
-        +(userTabs.length?'':'<p class="uta-empty">Своїх вкладок ще нема — створи першу через ＋ у рядку вкладок.</p>');
+        +(userTabs.length?'':'<p class="uta-empty">'+i18n.t('ut.emptyHint')+'</p>');
     };
     const m=fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Упорядкувати вкладки</div>
-      <p class="uta-sub">Тягни за ⠿, щоб переставити. 📌 — вкладка стане перед «Папками».</p>
+      <div class="fmenu-title">${i18n.t('ut.arrangeTabs')}</div>
+      <p class="uta-sub">${i18n.t('ut.arrangeHint')}</p>
       <div class="uta-body"></div>
-      ${fmSwRow('chatsoff','chat','Показувати «Чати»','сховаєш — чати лишаться, лише вкладки не буде',!chatsTabOff)}
-      <button type="button" class="uta-done">Готово</button>`,
+      ${fmSwRow('chatsoff','chat',i18n.t('ut.showChats'),i18n.t('ut.showChatsSub'),!chatsTabOff)}
+      <button type="button" class="uta-done">${i18n.t('ut.done')}</button>`,
     m=>{
       const body=m.querySelector('.uta-body');
       const paint=()=>{ body.innerHTML=rowsHtml(); bindRows(); };
@@ -583,10 +583,10 @@
   function deleteUserTab(id){
     const t=utById(id); if(!t||!utTrusted()) return;
     const fk=Object.keys(folders).filter(k=>folders[k]&&folders[k].tab===id), ck=chats.filter(c=>c.tab===id);
-    const what=[fk.length?fk.length+' '+pluralUk(fk.length,'папка','папки','папок'):'', ck.length?ck.length+' '+pluralUk(ck.length,'чат','чати','чатів'):''].filter(Boolean).join(' і ');
-    confirmSheet({ title:'Видалити вкладку «'+t.name+'»?',
-      sub: what ? (what+' нікуди не зникнуть — повернуться в «Папки» і «Чати».') : 'Вкладка порожня.',
-      okLabel:'Видалити вкладку',
+    const what=[fk.length?i18n.tp('ut.nFolders',fk.length):'', ck.length?i18n.tp('ut.nChats',ck.length):''].filter(Boolean).join(i18n.t('ut.and'));
+    confirmSheet({ title:i18n.t('ut.delTitle',{name:t.name}),
+      sub: what ? i18n.t('ut.delGone',{what}) : i18n.t('ut.empty'),
+      okLabel:i18n.t('ut.del'),
       onOk:()=>{
         if(!utTrusted()) return;
         fk.forEach(k=>{ delete folders[k].tab; });
@@ -596,7 +596,7 @@
         userTabs=userTabs.filter(x=>x.id!==id); utDel[id]=Date.now(); saveUTabs();   // надгробок: злиття не поверне
         if(homeStart===id) setHomeStart('');
         homeTab=''; setHomeTab('folders');
-        chToast('Вкладку видалено');
+        chToast(i18n.t('ut.deleted'));
       }});
   }
   // «＋» усередині своєї вкладки: папка · група з папок цієї вкладки · чат
@@ -604,10 +604,10 @@
     const tab=utById(id)?id:homeUserTab(); if(!tab) return;
     const n=homeFolderCount(tab);
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Додати у «<span data-i18n-skip="1">${esc(utById(tab).name)}</span>»</div>
-      ${fmRow('nf','folder','Нова папка','документ, підпапки, віджети')}
-      ${fmRow('ng','group','Група папок', n<2?'спершу створи тут хоча б дві папки':'обери 2+ папки цієї вкладки — вони ляжуть усередину')}
-      ${fmRow('nc','chat','Новий чат','стрічка як у месенджері')}`,
+      <div class="fmenu-title">${i18n.t('ut.addTo',{name:'<span data-i18n-skip="1">'+esc(utById(tab).name)+'</span>'})}</div>
+      ${fmRow('nf','folder',i18n.t('chat.newFolder'),i18n.t('ut.nfSub'))}
+      ${fmRow('ng','group',i18n.t('ut.group'), n<2?i18n.t('ut.groupNeed'):i18n.t('ut.groupPick'))}
+      ${fmRow('nc','chat',i18n.t('chat.new'),i18n.t('ut.ncSub'))}`,
     m=>{
       m.querySelector('[data-act="nf"]').onclick=()=>{ closeFolderMenu(); createFolder('',{tab}); };
       const g=m.querySelector('[data-act="ng"]');
@@ -634,7 +634,7 @@
     if(tab) f.tab=tab; else delete f.tab;
     saveFolders(); renderDashboard();
     try{ window.platform.haptic('success'); }catch(_){}
-    try{ if(window.flowUndoToast) window.flowUndoToast('«'+f.name+'» — у «'+tabLabel(tab,i18n.t('nav.folders'))+'»', ()=>{
+    try{ if(window.flowUndoToast) window.flowUndoToast(i18n.t('ut.movedTo',{name:f.name,tab:tabLabel(tab,i18n.t('nav.folders'))}), ()=>{
       if(!folders[key]) return;
       folders[key].parent=prevParent; if(prevTab) folders[key].tab=prevTab; else delete folders[key].tab;
       saveFolders(); renderDashboard(); }, 7000); }catch(_){}
@@ -646,13 +646,13 @@
     if(tab) c.tab=tab; else delete c.tab;
     saveChats(); chatsRefresh();
     try{ window.platform.haptic('success'); }catch(_){}
-    try{ if(window.flowUndoToast) window.flowUndoToast('«'+c.name+'» — у «'+tabLabel(tab,i18n.t('chats.tab'))+'»', ()=>{
+    try{ if(window.flowUndoToast) window.flowUndoToast(i18n.t('ut.movedTo',{name:c.name,tab:tabLabel(tab,i18n.t('chats.tab'))}), ()=>{
       const cc=chatById(id); if(!cc) return; if(prev) cc.tab=prev; else delete cc.tab; saveChats(); chatsRefresh(); }, 7000); }catch(_){}
   }
   function chatTabSheet(id){
     const c=chatById(id); if(!c) return;
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Перенести «<span data-i18n-skip="1">${esc(c.name)}</span>» у вкладку</div>
+      <div class="fmenu-title">${i18n.t('ut.moveChat',{name:'<span data-i18n-skip="1">'+esc(c.name)+'</span>'})}</div>
       <div class="fmv-list">${tabPickRows(itemTab(c),i18n.t('chats.tab'))}</div>`,
     m=>{ m.querySelectorAll('[data-mvtab]').forEach(b=>b.onclick=()=>{ closeFolderMenu(); moveChatToTab(id, b.dataset.mvtab); }); });
   }
@@ -696,19 +696,19 @@
     return best?{b:best,at:bt}:null;
   }
   function chatPreview(b){
-    if(!b) return 'Поки порожньо';
+    if(!b) return i18n.t('chp.empty');
     const t=b.type||'note', s=chTxt(b);
-    if(t==='photo') return '📷 Фото'+(b.title?' · '+b.title:'');
+    if(t==='photo') return i18n.t('chp.photo')+(b.title?' · '+b.title:'');
     if(t==='task') return (b.done?'☑ ':'☐ ')+s;
-    if(t==='flink'){ const f=folders[b.folder]; return '📁 Прикріплено «'+((f&&f.name)||'папку')+'»'; }
-    if(b.ai) return '✦ Підсумок від AI Core';
-    return s||b.title||'Запис';
+    if(t==='flink'){ const f=folders[b.folder]; return (f&&f.name)?i18n.t('chp.linked',{name:f.name}):i18n.t('chp.linkedNo'); }
+    if(b.ai) return i18n.t('chp.ai');
+    return s||b.title||i18n.t('chp.entry');
   }
   function chatTimeLabel(t){
     if(!t) return '';
     const d=chDayLabel(t);
-    if(d==='Сьогодні') return chHM(t);
-    if(d==='Вчора') return 'вчора';
+    if(d===i18n.t('day.today')) return chHM(t);
+    if(d===i18n.t('day.yesterday')) return i18n.t('day.yesterdayLc');
     return d;
   }
   function renderChatList(){
@@ -717,18 +717,18 @@
     const rows=homeChatsForTab().map(c=>({c,last:chatLast(c)}))
       .sort((a,b)=>((b.c.pinned?1:0)-(a.c.pinned?1:0)) || ((b.last?b.last.at:b.c.at)-(a.last?a.last.at:a.c.at)));
     let h='';
-    if(!rows.length) h+=`<div class="chl-empty"><b>Чатів ще нема</b><span>Чат — стрічка як у месенджері: думки, завдання, фото за часом. До чату можна прикріпити папки.</span></div>`;
+    if(!rows.length) h+=`<div class="chl-empty"><b>${i18n.t('chl.none')}</b><span>${i18n.t('chl.noneSub')}</span></div>`;
     rows.forEach(({c,last})=>{
       const fl=chatFolders(c);
       const pill = fl.length ? `<span class="chl-pill" data-i18n-skip="1">${esc(fl[0].emoji||'📁')} ${esc(fl[0].name)}${fl.length>1?' +'+(fl.length-1):''}</span>` : '';
       h+=`<div class="chl-item"><button class="chl-row" data-chat="${esc(c.id)}" style="--cc:${safeColor(c.c,'var(--accent)')}">
         <span class="chl-av">${esc(c.emoji||'💬')}</span>
         <span class="chl-body">
-          <span class="chl-top"><b data-i18n-skip="1">${c.pinned?'<span class="chl-pin" aria-label="закріплено">📌</span>':''}${esc(c.name)}</b><small>${chatTimeLabel(last?last.at:0)}</small></span>
+          <span class="chl-top"><b data-i18n-skip="1">${c.pinned?'<span class="chl-pin" aria-label="'+i18n.t('ut.pinnedAria')+'">📌</span>':''}${esc(c.name)}</b><small>${chatTimeLabel(last?last.at:0)}</small></span>
           <span class="chl-sub">${pill}<span class="chl-prev" data-i18n-skip="1">${esc(chatPreview(last&&last.b))}</span></span>
-        </span></button><button class="chl-more" data-chmore="${esc(c.id)}" aria-label="Налаштування чату «${escAttr(c.name)}»" title="Налаштування">⋯</button></div>`;
+        </span></button><button class="chl-more" data-chmore="${esc(c.id)}" aria-label="${i18n.t('chl.settings',{name:escAttr(c.name)})}" title="${i18n.t('chl.settingsT')}">⋯</button></div>`;
     });
-    h+=`<button class="chl-add" id="chatListAdd">${chI('plus')}<span>Новий чат</span></button>`;
+    h+=`<button class="chl-add" id="chatListAdd">${chI('plus')}<span>${i18n.t('chat.new')}</span></button>`;
     host.innerHTML=h;
     host.querySelectorAll('[data-chat]').forEach(b=>{
       b.onclick=()=>{ if(chLongPressed){ chLongPressed=false; return; } goChat(b.dataset.chat,{from:'home'}); };
@@ -752,25 +752,25 @@
     const nf=chatFolders(c).length, nm=(c.members||[]).length;
     const curC=String(c.c||'').toLowerCase();
     const em=(c.emoji&&c.emoji.trim())?esc(c.emoji.trim()):esc((c.name||'?').trim().charAt(0).toUpperCase());
-    const sub=[nm>1?(nm+' '+pluralUk(nm,'учасник','учасники','учасників')):'лише ти', nf?(nf+' '+pluralUk(nf,'папка','папки','папок')):''].filter(Boolean).join(' · ');
+    const sub=[nm>1?i18n.tp('ch.members',nm):i18n.t('chm.justYou'), nf?i18n.tp('ut.nFolders',nf):''].filter(Boolean).join(' · ');
     fgSheet(`<div class="fmenu-grip"></div>
       <div class="fmc${ph?' fmc-photo':''}" style="--c:${safeColor(c.c,'#5b8def')}">
         ${ph?`<div class="fmc-bg" style="background-image:url('${esc(safeImg(cov.img))}');background-position:50% ${cov.pos==null?50:(+cov.pos||0)}%;"></div>`
             :`<span class="fmc-em" aria-hidden="true">${em}</span>`}
-        <div class="fmc-t"><small>Чат</small><b data-i18n-skip="1">${esc(c.name)}</b><span>${esc(sub)}</span></div>
+        <div class="fmc-t"><small>${i18n.t('chm.chat')}</small><b data-i18n-skip="1">${esc(c.name)}</b><span>${esc(sub)}</span></div>
       </div>
-      <div class="fmc-acts"><button type="button" class="fmc-btn fmc-main" data-act="cover">${fmIc('photo')}${ph?'Змінити обкладинку':'Додати обкладинку'}</button></div>
-      <div class="fmc-colors"><span>Колір</span>${CHAT_PALETTE.map(x=>`<button type="button" class="fmc-sw${curC===x?' on':''}" data-ccolor="${x}" style="--sw:${x}" aria-label="Колір чату" aria-pressed="${curC===x}"></button>`).join('')}</div>
-      <div class="fmi-label">Вигляд</div>
-      ${fmRow('rename','pen','Назва і емодзі','<span data-i18n-skip="1">'+esc(c.name)+'</span>')}
-      <div class="fmi-label">Порядок</div>
-      ${fmRow('pin','pin',c.pinned?'Відкріпити':'Закріпити зверху','')}
-      ${userTabs.length&&id!==INBOX_CHAT?fmRow('tab','folder','Вкладка · <span data-i18n-skip="1">'+esc(tabLabel(itemTab(c),'Чати'))+'</span>','перенести в іншу вкладку Огляду'):''}
-      <div class="fmi-label">Звʼязки</div>
-      ${fmRow('folders','folder','Папки',nf?('повʼязано: '+nf):'не повʼязано')}
-      ${inChat?`<div class="fmi-label">Особливе для чату</div>
-      ${fmRow('media','media',chTopic==='media'?'Усі записи':'Медіа',chTopic==='media'?'повернутись до стрічки':'лише фото й файли')}`:''}
-      ${id!==INBOX_CHAT?fmRow('delete','del','Видалити чат','','danger'):''}`,
+      <div class="fmc-acts"><button type="button" class="fmc-btn fmc-main" data-act="cover">${fmIc('photo')}${ph?i18n.t('chm.changeCover'):i18n.t('chm.addCover')}</button></div>
+      <div class="fmc-colors"><span>${i18n.t('chm.color')}</span>${CHAT_PALETTE.map(x=>`<button type="button" class="fmc-sw${curC===x?' on':''}" data-ccolor="${x}" style="--sw:${x}" aria-label="${i18n.t('chm.colorChat')}" aria-pressed="${curC===x}"></button>`).join('')}</div>
+      <div class="fmi-label">${i18n.t('chm.look')}</div>
+      ${fmRow('rename','pen',i18n.t('chm.nameEmoji'),'<span data-i18n-skip="1">'+esc(c.name)+'</span>')}
+      <div class="fmi-label">${i18n.t('chm.order')}</div>
+      ${fmRow('pin','pin',c.pinned?i18n.t('ut.unpin'):i18n.t('chm.pinTop'),'')}
+      ${userTabs.length&&id!==INBOX_CHAT?fmRow('tab','folder',i18n.t('chm.tabPre')+'<span data-i18n-skip="1">'+esc(tabLabel(itemTab(c),i18n.t('chats.tab')))+'</span>',i18n.t('chm.moveTab')):''}
+      <div class="fmi-label">${i18n.t('chm.links')}</div>
+      ${fmRow('folders','folder',i18n.t('nav.folders'),nf?i18n.t('chm.linked',{n:nf}):i18n.t('chm.notLinked'))}
+      ${inChat?`<div class="fmi-label">${i18n.t('chm.extras')}</div>
+      ${fmRow('media','media',chTopic==='media'?i18n.t('chm.allEntries'):i18n.t('chm.media'),chTopic==='media'?i18n.t('chm.backFeed'):i18n.t('chm.photosOnly'))}`:''}
+      ${id!==INBOX_CHAT?fmRow('delete','del',i18n.t('chm.delete'),'','danger'):''}`,
     m=>{
       const later=(fn)=>{ closeFolderMenu(); setTimeout(fn,180); };
       m.querySelectorAll('[data-ccolor]').forEach(b=>b.onclick=()=>{
@@ -801,7 +801,7 @@
     const list=chatsForFolder(fk).map(c=>({c,last:chatLast(c)})).sort((a,b)=>(b.last?b.last.at:b.c.at)-(a.last?a.last.at:a.c.at));
     // папка — чиста нотатка (16.10.2026): «Документ · Стрічка» і «Звʼязки» переїхали в меню ⋯ (16-dashboard.js),
     // рядок сусідніх папок «Папки ›» прибрано — свої папки живуть усередині
-    host.innerHTML=pgSubHTML(fk)+(!list.length?'':`<div class="pgl-box"><div class="pgl-head"><span>💬</span>Чати папки · ${list.length}</div>`+list.map(({c,last})=>
+    host.innerHTML=pgSubHTML(fk)+(!list.length?'':`<div class="pgl-box"><div class="pgl-head"><span>💬</span>${i18n.t('pgl.chats')} · ${list.length}</div>`+list.map(({c,last})=>
       `<button class="pgl-row" data-pgchat="${esc(c.id)}" style="--cc:${safeColor(c.c,'var(--accent)')}">
         <span class="pgl-av">${esc(c.emoji||'💬')}</span>
         <span class="pgl-body"><b data-i18n-skip="1">${esc(c.name)}</b><small data-i18n-skip="1">${esc(chatPreview(last&&last.b))}</small></span>
@@ -824,16 +824,16 @@
     if(!m||(!m.role&&!m.n)) return '';
     return `<div class="pgl-box"><button class="pgl-row" data-pgmentor style="--cc:var(--accent)">
         <span class="pgl-av">✦</span>
-        <span class="pgl-body"><b>Ментор${m.role?' · <span data-i18n-skip="1">'+esc(m.role)+'</span>':''}</b><small>${m.n?m.n+' '+pluralUk(m.n,'повідомлення','повідомлення','повідомлень'):'Спитай про цю папку'}</small></span></button></div>`;
+        <span class="pgl-body"><b>${i18n.t('pgl.mentor')}${m.role?' · <span data-i18n-skip="1">'+esc(m.role)+'</span>':''}</b><small>${m.n?i18n.tp('pgl.msgs',m.n):i18n.t('pgl.mentorAsk')}</small></span></button></div>`;
   }
   function pgDiaHTML(fk){
     let list=[]; try{ list=typeof window.diaBooksForFolder==='function'?window.diaBooksForFolder(fk):[]; }catch(_){}
     if(!list.length) return '';
     const rows=list.map(b=>({b,last:window.diaBookLast(b.id)})).sort((x,y)=>(y.last?y.last.ts:0)-(x.last?x.last.ts:0));
-    return `<div class="pgl-box"><div class="pgl-head"><span>📔</span>Щоденники папки · ${list.length}<button class="pgl-an" data-pgdian>Аналіз</button></div>`+rows.map(({b,last})=>
+    return `<div class="pgl-box"><div class="pgl-head"><span>📔</span>${i18n.t('pgl.diaries')} · ${list.length}<button class="pgl-an" data-pgdian>${i18n.t('pgl.analysis')}</button></div>`+rows.map(({b,last})=>
       `<button class="pgl-row" data-pgdia="${esc(b.id)}" style="--cc:${safeColor(b.color,'var(--accent)')}">
         <span class="pgl-av">${esc(b.emoji||'📖')}</span>
-        <span class="pgl-body"><b data-i18n-skip="1">${esc(b.name)}</b><small data-i18n-skip="1">${last?esc(String(last.text||(last.audio?'🎙 голосовий запис':'')).slice(0,80)):'Ще без записів'}</small></span>
+        <span class="pgl-body"><b data-i18n-skip="1">${esc(b.name)}</b><small data-i18n-skip="1">${last?esc(String(last.text||(last.audio?i18n.t('pgl.voice'):'')).slice(0,80)):i18n.t('pgl.noEntries')}</small></span>
         <small class="pgl-time">${chatTimeLabel(last?last.ts:0)}</small></button>`).join('')+`</div>`;
   }
   /* ── «Підпапки» — стрічка маленьких карток, як сторіс (16.10.2026, етап 2 «папки-нотатки»).
@@ -848,8 +848,8 @@
       return `<button class="sbs-t${full?' full':''}" data-pgsub="${esc(ck)}" style="--c:${safeColor(k.c,'#6a7dff')}" title="${esc(k.name)} · ${esc(typeof fgSub==='function'?fgSub(ck):'')}">`
         +`<span class="sbs-cv"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`}</span>`
         +`<span class="sbs-n" data-i18n-skip="1">${esc(k.name)}</span></button>`; };
-    return `<div class="sbs" role="group" aria-label="Підпапки"><button type="button" class="sfp-set sbs-set" data-sfset="${esc(fk)}" aria-label="Вигляд і налаштування підпапок">⋯</button><div class="sbs-h">Підпапки · ${kids.length}</div><div class="sbs-row">`
-      +`<button class="sbs-t add" data-pgsubnew aria-label="Нова підпапка"><span class="sbs-cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="sbs-n">Нова</span></button>`
+    return `<div class="sbs" role="group" aria-label="${i18n.t('sub.aria')}"><button type="button" class="sfp-set sbs-set" data-sfset="${esc(fk)}" aria-label="${i18n.t('sub.set')}">⋯</button><div class="sbs-h">${i18n.t('sub.aria')} · ${kids.length}</div><div class="sbs-row">`
+      +`<button class="sbs-t add" data-pgsubnew aria-label="${i18n.t('sub.new')}"><span class="sbs-cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="sbs-n">${i18n.t('sub.newShort')}</span></button>`
       +kids.map(t).join('')+`</div></div>`;
   }
   // чи стоїть уже блок «Підпапки» в документі папки (будь-де, і у вкладених блоках)
@@ -897,7 +897,7 @@
     const t=fhTx(fhPlain(b.text!=null?b.text:b.title));
     if(t) return t;
     const bt=(()=>{ try{ return (fhBridge()&&fhBridge().blockTypes())||{}; }catch(_){ return {}; } })();
-    return (bt[b.type]&&bt[b.type].title)||(b.type==='photo'?'Фото':'Блок');
+    return (bt[b.type]&&bt[b.type].title)||(b.type==='photo'?i18n.t('fh.photo'):i18n.t('fh.block'));
   }
   function fhCoverStyle(fk,f){
     const api=window.__pgCovers, ck=(()=>{ try{ return fhBridge().curKey(); }catch(_){ return fk; } })();
@@ -923,10 +923,10 @@
   function fhChipsHTML(s){
     const n=(k,v,l,ic)=>`<button class="fh-chip" data-fhs="${k}" aria-label="${l}">${ic}<span>${v}</span></button>`;
     const td=s.tasks.filter(b=>b.done).length;
-    return (s.kids.length?n('kids',s.kids.length,'Підпапки',chI('folder')):'')
-      +(s.tasks.length?n('tasks',td+'/'+s.tasks.length,'Завдання',FH_I.task):'')
-      +(s.photos.length?n('photos',s.photos.length,'Фото',chI('image')):'')
-      +(s.recs.length?n('recs',s.recs.length,'Записи',FH_I.note):'');
+    return (s.kids.length?n('kids',s.kids.length,i18n.t('sub.aria'),chI('folder')):'')
+      +(s.tasks.length?n('tasks',td+'/'+s.tasks.length,i18n.t('fh.tasks'),FH_I.task):'')
+      +(s.photos.length?n('photos',s.photos.length,i18n.t('fh.photo'),chI('image')):'')
+      +(s.recs.length?n('recs',s.recs.length,i18n.t('fh.recs'),FH_I.note):'');
   }
   // повернути назву документа на старе місце (сторінка — не папка)
   function fhTitleHome(){
@@ -944,13 +944,13 @@
     const s=fhStats(fk);
     el.innerHTML=`<div class="ch-cov-bg" style="${fhCoverStyle(fk,f)}"></div>
       <div class="ch-cov-top">
-        <button class="ch-ghost" data-fh="back" aria-label="Назад">${chI('back')}</button>
+        <button class="ch-ghost" data-fh="back" aria-label="${i18n.t('fh.back')}">${chI('back')}</button>
         <span class="ch-sp"></span>
-        <button class="ch-chip-photo" data-fh="photo">${chI('camera')}<span>Фото</span></button>
-        <button class="ch-ghost acc" data-fh="add" aria-label="Додати">${chI('plus')}</button>
-        <button class="ch-ghost" data-fh="more" aria-label="Ще дії">${chI('dots')}</button>
+        <button class="ch-chip-photo" data-fh="photo">${chI('camera')}<span>${i18n.t('fh.photo')}</span></button>
+        <button class="ch-ghost acc" data-fh="add" aria-label="${i18n.t('fh.add')}">${chI('plus')}</button>
+        <button class="ch-ghost" data-fh="more" aria-label="${i18n.t('fh.more')}">${chI('dots')}</button>
       </div>
-      <div class="ch-cov-title"><button class="fh-avbtn" data-fh="look" aria-label="Вигляд папки: фото, іконка, колір">${fhAvatar(f)}</button>
+      <div class="ch-cov-title"><button class="fh-avbtn" data-fh="look" aria-label="${i18n.t('fh.look')}">${fhAvatar(f)}</button>
         <div class="fh-txt"><div class="fh-tslot"></div><div class="fh-chips">${fhChipsHTML(s)}</div></div></div>`;
     const t=document.getElementById('pgTitle'); if(t) el.querySelector('.fh-tslot').appendChild(t);
     const on=(k,fn)=>{ const b=el.querySelector('[data-fh="'+k+'"]'); if(b) b.onclick=fn; };
@@ -963,8 +963,8 @@
     // скляна смуга вгорі: зʼявляється, коли обкладинка сховалась; кнопки — ті самі, що на обкладинці
     let bar=document.getElementById('fhBar');
     if(!bar){ bar=document.createElement('div'); bar.id='fhBar'; bar.className='fh-topbar'; scr.appendChild(bar); }
-    bar.innerHTML=`<button class="ch-ghost" data-fhb="back" aria-label="Назад">${chI('back')}</button><b data-i18n-skip="1">${esc(f.name||'')}</b>`
-      +`<button class="ch-ghost acc" data-fhb="add" aria-label="Додати">${chI('plus')}</button><button class="ch-ghost" data-fhb="more" aria-label="Ще дії">${chI('dots')}</button>`;
+    bar.innerHTML=`<button class="ch-ghost" data-fhb="back" aria-label="${i18n.t('fh.back')}">${chI('back')}</button><b data-i18n-skip="1">${esc(f.name||'')}</b>`
+      +`<button class="ch-ghost acc" data-fhb="add" aria-label="${i18n.t('fh.add')}">${chI('plus')}</button><button class="ch-ghost" data-fhb="more" aria-label="${i18n.t('fh.more')}">${chI('dots')}</button>`;
     bar.querySelectorAll('[data-fhb]').forEach(b=>b.onclick=()=>{ const t=el.querySelector('[data-fh="'+b.dataset.fhb+'"]'); if(t) t.click(); });
     fhApplyView();
     fhBelowRender(fk,s);
@@ -1006,7 +1006,7 @@
   function sfInfo(ck){
     let p={done:0,total:0,pct:0}; try{ p=folderProgress(ck); }catch(_){}
     const open=p.total-p.done;
-    return {open, pct:p.pct, total:p.total, txt:!p.total?'поки порожньо':(open?open+' '+pluralUk(open,'справа','справи','справ')+' відкрито':'усе виконано')};
+    return {open, pct:p.pct, total:p.total, txt:!p.total?i18n.t('sfp.empty'):(open?i18n.tp('sfp.openN',open):i18n.t('sfp.alldone'))};
   }
   function sfIc(k){
     let img=''; try{ img=k.photo?safeImg(window.photoSrc(k.photo)):''; }catch(_){}
@@ -1015,10 +1015,10 @@
   /* mode: 'cover' (кружечки під обкладинкою: data-fhk / data-fhknew) або 'block' (блок «Підпапки»: data-pgsub / data-pgsubnew) — ті самі обробники, що й у кружечків */
   function sfHTML(fk,kids,mode){
     const cfg=sfCfg(fk), L=sfKids(fk,kids,cfg), A=mode==='block'?'data-pgsub':'data-fhk', N=mode==='block'?'data-pgsubnew':'data-fhknew';
-    const head=`<div class="sfp-h"><span>Підпапки · ${L.length}</span><button type="button" class="sfp-set" data-sfset="${esc(fk)}" aria-label="Налаштування підпапок">⋯</button></div>`;
+    const head=`<div class="sfp-h"><span>${i18n.t('sub.aria')} · ${L.length}</span><button type="button" class="sfp-set" data-sfset="${esc(fk)}" aria-label="${i18n.t('sub.setShort')}">⋯</button></div>`;
     const col=k=>safeColor(k.c,'#6a7dff');
     if(cfg.look==='glass'){   // «Скло»: мініатюра головної картки папки (fc3, 16-dashboard.js) — фото або колір + водяний знак, скляний значок, назва внизу
-      return `<div class="sfp sfp-glass" role="group" aria-label="Підпапки">${head}<div class="sfp-gg">`
+      return `<div class="sfp sfp-glass" role="group" aria-label="${i18n.t('sub.aria')}">${head}<div class="sfp-gg">`
         +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); let img=''; try{ img=k.photo?safeImg(window.photoSrc(k.photo)):''; }catch(_){}
           const ic=`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`;
           const emj=(k.emoji&&String(k.emoji).trim())?`<span class="sfp-ge">${esc(String(k.emoji).trim())}</span>`:ic;
@@ -1026,32 +1026,32 @@
             +(img?`<span class="sfp-gbg" style="background-image:url('${esc(img)}')"></span><span class="sfp-gveil"></span>`:`<svg class="ico sfp-wm" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`)
             +`<span class="sfp-gic">${emj}</span>`+(cfg.cnt&&i.open?`<span class="sfp-gb">${i.open}</span>`:'')
             +`<span class="sfp-gt"><b data-i18n-skip="1">${esc(k.name)}</b>${cfg.cnt?`<small>${esc(i.txt)}</small>`:''}${cfg.prog&&i.total?`<i class="sfp-bar"><i style="width:${i.pct}%"></i></i>`:''}</span></button>`; }).join('')
-        +`<button type="button" class="sfp-gl add" ${N}><span class="sfp-gic">＋</span><span class="sfp-gt"><b>Нова підпапка</b></span></button></div></div>`;
+        +`<button type="button" class="sfp-gl add" ${N}><span class="sfp-gic">＋</span><span class="sfp-gt"><b>${i18n.t('sub.new')}</b></span></button></div></div>`;
     }
     if(cfg.look==='chips'){
-      return `<div class="sfp sfp-chips" role="group" aria-label="Підпапки">${head}<div class="sfp-cr">`
+      return `<div class="sfp sfp-chips" role="group" aria-label="${i18n.t('sub.aria')}">${head}<div class="sfp-cr">`
         +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); return `<button type="button" class="sfp-chip" ${A}="${esc(ck)}" style="--c:${col(k)}"><i class="sfp-d"></i><span data-i18n-skip="1">${esc(k.name)}</span>${cfg.cnt&&i.open?`<b>${i.open}</b>`:''}</button>`; }).join('')
-        +`<button type="button" class="sfp-chip add" ${N} aria-label="Нова підпапка">＋</button></div></div>`;
+        +`<button type="button" class="sfp-chip add" ${N} aria-label="${i18n.t('sub.new')}">＋</button></div></div>`;
     }
     if(cfg.look==='list'){
-      return `<div class="sfp sfp-list" role="group" aria-label="Підпапки">${head}`
+      return `<div class="sfp sfp-list" role="group" aria-label="${i18n.t('sub.aria')}">${head}`
         +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); return `<button type="button" class="sfp-r" ${A}="${esc(ck)}" style="--c:${col(k)}">${sfIc(k)}<span class="sfp-n" data-i18n-skip="1">${esc(k.name)}${cfg.prog&&i.total?`<i class="sfp-bar"><i style="width:${i.pct}%"></i></i>`:''}</span>${cfg.cnt?`<small>${esc(i.txt)}</small>`:''}</button>`; }).join('')
-        +`<button type="button" class="sfp-r add" ${N}><span class="sfp-ic">＋</span><span class="sfp-n">Нова підпапка</span></button></div>`;
+        +`<button type="button" class="sfp-r add" ${N}><span class="sfp-ic">＋</span><span class="sfp-n">${i18n.t('sub.new')}</span></button></div>`;
     }
-    return `<div class="sfp sfp-tiles" role="group" aria-label="Підпапки">${head}<div class="sfp-g">`
+    return `<div class="sfp sfp-tiles" role="group" aria-label="${i18n.t('sub.aria')}">${head}<div class="sfp-g">`
       +L.map(ck=>{ const k=folders[ck], i=sfInfo(ck); return `<button type="button" class="sfp-c" ${A}="${esc(ck)}" style="--c:${col(k)}">${sfIc(k)}<b data-i18n-skip="1">${esc(k.name)}</b>${cfg.cnt?`<small>${esc(i.txt)}</small>`:''}${cfg.prog&&i.total?`<i class="sfp-bar"><i style="width:${i.pct}%"></i></i>`:''}</button>`; }).join('')
-      +`<button type="button" class="sfp-c add" ${N}><span class="sfp-ic">＋</span><b>Нова підпапка</b></button></div></div>`;
+      +`<button type="button" class="sfp-c add" ${N}><span class="sfp-ic">＋</span><b>${i18n.t('sub.new')}</b></button></div></div>`;
   }
   function sfSheet(fk){
     const f=folders[fk]; if(!f) return;
     const draw=()=>{
       const c=sfCfg(fk), chip=(k,v,l,on)=>`<button type="button" class="sfp-o${on?' on':''}" data-sfo="${k}:${v}" aria-pressed="${on}">${l}</button>`;
       const sw=(k,l,on)=>`<div class="sfp-s"><span>${l}</span><button type="button" class="sfp-sw${on?' on':''}" data-sfo="${k}:${on?0:1}" role="switch" aria-checked="${on}"><i></i></button></div>`;
-      return `<div class="sfp-sh"><div class="sfp-sl">Вигляд</div><div class="sfp-oo">${chip('look','circles','Кружечки',c.look==='circles')}${chip('look','glass','Скло',c.look==='glass')}${chip('look','tiles','Плитки',c.look==='tiles')}${chip('look','list','Список',c.look==='list')}${chip('look','chips','Чипи',c.look==='chips')}</div>`
-        +`<div class="sfp-sl">Сортування</div><div class="sfp-oo">${chip('sort','order','Мій порядок',c.sort==='order')}${chip('sort','name','Назва',c.sort==='name')}${chip('sort','open','Більше справ',c.sort==='open')}</div>`
-        +`<div class="sfp-sl">Показувати</div>${sw('cnt','Скільки справ відкрито',c.cnt)}${sw('prog','Смужку прогресу',c.prog)}<small class="sfp-hint">«Кружечки» — як було: лише значок і назва. Лічильник і прогрес видно в Плитках і Списку.</small></div>`;
+      return `<div class="sfp-sh"><div class="sfp-sl">${i18n.t('sfp.look')}</div><div class="sfp-oo">${chip('look','circles',i18n.t('sfp.circles'),c.look==='circles')}${chip('look','glass',i18n.t('sfp.glass'),c.look==='glass')}${chip('look','tiles',i18n.t('sfp.tiles'),c.look==='tiles')}${chip('look','list',i18n.t('sfp.list'),c.look==='list')}${chip('look','chips',i18n.t('sfp.chips'),c.look==='chips')}</div>`
+        +`<div class="sfp-sl">${i18n.t('sfp.sort')}</div><div class="sfp-oo">${chip('sort','order',i18n.t('sfp.order'),c.sort==='order')}${chip('sort','name',i18n.t('sfp.name'),c.sort==='name')}${chip('sort','open',i18n.t('sfp.open'),c.sort==='open')}</div>`
+        +`<div class="sfp-sl">${i18n.t('sfp.show')}</div>${sw('cnt',i18n.t('sfp.cnt'),c.cnt)}${sw('prog',i18n.t('sfp.prog'),c.prog)}<small class="sfp-hint">${i18n.t('sfp.hint')}</small></div>`;
     };
-    chSheet('Підпапки · '+esc(f.name), '<div id="sfBody">'+draw()+'</div>', (ov,close)=>{
+    chSheet(i18n.t('sub.aria')+' · '+esc(f.name), '<div id="sfBody">'+draw()+'</div>', (ov,close)=>{
       ov.addEventListener('click',e=>{
         const b=e.target.closest('[data-sfo]'); if(!b) return;
         const [k,v]=String(b.dataset.sfo).split(':'), p={};
@@ -1072,16 +1072,16 @@
       return `<button class="fhk${full?' full':''}" data-fhk="${esc(ck)}" style="--c:${safeColor(k.c,'#6a7dff')}">`
         +`<span class="fhk-cv"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(k))}"/></svg>`}</span>`
         +`<span class="fhk-n" data-i18n-skip="1">${esc(k.name)}</span></button>`; };
-    return `<div class="sfp-circ"><div class="sfp-h"><span>Підпапки · ${kids.length}</span><button type="button" class="sfp-set" data-sfset="${esc(fk)}" aria-label="Вигляд і налаштування підпапок">⋯</button></div><div class="fhk-row" role="group" aria-label="Підпапки">${kids.map(t).join('')}`
-      +`<button class="fhk add" data-fhknew><span class="fhk-cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fhk-n">Підпапка</span></button></div></div>`;
+    return `<div class="sfp-circ"><div class="sfp-h"><span>${i18n.t('sub.aria')} · ${kids.length}</span><button type="button" class="sfp-set" data-sfset="${esc(fk)}" aria-label="${i18n.t('sub.set')}">⋯</button></div><div class="fhk-row" role="group" aria-label="${i18n.t('sub.aria')}">${kids.map(t).join('')}`
+      +`<button class="fhk add" data-fhknew><span class="fhk-cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fhk-n">${i18n.t('sub.one')}</span></button></div></div>`;
   }
   function fhPillsHTML(fk,s){
     const n={tasks:s.tasks.length, notes:s.recs.filter(FH_FILT.notes).length, photos:s.photos.length};
     const have=Object.keys(n).filter(k=>n[k]>0);
     if(have.length<2) return '';   // лише один вид записів — фільтрувати нема чого
-    const cur=fhFiltKey(fk), L={tasks:'Завдання',notes:'Нотатки',photos:'Фото'};
+    const cur=fhFiltKey(fk), L={tasks:i18n.t('fh.tasks'),notes:i18n.t('fh.notes'),photos:i18n.t('fh.photo')};
     const p=(k,t)=>`<button class="fhp${cur===k?' on':''}" data-fhp="${k}" aria-pressed="${cur===k}">${t}</button>`;
-    return `<div class="fhp-row" role="group" aria-label="Показати">${p('','Усе')}${have.map(k=>p(k,L[k])).join('')}</div>`;
+    return `<div class="fhp-row" role="group" aria-label="${i18n.t('fh.show')}">${p('',i18n.t('fh.all'))}${have.map(k=>p(k,L[k])).join('')}</div>`;
   }
   function fhBelowRender(fk,s){
     const hero=document.getElementById('pgHero'); if(!hero||hero.hidden||!fk) return;
@@ -1112,17 +1112,17 @@
   let fhAi={fk:'',st:'',text:'',moves:[],err:''};
   function fhAiHTML(fk,s){
     if(fhAi.fk!==fk) fhAi={fk,st:'',text:'',moves:[],err:''};
-    if(!fhAi.st) return s.recs.length<3?'':`<button class="fhai-go" data-fhai="run">${FH_SPARK}<span>Підсумок від AI Core</span></button>`;
-    const head=`<div class="fhai-h">${FH_SPARK}<span>AI Core · підсумок папки</span><button class="fhai-x" data-fhai="close" aria-label="Сховати підсумок">${chI('close')}</button></div>`;
-    if(fhAi.st==='busy') return `<div class="fhai busy" aria-live="polite">${head}<p class="fhai-t">AI Core читає папку…</p></div>`;
+    if(!fhAi.st) return s.recs.length<3?'':`<button class="fhai-go" data-fhai="run">${FH_SPARK}<span>${i18n.t('fhai.go')}</span></button>`;
+    const head=`<div class="fhai-h">${FH_SPARK}<span>${i18n.t('fhai.head')}</span><button class="fhai-x" data-fhai="close" aria-label="${i18n.t('fhai.hide')}">${chI('close')}</button></div>`;
+    if(fhAi.st==='busy') return `<div class="fhai busy" aria-live="polite">${head}<p class="fhai-t">${i18n.t('fhai.busy')}</p></div>`;
     if(fhAi.st==='err') return `<div class="fhai" aria-live="polite">${head}<p class="fhai-t">${esc(fhAi.err)}</p>`
-      +`<div class="fhai-act"><button class="fhai-b" data-fhai="run">Спробувати ще</button></div></div>`;
+      +`<div class="fhai-act"><button class="fhai-b" data-fhai="run">${i18n.t('fhai.retry')}</button></div></div>`;
     const mv=fhAi.moves.map((m,i)=>`<div class="fhai-mv"><span class="fhai-mt"><span data-i18n-skip="1">«${esc(m.label)}»</span> → <b data-i18n-skip="1">${esc(m.toName)}</b></span>`
-      +`<button class="fhai-ok" data-fhaiok="${i}" aria-label="Перенести">${chI('check')}</button>`
-      +`<button class="fhai-no" data-fhaino="${i}" aria-label="Не переносити">${chI('close')}</button></div>`).join('');
+      +`<button class="fhai-ok" data-fhaiok="${i}" aria-label="${i18n.t('fhai.move')}">${chI('check')}</button>`
+      +`<button class="fhai-no" data-fhaino="${i}" aria-label="${i18n.t('fhai.nomove')}">${chI('close')}</button></div>`).join('');
     return `<div class="fhai" aria-live="polite">${head}<p class="fhai-t" data-i18n-skip="1">${esc(fhAi.text)}</p>`
-      +(mv?`<div class="fhai-sub">AI Core пропонує — ти вирішуєш</div>${mv}`:'')
-      +`<div class="fhai-act"><button class="fhai-b acc" data-fhai="ask">Спитати AI Core про папку</button><button class="fhai-b" data-fhai="run">Оновити</button></div></div>`;
+      +(mv?`<div class="fhai-sub">${i18n.t('fhai.suggests')}</div>${mv}`:'')
+      +`<div class="fhai-act"><button class="fhai-b acc" data-fhai="ask">${i18n.t('fhai.ask')}</button><button class="fhai-b" data-fhai="run">${i18n.t('fhai.refresh')}</button></div></div>`;
   }
   function fhAiBind(box,fk){
     const q=k=>box.querySelector('[data-fhai="'+k+'"]');
@@ -1156,7 +1156,7 @@
         if(!top[id]||seen[id]||kids.indexOf(to)<0) return false; seen[id]=1; return true; }).slice(0,5)
         .map(m=>({id:String(m.id),to:String(m.to),label:fhLabel(top[String(m.id)]).slice(0,60),toName:folders[String(m.to)].name}));
       const text=fhPlain(o&&typeof o.summary==='string'?o.summary:txt).slice(0,600);
-      fhAi={fk,st:text?'done':'err',text,moves,err:text?'':'Відповіді нема. Спробуй ще раз.'};
+      fhAi={fk,st:text?'done':'err',text,moves,err:text?'':i18n.t('fhai.noReply')};
     }catch(e){
       if(fhAi.fk!==fk) return;
       fhAi={fk,st:'err',text:'',moves:[],err:aiHumanError(e)};
@@ -1167,7 +1167,7 @@
   function fhAiMove(fk,i){
     const m=fhAi.moves[i]; if(!m||!folders[m.to]) return;
     // пишемо лише в прочитану дошку: інакше звірка з хмарою «воскресить» запис у джерелі — і він буде у двох папках (рецензія даних 18.11)
-    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }
     const a=fhBridge()&&fhBridge().getBlocks(); if(!a) return;
     const at=a.findIndex(b=>b&&String(b.id)===m.id); if(at<0){ fhAi.moves.splice(i,1); fhBelowRender(fk); return; }
     const b=a[at], ck=(()=>{ try{ return fhBridge().curKey(); }catch(_){ return fk; } })();   // документ може бути підсторінкою папки
@@ -1177,14 +1177,14 @@
     fhCommit(); chHaptic('medium');   // fhCommit → bridge.save() = saveBoard(): уся дошка одним записом
     const undo=()=>{ const t=boards[m.to], j=Array.isArray(t)?t.indexOf(b):-1;
       // хмара за ці секунди підмінила дошку — запис лишився там, де його показує хмара; кажемо чесно
-      if(j<0){ chToast('Не вдалося повернути — запис лишився в «'+((folders[m.to]&&folders[m.to].name)||'підпапці')+'»'); return; }
+      if(j<0){ chToast(i18n.t('fhai.undoFail',{name:(folders[m.to]&&folders[m.to].name)||i18n.t('fhai.subDef')})); return; }
       t.splice(j,1);
       const cur=fhBridge()&&fhBridge().getBlocks();
       let open=''; try{ open=fhBridge().curKey(); }catch(_){}
       if(open===ck&&cur){ cur.splice(Math.min(at,cur.length),0,b); fhCommit(); return; }
       if(!Array.isArray(boards[ck])) boards[ck]=[]; boards[ck].splice(Math.min(at,boards[ck].length),0,b);
       saveBoard(); try{ if(window.__pgRender) window.__pgRender(); }catch(_){} fhSoon(); };   // відкрита інша сторінка (напр. сама підпапка) — перемалювати
-    try{ if(window.flowUndoToast) window.flowUndoToast('Перенесено в «'+folders[m.to].name+'»',undo,7000); else chToast('Перенесено в «'+folders[m.to].name+'»'); }catch(_){}
+    try{ if(window.flowUndoToast) window.flowUndoToast(i18n.t('fh.movedTo',{name:folders[m.to].name}),undo,7000); else chToast(i18n.t('fh.movedTo',{name:folders[m.to].name})); }catch(_){}
   }
   // сховати записи, що не підходять. Контейнер лишається, якщо всередині є потрібне
   function fhFilterApply(fk){
@@ -1240,7 +1240,7 @@
   function fhStatSheet(fk,k){
     const s=fhStats(fk);
     if(k==='kids'){
-      chSheet('Підпапки · '+s.kids.length, pgSubStripHTML(fk).replace(/<div class="sbs-h">[^<]*<\/div>/,''),(ov,close)=>{
+      chSheet(i18n.t('sub.aria')+' · '+s.kids.length, pgSubStripHTML(fk).replace(/<div class="sbs-h">[^<]*<\/div>/,''),(ov,close)=>{
         ov.querySelectorAll('[data-pgsub]').forEach(b=>b.onclick=()=>{ close(); pgSubOpen(fk,b.dataset.pgsub); });
         const sn=ov.querySelector('[data-pgsubnew]'); if(sn) sn.onclick=()=>{ close(); pgSubNew(fk); };
         ov.querySelectorAll('[data-pgsub]').forEach(b=>chAttachLongPress(b,()=>{ close(); fhLookSheet(b.dataset.pgsub); }));
@@ -1248,40 +1248,40 @@
     }
     if(k==='tasks'){
       const td=s.tasks.filter(b=>b.done).length;
-      chSheet('Завдання · '+td+' з '+s.tasks.length, `<div class="fh-list">${s.tasks.map(b=>
-        `<div class="ch-sheet-row fh-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${esc(b.id)}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fh-go" data-fhgo="${esc(b.id)}" data-i18n-skip="1">${esc(fhLabel(b))}</button></div>`).join('')}</div>`,(ov,close)=>{
+      chSheet(i18n.t('fh.tasksOf',{done:td,total:s.tasks.length}), `<div class="fh-list">${s.tasks.map(b=>
+        `<div class="ch-sheet-row fh-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${esc(b.id)}" aria-pressed="${!!b.done}" aria-label="${i18n.t('fh.done')}">${b.done?chI('check'):''}</button><button class="fh-go" data-fhgo="${esc(b.id)}" data-i18n-skip="1">${esc(fhLabel(b))}</button></div>`).join('')}</div>`,(ov,close)=>{
         ov.querySelectorAll('[data-fhdone]').forEach(btn=>btn.onclick=()=>{
           const b=s.tasks.find(x=>String(x.id)===btn.dataset.fhdone); if(!b) return;
           b.done=!b.done; chHaptic('select');
           try{ fhBridge().save(); }catch(_){}
           try{ if(window.__pgRender) window.__pgRender(); }catch(_){}
           const row=btn.closest('.fh-task'); row.classList.toggle('done',!!b.done); btn.setAttribute('aria-pressed',String(!!b.done)); btn.innerHTML=b.done?chI('check'):'';
-          const tt=ov.querySelector('.ch-sheet-t'); if(tt) tt.textContent='Завдання · '+s.tasks.filter(x=>x.done).length+' з '+s.tasks.length;
+          const tt=ov.querySelector('.ch-sheet-t'); if(tt) tt.textContent=i18n.t('fh.tasksOf',{done:s.tasks.filter(x=>x.done).length,total:s.tasks.length});
           fhSoon();
         });
         ov.querySelectorAll('[data-fhgo]').forEach(b=>b.onclick=()=>{ close(); fhFlash(b.dataset.fhgo); });
       }); return;
     }
     if(k==='photos'){
-      chSheet('Фото · '+s.photos.length, `<div class="fh-grid">${s.photos.map(b=>{ let u=''; try{ u=safeImg(b.data); }catch(_){}
-        return `<button class="fh-ph" data-fhgo="${esc(b.id)}" style="background-image:url('${esc(u)}')" aria-label="Фото в документі"></button>`; }).join('')}</div>`,(ov,close)=>{
+      chSheet(i18n.t('fh.photo')+' · '+s.photos.length, `<div class="fh-grid">${s.photos.map(b=>{ let u=''; try{ u=safeImg(b.data); }catch(_){}
+        return `<button class="fh-ph" data-fhgo="${esc(b.id)}" style="background-image:url('${esc(u)}')" aria-label="${i18n.t('fh.photoInDoc')}"></button>`; }).join('')}</div>`,(ov,close)=>{
         ov.querySelectorAll('[data-fhgo]').forEach(b=>b.onclick=()=>{ close(); fhFlash(b.dataset.fhgo); });
       }); return;
     }
-    chSheet('Записи · '+s.recs.length, `<div class="fh-list">${s.recs.map(b=>
+    chSheet(i18n.t('fh.recs')+' · '+s.recs.length, `<div class="fh-list">${s.recs.map(b=>
       `<button class="ch-sheet-row fh-rec" data-fhgo="${esc(b.id)}"><span class="ic">${b.type==='task'?FH_I.task:(b.type==='photo'?chI('image'):FH_I.note)}</span><span class="fh-rt" data-i18n-skip="1">${esc(fhLabel(b))}</span></button>`).join('')}</div>`,(ov,close)=>{
       ov.querySelectorAll('[data-fhgo]').forEach(b=>b.onclick=()=>{ close(); fhFlash(b.dataset.fhgo); });
     });
   }
   // «Фото» в шапці — обкладинка документа (той самий механізм, що в чаті й у «＋ Обкладинка»)
   function fhCoverSheet(fk){
-    const api=window.__pgCovers; if(!api){ chToast('⚠️ Обкладинки недоступні'); return; }
+    const api=window.__pgCovers; if(!api){ chToast(i18n.t('fh.coverUnavail')); return; }
     const ck=(()=>{ try{ return fhBridge().curKey(); }catch(_){ return fk; } })(), cov=api.get(ck);
-    const sw=api.grads.map((g,i)=>`<button class="ch-sw ${cov&&!cov.img&&(cov.g||0)===i?'on':''}" data-fhgrad="${i}" style="background:${g}" aria-label="Градієнт ${i+1}"></button>`).join('');
-    chSheet('Обкладинка папки',
-      `<button class="ch-sheet-row" data-fhc="photo"><span class="ic">${chI('camera')}</span><span>Вибрати фото</span></button>
+    const sw=api.grads.map((g,i)=>`<button class="ch-sw ${cov&&!cov.img&&(cov.g||0)===i?'on':''}" data-fhgrad="${i}" style="background:${g}" aria-label="${i18n.t('fh.gradient',{n:i+1})}"></button>`).join('');
+    chSheet(i18n.t('fh.coverT'),
+      `<button class="ch-sheet-row" data-fhc="photo"><span class="ic">${chI('camera')}</span><span>${i18n.t('fh.pickPhoto')}</span></button>
        <div class="ch-sw-row">${sw}</div>
-       ${cov?`<button class="ch-sheet-row danger" data-fhc="clear"><span class="ic">${chI('trash')}</span><span>Прибрати обкладинку</span></button>`:''}`,
+       ${cov?`<button class="ch-sheet-row danger" data-fhc="clear"><span class="ic">${chI('trash')}</span><span>${i18n.t('fh.clearCover')}</span></button>`:''}`,
       (ov,close)=>{
         ov.querySelectorAll('[data-fhgrad]').forEach(b=>b.onclick=()=>{ Promise.resolve(api.set(ck,{g:+b.dataset.fhgrad})).then(fhRender); chHaptic('select'); close(); });
         ov.querySelector('[data-fhc="photo"]').onclick=()=>{ close(); chPickFile(file=>chShrink(file,1200,760,data=>{ const p=api.get(ck)||{};
@@ -1291,12 +1291,12 @@
   }
   // «＋» у шапці: блок у кінець, нова підпапка, чат папки або щоденник папки
   function fhAddSheet(fk){
-    chSheet('Додати',
-      `<button class="ch-sheet-row" data-fha="block"><span class="ic">${chI('plus')}</span><span>Блок<small>Текст, фото, таблиця, картка…</small></span></button>
-       <button class="ch-sheet-row" data-fha="sub"><span class="ic">${chI('folderPlus')}</span><span>Підпапка</span></button>
-       <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>Чат папки</span></button>
-       <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>Щоденник<small>Новий або один із наявних</small></span></button>
-       <button class="ch-sheet-row" data-fha="mentor"><span class="ic e">✦</span><span>Ментор папки<small>AI Core з фокусом на цю папку</small></span></button>`,
+    chSheet(i18n.t('fh.add'),
+      `<button class="ch-sheet-row" data-fha="block"><span class="ic">${chI('plus')}</span><span>${i18n.t('fha.block')}<small>${i18n.t('fha.blockSub')}</small></span></button>
+       <button class="ch-sheet-row" data-fha="sub"><span class="ic">${chI('folderPlus')}</span><span>${i18n.t('fha.sub')}</span></button>
+       <button class="ch-sheet-row" data-fha="chat"><span class="ic">${chI('chat')}</span><span>${i18n.t('fha.chat')}</span></button>
+       <button class="ch-sheet-row" data-fha="diary"><span class="ic e">📔</span><span>${i18n.t('fha.diary')}<small>${i18n.t('fha.diarySub')}</small></span></button>
+       <button class="ch-sheet-row" data-fha="mentor"><span class="ic e">✦</span><span>${i18n.t('fha.mentor')}<small>${i18n.t('fha.mentorSub')}</small></span></button>`,
       (ov,close)=>{
         ov.querySelector('[data-fha="block"]').onclick=()=>{ close(); const p=document.getElementById('pgcPlus')||document.getElementById('pgAddBlock'); if(p) p.click(); };
         ov.querySelector('[data-fha="sub"]').onclick=()=>{ close(); pgSubNew(fk); };
@@ -1308,12 +1308,12 @@
   // щоденник папки: новий тут або покласти наявний (29.11.2026)
   function pgDiaAddSheet(fk){
     const done=msg=>{ renderPgLinks(); chHaptic('medium'); chToast(msg); };
-    chSheet('Щоденник у папці',
-      `<button class="ch-sheet-row" data-pd="new"><span class="ic e">📔</span><span>Новий щоденник<small>Живе в цій папці</small></span></button>
-       <button class="ch-sheet-row" data-pd="link"><span class="ic e">📚</span><span>Покласти наявний<small>Вибрати з усіх щоденників</small></span></button>`,
+    chSheet(i18n.t('fhd.title'),
+      `<button class="ch-sheet-row" data-pd="new"><span class="ic e">📔</span><span>${i18n.t('fhd.new')}<small>${i18n.t('fhd.newSub')}</small></span></button>
+       <button class="ch-sheet-row" data-pd="link"><span class="ic e">📚</span><span>${i18n.t('fhd.link')}<small>${i18n.t('fhd.linkSub')}</small></span></button>`,
       (ov,close)=>{
-        ov.querySelector('[data-pd="new"]').onclick=()=>{ close(); setTimeout(()=>window.diaNewBookInFolder(fk,()=>done('Щоденник створено в папці')),200); };
-        ov.querySelector('[data-pd="link"]').onclick=()=>{ close(); setTimeout(()=>window.diaPickBookForFolder(fk,()=>done('Щоденник тепер у папці')),200); };
+        ov.querySelector('[data-pd="new"]').onclick=()=>{ close(); setTimeout(()=>window.diaNewBookInFolder(fk,()=>done(i18n.t('fhd.created'))),200); };
+        ov.querySelector('[data-pd="link"]').onclick=()=>{ close(); setTimeout(()=>window.diaPickBookForFolder(fk,()=>done(i18n.t('fhd.linked'))),200); };
       });
   }
   // «Вигляд» папки чи підпапки: фото, іконка, колір. Дія людини — звичайний saveFolders()
@@ -1323,21 +1323,21 @@
     const cur=folderIcon(f), cc=safeColor(f.c,'#6a7dff');
     let ph=''; try{ ph=f.photo?safeImg(window.photoSrc(f.photo)):''; }catch(_){}
     const ICONS=(typeof ICON_ALL!=='undefined'?ICON_ALL:[]).slice(0,24);
-    chSheet('Вигляд · '+esc(f.name),
-      `<button class="ch-sheet-row" data-fhl="name"><span class="ic">${chI('edit')}</span><span>Назва<small data-i18n-skip="1">${esc(f.name)}</small></span></button>
-       <button class="ch-sheet-row" data-fhl="photo"><span class="ic"${ph?` style="background-image:url('${esc(ph)}');background-size:cover"`:''}>${ph?'':chI('camera')}</span><span>${ph?'Змінити фото':'Вибрати фото'}</span></button>
-       ${ph?`<button class="ch-sheet-row" data-fhl="crop"><span class="ic">${chI('edit')}</span><span>Кадрувати фото</span></button>
-       <button class="ch-sheet-row danger" data-fhl="nophoto"><span class="ic">${chI('trash')}</span><span>Прибрати фото</span></button>`:''}
-       <div class="fh-ic-grid">${ICONS.map(([id,nm])=>`<button class="fh-ic${!ph&&cur===id?' on':''}" data-fhic="${esc(id)}" style="--c:${cc}" aria-label="${esc(nm)}" title="${esc(nm)}"><svg class="ico" aria-hidden="true"><use href="#${esc(id)}"/></svg></button>`).join('')}</div>
-       <button class="ch-sheet-row" data-fhl="subs"><span class="ic">${chI('edit')}</span><span>Підпапки<small>${({circles:'кружечки',glass:'скло',tiles:'плитки',list:'список',chips:'чипи'})[sfCfg(key).look]} · вигляд і сортування</small></span></button>
-       <button class="ch-sheet-row" data-fhl="emoji"><span class="ic e">${esc(f.emoji||'🙂')}</span><span>Емодзі<small>${f.emoji?'змінити чи прибрати':'нема'}</small></span></button>
-       <div class="fh-colors">${FOLDER_COLORS.map(c=>`<button class="fh-sw${f.c===c?' on':''}" data-fhcol="${c}" style="--sw:${c}" aria-label="Колір" aria-pressed="${f.c===c}"></button>`).join('')}</div>`,
+    chSheet(i18n.t('fhl.look',{name:esc(f.name)}),
+      `<button class="ch-sheet-row" data-fhl="name"><span class="ic">${chI('edit')}</span><span>${i18n.t('fhl.name')}<small data-i18n-skip="1">${esc(f.name)}</small></span></button>
+       <button class="ch-sheet-row" data-fhl="photo"><span class="ic"${ph?` style="background-image:url('${esc(ph)}');background-size:cover"`:''}>${ph?'':chI('camera')}</span><span>${ph?i18n.t('fhl.changePhoto'):i18n.t('fh.pickPhoto')}</span></button>
+       ${ph?`<button class="ch-sheet-row" data-fhl="crop"><span class="ic">${chI('edit')}</span><span>${i18n.t('fhl.crop')}</span></button>
+       <button class="ch-sheet-row danger" data-fhl="nophoto"><span class="ic">${chI('trash')}</span><span>${i18n.t('fhl.noPhoto')}</span></button>`:''}
+       <div class="fh-ic-grid">${ICONS.map(([id,nm])=>`<button class="fh-ic${!ph&&cur===id?' on':''}" data-fhic="${esc(id)}" style="--c:${cc}" aria-label="${esc(i18n.t('icon.'+id))}" title="${esc(i18n.t('icon.'+id))}"><svg class="ico" aria-hidden="true"><use href="#${esc(id)}"/></svg></button>`).join('')}</div>
+       <button class="ch-sheet-row" data-fhl="subs"><span class="ic">${chI('edit')}</span><span>${i18n.t('sub.aria')}<small>${i18n.t('fhl.subsSub',{look:i18n.t('sfp.'+sfCfg(key).look).toLowerCase()})}</small></span></button>
+       <button class="ch-sheet-row" data-fhl="emoji"><span class="ic e">${esc(f.emoji||'🙂')}</span><span>${i18n.t('fhl.emoji')}<small>${f.emoji?i18n.t('fhl.emojiChange'):i18n.t('fhl.emojiNone')}</small></span></button>
+       <div class="fh-colors">${FOLDER_COLORS.map(c=>`<button class="fh-sw${f.c===c?' on':''}" data-fhcol="${c}" style="--sw:${c}" aria-label="${i18n.t('fhl.color')}" aria-pressed="${f.c===c}"></button>`).join('')}</div>`,
       (ov,close)=>{
         const done=()=>{ saveFolders(); try{ renderDashboard(); }catch(_){}
           if(document.getElementById('scr-page')?.classList.contains('active')){ fhRender(); try{ renderPgLinks(); }catch(_){} }
           try{ if(o&&o.after) o.after(); }catch(_){} chHaptic('select'); };
         // назва — тут же (21.11.2026, меню «А2»: шапка меню папки веде сюди — «назва, фото, колір»)
-        ov.querySelector('[data-fhl="name"]').onclick=()=>{ close(); inputModal({ title:'Перейменувати папку', value:f.name, placeholder:'Назва папки',
+        ov.querySelector('[data-fhl="name"]').onclick=()=>{ close(); inputModal({ title:i18n.t('fhl.renameFolder'), value:f.name, placeholder:i18n.t('chat.folderPh'),
           onOk:(v)=>{ v=String(v||'').trim(); if(v){ f.name=v; done(); } } }); };
         ov.querySelector('[data-fhl="photo"]').onclick=()=>{ close(); chPickFile(file=>chShrink(file,1400,1400,du=>{
           const prev=f.photo; f.photoPos=null;
@@ -1345,17 +1345,17 @@
         })); };
         // фото стирається і з хмари — спершу питаємо (як і в меню папки)
         const np=ov.querySelector('[data-fhl="nophoto"]'); if(np) np.onclick=()=>{ close();
-          confirmSheet({ title:'Прибрати фото обкладинки?', sub:'Знімок зітреться з цього пристрою і з хмари. Повернути його можна лише з бекапу.', okLabel:'Прибрати фото',
+          confirmSheet({ title:i18n.t('fhl.rmPhotoT'), sub:i18n.t('fhl.rmPhotoSub'), okLabel:i18n.t('fhl.noPhoto'),
             onOk:()=>{ const prev=f.photo; f.photo=''; f.photoPos=null; if(prev&&window.photoDel) window.photoDel(prev); done(); } }); };
         const cr=ov.querySelector('[data-fhl="crop"]'); if(cr) cr.onclick=()=>{ close(); if(!f.photo||typeof openPhotoCropEditor!=='function') return;
-          openPhotoCropEditor({ img:window.photoSrc(f.photo), pos:f.photoPos, title:'Кадрувати «'+f.name+'»', onSave:(pos)=>{ f.photoPos=pos; done(); } }); };
+          openPhotoCropEditor({ img:window.photoSrc(f.photo), pos:f.photoPos, title:i18n.t('fhl.cropT',{name:f.name}), onSave:(pos)=>{ f.photoPos=pos; done(); } }); };
         // ручну іконку (iconSet) зміна емодзі не чіпає — як і в меню папки
         ov.querySelector('[data-fhl="subs"]').onclick=()=>{ close(); sfSheet(key); };
-        ov.querySelector('[data-fhl="emoji"]').onclick=()=>{ close(); inputModal({ title:'Емодзі папки', value:f.emoji||'', placeholder:'Встав емодзі або лишай порожнім', emoji:false,
+        ov.querySelector('[data-fhl="emoji"]').onclick=()=>{ close(); inputModal({ title:i18n.t('fhl.emojiT'), value:f.emoji||'', placeholder:i18n.t('fhl.emojiPh'), emoji:false,
           onOk:(v)=>{ f.emoji=String(v||'').trim().slice(0,8); if(!f.iconSet) f.icon=folderIconFor(f.emoji); done(); } }); };
         // фото папки — ще й обкладинка плитки на Огляді, тож іконка його не стирає: її видно, коли фото нема
         ov.querySelectorAll('[data-fhic]').forEach(b=>b.onclick=()=>{ f.icon=b.dataset.fhic; f.iconSet=1;
-          if(f.photo) chToast('Іконку видно, коли фото прибрано');
+          if(f.photo) chToast(i18n.t('fhl.iconHint'));
           done(); close(); });
         ov.querySelectorAll('[data-fhcol]').forEach(b=>b.onclick=()=>{ f.c=b.dataset.fhcol; done(); close(); });
       });
@@ -1386,8 +1386,8 @@
      Картка лише показує: таблицю читає з b.cols/b.rows, нічого не пише. Пишуть тільки тапи у віджеті — його ж функціями. */
   const FH_TEXTY={note:1,h1:1,h2:1,h3:1,bullet:1,num:1,quote:1,code:1,task:1};
   function fhRich(b,inner){ const id=esc(b.id);
-    return `<div class="fhm-rich">${inner}<div class="fhr-bar"><button class="fhr-open" data-fhopen="${id}">Відкрити в документі ›</button>`
-      +`<button class="fhr-more" data-fhm="${id}" aria-label="Дії із записом">${chI('dots')}</button></div></div>`; }
+    return `<div class="fhm-rich">${inner}<div class="fhr-bar"><button class="fhr-open" data-fhopen="${id}">${i18n.t('tb.openDoc')}</button>`
+      +`<button class="fhr-more" data-fhm="${id}" aria-label="${i18n.t('tb.recAct')}">${chI('dots')}</button></div></div>`; }
   function fhTblVal(c,v){
     if(v==null||v==='') return '';
     if(c.ty==='check') return v?'☑':'☐';
@@ -1411,24 +1411,24 @@
     if(days){
       const d=b.days&&typeof b.days==='object'?b.days:{};
       const ks=Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&d[k]&&typeof d[k]==='object').sort().reverse();
-      rows=ks.slice(0,3).map(k=>({c:d[k],day:k})); meta='рядки-дні';
+      rows=ks.slice(0,3).map(k=>({c:d[k],day:k})); meta=i18n.t('tb.dayRows');
     } else {
       const all=Array.isArray(b.rows)?b.rows.filter(r=>r&&r.c&&typeof r.c==='object'):[];
       rows=all.filter(r=>cols.some(c=>fhTblVal(c,r.c[c.id])!=='')).slice(0,3);
-      meta=all.length+' '+pluralUk(all.length,'рядок','рядки','рядків');
+      meta=i18n.tp('tb.rows',all.length);
     }
     // дизайн-система (09.12): оболонка fqBlock — шапка ▦ · назва · ⋯, тіло, підвал «N рядків · Відкрити»
-    const id=esc(b.id), open=`<button class="fq-act" data-fhopen="${id}">Відкрити ›</button>`;
-    const lk=fhLook(b), base={ic:'▦',title:fhPlain(b.title)||'Таблиця',color:lk.color,nohd:lk.nohd};
+    const id=esc(b.id), open=`<button class="fq-act" data-fhopen="${id}">${i18n.t('tb.open')}</button>`;
+    const lk=fhLook(b), base={ic:'▦',title:fhPlain(b.title)||i18n.t('tb.table'),color:lk.color,nohd:lk.nohd};
     // на полотні — лише колір і назва: фон там дає сама картка полотна
-    const shell=(body,sum)=>fqBlock(bare?{...base,meta:sum,body,cls:'fhb-tbl fq-bare'}:{...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body,sum,act:open,cls:'fhb-tbl'+lk.cls});
+    const shell=(body,sum)=>fqBlock(bare?{...base,meta:sum,body,cls:'fhb-tbl fq-bare'}:{...base,menuAttr:`data-fhm="${id}"`,menuLabel:i18n.t('tb.actions'),body,sum,act:open,cls:'fhb-tbl'+lk.cls});
     // порожньо — рівно одна дія: кнопка в тілі; підвал з «Відкрити» не показуємо
-    if(!rows.length&&bare) return shell(fqEmpty('Тут поки порожньо.'),'');
-    if(!rows.length) return fqBlock({...base,menuAttr:`data-fhm="${id}"`,menuLabel:'Дії з таблицею',body:fqEmpty('Тут поки порожньо.','Додати перший рядок',`data-fhopen="${id}"`),cls:'fhb-tbl'+lk.cls});
-    const th=(days?'<th>День</th>':'')+cols.map(c=>`<th data-i18n-skip="1">${esc(fhPlain(c.t))}</th>`).join('');
+    if(!rows.length&&bare) return shell(fqEmpty(i18n.t('tb.empty')),'');
+    if(!rows.length) return fqBlock({...base,menuAttr:`data-fhm="${id}"`,menuLabel:i18n.t('tb.actions'),body:fqEmpty(i18n.t('tb.empty'),i18n.t('tb.addFirst'),`data-fhopen="${id}"`),cls:'fhb-tbl'+lk.cls});
+    const th=(days?'<th>'+i18n.t('tb.day')+'</th>':'')+cols.map(c=>`<th data-i18n-skip="1">${esc(fhPlain(c.t))}</th>`).join('');
     // data-l — назва колонки: на вузькому екрані рядок стає карткою «назва — значення»
     const td=(l,v)=>`<td data-l="${esc(l)}" data-i18n-skip="1"><span>${esc(v)}</span></td>`;
-    const tr=rows.map(r=>'<tr>'+(days?td('День',fhTblVal({ty:'date'},r.day)):'')+cols.map(c=>td(fhPlain(c.t),fhTblVal(c,r.c[c.id]))).join('')+'</tr>').join('');
+    const tr=rows.map(r=>'<tr>'+(days?td(i18n.t('tb.day'),fhTblVal({ty:'date'},r.day)):'')+cols.map(c=>td(fhPlain(c.t),fhTblVal(c,r.c[c.id]))).join('')+'</tr>').join('');
     return shell(`<table class="fq-tbl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`,bare?meta:esc(meta));
   }
   // «Відкрити в документі»: папка-чат тимчасово стає документом — лише в памʼяті, вибір «Чат» у папці не змінюється
@@ -1444,7 +1444,7 @@
     const t=b.type, id=esc(b.id);
     if(t==='photo'&&b.data){ let u=''; try{ u=safeImg(b.data); }catch(_){}
       return `<button class="fhm fhm-ph" data-fhm="${id}"><img alt="" src="${esc(u)}">${b.title?`<span class="fhm-cap" data-i18n-skip="1">${esc(fhPlain(b.title))}</span>`:''}</button>`; }
-    if(t==='task') return `<div class="fhm fhm-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${id}" aria-pressed="${!!b.done}" aria-label="Готово">${b.done?chI('check'):''}</button><button class="fhm-tx" data-fhm="${id}" data-i18n-skip="1">${fhRichTx(b)}</button></div>`;
+    if(t==='task') return `<div class="fhm fhm-task${b.done?' done':''}"><button class="fh-box" data-fhdone="${id}" aria-pressed="${!!b.done}" aria-label="${i18n.t('fh.done')}">${b.done?chI('check'):''}</button><button class="fhm-tx" data-fhm="${id}" data-i18n-skip="1">${fhRichTx(b)}</button></div>`;
     // віджет — живий, тим самим wgFill, що й у документі (хост заповнює fhApplyView)
     if(typeof wgIs==='function'&&wgIs(t)) return fhRich(b,`<div class="pgwg fhr-wg" data-wghost="${id}"></div>`);
     if(t==='tbl') return `<div class="fhm-blk">${fhTblHTML(b)}</div>`;
@@ -1458,7 +1458,7 @@
     // контейнер без власного тексту (дошка віджетів, колонки) не показуємо — його вміст і так іде окремими записами
     const shell=b=>Array.isArray(b.children)&&b.children.length&&!fhPlain(b.text!=null?b.text:b.title);
     const list=[]; fhWalk(arr,b=>{ if(b.type!=='subs'&&b.type!=='divider'&&!shell(b)) list.push(b); });
-    if(!list.length) return `<div class="fhv-empty"><b>Тут поки тихо</b><span>Напиши внизу — кожне повідомлення стане записом папки.</span></div>`;
+    if(!list.length) return `<div class="fhv-empty"><b>${i18n.t('fhv.quiet')}</b><span>${i18n.t('fhv.quietSub')}</span></div>`;
     let h='', day='';
     list.forEach(b=>{ const at=chTimeOf(b), d=chDayLabel(at); if(d!==day){ day=d; h+=`<div class="fhv-day">${esc(d)}</div>`; } h+=fhBubble(b); });
     return h;
@@ -1466,8 +1466,8 @@
   function fhWallHTML(arr){
     const ph=[]; fhWalk(arr,b=>{ if(b.type==='photo'&&b.data) ph.push(b); });
     return `<div class="fhv-wall">`+ph.map(b=>{ let u=''; try{ u=safeImg(b.data); }catch(_){}
-      return `<button class="fhv-tile" data-fhgo="${esc(b.id)}" style="background-image:url('${esc(u)}')" aria-label="Фото в документі"></button>`; }).join('')
-      +`<button class="fhv-tile add" data-fhwadd aria-label="Додати фото">${chI('plus')}</button></div>`;
+      return `<button class="fhv-tile" data-fhgo="${esc(b.id)}" style="background-image:url('${esc(u)}')" aria-label="${i18n.t('fh.photoInDoc')}"></button>`; }).join('')
+      +`<button class="fhv-tile add" data-fhwadd aria-label="${i18n.t('fhv.addPhoto')}">${chI('plus')}</button></div>`;
   }
   let fhWallSig='';
   function fhApplyView(){
@@ -1479,7 +1479,7 @@
     scr.classList.toggle('fh-v-chat',v==='chat'); scr.classList.toggle('fh-v-photo',v==='photo'); scr.classList.toggle('fh-v-canvas',v==='canvas');
     let chip=document.getElementById('fhPeekBack');
     if(peeking&&!chip){ chip=document.createElement('button'); chip.id='fhPeekBack'; chip.type='button'; chip.className='fh-peek';
-      chip.innerHTML=chI('back')+'<span>'+(fhView(fk)==='canvas'?'До полотна':'До чату')+'</span>'; chip.onclick=fhPeekEnd; scr.appendChild(chip); }
+      chip.innerHTML=chI('back')+'<span>'+(fhView(fk)==='canvas'?i18n.t('fhv.toCanvas'):i18n.t('fhv.toChat'))+'</span>'; chip.onclick=fhPeekEnd; scr.appendChild(chip); }
     if(!peeking&&chip) chip.remove();
     let box=document.getElementById('fhView');
     if(v==='doc'){ if(box) box.remove(); fhWallSig=''; if(!feed) ed.hidden=false; return; }
@@ -1516,25 +1516,25 @@
     const isTask=b.type==='task';
     // контейнер (колонки, тогл, картка…) несе вкладені записи — зі стрічки його не видаляємо (рецензія даних 15.11)
     let kids=0; if(Array.isArray(b.children)) fhWalk(b.children,()=>{ kids++; });
-    chSheet(b.type==='photo'?'Фото':(isTask?'Завдання':'Запис'),
-      `<button class="ch-sheet-row" data-fx="move"><span class="ic">${chI('folderPlus')}</span><span>Перенести в папку<small>Запис переїде, зі «Повернути»</small></span></button>
-       <button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>В іншу папку<small>Копія запису</small></span></button>
-       <button class="ch-sheet-row" data-fx="chat"><span class="ic">${chI('chat')}</span><span>Переслати в чат</span></button>
-       ${FH_LOOK[b.type]?`<button class="ch-sheet-row" data-fx="look"><span class="ic">${chI('edit')}</span><span>Вигляд<small>Колір, фон, назва</small></span></button>`:''}
-       ${b.type==='note'?`<button class="ch-sheet-row" data-fx="task"><span class="ic">${chI('task')}</span><span>Зробити завданням</span></button>`:''}
-       ${(b.type==='photo'||FH_TEXTY[b.type])?`<button class="ch-sheet-row" data-fx="edit"><span class="ic">${chI('edit')}</span><span>${b.type==='photo'?'Підпис до фото':'Редагувати'}</span></button>`:''}
-       ${kids?`<div class="ch-sheet-row static"><span class="ic">${chI('trash')}</span><span>Видалити — у «Документі»<small>Усередині ще ${kids} ${pluralUk(kids,'запис','записи','записів')}</small></span></div>`
-         :`<button class="ch-sheet-row danger" data-fx="del"><span class="ic">${chI('trash')}</span><span>Видалити</span></button>`}`,
+    chSheet(b.type==='photo'?i18n.t('fh.photo'):(isTask?i18n.t('fx.task'):i18n.t('fx.entry')),
+      `<button class="ch-sheet-row" data-fx="move"><span class="ic">${chI('folderPlus')}</span><span>${i18n.t('fx.move')}<small>${i18n.t('fx.moveSub')}</small></span></button>
+       <button class="ch-sheet-row" data-fx="folder"><span class="ic">${chI('folderPlus')}</span><span>${i18n.t('fx.other')}<small>${i18n.t('fx.otherSub')}</small></span></button>
+       <button class="ch-sheet-row" data-fx="chat"><span class="ic">${chI('chat')}</span><span>${i18n.t('fx.forward')}</span></button>
+       ${FH_LOOK[b.type]?`<button class="ch-sheet-row" data-fx="look"><span class="ic">${chI('edit')}</span><span>${i18n.t('fx.look')}<small>${i18n.t('fx.lookSub')}</small></span></button>`:''}
+       ${b.type==='note'?`<button class="ch-sheet-row" data-fx="task"><span class="ic">${chI('task')}</span><span>${i18n.t('fx.mkTask')}</span></button>`:''}
+       ${(b.type==='photo'||FH_TEXTY[b.type])?`<button class="ch-sheet-row" data-fx="edit"><span class="ic">${chI('edit')}</span><span>${b.type==='photo'?i18n.t('fx.caption'):i18n.t('fx.edit')}</span></button>`:''}
+       ${kids?`<div class="ch-sheet-row static"><span class="ic">${chI('trash')}</span><span>${i18n.t('fx.delDoc')}<small>${i18n.tp('fx.inside',kids)}</small></span></div>`
+         :`<button class="ch-sheet-row danger" data-fx="del"><span class="ic">${chI('trash')}</span><span>${i18n.t('fx.delete')}</span></button>`}`,
       (ov,close)=>{
         const q=s=>ov.querySelector(s);
         q('[data-fx="folder"]').onclick=()=>{ close(); setTimeout(()=>fhPickFolder(fk,b),200); };
         // перенос: масив і запис беремо заново в момент тапу — поки шторка була відкрита, хмара могла підмінити дошку
-        q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast('⚠️ Запис уже змінився — відкрий ще раз'); },200); };
+        q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast(i18n.t('fh.stale')); },200); };
         q('[data-fx="chat"]').onclick=()=>{ close(); setTimeout(()=>fhPickChat(b),200); };
         const tk=q('[data-fx="task"]'); if(tk) tk.onclick=()=>{ close(); const x=fhFind(id); if(!x) return; x.b.type='task'; x.b.done=false; fhCommit(); };
         const lkb=q('[data-fx="look"]'); if(lkb) lkb.onclick=()=>{ close(); setTimeout(()=>fhLookSheet(id),200); };
         const ed=q('[data-fx="edit"]'); if(ed) ed.onclick=()=>{ close(); setTimeout(()=>fhEdit(id),200); };
-        const dl=q('[data-fx="del"]'); if(dl) dl.onclick=()=>{ close(); confirmSheet({ title:'Видалити запис?', onOk:()=>{ const x=fhFind(id); if(x){ x.arr.splice(x.i,1); fhCommit(); } } }); };
+        const dl=q('[data-fx="del"]'); if(dl) dl.onclick=()=>{ close(); confirmSheet({ title:i18n.t('fx.delT'), onOk:()=>{ const x=fhFind(id); if(x){ x.arr.splice(x.i,1); fhCommit(); } } }); };
       });
   }
   /* шторка «Вигляд» для звичайних блоків — ті самі контроли й поля, що «Загальні» у віджета.
@@ -1544,15 +1544,15 @@
     const pal=(typeof WD_CC!=='undefined'&&Array.isArray(WD_CC))?WD_CC:[];
     const html=()=>{ const x=fhFind(id); if(!x) return '<div class="fq-look"></div>'; const lk=fhLook(x.b), cc=lk.color;
       return `<div class="fq-look">
-        <div class="ws-it fq-lrow"><span>Колір</span><span class="ws-cc"><button data-lkcc="" class="fold${cc?'':' on'}" aria-label="Колір папки" aria-pressed="${!cc}"></button>${pal.map(c=>`<button data-lkcc="${esc(c)}" style="--s:${esc(c)}" class="${cc===c?'on':''}" aria-label="Колір ${esc(c)}" aria-pressed="${cc===c}"></button>`).join('')}</span></div>
-        <div class="ws-it fq-lrow"><span>Фон</span><span class="ws-seg">${[['','Звичайний'],['frost','Матовий'],['solid','Колір']].map(([v,l])=>`<button data-lkbg="${v}" class="${lk.bg===v?'on':''}" aria-pressed="${lk.bg===v}">${l}</button>`).join('')}</span></div>
-        <button class="ws-it ws-sw fq-lrow" data-lkhd role="switch" aria-checked="${!lk.nohd}"><span>Показувати назву</span><i class="${lk.nohd?'':'on'}"></i></button>
+        <div class="ws-it fq-lrow"><span>${i18n.t('lk.color')}</span><span class="ws-cc"><button data-lkcc="" class="fold${cc?'':' on'}" aria-label="${i18n.t('lk.folderColor')}" aria-pressed="${!cc}"></button>${pal.map(c=>`<button data-lkcc="${esc(c)}" style="--s:${esc(c)}" class="${cc===c?'on':''}" aria-label="${i18n.t('lk.colorN',{c:esc(c)})}" aria-pressed="${cc===c}"></button>`).join('')}</span></div>
+        <div class="ws-it fq-lrow"><span>${i18n.t('lk.bg')}</span><span class="ws-seg">${[['',i18n.t('lk.plain')],['frost',i18n.t('lk.frost')],['solid',i18n.t('lk.solid')]].map(([v,l])=>`<button data-lkbg="${v}" class="${lk.bg===v?'on':''}" aria-pressed="${lk.bg===v}">${l}</button>`).join('')}</span></div>
+        <button class="ws-it ws-sw fq-lrow" data-lkhd role="switch" aria-checked="${!lk.nohd}"><span>${i18n.t('lk.showName')}</span><i class="${lk.nohd?'':'on'}"></i></button>
       </div>`; };
-    chSheet('Вигляд',html(),(ov,close)=>{
+    chSheet(i18n.t('fx.look'),html(),(ov,close)=>{
       // рецензія даних 09.12: не писати, поки хмара звіряється (як перенос і копія), і не писати, якщо нічого не змінилось
       const sig=b=>JSON.stringify([b.cc,b.bg,b.nohd]);
-      const set=fn=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
-        const x=fhFind(id); if(!x){ close(); chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; }
+      const set=fn=>{ if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }
+        const x=fhFind(id); if(!x){ close(); chToast(i18n.t('fh.stale')); return; }
         const was=sig(x.b); fn(x.b); if(sig(x.b)===was) return;
         fhCommit(); const box=ov.querySelector('.fq-look'); if(box) box.outerHTML=html(); };
       ov.addEventListener('click',e=>{ const t=e.target.closest('[data-lkcc],[data-lkbg],[data-lkhd]'); if(!t) return;
@@ -1567,16 +1567,16 @@
     const re=x=>{ x.id=chUid(); delete x.cv; if(Array.isArray(x.children)) x.children.forEach(y=>{ if(y) re(y); }); }; re(c); return c; }   // cv — місце на чужому полотні (61-folder-canvas.js): копія ляже сама
   function fhPickFolder(fk,b){
     const ks=orderedFolderKeys().filter(k=>k!==fk&&folders[k]&&(typeof folderVisible!=='function'||folderVisible(k)));
-    if(!ks.length){ chToast('Інших папок ще нема'); return; }
-    chSheet('Скопіювати в папку',`<div class="ch-pick fh-list">${ks.map(k=>`<button class="ch-sheet-row" data-pick="${esc(k)}"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${esc(folders[k].name)}</span></button>`).join('')}</div>`,
+    if(!ks.length){ chToast(i18n.t('fh.noOther')); return; }
+    chSheet(i18n.t('fx.copyT'),`<div class="ch-pick fh-list">${ks.map(k=>`<button class="ch-sheet-row" data-pick="${esc(k)}"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${esc(folders[k].name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const k=x.dataset.pick;
         if(!folders[k]) return;
         /* пишемо лише в прочитану дошку (як fhAiMove): saveBoard пише ВСЮ дошку, і копія, додана до звірки з хмарою, зникла б (01.12.2026) */
-        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }
         const cp=fhCopy(b);
         /* фото в блоці — текст base64 (100–300 КБ кожне); кілька таких копій переповнили б ключ board на телефоні (рецензія даних 01.12) */
-        if(JSON.stringify(cp).length>FH_COPY_MAX){ chToast('Забагато фото для однієї копії — скопіюй частинами'); return; }
-        if(!Array.isArray(boards[k])) boards[k]=[]; boards[k].push(cp); saveBoard(); chHaptic('medium'); chToast('Скопійовано в «'+folders[k].name+'»'); }));
+        if(JSON.stringify(cp).length>FH_COPY_MAX){ chToast(i18n.t('fx.tooMany')); return; }
+        if(!Array.isArray(boards[k])) boards[k]=[]; boards[k].push(cp); saveBoard(); chHaptic('medium'); chToast(i18n.t('fx.copied',{name:folders[k].name})); }));
   }
   const FH_COPY_MAX=400000;
   /* «Копія в іншу папку…» з меню блока в «Документі» (03-premium-pack.js, bmRun) — та сама шторка, що й у вигляді «Чат» */
@@ -1601,17 +1601,17 @@
   function fhArrLive(root,arr){ if(!root||!arr) return false; if(root===arr) return true; let ok=false; fhWalk(root,x=>{ if(x.children===arr) ok=true; }); return ok; }
   function fhMovePick(fk,arr,b){
     const rows=fhTreeKeys(fk);
-    if(!rows.length){ chToast('Інших папок ще нема'); return; }
-    chSheet('Перенести в папку',`<div class="ch-pick fh-list">${rows.map(([k,d])=>`<button class="ch-sheet-row" data-pick="${esc(k)}" style="padding-left:${14+d*20}px"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${d?'↳ ':''}${esc(folders[k].name)}</span></button>`).join('')}</div>`,
+    if(!rows.length){ chToast(i18n.t('fh.noOther')); return; }
+    chSheet(i18n.t('fx.moveT'),`<div class="ch-pick fh-list">${rows.map(([k,d])=>`<button class="ch-sheet-row" data-pick="${esc(k)}" style="padding-left:${14+d*20}px"><span class="ic" style="--fc:${safeColor(folders[k].c,'var(--accent)')}"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(folders[k]))}"/></svg></span><span data-i18n-skip="1">${d?'↳ ':''}${esc(folders[k].name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); fhMoveBlock(fk,arr,b,x.dataset.pick); }));
   }
   function fhMoveBlock(fk,arr,b,to){
     if(!to||!folders[to]||!b||!Array.isArray(arr)) return;
     // пишемо лише в прочитану дошку (як fhAiMove): інакше звірка з хмарою «воскресить» блок у вихідній папці
-    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }
     const root=fhBridge()&&fhBridge().getBlocks();
     const at=arr.indexOf(b);
-    if(!root||!fhArrLive(root,arr)||at<0){ chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; }
+    if(!root||!fhArrLive(root,arr)||at<0){ chToast(i18n.t('fh.stale')); return; }
     const wasRoot=(root===arr), toName=folders[to].name;
     let ck=''; try{ ck=fhBridge().curKey(); }catch(_){}
     const cv=b.cv; delete b.cv;   // cv — місце на полотні вихідної папки (61-folder-canvas.js): у новій папці блок ляже сам
@@ -1621,16 +1621,16 @@
     const undo=()=>{
       const t=boards[to], j=Array.isArray(t)?t.indexOf(b):-1;
       // хмара за ці секунди підмінила дошку — блок лишився там, де його показує хмара; кажемо чесно
-      if(j<0){ chToast('Не вдалося повернути — запис лишився в «'+toName+'»'); return; }
+      if(j<0){ chToast(i18n.t('fhai.undoFail',{name:toName})); return; }
       let open=''; try{ open=fhBridge().curKey(); }catch(_){}
       const cur=fhBridge()&&fhBridge().getBlocks();
       if(open===ck&&cur&&fhArrLive(cur,arr)){ t.splice(j,1); arr.splice(Math.min(at,arr.length),0,b); if(cv!=null) b.cv=cv; fhCommit(); return; }
       if(wasRoot&&ck&&Array.isArray(boards[ck])){   // відкрито іншу сторінку — повертаємо у верхній рівень вихідної дошки
         t.splice(j,1); boards[ck].splice(Math.min(at,boards[ck].length),0,b); if(cv!=null) b.cv=cv;
         saveBoard(); try{ if(window.__pgRender) window.__pgRender(); }catch(_){} fhSoon(); return; }
-      chToast('Відкрий вихідну папку й поверни вручну — запис у «'+toName+'»');   // вкладений блок: куди класти, уже не видно
+      chToast(i18n.t('fh.goBack',{name:toName}));   // вкладений блок: куди класти, уже не видно
     };
-    try{ if(window.flowUndoToast) window.flowUndoToast('Перенесено в «'+toName+'»',undo,7000); else chToast('Перенесено в «'+toName+'»'); }catch(_){}
+    try{ if(window.flowUndoToast) window.flowUndoToast(i18n.t('fh.movedTo',{name:toName}),undo,7000); else chToast(i18n.t('fh.movedTo',{name:toName})); }catch(_){}
   }
   window.__fhMoveToFolder=function(fk,arr,b){ if(b) fhMovePick(fk,arr,b); };
   // скинули блок на кружечок підпапки (03-premium-pack.js, dend): та сама функція, без шторки вибору
@@ -1650,7 +1650,7 @@
     try{ chShrink(f,1100,1100,d=>{ if(done) return; done=true; clearTimeout(t); res(d); }); }catch(_){ done=true; clearTimeout(t); res(null); } }); }
   async function fhDropTake(files,text){
     const root=fhBridge()&&fhBridge().getBlocks(); if(!root) return;
-    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }
+    if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }
     const add=[]; let skipped=0, chars=0;
     const imgs=files.filter(f=>FH_IMG_OK.test(f.type||'')), other=files.length-imgs.length;
     for(const f of imgs){
@@ -1665,16 +1665,16 @@
         add.push(/^https?:\/\/\S+$/i.test(p)?{id:chUid(),type:'attach',sub:'link',url:p,title:'',at:Date.now()}:{id:chUid(),type:'note',text:p,title:'',at:Date.now()}); });
       if(ps.length>FH_DROP_PARAS) skipped+=ps.length-FH_DROP_PARAS;
     }
-    if(!add.length){ chToast(other?'Поки лише картинки й текст':(skipped?'Забагато або завелике — спробуй менше':'')); return; }
+    if(!add.length){ chToast(other?i18n.t('dr.only'):(skipped?i18n.t('dr.big'):'')); return; }
     // поки стискали фото, хмара чи людина могли змінити сторінку — пишемо лише в ту саму прочитану дошку
     const live=fhBridge()&&fhBridge().getBlocks();
-    if(live!==root||(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true)){ chToast('⚠️ Сторінка змінилась — скинь ще раз'); return; }
+    if(live!==root||(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true)){ chToast(i18n.t('dr.changed')); return; }
     // загальна стеля: ключ board цілком лежить у localStorage (≈5 МБ на весь застосунок) — коли папки вже важкі, нових фото не беремо (рецензія даних 08.12)
     if(chars>0){ let sz=0; try{ sz=JSON.stringify(boards).length; }catch(_){}
-      if(sz+chars>FH_BOARD_CAP){ chToast('У папках уже багато фото — нових не беру. Видали зайві й спробуй ще'); return; } }
+      if(sz+chars>FH_BOARD_CAP){ chToast(i18n.t('dr.cap')); return; } }
     add.forEach(b=>root.push(b)); fhCommit(); chHaptic('medium');
     const n=add.length, rest=skipped+other;
-    const msg='Додано '+n+' '+pluralUk(n,'блок','блоки','блоків')+(rest?' · не взято '+rest+' (поки лише картинки й текст, до 4 фото)':'');
+    const msg=i18n.tp('dr.added',n)+(rest?i18n.t('dr.rest',{n:rest}):'');
     const undo=()=>{ add.forEach(b=>{ const j=root.indexOf(b); if(j>-1) root.splice(j,1); });
       if(fhBridge()&&fhBridge().getBlocks()===root) fhCommit(); else { saveBoard(); try{ if(window.__pgRender) window.__pgRender(); }catch(_){} } };
     try{ if(window.flowUndoToast) window.flowUndoToast(msg,undo,7000); else chToast(msg); }catch(_){}
@@ -1704,26 +1704,26 @@
     e.preventDefault(); fhDropTake(fs,'');
   },true);
   function fhPickChat(b){
-    if(!chats.length){ chToast('Чатів ще нема — створи у вкладці «Чати»'); return; }
-    chSheet('Переслати в чат',`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
+    if(!chats.length){ chToast(i18n.t('fw.noChats')); return; }
+    chSheet(i18n.t('fw.t'),`<div class="ch-pick fh-list">${chats.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
       (ov,close)=>ov.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ close(); const c=chatById(x.dataset.pick); if(!c) return;
-        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast('Хмара ще звіряється — спробуй за мить'); return; }   // як у fhPickFolder
+        if(typeof window.storeKeyReady==='function'&&window.storeKeyReady('board')!==true){ chToast(i18n.t('fh.cloudWait')); return; }   // як у fhPickFolder
         const bk=chatBk(c.id); if(!boards[bk]) boards[bk]=[]; const cp=fhCopy(b); cp.by='me'; boards[bk].push(cp); saveBoard();
-        chHaptic('medium'); chToast('Переслано в «'+c.name+'»'); }));
+        chHaptic('medium'); chToast(i18n.t('fw.sent',{name:c.name})); }));
   }
   // за id, а не за обʼєктом: поки шторка відкрита, хмара могла замінити дошку — шукаємо блок заново при збереженні
   function fhEdit(id){
     const r0=fhFind(id); if(!r0) return; const b=r0.b;
     const isPhoto=b.type==='photo';
-    chSheet(isPhoto?'Підпис до фото':'Редагувати запис',
-      `<textarea class="ch-edit" id="fhEditTa" rows="4" placeholder="${isPhoto?'Підпис…':'Текст запису…'}"></textarea>
-       <div class="ch-ai-acts"><button class="ch-ai-btn" data-fe="save">Зберегти</button><button class="ch-ai-btn ghost" data-fe="cancel">Скасувати</button></div>`,
+    chSheet(isPhoto?i18n.t('fx.caption'):i18n.t('ed.t'),
+      `<textarea class="ch-edit" id="fhEditTa" rows="4" placeholder="${isPhoto?i18n.t('ed.capPh'):i18n.t('ed.txtPh')}"></textarea>
+       <div class="ch-ai-acts"><button class="ch-ai-btn" data-fe="save">${i18n.t('common.save')}</button><button class="ch-ai-btn ghost" data-fe="cancel">${i18n.t('common.cancel')}</button></div>`,
       (ov,close)=>{
         const ta=ov.querySelector('#fhEditTa'); ta.value=String(isPhoto?(b.title||''):(b.text!=null?b.text:(b.title||'')));   // сирий текст: показ і так екранується, а fhPlain міг би щось вирізати
         setTimeout(()=>{ try{ ta.focus(); }catch(_){} },60);
         ov.querySelector('[data-fe="cancel"]').onclick=close;
         ov.querySelector('[data-fe="save"]').onclick=()=>{ const v=ta.value.replace(/\s+$/,''); close();
-          const x=fhFind(id); if(!x){ chToast('⚠️ Запис уже змінився — відкрий ще раз'); return; } const t=x.b;
+          const x=fhFind(id); if(!x){ chToast(i18n.t('fh.stale')); return; } const t=x.b;
           if(isPhoto) t.title=v.trim(); else if(t.text!=null||t.title==null) t.text=v; else t.title=v;
           fhCommit(); };
       });
@@ -1742,11 +1742,11 @@
   function folderAddSheet(fk){
     const f=folders[fk]; if(!f) return;
     const linked=chatsForFolder(fk);
-    const cur = linked.length ? `<div class="ch-sheet-t">Чати папки</div>`+linked.map(c=>
-      `<div class="ch-sheet-row static"><span class="ic e">${esc(c.emoji||'💬')}</span><span class="grow" data-i18n-skip="1">${esc(c.name)}</span><button class="ch-x" data-unlink="${esc(c.id)}" aria-label="Відкріпити">${chI('close')}</button></div>`).join('') : '';
-    chSheet('Додати в папку «'+esc(f.name)+'»',
-      `<button class="ch-sheet-row" data-fa="newc"><span class="ic">${chI('chat')}</span><span>Новий чат<small>Стрічка, прикріплена до цієї папки</small></span></button>
-       <button class="ch-sheet-row" data-fa="linkc"><span class="ic">${chI('link')}</span><span>Прикріпити наявний чат<small>Вибрати з усіх чатів</small></span></button>
+    const cur = linked.length ? `<div class="ch-sheet-t">${i18n.t('pgl.chats')}</div>`+linked.map(c=>
+      `<div class="ch-sheet-row static"><span class="ic e">${esc(c.emoji||'💬')}</span><span class="grow" data-i18n-skip="1">${esc(c.name)}</span><button class="ch-x" data-unlink="${esc(c.id)}" aria-label="${i18n.t('chat.unlink')}">${chI('close')}</button></div>`).join('') : '';
+    chSheet(i18n.t('fa.addTo',{name:esc(f.name)}),
+      `<button class="ch-sheet-row" data-fa="newc"><span class="ic">${chI('chat')}</span><span>${i18n.t('fa.newChat')}<small>${i18n.t('fa.newChatSub')}</small></span></button>
+       <button class="ch-sheet-row" data-fa="linkc"><span class="ic">${chI('link')}</span><span>${i18n.t('fa.linkChat')}<small>${i18n.t('fa.linkChatSub')}</small></span></button>
        ${cur}`,
       (ov,close)=>{
         ov.querySelector('[data-fa="newc"]').onclick=()=>{ close(); setTimeout(()=>createChat({folders:[fk], then:(c)=>{ renderPgLinks(); goChat(c.id,{from:'page',key:fk}); }}),200); };
@@ -1756,11 +1756,11 @@
   }
   function pickChatForFolder(fk){
     const list=chats.filter(c=>!c.folders.includes(fk));
-    if(!list.length){ chToast(chats.length?'Усі чати вже прикріплені':'Чатів ще нема — створи новий'); return; }
-    chSheet('Прикріпити чат',
+    if(!list.length){ chToast(chats.length?i18n.t('fa.allLinked'):i18n.t('fa.noChats')); return; }
+    chSheet(i18n.t('fa.attachChat'),
       `<div class="ch-pick">${list.map(c=>`<button class="ch-sheet-row" data-pick="${esc(c.id)}"><span class="ic e">${esc(c.emoji||'💬')}</span><span data-i18n-skip="1">${esc(c.name)}</span></button>`).join('')}</div>`,
       (ov,close)=>{ ov.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ close();
-        if(chatLinkFolder(b.dataset.pick,fk)){ chHaptic('medium'); chToast('Прикріплено «'+chatById(b.dataset.pick).name+'»'); } }); });
+        if(chatLinkFolder(b.dataset.pick,fk)){ chHaptic('medium'); chToast(i18n.t('chat.attachedToast',{name:chatById(b.dataset.pick).name})); } }); });
   }
 
   /* ── старт: викликає load() у 27-canvas.js, коли дані вже застосовано ── */
