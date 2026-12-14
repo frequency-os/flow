@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 131 |
-| Рядків JS | 57937 |
+| Рядків JS | 58285 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12864 |
-| Сутностей верхнього рівня | 4399 |
+| Сутностей верхнього рівня | 4401 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -34,8 +34,8 @@
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 866 | 0 |
 | `src/scripts/core/00-i18n.js` | 141 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 657 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 655 | 0 |
+| `src/scripts/core/00a-i18n-uk.js` | 828 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 826 | 0 |
 | `src/scripts/core/01-base.js` | 509 | 42 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -66,7 +66,7 @@
 | `src/scripts/core/26-blocks-render.js` | 1207 | 16 |
 | `src/scripts/core/27-canvas.js` | 783 | 42 |
 | `src/scripts/core/28-vision.js` | 36 | 3 |
-| `src/scripts/core/29-more-screen.js` | 705 | 34 |
+| `src/scripts/core/29-more-screen.js` | 706 | 34 |
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
@@ -137,7 +137,7 @@
 | `src/web/starter-assets.js` _(мініфікований вендор)_ | 15 | — |
 | `src/web/sw.js` | 114 | 9 |
 | `tools/blockcheck.mjs` | 117 | 6 |
-| `tools/i18n-check.js` | 53 | 10 |
+| `tools/i18n-check.js` | 58 | 12 |
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/mcp-blocks.mjs` | 143 | 16 |
 | `tools/scriptcheck.js` | 98 | 12 |
@@ -2266,35 +2266,35 @@
 | `chev` | функція | `src/scripts/core/29-more-screen.js:18` |
 | `rowHTML` | функція | `src/scripts/core/29-more-screen.js:19` |
 | `renderMore` | функція | `src/scripts/core/29-more-screen.js:24` |
-| `CAP_D` | масив | `src/scripts/core/29-more-screen.js:44` |
+| `capD` | функція | `src/scripts/core/29-more-screen.js:44` |
 | `capSub` | функція | `src/scripts/core/29-more-screen.js:45` |
 | `capSheet` | функція | `src/scripts/core/29-more-screen.js:46` |
 | `MSEC` | масив | `src/scripts/core/29-more-screen.js:65` |
 | `moreIsWide` | функція | `src/scripts/core/29-more-screen.js:67` |
-| `renderMoreIndex` | функція | `src/scripts/core/29-more-screen.js:68` |
-| `moreShowSection` | функція | `src/scripts/core/29-more-screen.js:76` |
-| `window.moreShowSection` | значення | `src/scripts/core/29-more-screen.js:85` |
-| `moreSearchHit` | функція | `src/scripts/core/29-more-screen.js:91` |
-| `moreSearchApply` | функція | `src/scripts/core/29-more-screen.js:96` |
-| `openMoreSheet` | функція | `src/scripts/core/29-more-screen.js:125` |
-| `goMore` | функція | `src/scripts/core/29-more-screen.js:137` |
-| `window.goMore` | значення | `src/scripts/core/29-more-screen.js:144` |
-| `escA` | функція | `src/scripts/core/29-more-screen.js:147` |
-| `safeImgA` | функція | `src/scripts/core/29-more-screen.js:148` |
-| `readAvatarFile` | функція | `src/scripts/core/29-more-screen.js:150` |
-| `syncLabel` | функція | `src/scripts/core/29-more-screen.js:171` |
-| `flowStorageInfo` | функція | `src/scripts/core/29-more-screen.js:189` |
-| `fmtMem` | функція | `src/scripts/core/29-more-screen.js:198` |
-| `fillMemRow` | функція | `src/scripts/core/29-more-screen.js:199` |
-| `renderAccount` | функція | `src/scripts/core/29-more-screen.js:214` |
-| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:649` |
-| `maskMail` | функція | `src/scripts/core/29-more-screen.js:656` |
-| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:657` |
-| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:672` |
-| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:682` |
-| `hm` | значення | `src/scripts/core/29-more-screen.js:695` |
-| `na` | функція | `src/scripts/core/29-more-screen.js:696` |
-| `nm` | значення | `src/scripts/core/29-more-screen.js:697` |
+| `renderMoreIndex` | функція | `src/scripts/core/29-more-screen.js:69` |
+| `moreShowSection` | функція | `src/scripts/core/29-more-screen.js:77` |
+| `window.moreShowSection` | значення | `src/scripts/core/29-more-screen.js:86` |
+| `moreSearchHit` | функція | `src/scripts/core/29-more-screen.js:92` |
+| `moreSearchApply` | функція | `src/scripts/core/29-more-screen.js:97` |
+| `openMoreSheet` | функція | `src/scripts/core/29-more-screen.js:126` |
+| `goMore` | функція | `src/scripts/core/29-more-screen.js:138` |
+| `window.goMore` | значення | `src/scripts/core/29-more-screen.js:145` |
+| `escA` | функція | `src/scripts/core/29-more-screen.js:148` |
+| `safeImgA` | функція | `src/scripts/core/29-more-screen.js:149` |
+| `readAvatarFile` | функція | `src/scripts/core/29-more-screen.js:151` |
+| `syncLabel` | функція | `src/scripts/core/29-more-screen.js:172` |
+| `flowStorageInfo` | функція | `src/scripts/core/29-more-screen.js:190` |
+| `fmtMem` | функція | `src/scripts/core/29-more-screen.js:199` |
+| `fillMemRow` | функція | `src/scripts/core/29-more-screen.js:200` |
+| `renderAccount` | функція | `src/scripts/core/29-more-screen.js:215` |
+| `window.renderAccount` | значення | `src/scripts/core/29-more-screen.js:650` |
+| `maskMail` | функція | `src/scripts/core/29-more-screen.js:657` |
+| `foreignWipe` | функція | `src/scripts/core/29-more-screen.js:658` |
+| `foreignAsk` | функція | `src/scripts/core/29-more-screen.js:673` |
+| `window.flowForeignAsk` | значення | `src/scripts/core/29-more-screen.js:683` |
+| `hm` | значення | `src/scripts/core/29-more-screen.js:696` |
+| `na` | функція | `src/scripts/core/29-more-screen.js:697` |
+| `nm` | значення | `src/scripts/core/29-more-screen.js:698` |
 
 ### `src/scripts/core/30-dev-gate.js` — 5 сутностей
 
@@ -4805,7 +4805,7 @@
 | `catIds` | функція | `tools/blockcheck.mjs:79` |
 | `shopKeys` | обʼєкт | `tools/blockcheck.mjs:86` |
 
-### `tools/i18n-check.js` — 10 сутностей
+### `tools/i18n-check.js` — 12 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4819,6 +4819,8 @@
 | `L` | значення | `tools/i18n-check.js:38` |
 | `used` | обʼєкт | `tools/i18n-check.js:41` |
 | `SCR` | значення | `tools/i18n-check.js:42` |
+| `html` | значення | `tools/i18n-check.js:52` |
+| `reT` | значення | `tools/i18n-check.js:53` |
 
 ### `tools/make-icon.js` — 5 сутностей
 

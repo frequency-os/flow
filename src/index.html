@@ -237,7 +237,7 @@
   <section class="screen" id="scr-debts">
     <button class="back" id="debtsBack" style="--c:var(--fin)">‹ Фінанси</button>
     <div class="ph" style="--c:var(--owe)">
-      <div class="ey">Фінанси · <b>Борги</b></div>
+      <div class="ey">Фінанси · <b data-i18n="st.debts">Борги</b></div>
       <h2><span class="em" style="background:color-mix(in srgb,var(--owe) 16%,transparent)">🤝</span>Хто кому винен</h2>
     </div>
 
@@ -245,10 +245,10 @@
       <div class="bcard" style="--bc:var(--owe)"><div class="t"><i></i>Я винен</div><div class="v" id="sumOwe">0 <small>₴</small></div></div>
       <div class="bcard" style="--bc:var(--owed)"><div class="t"><i></i>Мені винні</div><div class="v" id="sumOwed">0 <small>₴</small></div></div>
     </div>
-    <div class="netbar"><div class="t">Чистий баланс</div><div class="v" id="net">0 ₴</div></div>
+    <div class="netbar"><div class="t" data-i18n="st.net_balance">Чистий баланс</div><div class="v" id="net">0 ₴</div></div>
 
     <div class="form">
-      <div class="lab">+ Новий запис</div>
+      <div class="lab" data-i18n="st.new_entry">+ Новий запис</div>
       <div class="seg">
         <button class="on" data-k="owe"><i></i>Я винен</button>
         <button data-k="owed"><i></i>Мені винні</button>
@@ -264,7 +264,7 @@
       <button class="add" id="add">+ Додати запис</button>
     </div>
 
-    <div class="lsec"><h3>Записи</h3><div class="cnt" id="cnt">0</div></div>
+    <div class="lsec"><h3 data-i18n="st.entries">Записи</h3><div class="cnt" id="cnt">0</div></div>
     <div id="list"></div>
   </section>
 
@@ -273,7 +273,7 @@
   <section class="screen" id="scr-spend">
     <button class="back" id="spendBack" style="--c:var(--fin)">‹ Фінанси</button>
     <div class="ph" style="--c:#f0b429">
-      <div class="ey">Фінанси · <b>Витрати</b></div>
+      <div class="ey">Фінанси · <b data-i18n="st.spending">Витрати</b></div>
       <h2><span class="em" style="background:color-mix(in srgb,#f0b429 16%,transparent)">🧾</span>Куди йдуть гроші</h2>
     </div>
 
@@ -283,15 +283,15 @@
     </div>
 
     <div class="form">
-      <div class="lab">+ Додати витрати</div>
+      <div class="lab" data-i18n="st.add_spending">+ Додати витрати</div>
       <input id="spInput" class="mb" placeholder="напр.: кава 80, обід 220, продукти 640">
-      <div class="hintline">Пиши одним рядком через кому. Категорію вгадаю сама, або вкажи: «таксі 180 #транспорт».</div>
+      <div class="hintline" data-i18n="st.write_in_one_line_separated_">Пиши одним рядком через кому. Категорію вгадаю сама, або вкажи: «таксі 180 #транспорт».</div>
       <button class="add" id="spAdd">+ Розкласти й додати</button>
     </div>
 
     <div class="catwrap" id="spCats"></div>
 
-    <div class="lsec"><h3>Останні</h3><div class="cnt" id="spLogCount">0</div></div>
+    <div class="lsec"><h3 data-i18n="st.latest">Останні</h3><div class="cnt" id="spLogCount">0</div></div>
     <div id="spLog"></div>
     <div id="spTools"></div>
   </section>
@@ -302,7 +302,7 @@
       <button class="back" id="workBack" style="--c:#6a7dff">‹ Назад</button>
     </div>
     <div class="ph" style="--c:#6a7dff">
-      <div class="ey">Папка · <b>Робота</b></div>
+      <div class="ey">Папка · <b data-i18n="st.work">Робота</b></div>
       <h2><span class="em" style="background:color-mix(in srgb,#6a7dff 16%,transparent)">💼</span>Години та заробіток</h2>
     </div>
 
@@ -320,17 +320,17 @@
 
     <!-- перемикачі блоків -->
     <div class="wk-toggles" id="wkToggles">
-      <button data-wktog="stats" class="on">Картки</button>
-      <button data-wktog="salary" class="on">Зарплата</button>
-      <button data-wktog="rate" class="on">Ставка</button>
-      <button data-wktog="extras" class="on">Аванси</button>
+      <button data-wktog="stats" class="on" data-i18n="st.cards">Картки</button>
+      <button data-wktog="salary" class="on" data-i18n="st.salary">Зарплата</button>
+      <button data-wktog="rate" class="on" data-i18n="st.rate">Ставка</button>
+      <button data-wktog="extras" class="on" data-i18n="st.advances">Аванси</button>
     </div>
 
     <!-- 3 картки підсумку місяця -->
     <div class="wk-stats wk-block" data-wkblock="stats">
-      <div class="wk-stat"><div class="v" style="color:#6a7dff" id="wkHours">0 <small>год</small></div><div class="l">ГОДИН</div></div>
-      <div class="wk-stat"><div class="v" style="color:#34c77b" id="wkDays">0</div><div class="l">РОБОЧИХ ДНІВ</div></div>
-      <div class="wk-stat"><div class="v" id="wkEarned">0</div><div class="l">ЗАРПЛАТА</div></div>
+      <div class="wk-stat"><div class="v" style="color:#6a7dff" id="wkHours">0 <small data-i18n="st.hr">год</small></div><div class="l" data-i18n="st.hours">ГОДИН</div></div>
+      <div class="wk-stat"><div class="v" style="color:#34c77b" id="wkDays">0</div><div class="l" data-i18n="st.working_days">РОБОЧИХ ДНІВ</div></div>
+      <div class="wk-stat"><div class="v" id="wkEarned">0</div><div class="l" data-i18n="st.salary2">ЗАРПЛАТА</div></div>
     </div>
 
     <!-- очікується зарплата -->
@@ -346,21 +346,21 @@
     <!-- ставка + день зарплати -->
     <div class="wk-inputs compact wk-block" data-wkblock="rate">
       <div class="wk-inp">
-        <div class="wk-inp-lab">💼 СТАВКА</div>
+        <div class="wk-inp-lab" data-i18n="st.rate2">💼 СТАВКА</div>
         <div class="wk-inp-field">
           <input id="wkRate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0">
           <span class="wk-suffix" id="wkRateUnit">€/год</span>
         </div>
       </div>
       <div class="wk-inp">
-        <div class="wk-inp-lab">💰 ДЕНЬ ЗАРПЛАТИ</div>
+        <div class="wk-inp-lab" data-i18n="st.payday">💰 ДЕНЬ ЗАРПЛАТИ</div>
         <div class="wk-inp-field">
           <input id="wkPayday" type="number" inputmode="numeric" min="1" max="31" placeholder="31">
-          <span class="wk-suffix">числа</span>
+          <span class="wk-suffix" data-i18n="st.of_the_month">числа</span>
         </div>
       </div>
       <div class="wk-inp">
-        <div class="wk-inp-lab">🗓 ПЛАТЯТЬ</div>
+        <div class="wk-inp-lab" data-i18n="st.paid">🗓 ПЛАТЯТЬ</div>
         <div class="wk-inp-field">
           <select id="wkLag" aria-label="Коли платять за відпрацьований місяць">
             <option value="0">того ж місяця</option>
@@ -371,7 +371,7 @@
         </div>
       </div>
       <div class="wk-inp">
-        <div class="wk-inp-lab">💳 НА РАХУНОК</div>
+        <div class="wk-inp-lab" data-i18n="st.to_account">💳 НА РАХУНОК</div>
         <div class="wk-inp-field"><select id="wkAcc" aria-label="Рахунок Гаманця для зарплати"></select></div>
       </div>
     </div>
@@ -379,7 +379,7 @@
     <!-- аванси / премії / витрати місяця -->
     <div class="wk-extras wk-block" data-wkblock="extras">
       <div class="wk-extras-head">
-        <span class="wk-extras-lab">За місяць</span>
+        <span class="wk-extras-lab" data-i18n="st.this_month">За місяць</span>
         <span class="wk-extras-net" id="wkExtrasNet">±0</span>
       </div>
       <div class="wk-extras-chips">
@@ -395,13 +395,13 @@
       <div class="wk-monthstrip" id="wkMonthStrip"></div>
       <div class="wkcal-head">
         <button id="wkCalPrev" class="wkcal-nav">‹</button>
-        <div class="wkcal-title"><span id="wkCalMonth">—</span><small class="wkcal-hint">Клікни на день</small></div>
+        <div class="wkcal-title"><span id="wkCalMonth">—</span><small class="wkcal-hint" data-i18n="st.click_a_day">Клікни на день</small></div>
         <button id="wkCalNext" class="wkcal-nav">›</button>
       </div>
       <div class="wkcal-grid" id="wkCalGrid"></div>
     </div>
 
-    <div class="lsec"><h3>Зміни</h3><div class="cnt" id="wkLogCount">0</div></div>
+    <div class="lsec"><h3 data-i18n="st.shifts">Зміни</h3><div class="cnt" id="wkLogCount">0</div></div>
     <div id="wkLog"></div>
     <div id="wkTools"></div>
 
@@ -418,7 +418,7 @@
   <div class="wkm-back" id="wkmBack">
     <div class="wkm">
       <div class="wkm-date"><span class="ic">🗓</span><span id="wkmTitle">—</span></div>
-      <div class="wkm-lab">ГОДИН ВІДПРАЦЬОВАНО</div>
+      <div class="wkm-lab" data-i18n="st.hours_worked">ГОДИН ВІДПРАЦЬОВАНО</div>
       <div class="wkm-stepper">
         <button id="wkmMinus">−</button>
         <input id="wkmHours" type="number" inputmode="decimal" min="0" step="0.5" value="0">
@@ -426,7 +426,7 @@
       </div>
       <div class="wkm-chips" id="wkmChips"></div>
       <div class="wkm-money" id="wkmMoney">—</div>
-      <div class="wkm-lab">НОТАТКА</div>
+      <div class="wkm-lab" data-i18n="st.note">НОТАТКА</div>
       <input id="wkmNote" class="wkm-note" placeholder="Що робив…">
       <button class="wkm-save" id="wkmSave">Зберегти</button>
       <button class="wkm-cancel" id="wkmCancel">Скасувати</button>
@@ -438,12 +438,12 @@
     <div class="wkm" style="max-width:380px">
       <div class="wkm-date"><span class="ic">✉️</span>Розподіл наперед</div>
       <div class="alloc-summary">
-        <div class="alloc-srow"><span>Зарплата</span><b id="allocTotal">0</b></div>
-        <div class="alloc-srow"><span>Розподілено</span><b id="allocPlanned" style="color:#6a7dff">0</b></div>
-        <div class="alloc-srow"><span>Вільно</span><b id="allocFree" style="color:#34c77b">0</b></div>
+        <div class="alloc-srow"><span data-i18n="st.salary">Зарплата</span><b id="allocTotal">0</b></div>
+        <div class="alloc-srow"><span data-i18n="st.allocated">Розподілено</span><b id="allocPlanned" style="color:#6a7dff">0</b></div>
+        <div class="alloc-srow"><span data-i18n="st.free">Вільно</span><b id="allocFree" style="color:#34c77b">0</b></div>
         <div class="alloc-progress"><i id="allocBar" style="width:0%"></i></div>
       </div>
-      <div class="wkm-lab" style="margin-top:14px">КОНВЕРТИ — закинь наперед</div>
+      <div class="wkm-lab" style="margin-top:14px" data-i18n="st.envelopes_set_aside_in_advan">КОНВЕРТИ — закинь наперед</div>
       <div id="allocList"></div>
       <button class="wkm-save" id="allocSave">Зберегти план</button>
       <button class="wkm-cancel" id="allocCancel">Закрити</button>
@@ -461,7 +461,7 @@
         <button id="extraPlus">+</button>
       </div>
       <div class="wkm-chips" id="extraChips"></div>
-      <div class="wkm-lab">КОМЕНТАР</div>
+      <div class="wkm-lab" data-i18n="st.comment">КОМЕНТАР</div>
       <input id="extraNote" class="wkm-note" placeholder="За що…">
       <button class="wkm-save" id="extraSave">Додати</button>
       <button class="wkm-cancel" id="extraCancel">Скасувати</button>
@@ -502,13 +502,13 @@
     <div class="rdr-sheet" id="rdrCfgSheet">
       <div class="rdr-sheet-inner">
         <div class="rdr-sheet-grab"></div>
-        <h3>Читання</h3>
+        <h3 data-i18n="st.reading">Читання</h3>
         <div class="rdr-modes" id="rdrModes">
-          <button data-rmode="focus"><b>Focus</b><small>один абзац</small></button>
-          <button data-rmode="eink"><b>E-ink</b><small>+ хвилини</small></button>
+          <button data-rmode="focus"><b>Focus</b><small data-i18n="st.one_paragraph">один абзац</small></button>
+          <button data-rmode="eink"><b>E-ink</b><small data-i18n="st.minutes">+ хвилини</small></button>
           <button data-rmode="aurora"><b>Aurora</b><small>glass</small></button>
         </div>
-        <div class="rdr-row"><span>Тема</span>
+        <div class="rdr-row"><span data-i18n="st.theme">Тема</span>
           <div class="rdr-themes" id="rdrThemes">
             <button data-rtheme="light" class="rt-light">A</button>
             <button data-rtheme="sepia" class="rt-sepia">A</button>
@@ -516,20 +516,20 @@
             <button data-rtheme="night" class="rt-night">A</button>
           </div>
         </div>
-        <div class="rdr-row"><span>Шрифт</span>
+        <div class="rdr-row"><span data-i18n="st.font">Шрифт</span>
           <div class="rdr-fonts" id="rdrFonts">
             <button data-rfont="serif" style="font-family:Georgia,serif">Serif</button>
             <button data-rfont="sans" style="font-family:-apple-system,sans-serif">Sans</button>
             <button data-rfont="mono" style="font-family:ui-monospace,monospace">Mono</button>
           </div>
         </div>
-        <div class="rdr-row"><span>Розмір</span>
+        <div class="rdr-row"><span data-i18n="st.size">Розмір</span>
           <div class="rdr-steps"><button data-rsize="-1">A−</button><b id="rdrSizeVal">19</b><button data-rsize="1">A+</button></div>
         </div>
-        <div class="rdr-row"><span>Інтервал</span>
+        <div class="rdr-row"><span data-i18n="st.spacing">Інтервал</span>
           <div class="rdr-steps"><button data-rlh="-1">−</button><b id="rdrLhVal">1.6</b><button data-rlh="1">+</button></div>
         </div>
-        <div class="rdr-row"><span>Ширина</span>
+        <div class="rdr-row"><span data-i18n="st.width">Ширина</span>
           <div class="rdr-steps"><button data-rwidth="-1">−</button><b id="rdrWidthVal">680</b><button data-rwidth="1">+</button></div>
         </div>
         <button class="rdr-sheet-close" id="rdrCfgClose">Готово</button>
@@ -541,8 +541,8 @@
       <div class="rdr-sheet-inner">
         <div class="rdr-sheet-grab"></div>
         <div class="rdr-bm-tabs">
-          <button class="on" data-bmtab="toc">Зміст</button>
-          <button data-bmtab="marks">Закладки</button>
+          <button class="on" data-bmtab="toc" data-i18n="st.contents">Зміст</button>
+          <button data-bmtab="marks" data-i18n="st.bookmarks">Закладки</button>
         </div>
         <div class="rdr-bm-list" id="rdrTocList"></div>
         <div class="rdr-bm-list" id="rdrMarksList" style="display:none"></div>
@@ -555,14 +555,14 @@
 
   <section class="screen" id="scr-goals">
     <div class="top">
-      <div class="brand"><div class="logo">🎯</div><div><h1>План на рік</h1><span id="goalsSub">стратегія</span></div></div>
+      <div class="brand"><div class="logo">🎯</div><div><h1 data-i18n="st.year_plan">План на рік</h1><span id="goalsSub">стратегія</span></div></div>
     </div>
     <div id="goalsBody"></div>
   </section>
 
   <section class="screen" id="scr-projects">
     <div class="top">
-      <div class="brand"><div class="logo">🚀</div><div><h1>Проєкти</h1><span id="projectsSub">робота · твої проєкти</span></div></div>
+      <div class="brand"><div class="logo">🚀</div><div><h1 data-i18n="st.projects">Проєкти</h1><span id="projectsSub">робота · твої проєкти</span></div></div>
     </div>
     <div id="projectsBody"></div>
   </section>
@@ -570,7 +570,7 @@
   <section class="screen" id="scr-finance">
     <button class="back" id="finBack" style="--c:var(--fin)">‹ Огляд</button>
     <div class="top">
-      <div class="brand"><div class="logo">💰</div><div><h1>Фінанси</h1><span id="finSub">фінансовий центр</span></div></div>
+      <div class="brand"><div class="logo">💰</div><div><h1 data-i18n="st.finance">Фінанси</h1><span id="finSub">фінансовий центр</span></div></div>
     </div>
     <div id="financeBody"></div>
   </section>
@@ -599,18 +599,18 @@
 
     <div class="nyc-hero" id="nycHero">
       <div class="nyc-clock">
-        <div class="nyc-cell"><b id="nyD">0</b><span>днів</span></div>
-        <div class="nyc-cell"><b id="nyH">00</b><span>год</span></div>
-        <div class="nyc-cell"><b id="nyM">00</b><span>хв</span></div>
-        <div class="nyc-cell"><b id="nyS">00</b><span>сек</span></div>
+        <div class="nyc-cell"><b id="nyD">0</b><span data-i18n="st.days">днів</span></div>
+        <div class="nyc-cell"><b id="nyH">00</b><span data-i18n="st.hr">год</span></div>
+        <div class="nyc-cell"><b id="nyM">00</b><span data-i18n="st.min">хв</span></div>
+        <div class="nyc-cell"><b id="nyS">00</b><span data-i18n="st.sec">сек</span></div>
       </div>
       <div class="nyc-passed"><b id="nyDone">0</b> днів минуло · <b id="nyLeft">0</b> лишилось</div>
     </div>
 
     <div class="nyc-seg">
-      <button class="on" data-nycview="grid">Календар</button>
-      <button data-nycview="bar">Прогрес</button>
-      <button data-nycview="list">Список</button>
+      <button class="on" data-nycview="grid" data-i18n="st.calendar">Календар</button>
+      <button data-nycview="bar" data-i18n="st.progress">Прогрес</button>
+      <button data-nycview="list" data-i18n="st.list">Список</button>
     </div>
 
     <div id="nycView"></div>
@@ -624,9 +624,9 @@
     </div>
 
     <div class="dia-tabs" id="diaTabs" role="tablist" data-i18n-skip="1">
-      <button class="dia-tab on" data-diatab="write" role="tab">Запис</button>
-      <button class="dia-tab" data-diatab="view" role="tab">Огляд</button>
-      <button class="dia-tab" data-diatab="books" role="tab">Щоденники</button>
+      <button class="dia-tab on" data-diatab="write" role="tab" data-i18n="st.entry">Запис</button>
+      <button class="dia-tab" data-diatab="view" role="tab" data-i18n="st.overview">Огляд</button>
+      <button class="dia-tab" data-diatab="books" role="tab" data-i18n="st.diaries">Щоденники</button>
     </div>
 
     <!-- ── вкладка «Запис» ── -->
@@ -638,7 +638,7 @@
         <div class="dia-date" id="diaTodayDate"></div>
         <div class="dia-q" id="diaQ" data-i18n-skip="1"></div>
         <button class="dia-qnext" id="diaQNext" type="button">інше питання</button>
-        <label class="sr-only" for="diaInput">Запис за день</label>
+        <label class="sr-only" for="diaInput" data-i18n="st.entry_for_the_day">Запис за день</label>
         <textarea class="dia-input" id="diaInput" rows="6" placeholder="Як минув день? Що вдалось, що зачепило…"></textarea>
         <div class="dia-audio" id="diaAudioRow" style="display:none"></div>
         <div class="dia-mood" id="diaMoodRow" role="group" aria-label="Настрій дня"></div>
@@ -654,7 +654,7 @@
       <div id="diaDayBooks"></div>
       <div id="diaYearAgo"></div>
 
-      <div class="dia-list-head">Попередні дні</div>
+      <div class="dia-list-head" data-i18n="st.previous_days">Попередні дні</div>
       <div class="dia-list" id="diaList"></div>
     </div>
 
@@ -682,7 +682,7 @@
         <div class="dia-ai-out" id="diaWeekOut" style="display:none"></div>
         <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">Повний аналіз тижня</button>
       </div>
-      <div class="dia-list-head">Минулі тижні</div>
+      <div class="dia-list-head" data-i18n="st.past_weeks">Минулі тижні</div>
       <div class="dia-weeks-list" id="diaWeeksList"></div>
     </div>
 
@@ -711,7 +711,7 @@
         </div>
         <div class="dia-bk-months" id="diaBookMonths"></div>
         <div class="dia-today">
-          <label class="sr-only" for="diaBookInput">Новий запис у щоденник</label>
+          <label class="sr-only" for="diaBookInput" data-i18n="st.new_diary_entry">Новий запис у щоденник</label>
           <textarea class="dia-input" id="diaBookInput" rows="3" placeholder="Новий запис…"></textarea>
           <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
             <button class="dia-ai-btn" id="diaBookAdd" style="margin:0;flex:1">Додати запис</button>
@@ -737,8 +737,8 @@
       <div class="pg-top-sp"></div>
       <button class="pgb-more" id="pgMoreBtn" title="Ще дії" aria-label="Ще дії з документом">⋯</button>
       <div class="pg-theme" id="pgTheme">
-        <button data-pgtheme="ink" class="on" title="Темна">◑</button>
-        <button data-pgtheme="paper" title="Світла">◐</button>
+        <button data-pgtheme="ink" class="on" title="Темна" data-i18n-attr="title:st.dark">◑</button>
+        <button data-pgtheme="paper" title="Світла" data-i18n-attr="title:st.light">◐</button>
         <button class="pg-widebtn" id="pgUndoBtn" title="Скасувати (Ctrl+Z)" disabled>↶</button>
         <button class="pg-widebtn" id="pgShowHiddenBtn" title="Показати сховані умовою блоки">◐</button>
         <button class="pg-widebtn pg-micbtn" id="pgMicBtn" title="Диктувати в блок" aria-label="Диктувати в блок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
@@ -761,9 +761,9 @@
         <div class="pgc-lines" id="pgcLines" role="group" aria-label="Чернетка: кожен рядок стане окремим блоком"></div>
         <div class="pgc-bar">
           <div class="pgc-modes" id="pgcModes" role="group" aria-label="Тип рядка">
-            <button type="button" data-pgcmode="note" aria-label="Текст" title="Текст"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg></button>
-            <button type="button" data-pgcmode="task" aria-label="Завдання" title="Завдання"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button>
-            <button type="button" data-pgcmode="bullet" aria-label="Список" title="Список"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/></svg></button>
+            <button type="button" data-pgcmode="note" aria-label="Текст" title="Текст" data-i18n-attr="title:st.text;aria-label:st.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg></button>
+            <button type="button" data-pgcmode="task" aria-label="Завдання" title="Завдання" data-i18n-attr="title:st.task;aria-label:st.task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button>
+            <button type="button" data-pgcmode="bullet" aria-label="Список" title="Список" data-i18n-attr="title:st.list;aria-label:st.list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/></svg></button>
           </div>
           <span class="pgc-count" id="pgcCount" aria-live="polite"></span>
           <button type="button" class="pgc-send" id="pgcSend" aria-label="Відправити все в документ" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -787,18 +787,18 @@
   <section class="screen" id="scr-yplan"><div id="ypBody"></div></section>
   <section class="screen" id="scr-more">
     <div class="more-head">
-      <h1>Налаштування</h1>
-      <p>вигляд, дані, приватність і решта</p>
+      <h1 data-i18n="st.settings">Налаштування</h1>
+      <p data-i18n="st.look_data_privacy_and_the_re">вигляд, дані, приватність і решта</p>
     </div>
     <!-- пошук налаштувань (оболонка, етап 2, 28.11.2026): фільтр у 29-more-screen.js, слова — Core.prefs -->
     <label class="more-search" for="moreSearchIn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <span class="sr-only">Пошук налаштувань</span>
-      <input id="moreSearchIn" type="search" placeholder="Пошук" autocomplete="off" enterkeyhint="search">
+      <span class="sr-only" data-i18n="st.search_settings">Пошук налаштувань</span>
+      <input id="moreSearchIn" type="search" placeholder="Пошук" data-i18n-attr="placeholder:ms.search" autocomplete="off" enterkeyhint="search">
     </label>
-    <p class="more-search-empty" id="moreSearchEmpty" hidden>Нічого не знайдено</p>
+    <p class="more-search-empty" id="moreSearchEmpty" hidden data-i18n="ms.nothing">Нічого не знайдено</p>
     <!-- список розділів ліворуч — лише на комп'ютері (29-more-screen.js, renderMoreIndex) -->
-    <nav class="more-index" id="moreIndex" aria-label="Розділи"></nav>
+    <nav class="more-index" id="moreIndex" aria-label="Розділи" data-i18n-attr="aria-label:aic.sections"></nav>
     <!-- три блоки розкладаються в один список розділів через data-sec (22-more-screen.css) -->
     <div id="accountCard"></div>
     <div id="settingsCard"></div>
@@ -812,12 +812,12 @@
   <div class="modal-in" id="modalIn">
     <div class="grip"></div>
     <div class="mhead"><div class="av" id="mAv"></div><div><div class="nm" id="mName"></div><div class="st" id="mKind"></div></div></div>
-    <div class="bigbal" id="mBal"><div class="lab">Поточний залишок</div><div class="val" id="mVal">0 ₴</div><div class="desc" id="mDesc"></div></div>
+    <div class="bigbal" id="mBal"><div class="lab" data-i18n="st.current_balance">Поточний залишок</div><div class="val" id="mVal">0 ₴</div><div class="desc" id="mDesc"></div></div>
     <button class="debt-rate" id="mRate"></button>
     <div class="ops"><button class="pay" id="opPay"></button><button class="more" id="opMore"></button></div>
     <div class="prompt hidden" id="prompt"><div class="pt" id="pTitle"></div><div class="pr">
       <input id="pAmount" type="number" inputmode="decimal" placeholder="Сума" min="0" step="0.01"><button class="ok" id="pOk">Готово</button></div></div>
-    <div class="hlab">Історія операцій</div>
+    <div class="hlab" data-i18n="st.transaction_history">Історія операцій</div>
     <div id="mHist"></div>
   </div>
 </div>
@@ -826,13 +826,13 @@
 <div class="qcap-ov" id="qcapOv">
   <div class="qcap-in">
     <div class="qcap-grip"></div>
-    <div class="qcap-h">⚡ Швидка думка</div>
+    <div class="qcap-h" data-i18n="st.quick_thought">⚡ Швидка думка</div>
     <textarea class="qcap-ta" id="qcapTa" placeholder="Запиши, поки не забув… (потрапить у «Вхідні»)"></textarea>
     <div class="qcap-row">
       <button class="qcap-cancel" id="qcapCancel">Скасувати</button>
       <button class="qcap-save" id="qcapSave">Зберегти у Вхідні</button>
     </div>
-    <div class="qcap-hint">⌘/Ctrl + Enter — зберегти</div>
+    <div class="qcap-hint" data-i18n="st.ctrl_enter_save">⌘/Ctrl + Enter — зберегти</div>
   </div>
 </div>
 

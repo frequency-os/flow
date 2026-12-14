@@ -10,16 +10,16 @@
        Режим Lite/Pro переїхав у розділ «Вигляд» (renderSettingsCard). */
     /* Lite ховає «Огляд» з панелі — сюди ведуть двері до решти */
     const LITE_DOORS=[
-      {k:'home',   ic:'folder',  c:'blue',   t:'Папки й чати',  d:'Огляд: усі папки, чати й Вхідні'},
-      {k:'diary',  ic:'book',    c:'violet', t:'Щоденник',      d:'записи дня й зошити'},
-      {k:'wishes', ic:'compass', c:'amber',  t:'Карта бажань',  d:'бажання, колаж і ранковий ритуал'},
+      {k:'home',   ic:'folder',  c:'blue',   t:'ms.d.home.t',  d:'ms.d.home.d'},
+      {k:'diary',  ic:'book',    c:'violet', t:'nav.diary',      d:'ms.d.diary.d'},
+      {k:'wishes', ic:'compass', c:'amber',  t:'nav.wishes',  d:'ms.d.wishes.d'},
     ];
     const ico=(n,c)=>(window.stgIco?window.stgIco(n,c):'');
     const chev=()=>'<span class="mr-chev">'+(window.stgSvg?window.stgSvg('chev'):'›')+'</span>';
     function rowHTML(m){
       const pill=m.pill?`<span class="mr-pill">${m.pill}</span>`:'';
       return `<button class="mr-row" data-mh="${m.k}">${ico(m.ic,m.c)}
-        <span class="mr-tx"><b>${m.t}</b><small>${m.d}</small></span>${pill}${chev()}</button>`;
+        <span class="mr-tx"><b>${i18n.t(m.t)}</b><small>${i18n.t(m.d)}</small></span>${pill}${chev()}</button>`;
     }
     function renderMore(){
       const host=document.getElementById('moreHybrid'); if(!host) return;
@@ -27,7 +27,7 @@
       // «Інструменти» з «Ще» прибрано (15.11.2026, варіант A): Швидкий запис — «＋», Фокус і «План на рік» — Планер, Вхідні — Чати
       host.innerHTML=
         (_m==='lite'
-          ? `<div class="mr-sl" data-sec="lite">Решта Frequency</div>
+          ? `<div class="mr-sl" data-sec="lite">${i18n.t('ms.rest')}</div>
              <div class="mr-grp" data-sec="lite">${LITE_DOORS.map(rowHTML).join('')}</div>`
           : '');
       // розділ «Розробка» (Апгрейд, Місто дня, Ядро) прибрано 22.11.2026
@@ -41,18 +41,18 @@
        екрані, вирішує атрибут data-msec на #scr-more (22-more-screen.css).
        «Інструменти» на комп'ютері стоять завжди — це дії, а не налаштування. */
     /* «Мої години на цілі» (79-capacity.js): підпис рядка і шторка з числами на кожен день */
-    const CAP_D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-    function capSub(){ const n=window.Capacity&&window.Capacity.norm(); return n?CAP_D.map((d,i)=>d+' '+n[i]).join(' · ')+' год':'не задано — планер не рахує перевантаження'; }
+    const capD=()=>i18n.weekdays('short');   // Пн…Нд / Mon…Sun
+    function capSub(){ const n=window.Capacity&&window.Capacity.norm(); return n?capD().map((d,i)=>d+' '+n[i]).join(' · ')+' '+i18n.t('ms.hrs'):i18n.t('ms.capUnset'); }
     function capSheet(){
       const C=window.Capacity; if(!C||typeof jnOverlay!=='function') return;
       let cur=C.norm()||[0,0,0,0,0,0,0];
-      jnOverlay(`<div class="jn-ed-h"><b>Мої години на цілі</b><button data-jnx aria-label="Закрити">✕</button></div>
-        <small class="dy-fm-sub">Скільки годин на день ти реально можеш віддати цілям. Планер порівнює це з блоками, привʼязаними до цілі.</small>
+      jnOverlay(`<div class="jn-ed-h"><b>${i18n.t('ms.capT')}</b><button data-jnx aria-label="${i18n.t('ms.close')}">✕</button></div>
+        <small class="dy-fm-sub">${i18n.t('ms.capHint')}</small>
         <div class="cap-grid" id="capGrid"></div>
-        <div class="cap-pre"><button class="jn-btn" data-cp="5,5,5,5,5,3,2">5 · 3 · 2</button><button class="jn-btn" data-cp="3,3,3,3,3,2,1">3 · 2 · 1</button><button class="jn-btn" data-cp="clear">Очистити</button></div>
-        <div class="jn-ed-foot"><button class="jn-btn jn-primary" data-cpok>Зберегти</button></div>`, ov=>{
-        const draw=()=>{ ov.querySelector('#capGrid').innerHTML=CAP_D.map((d,i)=>`<div class="cap-c"><small>${d}</small>
-          <button data-ci="${i}" data-cd="1" aria-label="${d}: більше">+</button><b>${cur[i]}</b><button data-ci="${i}" data-cd="-1" aria-label="${d}: менше">−</button></div>`).join('');
+        <div class="cap-pre"><button class="jn-btn" data-cp="5,5,5,5,5,3,2">5 · 3 · 2</button><button class="jn-btn" data-cp="3,3,3,3,3,2,1">3 · 2 · 1</button><button class="jn-btn" data-cp="clear">${i18n.t('ms.clear')}</button></div>
+        <div class="jn-ed-foot"><button class="jn-btn jn-primary" data-cpok>${i18n.t('common.save')}</button></div>`, ov=>{
+        const draw=()=>{ ov.querySelector('#capGrid').innerHTML=capD().map((d,i)=>`<div class="cap-c"><small>${d}</small>
+          <button data-ci="${i}" data-cd="1" aria-label="${d}: ${i18n.t('ms.more')}">+</button><b>${cur[i]}</b><button data-ci="${i}" data-cd="-1" aria-label="${d}: ${i18n.t('ms.less')}">−</button></div>`).join('');
           ov.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ci; cur[i]=Math.max(0,Math.min(12,cur[i]+(+b.dataset.cd)*0.5)); draw(); }); };
         draw();
         ov.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ cur=b.dataset.cp==='clear'?[0,0,0,0,0,0,0]:b.dataset.cp.split(',').map(Number); draw(); });
@@ -62,16 +62,17 @@
       });
     }
     try{ window.openCapacitySheet=capSheet; }catch(_){}
-    const MSEC=[['profile','Профіль'],['look','Вигляд'],['blocks','Блоки'],['day','Мій день'],['data','Дані і приватність'],
-      ['about','Про застосунок'],['adv','Розширені'],['lite','Решта Frequency']];
+    const MSEC=[['profile','nav.profile'],['look','set.look'],['blocks','ms.sBlocks'],['day','ms.sDay'],['data','ms.sData'],
+['about','ms.sAbout'],['adv','ms.sAdv'],['lite','ms.rest']];   // ключі перекладу
     function moreIsWide(){ try{ return window.matchMedia('(min-width:1024px)').matches; }catch(_){ return false; } }
+    i18n.onChange(()=>{ try{ renderMore(); }catch(_){} try{ renderAccount(); }catch(_){} });   // мову змінили — розділи й картку акаунта перемальовуємо
     function renderMoreIndex(){
       const ix=document.getElementById('moreIndex'), scr=document.getElementById('scr-more'); if(!ix||!scr) return;
       const present=MSEC.filter(([k])=>scr.querySelector('.mr-grp[data-sec="'+k+'"]'));
       if(!present.some(([k])=>k===scr.dataset.msec)) scr.dataset.msec='profile';
       const cur=scr.dataset.msec;
-      ix.innerHTML=present.map(([k,l])=>`<button class="mi${k===cur?' on':''}${k==='danger'?' red':''}" data-msec="${k}"${k===cur?' aria-current="true"':''}>${l}</button>`).join('');
-      ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.dataset.msec));
+      ix.innerHTML=present.map(([k,l])=>`<button class="mi${k===cur?' on':''}${k==='danger'?' red':''}" data-msec="${k}"${k===cur?' aria-current="true"':''}>${i18n.t(l)}</button>`).join('');
+ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.dataset.msec));
     }
     function moreShowSection(k, scroll){
       const scr=document.getElementById('scr-more'); if(!scr) return;
@@ -170,16 +171,16 @@
     }
     function syncLabel(st){
       const gUser=(window.sbUser && window.sbUser())||null;
-      const cloudTxt = window.FLOW_NATIVE ? 'збережено на цьому пристрої' : (gUser ? 'хмара Google · всі пристрої' : 'лише на цьому пристрої · увійди для хмари');
-      if(st==='syncing') return ['syncing','Синхронізація…','дані вирівнюються між пристроями'];
-      if(st==='synced')  return ['synced','Синхронізовано',cloudTxt];
+      const cloudTxt = window.FLOW_NATIVE ? i18n.t('ms.cloudNative') : (gUser ? i18n.t('ms.cloudG') : i18n.t('ms.cloudNone'));
+      if(st==='syncing') return ['syncing',i18n.t('ms.syncing'),i18n.t('ms.syncingSub')];
+      if(st==='synced')  return ['synced',i18n.t('ms.synced'),cloudTxt];
       if(st==='error'){
         if(window.__flowSync && window.__flowSync.quota)
-          return ['error','Пам\u2019ять заповнена','локальна копія відстає · хмара зберігає дані'];
-        return ['error','Помилка синхрону','перевір зʼєднання'];
+          return ['error',i18n.t('ms.memFull'),i18n.t('ms.memFullSub')];
+        return ['error',i18n.t('ms.syncErr'),i18n.t('ms.syncErrSub')];
       }
-      if(st==='local-big') return ['error','Завелике для хмари','частина даних (фото) лише тут'];
-      return ['idle','Локально','зміни збережено на цьому пристрої'];
+      if(st==='local-big') return ['error',i18n.t('ms.tooBig'),i18n.t('ms.tooBigSub')];
+      return ['idle',i18n.t('ms.local'),i18n.t('ms.localSub')];
     }
 
     /* ── індикатор пам'яті ──
@@ -195,19 +196,19 @@
       try{ if(navigator.storage && navigator.storage.estimate){ const e=await navigator.storage.estimate(); usage=e.usage||0; quota=e.quota||0; } }catch(_){}
       return { lsBytes, lsCap, idbBytes:Math.max(0, usage-lsBytes), quota };
     }
-    function fmtMem(b){ return b>=1048576 ? (b/1048576).toFixed(1)+' МБ' : Math.max(1,Math.round(b/1024))+' КБ'; }
+    function fmtMem(b){ return b>=1048576 ? (b/1048576).toFixed(1)+' '+i18n.t('ms.mb') : Math.max(1,Math.round(b/1024))+' '+i18n.t('ms.kb'); }
     async function fillMemRow(host){
       try{
         const el=host&&host.querySelector('[data-acc-mem] .acc-mem-body'); if(!el) return;
         const s=await flowStorageInfo();
         const pct=Math.min(100, Math.round(s.lsBytes/s.lsCap*100));
         const col=pct>=85?'var(--owe,#ff5a5f)':pct>=65?'var(--fin,#f0b429)':'var(--hab,#34c77b)';
-        const idbTxt=s.quota?(fmtMem(s.idbBytes)+' · вільно ще '+fmtMem(Math.max(0,s.quota-s.idbBytes-s.lsBytes))):fmtMem(s.idbBytes);
+        const idbTxt=s.quota?(fmtMem(s.idbBytes)+' · '+i18n.t('ms.freeLeft')+' '+fmtMem(Math.max(0,s.quota-s.idbBytes-s.lsBytes))):fmtMem(s.idbBytes);
         el.innerHTML=
-          '<div class="acc-rsub">Швидка памʼять (дані): <b style="color:var(--text)">'+fmtMem(s.lsBytes)+'</b> з ~'+fmtMem(s.lsCap)+'</div>'
+          '<div class="acc-rsub">'+i18n.t('ms.fastMem')+' <b style="color:var(--text)">'+fmtMem(s.lsBytes)+'</b> '+i18n.t('ms.of')+' ~'+fmtMem(s.lsCap)+'</div>'
           +'<div style="height:6px;border-radius:99px;background:var(--field);overflow:hidden;margin:6px 0 2px"><i style="display:block;height:100%;width:'+pct+'%;background:'+col+';border-radius:99px"></i></div>'
-          +'<div class="acc-rsub" style="margin-top:5px">Фото й книги (окремо): '+idbTxt+'</div>'
-          +(pct>=85?'<div class="acc-rsub" style="color:var(--owe,#ff5a5f);margin-top:4px">Майже повна — зроби експорт і почисти старі фото чи дані.</div>':'');
+          +'<div class="acc-rsub" style="margin-top:5px">'+i18n.t('ms.photosBooks')+' '+idbTxt+'</div>'
+          +(pct>=85?'<div class="acc-rsub" style="color:var(--owe,#ff5a5f);margin-top:4px">'+i18n.t('ms.almostFull')+'</div>':'');
       }catch(_){}
     }
 
@@ -223,9 +224,9 @@
          після її вирізання 05.09 (0548bd7) він завжди false, і кнопка не зʼявлялась ніколи.
          Умова — з нічної гілки night/sync-settings (6e11f3a); стереже сценарій S1.btn у npm run test:sync. */
       const canSync = !!gUser && !window.FLOW_NATIVE && !window.__flowForeign && !checking;
-      const name=checking?'Перевіряємо…'
-        :(gUser?((gUser.user_metadata&&gUser.user_metadata.full_name)||gUser.email||'Google'):'Гість');
-      const sub=checking?'':(gUser?(gUser.email||'Google'):'без входу · дані лише тут');
+      const name=checking?i18n.t('ms.checking')
+  :(gUser?((gUser.user_metadata&&gUser.user_metadata.full_name)||gUser.email||'Google'):i18n.t('prof.guest'));
+      const sub=checking?'':(gUser?(gUser.email||'Google'):i18n.t('ms.noLogin'));
       const gPic=gUser&&gUser.user_metadata&&gUser.user_metadata.avatar_url;
       const av=checking?'⏳':(customAvatar?`<img src="${safeImgA(customAvatar)}" alt="">`
         :(gUser&&gPic?`<img src="${safeImgA(gPic)}" alt="">`:(name||'F').trim().charAt(0).toUpperCase()));
@@ -233,32 +234,32 @@
       const loggedIn=!!gUser;
 
       // рядок «Вхід»: показує поточний стан; якщо не увійдено — тап розкриває варіанти
-      const loginSub=checking?'Перевіряємо сесію…'
+      const loginSub=checking?i18n.t('ms.checkingSession')
         :gUser?('Google · '+(gUser.email||''))
-        :window.__flowForeign?'Тут дані іншого акаунта · синк вимкнено'
-        :'Не увійдено · дані лише на цьому пристрої';
+        :window.__flowForeign?i18n.t('ms.foreign')
+:i18n.t('ms.notSigned');
       const loginIco=checking?ico('sync','slate'):(gUser?ico('user','blue'):ico('key','blue'));
       // «Вийти» доступне лише коли є Google-сесія
       const loginAction=gUser
-        ? `<button class="acc-row-out" data-acc-out>Вийти</button>`
+        ? `<button class="acc-row-out" data-acc-out>${i18n.t('ms.signOut')}</button>`
         : `<span class="acc-chev">›</span>`;
       const loginExpand=(!loggedIn && !window.FLOW_NATIVE && !checking) ? `
         <div class="acc-expand" data-acc-login-expand hidden>
-          <button class="acc-mini gg" data-acc-google>Увійти через Google</button>
+          <button class="acc-mini gg" data-acc-google>${i18n.t('ms.signInG')}</button>
         </div>` : '';
 
-      const bkStats=(()=>{const s=window.flowBackup?window.flowBackup.stats():{keys:0,bytes:0};return s.keys+' записів · '+(s.bytes>1024?(s.bytes/1024).toFixed(0)+' КБ':s.bytes+' Б');})();
+      const bkStats=(()=>{const s=window.flowBackup?window.flowBackup.stats():{keys:0,bytes:0};return i18n.t('ms.bkStats',{n:s.keys,v:(s.bytes>1024?(s.bytes/1024).toFixed(0)+' '+i18n.t('ms.kb'):s.bytes+' '+i18n.t('ms.b'))});})();
       const avHintTxt=customAvatar
-        ? 'Власна іконка встановлена — можна замінити.'
-        : 'Не обов’язково: можна додати власну іконку профілю, або лишити фото з Google чи літеру імені.';
-      const avHint=`<p class="acc-hint acc-hint-av">${avHintTxt}${customAvatar?' <button class="acc-mini-link" data-acc-av-remove>прибрати</button>':''}</p>`;
+        ? i18n.t('ms.avSet')
+: i18n.t('ms.avHint');
+      const avHint=`<p class="acc-hint acc-hint-av">${avHintTxt}${customAvatar?' <button class="acc-mini-link" data-acc-av-remove>'+i18n.t('ms.remove')+'</button>':''}</p>`;
       // журнал помилок (01-crash-screen.js): на телефоні нема консолі — тут видно, що падало
       const errs=(window.flowErrLog&&window.flowErrLog.list())||[];
       const errWhen=t=>(window.flowErrLog?window.flowErrLog.when(t):String(t));
-      const errSub=errs.length?(errs.length+' записів · остання '+errWhen(errs[errs.length-1].t)):'порожньо — помилок не було';
+      const errSub=errs.length?i18n.t('ms.errSub',{n:errs.length,w:errWhen(errs[errs.length-1].t)}):i18n.t('ms.errEmpty');
       const errList=errs.length
         ? errs.slice(-20).reverse().map(e=>`<div class="acc-errlog-i"><b>${escA(errWhen(e.t))}${e.n>1?' ×'+e.n:''}</b> ${escA(e.msg)}${e.src||e.line?` <span>@ ${escA(e.src||'?')}:${+e.line||0}</span>`:''}</div>`).join('')
-        : '<div class="acc-errlog-i">Поки порожньо.</div>';
+        : '<div class="acc-errlog-i">'+i18n.t('ms.emptyYet')+'</div>';
 
       /* Розділи профілю. Усе лежить в одному #accountCard, бо обробники нижче
          шукають свої елементи саме тут (host.querySelector). Порядок на екрані
@@ -275,132 +276,132 @@
               <div class="acc-hname">${escA(name)}</div>
               <div class="acc-hsub"><span class="acc-dot ${cls}"></span>${escA(txt)}</div>
             </div>
-            ${canSync?`<button class="acc-refresh" data-acc-sync aria-label="Синхронізувати">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
+            ${canSync?`<button class="acc-refresh" data-acc-sync aria-label="${i18n.t('ms.syncNow')}">${window.stgSvg?window.stgSvg('sync'):'↻'}</button>`:''}
           </div>
           <input type="file" accept="image/*" data-acc-av-file style="display:none">
           ${avHint}
           ${window.FLOW_NATIVE ? '' : `
           <div class="acc-row" data-acc-login-row>
             ${loginIco}
-            <div class="acc-rtext"><div class="acc-rtitle">${loggedIn?'Вхід':'Увійти'}</div><div class="acc-rsub">${escA(loginSub)}</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t(loggedIn?'ms.login':'ms.signIn')}</div><div class="acc-rsub">${escA(loginSub)}</div></div>
             ${loginAction}
           </div>
           ${loginExpand}`}
         </div>
         <!-- Налаштування, варіант A (15.11.2026): Профіль · Вигляд · Мій день · Дані і приватність · Про застосунок · Розширені -->
-        <div class="mr-sl" data-sec="blocks">Блоки</div>
+        <div class="mr-sl" data-sec="blocks">${i18n.t('ms.sBlocks')}</div>
         <div class="mr-grp" data-sec="blocks">
           <div class="acc-row" data-acc-store role="button" tabindex="0">
             ${ico('mode','violet')}
-            <div class="acc-rtext"><div class="acc-rtitle">Магазин блоків</div><div class="acc-rsub">що є в меню «＋ Блок»: календар, відлік, таблиця, гроші…</div></div>
-            ${(typeof window.bsNewCount==='function'&&window.bsNewCount())?`<span class="bs-badge">${window.bsNewCount()} нове</span>`:''}${chev()}
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.shop')}</div><div class="acc-rsub">${i18n.t('ms.shopSub')}</div></div>
+            ${(typeof window.bsNewCount==='function'&&window.bsNewCount())?`<span class="bs-badge">${i18n.t('ms.newBadge',{n:window.bsNewCount()})}</span>`:''}${chev()}
           </div>
           <div class="acc-row" data-acc-oldblk role="button" tabindex="0">
             ${ico('backup','violet')}
-            <div class="acc-rtext"><div class="acc-rtitle">Старі блоки в папках</div><div class="acc-rsub">що лишилось із давніх версій і де лежить — лише перегляд</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.oldBlocks')}</div><div class="acc-rsub">${i18n.t('ms.oldBlocksSub')}</div></div>
             ${chev()}
           </div>
         </div>
-        <div class="mr-sl" data-sec="day">Мій день</div>
+        <div class="mr-sl" data-sec="day">${i18n.t('ms.sDay')}</div>
         <div class="mr-grp" data-sec="day">
           <div class="acc-row" data-acc-dayrange role="button" tabindex="0">
             ${ico('timer','amber')}
-            <div class="acc-rtext"><div class="acc-rtitle">День з … до …</div><div class="acc-rsub">коли починається й закінчується твій день у Планері</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.dayRange')}</div><div class="acc-rsub">${i18n.t('ms.dayRangeSub')}</div></div>
             ${chev()}
           </div>
           <div class="acc-row" data-acc-capacity role="button" tabindex="0">
             ${ico('timer','violet')}
-            <div class="acc-rtext"><div class="acc-rtitle">Мої години на цілі</div><div class="acc-rsub">${escA(capSub())}</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.capT')}</div><div class="acc-rsub">${escA(capSub())}</div></div>
             ${chev()}
           </div>
           <div class="acc-row" data-acc-cur role="button" tabindex="0">
             ${ico('backup','green')}
-            <div class="acc-rtext"><div class="acc-rtitle">Головна валюта</div><div class="acc-rsub">${escA(curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur()))} ${curLocked()?' · зафіксована':' · у ній Гаманець, віджети, призи, План'}</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.mainCur')}</div><div class="acc-rsub">${escA(curSym()+' '+((CUR_LIST[mainCur()]||{}).n||mainCur()))} ${i18n.t(curLocked()?'ms.curLocked':'ms.curFree')}</div></div>
             ${chev()}
           </div>
         </div>
-        <div class="mr-sl" data-sec="data">Дані і приватність</div>
+        <div class="mr-sl" data-sec="data">${i18n.t('ms.sData')}</div>
         <div class="mr-grp" data-sec="data">
           <div class="acc-row" data-acc-backup-row>
             ${ico('backup','blue')}
-            <div class="acc-rtext"><div class="acc-rtitle">Бекап і відновлення</div><div class="acc-rsub">${bkStats}</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.backup')}</div><div class="acc-rsub">${bkStats}</div></div>
             ${chev()}
           </div>
           <div class="acc-expand" data-acc-backup-expand hidden>
-            <button class="acc-mini" data-acc-export>Експорт у файл</button>
-            <button class="acc-mini" data-acc-export-ph>Повний бекап з фото</button>
-            <button class="acc-mini" data-acc-import>Імпорт з файлу</button>
+            <button class="acc-mini" data-acc-export>${i18n.t('ms.export')}</button>
+            <button class="acc-mini" data-acc-export-ph>${i18n.t('ms.exportPh')}</button>
+            <button class="acc-mini" data-acc-import>${i18n.t('ms.import')}</button>
             <input type="file" accept="application/json,.json,application/zip,.zip" data-acc-file style="display:none">
-            <p class="acc-hint" data-acc-ph-count>Фото: рахую…</p>
-            <p class="acc-hint">«Експорт» — лише дані, файл малий. «Повний бекап з фото» — zip, де кожне фото окремим файлом: і з цього пристрою, і ті, що поки лежать лише в хмарі (їх бекап спершу докачає). Книжки з читалки в бекап не входять — їх треба буде завантажити знову. Імпорт спершу покаже, що саме відновиться, і лише тоді перезапише дані (попередній стан збережеться автоматично).</p>
+            <p class="acc-hint" data-acc-ph-count>${i18n.t('ms.phCount')}</p>
+            <p class="acc-hint">${i18n.t('ms.backupHint')}</p>
           </div>
           <div class="acc-row" data-acc-aipriv role="button" tabindex="0">
             ${ico('lock','green')}
-            <div class="acc-rtext"><div class="acc-rtitle">AI і приватність</div><div class="acc-rsub">що бачить AI · згода · закриті розділи</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.aiPriv')}</div><div class="acc-rsub">${i18n.t('ms.aiPrivSub')}</div></div>
             ${chev()}
           </div>
           <div class="acc-row acc-zero" data-acc-reset-row role="button" tabindex="0">
             ${ico('reset','red')}
-            <div class="acc-rtext"><div class="acc-rtitle">Почати з нуля…</div><div class="acc-rsub">фінанси, гра, цей пристрій чи весь акаунт — вибираєш, що саме</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.reset')}</div><div class="acc-rsub">${i18n.t('ms.resetSub')}</div></div>
             ${chev()}
           </div>
           <div class="acc-expand acc-zero-list" data-acc-reset-expand hidden>
             <div class="acc-row" data-acc-finreset role="button" tabindex="0">
             ${ico('reset','red')}
-            <div class="acc-rtext"><div class="acc-rtitle">Почати фінанси з нуля</div><div class="acc-rsub">стерти операції, конверти, План і цілі місяця — місії, Журнал, папки, борги й години Роботи лишаються</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.finReset')}</div><div class="acc-rsub">${i18n.t('ms.finResetSub')}</div></div>
             ${chev()}
             </div>
             <div class="acc-row" data-acc-gamereset role="button" tabindex="0">
               ${ico('mode','violet')}
-              <div class="acc-rtext"><div class="acc-rtitle">Гра: старт і герой</div><div class="acc-rsub">пройти старт ще раз або скинути імʼя й клас героя — історія днів лишається</div></div>
+              <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.game')}</div><div class="acc-rsub">${i18n.t('ms.gameSub')}</div></div>
               ${chev()}
             </div>
-            <button class="acc-mini" data-acc-reset-device>Скинути цей пристрій</button>
-            <button class="acc-mini dng" data-acc-reset-data>Видалити всі мої дані</button>
-            <button class="acc-mini dng" data-acc-reset-all>Стерти все з акаунта</button>
-            <p class="acc-hint">«Скинути пристрій» чистить лише цю копію — з входом в акаунт дані повернуться з хмари. «Видалити всі мої дані» стирає папки, цілі, щоденник, гроші, чати й фото тут, у хмарі й на інших пристроях, але ти лишаєшся в акаунті: вхід, конектор Claude, згода на AI, тема й мова залишаються. «Стерти все» видаляє і хмару, і вхід: повний нуль, як після першого встановлення. Перед кожною з цих дій бекап автоматично збережеться у файл. «Скинути пристрій» кладе в нього фото з цього пристрою (решта лишається в хмарі). «Видалити всі мої дані» і «Стерти все» спершу докачують у файл і фото, що є лише в хмарі, — і нічого не стирає, якщо хоч одне взяти не вдалось. Книжки з читалки в бекап не входять: після скидання їх треба буде завантажити знову.</p>
+            <button class="acc-mini" data-acc-reset-device>${i18n.t('ms.resetDev')}</button>
+            <button class="acc-mini dng" data-acc-reset-data>${i18n.t('ms.delData')}</button>
+            <button class="acc-mini dng" data-acc-reset-all>${i18n.t('ms.eraseAll')}</button>
+            <p class="acc-hint">${i18n.t('ms.resetHint')}</p>
           </div>
         </div>
-        <div class="mr-sl" data-sec="about">Про застосунок</div>
+        <div class="mr-sl" data-sec="about">${i18n.t('ms.sAbout')}</div>
         <div class="mr-grp" data-sec="about">
           <div class="acc-row" data-acc-intro>
             ${ico('compass','violet')}
-            <div class="acc-rtext"><div class="acc-rtitle">Що таке Frequency</div><div class="acc-rsub">коротка екскурсія: навіщо це і як допомагає рости</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.what')}</div><div class="acc-rsub">${i18n.t('ms.whatSub')}</div></div>
             ${chev()}
           </div>
           <div class="acc-row" data-acc-ver style="cursor:default">
             ${ico('info','slate')}
-            <div class="acc-rtext"><div class="acc-rtitle">Версія</div><div class="acc-rsub">${escA(window.FLOW_BUILD||'невідома')} · дата збірки й код коміту</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.ver')}</div><div class="acc-rsub">${escA(window.FLOW_BUILD||i18n.t('ms.unknown'))} · ${i18n.t('ms.buildSub')}</div></div>
           </div>
           <div class="acc-row" data-acc-errlog-row>
             ${ico('bug','slate')}
-            <div class="acc-rtext"><div class="acc-rtitle">Журнал помилок</div><div class="acc-rsub">${escA(errSub)}</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.errLog')}</div><div class="acc-rsub">${escA(errSub)}</div></div>
             ${chev()}
           </div>
           <div class="acc-expand" data-acc-errlog-expand hidden>
             <div class="acc-errlog">${errList}</div>
-            <button class="acc-mini" data-acc-errlog-share>Скопіювати / поділитися</button>
-            <p class="acc-hint">Лише на цьому пристрої: журнал не йде ні в хмару, ні в бекап. Надішли його, коли щось зламалось.</p>
+            <button class="acc-mini" data-acc-errlog-share>${i18n.t('ms.share')}</button>
+            <p class="acc-hint">${i18n.t('ms.logHint')}</p>
           </div>
         </div>
-        <div class="mr-sl" data-sec="adv">Розширені</div>
+        <div class="mr-sl" data-sec="adv">${i18n.t('ms.sAdv')}</div>
         <div class="mr-grp" data-sec="adv">
           <div class="acc-row" data-acc-adv-row role="button" tabindex="0" aria-expanded="false">
             ${ico('code','slate')}
-            <div class="acc-rtext"><div class="acc-rtitle">Розширені налаштування</div><div class="acc-rsub">памʼять пристрою, старі віджети — рідко потрібне</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.advSet')}</div><div class="acc-rsub">${i18n.t('ms.advSub')}</div></div>
             ${chev()}
           </div>
           <div class="acc-expand acc-adv-list" data-acc-adv-expand hidden>
           <div class="acc-row acc-mem-row" data-acc-mem style="cursor:default">
             ${ico('disk','slate')}
             <div class="acc-rtext" style="flex:1;min-width:0">
-              <div class="acc-rtitle">Пам'ять пристрою</div>
-              <div class="acc-mem-body"><div class="acc-rsub">рахую…</div></div>
+              <div class="acc-rtitle">${i18n.t('ms.deviceMem')}</div>
+              <div class="acc-mem-body"><div class="acc-rsub">${i18n.t('ms.counting')}</div></div>
             </div>
           </div>
           <div class="acc-row" data-acc-oldw role="button" tabindex="0">
             ${ico('backup','slate')}
-            <div class="acc-rtext"><div class="acc-rtitle">Старі віджети</div><div class="acc-rsub">прибрати старі «Фінанси», «Конверт», «Проєкт», «Фестиваль», KPI зі сторінок папок</div></div>
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.oldW')}</div><div class="acc-rsub">${i18n.t('ms.oldWSub')}</div></div>
             ${chev()}
           </div>
           </div>

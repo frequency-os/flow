@@ -48,6 +48,11 @@ const SCR = path.join(CORE,'..');
 // динамічні ключі ('prio.'+p): достатньо, що є хоч один із таким початком
 Object.keys(used).filter(k=>k.endsWith('.') ? !uk.some(x=>x.startsWith(k)) : !(k in L.uk)).forEach(k=>bad.push('у коді «'+k+'» ('+used[k][0]+'), а запису нема'));
 
+// ключі з розмітки: data-i18n="…" і data-i18n-attr="атрибут:ключ;…" у index.html
+const html = fs.readFileSync(path.join(CORE,'..','..','index.html'),'utf8'); let hk = 0, mh;
+const reT = /data-i18n="([^"]+)"/g, reA = /data-i18n-attr="([^"]+)"/g;
+while((mh=reT.exec(html))){ hk++; if(!(mh[1] in L.uk)) bad.push('в index.html data-i18n «'+mh[1]+'», а запису нема'); }
+while((mh=reA.exec(html))) mh[1].split(';').forEach(pr=>{ const k=pr.split(':').slice(1).join(':').trim(); hk++; if(!(k in L.uk)) bad.push('в index.html data-i18n-attr «'+k+'», а запису нема'); });
 if(bad.length){ console.log('   ❌ '+bad.length+' проблем:'); bad.forEach(b=>console.log('      '+b)); process.exit(1); }
 console.log('   ✅ рушій: множина uk/en, підстановка, запас — гаразд');
-console.log('   ✅ ключів: '+uk.length+' (uk) = '+en.length+' (en); використано в коді: '+Object.keys(used).length);
+console.log('   ✅ ключів: '+uk.length+' (uk) = '+en.length+' (en); використано в коді: '+Object.keys(used).length+'; у розмітці: '+hk);
