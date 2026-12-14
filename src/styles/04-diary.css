@@ -33,10 +33,9 @@
 .dia-input{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
   font-family:inherit;font-size:15px;color:var(--text);resize:vertical;min-height:120px;line-height:1.5;box-sizing:border-box;}
 .dia-input:focus{outline:none;border-color:var(--accent);}
-/* 14.12.2026 (аудит): було opacity:.65 → контраст 2,61:1; --muted сам дає норму, прозорість прибрано.
-   !important — бо 22-diary.js після збереження ставить opacity .65 просто в style; стан і так видно зі слів
-   «Зберігаю… / Збережено». Коли той рядок у скрипті приберуть, !important можна зняти. */
-.dia-savehint{font-size:11px;color:var(--muted);opacity:1!important;transition:opacity .3s;}
+/* 14.12.2026 (аудит): було opacity:.65 → контраст 2,61:1; --muted сам дає норму, прозорість прибрано
+   (і в 22-diary.js: після збереження скрипт більше не ставить .65 у style). Стан видно зі слів «Зберігаю… / Збережено». */
+.dia-savehint{font-size:11px;color:var(--muted);opacity:1;transition:opacity .3s;}
 .dia-ai-btn{display:block;width:100%;margin:0 0 14px;background:linear-gradient(135deg,#7c8cff,#a06bff);
   border:none;border-radius:15px;color:#fff;font-family:inherit;font-size:15px;font-weight:800;padding:14px;cursor:pointer;}
 .dia-ai-btn:active{transform:scale(.985);}

@@ -307,7 +307,7 @@
           if(cell){ const has=diaHasEntry(diaSelDate); cell.classList.toggle('done',has); if(has) cell.classList.remove('miss'); }
         }catch(_){}
         const hint2=document.getElementById('diaSaveHint');
-        if(hint2){ hint2.textContent='Збережено'; setTimeout(()=>{ if(hint2) hint2.style.opacity='.65'; },900); }
+        if(hint2){ hint2.textContent='Збережено'; setTimeout(()=>{ if(hint2) hint2.style.opacity=''; },900); }
       },700);
     };
   }

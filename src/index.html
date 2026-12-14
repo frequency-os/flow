@@ -151,7 +151,7 @@
 <!-- список блоків для 3-панельного режиму Простору (десктоп) -->
 <!-- права панель віджетів для Огляду (десктоп, Варіант 3) -->
 <aside class="rrail" id="rightRail"></aside>
-<div class="phone">
+<div class="phone" role="main">
 
   <!-- ===== SCREEN: DASHBOARD ===== -->
   <section class="screen active" id="scr-home">
@@ -392,7 +392,7 @@
 
     <!-- календар (нижче) -->
     <div class="wkcal">
-      <div class="wk-monthstrip" id="wkMonthStrip"></div>
+      <div class="wk-monthstrip" id="wkMonthStrip" tabindex="0" role="group" aria-label="Місяць"></div>
       <div class="wkcal-head">
         <button id="wkCalPrev" class="wkcal-nav">‹</button>
         <div class="wkcal-title"><span id="wkCalMonth">—</span><small class="wkcal-hint" data-i18n="st.click_a_day">Клікни на день</small></div>
@@ -631,7 +631,7 @@
 
     <!-- ── вкладка «Запис» ── -->
     <div id="diaPaneWrite">
-      <div class="rit-cal" id="diaCal"></div>
+      <div class="rit-cal" id="diaCal" tabindex="0" role="group" aria-label="Щоденник" data-i18n-attr="aria-label:nav.diary"></div>
       <div class="rit-streak" id="diaStreakLine"></div>
 
       <div class="dia-today">

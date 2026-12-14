@@ -16,7 +16,7 @@
 | Файлів JS | 134 |
 | Рядків JS | 59641 |
 | Файлів CSS | 64 |
-| Рядків CSS | 12926 |
+| Рядків CSS | 12925 |
 | Сутностей верхнього рівня | 4452 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -164,7 +164,7 @@
 | Файл | Рядків | Селекторів |
 |---|---|---|
 | `src/styles/00-fonts.css` | 68 | 0 |
-| `src/styles/04-diary.css` | 290 | 0 |
+| `src/styles/04-diary.css` | 289 | 0 |
 | `src/styles/10-fd26.css` | 29 | 0 |
 | `src/styles/12-theme-nightfire.css` | 356 | 2 |
 | `src/styles/16-mx.css` | 176 | 2 |
