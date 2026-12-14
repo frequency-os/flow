@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 132 |
-| Рядків JS | 59022 |
-| Файлів CSS | 63 |
-| Рядків CSS | 12870 |
-| Сутностей верхнього рівня | 4429 |
+| Файлів JS | 133 |
+| Рядків JS | 59161 |
+| Файлів CSS | 64 |
+| Рядків CSS | 12888 |
+| Сутностей верхнього рівня | 4448 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -46,12 +46,12 @@
 | `src/scripts/core/08-finance.js` | 1056 | 151 |
 | `src/scripts/core/09-goals.js` | 809 | 34 |
 | `src/scripts/core/10-planner.js` | 353 | 35 |
-| `src/scripts/core/11-ai-flow.js` | 893 | 109 |
+| `src/scripts/core/11-ai-flow.js` | 900 | 114 |
 | `src/scripts/core/12-ai-agent.js` | 2993 | 140 |
 | `src/scripts/core/13-pets.js` | 268 | 26 |
 | `src/scripts/core/14-react.js` | 326 | 42 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
-| `src/scripts/core/15-flow-spot.js` | 3046 | 195 |
+| `src/scripts/core/15-flow-spot.js` | 3049 | 195 |
 | `src/scripts/core/16-dashboard.js` | 1643 | 88 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
@@ -102,7 +102,7 @@
 | `src/scripts/core/63-widget-sheet.js` | 386 | 22 |
 | `src/scripts/core/64-rich-text.js` | 196 | 23 |
 | `src/scripts/core/65-plan.js` | 684 | 87 |
-| `src/scripts/core/66-year-planner.js` | 1315 | 143 |
+| `src/scripts/core/66-year-planner.js` | 1357 | 146 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
@@ -119,6 +119,7 @@
 | `src/scripts/core/80-wallet-insights.js` | 233 | 33 |
 | `src/scripts/core/81-timeline.js` | 67 | 8 |
 | `src/scripts/core/82-start-core.js` | 268 | 38 |
+| `src/scripts/core/83-ai-chat-ux.js` | 87 | 11 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
@@ -209,7 +210,7 @@
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 199 | 0 |
 | `src/styles/core/42-plan.css` | 336 | 2 |
-| `src/styles/core/43-year-planner.css` | 574 | 0 |
+| `src/styles/core/43-year-planner.css` | 578 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 404 | 0 |
 | `src/styles/core/46-rit-finish.css` | 29 | 0 |
@@ -223,6 +224,7 @@
 | `src/styles/core/54-ds-block.css` | 124 | 1 |
 | `src/styles/core/54-timeline.css` | 70 | 0 |
 | `src/styles/core/55-start-core.css` | 57 | 0 |
+| `src/styles/core/56-ai-chat-ux.css` | 14 | 0 |
 | `src/styles/core/56-ai-dense.css` | 79 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
@@ -1173,7 +1175,7 @@
 | `plFmtMMSS` | функція | `src/scripts/core/10-planner.js:295` |
 | `plStartFocus` | функція | `src/scripts/core/10-planner.js:296` |
 
-### `src/scripts/core/11-ai-flow.js` — 109 сутностей
+### `src/scripts/core/11-ai-flow.js` — 114 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1283,9 +1285,14 @@
 | `AI_REFUSAL_NOTE` | значення | `src/scripts/core/11-ai-flow.js:801` |
 | `AI_BROKEN_NOTE` | значення | `src/scripts/core/11-ai-flow.js:802` |
 | `aiLastStop` | значення | `src/scripts/core/11-ai-flow.js:803` |
-| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:804` |
-| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:813` |
-| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:836` |
+| `aiGuards` | обʼєкт | `src/scripts/core/11-ai-flow.js:806` |
+| `aiStopError` | функція | `src/scripts/core/11-ai-flow.js:807` |
+| `aiGuardErr` | функція | `src/scripts/core/11-ai-flow.js:808` |
+| `aiUserStop` | функція | `src/scripts/core/11-ai-flow.js:809` |
+| `window.aiUserStop` | значення | `src/scripts/core/11-ai-flow.js:810` |
+| `aiTimeoutError` | функція | `src/scripts/core/11-ai-flow.js:811` |
+| `aiIdleGuard` | функція | `src/scripts/core/11-ai-flow.js:820` |
+| `aiCall` | функція | `src/scripts/core/11-ai-flow.js:843` |
 
 ### `src/scripts/core/12-ai-agent.js` — 140 сутностей
 
@@ -1666,65 +1673,65 @@
 | `aiReviewActions` | функція | `src/scripts/core/15-flow-spot.js:1557` |
 | `aiShowActionReceipt` | функція | `src/scripts/core/15-flow-spot.js:1625` |
 | `aiRenderBody` | функція | `src/scripts/core/15-flow-spot.js:1638` |
-| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:1726` |
-| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:1738` |
-| `AI_MENTOR_ROLES` | масив | `src/scripts/core/15-flow-spot.js:1747` |
-| `aiMentorOpen` | функція | `src/scripts/core/15-flow-spot.js:1755` |
-| `window.aiMentorOpen` | значення | `src/scripts/core/15-flow-spot.js:1768` |
-| `aiMentorBarHTML` | функція | `src/scripts/core/15-flow-spot.js:1769` |
-| `aiMentorEmptyHTML` | функція | `src/scripts/core/15-flow-spot.js:1781` |
-| `aiMentorBind` | функція | `src/scripts/core/15-flow-spot.js:1793` |
-| `aiMentorWeekStats` | функція | `src/scripts/core/15-flow-spot.js:1802` |
-| `aiMentorWeekly` | функція | `src/scripts/core/15-flow-spot.js:1812` |
-| `aiMentorRoleSheet` | функція | `src/scripts/core/15-flow-spot.js:1834` |
-| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:1860` |
-| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:1861` |
-| `AI_UI_FULL` | значення | `src/scripts/core/15-flow-spot.js:1885` |
-| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:1908` |
-| `aiEngineSend` | функція | `src/scripts/core/15-flow-spot.js:1909` |
-| `aiDict` | значення | `src/scripts/core/15-flow-spot.js:2074` |
-| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:2077` |
-| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:2084` |
-| `aiTalk` | значення | `src/scripts/core/15-flow-spot.js:2120` |
-| `AI_TALK_IDLE` | значення | `src/scripts/core/15-flow-spot.js:2121` |
-| `AI_TALK_HANDS_FREE` | значення | `src/scripts/core/15-flow-spot.js:2122` |
-| `aiTalkT` | функція | `src/scripts/core/15-flow-spot.js:2123` |
-| `aiTalkSpeakText` | функція | `src/scripts/core/15-flow-spot.js:2124` |
-| `aiTalkPaint` | функція | `src/scripts/core/15-flow-spot.js:2128` |
-| `aiTalkListen` | функція | `src/scripts/core/15-flow-spot.js:2146` |
-| `aiTalkAsk` | функція | `src/scripts/core/15-flow-spot.js:2167` |
-| `aiTalkSay` | функція | `src/scripts/core/15-flow-spot.js:2185` |
-| `aiTalkClose` | функція | `src/scripts/core/15-flow-spot.js:2198` |
-| `aiTalkOpen` | функція | `src/scripts/core/15-flow-spot.js:2206` |
-| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:2250` |
-| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:2274` |
-| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:2278` |
-| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:2280` |
-| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:2300` |
-| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:2317` |
-| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:2326` |
-| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:2352` |
-| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:2366` |
-| `DOW_UA` | функція | `src/scripts/core/15-flow-spot.js:2371` |
-| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:2372` |
-| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:2381` |
-| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:2387` |
-| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:2442` |
-| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:2504` |
-| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:2518` |
-| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:2532` |
-| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:2533` |
-| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:2556` |
-| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:2583` |
-| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:2588` |
-| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:2597` |
-| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:2614` |
-| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:2627` |
-| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2684` |
-| `plToast` | функція | `src/scripts/core/15-flow-spot.js:2701` |
-| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2709` |
-| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2992` |
-| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2995` |
+| `AI_SKILLS` | обʼєкт | `src/scripts/core/15-flow-spot.js:1727` |
+| `aiSkillFor` | функція | `src/scripts/core/15-flow-spot.js:1739` |
+| `AI_MENTOR_ROLES` | масив | `src/scripts/core/15-flow-spot.js:1748` |
+| `aiMentorOpen` | функція | `src/scripts/core/15-flow-spot.js:1756` |
+| `window.aiMentorOpen` | значення | `src/scripts/core/15-flow-spot.js:1769` |
+| `aiMentorBarHTML` | функція | `src/scripts/core/15-flow-spot.js:1770` |
+| `aiMentorEmptyHTML` | функція | `src/scripts/core/15-flow-spot.js:1782` |
+| `aiMentorBind` | функція | `src/scripts/core/15-flow-spot.js:1794` |
+| `aiMentorWeekStats` | функція | `src/scripts/core/15-flow-spot.js:1803` |
+| `aiMentorWeekly` | функція | `src/scripts/core/15-flow-spot.js:1813` |
+| `aiMentorRoleSheet` | функція | `src/scripts/core/15-flow-spot.js:1835` |
+| `aiSumBusy` | значення | `src/scripts/core/15-flow-spot.js:1861` |
+| `aiMaybeSummarize` | функція | `src/scripts/core/15-flow-spot.js:1862` |
+| `AI_UI_FULL` | значення | `src/scripts/core/15-flow-spot.js:1886` |
+| `aiChatSend` | функція | `src/scripts/core/15-flow-spot.js:1909` |
+| `aiEngineSend` | функція | `src/scripts/core/15-flow-spot.js:1910` |
+| `aiDict` | значення | `src/scripts/core/15-flow-spot.js:2077` |
+| `aiMicUI` | функція | `src/scripts/core/15-flow-spot.js:2080` |
+| `aiMicToggle` | функція | `src/scripts/core/15-flow-spot.js:2087` |
+| `aiTalk` | значення | `src/scripts/core/15-flow-spot.js:2123` |
+| `AI_TALK_IDLE` | значення | `src/scripts/core/15-flow-spot.js:2124` |
+| `AI_TALK_HANDS_FREE` | значення | `src/scripts/core/15-flow-spot.js:2125` |
+| `aiTalkT` | функція | `src/scripts/core/15-flow-spot.js:2126` |
+| `aiTalkSpeakText` | функція | `src/scripts/core/15-flow-spot.js:2127` |
+| `aiTalkPaint` | функція | `src/scripts/core/15-flow-spot.js:2131` |
+| `aiTalkListen` | функція | `src/scripts/core/15-flow-spot.js:2149` |
+| `aiTalkAsk` | функція | `src/scripts/core/15-flow-spot.js:2170` |
+| `aiTalkSay` | функція | `src/scripts/core/15-flow-spot.js:2188` |
+| `aiTalkClose` | функція | `src/scripts/core/15-flow-spot.js:2201` |
+| `aiTalkOpen` | функція | `src/scripts/core/15-flow-spot.js:2209` |
+| `aiTranscribeBlob` | функція | `src/scripts/core/15-flow-spot.js:2253` |
+| `aiTranscribe` | функція | `src/scripts/core/15-flow-spot.js:2277` |
+| `window.aiChatSheet` | значення | `src/scripts/core/15-flow-spot.js:2281` |
+| `plStreak` | функція | `src/scripts/core/15-flow-spot.js:2283` |
+| `heroWeekDays` | функція | `src/scripts/core/15-flow-spot.js:2303` |
+| `heroMonthDays` | функція | `src/scripts/core/15-flow-spot.js:2320` |
+| `renderHeroStreak` | функція | `src/scripts/core/15-flow-spot.js:2329` |
+| `plBlocksDisplay` | функція | `src/scripts/core/15-flow-spot.js:2355` |
+| `plFolderComplete` | функція | `src/scripts/core/15-flow-spot.js:2369` |
+| `DOW_UA` | функція | `src/scripts/core/15-flow-spot.js:2374` |
+| `plRuleDowsLabel` | функція | `src/scripts/core/15-flow-spot.js:2375` |
+| `plFolderAddBlock` | функція | `src/scripts/core/15-flow-spot.js:2384` |
+| `plFolderDaySheet` | функція | `src/scripts/core/15-flow-spot.js:2390` |
+| `plFolderMonthSheet` | функція | `src/scripts/core/15-flow-spot.js:2445` |
+| `plMxSchedule` | функція | `src/scripts/core/15-flow-spot.js:2507` |
+| `plSlotTask` | функція | `src/scripts/core/15-flow-spot.js:2521` |
+| `plBlockEnd` | функція | `src/scripts/core/15-flow-spot.js:2535` |
+| `plTaskCard` | функція | `src/scripts/core/15-flow-spot.js:2536` |
+| `plAdd` | функція | `src/scripts/core/15-flow-spot.js:2559` |
+| `plAddBlockAt` | функція | `src/scripts/core/15-flow-spot.js:2586` |
+| `plLinkTag` | функція | `src/scripts/core/15-flow-spot.js:2591` |
+| `plScheduleStep` | функція | `src/scripts/core/15-flow-spot.js:2600` |
+| `plMicroBlock` | функція | `src/scripts/core/15-flow-spot.js:2617` |
+| `plCompleteBlock` | функція | `src/scripts/core/15-flow-spot.js:2630` |
+| `plUncompleteEffects` | функція | `src/scripts/core/15-flow-spot.js:2687` |
+| `plToast` | функція | `src/scripts/core/15-flow-spot.js:2704` |
+| `plBlockSheet` | функція | `src/scripts/core/15-flow-spot.js:2712` |
+| `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2995` |
+| `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2998` |
 
 ### `src/scripts/core/16-dashboard.js` — 88 сутностей
 
@@ -3830,7 +3837,7 @@
 | `goPlanAt` | функція | `src/scripts/core/65-plan.js:668` |
 | `goPlanInbox` | функція | `src/scripts/core/65-plan.js:683` |
 
-### `src/scripts/core/66-year-planner.js` — 143 сутностей
+### `src/scripts/core/66-year-planner.js` — 146 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3884,99 +3891,102 @@
 | `ypAiWeekLoad` | функція | `src/scripts/core/66-year-planner.js:226` |
 | `ypSizeSheet` | функція | `src/scripts/core/66-year-planner.js:240` |
 | `ypPushTask` | функція | `src/scripts/core/66-year-planner.js:245` |
-| `ypRoad` | функція | `src/scripts/core/66-year-planner.js:258` |
-| `ypEmpty` | функція | `src/scripts/core/66-year-planner.js:270` |
-| `ypTitle` | функція | `src/scripts/core/66-year-planner.js:281` |
-| `ypHTML` | функція | `src/scripts/core/66-year-planner.js:285` |
-| `ypRender` | функція | `src/scripts/core/66-year-planner.js:308` |
-| `ypBind` | функція | `src/scripts/core/66-year-planner.js:317` |
-| `ypItemGoalId` | функція | `src/scripts/core/66-year-planner.js:374` |
-| `ypGoalChip` | функція | `src/scripts/core/66-year-planner.js:375` |
-| `ypPerMonthAll` | функція | `src/scripts/core/66-year-planner.js:380` |
-| `ypMonthSavedAll` | функція | `src/scripts/core/66-year-planner.js:381` |
-| `ypPlanMonthHTML` | функція | `src/scripts/core/66-year-planner.js:382` |
-| `ypPlanYearMs` | функція | `src/scripts/core/66-year-planner.js:394` |
-| `ypPlanYearFoot` | функція | `src/scripts/core/66-year-planner.js:400` |
-| `ypPlanBind` | функція | `src/scripts/core/66-year-planner.js:408` |
-| `ypWishOf` | функція | `src/scripts/core/66-year-planner.js:424` |
-| `ypDoneHTML` | функція | `src/scripts/core/66-year-planner.js:425` |
-| `ypDoneShelf` | функція | `src/scripts/core/66-year-planner.js:433` |
-| `ypProofPhoto` | функція | `src/scripts/core/66-year-planner.js:440` |
-| `ypMoveToDone` | функція | `src/scripts/core/66-year-planner.js:467` |
-| `ypHomeHint` | функція | `src/scripts/core/66-year-planner.js:481` |
-| `ypGoalsOfFolder` | функція | `src/scripts/core/66-year-planner.js:495` |
-| `ypFolderGoalPhoto` | функція | `src/scripts/core/66-year-planner.js:496` |
-| `ypFolderGoalFocus` | функція | `src/scripts/core/66-year-planner.js:497` |
-| `YP_FC_DEF` | обʼєкт | `src/scripts/core/66-year-planner.js:500` |
-| `ypFcOn` | функція | `src/scripts/core/66-year-planner.js:501` |
-| `ypFolderGoalHTML` | функція | `src/scripts/core/66-year-planner.js:502` |
-| `ypFcardSheet` | функція | `src/scripts/core/66-year-planner.js:561` |
-| `ypFolderGoalBind` | функція | `src/scripts/core/66-year-planner.js:578` |
-| `ypFlowAsk` | функція | `src/scripts/core/66-year-planner.js:587` |
-| `ypWeekendHint` | функція | `src/scripts/core/66-year-planner.js:596` |
-| `ypFlowOpenNext` | функція | `src/scripts/core/66-year-planner.js:601` |
-| `ypFlowOpen` | функція | `src/scripts/core/66-year-planner.js:608` |
-| `ypDock` | функція | `src/scripts/core/66-year-planner.js:613` |
-| `YP_BATCH_MAX` | значення | `src/scripts/core/66-year-planner.js:624` |
-| `YP_TYPE_UK` | обʼєкт | `src/scripts/core/66-year-planner.js:625` |
-| `YP_TYPE_EN` | обʼєкт | `src/scripts/core/66-year-planner.js:626` |
-| `ypYm` | функція | `src/scripts/core/66-year-planner.js:627` |
-| `ypBatchPrepare` | функція | `src/scripts/core/66-year-planner.js:629` |
-| `ypBatchSheet` | функція | `src/scripts/core/66-year-planner.js:710` |
-| `ypBatchApply` | функція | `src/scripts/core/66-year-planner.js:740` |
-| `ypBatchUndo` | функція | `src/scripts/core/66-year-planner.js:793` |
-| `ypView` | значення | `src/scripts/core/66-year-planner.js:834` |
-| `ypFromWall` | значення | `src/scripts/core/66-year-planner.js:835` |
-| `ypWallF` | значення | `src/scripts/core/66-year-planner.js:836` |
-| `ypTab` | функція | `src/scripts/core/66-year-planner.js:839` |
-| `ypSetTab` | функція | `src/scripts/core/66-year-planner.js:840` |
-| `YP_SENS` | масив | `src/scripts/core/66-year-planner.js:843` |
-| `ypPrefs` | функція | `src/scripts/core/66-year-planner.js:844` |
-| `ypSetPref` | функція | `src/scripts/core/66-year-planner.js:848` |
-| `ypStartDs` | функція | `src/scripts/core/66-year-planner.js:855` |
-| `ypPrevYm` | функція | `src/scripts/core/66-year-planner.js:861` |
-| `ypStatus` | функція | `src/scripts/core/66-year-planner.js:866` |
-| `ypStatusTxt` | функція | `src/scripts/core/66-year-planner.js:897` |
-| `ypStatusRow` | функція | `src/scripts/core/66-year-planner.js:901` |
-| `ypDaysTxt` | функція | `src/scripts/core/66-year-planner.js:905` |
-| `ypNearestGoal` | функція | `src/scripts/core/66-year-planner.js:911` |
-| `window.ypNearest` | функція | `src/scripts/core/66-year-planner.js:916` |
-| `ypDoneGoals` | функція | `src/scripts/core/66-year-planner.js:917` |
-| `ypWallCard` | функція | `src/scripts/core/66-year-planner.js:921` |
-| `ypWallWeek` | функція | `src/scripts/core/66-year-planner.js:938` |
-| `ypWallMoney` | функція | `src/scripts/core/66-year-planner.js:947` |
-| `ypWallLine` | функція | `src/scripts/core/66-year-planner.js:954` |
-| `ypWallHTML` | функція | `src/scripts/core/66-year-planner.js:963` |
-| `ypWallBind` | функція | `src/scripts/core/66-year-planner.js:997` |
-| `ypTodayTasks` | функція | `src/scripts/core/66-year-planner.js:1032` |
-| `ypPathToday` | функція | `src/scripts/core/66-year-planner.js:1038` |
-| `ypPathBehind` | функція | `src/scripts/core/66-year-planner.js:1048` |
-| `ypNext` | функція | `src/scripts/core/66-year-planner.js:1055` |
-| `ypChips` | функція | `src/scripts/core/66-year-planner.js:1060` |
-| `ypPathHero` | функція | `src/scripts/core/66-year-planner.js:1067` |
-| `ypQBar` | функція | `src/scripts/core/66-year-planner.js:1079` |
-| `ypPathRow` | функція | `src/scripts/core/66-year-planner.js:1083` |
-| `ypPathHTML` | функція | `src/scripts/core/66-year-planner.js:1098` |
-| `ypQuickStep` | функція | `src/scripts/core/66-year-planner.js:1112` |
-| `ypSwipeBind` | функція | `src/scripts/core/66-year-planner.js:1122` |
-| `ypAddTodayStep` | функція | `src/scripts/core/66-year-planner.js:1141` |
-| `ypFlowCatchAll` | функція | `src/scripts/core/66-year-planner.js:1150` |
-| `ypPop` | функція | `src/scripts/core/66-year-planner.js:1161` |
-| `ypSettings` | функція | `src/scripts/core/66-year-planner.js:1183` |
-| `ypMenu` | функція | `src/scripts/core/66-year-planner.js:1203` |
-| `ypTry` | функція | `src/scripts/core/66-year-planner.js:1212` |
-| `ypMoveMsPlan` | функція | `src/scripts/core/66-year-planner.js:1214` |
-| `ypMoveMsSet` | функція | `src/scripts/core/66-year-planner.js:1219` |
-| `ypFinishPlan` | функція | `src/scripts/core/66-year-planner.js:1221` |
-| `ypUndoToast` | функція | `src/scripts/core/66-year-planner.js:1232` |
-| `ypAfter` | функція | `src/scripts/core/66-year-planner.js:1241` |
-| `ypCatch` | функція | `src/scripts/core/66-year-planner.js:1246` |
-| `ypDateTxt` | функція | `src/scripts/core/66-year-planner.js:1289` |
-| `ypFlowCatch` | функція | `src/scripts/core/66-year-planner.js:1293` |
-| `ypRefresh` | функція | `src/scripts/core/66-year-planner.js:1303` |
-| `goYearPlanBack` | функція | `src/scripts/core/66-year-planner.js:1304` |
-| `goYearPlan` | функція | `src/scripts/core/66-year-planner.js:1305` |
-| `window.goYearPlan` | значення | `src/scripts/core/66-year-planner.js:1314` |
+| `ypPlannedFor` | функція | `src/scripts/core/66-year-planner.js:260` |
+| `ypPlanWhen` | функція | `src/scripts/core/66-year-planner.js:271` |
+| `ypPlanStep` | функція | `src/scripts/core/66-year-planner.js:276` |
+| `ypRoad` | функція | `src/scripts/core/66-year-planner.js:296` |
+| `ypEmpty` | функція | `src/scripts/core/66-year-planner.js:308` |
+| `ypTitle` | функція | `src/scripts/core/66-year-planner.js:319` |
+| `ypHTML` | функція | `src/scripts/core/66-year-planner.js:323` |
+| `ypRender` | функція | `src/scripts/core/66-year-planner.js:346` |
+| `ypBind` | функція | `src/scripts/core/66-year-planner.js:355` |
+| `ypItemGoalId` | функція | `src/scripts/core/66-year-planner.js:413` |
+| `ypGoalChip` | функція | `src/scripts/core/66-year-planner.js:414` |
+| `ypPerMonthAll` | функція | `src/scripts/core/66-year-planner.js:419` |
+| `ypMonthSavedAll` | функція | `src/scripts/core/66-year-planner.js:420` |
+| `ypPlanMonthHTML` | функція | `src/scripts/core/66-year-planner.js:421` |
+| `ypPlanYearMs` | функція | `src/scripts/core/66-year-planner.js:433` |
+| `ypPlanYearFoot` | функція | `src/scripts/core/66-year-planner.js:439` |
+| `ypPlanBind` | функція | `src/scripts/core/66-year-planner.js:447` |
+| `ypWishOf` | функція | `src/scripts/core/66-year-planner.js:463` |
+| `ypDoneHTML` | функція | `src/scripts/core/66-year-planner.js:464` |
+| `ypDoneShelf` | функція | `src/scripts/core/66-year-planner.js:472` |
+| `ypProofPhoto` | функція | `src/scripts/core/66-year-planner.js:479` |
+| `ypMoveToDone` | функція | `src/scripts/core/66-year-planner.js:506` |
+| `ypHomeHint` | функція | `src/scripts/core/66-year-planner.js:520` |
+| `ypGoalsOfFolder` | функція | `src/scripts/core/66-year-planner.js:534` |
+| `ypFolderGoalPhoto` | функція | `src/scripts/core/66-year-planner.js:535` |
+| `ypFolderGoalFocus` | функція | `src/scripts/core/66-year-planner.js:536` |
+| `YP_FC_DEF` | обʼєкт | `src/scripts/core/66-year-planner.js:539` |
+| `ypFcOn` | функція | `src/scripts/core/66-year-planner.js:540` |
+| `ypFolderGoalHTML` | функція | `src/scripts/core/66-year-planner.js:541` |
+| `ypFcardSheet` | функція | `src/scripts/core/66-year-planner.js:603` |
+| `ypFolderGoalBind` | функція | `src/scripts/core/66-year-planner.js:620` |
+| `ypFlowAsk` | функція | `src/scripts/core/66-year-planner.js:629` |
+| `ypWeekendHint` | функція | `src/scripts/core/66-year-planner.js:638` |
+| `ypFlowOpenNext` | функція | `src/scripts/core/66-year-planner.js:643` |
+| `ypFlowOpen` | функція | `src/scripts/core/66-year-planner.js:650` |
+| `ypDock` | функція | `src/scripts/core/66-year-planner.js:655` |
+| `YP_BATCH_MAX` | значення | `src/scripts/core/66-year-planner.js:666` |
+| `YP_TYPE_UK` | обʼєкт | `src/scripts/core/66-year-planner.js:667` |
+| `YP_TYPE_EN` | обʼєкт | `src/scripts/core/66-year-planner.js:668` |
+| `ypYm` | функція | `src/scripts/core/66-year-planner.js:669` |
+| `ypBatchPrepare` | функція | `src/scripts/core/66-year-planner.js:671` |
+| `ypBatchSheet` | функція | `src/scripts/core/66-year-planner.js:752` |
+| `ypBatchApply` | функція | `src/scripts/core/66-year-planner.js:782` |
+| `ypBatchUndo` | функція | `src/scripts/core/66-year-planner.js:835` |
+| `ypView` | значення | `src/scripts/core/66-year-planner.js:876` |
+| `ypFromWall` | значення | `src/scripts/core/66-year-planner.js:877` |
+| `ypWallF` | значення | `src/scripts/core/66-year-planner.js:878` |
+| `ypTab` | функція | `src/scripts/core/66-year-planner.js:881` |
+| `ypSetTab` | функція | `src/scripts/core/66-year-planner.js:882` |
+| `YP_SENS` | масив | `src/scripts/core/66-year-planner.js:885` |
+| `ypPrefs` | функція | `src/scripts/core/66-year-planner.js:886` |
+| `ypSetPref` | функція | `src/scripts/core/66-year-planner.js:890` |
+| `ypStartDs` | функція | `src/scripts/core/66-year-planner.js:897` |
+| `ypPrevYm` | функція | `src/scripts/core/66-year-planner.js:903` |
+| `ypStatus` | функція | `src/scripts/core/66-year-planner.js:908` |
+| `ypStatusTxt` | функція | `src/scripts/core/66-year-planner.js:939` |
+| `ypStatusRow` | функція | `src/scripts/core/66-year-planner.js:943` |
+| `ypDaysTxt` | функція | `src/scripts/core/66-year-planner.js:947` |
+| `ypNearestGoal` | функція | `src/scripts/core/66-year-planner.js:953` |
+| `window.ypNearest` | функція | `src/scripts/core/66-year-planner.js:958` |
+| `ypDoneGoals` | функція | `src/scripts/core/66-year-planner.js:959` |
+| `ypWallCard` | функція | `src/scripts/core/66-year-planner.js:963` |
+| `ypWallWeek` | функція | `src/scripts/core/66-year-planner.js:980` |
+| `ypWallMoney` | функція | `src/scripts/core/66-year-planner.js:989` |
+| `ypWallLine` | функція | `src/scripts/core/66-year-planner.js:996` |
+| `ypWallHTML` | функція | `src/scripts/core/66-year-planner.js:1005` |
+| `ypWallBind` | функція | `src/scripts/core/66-year-planner.js:1039` |
+| `ypTodayTasks` | функція | `src/scripts/core/66-year-planner.js:1074` |
+| `ypPathToday` | функція | `src/scripts/core/66-year-planner.js:1080` |
+| `ypPathBehind` | функція | `src/scripts/core/66-year-planner.js:1090` |
+| `ypNext` | функція | `src/scripts/core/66-year-planner.js:1097` |
+| `ypChips` | функція | `src/scripts/core/66-year-planner.js:1102` |
+| `ypPathHero` | функція | `src/scripts/core/66-year-planner.js:1109` |
+| `ypQBar` | функція | `src/scripts/core/66-year-planner.js:1121` |
+| `ypPathRow` | функція | `src/scripts/core/66-year-planner.js:1125` |
+| `ypPathHTML` | функція | `src/scripts/core/66-year-planner.js:1140` |
+| `ypQuickStep` | функція | `src/scripts/core/66-year-planner.js:1154` |
+| `ypSwipeBind` | функція | `src/scripts/core/66-year-planner.js:1164` |
+| `ypAddTodayStep` | функція | `src/scripts/core/66-year-planner.js:1183` |
+| `ypFlowCatchAll` | функція | `src/scripts/core/66-year-planner.js:1192` |
+| `ypPop` | функція | `src/scripts/core/66-year-planner.js:1203` |
+| `ypSettings` | функція | `src/scripts/core/66-year-planner.js:1225` |
+| `ypMenu` | функція | `src/scripts/core/66-year-planner.js:1245` |
+| `ypTry` | функція | `src/scripts/core/66-year-planner.js:1254` |
+| `ypMoveMsPlan` | функція | `src/scripts/core/66-year-planner.js:1256` |
+| `ypMoveMsSet` | функція | `src/scripts/core/66-year-planner.js:1261` |
+| `ypFinishPlan` | функція | `src/scripts/core/66-year-planner.js:1263` |
+| `ypUndoToast` | функція | `src/scripts/core/66-year-planner.js:1274` |
+| `ypAfter` | функція | `src/scripts/core/66-year-planner.js:1283` |
+| `ypCatch` | функція | `src/scripts/core/66-year-planner.js:1288` |
+| `ypDateTxt` | функція | `src/scripts/core/66-year-planner.js:1331` |
+| `ypFlowCatch` | функція | `src/scripts/core/66-year-planner.js:1335` |
+| `ypRefresh` | функція | `src/scripts/core/66-year-planner.js:1345` |
+| `goYearPlanBack` | функція | `src/scripts/core/66-year-planner.js:1346` |
+| `goYearPlan` | функція | `src/scripts/core/66-year-planner.js:1347` |
+| `window.goYearPlan` | значення | `src/scripts/core/66-year-planner.js:1356` |
 
 ### `src/scripts/core/67-work-panel.js` — 9 сутностей
 
@@ -4330,6 +4340,22 @@
 | `scsDeepLink` | функція | `src/scripts/core/82-start-core.js:239` |
 | `scsAutoOpen` | функція | `src/scripts/core/82-start-core.js:248` |
 | `scsBoot` | функція | `src/scripts/core/82-start-core.js:255` |
+
+### `src/scripts/core/83-ai-chat-ux.js` — 11 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `aiuxT` | функція | `src/scripts/core/83-ai-chat-ux.js:9` |
+| `window.aiuxStopNote` | функція | `src/scripts/core/83-ai-chat-ux.js:10` |
+| `AIUX_COPY` | значення | `src/scripts/core/83-ai-chat-ux.js:11` |
+| `AIUX_STOP` | значення | `src/scripts/core/83-ai-chat-ux.js:12` |
+| `AIUX_DOWN` | значення | `src/scripts/core/83-ai-chat-ux.js:13` |
+| `aiuxAnn` | значення | `src/scripts/core/83-ai-chat-ux.js:14` |
+| `aiuxMsgText` | функція | `src/scripts/core/83-ai-chat-ux.js:16` |
+| `aiuxCopy` | функція | `src/scripts/core/83-ai-chat-ux.js:21` |
+| `aiuxScrollSync` | функція | `src/scripts/core/83-ai-chat-ux.js:31` |
+| `aiuxAfterRender` | функція | `src/scripts/core/83-ai-chat-ux.js:35` |
+| `window.aiuxAfterRender` | значення | `src/scripts/core/83-ai-chat-ux.js:71` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 

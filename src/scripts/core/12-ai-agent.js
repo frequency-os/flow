@@ -2301,7 +2301,7 @@
           }
         }
       }
-      if(g.fired) throw aiTimeoutError(g.ms);
+      if(g.fired) throw aiGuardErr(g);
       blocks=blocks.filter(Boolean).map(b=>{
         if(b.type==='tool_use'){ try{ b.input=b._json?JSON.parse(b._json):{}; }catch(_){ b.input={}; } delete b._json; }
         return b;

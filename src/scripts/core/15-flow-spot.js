@@ -1721,6 +1721,7 @@
     try{ if(typeof window.tdRender==='function') window.tdRender(el.querySelector('.td-flow-host')); }catch(e){ console.error('tdRender',e); }
     aiMountActionCard();
     el.scrollTop=el.scrollHeight;
+    try{ if(window.aiuxAfterRender) window.aiuxAfterRender(el); }catch(e){ console.error('aiux',e); }   // «Копіювати», «Зупинити», «Вниз», озвучення (83-ai-chat-ux.js)
   }
   /* ── скіли: слеш-команди зі своїм промптом і СВОЇМ зрізом контексту ── */
   const AI_SKILLS={
@@ -2034,9 +2035,10 @@
         if(g.notes.length) try{ plToast('⚠️ '+g.notes[0]+(g.notes.length>1?' (+'+(g.notes.length-1)+')':'')); }catch(_){}
       }
     }catch(e){
+      const partialTxt=m.content;   // що встигло прийти до «Зупинити» (83-ai-chat-ux.js)
       // обірваний хід не має лишати живу картку; компактний слід — у повідомлення, як і в удалому ході
       try{ const tr=aiTraceFinish(); if(tr) m.trace=tr; }catch(_){}
-      if(!(e&&e.aiOff)) console.error('aiChat',e);   // відмова від AI — не помилка
+      if(!(e&&(e.aiOff||e.stopped))) console.error('aiChat',e);   // відмова від AI — не помилка
       /* Текст бачить людина, не розробник: aiHumanError (11-ai-flow.js) — без «HTTP 529» і
          «Перевір URL AI-проксі». Обрив звʼязку — і «офлайн», і «Wi-Fi без інтернету» (BUGS-5). */
       const off = aiNetDown(e);
@@ -2058,6 +2060,7 @@
         : aiHumanError(e);
       if(!(e&&e.aiOff)){ m.err=(e&&e.auth)?'auth':1; m.content=String(m.content).replace(/^(⚠️|📡)\s*/,''); }   // помилка: свій вигляд, «Повторити», і в модель не йде
       delete m.streaming;
+      if(e&&e.stopped){ delete m.err; m.content=(String(partialTxt||'').replace(/\s+$/,'')+'\n\n'+(window.aiuxStopNote?window.aiuxStopNote():'⏹')).trim(); }   // «Зупинити»: лишаємо отримане, без «помилки»
     }finally{
       // що б не сталось (зависання, шторка, виняток) — чат знову приймає повідомлення (AI-8)
       aiBusy=false;

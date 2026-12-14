@@ -801,6 +801,13 @@
   const AI_REFUSAL_NOTE='\n\n⚠️ Модель відмовилась продовжувати цю відповідь. Спробуй сформулювати інакше.';
   const AI_BROKEN_NOTE='\n\n⚠️ Відповідь обірвалась — спробуй ще раз.';
   let aiLastStop='';                   // чим закінчилась остання відповідь aiCall (max_tokens → спот допише позначку; 'cut' — потік обірвався)
+  /* «Зупинити» (14.12.2026): людина сама обриває відповідь. Той самий механізм, що й тайм-аут простою (aiIdleGuard), але помилка інша:
+     e.stopped — чат лишає вже отриману частину тексту й не показує «зависла». aiGuards — запити, що зараз у дорозі. */
+  const aiGuards=new Set();
+  function aiStopError(){ const e=new Error('Зупинено'); e.human=true; e.stopped=true; return e; }
+  function aiGuardErr(g){ return g.byUser?aiStopError():aiTimeoutError(g.ms); }
+  function aiUserStop(){ let n=0; aiGuards.forEach(g=>{ g.byUser=true; try{ g.fire(); n++; }catch(_){} }); aiGuards.clear(); return n; }
+  window.aiUserStop=aiUserStop;
   function aiTimeoutError(ms){
     const e=new Error('Відповідь зависла: '+Math.round((ms||AI_IDLE_MS)/1000)+' с без жодних даних. Перевір інтернет і спробуй ще раз.');
     e.human=true; e.timeout=true; return e;
@@ -819,15 +826,15 @@
       g.fired=true;
       try{ if(ctl) ctl.abort(); }catch(_){}
       try{ if(g.rd){ const c=g.rd.cancel(); if(c&&c.catch) c.catch(()=>{}); } }catch(_){}
-      if(rej){ const r=rej; rej=null; r(aiTimeoutError(ms)); }
+      if(rej){ const r=rej; rej=null; r(aiGuardErr(g)); }
     };
-    g.ms=ms;
+    g.ms=ms; g.fire=fire; aiGuards.add(g);
     g.kick=()=>{ clearTimeout(timer); timer=setTimeout(fire,ms); };
-    g.stop=()=>{ clearTimeout(timer); rej=null; };
+    g.stop=()=>{ clearTimeout(timer); rej=null; aiGuards.delete(g); };
     g.wait=p=>new Promise((res,rj)=>{
-      if(g.fired){ rj(aiTimeoutError(ms)); return; }
+      if(g.fired){ rj(aiGuardErr(g)); return; }
       rej=rj;
-      Promise.resolve(p).then(v=>{ rej=null; g.kick(); res(v); }, e=>{ rej=null; rj(g.fired?aiTimeoutError(ms):e); });
+      Promise.resolve(p).then(v=>{ rej=null; g.kick(); res(v); }, e=>{ rej=null; rj(g.fired?aiGuardErr(g):e); });
     });
     g.kick();
     return g;
@@ -868,7 +875,7 @@
             }catch(e){ if(String(e.message||'').indexOf('JSON')<0) throw e; }
           }
         }
-        if(g.fired) throw aiTimeoutError(g.ms);
+        if(g.fired) throw aiGuardErr(g);
         aiLastStop=stop;
         full=full.trim();
         // людина має бачити, що відповідь не вся, а не приймати обрубок за повну
