@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 134 |
-| Рядків JS | 59409 |
+| Рядків JS | 59638 |
 | Файлів CSS | 64 |
 | Рядків CSS | 12923 |
-| Сутностей верхнього рівня | 4465 |
+| Сутностей верхнього рівня | 4466 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -34,8 +34,8 @@
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 866 | 0 |
 | `src/scripts/core/00-i18n.js` | 184 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 1182 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 1180 | 0 |
+| `src/scripts/core/00a-i18n-uk.js` | 1296 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 1294 | 0 |
 | `src/scripts/core/01-base.js` | 516 | 44 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -81,7 +81,7 @@
 | `src/scripts/core/44-prizes.js` | 172 | 24 |
 | `src/scripts/core/45-year.js` | 27 | 4 |
 | `src/scripts/core/46-wallet.js` | 1295 | 114 |
-| `src/scripts/core/47-rules.js` | 319 | 28 |
+| `src/scripts/core/47-rules.js` | 319 | 29 |
 | `src/scripts/core/48-hero.js` | 342 | 41 |
 | `src/scripts/core/48-widgets.js` | 1031 | 115 |
 | `src/scripts/core/49-calendar.js` | 258 | 27 |
@@ -91,7 +91,7 @@
 | `src/scripts/core/52-fresh-start.js` | 235 | 32 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 132 | 13 |
-| `src/scripts/core/54-links.js` | 294 | 31 |
+| `src/scripts/core/54-links.js` | 295 | 31 |
 | `src/scripts/core/55-focus.js` | 409 | 45 |
 | `src/scripts/core/57-core.js` | 185 | 17 |
 | `src/scripts/core/57-my-plan.js` | 369 | 34 |
@@ -2985,7 +2985,7 @@
 | `wlReconcileRun` | функція | `src/scripts/core/46-wallet.js:1278` |
 | `wlStartSheet` | функція | `src/scripts/core/46-wallet.js:1284` |
 
-### `src/scripts/core/47-rules.js` — 28 сутностей
+### `src/scripts/core/47-rules.js` — 29 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2995,12 +2995,13 @@
 | `rlOn` | функція | `src/scripts/core/47-rules.js:20` |
 | `rlN` | функція | `src/scripts/core/47-rules.js:21` |
 | `rlUnit` | функція | `src/scripts/core/47-rules.js:22` |
-| `rlFlow` | функція | `src/scripts/core/47-rules.js:23` |
-| `rlMark` | функція | `src/scripts/core/47-rules.js:25` |
-| `rlDiscipline` | функція | `src/scripts/core/47-rules.js:32` |
-| `rlOffer` | функція | `src/scripts/core/47-rules.js:38` |
-| `rlOnBlockDone` | функція | `src/scripts/core/47-rules.js:51` |
-| `rlOnOp` | функція | `src/scripts/core/47-rules.js:88` |
+| `rlT` | функція | `src/scripts/core/47-rules.js:23` |
+| `rlFlow` | функція | `src/scripts/core/47-rules.js:24` |
+| `rlMark` | функція | `src/scripts/core/47-rules.js:26` |
+| `rlDiscipline` | функція | `src/scripts/core/47-rules.js:33` |
+| `rlOffer` | функція | `src/scripts/core/47-rules.js:39` |
+| `rlOnBlockDone` | функція | `src/scripts/core/47-rules.js:52` |
+| `rlOnOp` | функція | `src/scripts/core/47-rules.js:89` |
 | `rlSalarySheet` | функція | `src/scripts/core/47-rules.js:114` |
 | `rlBook` | функція | `src/scripts/core/47-rules.js:148` |
 | `rlSalaryTpl` | функція | `src/scripts/core/47-rules.js:180` |
@@ -3379,11 +3380,11 @@
 | `dsbOpen` | значення | `src/scripts/core/54-links.js:211` |
 | `dsbTreeHidden` | значення | `src/scripts/core/54-links.js:213` |
 | `dsbTreeHTML` | функція | `src/scripts/core/54-links.js:214` |
-| `dsbTreeSync` | функція | `src/scripts/core/54-links.js:232` |
-| `dsbDragKey` | значення | `src/scripts/core/54-links.js:260` |
-| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:261` |
-| `dsbMove` | функція | `src/scripts/core/54-links.js:268` |
-| `dsbDragBind` | функція | `src/scripts/core/54-links.js:274` |
+| `dsbTreeSync` | функція | `src/scripts/core/54-links.js:233` |
+| `dsbDragKey` | значення | `src/scripts/core/54-links.js:261` |
+| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:262` |
+| `dsbMove` | функція | `src/scripts/core/54-links.js:269` |
+| `dsbDragBind` | функція | `src/scripts/core/54-links.js:275` |
 
 ### `src/scripts/core/55-focus.js` — 45 сутностей
 

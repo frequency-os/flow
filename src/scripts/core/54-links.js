@@ -219,9 +219,9 @@
     if(!tops.length) return '';
     const row=(k,lvl)=>{ const f=folders[k], kids=childFolderKeys(k).filter(vis), open=!!dsbOpen[k]||(cur&&kids.includes(cur));
       return `<div class="dsbt-r${k===cur?' on':''}" style="--lvl:${lvl}">
-        ${kids.length?`<button class="dsbt-tw${open?' open':''}" data-dsbtw="${esc(k)}" aria-label="${open?'Згорнути':'Розгорнути'} «${esc(String(f.name||'Папка').slice(0,30))}»" aria-expanded="${open}">›</button>`:'<span class="dsbt-tw sp"></span>'}
+        ${kids.length?`<button class="dsbt-tw${open?' open':''}" data-dsbtw="${esc(k)}" aria-label="${i18n.t(open?'tree.collapse':'tree.expand',{n:esc(String(f.name||i18n.t('aic.folderDflt')).slice(0,30))})}" aria-expanded="${open}">›</button>`:'<span class="dsbt-tw sp"></span>'}
         <button class="dsbt-b" data-dsbt="${esc(k)}" style="--c:${safeColor(f.c,'#6a7dff')}"><span class="dsbt-ic"><svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg></span><span class="dsbt-n" data-i18n-skip="1">${prioDot(k)}${esc(String(f.name||'Папка').slice(0,40))}</span></button>
-        <button class="dsbt-more" data-dsbtmore="${esc(k)}" aria-label="Налаштування «${esc(String(f.name||'Папка').slice(0,30))}»: пріоритет, колір, видалення" title="Налаштування папки">⋯</button></div>`
+        <button class="dsbt-more" data-dsbtmore="${esc(k)}" aria-label="${i18n.t('tree.cfg',{n:esc(String(f.name||i18n.t('aic.folderDflt')).slice(0,30))})}" title="${i18n.t('tree.cfgT')}">⋯</button></div>`
         +(kids.length&&open&&lvl<2?kids.map(ck=>row(ck,lvl+1)).join(''):''); };
     tops=tops.slice(0,40);
     // є пріоритети — верхній рівень розкладаємо секціями «Високий / Середній / Низький / Без пріоритету»
@@ -229,11 +229,12 @@
     return FPRIO_ORDER.concat(['']).map(p=>{ const ks=tops.filter(k=>folderPrio(k)===p); if(!ks.length) return '';
       return `<div class="dsbt-sec"${p?` style="--pc:${FPRIO[p][1]}"`:''}>${p?FPRIO[p][0]:'Без пріоритету'}</div>`+ks.map(k=>row(k,0)).join(''); }).join('');
   }
+  i18n.onChange(()=>{ try{ dsbTreeSync(); }catch(_){} });   // мову змінили — дерево папок у бічній панелі
   function dsbTreeSync(){
     if(window.innerWidth<1024) return;
     const nav=document.querySelector('#desktopSidebar .dsb-nav'), fb=nav&&nav.querySelector('.dsb-i[data-dnav="folders"]'); if(!fb) return;
     let t=document.getElementById('dsbTree');
-    if(!t){ t=document.createElement('div'); t.id='dsbTree'; t.className='dsb-tree'; t.setAttribute('aria-label','Папки'); fb.insertAdjacentElement('afterend',t); }
+    if(!t){ t=document.createElement('div'); t.id='dsbTree'; t.className='dsb-tree'; t.setAttribute('aria-label',i18n.t('nav.folders')); fb.insertAdjacentElement('afterend',t); }
     // стрілка біля «Папки»: згорнути / розгорнути дерево
     let tw=fb.querySelector('.dsb-tw');
     if(!tw){ tw=document.createElement('span'); tw.className='dsb-tw'; tw.setAttribute('role','button'); tw.tabIndex=0;
@@ -241,7 +242,7 @@
       tw.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tw.onclick(e); } };
       fb.appendChild(tw); }
     tw.textContent='˅'; tw.classList.toggle('shut',dsbTreeHidden);
-    tw.setAttribute('aria-label',dsbTreeHidden?'Показати папки':'Сховати папки'); tw.setAttribute('aria-expanded',String(!dsbTreeHidden));
+    tw.setAttribute('aria-label',i18n.t(dsbTreeHidden?'tree.show':'tree.hide')); tw.setAttribute('aria-expanded',String(!dsbTreeHidden));
     // згорнуто: лишається лише відкрита папка (щоб було видно, де ти)
     let curK=''; try{ const sp=document.getElementById('scr-page'); if(sp&&sp.classList.contains('active')) curK=pgFolderKey()||''; }catch(_){}
     if(dsbTreeHidden){ const f=curK&&folders[curK];

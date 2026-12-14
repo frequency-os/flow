@@ -6,21 +6,22 @@
      Автоматично діє лише «Трекер сам» (✓ у трекері папки місії) — це наслідок «Зроблено», знімається разом із ним. */
 
   const RL=[
-    {id:'trk',    grp:'Справи й місії', em:'✅', t:'Трекер сам',          flow:['справа місії ✓','✓ у трекері папки'], on:true},
-    {id:'easy',   grp:'Справи й місії', em:'🪶', t:'Легший крок',         flow:['{n} {d} без руху','15 хв сьогодні?'], on:true, n:3, unit:'днів', min:1, max:30},
-    {id:'streak', grp:'Справи й місії', em:'🔥', t:'Серія',               flow:['{n} {d} поспіль','медаль +100 XP'], on:true, n:7, unit:'днів', min:2, max:60},
-    {id:'jar',    grp:'Гроші',          em:'🏆', t:'Скарбничка',          flow:['дохід місії','{n}% на приз?'], on:true, n:10, unit:'%', min:1, max:100},
-    {id:'salary', grp:'Гроші',          em:'💼', t:'Зарплата по конвертах',flow:['дохід ≥ {n} або «зарплата»','розподіл за шаблоном'], on:true, n:10000, unit:'cur', min:100, max:10000000},
-    {id:'budget', grp:'Гроші',          em:'⚠️', t:'Бюджет місії',         flow:['витрати > бюджет','попередження'], on:true},
-    {id:'quest',  grp:'Гроші',          em:'💰', t:'Квест місяця',         flow:['ціль місяця ✓','свято'], on:true},
+    {id:'trk',    grp:'Справи й місії', em:'✅', t:'rl.trk.t',          flow:['rl.trk.f0','rl.trk.f1'], on:true},
+    {id:'easy',   grp:'Справи й місії', em:'🪶', t:'rl.easy.t',         flow:['rl.easy.f0','rl.easy.f1'], on:true, n:3, unit:'днів', min:1, max:30},
+    {id:'streak', grp:'Справи й місії', em:'🔥', t:'rl.streak.t',               flow:['rl.streak.f0','rl.streak.f1'], on:true, n:7, unit:'днів', min:2, max:60},
+    {id:'jar',    grp:'Гроші',          em:'🏆', t:'rl.jar.t',          flow:['rl.jar.f0','rl.jar.f1'], on:true, n:10, unit:'%', min:1, max:100},
+    {id:'salary', grp:'Гроші',          em:'💼', t:'rl.salary.t',flow:['rl.salary.f0','rl.salary.f1'], on:true, n:10000, unit:'cur', min:100, max:10000000},
+    {id:'budget', grp:'Гроші',          em:'⚠️', t:'rl.budget.t',         flow:['rl.budget.f0','rl.budget.f1'], on:true},
+    {id:'quest',  grp:'Гроші',          em:'💰', t:'rl.quest.t',         flow:['rl.quest.f0','rl.quest.f1'], on:true},
   ];
   function rlDef(id){ return RL.find(r=>r.id===id)||null; }
   function rlCfg(id){ const d=rlDef(id)||{}, h=jnHero(), c=(h.rules&&typeof h.rules==='object'&&h.rules[id])||{};
     return {on:typeof c.on==='boolean'?c.on:!!d.on, n:(typeof c.n==='number'&&isFinite(c.n))?c.n:d.n}; }
   function rlOn(id){ return rlCfg(id).on; }
   function rlN(id){ return rlCfg(id).n; }
-  function rlUnit(r,n){ return r.unit==='днів'?pluralUk(n,'день','дні','днів'):r.unit==='разів'?pluralUk(n,'раз','рази','разів'):(r.unit||''); }
-  function rlFlow(r){ const n=rlN(r.id); return r.flow.map(s=>s.replace('{n}', r.unit==='cur'?money(n):String(n)).replace('{d}',rlUnit(r,n))); }
+  function rlUnit(r,n){ return r.unit==='днів'?i18n.tp('rl.uDays',n):r.unit==='разів'?i18n.tp('rl.uTimes',n):(r.unit||''); }
+  const rlT=r=>i18n.t(r.t);   // назва правила за мовою
+  function rlFlow(r){ const n=rlN(r.id); return r.flow.map(k=>i18n.t(k,{n:(r.unit==='cur'?money(n):String(n)),d:rlUnit(r,n)})); }
   // лічильник і журнал — лише разом із дією людини (прийняла / відхилила / зробила)
   function rlMark(id,ok,sum){
     const h=jnHero();
@@ -38,7 +39,7 @@
   function rlOffer(em,title,text,yes,no,onYes,onNo){
     const old=document.querySelector('.rl-offer'); if(old) old.remove();
     const el=document.createElement('div'); el.className='rl-offer'; el.setAttribute('role','dialog');
-    el.innerHTML=`<div class="rl-offer-h"><span>${safeEmoji(em,'✨')}</span><b>Правило «${esc(title)}»</b><button data-rlx aria-label="Закрити">✕</button></div><p>${esc(text)}</p>
+    el.innerHTML=`<div class="rl-offer-h"><span>${safeEmoji(em,'✨')}</span><b>${i18n.t('rl.rule',{t:esc(title)})}</b><button data-rlx aria-label="${i18n.t('ms.close')}">✕</button></div><p>${esc(text)}</p>
       <div class="rl-offer-b"><button class="y" data-rly>${esc(yes)}</button><button data-rln>${esc(no)}</button></div>`;
     document.body.appendChild(el);
     const close=()=>el.remove();
@@ -78,7 +79,7 @@
         if(!h.medals.some(m=>m&&m.id===mid)){
           h.medals.push({id:mid, t:'Серія '+s+' '+pluralUk(s,'день','дні','днів'), ds}); h.bonusXp=(+h.bonusXp||0)+100; b.rlMedal=mid;
           rlMark('streak',true); saveGoals();
-          setTimeout(()=>{ try{ plToast('🔥 Серія '+s+' '+pluralUk(s,'день','дні','днів')+'! Медаль +100 XP'); }catch(_){} },900);
+          setTimeout(()=>{ try{ plToast(i18n.t('rl.streakToast',{v:i18n.tp('rl.streakN',s)})); }catch(_){} },900);
         }
       }
     }
@@ -99,14 +100,13 @@
         const rest=Math.max(0,Math.round(+g.reward.sum||0)-pzSaved(g)); let free=0; try{ free=curFree(oc); }catch(_){}
         const amt=Math.min(rest, Math.round(+op.amount*(+rlN('jar')||10)/100), Math.floor(free));
         if(amt>0) jarOffered=true;
-        if(amt>0) setTimeout(()=>rlOffer('🏆','Скарбничка', (op.label||'Дохід')+' +'+money(op.amount,oc)+' · '+(g.name||'')+'. Відкласти '+rlN('jar')+'% ('+money(amt,oc)+') на «'+g.reward.t+'»?',
-          'Відкласти '+money(amt,oc),'Не зараз',()=>{ let f2=0; try{ f2=curFree(oc); }catch(_){} const a2=Math.min(amt,Math.floor(f2)); if(!(a2>0)){ plToast('Зараз вільних грошей нема'); return; } pzDeposit(g,a2); rlMark('jar',true,a2); saveGoals(); try{ renderFinance(); }catch(_){} }, ()=>{ rlMark('jar',false); saveGoals(); }),250);
+        if(amt>0) setTimeout(()=>rlOffer('🏆',i18n.t('rl.jar.t'), i18n.t('rl.jarQ',{l:(op.label||i18n.t('wl.income')),a:money(op.amount,oc),g:(g.name||''),p:rlN('jar'),m:money(amt,oc),r:g.reward.t}), i18n.t('rl.putAside',{m:money(amt,oc)}),i18n.t('rl.notNow'),()=>{ let f2=0; try{ f2=curFree(oc); }catch(_){} const a2=Math.min(amt,Math.floor(f2)); if(!(a2>0)){ plToast(i18n.t('rl.noFree')); return; } pzDeposit(g,a2); rlMark('jar',true,a2); saveGoals(); try{ renderFinance(); }catch(_){} }, ()=>{ rlMark('jar',false); saveGoals(); }),250);
       }
       if(!jarOffered&&typeof flOnIncome==='function') flOnIncome(op);   // «Спершу собі» (49-finlit.js)
     } else if(op.type==='out'&&!oc&&rlOn('budget')&&op.goalId){
       const g=(goalsData.goals||[]).find(x=>String(x.id)===String(op.goalId)), bud=g&&g.budget&&+g.budget.money>0?+g.budget.money:0;
       if(bud){ const a=wlAgg(wlMonthOps(wlYm()),g.id);
-        if(a.out>bud&&a.out-(+op.amount||0)<=bud){ rlMark('budget',false); saveGoals(); setTimeout(()=>{ try{ plToast('⚠️ «'+(g.name||'Місія')+'»: витрати '+wlMoney(a.out)+' — більше бюджету '+wlMoney(bud)); }catch(_){} },250); } }
+        if(a.out>bud&&a.out-(+op.amount||0)<=bud){ rlMark('budget',false); saveGoals(); setTimeout(()=>{ try{ plToast(i18n.t('rl.overBudget',{n:(g.name||i18n.t('wl.mission')),a:wlMoney(a.out),b:wlMoney(bud)})); }catch(_){} },250); } }
     }
   }
 
@@ -115,30 +115,30 @@
     c=c||''; const M=n=>money(n,c);
     const envs=(envelopes||[]).filter(e=>e&&e.id&&(envCur(e)||'')===c), h=jnHero(), tpl=Array.isArray(h.salarySplit)?h.salarySplit:[];
     const pctOf=e=>{ const r=tpl.find(x=>x&&String(x.envId)===String(e.id)); return r?Math.max(0,Math.min(100,+r.pct||0)):0; };
-    jnOverlay(`<div class="jn-ed-h"><b>💼 Розподілити ${M(total)}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">Відсотки по конвертах і скарбничках. Решта лишається вільною. Шаблон запамʼятається.</small>
+    jnOverlay(`<div class="jn-ed-h"><b>${i18n.t('rl.allocT',{v:M(total)})}</b><button data-jnx aria-label="${i18n.t('ms.close')}">✕</button></div>
+      <small class="dy-fm-sub">${i18n.t('rl.allocSub')}</small>
       <div class="rl-split">${envs.map(e=>`<label class="rl-sp"><span>${safeEmoji(e.emoji,'✉️')}</span><span class="rl-sp-n">${esc(e.name)}</span>
-        <input type="number" inputmode="numeric" min="0" max="100" step="5" data-rlpct="${esc(e.id)}" value="${pctOf(e)||''}" placeholder="0" aria-label="Відсоток для ${esc(e.name)}"><i>%</i><b data-rlamt="${esc(e.id)}"></b></label>`).join('')}</div>
+        <input type="number" inputmode="numeric" min="0" max="100" step="5" data-rlpct="${esc(e.id)}" value="${pctOf(e)||''}" placeholder="0" aria-label="${i18n.t('rl.pctFor',{n:esc(e.name)})}"><i>%</i><b data-rlamt="${esc(e.id)}"></b></label>`).join('')}</div>
       <div class="rl-split-tot" id="rlTot"></div>
-      ${typeof fl503020==='function'&&envs.length?`<button class="mo-set" data-rl532>🥧 Заповнити за 50/30/20</button>`:''}
-      <div class="jn-ed-foot"><button class="jn-btn" data-rlgo>Розкласти</button></div>`, ov=>{
+      ${typeof fl503020==='function'&&envs.length?`<button class="mo-set" data-rl532>${i18n.t('rl.fill532')}</button>`:''}
+      <div class="jn-ed-foot"><button class="jn-btn" data-rlgo>${i18n.t('rl.split')}</button></div>`, ov=>{
       { const b=ov.querySelector('[data-rl532]'); if(b) b.onclick=()=>flApply503020(ov,envs); }
       const upd=()=>{ let sum=0; ov.querySelectorAll('[data-rlpct]').forEach(i=>{ const p=Math.max(0,Math.min(100,+i.value||0)); sum+=p;
           const b=ov.querySelector('[data-rlamt="'+CSS.escape(i.dataset.rlpct)+'"]'); if(b) b.textContent=p?M(Math.round(total*p/100)):''; });
-        const t=ov.querySelector('#rlTot'); t.textContent=sum>100?'Разом '+sum+'% — більше 100%':'Розкласти '+sum+'% ('+M(Math.round(total*sum/100))+') · вільними '+M(total-Math.round(total*sum/100));
+        const t=ov.querySelector('#rlTot'); t.textContent=sum>100?i18n.t('rl.over100',{n:sum}):i18n.t('rl.splitSum',{n:sum,a:M(Math.round(total*sum/100)),f:M(total-Math.round(total*sum/100))});
         t.classList.toggle('bad',sum>100); return sum; };
       ov.querySelectorAll('[data-rlpct]').forEach(i=>i.oninput=upd); upd();
       ov.querySelector('[data-rlgo]').onclick=()=>{
-        const sum=upd(); if(sum>100){ plToast('Разом більше 100%'); return; }
+        const sum=upd(); if(sum>100){ plToast(i18n.t('rl.over100b')); return; }
         const rows=[...ov.querySelectorAll('[data-rlpct]')].map(i=>({envId:i.dataset.rlpct, pct:Math.max(0,Math.min(100,Math.round(+i.value||0)))})).filter(r=>r.pct>0);
         let free=0; try{ free=curFree(c); }catch(_){}
         const need=rows.reduce((s,r)=>s+Math.round(total*r.pct/100),0);
-        if(need>free){ plToast('У Гаманці вільно лише '+M(free)); return; }
+        if(need>free){ plToast(i18n.t('rl.onlyFree',{v:M(free)})); return; }
         rows.forEach(r=>{ const e=envelopes.find(x=>String(x.id)===String(r.envId)); const a=Math.round(total*r.pct/100); if(e&&a>0) envAddOp(e,'in',a,'Розподіл зарплати'); });
         // шаблон — спільний для всіх валют: міняємо лише рядки конвертів цієї валюти, інші лишаються
         const shown=new Set(envs.map(e=>String(e.id)));
         h.salarySplit=tpl.filter(x=>x&&!shown.has(String(x.envId))).concat(rows); rlMark('salary',true,need); saveGoals();
-        ov.remove(); try{ renderFinance(); }catch(_){} plToast('💼 Розкладено '+M(need)+' по '+rows.length+' '+pluralUk(rows.length,'конверту','конвертах','конвертах'));
+        ov.remove(); try{ renderFinance(); }catch(_){} plToast(i18n.t('rl.splitDone',{m:M(need),n:i18n.tp('rl.nEnv',rows.length)}));
       };
     });
   }
@@ -152,23 +152,23 @@
     const draw=()=>{
       const h=jnHero(), st=(h.ruleStats&&typeof h.ruleStats==='object')?h.ruleStats:{}, d=rlDiscipline();
       const grps=[...new Set(RL.map(r=>r.grp))];
-      ov.innerHTML=`<div class="mo-mp-in"><div class="mo-mp-top"><button data-rlbx>‹ Назад</button></div>
-        <div class="pz-h"><b>📖 Книга правил</b><small>як твої дії рухають гру · ${RL.filter(r=>rlOn(r.id)).length} з ${RL.length} увімкнено</small></div>
-        ${d.all?`<div class="rl-disc"><span class="rl-ring" style="--p:${Math.round(d.ok/d.all*100)}"><em>${Math.round(d.ok/d.all*100)}%</em></span><span><b>Дисципліна тижня</b><small>правила дотримано ${d.ok} з ${d.all}</small></span></div>`:''}
-        ${grps.map(gr=>`<div class="mo-h" style="margin-top:6px"><span>${esc(gr)}</span></div><div class="rl-grid">${RL.filter(r=>r.grp===gr).map(r=>{ const on=rlOn(r.id), s=st[r.id]||{};
-          const stat=r.id==='budget'?(s.miss?'попереджень: '+s.miss:'бюджет не перевищено'):r.id==='jar'||r.id==='salary'?(s.sum?'відкладено '+wlMoney(s.sum):'ще не спрацювало'):(s.n?'спрацювало '+s.n+'×':'ще не спрацювало');
-          return `<div class="rl-bk${on?'':' off'}"><div class="rl-bk-t"><span>${r.em}</span><b>${esc(r.t)}</b></div>
+      ov.innerHTML=`<div class="mo-mp-in"><div class="mo-mp-top"><button data-rlbx>${i18n.t('back.back')}</button></div>
+        <div class="pz-h"><b>${i18n.t('rl.book')}</b><small>${i18n.t('rl.bookSub',{a:RL.filter(r=>rlOn(r.id)).length,b:RL.length})}</small></div>
+        ${d.all?`<div class="rl-disc"><span class="rl-ring" style="--p:${Math.round(d.ok/d.all*100)}"><em>${Math.round(d.ok/d.all*100)}%</em></span><span><b>${i18n.t('rl.disc')}</b><small>${i18n.t('rl.discSub',{a:d.ok,b:d.all})}</small></span></div>`:''}
+        ${grps.map(gr=>`<div class="mo-h" style="margin-top:6px"><span>${esc(i18n.t(gr==='Гроші'?'rl.gMoney':'rl.gTasks'))}</span></div><div class="rl-grid">${RL.filter(r=>r.grp===gr).map(r=>{ const on=rlOn(r.id), s=st[r.id]||{};
+          const stat=r.id==='budget'?(s.miss?i18n.t('rl.warns',{n:s.miss}):i18n.t('rl.budgetOk')):r.id==='jar'||r.id==='salary'?(s.sum?i18n.t('rl.setAside',{v:wlMoney(s.sum)}):i18n.t('rl.notYet')):(s.n?i18n.t('rl.fired',{n:s.n}):i18n.t('rl.notYet'));
+          return `<div class="rl-bk${on?'':' off'}"><div class="rl-bk-t"><span>${r.em}</span><b>${esc(rlT(r))}</b></div>
             <div class="rl-bk-f">${rlFlow(r).map(x=>`<span>${esc(x)}</span>`).join('<i>→</i>')}</div>
             <div class="rl-bk-s"><small>${esc(stat)}</small>${r.n!==undefined?`<button class="rl-n" data-rln2="${r.id}">${r.unit==='cur'?money(rlN(r.id)):rlN(r.id)+(r.unit==='%'?'%':' '+esc(rlUnit(r,rlN(r.id))))}</button>`:''}
-            <button class="rl-tg${on?' on':''}" data-rltg="${r.id}" role="switch" aria-checked="${on}" aria-label="${esc(r.t)}"></button></div></div>`; }).join('')}</div>`).join('')}
+            <button class="rl-tg${on?' on':''}" data-rltg="${r.id}" role="switch" aria-checked="${on}" aria-label="${esc(rlT(r))}"></button></div></div>`; }).join('')}</div>`).join('')}
         ${typeof flSchoolHTML==='function'?flSchoolHTML():''}
-        <small class="mo-note">Правила, що чіпають гроші, лише пропонують — записують після твого тапу. «Трекер сам» знімає свою ✓, якщо зняти «Зроблено».</small></div>`;
+        <small class="mo-note">${i18n.t('rl.note')}</small></div>`;
       ov.querySelector('[data-rlbx]').onclick=()=>{ ov.remove();  };
       try{ if(typeof flSchoolBind==='function') flSchoolBind(ov,draw); }catch(_){}
       ov.querySelectorAll('[data-rltg]').forEach(b=>b.onclick=()=>{ const id=b.dataset.rltg, hh=jnHero(); if(!hh.rules||typeof hh.rules!=='object'||Array.isArray(hh.rules)) hh.rules={};
         hh.rules[id]=Object.assign({},hh.rules[id]||{},{on:!rlOn(id)}); saveGoals(); draw(); });
       ov.querySelectorAll('[data-rln2]').forEach(b=>b.onclick=()=>{ const r=rlDef(b.dataset.rln2); if(!r) return;
-        inputModal({title:r.t+' — '+(r.unit==='cur'?'сума, '+curSym():r.unit), value:String(rlN(r.id)), placeholder:String(r.n), onOk:v=>{
+        inputModal({title:rlT(r)+' — '+(r.unit==='cur'?i18n.t('rl.sumC',{c:curSym()}):rlUnit(r,2)), value:String(rlN(r.id)), placeholder:String(r.n), onOk:v=>{
           const n=Math.round(parseFloat(String(v||'').replace(',','.'))); if(!isFinite(n)) return;
           const hh=jnHero(); if(!hh.rules||typeof hh.rules!=='object'||Array.isArray(hh.rules)) hh.rules={};
           hh.rules[r.id]=Object.assign({},hh.rules[r.id]||{},{n:Math.max(r.min||0,Math.min(r.max||1e9,n))}); saveGoals(); draw(); }}); });
@@ -179,22 +179,22 @@
   // ── шаблон зарплати без доходу (з Налаштувань гри / Плану): ті самі відсотки, лише зберегти ──
   function rlSalaryTpl(){
     const envs=(envelopes||[]).filter(e=>e&&e.id), h=jnHero(), tpl=Array.isArray(h.salarySplit)?h.salarySplit:[];
-    if(!envs.length){ plToast('Спершу створи конверт у Гаманці'); return; }
+    if(!envs.length){ plToast(i18n.t('rl.needEnv')); return; }
     const pctOf=e=>{ const r=tpl.find(x=>x&&String(x.envId)===String(e.id)); return r?Math.max(0,Math.min(100,+r.pct||0)):0; };
-    jnOverlay(`<div class="jn-ed-h"><b>💼 Шаблон зарплати</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">Коли прийде зарплата, Гаманець запропонує розкласти її так. Нічого не переказує зараз.</small>
+    jnOverlay(`<div class="jn-ed-h"><b>${i18n.t('rl.tplT')}</b><button data-jnx aria-label="${i18n.t('ms.close')}">✕</button></div>
+      <small class="dy-fm-sub">${i18n.t('rl.tplSub')}</small>
       <div class="rl-split">${envs.map(e=>`<label class="rl-sp"><span>${safeEmoji(e.emoji,'✉️')}</span><span class="rl-sp-n">${esc(e.name)}</span>
-        <input type="number" inputmode="numeric" min="0" max="100" step="5" data-rlpct="${esc(e.id)}" value="${pctOf(e)||''}" placeholder="0" aria-label="Відсоток для ${esc(e.name)}"><i>%</i></label>`).join('')}</div>
+        <input type="number" inputmode="numeric" min="0" max="100" step="5" data-rlpct="${esc(e.id)}" value="${pctOf(e)||''}" placeholder="0" aria-label="${i18n.t('rl.pctFor',{n:esc(e.name)})}"><i>%</i></label>`).join('')}</div>
       <div class="rl-split-tot" id="rlTot"></div>
-      ${typeof fl503020==='function'&&envs.length?`<button class="mo-set" data-rl532>🥧 Заповнити за 50/30/20</button>`:''}
-      <div class="jn-ed-foot"><button class="jn-btn" data-rlsave>Зберегти шаблон</button></div>`, ov=>{
+      ${typeof fl503020==='function'&&envs.length?`<button class="mo-set" data-rl532>${i18n.t('rl.fill532')}</button>`:''}
+      <div class="jn-ed-foot"><button class="jn-btn" data-rlsave>${i18n.t('rl.saveTpl')}</button></div>`, ov=>{
       { const b=ov.querySelector('[data-rl532]'); if(b) b.onclick=()=>flApply503020(ov,envs); }
       const upd=()=>{ let s=0; ov.querySelectorAll('[data-rlpct]').forEach(i=>s+=Math.max(0,Math.min(100,+i.value||0)));
-        const t=ov.querySelector('#rlTot'); t.textContent=s>100?'Разом '+s+'% — більше 100%':'Разом '+s+'% · вільними лишиться '+(100-s)+'%'; t.classList.toggle('bad',s>100); return s; };
+        const t=ov.querySelector('#rlTot'); t.textContent=s>100?i18n.t('rl.over100',{n:s}):i18n.t('rl.tplSum',{n:s,f:100-s}); t.classList.toggle('bad',s>100); return s; };
       ov.querySelectorAll('[data-rlpct]').forEach(i=>i.oninput=upd); upd();
-      ov.querySelector('[data-rlsave]').onclick=()=>{ if(upd()>100){ plToast('Разом більше 100%'); return; }
+      ov.querySelector('[data-rlsave]').onclick=()=>{ if(upd()>100){ plToast(i18n.t('rl.over100b')); return; }
         h.salarySplit=[...ov.querySelectorAll('[data-rlpct]')].map(i=>({envId:i.dataset.rlpct, pct:Math.max(0,Math.min(100,Math.round(+i.value||0)))})).filter(r=>r.pct>0);
-        saveGoals(); ov.remove(); plToast('💼 Шаблон збережено'); try{ if(document.querySelector('.wl-card')) renderFinance(); }catch(_){} };
+        saveGoals(); ov.remove(); plToast(i18n.t('rl.tplSaved')); try{ if(document.querySelector('.wl-card')) renderFinance(); }catch(_){} };
     });
   }
 
@@ -251,19 +251,19 @@
     const pIn=p.in.filter(r=>!rlRowCur(r)).reduce((s,r)=>s+(+r.amt||0),0), pOut=p.out.filter(r=>!rlRowCur(r)).reduce((s,r)=>s+(+r.amt||0),0)+recs.reduce((s,r)=>s+(+r.amount||0),0);
     const fc=rlForecast(ym);
     const row=(r,k)=>{ const rc=rlRowCur(r), f=rlPlanFact(ym,r.id), ok=f>=(+r.amt||0)&&f>0;
-      return `<button class="rl-pr${ok?' ok':''}" data-rlpr="${k}|${esc(r.id)}"><span class="rl-pr-d">${r.day?esc(String(r.day)):'—'}</span><span class="rl-pr-n"><b>${esc(r.t||'Без назви')}</b><small>${ok?'✓ записано '+esc(money(f,rc)):f?'частково '+esc(money(f,rc)):'тапни, коли '+(k==='in'?'прийде':'сплатиш')}</small></span><b class="${k}">${k==='in'?'+':'−'}${esc(money(r.amt,rc))}</b></button>`; };
+      return `<button class="rl-pr${ok?' ok':''}" data-rlpr="${k}|${esc(r.id)}"><span class="rl-pr-d">${r.day?esc(String(r.day)):'—'}</span><span class="rl-pr-n"><b>${esc(r.t||i18n.t('rl.untitled'))}</b><small>${ok?'✓ '+i18n.t('rl.recorded',{v:esc(money(f,rc))}):f?i18n.t('rl.partly',{v:esc(money(f,rc))}):i18n.t(k==='in'?'rl.tapIn':'rl.tapOut')}</small></span><b class="${k}">${k==='in'?'+':'−'}${esc(money(r.amt,rc))}</b></button>`; };
     const prev=rlPlan(rlPrevYm(ym),false), canCopy=!p.in.length&&!p.out.length&&prev&&(prev.in.length||prev.out.length);
-    return `<div class="rl-fc"><small>Прогноз на кінець місяця</small><b class="${fc<0?'neg':''}">${fc<0?'−':''}${wlMoney(Math.abs(fc))}</b>
-        <span class="wl-sp"><span>план доходу <b>${wlMoney(pIn)}</b> · є ${wlMoney(all.inc)}</span><span>план витрат <b>${wlMoney(pOut)}</b> · є ${wlMoney(all.out)}</span></span></div>
-      ${canCopy?`<button class="mo-set" data-rlcopy>Взяти план з минулого місяця</button>`:''}
-      <div class="wl-sec"><span>Доходи</span><button data-rladd="in">＋ дохід</button></div>
+    return `<div class="rl-fc"><small>${i18n.t('rl.forecast')}</small><b class="${fc<0?'neg':''}">${fc<0?'−':''}${wlMoney(Math.abs(fc))}</b>
+        <span class="wl-sp"><span>${i18n.t('rl.planIn')} <b>${wlMoney(pIn)}</b> · ${i18n.t('rl.have',{v:wlMoney(all.inc)})}</span><span>${i18n.t('rl.planOut')} <b>${wlMoney(pOut)}</b> · ${i18n.t('rl.have',{v:wlMoney(all.out)})}</span></span></div>
+      ${canCopy?`<button class="mo-set" data-rlcopy>${i18n.t('rl.copyPlan')}</button>`:''}
+      <div class="wl-sec"><span>${i18n.t('rl.incomes')}</span><button data-rladd="in">${i18n.t('rl.addIn')}</button></div>
       ${typeof wkPlanRowHTML==='function'?wkPlanRowHTML(ym):''}
-      ${p.in.length?p.in.slice().sort((a,b)=>(+a.day||99)-(+b.day||99)).map(r=>row(r,'in')).join(''):'<div class="dy-empty"><span>Зарплата, оплата від клієнта — що чекаєш цього місяця.</span></div>'}
-      <div class="wl-sec"><span>Витрати</span><button data-rladd="out">＋ витрата</button></div>
+      ${p.in.length?p.in.slice().sort((a,b)=>(+a.day||99)-(+b.day||99)).map(r=>row(r,'in')).join(''):'<div class="dy-empty"><span>'+i18n.t('rl.emptyIn')+'</span></div>'}
+      <div class="wl-sec"><span>${i18n.t('rl.spending')}</span><button data-rladd="out">${i18n.t('rl.addOut')}</button></div>
       ${p.out.slice().sort((a,b)=>(+a.day||99)-(+b.day||99)).map(r=>row(r,'out')).join('')}
-      ${recs.map(r=>`<div class="rl-pr rec${r.lastYM===ym?' ok':''}"><span class="rl-pr-d">${r.day?esc(String(r.day)):'🔁'}</span><span class="rl-pr-n"><b>${safeEmoji(r.emoji,'🔁')} ${esc(r.name||'Регулярний')}</b><small>регулярний${r.lastYM===ym?' · списано':''}</small></span><b class="out">−${wlMoney(r.amount)}</b></div>`).join('')}
-      ${!p.out.length&&!recs.length?'<div class="dy-empty"><span>Оренда, звʼязок, навчання — великі витрати місяця.</span></div>':''}
-      <button class="mo-set" data-rlsal>💼 Шаблон зарплати по конвертах</button>`;
+      ${recs.map(r=>`<div class="rl-pr rec${r.lastYM===ym?' ok':''}"><span class="rl-pr-d">${r.day?esc(String(r.day)):'🔁'}</span><span class="rl-pr-n"><b>${safeEmoji(r.emoji,'🔁')} ${esc(r.name||i18n.t('rl.recurring'))}</b><small>${i18n.t('rl.recurring')}${r.lastYM===ym?' · '+i18n.t('rl.charged'):''}</small></span><b class="out">−${wlMoney(r.amount)}</b></div>`).join('')}
+      ${!p.out.length&&!recs.length?'<div class="dy-empty"><span>'+i18n.t('rl.emptyOut')+'</span></div>':''}
+      <button class="mo-set" data-rlsal>${i18n.t('rl.tplBtn')}</button>`;
   }
   function rlPlanBind(c,ym){
     c.querySelectorAll('[data-rladd]').forEach(b=>b.onclick=()=>rlPlanEdit(ym,b.dataset.rladd,null));
@@ -272,23 +272,23 @@
     { const s=c.querySelector('[data-rlsal]'); if(s) s.onclick=rlSalaryTpl; }
     { const cp=c.querySelector('[data-rlcopy]'); if(cp) cp.onclick=()=>{ const prev=rlPlan(rlPrevYm(ym),false); if(!prev) return; const p=rlPlan(ym,true);
       const cl=r=>({id:'pl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:String(r.t||'').slice(0,60), amt:Math.max(0,Math.round(+r.amt||0)), day:r.day||null, ...(rlRowCur(r)?{cur:rlRowCur(r)}:{})});
-      p.in=prev.in.map(cl); p.out=prev.out.map(cl); saveGoals(); renderFinance(); plToast('План скопійовано'); }; }
+      p.in=prev.in.map(cl); p.out=prev.out.map(cl); saveGoals(); renderFinance(); plToast(i18n.t('rl.copied')); }; }
   }
   function rlPlanEdit(ym,k,id){
     const p=rlPlan(ym,true), r=id?p[k].find(x=>x.id===id):null, curs=[mainCur()].concat(typeof wlCurList==='function'?wlCurList():[]);
     let rc=(r&&rlRowCur(r))||mainCur();
     const locked=!!(r&&rlPlanFact(ym,r.id)>0);   // уже є записи — валюту рядка не міняємо (суми змішались би)
-    jnOverlay(`<div class="jn-ed-h"><b>${r?'Змінити':(k==='in'?'＋ Дохід у план':'− Витрата в план')}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <label class="jn-f"><span>Що</span><input id="rlT" maxlength="60" value="${esc(r?r.t:'')}" placeholder="${k==='in'?'Зарплата, аванс, клієнт…':'Оренда, звʼязок, курс…'}"></label>
-      ${curs.length>1&&!locked?`<div class="jn-f"><span>Валюта</span><div class="wl-chips">${curs.map(c=>`<button data-rlc="${c}"${c===rc?' class="on"':''}>${esc(curSym(c))} ${esc((CUR_LIST[c]||{}).n||c)}</button>`).join('')}</div></div>`:''}
-      <label class="jn-f"><span id="rlAl">Сума, ${esc(curSym(rc))}</span><input id="rlA" type="number" inputmode="decimal" min="0" step="1" value="${r?esc(String(r.amt)):''}" placeholder="Напр. 20000"></label>
-      <label class="jn-f"><span>День місяця (необовʼязково)</span><input id="rlD" type="number" inputmode="numeric" min="1" max="31" value="${r&&r.day?esc(String(r.day)):''}" placeholder="Напр. 5"></label>
-      <div class="jn-ed-foot"><button class="jn-btn" data-rlok>Зберегти</button></div>`, ov=>{
-      ov.querySelectorAll('[data-rlc]').forEach(b=>b.onclick=()=>{ rc=b.dataset.rlc; ov.querySelectorAll('[data-rlc]').forEach(x=>x.classList.toggle('on',x===b)); ov.querySelector('#rlAl').textContent='Сума, '+curSym(rc); });
+    jnOverlay(`<div class="jn-ed-h"><b>${r?i18n.t('rl.edit'):i18n.t(k==='in'?'rl.incPlan':'rl.outPlan')}</b><button data-jnx aria-label="${i18n.t('ms.close')}">✕</button></div>
+      <label class="jn-f"><span>${i18n.t('rl.what')}</span><input id="rlT" maxlength="60" value="${esc(r?r.t:'')}" placeholder="${i18n.t(k==='in'?'rl.phIn':'rl.phOut')}"></label>
+      ${curs.length>1&&!locked?`<div class="jn-f"><span>${i18n.t('db.currency')}</span><div class="wl-chips">${curs.map(c=>`<button data-rlc="${c}"${c===rc?' class="on"':''}>${esc(curSym(c))} ${esc((CUR_LIST[c]||{}).n||c)}</button>`).join('')}</div></div>`:''}
+      <label class="jn-f"><span id="rlAl">${i18n.t('rl.amt',{c:esc(curSym(rc))})}</span><input id="rlA" type="number" inputmode="decimal" min="0" step="1" value="${r?esc(String(r.amt)):''}" placeholder="${i18n.t('rl.ph20000')}"></label>
+      <label class="jn-f"><span>${i18n.t('rl.dayOfMonth')}</span><input id="rlD" type="number" inputmode="numeric" min="1" max="31" value="${r&&r.day?esc(String(r.day)):''}" placeholder="${i18n.t('rl.ph5')}"></label>
+      <div class="jn-ed-foot"><button class="jn-btn" data-rlok>${i18n.t('common.save')}</button></div>`, ov=>{
+      ov.querySelectorAll('[data-rlc]').forEach(b=>b.onclick=()=>{ rc=b.dataset.rlc; ov.querySelectorAll('[data-rlc]').forEach(x=>x.classList.toggle('on',x===b)); ov.querySelector('#rlAl').textContent=i18n.t('rl.amt',{c:curSym(rc)}); });
       ov.querySelector('[data-rlok]').onclick=()=>{
         const t=String(ov.querySelector('#rlT').value||'').trim().slice(0,60), amt=Math.round(parseFloat(String(ov.querySelector('#rlA').value||'').replace(',','.'))||0);
         const dd=parseInt(ov.querySelector('#rlD').value,10), day=dd>=1&&dd<=31?dd:null;
-        if(!t){ plToast('Напиши, що це'); return; } if(!(amt>0)){ plToast('Вкажи суму'); return; }
+        if(!t){ plToast(i18n.t('rl.tWrite')); return; } if(!(amt>0)){ plToast(i18n.t('rl.tAmt')); return; }
         const row=r||{id:'pl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}; Object.assign(row,{t,amt,day});
         if(rc!==mainCur()) row.cur=rc; else delete row.cur;
         if(!r) p[k].push(row);

@@ -78,11 +78,11 @@
     }
     if(t==='wgmission'){
       const g=wgMoneyMission(b,fk);
-      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="Планер"></button>${wgSettingsHead(b,'Гроші місії','🎯 Гроші місії')}<b class="wg-big sm">Ще нема місій</b><small>створи в Журналі</small>`);
+      if(!g) return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="journal" aria-label="${i18n.t('nav.planner')}"></button>${wgSettingsHead(b,i18n.t('wgt.missionMoney'),'🎯 '+i18n.t('wgt.missionMoney'))}<b class="wg-big sm">${i18n.t('wgt.noMissions')}</b><small>${i18n.t('wgt.createInJournal')}</small>`);
       const a=wlAgg(wlMonthOps(ym),g.id), bud=g.budget&&+g.budget.money>0?+g.budget.money:0;
       const rw=g.reward&&String(g.reward.t||'').trim()?g.reward:null, sv=rw&&typeof pzSaved==='function'?pzSaved(g):0, rp=rw&&+rw.sum>0?Math.min(100,Math.round(sv/rw.sum*100)):0;
-      return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="Гроші місії ${esc(g.name||'')}"></button>
-        ${wgSettingsHead(b,'Гроші місії',safeEmoji(g.emoji,'🎯')+' <span data-i18n-skip="1">'+esc(String(g.name||'Місія').slice(0,22))+'</span>')}
+      return wgPageTile(b,fk,'c-mission',`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="${i18n.t('wgt.missionMoney')} ${esc(g.name||'')}"></button>
+        ${wgSettingsHead(b,i18n.t('wgt.missionMoney'),safeEmoji(g.emoji,'🎯')+' <span data-i18n-skip="1">'+esc(String(g.name||i18n.t('wl.mission')).slice(0,22))+'</span>')}
         ${b.id&&b.hd?`<small data-i18n-skip="1" class="wg-mission-name">${esc(String(g.name||'Місія').slice(0,40))}</small>`:''}
         <b class="wg-big">${a.inc-a.out>0?'+':a.inc-a.out<0?'−':''}${wgK(Math.abs(a.inc-a.out))}</b>
         <small>${bud?'бюджет '+wgK(a.out)+' / '+wgK(bud):'дохід '+wgK(a.inc)+' · витрати '+wgK(a.out)}</small>
@@ -94,16 +94,16 @@
       let rows=[]; try{ rows=rlPlanOpen(ym).slice(0,2); }catch(_){}
       const td=+ymdLocal().slice(8,10);
       return wgPageTile(b,fk,'c-env',`<button class="wg-hit" data-wga="envs" aria-label="Конверти"></button>
-        ${wgSettingsHead(b,'Конверти й платежі','✉️ Конверти')}<b class="wg-big">${wgK(tot)}</b>
+        ${wgSettingsHead(b,i18n.t('wgt.envPay'),'✉️ '+i18n.t('wgt.envs'))}<b class="wg-big">${wgK(tot)}</b>
         ${rows.length?rows.map(x=>`<button class="wg-li" data-wga="plan" data-wgp="${x.k}|${esc(x.r.id)}"><span>${esc(String(x.r.t||'').slice(0,14))}${x.r.day?` · ${+x.r.day<td?'<i>прострочено</i>':esc(String(x.r.day))+'-го'}`:''}</span><b>${x.k==='in'?'+':'−'}${esc(moneyK(x.rest,rlRowCur(x.r)))}</b></button>`).join('')
-          :`<button class="wg-li" data-wga="planadd"><span>План місяця порожній</span><b>＋</b></button>`}`);
+          :`<button class="wg-li" data-wga="planadd"><span>${i18n.t('wgt.planEmpty')}</span><b>＋</b></button>`}`);
     }
     if(t==='wgdebt'){
       const d=wgDebtNet(); let s=0, dc={ok:0,all:0}; try{ s=jnStreak(); dc=rlDiscipline(); }catch(_){}
-      return wgPageTile(b,fk,'wide c-debt',`<button class="wg-hit" data-wga="debts" aria-label="Борги"></button>
-        ${wgSettingsHead(b,'Борги й правила','🤝 Борги · 📖 Правила')}
-        <span class="wg-two"><span><b class="wg-big">${d.net>0?'+':''}${wgK(d.net)}</b><small>${d.owed||d.owe?'мені винні '+wgK(d.owed)+' · я винен '+wgK(d.owe):'боргів нема'}</small></span>
-        <button class="wg-rules" data-wga="rules"><b>🔥 ${s} ${pluralUk(s,'день','дні','днів')}</b><small>${dc.all?'дисципліна '+Math.round(dc.ok/dc.all*100)+'%':'Книга правил ›'}</small></button></span>`);
+      return wgPageTile(b,fk,'wide c-debt',`<button class="wg-hit" data-wga="debts" aria-label="${i18n.t('wgt.debts')}"></button>
+        ${wgSettingsHead(b,i18n.t('wgt.debtsRules'),i18n.t('wgt.debtsRulesH'))}
+        <span class="wg-two"><span><b class="wg-big">${d.net>0?'+':''}${wgK(d.net)}</b><small>${d.owed||d.owe?i18n.t('wgt.owedOwe',{a:wgK(d.owed),b:wgK(d.owe)}):i18n.t('wgt.noDebts')}</small></span>
+        <button class="wg-rules" data-wga="rules"><b>🔥 ${i18n.tp('rl.streakN',s)}</b><small>${dc.all?i18n.t('wgt.discipline',{n:Math.round(dc.ok/dc.all*100)}):i18n.t('wgt.rulesBook')}</small></button></span>`);
     }
     if(t==='wgwork'){
       const i=typeof wkMoneyInfo==='function'?wkMoneyInfo(ym):null;
@@ -528,7 +528,7 @@
       const pct=goal?Math.max(0,Math.min(100,Math.round(a.inc/goal*100))):0, col=wdFolder(fk)?'':g.color;
       const sum=sz==='s'?wgK(a.inc):wgMoney(a.inc);
       const add=wdOn(b,'add')?`<button data-wga="wdsavein">＋ ${wsQ(b)?esc(wgMoney(wsQ(b))):esc(curSym())}</button>`:'';
-      return wdTile(b,fk,`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="Гроші місії ${esc(g.name||'')}"></button>
+      return wdTile(b,fk,`<button class="wg-hit" data-wga="mission" data-wgg="${esc(g.id)}" aria-label="${i18n.t('wgt.missionMoney')} ${esc(g.name||'')}"></button>
         ${wdHead(b,fk,sz==='s'?'':'🔗 Гаманець')}${sz==='l'?`<b class="wd-name">${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'Місія').slice(0,60))}</b>`:''}
         <b class="wd-big">${esc(sum)}${goal?` <span>${pct}%</span>`:''}</b>
         ${goal&&wdOn(b,'bar')?`<span class="wd-bar"><i style="width:${pct}%"></i></span>`:''}
