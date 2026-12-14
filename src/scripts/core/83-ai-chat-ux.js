@@ -52,6 +52,34 @@
     }
     return out.slice(0,3);
   }
+  /* D. «Редагувати» останнє повідомлення — лише коли останній хід НІЧОГО не змінював (інакше повторне надсилання задвоїло б зміну):
+     відповідь без кроків агента, без запису витрати, без застосованих змін і без вкладень. Обмін прибирається з історії, текст іде в поле. */
+  function aiuxEditable(){
+    const n=aiChatMsgs.length; if(aiBusy||n<2||aiMentorFk) return false;
+    const a=aiChatMsgs[n-1], u=aiChatMsgs[n-2];
+    if(!a||!u||a.role!=='assistant'||u.role!=='user'||a.streaming||a.folderPrivate) return false;
+    if(a.applied||(a.trace&&a.trace.steps&&a.trace.steps.length)||(a.scs&&a.scs.wallet)) return false;
+    if(/📎/.test(String(u.content||''))) return false;
+    return !!String(u.content||'').trim();
+  }
+  function aiuxEdit(){
+    if(!aiuxEditable()) return false;
+    const n=aiChatMsgs.length, text=String(aiChatMsgs[n-2].content||'');
+    aiChatMsgs.splice(n-2,2); aiChatSave(); aiRenderBody();
+    const inp=document.getElementById('aiInput');
+    if(inp){ inp.value=text; inp.focus(); try{ inp.setSelectionRange(text.length,text.length); }catch(_){} }
+    try{ plToast(aiuxT('Повідомлення в полі — виправ і надішли','Message is in the box — edit and send')); }catch(_){}
+    return true;
+  }
+  function aiuxEditRender(el){
+    el.querySelectorAll('.aiux-edit').forEach(x=>x.remove());
+    if(!aiuxEditable()) return;
+    const us=el.querySelectorAll('.ai-clog .ai-msg.u'); const u=us[us.length-1]; if(!u) return;
+    const b=document.createElement('button'); b.type='button'; b.className='aiux-edit';
+    b.setAttribute('aria-label',aiuxT('Редагувати повідомлення','Edit message'));
+    b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>'+aiuxT('Редагувати','Edit')+'</span>';
+    u.insertAdjacentElement('afterend',b);
+  }
   function aiuxNextRender(el){
     el.querySelectorAll('.aiux-next').forEach(x=>x.remove());
     const clog=el.querySelector('.ai-clog'); if(!clog) return;
@@ -96,11 +124,13 @@
       aiuxAnn=n;
     }
     aiuxNextRender(el);   // F
+    aiuxEditRender(el);   // D
   }
   window.aiuxAfterRender=aiuxAfterRender;
 
   // кліки — один раз на документ, у фазі захоплення: «Зупинити» має випередити звичайний обробник надсилання
   document.addEventListener('click',e=>{
+    if(e.target.closest&&e.target.closest('.aiux-edit')){ e.preventDefault(); aiuxEdit(); return; }
     const nx=e.target.closest&&e.target.closest('.aiux-next .aiwd-chip');
     if(nx){ e.preventDefault(); if(aiBusy) return;
       if(nx.dataset.aiuxAct==='spend'){ try{ if(typeof scsStartDialog==='function') scsStartDialog('spend'); }catch(err){ console.error('aiux act',err); } }
@@ -115,6 +145,7 @@
     e.preventDefault(); aiuxCopy(aiuxMsgText(+t.dataset.aiuxCopy));
   },true);
   document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'&&e.target&&e.target.id==='aiInput'&&!e.target.value&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&aiuxEditable()){ e.preventDefault(); aiuxEdit(); return; }
     if(e.key==='Escape'&&aiBusy&&document.getElementById('aiScr')&&!document.querySelector('.asheet')){ try{ window.aiUserStop(); }catch(_){} }
   });
   // нова розмова чи закрите вікно — озвучувати з нуля, а не «усе, що накопичилось»
