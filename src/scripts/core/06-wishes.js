@@ -750,36 +750,6 @@
     (__ritLoad||Promise.resolve()).then(()=>ritualRerender());
   }catch(e){ console.error('ritualSheet',e); } }
   try{ window.ritualSheet=ritualSheet; }catch(_){}
-  /* Для «Мого світу» (міст 38-world.js) — лише читання. Гра отримує копії простих значень,
-     не самі обʼєкти RIT, тож змінити дані ранку звідти не може. */
-  function ritForWorld(){ return ritWithCtx('m',ritForWorldM); }
-  function ritForWorldM(){
-    const today=ritDs(0), steps=ritSteps(), td=RIT.days[today]||{}, days={};
-    for(let i=0;i<70;i++){ const ds=ritDs(-i), r=RIT.days[ds]; if(!r) continue;
-      days[ds]=i===0?{done:!!r.done, n:steps.filter(s=>ritStepDone(s,r)).length, of:steps.length}
-                    :{done:!!r.done, n:Math.max(0,+r.n||0), of:Math.max(0,+r.of||0)}; }
-    const st=ritStreak();
-    return {today, done:!!td.done, n:steps.filter(s=>ritStepDone(s,td)).length, of:steps.length,
-      streak:st.s, best:st.best, tpl:ritTplName(), wishes:wishes.length, days};
-  }
-  function ritDayForWorld(ds){ return ritWithCtx('m',()=>ritDayForWorldM(ds)); }
-  function ritDayForWorldM(ds){
-    if(typeof ds!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return null;
-    const r=RIT.days[ds]; if(!r) return null;
-    const own={}; ritSteps().forEach(s=>{ own[s.id]=s; });
-    const texts=[], marks=[];
-    Object.keys(r).forEach(k=>{
-      const c=ritCat(k), m=c||(Object.prototype.hasOwnProperty.call(own,k)?own[k]:null); if(!m) return;
-      const meta=ritMeta(c?{id:k}:m);
-      if(meta.ty==="text" && typeof r[k]==="string" && r[k].trim()) texts.push({t:String(meta.t), v:r[k].trim().slice(0,300)});
-      else if((meta.ty==="check"||meta.ty==="timer"||meta.ty==="mix"||meta.ty==="link") && r[k]) marks.push(String(meta.t));
-    });
-    let photo="";
-    try{ if(r.photo&&r.photo.url){ const u=window.photoSrc?window.photoSrc(r.photo.url):r.photo.url;
-      // гра (CSP misto.html) показує лише вбудовані картинки; фото з хмари — тільки позначкою hasPhoto
-      if(typeof u==="string"&&/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) photo=u; } }catch(_){}
-    return {ds, done:!!r.done, n:Math.max(0,+r.n||0), of:Math.max(0,+r.of||0), texts:texts.slice(0,6), marks:marks.slice(0,8), photo, hasPhoto:!!r.photo};
-  }
   function goRitual(){ try{ renderWishes(); show('scr-wishes');
     setTimeout(()=>{ try{ const el=document.getElementById('ritInline');
       if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(_){}} ,180);

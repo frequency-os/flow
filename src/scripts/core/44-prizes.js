@@ -31,23 +31,6 @@
     if(id){ const m=jnLevels(g).find(x=>String(x.id)===String(id)); return '🔒 рівень «'+(m?m.t:'?')+'»'; }
     return '🔒 ще '+left+' '+pluralUk(left,'рівень','рівні','рівнів'); }
 
-  // ── Журнал (варіант Б): значок 🏆 у шапці і смужка лише коли є новина ──
-  function pzPillHTML(){ if(!pzGoals().length) return ''; return `<button class="pz-pill" data-pzopen aria-label="Скарбничка призів">🏆 ${pzK(pzTotal())}</button>`; }
-  function pzStripHTML(){
-    const act=pzActive(); if(!act.length) return '';
-    const ready=act.find(pzReady);
-    if(ready) return `<button class="pz-strip ready" data-pzjar="${esc(ready.id)}"><span class="pz-strip-em">${pzEmoji(ready)}</span><span><b>${esc(ready.reward.t)} — можна забрати!</b><small>${pzK(pzSaved(ready))} відкладено · умову виконано</small></span><i>🎁</i></button>`;
-    // «зовсім близько»: зібрано ≥80% або лишився 1 рівень
-    const near=act.map(g=>({g, money:pzPrice(g)?pzSaved(g)/pzPrice(g):1, left:pzLeftLevels(g)})).filter(x=>x.money>=0.8||x.left<=1).sort((a,b)=>(a.left-b.left)||(b.money-a.money))[0];
-    if(!near) return '';
-    const g=near.g, rest=Math.max(0,pzPrice(g)-pzSaved(g)), left=near.left;
-    const parts=[rest?pzK(rest,g):'', left?(left+' '+pluralUk(left,'рівень','рівні','рівнів')):''].filter(Boolean);
-    return `<button class="pz-strip" data-pzjar="${esc(g.id)}"><span class="pz-strip-em">${pzEmoji(g)}</span><span><b>До «${esc(g.reward.t)}» — ${esc(parts.join(' і '))}</b><small>${esc(g.name||i18n.t('prz.mission'))}</small></span><i>›</i></button>`;
-  }
-  function pzBind(c){
-    c.querySelectorAll('[data-pzopen]').forEach(b=>b.onclick=()=>pzScreen());
-    c.querySelectorAll('[data-pzjar]').forEach(b=>b.onclick=()=>{ const g=pzGoals().find(x=>String(x.id)===b.dataset.pzjar); if(g) pzJarSheet(g); });
-  }
 
   // ── Скарбничка: екран з баночками ──
   function pzMonthSaved(ym){
