@@ -16,7 +16,7 @@
 | Файлів JS | 131 |
 | Рядків JS | 58535 |
 | Файлів CSS | 63 |
-| Рядків CSS | 12864 |
+| Рядків CSS | 12870 |
 | Сутностей верхнього рівня | 4414 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -170,7 +170,7 @@
 | `src/styles/19-themes-flat.css` | 348 | 3 |
 | `src/styles/20-depth.css` | 118 | 7 |
 | `src/styles/21-hero-week.css` | 133 | 2 |
-| `src/styles/22-more-screen.css` | 206 | 0 |
+| `src/styles/22-more-screen.css` | 209 | 0 |
 | `src/styles/23-doc-readable.css` | 100 | 4 |
 | `src/styles/24-glass.css` | 311 | 3 |
 | `src/styles/core/01-tokens-base.css` | 340 | 7 |
@@ -207,7 +207,7 @@
 | `src/styles/core/39-folder-canvas.css` | 42 | 0 |
 | `src/styles/core/40-block-store.css` | 154 | 0 |
 | `src/styles/core/41-widget-sheet.css` | 199 | 0 |
-| `src/styles/core/42-plan.css` | 333 | 2 |
+| `src/styles/core/42-plan.css` | 336 | 2 |
 | `src/styles/core/43-year-planner.css` | 574 | 0 |
 | `src/styles/core/44-vis-session.css` | 48 | 0 |
 | `src/styles/core/45-lenses.css` | 404 | 0 |

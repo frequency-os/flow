@@ -97,7 +97,10 @@
 /* сегменти (Світла/Темна, UA/EN, Lite/Pro) */
 #scr-more .mr-seg{display:flex;flex:none;background:color-mix(in srgb,var(--text) 7%,transparent);border-radius:10px;padding:2px;}
 #scr-more .mr-seg button{border:0;background:none;font:inherit;font-size:12px;font-weight:800;color:var(--muted);
-  padding:6px 11px;border-radius:8px;cursor:pointer;}
+  padding:6px 11px;border-radius:8px;cursor:pointer;position:relative;}
+/* 14.12.2026 (аудит): кнопка на вигляд 26 px заввишки, а палець потребує 44 (--tap). Вигляд не міняємо —
+   невидима зона дотику виходить за кнопку вгору і вниз; рядки налаштувань вищі, сусідів вона не зачіпає. */
+#scr-more .mr-seg button::after{content:'';position:absolute;left:0;right:0;top:50%;height:var(--tap,44px);transform:translateY(-50%);}
 #scr-more .mr-seg button.on{background:color-mix(in srgb,var(--text) 15%,transparent);color:var(--text);}
 
 /* стиль — три мініатюри: тло набору + його акцент */

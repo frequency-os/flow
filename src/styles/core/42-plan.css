@@ -92,6 +92,9 @@
   .pn-star{flex:none;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--pn-tx3);}
   .pn-star.on{color:#ffb800;}
   .pn-empty,.pn-hint,.pn-soon{border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--pn-tx2);margin-top:12px;}
+  /* 14.12.2026 (аудит): клас .pn-hint має ще й панель оформлення тексту (02-page-editor.css) з opacity:.65 —
+     вона протікала сюди, і підказки Планера мали контраст 2,43:1 замість 4,5:1. Тут повертаємо повну видимість. */
+  .pn-empty,.pn-hint.pn-glass,.pn-hint.pn-ib-hint,.pn-soon{opacity:1;}
   .pn-soon b{display:block;color:var(--pn-tx);font-size:15px;margin-bottom:2px;}
   .pn-note{font-size:13px;color:var(--pn-tx3);margin:-2px 6px 8px;}
   .pn-add{display:flex;align-items:center;gap:8px;border-radius:18px;padding:0 14px;margin-top:12px;color:var(--pn-tx2);}

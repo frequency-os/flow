@@ -256,7 +256,7 @@
       'Розмір на компʼютері':'Desktop size', 'Розмір на телефоні':'Phone size',
       'Широкий':'Wide', 'Малий':'Small', 'Великий':'Large', 'Тип доходу':'Income type',
       'Загальні':'General', 'Доходи':'Income', 'Витрати':'Spending',
-      'Назва':'Name', 'Валюта':'Currency', 'Фон':'Background',
+      'Назва':'Name', 'Валюта':'Currency', 'Дата':'Date', 'Фон':'Background',
       'Скло':'Glass', 'Матове':'Frosted', 'Колір':'Color',
       'Ціль на місяць':'Monthly target', 'Ліміт на місяць':'Monthly limit',
       'Гаманець':'Wallet', 'Робота':'Work', 'Гроші місії':'Mission money',
