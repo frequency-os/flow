@@ -552,6 +552,25 @@
   window.aiMentorPeek=fk=>{ if(aiMentorsLoaded) return window.aiMentorOf(fk); aiMentorLoad().then(()=>{ try{ if(window.renderPgLinks) window.renderPgLinks(); }catch(_){} }); return null; };
   /* Рядки підказки для ментора відкритої папки (aiCtx, 12-ai-agent.js). Назва папки, роль і «що Флоу
      знає тут» — тексти людини: у підказку лише цитатою (aiQuoteData), як памʼять і резюме. */
+  /* Рядок про ціль, привʼязану до папки (g.folderKey): назва, %, фініш, «далі», серія й гроші.
+     Те саме бачить людина в картці цілі під обкладинкою папки (66-year-planner.js). Нічого не пише. */
+  function aiMentorGoalLine(fk){
+    try{
+      const g=typeof wgFolderMission==='function'?wgFolderMission(fk):null; if(!g) return '';
+      // відсоток цілі з доходів рахується з записів Гаманця — коли «Фінанси» закрито від AI, його не показуємо
+      const hidePct=aiSectionOff('finance')&&typeof jnNumIncome==='function'&&jnNumIncome(g);
+      const L=['ціль: '+String(g.name||'').slice(0,80)+(hidePct?'':' · '+goalPct(g)+'%')];
+      const due=typeof mrDueDs==='function'?mrDueDs(g):'', left=due&&typeof mrDaysLeft==='function'?mrDaysLeft(due):null;
+      if(due) L.push('фініш: '+due+(left!==null?(left>=0?' (лишилось '+left+' дн.)':' (термін минув)'):''));
+      const nx=typeof wdNext==='function'?wdNext(g):null;
+      L.push(nx?'далі: '+String(nx.t||'').slice(0,100)+(nx.due?' до '+nx.due:''):'усі кроки зроблено або кроків ще нема');
+      if(typeof moOwnFolder==='function'&&moOwnFolder(g.folderKey)){ const tr=moTracker(g.folderKey);
+        if(tr) L.push('серія трекера: '+moStreak(tr)+' дн. поспіль, сьогодні '+(moMarked(tr,ymdLocal())?'відмічено':'ще не відмічено')); }
+      const sum=typeof mrMoneySum==='function'?mrMoneySum(g):0;
+      if(sum&&!aiSectionOff('finance')) L.push('гроші: зібрано '+money(mrSaved(g))+' з '+money(sum));
+      return L.join('\n');
+    }catch(_){ return ''; }
+  }
   function aiMentorCtx(parts){   // parts — частини контексту, які просить навичка; без 'diary' — записів не додаємо
     if(!aiMentorFk){ try{ return aiThreadLinkCtx(); }catch(e){ console.error('aiThreadLinkCtx',e); return ''; } }   // привʼязаний чат (набір Б)
     if(aiMentorFk===AI_WALLET_FK) return aiWalletMentorCtx();
@@ -562,6 +581,8 @@
       'Папка: '+aiQuoteData(f?String(f.name||''):'без назви')];
     if(e.role) out.push('Твоя роль: '+aiQuoteData(e.role));
     if(e.know) out.push('Що людина просить знати в цій папці:\n'+aiQuoteData(e.know));
+    // ціль цієї папки: ментор радить, знаючи, куди людина йде (14.12.2026; лише читання, гроші — коли «Фінанси» відкриті)
+    { const gl=aiMentorGoalLine(aiMentorFk); if(gl) out.push('ЦІЛЬ ЦІЄЇ ПАПКИ (дані з картки цілі; спирайся на них, коли радиш):\n'+aiQuoteData(gl)); }
     // щоденники цієї папки за 28 днів (крок 3): лише з відкритим розділом «Щоденник»
     if(Array.isArray(parts)&&parts.indexOf('diary')<0) return out.join('\n');
     const dg=aiMentorDigest();

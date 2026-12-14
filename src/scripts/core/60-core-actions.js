@@ -272,7 +272,9 @@
     // місяць для шторки: рік видно завжди, коли він не поточний («грудень 2027», а не просто «грудень»)
     const caMonth=ym=>{ const m=mrMonth(ym,true), y=String(ym).slice(0,4); return (y!==ymdLocal().slice(0,4)&&m.indexOf(y)<0)?m+' '+y:m; };
     const caGoalsFresh=()=>{ try{ renderGoals(); }catch(_){} 
-      try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){} };
+      try{ if(typeof ypRefresh==='function') ypRefresh(); }catch(_){}
+      // картка цілі під обкладинкою відкритої папки (66-year-planner.js): «Скасувати» кроку має перемалювати й її
+      try{ const pg=document.getElementById('scr-page'); if(pg&&pg.classList.contains('active')&&typeof boardKey==='string'&&boardKey&&typeof fhBelowRender==='function') fhBelowRender(boardKey.split('__sp_')[0]); }catch(_){} };
     const caHasMain=()=>(goalsData.goals||[]).some(g=>g&&jnStatus(g)!=='archive'&&jnRole(g)==='main');
 
     ACTIONS['goal.create']={
@@ -671,6 +673,34 @@
         const prev=h.b.done; h.b.done=v.done; ceSave(v.fk);
         return { msg:caT('doneDone')(v.done, v.t), key:v.fk,
           undo(){ const x=ceFind(v.fk,v.bid); if(!x) return; x.b.done=prev; ceSave(v.fk); } };
+      }
+    };
+
+    /* tracker.mark (14.12.2026): відмітка дня в трекері папки цілі — той самий calendar-блок, що й «Серія» в картці
+       цілі під обкладинкою папки (66-year-planner.js) і віджет «Звичка папки». Це НЕ habit.log: той пише у власну
+       звичку цілі (g.habit/g.track). Ключ board; готовність дошок перевіряє саме ядро (caReady). */
+    ACTIONS['tracker.mark']={
+      id:'tracker.mark', fields:{folderKey:'id', ds:'YYYY-MM-DD', done:'bool'}, keys:['board'], ready:ceReady,
+      check(inp){
+        const fk=ceFolder(inp.folderKey); if(!fk) return {why:caT('noFolder')};
+        const t=typeof moTracker==='function'?moTracker(fk):null;
+        if(!t) return {why:caL('У папці нема трекера — його додає людина в картці цілі («＋ Трекер»)','The folder has no tracker — the person adds it on the goal card (“＋ Tracker”)')};
+        const ds=String(inp.ds||''); if(!caDayOk(ds)) return {why:caL('День — у форматі РРРР-ММ-ДД','Day must be YYYY-MM-DD')};
+        if(ds>ymdLocal()) return {why:caL('Майбутній день відмітити не можна','A future day cannot be marked')};
+        if(typeof inp.done!=='boolean') return {why:caL('done — true або false','done must be true or false')};
+        if(moMarked(t,ds)===inp.done) return {why:inp.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway')};
+        return {val:{fk, ds, done:inp.done}};
+      },
+      say(v){ return (v.done?caL('Відмітити день ','Mark day '):caL('Зняти відмітку з дня ','Unmark day '))+v.ds+caL(' у трекері папки «',' in the tracker of “')+ceFName(v.fk)+(caLang()==='en'?'”':'»'); },
+      run(v){
+        const t=typeof moTracker==='function'?moTracker(v.fk):null; if(!t) throw new Error(caL('Трекера нема','No tracker'));
+        if(moMarked(t,v.ds)===v.done) throw new Error(v.done?caL('Цей день уже відмічено','Already marked'):caL('Відмітки й так нема','Not marked anyway'));
+        const set=on=>{ if(on) t.marks[v.ds]=t.type==='heatmap'?3:true; else delete t.marks[v.ds]; };
+        const prev=t.marks[v.ds];   // heatmap зберігає рівень, а не true — повертаємо як було
+        set(v.done); ceSave(v.fk);
+        return { msg:(v.done?caL('День відмічено · ','Day marked · '):caL('Відмітку знято · ','Mark removed · '))+v.ds, key:v.fk,
+          undo(){ if(!caReady(['board'])) return; const x=typeof moTracker==='function'?moTracker(v.fk):null; if(!x) return;
+            if(prev===undefined) delete x.marks[v.ds]; else x.marks[v.ds]=prev; ceSave(v.fk); } };
       }
     };
 

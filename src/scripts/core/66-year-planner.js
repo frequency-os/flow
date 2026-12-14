@@ -346,7 +346,10 @@
     q('[data-ypnumset]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) jnEditor(g,{after:rer}); });
     q('[data-ypyear]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypSel=String(g.id); goYearPlan({from:'folder', fk:b.dataset.ypyear}); });
     q('[data-ypfcfg]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypFcardSheet(g,rer); });
-    q('[data-ypfmark]').forEach(b=>b.onclick=()=>{ if(!ypBoardReady()){ ypBoardNotReady(); return; } const g=cur(); if(g&&moOwnFolder(g.folderKey)&&moToggleMark(g.folderKey,ymdLocal())!==null) rer(); });
+    q('[data-ypfmark]').forEach(b=>b.onclick=()=>{ const g=cur(); if(!g||!moOwnFolder(g.folderKey)) return;
+      const tr=moTracker(g.folderKey), td=ymdLocal(); if(!tr) return;
+      // відмітка дня — через ядро (tracker.mark): готовність board, «Скасувати» і та сама дія для AI Core й конектора
+      window.Core.run('tracker.mark',{folderKey:g.folderKey, ds:td, done:!moMarked(tr,td)},{by:'human'}).then(()=>rer()).catch(()=>rer()); });
     q('[data-ypfaddtk]').forEach(b=>b.onclick=()=>{ if(!ypBoardReady()){ ypBoardNotReady(); return; } const g=cur(); if(g&&moAddTracker(g.folderKey,g)){ try{ plToast(ypT('Трекер додано в папку','Tracker added to the folder')); }catch(_){} rer(); } });
     q('[data-ypt]').forEach(b=>b.onclick=()=>{
       if(!ypReady()){ ypNotReady(); return; }
@@ -357,6 +360,10 @@
       if(!ypReady()){ ypNotReady(); return; }
       const g=cur(), m=g&&(g.ms||[]).find(x=>x&&String(x.id)===b.dataset.ypms);
       if(!m){ if(g) mrGoalPage(g); return; }   // крок не з «Дороги» (старий рівень) — правиться на сторінці цілі
+      // зробити крок — через ядро (milestone.done): «Скасувати» і та сама дія, що в AI Core й конектора;
+      // зняти відмітку — як було (у ядрі окремої дії «розробити» нема)
+      if(!m.done&&m.id!=null&&m.id!==''&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m.ym||'')&&window.Core&&typeof window.Core.run==='function'){   // старий крок без місяця ядро не бере
+        window.Core.run('milestone.done',{goalId:String(g.id||g.name), msId:String(m.id)},{by:'human'}).then(()=>rer()).catch(()=>rer()); return; }
       jnMsSetDone(m,!m.done); saveGoals(); rer();
     });
   }

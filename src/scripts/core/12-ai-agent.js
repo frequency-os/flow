@@ -781,6 +781,7 @@
       const finOk=!aiSectionOff('finance');
       if(g.budget&&(+g.budget.hWeek||(finOk&&+g.budget.money))) parts.push('бюджет: '+(+g.budget.hWeek||0)+' год/тиж'+(finOk&&+g.budget.money?' · '+money(+g.budget.money)+'/міс':''));
       if(g.reward&&g.reward.t) parts.push('нагорода: '+String(g.reward.t).slice(0,60)+(finOk&&+g.reward.sum?' ('+money(+g.reward.sum)+')':''));
+      try{ if(g.folderKey&&typeof folders==='object'&&Object.prototype.hasOwnProperty.call(folders,g.folderKey)&&folders[g.folderKey]) parts.push('папка: '+String(folders[g.folderKey].name||'').slice(0,60)); }catch(_){}
       return parts.length?'\n   місія: '+parts.join(' · '):'';
     }catch(_){ return ''; }
   }
