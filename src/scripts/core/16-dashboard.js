@@ -574,11 +574,11 @@
     const ov=document.createElement('div'); ov.className='imodal';
     ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');   // шторка модальна для VoiceOver
     const emojiRow = o.emoji ? `
-      <div class="im-label">Емодзі (необов'язково)</div>
+      <div class="im-label">${i18n.t('im.emoji')}</div>
       <div class="im-emoji-row">
-        <input class="im-emoji" maxlength="16" value="${escAttr(o.emojiVal||'')}" placeholder="${escAttr(o.emojiPh||'напр. 💰')}" aria-label="Емодзі">
-        <button type="button" class="im-noemoji">Без емодзі</button>
-      </div>${Array.isArray(o.emojiPicks)&&o.emojiPicks.length?`<div class="im-picks" role="group" aria-label="Готові емодзі">${o.emojiPicks.map(e=>`<button type="button" data-impick="${escAttr(e)}">${esc(e)}</button>`).join('')}</div>`:''}` : '';
+        <input class="im-emoji" maxlength="16" value="${escAttr(o.emojiVal||'')}" placeholder="${escAttr(o.emojiPh||i18n.t('im.emojiPh'))}" aria-label="${i18n.t('im.emojiAria')}">
+        <button type="button" class="im-noemoji">${i18n.t('im.noEmoji')}</button>
+      </div>${Array.isArray(o.emojiPicks)&&o.emojiPicks.length?`<div class="im-picks" role="group" aria-label="${i18n.t('im.picks')}">${o.emojiPicks.map(e=>`<button type="button" data-impick="${escAttr(e)}">${esc(e)}</button>`).join('')}</div>`:''}` : '';
     const pk=o.pick&&Array.isArray(o.pick.items)&&o.pick.items.length?o.pick:null;
     let pickVal=pk?String(pk.value!=null?pk.value:pk.items[0].v):undefined;
     const pickRow = pk ? `
@@ -586,12 +586,12 @@
       <div class="im-seg" role="radiogroup" aria-label="${escAttr(pk.label||'')}">${pk.items.map(it=>`<button type="button" role="radio" data-imseg="${escAttr(it.v)}" aria-checked="${String(it.v)===pickVal}"${String(it.v)===pickVal?' class="on"':''}>${esc(it.label)}</button>`).join('')}</div>` : '';
     ov.innerHTML=`<div class="im-in">
       <div class="im-grip"></div>
-      <div class="im-title">${esc(o.title||'Назва')}</div>
-      <input class="im-input" value="${escAttr(o.value||'')}" placeholder="${escAttr(o.placeholder||'Введи назву')}">
+      <div class="im-title">${esc(o.title||i18n.t('im.title'))}</div>
+      <input class="im-input" value="${escAttr(o.value||'')}" placeholder="${escAttr(o.placeholder||i18n.t('im.ph'))}">
       ${pickRow}${emojiRow}
       <div class="im-btns">
-        <button type="button" class="im-cancel">Скасувати</button>
-        <button type="button" class="im-ok">Готово</button>
+        <button type="button" class="im-cancel">${i18n.t('common.cancel')}</button>
+        <button type="button" class="im-ok">${i18n.t('im.ok')}</button>
       </div>
     </div>`;
     document.body.appendChild(ov);
@@ -619,7 +619,7 @@
   // opts.onCreated(key) — хто викликав, той сам вирішує, що далі (напр. блок «Папка» в документі); без навігації
   function createFolder(parent,opts){
     const par=(typeof parent==='string' && folders[parent]) ? parent : '';
-    inputModal({ title:par?('Нова папка в «'+folders[par].name+'»'):'Нова папка', placeholder:'Назва папки', emoji:true, emojiVal:'', emojiPh:'📁',
+    inputModal({ title:par?i18n.t('fsh.newIn',{name:folders[par].name}):i18n.t('fold.new'), placeholder:i18n.t('fold.namePh'), emoji:true, emojiVal:'', emojiPh:'📁',
       emojiPicks:['📁','🇬🇧','✨','📱','🛍','💰','🎨','📚','💪','🎯','🏡','🎬'],
       onOk:async (name, emojiVal)=>{
         // створення — через реєстр дій Ядра (60-core-actions.js, 17.11.2026): та сама папка (назва за замовч.,
@@ -680,13 +680,13 @@
     const go=(k)=>{ closeFolderMenu(); window.__fgNext=key; goFolder(k); window.__fgNext=null; };   // goSpaceFor читає мітку одразу
     fgSheet(`<div class="fmenu-grip"></div>
       <div class="fgs-head">${fgIcon(g,'fgs-ic fgs-ic-lg')}
-        <div class="fgs-ht"><b data-i18n-skip="1">${esc(g.name)}</b><small>група · ${kids.length} ${pluralUk(kids.length,'папка','папки','папок')}</small></div>
-        <button class="fgs-more" data-gmore aria-label="Налаштування групи">⋯</button></div>
+        <div class="fgs-ht"><b data-i18n-skip="1">${esc(g.name)}</b><small>${i18n.tp('fsh.groupN',kids.length)}</small></div>
+        <button class="fgs-more" data-gmore aria-label="${i18n.t('fsh.groupSettings')}">⋯</button></div>
       <button class="fgs-row" data-gnotes><span class="fgs-ic fgs-doc" style="--c:${safeColor(g.c,'#6a7dff')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12.5h6M9 16h4"/></svg></span>
-        <span class="fgs-t"><b>Нотатки групи</b><small data-i18n-skip="1">документ папки «${esc(g.name)}»</small></span><span class="fgs-go">›</span></button>
+        <span class="fgs-t"><b>${i18n.t('fsh.groupNotes')}</b><small data-i18n-skip="1">${i18n.t('fsh.docOf',{name:esc(g.name)})}</small></span><span class="fgs-go">›</span></button>
       ${kids.map(ck=>`<button class="fgs-row" data-gkid="${esc(ck)}">${fgIcon(folders[ck])}
         <span class="fgs-t"><b data-i18n-skip="1">${esc(folders[ck].name)}</b><small>${esc(fgSub(ck))}</small></span><span class="fgs-go">›</span></button>`).join('')}
-      <div class="fgs-add"><button data-gnew>＋ Нова папка</button><button data-gadd>Додати наявну</button></div>`,
+      <div class="fgs-add"><button data-gnew>＋ ${i18n.t('fold.new')}</button><button data-gadd>${i18n.t('fsh.addExisting')}</button></div>`,
     m=>{
       m.querySelector('[data-gmore]').onclick=()=>openFolderMenu(key);
       m.querySelector('[data-gnotes]').onclick=()=>go(key);
@@ -707,7 +707,7 @@
      фото-плитками. Тепер пишемо будь-який явний вибір ('folder' | 'space' | 'stack' | 'ios'); без поля — «Простір».
      15.11.2026: «Простір» (великі фото-плитки) був типовим кілька годин — Ярослав повернув «Як папка»:
      всередині групи підпапки мають лишатись маленькими картками, як було. «Простір» — на вибір. */
-  const GVIEW={folder:['Як папка','одразу нотатка, підпапки — стрічкою'],space:['Простір','фото-плитки папок усередині, як на Огляді'],stack:['Стос','шторка зі списком папок'],ios:['Як на iPhone','вікно з іконками']};
+  const GVIEW={folder:['fsh.gv.folder','fsh.gv.folder.s'],space:['fsh.gv.space','fsh.gv.space.s'],stack:['fsh.gv.stack','fsh.gv.stack.s'],ios:['fsh.gv.ios','fsh.gv.ios.s']};   // ключі перекладу
   function gviewOf(k){ const v=folders[k]&&folders[k].gview; return (v==='folder'||v==='stack'||v==='ios')?v:'space'; }
   function openGroupAsChosen(key, from){
     const v=gviewOf(key);
@@ -723,7 +723,7 @@
     const g=folders[key]; if(!g) return;
     closeFolderMenu(); document.querySelectorAll('.fsp-ov').forEach(x=>x.remove());
     const ov=document.createElement('div'); ov.className='fsp-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    ov.setAttribute('aria-label','Папки в «'+String(g.name||'')+'»');
+    ov.setAttribute('aria-label',i18n.t('fsh.foldersIn',{name:String(g.name||'')}));
     const close=()=>{ ov.remove(); document.removeEventListener('keydown',onKey); };
     const onKey=e=>{ if(e.key==='Escape') close(); };
     const draw=()=>{
@@ -733,14 +733,14 @@
       /* 15.11.2026 (вечір, Ярослав): зверху — САМА папка великою фото-карткою «Відкрити →» (тап — у її документ),
          нижче — «Папки всередині · N» плитками. Окремий рядок «Нотатки» внизу прибрано: його замінює картка. */
       ov.innerHTML=`<div class="fsp" style="--c:${safeColor(g.c,'#6a7dff')}">
-        <div class="fsp-bar"><button class="ch-ghost" data-fsp="close" aria-label="Назад">${chI('back')}</button>
+        <div class="fsp-bar"><button class="ch-ghost" data-fsp="close" aria-label="${i18n.t('common.back')}">${chI('back')}</button>
           <b class="fsp-bt" data-i18n-skip="1">${esc(g.name)}</b>
-          <button class="ch-ghost" data-fsp="more" aria-label="Налаштування групи">${chI('dots')}</button></div>
-        <button class="fsp-cov fsp-open" data-fsp="open"${u?` style="background-image:url('${esc(u)}')"`:''} aria-label="Відкрити папку «${esc(g.name)}»">
-          <span class="fsp-t"><b data-i18n-skip="1">${esc(g.name)}</b><small>нотатки, завдання, фото папки</small></span>
-          <span class="fsp-go">Відкрити ${chI('chev')}</span>
+          <button class="ch-ghost" data-fsp="more" aria-label="${i18n.t('fsh.groupSettings')}">${chI('dots')}</button></div>
+        <button class="fsp-cov fsp-open" data-fsp="open"${u?` style="background-image:url('${esc(u)}')"`:''} aria-label="${i18n.t('fsh.openFolder',{name:esc(g.name)})}">
+          <span class="fsp-t"><b data-i18n-skip="1">${esc(g.name)}</b><small>${i18n.t('fsh.openSub')}</small></span>
+          <span class="fsp-go">${i18n.t('fsh.open')} ${chI('chev')}</span>
         </button>
-        <div class="fsp-lbl">Папки всередині · ${kids.length}</div>
+        <div class="fsp-lbl">${i18n.t('fsh.inside',{n:kids.length})}</div>
         <div id="fspGrid" class="fv2-gallery"></div>
       </div>`;
       const grid=ov.querySelector('#fspGrid');
@@ -750,7 +750,7 @@
           if(isFolderGroup(ck)){ close(); openGroupAsChosen(ck,key); return; }
           close(); window.__fgNext=key; try{ goFolder(ck); }finally{ window.__fgNext=null; } };
         grid.appendChild(t); });
-      const add=document.createElement('button'); add.type='button'; add.className='fc3-add'; add.textContent='＋ Нова'; add.setAttribute('aria-label','Нова папка в «'+String(g.name||'')+'»');
+      const add=document.createElement('button'); add.type='button'; add.className='fc3-add'; add.textContent='＋ '+i18n.t('fsh.newShort'); add.setAttribute('aria-label',i18n.t('fsh.newInAria',{name:String(g.name||'')}));
       add.onclick=()=>{ close(); createFolder(key); };
       grid.appendChild(add);
       grid.querySelectorAll('[data-fmenu]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openFolderMenu(b.dataset.fmenu); });
@@ -768,13 +768,13 @@
     closeFolderMenu();
     const kids=groupKids(key);
     const m=document.createElement('div'); m.className='fmenu-sheet fios-ov'; m.id='fmenuSheet';
-    m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Група «'+g.name+'»');
+    m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label',i18n.t('fsh.groupAria',{name:g.name}));
     const tile=(ck)=>{ const f=folders[ck];
       return `<button class="fios-t" data-iokid="${esc(ck)}"><span class="fios-ic" style="--c:${safeColor(f.c,'#6a7dff')}">${f.photo?`<img alt="" src="${esc(safeImg(window.photoSrc(f.photo)))}">`:`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg>`}</span><span class="fios-n" data-i18n-skip="1">${esc(f.name)}</span></button>`; };
     m.innerHTML=`<div class="fios-in">
-      <div class="fios-h"><b data-i18n-skip="1">${esc(g.name)}</b><button class="fios-more" data-iomore aria-label="Налаштування групи">⋯</button></div>
-      <div class="fios-grid">${kids.map(tile).join('')}<button class="fios-t fios-add" data-ionew><span class="fios-ic">＋</span><span class="fios-n">Нова</span></button></div>
-      <button class="fios-notes" data-ionotes>Відкрити нотатки «<span data-i18n-skip="1">${esc(g.name)}</span>»</button></div>`;
+      <div class="fios-h"><b data-i18n-skip="1">${esc(g.name)}</b><button class="fios-more" data-iomore aria-label="${i18n.t('fsh.groupSettings')}">⋯</button></div>
+      <div class="fios-grid">${kids.map(tile).join('')}<button class="fios-t fios-add" data-ionew><span class="fios-ic">＋</span><span class="fios-n">${i18n.t('fsh.newShort')}</span></button></div>
+      <button class="fios-notes" data-ionotes>${i18n.t('fsh.openNotes',{name:'<span data-i18n-skip="1">'+esc(g.name)+'</span>'})}</button></div>`;
     m.onclick=e=>{ if(e.target===m) closeFolderMenu(); };
     document.body.appendChild(m);
     const go=(k)=>{ closeFolderMenu(); window.__fgNext=key; goFolder(k); window.__fgNext=null; };
@@ -788,10 +788,10 @@
     const f=folders[key]; if(!f) return;
     const cur=gviewOf(key);
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Як відкривати групу · <span data-i18n-skip="1">${esc(f.name)}</span></div>
+      <div class="fmenu-title">${i18n.t('fsh.gviewTitle')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
       ${Object.keys(GVIEW).map(v=>`<button class="fgs-row${cur===v?' on':''}" data-gv="${v}" aria-pressed="${cur===v}">
-        <span class="fgs-t"><b>${GVIEW[v][0]}</b><small>${GVIEW[v][1]}</small></span><span class="fgs-go">${cur===v?'✓':''}</span></button>`).join('')}
-      <button class="fmi" data-back>‹ Назад до меню</button>`,
+        <span class="fgs-t"><b>${i18n.t(GVIEW[v][0])}</b><small>${i18n.t(GVIEW[v][1])}</small></span><span class="fgs-go">${cur===v?'✓':''}</span></button>`).join('')}
+      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
     m=>{
       m.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{
         const v=b.dataset.gv; if(v==='space') delete f.gview; else f.gview=v;   // типове («Простір») — не пишемо; «Як папка» пишемо
@@ -804,12 +804,12 @@
   function openFolderPrioSheet(key){
     const f=folders[key]; if(!f) return;
     const cur=folderPrio(key);
-    const opts=FPRIO_ORDER.map(p=>[p,FPRIO[p][0],FPRIO[p][1]]).concat([['','Без пріоритету','']]);
+    const opts=FPRIO_ORDER.map(p=>[p,i18n.t('prio.'+p),FPRIO[p][1]]).concat([['',i18n.t('prio.none'),'']]);
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Пріоритет · <span data-i18n-skip="1">${esc(f.name)}</span></div>
+      <div class="fmenu-title">${i18n.t('fsh.prioTitle')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
       ${opts.map(([p,n,c])=>`<button class="fgs-row fgs-prio${cur===p?' on':''}" data-prio="${p}" aria-pressed="${cur===p}">
         <span class="prio-dot big" style="--pc:${c||'transparent'}"></span><span class="fgs-t"><b>${n}</b></span><span class="fgs-go">${cur===p?'✓':''}</span></button>`).join('')}
-      <button class="fmi" data-back>‹ Назад до меню</button>`,
+      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
     m=>{
       m.querySelectorAll('[data-prio]').forEach(b=>b.onclick=()=>{
         const p=b.dataset.prio; if(folderPrioOk(p)) f.prio=p; else delete f.prio;
@@ -825,10 +825,10 @@
   function openFolderGroupAdd(key){
     const cand=topFolderKeys().filter(folderVisible).filter(k=>k!==key && k!=='work' && !isDescendantFolder(key,k));
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Додати в «<span data-i18n-skip="1">${esc(folders[key].name)}</span>»</div>
+      <div class="fmenu-title">${i18n.t('fsh.addTo',{name:'<span data-i18n-skip="1">'+esc(folders[key].name)+'</span>'})}</div>
       ${cand.map(k=>`<button class="fgs-row" data-gpick="${esc(k)}">${fgIcon(folders[k])}<span class="fgs-t"><b data-i18n-skip="1">${esc(folders[k].name)}</b></span><span class="fgs-go">＋</span></button>`).join('')
-        || '<div class="fmi-label">На головній немає інших папок</div>'}
-      <button class="fmi" data-gback>‹ Назад до групи</button>`,
+        || '<div class="fmi-label">'+i18n.t('fsh.noOther')+'</div>'}
+      <button class="fmi" data-gback>${i18n.t('fsh.backGroup')}</button>`,
     m=>{
       m.querySelectorAll('[data-gpick]').forEach(b=>b.onclick=()=>{
         if(folders[key]) folders[key].group=true;   // додали в неї папку з Огляду — це група (moveFolderTo нижче збереже)
@@ -846,9 +846,9 @@
     const n=homeFolderCount('');
     if(n<2){ createFolder(); return; }
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Що створити</div>
-      ${fmRow('nf','plus','Нова папка','порожня, назву даси зараз')}
-      ${fmRow('ng','group','Група з кількох папок','обери 2+ папки — вони ляжуть усередину')}`,
+      <div class="fmenu-title">${i18n.t('fsh.whatCreate')}</div>
+      ${fmRow('nf','plus',i18n.t('fold.new'),i18n.t('fsh.nfSub'))}
+      ${fmRow('ng','group',i18n.t('fsh.ngT'),i18n.t('fsh.ngSub'))}`,
     m=>{
       m.querySelector('[data-act="nf"]').onclick=()=>{ closeFolderMenu(); createFolder(); };
       m.querySelector('[data-act="ng"]').onclick=()=>openFolderMerge();
@@ -862,15 +862,15 @@
     const cand=topFolderKeys().filter(folderVisible).filter(k=>k!=='work'&&itemTab(folders[k])===tab);
     const sel=new Set(typeof pre==='string'&&cand.includes(pre)?[pre]:[]);
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Обʼєднати в групу</div>
-      <label class="fgm-lbl" for="fgmName">Назва групи</label>
-      <input class="fgm-name" id="fgmName" maxlength="60" placeholder="напр. Фінанси" autocomplete="off">
-      <div class="fmi-label">Які папки</div>
-      ${cand.map(k=>`<button class="fgs-row${sel.has(k)?' on':''}" data-gsel="${esc(k)}" aria-pressed="${sel.has(k)}">${fgIcon(folders[k])}<span class="fgs-t"><b data-i18n-skip="1">${esc(folders[k].name)}</b>${isFolderGroup(k)?'<small>група</small>':''}</span><span class="fgm-chk" aria-hidden="true"></span></button>`).join('')}
-      <button class="fgm-ok" data-gok disabled>Обери хоча б дві папки</button>`,
+      <div class="fmenu-title">${i18n.t('fsh.mergeT')}</div>
+      <label class="fgm-lbl" for="fgmName">${i18n.t('fsh.groupName')}</label>
+      <input class="fgm-name" id="fgmName" maxlength="60" placeholder="${i18n.t('fsh.groupPh')}" autocomplete="off">
+      <div class="fmi-label">${i18n.t('fsh.which')}</div>
+      ${cand.map(k=>`<button class="fgs-row${sel.has(k)?' on':''}" data-gsel="${esc(k)}" aria-pressed="${sel.has(k)}">${fgIcon(folders[k])}<span class="fgs-t"><b data-i18n-skip="1">${esc(folders[k].name)}</b>${isFolderGroup(k)?'<small>'+i18n.t('acm.group')+'</small>':''}</span><span class="fgm-chk" aria-hidden="true"></span></button>`).join('')}
+      <button class="fgm-ok" data-gok disabled>${i18n.t('fsh.pickTwo')}</button>`,
     m=>{
       const ok=m.querySelector('[data-gok]'), inp=m.querySelector('#fgmName');
-      const sync=()=>{ ok.disabled=sel.size<2; ok.textContent=sel.size<2?'Обери хоча б дві папки':('Обʼєднати '+sel.size+' '+pluralUk(sel.size,'папку','папки','папок')); };
+      const sync=()=>{ ok.disabled=sel.size<2; ok.textContent=sel.size<2?i18n.t('fsh.pickTwo'):i18n.tp('fsh.mergeN',sel.size); };
       m.querySelectorAll('[data-gsel]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.gsel; if(sel.has(k)) sel.delete(k); else sel.add(k);
         b.classList.toggle('on',sel.has(k)); b.setAttribute('aria-pressed',sel.has(k)?'true':'false');
@@ -881,7 +881,7 @@
       ok.onclick=()=>{
         if(sel.size<2) return;
         const picked=cand.filter(k=>sel.has(k));
-        const nm=(inp.value||'').trim()||'Група';
+        const nm=(inp.value||'').trim()||i18n.t('fsh.groupDflt');
         const key='f_'+Date.now(), used=order.length;
         folders[key]={ key, c:FOLDER_COLORS[used%FOLDER_COLORS.length], emoji:'🗂', icon:folderIconFor('🗂'),
           name:nm, pct:0, photo:'', flayout:'a', pinned:false, custom:true, widgets:[], group:true };
@@ -892,7 +892,7 @@
         picked.forEach(k=>{ folders[k].parent=key; delete folders[k].tab; });   // мітка — на групі, папки йдуть за нею
         saveFolders(); renderDashboard();
         try{ window.platform.haptic('success'); }catch(_){}
-        fgToast('Група «'+nm+'»: '+picked.length+' '+pluralUk(picked.length,'папка','папки','папок'));
+        fgToast(i18n.t('fsh.groupDone',{name:nm,cnt:i18n.tp('fold.n',picked.length)}));
         openFolderGroup(key);
       };
       /* на телефоні не ставимо курсор одразу: клавіатура закрила б список і кнопку (назва необовʼязкова — «Група») */
@@ -913,15 +913,15 @@
     const seg=(name,label,opts,cur)=>`<div class="fvs-lbl">${label}</div><div class="fvs-seg" role="group" aria-label="${label}">`+
       opts.map(([v,t])=>`<button type="button" data-fo="${name}" data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${t}</button>`).join('')+`</div>`;
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fvs-head"><b>Вигляд папок</b><button type="button" class="fvs-done" data-fvdone>Готово</button></div>
-      <div class="fvs-views">${FV_ORDER.map(v=>`<button type="button" class="fvs-view${v===homeFolderView?' on':''}" data-fv="${v}" aria-pressed="${v===homeFolderView}"><span class="fvs-prev fvs-prev-${v}" aria-hidden="true">${FV_PREV[v]}</span><span class="fvs-vn">${FV_NAME[v]}</span></button>`).join('')}</div>
-      <div class="fvs-lbl">Вкладки</div><div class="fvs-seg" role="group" aria-label="Вкладки">${[['drop','Шторка вниз'],['swipe','Свайп убік']].map(([v,t])=>`<button type="button" data-htv="${v}" class="${htabsView===v?'on':''}" aria-pressed="${htabsView===v}">${t}</button>`).join('')}</div>
-      ${seg('size','Розмір плиток',[['l','Великі'],['m','Звичайні'],['s','Дрібні']],folderOpts.size)}
-      ${seg('sort','Порядок',[['manual','Вручну'],['name','За назвою'],['prio','За пріоритетом']],folderOpts.sort)}
-      <button type="button" class="fvs-tog" data-fotog role="switch" aria-checked="${folderOpts.covers?'true':'false'}"><span class="fvs-tt">Фото на всю плитку<small>вимкнеш — усі папки будуть кольоровими обкладинками</small></span><i class="fvs-sw" aria-hidden="true"></i></button>
+      <div class="fvs-head"><b>${i18n.t('fsh.viewTitle')}</b><button type="button" class="fvs-done" data-fvdone>${i18n.t('im.ok')}</button></div>
+      <div class="fvs-views">${FV_ORDER.map(v=>`<button type="button" class="fvs-view${v===homeFolderView?' on':''}" data-fv="${v}" aria-pressed="${v===homeFolderView}"><span class="fvs-prev fvs-prev-${v}" aria-hidden="true">${FV_PREV[v]}</span><span class="fvs-vn">${i18n.t('fold.v.'+v)}</span></button>`).join('')}</div>
+      <div class="fvs-lbl">${i18n.t('fsh.tabs')}</div><div class="fvs-seg" role="group" aria-label="${i18n.t('fsh.tabs')}">${[['drop',i18n.t('fsh.tabDrop')],['swipe',i18n.t('fsh.tabSwipe')]].map(([v,t])=>`<button type="button" data-htv="${v}" class="${htabsView===v?'on':''}" aria-pressed="${htabsView===v}">${t}</button>`).join('')}</div>
+      ${seg('size',i18n.t('fsh.size'),[['l',i18n.t('fsh.sizeL')],['m',i18n.t('fsh.sizeM')],['s',i18n.t('fsh.sizeS')]],folderOpts.size)}
+      ${seg('sort',i18n.t('fsh.sort'),[['manual',i18n.t('fsh.sortManual')],['name',i18n.t('fsh.sortName')],['prio',i18n.t('fsh.sortPrio')]],folderOpts.sort)}
+      <button type="button" class="fvs-tog" data-fotog role="switch" aria-checked="${folderOpts.covers?'true':'false'}"><span class="fvs-tt">${i18n.t('fsh.covers')}<small>${i18n.t('fsh.coversSub')}</small></span><i class="fvs-sw" aria-hidden="true"></i></button>
       <div class="fvs-acts">
-        ${fmRow('merge','group','Обʼєднати папки в групу','')}
-        ${fmRow('newf','plus','Нова папка','')}
+        ${fmRow('merge','group',i18n.t('fsh.mergeRow'),'')}
+        ${fmRow('newf','plus',i18n.t('fold.new'),'')}
       </div>`,
     m=>{
       m.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{
@@ -973,11 +973,11 @@
     crumb.hidden=false;
     const par=(f.parent && folders[f.parent] && groupKids(f.parent).includes(fk)) ? f.parent : '';
     up.hidden=!par;
-    if(par){ up.textContent=folders[par].name+' ›'; up.setAttribute('aria-label','До групи «'+folders[par].name+'»'); }
+    if(par){ up.textContent=folders[par].name+' ›'; up.setAttribute('aria-label',i18n.t('fsh.toGroup',{name:folders[par].name})); }
     nm.querySelector('.pgb-nm').textContent=f.name||'';
     const sw=pgBarSwitchGroup(fk);
     nm.classList.toggle('sw',!!sw); nm.disabled=!sw;
-    nm.setAttribute('aria-label', sw ? ('«'+(f.name||'')+'» — перейти до іншої папки групи') : (f.name||''));
+    nm.setAttribute('aria-label', sw ? i18n.t('fsh.switchInGroup',{name:f.name||''}) : (f.name||''));
   }
   function pgBarHasCond(){
     let any=false;
@@ -992,8 +992,8 @@
     const row=(k,label,sub)=>`<button class="fgs-row${k===fk?' on':''}" data-pgsw="${esc(k)}"${k===fk?' aria-current="page"':''}>${fgIcon(folders[k])}
       <span class="fgs-t"><b data-i18n-skip="1">${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="fgs-go">${k===fk?'✓':'›'}</span></button>`;
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Перейти в «<span data-i18n-skip="1">${esc(folders[g].name)}</span>»</div>
-      ${row(g,'Нотатки групи','документ папки «'+folders[g].name+'»')}
+      <div class="fmenu-title">${i18n.t('fsh.goTo',{name:'<span data-i18n-skip="1">'+esc(folders[g].name)+'</span>'})}</div>
+      ${row(g,i18n.t('fsh.groupNotes'),i18n.t('fsh.docOf',{name:folders[g].name}))}
       ${kids.map(k=>row(k,folders[k].name,'')).join('')}`,
     m=>{
       m.querySelectorAll('[data-pgsw]').forEach(b=>b.onclick=()=>{
@@ -1012,10 +1012,10 @@
     const wideOn=document.getElementById('scr-page').classList.contains('pg-wide');
     const hasCond=pgBarHasCond(), hidOn=!!(hid&&hid.classList.contains('on'));
     const d=(act,ic,t,dis,on)=>`<button class="fm-dact${on?' on':''}" data-pgm="${act}"${dis?' disabled':''}><span aria-hidden="true">${ic}</span>${t}</button>`;
-    return `<div class="fm-docbar" role="group" aria-label="Дії документа">
-      ${d('undo','↶','Скасувати',!(undo&&!undo.disabled))}
-      ${d('wide','⛶',wideOn?'Звичайна':'На весь екран',false,wideOn)}
-      ${hasCond?d('hid','◌',hidOn?'Ховати':'Сховані',false,hidOn):''}</div>`;
+    return `<div class="fm-docbar" role="group" aria-label="${i18n.t('fmn.docbar')}">
+      ${d('undo','↶',i18n.t('common.undo'),!(undo&&!undo.disabled))}
+      ${d('wide','⛶',wideOn?i18n.t('fmn.wideOff'):i18n.t('aiw.full'),false,wideOn)}
+      ${hasCond?d('hid','◌',hidOn?i18n.t('fmn.hide'):i18n.t('fmn.hidden'),false,hidOn):''}</div>`;
   }
   function pgDocStripBind(m){
     const run=(fn)=>{ closeFolderMenu(); setTimeout(fn,60); };
@@ -1031,7 +1031,7 @@
     // документ без папки — лише дії документа
     const hasCov=document.getElementById('scr-page').classList.contains('pg-hascov');
     fgSheet(`<div class="fmenu-grip"></div>${pgDocStripHTML()}
-      ${fmRow('cover','photo',hasCov?'Обкладинка':'Додати обкладинку',hasCov?'змінити, зсунути чи прибрати':'фото або колір над назвою')}`,
+      ${fmRow('cover','photo',i18n.t(hasCov?'fmn.cover':'fmn.addCover'),i18n.t(hasCov?'fmn.coverSub1':'fmn.coverSub0'))}`,
     m=>{ pgDocStripBind(m);
       m.querySelector('[data-act="cover"]').onclick=()=>{ closeFolderMenu();
         setTimeout(()=>{ const c=document.querySelector('#pgCover [data-covopen]'); if(c) c.click(); },60); }; });
@@ -1060,7 +1060,7 @@
   try{ window.pgBarSync=pgBarSync; }catch(_){}
   // 🚀 створити папку-проєкт зі шторки «＋»: якщо ми всередині папки — вкладаємо в неї
   function createProjectFolder(){
-    inputModal({ title:'Новий проєкт', placeholder:'Назва проєкту', emoji:true, emojiVal:'🚀',
+    inputModal({ title:i18n.t('fmn.newProj'), placeholder:i18n.t('fmn.projName'), emoji:true, emojiVal:'🚀',
       onOk:(name, emojiVal)=>{
         const nm=(name||'').trim(); if(!nm) return;
         const used=order.length;
@@ -1079,7 +1079,7 @@
         try{ renderDashboard(); }catch(_){}
         try{ if(typeof renderBoard==='function') renderBoard(); }catch(_){}
         try{ if(typeof renderProjects==='function') renderProjects(); }catch(_){}
-        flowAlert('Проєкт «'+nm+'» створено'+(parent&&folders[parent]?(' у папці «'+folders[parent].name+'»'):' на Огляді')+'.\nВіджети «Пульт», «Пайплайн», «Фокус-стек» і «Таймлайн» бачать його автоматично.');
+        flowAlert(i18n.t('fmn.projDone',{name:nm,where:(parent&&folders[parent]?i18n.t('fmn.inFolder',{name:folders[parent].name}):i18n.t('fmn.onHome'))}));
         try{ flowReact('folder',{say:true}); }catch(_){}
       }});
   }
@@ -1090,12 +1090,12 @@
   function openPhotoCropEditor(opts){
     var st = Object.assign({x:0,y:0,scale:1}, opts.pos||{});
     var ov=document.createElement('div'); ov.className='pce-ov';
-    ov.innerHTML='<div class="pce-top"><button class="pce-x" data-pcex>✕ Скасувати</button>'
-      +'<span class="pce-t">'+esc(opts.title||'Кадрувати фото')+'</span>'
-      +'<button class="pce-ok" data-pceok>Готово</button></div>'
+    ov.innerHTML='<div class="pce-top"><button class="pce-x" data-pcex>✕ '+i18n.t('common.cancel')+'</button>'
+      +'<span class="pce-t">'+esc(opts.title||i18n.t('fmn.cropT'))+'</span>'
+      +'<button class="pce-ok" data-pceok>'+i18n.t('im.ok')+'</button></div>'
       +'<div class="pce-stage" data-pcestage><div class="pce-img" data-pceimg></div></div>'
-      +'<div class="pce-hint">Тягни пальцем, щоб змістити · щипни двома пальцями (або крутни колесо миші), щоб змінити масштаб</div>'
-      +'<button class="pce-reset" data-pcereset>Скинути</button>';
+      +'<div class="pce-hint">'+i18n.t('fmn.cropHint')+'</div>'
+      +'<button class="pce-reset" data-pcereset>'+i18n.t('fmn.reset')+'</button>';
     document.body.appendChild(ov);
     var stage=ov.querySelector('[data-pcestage]');
     var im=ov.querySelector('[data-pceimg]');
@@ -1182,13 +1182,13 @@
   };
   function fmIc(n){ return '<span class="pgb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(FM_IC[n]||'')+'</svg></span>'; }
   function fmRow(act,ic,t,sub,cls){ return `<button class="fmi pgb-row${cls?' '+cls:''}" data-act="${act}">${fmIc(ic)}<span class="pgb-tx">${t}${sub?`<small class="fmi-sub">${sub}</small>`:''}</span></button>`; }
-  const FM_TYPE={area:'Звичайна',project:'Проєкт',page:'Сторінка'};
+  const FM_TYPE={area:'fmn.t.area',project:'fmn.t.project',page:'fmn.t.page'};   // ключі перекладу
   /* Меню папки «А2 · полички» (21.11.2026, вибір Ярослава): одне меню на обидва ⋯ — плитки на Огляді й документа.
      Було два меню з повторами (Звʼязки/Чати двічі, обкладинка двічі, «Тип» сперечався з «Документ/Чат/Фото»).
      Шапка (тап) — «Вигляд»: назва, фото, іконка, колір · Відкривати як · Місце · Всередині · Звʼязки · Видалити.
      o.doc — відкрито з документа: зверху рядок дій самого документа (скасувати, диктувати, на весь екран). */
   function fmSwRow(act,ic,t,sub,on){ return `<button class="fmi pgb-row fm-swrow" data-act="${act}" role="switch" aria-checked="${on?'true':'false'}">${fmIc(ic)}<span class="pgb-tx">${t}${sub?`<small class="fmi-sub">${sub}</small>`:''}</span><span class="fm-sw" aria-hidden="true"></span></button>`; }
-  const FM_VIEW=[['doc','Документ'],['chat','Чат'],['photo','Фото'],['canvas','Полотно']];
+  const FM_VIEW=[['doc','fmn.v.doc'],['chat','fmn.v.chat'],['photo','fmn.v.photo'],['canvas','fmn.v.canvas']];
   function openFolderMenu(key,o){
     const f=folders[key]; if(!f) return;
     o=o||{};
@@ -1206,38 +1206,38 @@
     const path=par?folderPathName(key):'';
     fgSheet(`<div class="fmenu-grip"></div>
       ${o.doc?pgDocStripHTML():''}
-      <button type="button" class="fmc fmc-tap${ph?' fmc-photo':''}" data-act="appearance" style="--c:${safeColor(f.c,'#6a7dff')}" aria-label="Вигляд папки: назва, фото, іконка, колір">
+      <button type="button" class="fmc fmc-tap${ph?' fmc-photo':''}" data-act="appearance" style="--c:${safeColor(f.c,'#6a7dff')}" aria-label="${i18n.t('fmn.looksAria')}">
         ${ph?`<div class="fmc-bg" style="background-image:url('${esc(safeImg(window.photoSrc(f.photo)))}');${xf}"></div>`
             :`<svg class="ico fmc-wm" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg>`}
-        <div class="fmc-t"><small>${f.sphere?'Сфера':'Папка'}</small><b data-i18n-skip="1">${esc(f.name)}</b>
-          <span>${path?'<span data-i18n-skip="1">'+esc(path)+'</span> · ':''}назва, фото, колір ›</span></div>
+        <div class="fmc-t"><small>${f.sphere?i18n.t('fmn.sphere'):i18n.t('aic.folderDflt')}</small><b data-i18n-skip="1">${esc(f.name)}</b>
+          <span>${path?'<span data-i18n-skip="1">'+esc(path)+'</span> · ':''}${i18n.t('fmn.looksSub')}</span></div>
       </button>
-      <div class="fmi-label">Відкривати як</div>
-      <div class="pgb-seg fm-seg" role="group" aria-label="Як відкривати папку">${FM_VIEW.map(([v,t])=>`<button data-fv="${v}" class="${!feed&&fv===v?'on':''}" aria-pressed="${!feed&&fv===v}">${t}</button>`).join('')}</div>
-      <div class="fmi-label">Місце</div>
-      ${fmSwRow('pin','pin','Закріпити зверху','',!!f.pinned)}
-      ${fmRow('prio','flag','Пріоритет · '+(folderPrio(key)?FPRIO[folderPrio(key)][0]:'без'),'високий, середній чи низький')}
-      ${fmRow('move','folder','Перенести або копіювати в…',par?('зараз у «<span data-i18n-skip="1">'+esc(folders[par].name)+'</span>»'):'зараз на Огляді')}
-      <div class="fmi-label">Всередині</div>
-      ${fmRow('subnew','plus','Нова підпапка','')}
-      ${kids.length?fmSwRow('asgroup','group','Група на Огляді',f.group?'рамка і кружечки папок':'вимкнено — підпапки лише на сторінці',!!f.group):''}
-      ${isFolderGroup(key)?fmRow('gview','type','Як відкривати групу · '+GVIEW[gviewOf(key)][0],'простір, як папка, стос чи як на iPhone'):''}
-      ${isFolderGroup(key)?fmRow('ungroup','ungroup','Розгрупувати','папки виходять з групи, нічого не видаляється'):''}
-      ${fmSwRow('project','proj','Проєкт','статус і дедлайн',role==='project')}
+      <div class="fmi-label">${i18n.t('fmn.openAs')}</div>
+      <div class="pgb-seg fm-seg" role="group" aria-label="${i18n.t('fmn.openAsAria')}">${FM_VIEW.map(([v,t])=>`<button data-fv="${v}" class="${!feed&&fv===v?'on':''}" aria-pressed="${!feed&&fv===v}">${i18n.t(t)}</button>`).join('')}</div>
+      <div class="fmi-label">${i18n.t('fmn.place')}</div>
+      ${fmSwRow('pin','pin',i18n.t('fmn.pinTop'),'',!!f.pinned)}
+      ${fmRow('prio','flag',i18n.t('fsh.prioTitle')+' · '+(folderPrio(key)?i18n.t('prio.'+folderPrio(key)):i18n.t('fmn.none')),i18n.t('fmn.prioSub'))}
+      ${fmRow('move','folder',i18n.t('fmn.moveCopy'),par?i18n.t('fmn.nowIn',{name:'<span data-i18n-skip="1">'+esc(folders[par].name)+'</span>'}):i18n.t('fmn.nowHome'))}
+      <div class="fmi-label">${i18n.t('fmn.insideL')}</div>
+      ${fmRow('subnew','plus',i18n.t('fmn.newSub'),'')}
+      ${kids.length?fmSwRow('asgroup','group',i18n.t('fmn.asGroup'),i18n.t(f.group?'fmn.asGroupOn':'fmn.asGroupOff'),!!f.group):''}
+      ${isFolderGroup(key)?fmRow('gview','type',i18n.t('fsh.gviewTitle')+' · '+i18n.t(GVIEW[gviewOf(key)][0]),i18n.t('fmn.gviewSub')):''}
+      ${isFolderGroup(key)?fmRow('ungroup','ungroup',i18n.t('fmn.ungroup'),i18n.t('fmn.ungroupSub')):''}
+      ${fmSwRow('project','proj',i18n.t('fmn.t.project'),i18n.t('fmn.projSub'),role==='project')}
       ${role==='project'?`
       <div class="fstatus-pick">
         ${PROJECT_STATUSES.map(([s,n,c])=>`<button class="fst-opt ${(f.status||'active')===s?'on':''}" data-status="${s}" style="--stc:${c}">${n}</button>`).join('')}
       </div>
-      ${fmRow('due','cal',f.due?('Дедлайн: '+esc(f.due)):'Встановити дедлайн','')}
-      ${f.due?fmRow('rmdue','del','Прибрати дедлайн',''):''}`:''}
-      <div class="fmi-label">Звʼязки</div>
-      ${fmRow('links','chat','Звʼязки','місія · звичка · час · календар · гроші · чати')}
-      ${onPage?fmSwRow('feed','media','Стрічка подій','замість документа — усе, що сталося в папці',feed):''}
+      ${fmRow('due','cal',f.due?i18n.t('fmn.dueIs',{d:esc(f.due)}):i18n.t('fmn.setDue'),'')}
+      ${f.due?fmRow('rmdue','del',i18n.t('fmn.rmDue'),''):''}`:''}
+      <div class="fmi-label">${i18n.t('fmn.links')}</div>
+      ${fmRow('links','chat',i18n.t('fmn.links'),i18n.t('fmn.linksSub'))}
+      ${onPage?fmSwRow('feed','media',i18n.t('fmn.feed'),i18n.t('fmn.feedSub'),feed):''}
       ${dev?fmRow('sphere','bld','Сфера · будівля в грі',f.sphere?'повʼязано · змінити чи прибрати':'не повʼязано'):''}
-      <div class="fmi-label">Поділитись</div>
-      ${fmRow('dup','folder','Копія папки','документ, фото й налаштування — без підпапок і звʼязків')}
-      ${fmRow('copytext','copy','Скопіювати як текст','документ папки — у буфер, щоб вставити деінде')}
-      ${f.custom?`<div class="fm-gap"></div>`+fmRow('delete','del','Видалити папку','','danger'):''}`,
+      <div class="fmi-label">${i18n.t('fmn.share')}</div>
+      ${fmRow('dup','folder',i18n.t('fmn.dup'),i18n.t('fmn.dupSub'))}
+      ${fmRow('copytext','copy',i18n.t('fmn.copyText'),i18n.t('fmn.copyTextSub'))}
+      ${f.custom?`<div class="fm-gap"></div>`+fmRow('delete','del',i18n.t('fmn.delete'),'','danger'):''}`,
     m=>{
       if(o.doc) pgDocStripBind(m);
       m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
@@ -1290,13 +1290,13 @@
   async function fmCopyText(key){
     const f=folders[key]; if(!f) return;
     const lines=fmDocText(key);
-    if(!lines.length){ fgToast('У документі «'+f.name+'» поки нема тексту'); return; }
-    const text=[f.name||'Папка',''].concat(lines).join('\n');
+    if(!lines.length){ fgToast(i18n.t('fmn.noText',{name:f.name})); return; }
+    const text=[f.name||i18n.t('aic.folderDflt'),''].concat(lines).join('\n');
     let ok=false;
     try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); ok=true; } }catch(_){}
     if(!ok){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;';
       document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(_){} }
-    fgToast(ok?('Скопійовано: '+lines.length+' '+pluralUk(lines.length,'рядок','рядки','рядків')):'Не вдалося скопіювати — спробуй ще раз');
+    fgToast(ok?i18n.tp('fmn.copiedLines',lines.length):i18n.t('fmn.copyFail'));
     try{ window.platform.haptic(ok?'success':'error'); }catch(_){}
   }
   /* «Копія папки» (21.11.2026, Ярослав: «копіювати і фото»). Дія людини — звичайний saveFolders, не {auto:true}.
@@ -1317,15 +1317,15 @@
   let fmDupBusy=false;
   async function fmDuplicate(key){
     const f=folders[key]; if(!f||fmDupBusy) return;
-    if(foldersLoaded!==true){ fgToast('Папки ще завантажуються — спробуй за мить'); return; }   // як folder.create у Ядрі
+    if(foldersLoaded!==true){ fgToast(i18n.t('fmn.loading')); return; }   // як folder.create у Ядрі
     fmDupBusy=true;
     try{
       const nk='f_'+Date.now();
-      if(folders[nk]){ fgToast('Спробуй ще раз'); return; }
+      if(folders[nk]){ fgToast(i18n.t('fmn.tryAgain')); return; }
       const c=JSON.parse(JSON.stringify(f));
       ['group','sphere','pinned','gview'].forEach(x=>{ delete c[x]; });
       c.key=nk; c.custom=true; c.photo='';
-      c.name=String(f.name||'Папка').slice(0,54)+' (копія)';
+      c.name=String(f.name||i18n.t('aic.folderDflt')).slice(0,54)+i18n.t('fmn.copySfx');
       if(c.parent&&!folders[c.parent]) delete c.parent;
       // фото — окремим знімком; не вдалося дістати — копія без фото, а не спільне посилання
       let photoLost=false;
@@ -1345,9 +1345,9 @@
       if(nb) saveBoard();
       try{ renderDashboard(); }catch(_){}
       try{ dsbTreeSync(); }catch(_){}
-      fgToast('Створено «'+c.name+'»'+(photoLost?' — фото не вдалося скопіювати':''));
+      fgToast(i18n.t('fmn.created',{name:c.name})+(photoLost?i18n.t('fmn.photoLost1'):''));
       try{ window.platform.haptic('success'); }catch(_){}
-    }catch(e){ console.error('fmDuplicate',e); fgToast('Не вдалося зробити копію'); }
+    }catch(e){ console.error('fmDuplicate',e); fgToast(i18n.t('fmn.dupFail')); }
     finally{ fmDupBusy=false; }
   }
   /* «Копіювати в…» (21.11.2026, Ярослав: «не тільки переміщати, а й копіювати», обрав «з усіма підпапками»).
@@ -1357,10 +1357,10 @@
      підпапки ж копіюються разом. Дія людини — звичайний saveFolders; «↩ Повернути» видаляє копії (з надгробками). */
   async function fmCopyTree(key, dest){
     const f=folders[key]; if(!f||fmDupBusy) return;
-    if(foldersLoaded!==true){ fgToast('Папки ще завантажуються — спробуй за мить'); return; }
+    if(foldersLoaded!==true){ fgToast(i18n.t('fmn.loading')); return; }
     dest=dest||{};
     const par=(typeof dest.parent==='string'&&folders[dest.parent])?dest.parent:'';
-    if(par&&(par===key||isDescendantFolder(par,key))){ fgToast('У саму себе скопіювати не можна'); return; }
+    if(par&&(par===key||isDescendantFolder(par,key))){ fgToast(i18n.t('fmn.selfCopy')); return; }
     const tab=(!par&&utById(dest.tab))?dest.tab:'';
     fmDupBusy=true;
     try{
@@ -1368,7 +1368,7 @@
       const src=[]; const walk=k=>{ src.push(k); childFolderKeys(k).filter(folderVisible).forEach(walk); }; walk(key);
       const base=Date.now(), map={};
       src.forEach((k,i)=>{ map[k]='f_'+base+(i?'_'+i:''); });
-      if(src.some(k=>folders[map[k]])){ fgToast('Спробуй ще раз'); return; }
+      if(src.some(k=>folders[map[k]])){ fgToast(i18n.t('fmn.tryAgain')); return; }
       let photoLost=0, nb=0, ns=0;
       const made=[];
       /* крок 1 — лише фото (тут є очікування). Лише посилання на фотосховище (idb:…): якщо воно не спрацювало,
@@ -1380,7 +1380,7 @@
         ph[k]=(window.photoIsRef&&window.photoIsRef(ref))?ref:''; }
       /* крок 2 — без жодного очікування: папки, документи, теми. Якщо між фото підтягнулись дані з хмари
          (load() замінює boards), ми вже беремо свіжі — і нічого з копії не губиться */
-      if(foldersLoaded!==true||!folders[key]){ fgToast('Папки оновились — спробуй ще раз'); return; }
+      if(foldersLoaded!==true||!folders[key]){ fgToast(i18n.t('fmn.updated')); return; }
       for(const k of src){
         const o=folders[k], nk=map[k]; if(!o) continue;
         const c=JSON.parse(JSON.stringify(o));
@@ -1388,7 +1388,7 @@
         c.key=nk; c.custom=true; c.photo=ph[k]||'';
         if(o.photo&&!c.photo){ photoLost++; delete c.photoPos; }
         if(k===key){
-          c.name=String(o.name||'Папка').slice(0,54)+' (копія)';
+          c.name=String(o.name||i18n.t('aic.folderDflt')).slice(0,54)+i18n.t('fmn.copySfx');
           if(par) c.parent=par; else delete c.parent;
           if(tab) c.tab=tab; else delete c.tab;
         } else { c.parent=map[o.parent]; delete c.tab; }   // підпапка йде за своєю копією-батьком
@@ -1410,13 +1410,13 @@
       try{ renderDashboard(); }catch(_){}
       try{ dsbTreeSync(); }catch(_){}
       try{ window.platform.haptic('success'); }catch(_){}
-      const where=par?('«'+folderPathName(par)+'»'):(tab?('вкладку «'+tabLabel(tab,'Папки')+'»'):'Огляд');
+      const where=par?('«'+folderPathName(par)+'»'):(tab?i18n.t('fmn.toTab',{name:tabLabel(tab,i18n.t('nav.folders'))}):i18n.t('fmn.toHome'));
       const n=made.length-1;
-      const msg='Скопійовано у '+where+(n?(' · +'+n+' '+pluralUk(n,'підпапка','підпапки','підпапок')):'')+(photoLost?' · без '+photoLost+' фото':'');
+      const msg=i18n.t('fmn.copiedTo',{where:where})+(n?(' · +'+i18n.tp('fmn.subs',n)):'')+(photoLost?i18n.t('fmn.withoutPhotos',{n:photoLost}):'');
       try{ if(window.flowUndoToast) window.flowUndoToast(msg, ()=>{
         made.slice().reverse().forEach(k=>{ try{ folderDelete(k); }catch(_){} });
         try{ renderDashboard(); }catch(_){} try{ dsbTreeSync(); }catch(_){} }, 7000); else fgToast(msg); }catch(_){}
-    }catch(e){ console.error('fmCopyTree',e); fgToast('Не вдалося скопіювати'); }
+    }catch(e){ console.error('fmCopyTree',e); fgToast(i18n.t('fmn.copyFail2')); }
     finally{ fmDupBusy=false; }
   }
   // вигляд папки: Документ · Чат · Фото · Полотно зберігаються в папці; «Стрічка» — лише поки відкрита сторінка
@@ -1432,10 +1432,10 @@
   function openFolderLook(key){
     const f=folders[key]; if(!f) return;
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Значок · <span data-i18n-skip="1">${esc(f.name)}</span></div>
-      <button class="fmi pgb-row" data-act="icon"><span class="pgb-ic" aria-hidden="true" style="color:${safeColor(f.c,'var(--accent)')}"><svg class="ico" width="16" height="16"><use href="#${esc(folderIcon(f))}"/></svg></span><span class="pgb-tx">Значок<small class="fmi-sub">${f.iconSet?'обрано вручну':'за емодзі'}</small></span></button>
-      ${fmRow('emoji','pen','Емодзі',f.emoji?esc(f.emoji):'нема')}
-      <button class="fmi" data-back>‹ Назад до меню</button>`,
+      <div class="fmenu-title">${i18n.t('fmn.iconT')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
+      <button class="fmi pgb-row" data-act="icon"><span class="pgb-ic" aria-hidden="true" style="color:${safeColor(f.c,'var(--accent)')}"><svg class="ico" width="16" height="16"><use href="#${esc(folderIcon(f))}"/></svg></span><span class="pgb-tx">${i18n.t('fmn.iconT')}<small class="fmi-sub">${i18n.t(f.iconSet?'fmn.iconManual':'fmn.iconByEmoji')}</small></span></button>
+      ${fmRow('emoji','pen',i18n.t('im.emojiAria'),f.emoji?esc(f.emoji):i18n.t('fmn.nothing'))}
+      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
     m=>{
       m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
         const a=b.dataset.act;
@@ -1448,12 +1448,12 @@
   function openFolderType(key){
     const f=folders[key]; if(!f) return;
     const cur=f.role||'area';
-    const D={area:'Документ для планування і нотаток',project:'Звичайна папка зі статусом і дедлайном',page:'Відкривається одразу як аркуш'};
+    const D={area:'fmn.d.area',project:'fmn.d.project',page:'fmn.d.page'};
     fgSheet(`<div class="fmenu-grip"></div>
-      <div class="fmenu-title">Тип · <span data-i18n-skip="1">${esc(f.name)}</span></div>
+      <div class="fmenu-title">${i18n.t('fmn.typeT')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
       ${Object.keys(FM_TYPE).map(r=>`<button class="fgs-row${cur===r?' on':''}" data-role="${r}" aria-pressed="${cur===r}">
-        <span class="fgs-t"><b>${FM_TYPE[r]}</b><small>${D[r]}</small></span><span class="fgs-go">${cur===r?'✓':''}</span></button>`).join('')}
-      <button class="fmi" data-back>‹ Назад до меню</button>`,
+        <span class="fgs-t"><b>${i18n.t(FM_TYPE[r])}</b><small>${i18n.t(D[r])}</small></span><span class="fgs-go">${cur===r?'✓':''}</span></button>`).join('')}
+      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
     m=>{
       m.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{
         const apply=()=>{
@@ -1484,13 +1484,13 @@
     m.className='fmenu-sheet'; m.id='fmenuSheet';
     m.innerHTML=`<div class="fmenu-in">
       <div class="fmenu-grip"></div>
-      <div class="fmenu-title">Іконка · ${esc(f.name)}</div>
+      <div class="fmenu-title">${i18n.t('fmn.iconPick')} · ${esc(f.name)}</div>
       <div class="fic-grid">
         ${ICON_ALL.map(([id,nm])=>`<button class="fic-opt ${cur===id?'on':''}" data-fic="${id}" title="${nm}" aria-label="${nm}" style="--c:${safeColor(f.c,'var(--accent)')}">
           <svg class="ico" aria-hidden="true"><use href="#${id}"/></svg></button>`).join('')}
       </div>
-      <button class="fmi" data-ficauto="1">↺ За емодзі${f.emoji?' ('+esc(f.emoji)+')':''}</button>
-      <button class="fmi" data-ficback="1">‹ Назад до вигляду</button>
+      <button class="fmi" data-ficauto="1">↺ ${i18n.t('fmn.byEmoji')}${f.emoji?' ('+esc(f.emoji)+')':''}</button>
+      <button class="fmi" data-ficback="1">${i18n.t('fmn.backLook')}</button>
     </div>`;
     m.onclick=e=>{ if(e.target===m) closeFolderMenu(); };
     document.body.appendChild(m);
@@ -1523,17 +1523,17 @@
     const thumb=tf=>{ let u=''; try{ u=tf.photo?safeImg(window.photoSrc(tf.photo)):''; }catch(_){ u=''; }
       return `<span class="fmv-th" style="--c:${safeColor(tf.c,'#6a7dff')}${u?`;background-image:url('${esc(u)}')`:''}">${u?'':`<svg class="ico" aria-hidden="true"><use href="#${esc(folderIcon(tf))}"/></svg>`}</span>`; };
     const m=document.createElement('div'); m.className='fmenu-sheet'; m.id='fmenuSheet';
-    const rootRow=((f.parent||'')||(copy&&!userTabs.length))?`<button class="fmi fmv" data-mv=""><span class="fmv-th home">⌂</span><span class="fmv-t"><b>На Огляд</b><small>без папки</small></span></button>`:'';
+    const rootRow=((f.parent||'')||(copy&&!userTabs.length))?`<button class="fmi fmv" data-mv=""><span class="fmv-th home">⌂</span><span class="fmv-t"><b>${i18n.t('fmn.toOverview')}</b><small>${i18n.t('fmn.noFolder')}</small></span></button>`:'';
     const list=rows.map(([k,d])=>{ const tf=folders[k], cur=!copy&&(f.parent||'')===k;
-      return `<button class="fmi fmv${cur?' on':''}" data-mv="${esc(k)}" style="--d:${d}">${thumb(tf)}<span class="fmv-t"><b data-i18n-skip="1">${esc(tf.name)}</b>${d?`<small data-i18n-skip="1">у «${esc(folderPathName(tf.parent))}»</small>`:''}</span>${cur?'<span class="fmv-ok">тут</span>':''}</button>`; }).join('');
+      return `<button class="fmi fmv${cur?' on':''}" data-mv="${esc(k)}" style="--d:${d}">${thumb(tf)}<span class="fmv-t"><b data-i18n-skip="1">${esc(tf.name)}</b>${d?`<small data-i18n-skip="1">${i18n.t('fmn.inPath',{name:esc(folderPathName(tf.parent))})}</small>`:''}</span>${cur?'<span class="fmv-ok">'+i18n.t('fmn.here')+'</span>':''}</button>`; }).join('');
     // своя вкладка Огляду (36-chats.js, 21.11.2026): зверху — у яку вкладку; «тут» лише для папки верхнього рівня
-    const tabsHtml=userTabs.length?`<div class="fmi-label">Вкладка Огляду</div>${tabPickRows((copy||(f.parent||''))?null:itemTab(f),'Папки')}<div class="fmi-label">У папку</div>`:'';
+    const tabsHtml=userTabs.length?`<div class="fmi-label">${i18n.t('fmn.tabOfHome')}</div>${tabPickRows((copy||(f.parent||''))?null:itemTab(f),'Папки')}<div class="fmi-label">${i18n.t('fmn.intoFolder')}</div>`:'';
     const nKids=(()=>{ let n=0; const w=k=>childFolderKeys(k).filter(folderVisible).forEach(c=>{ n++; w(c); }); w(key); return n; })();
     m.innerHTML=`<div class="fmenu-in"><div class="fmenu-grip"></div>
-      <div class="pgb-seg fm-seg fmv-mode" role="group" aria-label="Перенести чи копіювати"><button type="button" data-mvmode="move" class="${copy?'':'on'}" aria-pressed="${!copy}">Перенести</button><button type="button" data-mvmode="copy" class="${copy?'on':''}" aria-pressed="${copy}">Копіювати</button></div>
-      <div class="fmenu-title">${copy?'Копіювати':'Перенести'} «<span data-i18n-skip="1">${esc(f.name)}</span>» в…</div>
-      ${copy?`<div class="fmi-label fmv-note">Оригінал лишиться на місці${nKids?` · копія разом із ${nKids} ${pluralUk(nKids,'підпапкою','підпапками','підпапками')}`:''}</div>`:''}
-      <div class="fmv-list">${tabsHtml}${rootRow}${list||'<div class="fmi-label">Немає інших папок</div>'}</div></div>`;
+      <div class="pgb-seg fm-seg fmv-mode" role="group" aria-label="${i18n.t('fmn.mvAria')}"><button type="button" data-mvmode="move" class="${copy?'':'on'}" aria-pressed="${!copy}">${i18n.t('fmn.move')}</button><button type="button" data-mvmode="copy" class="${copy?'on':''}" aria-pressed="${copy}">${i18n.t('fmn.copy')}</button></div>
+      <div class="fmenu-title">${i18n.t(copy?'fmn.copyTitle':'fmn.moveTitle',{name:'<span data-i18n-skip="1">'+esc(f.name)+'</span>'})}</div>
+      ${copy?`<div class="fmi-label fmv-note">${i18n.t('fmn.origStays')}${nKids?i18n.t('fmn.withSubs',{cnt:i18n.tp('fmn.subsWith',nKids)}):''}</div>`:''}
+      <div class="fmv-list">${tabsHtml}${rootRow}${list||'<div class="fmi-label">'+i18n.t('fmn.noOthers')+'</div>'}</div></div>`;
     m.onclick=e=>{ if(e.target===m) closeFolderMenu(); };
     document.body.appendChild(m);
     m.querySelectorAll('[data-mvmode]').forEach(b=>b.onclick=()=>{ if((b.dataset.mvmode==='copy')!==copy){ try{ window.platform.haptic('select'); }catch(_){} openFolderMovePicker(key, b.dataset.mvmode); } });
@@ -1551,12 +1551,12 @@
       moveFolderTo(key,to);
       try{ window.platform.haptic('success'); }catch(_){}
       // куди саме лягла — повним шляхом, і «Скасувати» повертає на старе місце
-      try{ if(window.flowUndoToast) window.flowUndoToast(to?('Покладено в «'+folderPathName(to)+'»'):'Винесено на Огляд', ()=>moveFolderTo(key,prev), 7000); }catch(_){}
+      try{ if(window.flowUndoToast) window.flowUndoToast(to?i18n.t('fold.putInto',{name:folderPathName(to)}):i18n.t('fmn.movedHome'), ()=>moveFolderTo(key,prev), 7000); }catch(_){}
     });
   }
   function folderAction(key,act){
     const f=folders[key]; if(!f) return;
-    if(act==='due'){ closeFolderMenu(); inputModal({title:'Дедлайн проєкту', value:f.due||'', placeholder:'РРРР-ММ-ДД, напр. 2026-08-01', onOk:(v)=>{ const m=(v||'').match(/^\d{4}-\d{2}-\d{2}$/); if(m){ f.due=v; saveFolders(); renderDashboard(); } else if(v){ flowAlert('Формат дати: РРРР-ММ-ДД'); } }}); return; }
+    if(act==='due'){ closeFolderMenu(); inputModal({title:i18n.t('fmn.dueT'), value:f.due||'', placeholder:i18n.t('fmn.duePh'), onOk:(v)=>{ const m=(v||'').match(/^\d{4}-\d{2}-\d{2}$/); if(m){ f.due=v; saveFolders(); renderDashboard(); } else if(v){ flowAlert(i18n.t('fmn.dueFmt')); } }}); return; }
     if(act==='look'){ openFolderLook(key); return; }
     // єдине місце для фото, іконки, емодзі й кольору (15.11.2026); після вибору — знову меню папки
     if(act==='appearance'){ closeFolderMenu(); if(window.fhLookSheet) window.fhLookSheet(key,{after:()=>{ try{ renderDashboard(); }catch(_){} }}); return; }
@@ -1569,13 +1569,13 @@
     if(act==='cropphoto'){
       closeFolderMenu();
       if(!f.photo) return;
-      openPhotoCropEditor({ img:window.photoSrc(f.photo), pos:f.photoPos, title:'Кадрувати «'+f.name+'»',
+      openPhotoCropEditor({ img:window.photoSrc(f.photo), pos:f.photoPos, title:i18n.t('fmn.cropOf',{name:f.name}),
         onSave:(pos)=>{ f.photoPos=pos; saveFolders(); renderDashboard(); } });
       return;
     }
     // кошик стоїть поруч із «Кадрувати» — промах стер би фото і з хмари, тож спершу питаємо
     if(act==='rmphoto'){ closeFolderMenu();
-      confirmSheet({ title:'Прибрати фото обкладинки?', sub:'Знімок зітреться з цього пристрою і з хмари. Повернути його можна лише з бекапу.', okLabel:'Прибрати фото',
+      confirmSheet({ title:i18n.t('fmn.rmPhotoT'), sub:i18n.t('fmn.rmPhotoSub'), okLabel:i18n.t('fmn.rmPhoto'),
         onOk:()=>{ const prev=f.photo; f.photo=''; f.photoPos=null;
           window.photoDel(prev); saveFolders(); renderDashboard(); } });
       return; }
@@ -1590,11 +1590,11 @@
       kids.forEach(ck=>{ folders[ck].parent=up; if(tb) folders[ck].tab=tb; });
       delete f.group;
       saveFolders(); renderDashboard(); closeFolderMenu();
-      fgToast('«'+f.name+'» розгруповано: '+kids.length+' '+pluralUk(kids.length,'папка','папки','папок')+' на місці');
+      fgToast(i18n.t('fmn.ungrouped',{name:f.name,cnt:i18n.tp('fold.n',kids.length)}));
       return;
     }
     if(act==='pin'){ f.pinned=!f.pinned; saveFolders(); renderDashboard(); closeFolderMenu(); return; }
-    if(act==='rename'){ closeFolderMenu(); inputModal({title:'Перейменувати папку',value:f.name,placeholder:'Назва папки',onOk:(v)=>{ if(v){f.name=v;saveFolders();renderDashboard();} }}); return; }
+    if(act==='rename'){ closeFolderMenu(); inputModal({title:i18n.t('fmn.renameT'),value:f.name,placeholder:i18n.t('fold.namePh'),onOk:(v)=>{ if(v){f.name=v;saveFolders();renderDashboard();} }}); return; }
     if(act==='move'){ closeFolderMenu(); openFolderMovePicker(key); return; }
     if(act==='subnew'){ closeFolderMenu(); createFolder(key); return; }
     if(act==='gview'){ openGroupViewSheet(key); return; }
@@ -1602,13 +1602,13 @@
     if(act==='icon'){ openFolderIconPicker(key); return; }
     // Іконку, обрану вручну (iconSet), зміна емодзі не чіпає — інакше вибір
     // губився б мовчки. Автоматичну — переобираємо під нове емодзі.
-    if(act==='emoji'){ closeFolderMenu(); inputModal({title:'Емодзі папки',value:f.emoji,placeholder:'Встав емодзі або лишай порожнім',emoji:false,onOk:(v)=>{ f.emoji=v; if(!f.iconSet) f.icon=folderIconFor(v); saveFolders(); renderDashboard(); }}); return; }
+    if(act==='emoji'){ closeFolderMenu(); inputModal({title:i18n.t('fmn.emojiT'),value:f.emoji,placeholder:i18n.t('fmn.emojiPh'),emoji:false,onOk:(v)=>{ f.emoji=v; if(!f.iconSet) f.icon=folderIconFor(v); saveFolders(); renderDashboard(); }}); return; }
     if(act==='delete'){ const nm=f.name;
       closeFolderMenu();   // 21.11.2026: у групі меню (1350) лежало над «Видалити?» (1300) — підтвердження було не видно
-      confirmSheet({title:'Видалити папку «'+nm+'»?',
-      sub:'Зникнуть документ папки, її обкладинка й фото, звʼязки з чатами. Протягом 10 секунд можна повернути.',
+      confirmSheet({title:i18n.t('fmn.delT',{name:nm}),
+      sub:i18n.t('fmn.delSub'),
       onOk:()=>{ closeFolderMenu(); folderDeleteLater(key,10600);   // трохи довше за тост — «Повернути» на самому краю ще спрацює
-        try{ window.flowUndoToast('Папку «'+nm+'» видалено', ()=>folderDeleteCancel(key), 10000); }catch(_){} }}); return; }   // з документом, темами, фото й посиланнями чатів — і надгробком для інших пристроїв
+        try{ window.flowUndoToast(i18n.t('fmn.deleted',{name:nm}), ()=>folderDeleteCancel(key), 10000); }catch(_){} }}); return; }   // з документом, темами, фото й посиланнями чатів — і надгробком для інших пристроїв
   }
   function pickFolderPhoto(key){
     const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';

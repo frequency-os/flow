@@ -620,8 +620,8 @@
   // рядки вибору: «Папки»/«Чати» (без вкладки) і кожна своя вкладка; cur — де річ зараз ('' — загальні), null — ніде не позначати
   function tabPickRows(cur, homeLabel){
     const row=(id,ic,name,sub)=>{ const on=cur===id;
-      return `<button class="fmi fmv${on?' on':''}" data-mvtab="${esc(id)}"><span class="fmv-th home">${ic}</span><span class="fmv-t"><b data-i18n-skip="1">${name}</b>${sub?`<small>${sub}</small>`:''}</span>${on?'<span class="fmv-ok">тут</span>':''}</button>`; };
-    return row('','⌂',homeLabel,'загальні на Огляді')+userTabs.map(t=>row(t.id, t.emoji?esc(t.emoji):'▢', esc(t.name), 'своя вкладка')).join('');
+      return `<button class="fmi fmv${on?' on':''}" data-mvtab="${esc(id)}"><span class="fmv-th home">${ic}</span><span class="fmv-t"><b data-i18n-skip="1">${name}</b>${sub?`<small>${sub}</small>`:''}</span>${on?'<span class="fmv-ok">'+i18n.t('fmn.here')+'</span>':''}</button>`; };
+    return row('','⌂',homeLabel,i18n.t('fmn.generalTab'))+userTabs.map(t=>row(t.id, t.emoji?esc(t.emoji):'▢', esc(t.name), i18n.t('fmn.ownTab'))).join('');
   }
   function tabLabel(tab, homeLabel){ const t=utById(tab); return t?((t.emoji?t.emoji+' ':'')+t.name):homeLabel; }
   // папка (і все в ній) лягає нагору вибраної вкладки; «Скасувати» повертає і батька, і мітку
@@ -634,7 +634,7 @@
     if(tab) f.tab=tab; else delete f.tab;
     saveFolders(); renderDashboard();
     try{ window.platform.haptic('success'); }catch(_){}
-    try{ if(window.flowUndoToast) window.flowUndoToast('«'+f.name+'» — у «'+tabLabel(tab,'Папки')+'»', ()=>{
+    try{ if(window.flowUndoToast) window.flowUndoToast('«'+f.name+'» — у «'+tabLabel(tab,i18n.t('nav.folders'))+'»', ()=>{
       if(!folders[key]) return;
       folders[key].parent=prevParent; if(prevTab) folders[key].tab=prevTab; else delete folders[key].tab;
       saveFolders(); renderDashboard(); }, 7000); }catch(_){}
@@ -646,14 +646,14 @@
     if(tab) c.tab=tab; else delete c.tab;
     saveChats(); chatsRefresh();
     try{ window.platform.haptic('success'); }catch(_){}
-    try{ if(window.flowUndoToast) window.flowUndoToast('«'+c.name+'» — у «'+tabLabel(tab,'Чати')+'»', ()=>{
+    try{ if(window.flowUndoToast) window.flowUndoToast('«'+c.name+'» — у «'+tabLabel(tab,i18n.t('chats.tab'))+'»', ()=>{
       const cc=chatById(id); if(!cc) return; if(prev) cc.tab=prev; else delete cc.tab; saveChats(); chatsRefresh(); }, 7000); }catch(_){}
   }
   function chatTabSheet(id){
     const c=chatById(id); if(!c) return;
     fgSheet(`<div class="fmenu-grip"></div>
       <div class="fmenu-title">Перенести «<span data-i18n-skip="1">${esc(c.name)}</span>» у вкладку</div>
-      <div class="fmv-list">${tabPickRows(itemTab(c),'Чати')}</div>`,
+      <div class="fmv-list">${tabPickRows(itemTab(c),i18n.t('chats.tab'))}</div>`,
     m=>{ m.querySelectorAll('[data-mvtab]').forEach(b=>b.onclick=()=>{ closeFolderMenu(); moveChatToTab(id, b.dataset.mvtab); }); });
   }
   // викликається з renderDashboard (16-dashboard.js): перемикає видимість і лічильники.
