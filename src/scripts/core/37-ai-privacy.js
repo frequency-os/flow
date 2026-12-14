@@ -68,14 +68,14 @@
      aiOff=true — чат показує її без ⚠️, це не поломка. */
   function aiOffError(off,quiet){
     const e=new Error(off
-      ? '🔒 AI вимкнено. Увімкнути: Ще → AI і приватність.'
-      : '🔒 Без твоєї згоди AI нічого не отримує. Передумаєш — Ще → AI і приватність.');
+      ? i18n.t('aip.off')
+      : i18n.t('aip.noConsent'));
     e.human=true; e.aiOff=true; e.quiet=!!quiet;   // quiet — фоновий запит: людині нічого не кажемо
     return e;
   }
   function aiSectionError(k,quiet){
     const s=AI_PRIV_SECTIONS.find(x=>x.k===k);
-    const e=new Error('🔒 Розділ «'+(s?s.t:k)+'» закрито від AI, тож його дані не надсилаються. Відкрити: Ще → AI і приватність.');
+    const e=new Error(i18n.t('aip.secClosed',{name:s?i18n.t('aip.s.'+s.k):k}));
     e.human=true; e.aiOff=true; e.quiet=!!quiet;
     return e;
   }
@@ -84,12 +84,12 @@
      попросити сама (тоді й спитаємо згоду). */
   function aiQuietHint(section,act){
     const o=aiPrivGet();
-    if(o.off) return '🔒 AI вимкнено, тож сюди нічого не надсилається. Увімкнути: Ще → AI і приватність.';
+    if(o.off) return i18n.t('aip.quietOff');
     if(section&&o.deny[section]){
       const s=AI_PRIV_SECTIONS.find(x=>x.k===section);
-      return '🔒 Розділ «'+(s?s.t:section)+'» закрито від AI, тож його дані не надсилаються. Відкрити: Ще → AI і приватність.';
+      return i18n.t('aip.secClosed',{name:s?i18n.t('aip.s.'+s.k):section});
     }
-    if((+o.consent||0)<AI_CONSENT_VER) return '🔒 Сам я нічого не надсилаю, доки ти не погодишся.'+(act?' Натисни «'+act+'» — спершу спитаю.':'');
+    if((+o.consent||0)<AI_CONSENT_VER) return i18n.t('aip.quietWait')+(act?i18n.t('aip.quietAct',{act}):'');
     return '';
   }
 
@@ -126,11 +126,11 @@
            «Погоджуюсь» не має ховатися під краєм екрана */
         ov.innerHTML='<div class="asheet-in aip-in aip-ask" role="dialog" aria-modal="true" aria-labelledby="aipT">'
           +'<div class="asheet-grip"></div>'
-          +'<div class="asheet-title" id="aipT">✨ Перш ніж AI почне допомагати</div>'
-          +'<div class="asheet-sub">Щоб відповісти, AI має побачити частину твоїх даних. Поки ти не погодишся, не надсилається нічого.</div>'
+          +'<div class="asheet-title" id="aipT">'+i18n.t('aip.askT')+'</div>'
+          +'<div class="asheet-sub">'+i18n.t('aip.askSub')+'</div>'
           +'<div class="aip-scroll">'+aiPrivWhatHTML()+'</div>'
-          +'<button class="asheet-item primary aip-yes" data-aip-yes><span class="tx"><span class="lab2">Погоджуюсь</span></span></button>'
-          +'<button class="asheet-cancel" data-aip-no>Не зараз</button>'
+          +'<button class="asheet-item primary aip-yes" data-aip-yes><span class="tx"><span class="lab2">'+i18n.t('aip.yes')+'</span></span></button>'
+          +'<button class="asheet-cancel" data-aip-no>'+i18n.t('aip.no')+'</button>'
           +'</div>';
         ov.onclick=e=>{ if(e.target===ov) fin(false); };
         ov.querySelector('[data-aip-no]').onclick=()=>fin(false);
@@ -180,10 +180,10 @@
     const L=(uk,en)=>{ try{ return (window.flowLang&&window.flowLang()==='en')?en:uk; }catch(_){ return uk; } };   // uk/en парами (09.12.2026)
     const paint=()=>{
       const o=aiPrivGet(), ok=(+o.consent||0)>=AI_CONSENT_VER;
-      let at=''; try{ if(o.at) at=new Date(o.at).toLocaleDateString('uk-UA'); }catch(_){}
-      const status=o.off ? 'AI вимкнено — жоден запит не йде.'
-        : ok ? ('Згоду дано'+(at?' '+at:'')+'. Агент бачить лише увімкнені розділи.')
-        : 'Згоди ще нема — AI не отримує нічого. Спитаю перед першим запитом.';
+      let at=''; try{ if(o.at) at=i18n.fmtDate(new Date(o.at),{day:'numeric',month:'numeric',year:'numeric'}); }catch(_){}
+      const status=o.off ? i18n.t('aip.stOff')
+        : ok ? i18n.t('aip.stOk',{at:at?' '+at:''})
+        : i18n.t('aip.stNo');
       const auto=fn('aiModeGet')?!!window.aiModeGet():null;
       const voice=fn('aiVoiceIsOn')?!!window.aiVoiceIsOn():null;
       const wakeBtn=document.getElementById('fdvWakeAi');
@@ -199,9 +199,9 @@
           +'<button type="button" data-aip-mode="auto" aria-pressed="'+auto+'" class="'+(auto?'on':'')+'">'+L('Авто','Auto')+'</button></div>'
           +'<small class="aip-hint">'+(auto?L('Зміни робить одразу — кожну можна скасувати.','Makes changes right away — each one can be undone.'):L('Перед кожною зміною покаже, що саме зміниться, і чекатиме твого «так».','Shows each change first and waits for your yes.'))+'</small>')
         +'<div class="aip-lbl">'+L('Що бачить','What it sees')+'</div>'
-        +sw('ai',!o.off,'✨','AI-помічник',o.off?'Вимкнено — жоден запит до AI не йде':'Чат, голос і аналізи можуть звертатися до AI')
-        +AI_PRIV_SECTIONS.map(s=>sw(s.k,!o.deny[s.k],s.emo,s.t,s.d)).join('')
-        +'<details class="aip-det"><summary>Що бачить AI і куди це йде</summary>'+aiPrivWhatHTML()+'</details>'
+        +sw('ai',!o.off,'✨',i18n.t('aip.helper'),o.off?i18n.t('aip.helperOff'):i18n.t('aip.helperOn'))
+        +AI_PRIV_SECTIONS.map(s=>sw(s.k,!o.deny[s.k],s.emo,i18n.t('aip.s.'+s.k),i18n.t('aip.sd.'+s.k))).join('')
+        +'<details class="aip-det"><summary>'+i18n.t('aip.what')+'</summary>'+aiPrivWhatHTML()+'</details>'
         +(voice===null&&!wakeBtn?'':'<div class="aip-lbl">'+L('Голос','Voice')+'</div>'
           +(voice===null?'':sw('voice',voice,'🔊',L('Озвучувати відповіді','Read answers aloud'),voice?L('Увімкнено — відповіді читає голос','On — answers are read aloud'):L('Вимкнено','Off')))
           +(wakeBtn?sw('wake',wakeBtn.classList.contains('on'),'🎙',L('Виклик голосом','Voice call'),L('Скажи імʼя помічника — і він слухає','Say the assistant’s name and it listens')):''))
@@ -209,10 +209,10 @@
         +(fn('aiMemSheetOpen')?row('mem','🧠',L('Памʼять','Memory'),(mem==null?'':mem+L(' фактів · ',' facts · '))+L('що помічник знає про тебе','what the assistant knows about you')):'')
         +(fn('petPickerSheet')?row('pet','🐾',pet,L('обрати котика','choose a cat')):'')
         +(chatOpen&&fn('aiClearAskOpen')?'<div class="aip-lbl">'+L('Історія','History')+'</div>'+row('clear','🗑',L('Очистити цей чат…','Clear this chat…'),L('спершу спитає','asks first'),'aip-danger'):'')
-        +(ok ? '<button class="asheet-item danger" data-aip-revoke><span class="tx"><span class="lab2">Відкликати згоду</span>'
-                +'<span class="sub2">Перед наступним запитом спитаю знову</span></span></button>'
+        +(ok ? '<button class="asheet-item danger" data-aip-revoke><span class="tx"><span class="lab2">'+i18n.t('aip.revoke')+'</span>'
+                +'<span class="sub2">'+i18n.t('aip.revokeSub')+'</span></span></button>'
              : '')
-        +'<button class="asheet-cancel">Готово</button>'
+        +'<button class="asheet-cancel">'+i18n.t('ut.done')+'</button>'
         +'</div>';
       ov.querySelectorAll('[data-aip-tg]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.aipTg;

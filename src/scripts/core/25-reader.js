@@ -64,7 +64,7 @@
         saveBoard(); renderBoard();
         openReader(blockId);
       }catch(e){
-        flowAlert('Не вдалося зберегти книгу: '+(e&&e.message||e)+'\nМожливо, замало місця на пристрої.');
+        flowAlert(i18n.t('rdr.saveFail',{err:(e&&e.message||e)}));
       }
     };
     inp.click();
@@ -115,15 +115,15 @@
     const _zc=document.getElementById('rdrZoom'); if(_zc) _zc.style.display='none';
     document.getElementById('scr-reader').classList.remove('rdr-immersive');
     applyRdrCfg();
-    document.getElementById('rdrTitle').textContent=b.title||'Книга';
+    document.getElementById('rdrTitle').textContent=b.title||i18n.t('rdr.book');
     document.getElementById('rdrAuthor').textContent=b.author||'';
     const content=document.getElementById('rdrContent');
     content.innerHTML='';
     show('scr-reader');
-    setRdrLoading(true,'Відкриваю книгу…');
+    setRdrLoading(true,i18n.t('rdr.opening'));
     try{
       const blob=await BookDB.get(b.bookId);
-      if(!blob){ throw new Error('Файл книги не знайдено на цьому пристрої. Завантаж його знову.'); }
+      if(!blob){ throw new Error(i18n.t('rdr.noFile')); }
       rdrRestoreTo=(typeof b.loc==='number'&&b.loc>0)?b.loc:0;
       if(b.fmt==='txt'||b.fmt==='md'){ await renderTextBook(blob, b.fmt); }
       else if(b.fmt==='epub'){ await renderEpub(blob); }
@@ -137,7 +137,7 @@
       setRdrLoading(false);
       content.innerHTML=`<div style="padding:30px 6px;color:var(--rdr-mut);text-align:center;line-height:1.6">
         <div style="font-size:34px;margin-bottom:10px">😕</div>
-        <b style="color:var(--rdr-fg)">Не вдалося відкрити</b><br>${esc(e&&e.message||String(e))}</div>`;
+        <b style="color:var(--rdr-fg)">${i18n.t('rdr.openFail')}</b><br>${esc(e&&e.message||String(e))}</div>`;
     }
   }
 
@@ -191,15 +191,15 @@
 
   // EPUB — розпаковка zip через JSZip (CDN) + витяг HTML по spine
   async function renderEpub(blob){
-    setRdrLoading(true,'Готую EPUB…');
+    setRdrLoading(true,i18n.t('rdr.epubPrep'));
     try{ await loadScriptOnce(['vendor/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js']); }
-    catch(_){ throw new Error('Для EPUB потрібен інтернет (перший раз). Спробуй у звичайному браузері або під\u0027єднай мережу.'); }
+    catch(_){ throw new Error(i18n.t('rdr.epubNet')); }
     const zip=await window.JSZip.loadAsync(blob);
     // знайти OPF
     const container=await readZipText(zip,'META-INF/container.xml');
     let opfPath='';
     const m=container&&container.match(/full-path="([^"]+)"/); if(m) opfPath=m[1];
-    if(!opfPath) throw new Error('Пошкоджений EPUB (немає OPF).');
+    if(!opfPath) throw new Error(i18n.t('rdr.epubBad'));
     const opf=await readZipText(zip,opfPath);
     const baseDir=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
     // manifest id→href
@@ -221,14 +221,14 @@
       const wrap=document.createElement('section'); wrap.className='rdr-chap';
       // заголовок глави — з першого h1/h2/h3
       const hEl=frag.querySelector('h1,h2,h3');
-      const title=(hEl&&hEl.textContent.trim())||('Розділ '+(++idx));
+      const title=(hEl&&hEl.textContent.trim())||i18n.t('rdr.chapter',{n:++idx});
       wrap.dataset.chap=title;
       wrap.appendChild(frag);
       content.appendChild(wrap);
     }
     // вбудувати зображення з zip
     await embedEpubImages(zip, baseDir, content);
-    if(!content.children.length) throw new Error('Не вдалося прочитати вміст EPUB.');
+    if(!content.children.length) throw new Error(i18n.t('rdr.epubEmpty'));
   }
   async function readZipText(zip,path){ const f=zip.file(path); if(!f) return null; try{ return await f.async('string'); }catch(_){ return null; } }
   function normalizeZipPath(p){ const parts=[]; p.split('/').forEach(seg=>{ if(seg==='..') parts.pop(); else if(seg!=='.'&&seg!=='') parts.push(seg); }); return parts.join('/'); }
@@ -314,9 +314,9 @@
 
   // PDF — рендер сторінок у canvas через pdf.js (CDN)
   async function renderPdf(blob){
-    setRdrLoading(true,'Готую PDF…');
+    setRdrLoading(true,i18n.t('rdr.pdfPrep'));
     try{ await loadScriptOnce(['vendor/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']); }
-    catch(_){ throw new Error('Для PDF потрібен інтернет (перший раз). TXT, MD та EPUB працюють офлайн.'); }
+    catch(_){ throw new Error(i18n.t('rdr.pdfNet')); }
     const pdfjsLib=window.pdfjsLib;
     // В окремих WebView воркер pdf.js блокується політикою безпеки → працюємо в основному
     // потоці (disableWorker). Щоб pdf.js не писав "Deprecated API: no workerSrc", задаємо
@@ -333,7 +333,7 @@
     const scrollW=(document.getElementById('rdrScroll').clientWidth||700);
     pdfPages=[]; pdfRenderDpr=renderDpr;
     for(let i=1;i<=pdf.numPages;i++){
-      setRdrLoading(true,`Сторінка ${i}/${pdf.numPages}…`);
+      setRdrLoading(true,i18n.t('rdr.pageOf',{i,n:pdf.numPages}));
       const page=await pdf.getPage(i);
       const vp0=page.getViewport({scale:1});
       // ширина показу = вся ширина екрана мінус відступи; з урахуванням зуму користувача
@@ -341,7 +341,7 @@
       const scale=(dispW/vp0.width)*renderDpr;
       const vp=page.getViewport({scale});
       const canvas=document.createElement('canvas');
-      canvas.className='rdr-pdfpage rdr-chap'; canvas.dataset.chap='Стор. '+i;
+      canvas.className='rdr-pdfpage rdr-chap'; canvas.dataset.chap=i18n.t('rdr.pageShort',{n:i});
       canvas.width=vp.width; canvas.height=vp.height;
       canvas.style.width=(vp.width/renderDpr)+'px'; canvas.style.height=(vp.height/renderDpr)+'px';
       const ctx=canvas.getContext('2d',{alpha:false});
@@ -350,7 +350,7 @@
       pdfPages.push(page);
       if(i%3===0) await new Promise(r=>setTimeout(r,0)); // не блокувати UI
     }
-    if(!pdf.numPages) throw new Error('Порожній PDF.');
+    if(!pdf.numPages) throw new Error(i18n.t('rdr.pdfEmpty'));
     // показати зум-контрол лише для PDF
     const zc=document.getElementById('rdrZoom'); if(zc) zc.style.display='flex';
   }
@@ -379,7 +379,7 @@
     rdrChapters=[];
     const content=document.getElementById('rdrContent');
     content.querySelectorAll('.rdr-chap').forEach((el,i)=>{
-      const title=el.dataset.chap || el.textContent.trim().slice(0,60) || ('Розділ '+(i+1));
+      const title=el.dataset.chap || el.textContent.trim().slice(0,60) || i18n.t('rdr.chapter',{n:i+1});
       rdrChapters.push({title, el});
     });
     // оцінка обсягу для «хвилин до кінця» (E-ink)
@@ -419,7 +419,7 @@
     if(me){
       if((rdrCfg.mode==='eink') && rdrTotalWords>0){
         const left=Math.max(1,Math.round(rdrTotalWords*(1-f)/RDR_WPM));
-        me.textContent='~ '+left+' хв до кінця';
+        me.textContent=i18n.t('rdr.left',{n:left});
       } else { me.textContent=''; }
     }
     // режим Focus: підсвітити абзац у центрі екрана
@@ -498,7 +498,7 @@
     const applyZoom=()=>{
       const zv=document.getElementById('rdrZoomVal'); if(zv) zv.textContent=Math.round(pdfZoom*100)+'%';
       if(zoomTimer) clearTimeout(zoomTimer);
-      setRdrLoading(true,'Масштабую…');
+      setRdrLoading(true,i18n.t('rdr.scaling'));
       zoomTimer=setTimeout(async()=>{ await repaintPdfZoom(); setRdrLoading(false); }, 180);
     };
     document.getElementById('rdrZoomIn').onclick=()=>{ pdfZoom=Math.min(3, +(pdfZoom+0.25).toFixed(2)); applyZoom(); };
@@ -519,7 +519,7 @@
       tocList.querySelectorAll('[data-toc]').forEach(el=>el.onclick=()=>{
         const c=rdrChapters[parseInt(el.dataset.toc)]; if(c){ c.el.scrollIntoView({behavior:'smooth',block:'start'}); bmSheet.classList.remove('on'); }
       });
-    } else { tocList.innerHTML=`<div class="rdr-bm-empty">У цій книзі немає глав для змісту.</div>`; }
+    } else { tocList.innerHTML=`<div class="rdr-bm-empty">${i18n.t('rdr.noToc')}</div>`; }
     // закладки
     renderMarks();
     // активна вкладка
@@ -531,10 +531,10 @@
   function renderMarks(){
     const wrap=document.getElementById('rdrMarksList');
     const marks=(rdrBook&&Array.isArray(rdrBook.bookmarks))?rdrBook.bookmarks:[];
-    if(!marks.length){ wrap.innerHTML=`<div class="rdr-bm-empty">Ще немає закладок.<br>Тисни 🔖 угорі, щоб зберегти місце.</div>`; return; }
+    if(!marks.length){ wrap.innerHTML=`<div class="rdr-bm-empty">${i18n.t('rdr.noMarks')}</div>`; return; }
     wrap.innerHTML=marks.slice().sort((a,b)=>a.f-b.f).map(m=>`<div class="rdr-bm-item" data-mk="${m.id}">
-      <span class="bm-t">${esc(m.label||'Закладка')}</span><span class="bm-pct">${Math.round(m.f*100)}%</span>
-      <button class="bm-del" data-mkdel="${m.id}" title="Видалити">×</button></div>`).join('');
+      <span class="bm-t">${esc(m.label||i18n.t('rdr.mark'))}</span><span class="bm-pct">${Math.round(m.f*100)}%</span>
+      <button class="bm-del" data-mkdel="${m.id}" title="${i18n.t('rdr.del')}">×</button></div>`).join('');
     wrap.querySelectorAll('[data-mk]').forEach(el=>el.onclick=e=>{
       if(e.target.closest('[data-mkdel]')) return;
       const m=marks.find(x=>String(x.id)===el.dataset.mk); if(!m) return;

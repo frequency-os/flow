@@ -42,7 +42,7 @@
   // ── шторка ──
   var WS_KEYS=['ws','sz','gw','gh','hd','cc','bg','nohd','goalId','period','show','title','label','target','tm','dir','units','sty','yearly','end','goal','main','tapmk','ev','q','look','days','cur','src'];
   // «glass» лишається ключем у даних; назви — як у шторці «Вигляд» звичайних блоків (36-chats.js fhLookSheet)
-  var WS_PAL=[['glass','Звичайний'],['frost','Матовий'],['solid','Колір']];
+  var WS_PAL=i18n.live([],()=>[['glass',i18n.t('lk.plain')],['frost',i18n.t('lk.frost')],['solid',i18n.t('lk.solid')]]);
   function wsName(b){
     if(b.type==='wgmoney') return String(b.label||'').slice(0,40);
     if(b.type==='countdown') return String(b.title||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
@@ -56,7 +56,7 @@
     if(!b0||(!wdIs(b0.type)&&!wgHasSettings(b0.type))) return;
     document.querySelectorAll('.ws-ov').forEach(old=>{ old.__wsClose(); old.remove(); });
     const money=b0.type==='wgmoney', income=b0.kind!=='out';
-    const moneyName=income?'Доходи':'Витрати';
+    const moneyName=income?i18n.t('ws.income'):i18n.t('ws.expense');
     const finance=wgHasSettings(b0.type), mission=b0.type==='wgmission';
     const m=money?{t:moneyName,h:moneyName,ic:income?'💚':'🧾'}:WG_SETTINGS[b0.type]||WD_META[b0.type];
     const fk=wgCtxFolder(), dev=wdDev(), openedBoard=boardKey, opener=document.activeElement;
@@ -81,13 +81,13 @@
       cw=(boardEl.getBoundingClientRect().width-g*(cols-1))/cols; rh=parseFloat(cs.gridAutoRows)||76; gap=g; }
 
     const ov=document.createElement('div'); ov.className='ws-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    ov.setAttribute('aria-label','Налаштування віджета «'+m.t+'»');
+    ov.setAttribute('aria-label',i18n.t('ws.aria',{name:m.t}));
     ov.innerHTML=`<div class="ws-sh"><div class="ws-grab" aria-hidden="true"></div>
       <div class="ws-hd"><b><span aria-hidden="true">${m.ic}</span> <span>${esc(m.t)}</span></b></div>
       <div class="ws-pv" aria-hidden="true"><div class="ws-pvc"><div class="wg-host ws-pvh"></div></div></div>
-      ${m.h?`<div class="ws-tabs" role="tablist"><button role="tab" data-wstab="gen">Загальні</button><button role="tab" data-wstab="own">${esc(b0.type==='countdown'?m.t:m.h)}</button></div>`:''}
+      ${m.h?`<div class="ws-tabs" role="tablist"><button role="tab" data-wstab="gen">${i18n.t('ws.general')}</button><button role="tab" data-wstab="own">${esc(b0.type==='countdown'?m.t:m.h)}</button></div>`:''}
       <div class="ws-body"></div>
-      <div class="ws-acts ws-footer"><button type="button" data-wscancel>Скасувати</button><button type="button" data-wsdone>Зберегти</button></div></div>`;
+      <div class="ws-acts ws-footer"><button type="button" data-wscancel>${i18n.t('common.cancel')}</button><button type="button" data-wsdone>${i18n.t('common.save')}</button></div></div>`;
     document.body.appendChild(ov);
     const sh=ov.querySelector('.ws-sh'), body=ov.querySelector('.ws-body'), pvc=ov.querySelector('.ws-pvc'), pvh=ov.querySelector('.ws-pvh');
     pvh.setAttribute('inert','');
@@ -105,7 +105,7 @@
     // чипи «Вигляд» для родин «Планер папки» / «Ціль папки» / «Гроші папки» (wdPlanSwitch, 48-widgets.js); трекер місії (блок calendar) — не вигляд цілі
     function looksGrp(){
       const cur=wdLookKey(d), fam=trkCal?null:wdFamOf(cur); if(!fam) return '';
-      return grp('Вигляд',fam.length>3
+      return grp(i18n.t('sfp.look'),fam.length>3
         ?`<div class="ws-chips">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`
         :`<span class="ws-seg">${fam.map(([k,l])=>`<button data-wsplan="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${l}</button>`).join('')}</span>`);
     }
@@ -114,20 +114,20 @@
       const bg=d.bg==='frost'||d.bg==='solid'?d.bg:'glass';
       if(finance){
         const size=c[1]>=4?'large':c[0]<cols?'small':'wide';
-        return looksGrp()+grp('',`<label class="ws-it"><span>Назва</span><input class="ws-in" data-wsname maxlength="40" value="${escAttr(wsName(d))}" placeholder="${escAttr(m.t)}"></label>`
-          +row('Фон',seg('bg',WS_PAL,bg))
-          +row(dev==='d'?'Розмір на компʼютері':'Розмір на телефоні',seg('money-size',[['small','Малий'],['wide','Широкий'],['large','Великий']],size),'wrap'));
+        return looksGrp()+grp('',`<label class="ws-it"><span>${i18n.t('ws.name')}</span><input class="ws-in" data-wsname maxlength="40" value="${escAttr(wsName(d))}" placeholder="${escAttr(m.t)}"></label>`
+          +row(i18n.t('lk.bg'),seg('bg',WS_PAL,bg))
+          +row(dev==='d'?i18n.t('ws.sizePc'):i18n.t('ws.sizePh'),seg('money-size',[['small',i18n.t('ws.small')],['wide',i18n.t('ws.wide')],['large',i18n.t('ws.large')]],size),'wrap'));
       }
-      let cells=''; for(let r=1;r<=WD_ROWS;r++) for(let k=1;k<=cols;k++) cells+=`<button data-wspk="${k},${r}" class="${k<=c[0]&&r<=c[1]?'in':''}" aria-label="${k} на ${r}"></button>`;
+      let cells=''; for(let r=1;r<=WD_ROWS;r++) for(let k=1;k<=cols;k++) cells+=`<button data-wspk="${k},${r}" class="${k<=c[0]&&r<=c[1]?'in':''}" aria-label="${i18n.t('ws.cellAria',{k,r})}"></button>`;
       const cc=wdCcOf(d);
-      return grp('Вигляд',
-          row('Назва',`<input class="ws-in" data-wsname maxlength="${d.type==='countdown'?60:40}" value="${esc(wsName(d))}" placeholder="${esc(d.type==='countdown'?'Новий рік, відпустка…':m.h)}">`)
-          +row('Колір',`<span class="ws-cc"><button data-wscc="" class="fold${cc?'':' on'}" aria-label="Колір папки" aria-pressed="${!cc}"></button>${WD_CC.map(x=>`<button data-wscc="${x}" style="--s:${x}" class="${cc===x?'on':''}" aria-label="Колір ${x}" aria-pressed="${cc===x}"></button>`).join('')}</span>`,'wrap')
-          +row('Фон',seg('bg',WS_PAL,bg))
-          +tg('nohd',!d.nohd,'Показувати назву'))
-        +grp('Розмір · '+(dev==='d'?'на компʼютері':'на телефоні'),
-          `<div class="ws-pk" style="--cols:${cols}">${cells}</div><div class="ws-pkl"><span>Тапни клітинку або тягни ↘ у «Змінити»</span><b>${c[0]} × ${c[1]}</b></div>`)
-        +`<div class="ws-acts"><button data-wsdup>Дублювати</button><button class="red" data-wsdel>Видалити</button></div>`;
+      return grp(i18n.t('sfp.look'),
+          row(i18n.t('ws.name'),`<input class="ws-in" data-wsname maxlength="${d.type==='countdown'?60:40}" value="${esc(wsName(d))}" placeholder="${esc(d.type==='countdown'?i18n.t('ws.cdPh'):m.h)}">`)
+          +row(i18n.t('lk.color'),`<span class="ws-cc"><button data-wscc="" class="fold${cc?'':' on'}" aria-label="${i18n.t('lk.folderColor')}" aria-pressed="${!cc}"></button>${WD_CC.map(x=>`<button data-wscc="${x}" style="--s:${x}" class="${cc===x?'on':''}" aria-label="${i18n.t('lk.colorN',{c:x})}" aria-pressed="${cc===x}"></button>`).join('')}</span>`,'wrap')
+          +row(i18n.t('lk.bg'),seg('bg',WS_PAL,bg))
+          +tg('nohd',!d.nohd,i18n.t('lk.showName')))
+        +grp(dev==='d'?i18n.t('ws.sizeT'):i18n.t('ws.sizeP'),
+          `<div class="ws-pk" style="--cols:${cols}">${cells}</div><div class="ws-pkl"><span>${i18n.t('ws.pkHint')}</span><b>${c[0]} × ${c[1]}</b></div>`)
+        +`<div class="ws-acts"><button data-wsdup>${i18n.t('ws.dup')}</button><button class="red" data-wsdel>${i18n.t('common.delete')}</button></div>`;
     }
     function ownHTML(){
       const t=d.type;
@@ -138,9 +138,9 @@
         const options=wlMissions();
         const selected=d.goalId&&wlGoal(d.goalId);
         if(selected&&!options.some(g=>String(g.id)===String(selected.id))) options.push(selected);
-        return grp('',`<label class="ws-it"><span>Місія</span><select class="ws-in" data-wsmission>
+        return grp('',`<label class="ws-it"><span>${i18n.t('ws.mission')}</span><select class="ws-in" data-wsmission>
           <option value="">${label}${defaultMission?' · '+esc(defaultMission.name||''):''}</option>
-          ${options.map(g=>`<option value="${escAttr(g.id)}"${selected&&String(g.id)===String(selected.id)?' selected':''}>${esc(g.name||'Місія')}</option>`).join('')}
+          ${options.map(g=>`<option value="${escAttr(g.id)}"${selected&&String(g.id)===String(selected.id)?' selected':''}>${esc(g.name||i18n.t('ws.mission'))}</option>`).join('')}
           </select></label>`);
       }
       if(money){
@@ -148,53 +148,53 @@
         const source=Object.hasOwn(WL_SRC,d.src)?d.src:'main';
         const english=flowLang()==='en';
         const sourceNames={main:'Main',extra:'Side',passive:'Passive'};
-        return grp('',(income?`<label class="ws-it"><span>Тип доходу</span><select class="ws-in" data-wsmoney="src">${Object.keys(WL_SRC).map(k=>`<option value="${k}"${k===source?' selected':''}>${english?sourceNames[k]:WL_SRC[k][1]}</option>`).join('')}</select></label>`:'')
-          +`<label class="ws-it"><span>Валюта</span><select class="ws-in" data-wsmoney="cur">${Object.keys(CUR_LIST).map(k=>`<option value="${k}"${k===currency?' selected':''}>${CUR_LIST[k].s} ${english?k:CUR_LIST[k].n}</option>`).join('')}</select></label>
-          <label class="ws-it"><span>${income?'Ціль на місяць':'Ліміт на місяць'}</span><input class="ws-in" data-wsmoney="goal" type="number" min="0" step="1" inputmode="numeric" value="${+d.goal>0?+d.goal:''}"></label>`);
+        return grp('',(income?`<label class="ws-it"><span>${i18n.t('ws.incomeType')}</span><select class="ws-in" data-wsmoney="src">${Object.keys(WL_SRC).map(k=>`<option value="${k}"${k===source?' selected':''}>${english?sourceNames[k]:WL_SRC[k][1]}</option>`).join('')}</select></label>`:'')
+          +`<label class="ws-it"><span>${i18n.t('ws.currency')}</span><select class="ws-in" data-wsmoney="cur">${Object.keys(CUR_LIST).map(k=>`<option value="${k}"${k===currency?' selected':''}>${CUR_LIST[k].s} ${english?k:CUR_LIST[k].n}</option>`).join('')}</select></label>
+          <label class="ws-it"><span>${income?i18n.t('ws.goalMonth'):i18n.t('ws.limitMonth')}</span><input class="ws-in" data-wsmoney="goal" type="number" min="0" step="1" inputmode="numeric" value="${+d.goal>0?+d.goal:''}"></label>`);
       }
       if(t==='countdown'){
         const c=tmCfgOf(d), units=new Set(c.units);
-        return grp('Відлік',
-            `<div class="ws-it"><span>Дата</span><input class="ws-in sm" type="date" data-wsdate value="${esc(c.target)}"></div>`
-            +`<div class="ws-it"><span>Час</span><input class="ws-in sm" type="time" data-wstime value="${esc(c.tm)}"></div>`
-            +row('Напрям',seg('dir',[['down','До дати'],['up','Від дати']],c.dir))
-            +row('Стиль',seg('sty',TM_STY.map(([k,l])=>[k,l.replace(' 3D','')]),c.sty))
-            +tg('yearly',c.yearly,'Щороку (день народження, річниця)'))
-          +grp('Що показувати',`<div class="ws-chips">${TM_U.map(u=>`<button data-wsu="${u}" class="${units.has(u)?'on':''}" aria-pressed="${units.has(u)}">${TM_N[u][2][0].toUpperCase()+TM_N[u][2].slice(1)}</button>`).join('')}</div>`
-            +tg('show.date',c.date,'Дата під цифрами'))
-          +(c.dir==='down'?grp('Коли настане',`<div class="ws-it">${seg('end',[['conf','🎉 Святкувати'],['quiet','Тихо'],['up','Рахувати «від»']],d.end==='quiet'||d.end==='up'?d.end:'conf')}</div>`):'');
+        return grp(i18n.t('ws.countdown'),
+            `<div class="ws-it"><span>${i18n.t('ws.date')}</span><input class="ws-in sm" type="date" data-wsdate value="${esc(c.target)}"></div>`
+            +`<div class="ws-it"><span>${i18n.t('ws.time')}</span><input class="ws-in sm" type="time" data-wstime value="${esc(c.tm)}"></div>`
+            +row(i18n.t('ws.dir'),seg('dir',[['down',i18n.t('ws.toDate')],['up',i18n.t('ws.fromDate')]],c.dir))
+            +row(i18n.t('ws.style'),seg('sty',TM_STY.map(([k,l])=>[k,l.replace(' 3D','')]),c.sty))
+            +tg('yearly',c.yearly,i18n.t('ws.yearly')))
+          +grp(i18n.t('ws.show'),`<div class="ws-chips">${TM_U.map(u=>`<button data-wsu="${u}" class="${units.has(u)?'on':''}" aria-pressed="${units.has(u)}">${TM_N[u][2][0].toUpperCase()+TM_N[u][2].slice(1)}</button>`).join('')}</div>`
+            +tg('show.date',c.date,i18n.t('ws.dateUnder')))
+          +(c.dir==='down'?grp(i18n.t('ws.whenEnds'),`<div class="ws-it">${seg('end',[['conf',i18n.t('ws.celebrate')],['quiet',i18n.t('ws.quiet')],['up',i18n.t('ws.countUp')]],d.end==='quiet'||d.end==='up'?d.end:'conf')}</div>`):'');
       }
       let h='';
       // «Планер папки» (Час · Справи · Місяць) і «Ціль папки» (шість виглядів) — один блок, кілька виглядів (wdPlanSwitch, 48-widgets.js)
       h+=looksGrp();
       if(t!=='dtime'&&t!=='dcal'&&t!=='dtasks'&&!trkCal){   // трекер місії завжди про свою місію — «Джерело» не міняється
         const goals=wlMissions(), fm=wgFolderMission(fk), gid=d.goalId&&goals.some(g=>String(g.id)===String(d.goalId))?String(d.goalId):'';
-        h+=grp('Джерело',`<div class="ws-chips">
-          <button data-wsg="" class="${gid?'':'on'}">📁 Місія цієї папки${fm?' · '+esc(String(fm.name||'').slice(0,20)):' (нема)'}</button>
-          ${goals.map(g=>`<button data-wsg="${esc(g.id)}" class="${String(g.id)===gid?'on':''}">${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||'Місія').slice(0,24))}</button>`).join('')}</div>`);
+        h+=grp(i18n.t('ws.source'),`<div class="ws-chips">
+          <button data-wsg="" class="${gid?'':'on'}">${i18n.t('ws.folderMission')}${fm?' · '+esc(String(fm.name||'').slice(0,20)):i18n.t('ws.none')}</button>
+          ${goals.map(g=>`<button data-wsg="${esc(g.id)}" class="${String(g.id)===gid?'on':''}">${safeEmoji(g.emoji,'🎯')} ${esc(String(g.name||i18n.t('ws.mission')).slice(0,24))}</button>`).join('')}</div>`);
       }
       // трекер (22.11.2026): вигляд — лише малюнок; позначки ті самі. Період і «Показувати» стосуються лише «Ланцюга»
       const lk=t==='dhabit'?wdLook(d):'', trk=t==='dhabit'?trSync():null, rh=trD&&trD.rhythm?trD.rhythm:{k:'day'};
-      if(t==='dhabit') h=grp('Вигляд',`<span class="ws-looks">${WD_LOOKS.map(([k,l])=>`<button data-wsset="look" data-v="${k}" class="${lk===k?'on':''}" aria-pressed="${lk===k}"><i class="ws-lk ${k}" aria-hidden="true"></i>${l}</button>`).join('')}</span>`
-        +(lk==='path'&&rh.k!=='days'?row('Днів у шляху',seg('days',WD_PATH_N.map(n=>[n,n]),wdPathN(d))):''))
-        +(trk?grp('Ритм · для всієї місії',`<div class="ws-it">${seg('rhy',[['day','Щодня'],['week','На тиждень'],['days','N днів']],rh.k)}</div>`
-            +(rh.k==='week'?row('Днів на тиждень',`<span class="ws-step"><button data-wsst="rhn" data-n="-1" aria-label="Менше">−</button><b>${rh.n}</b><button data-wsst="rhn" data-n="1" aria-label="Більше">＋</button></span>`):'')
-            +(rh.k==='days'?row('Скільки днів',seg('rdays',MO_DAYS_N.map(n=>[n,n]),rh.n)):''))
-          +grp('Вихідні дні',`<span class="ws-days7">${DY_DOW.map((x,i)=>`<button data-wsrest="${i}" class="${trD.rest.includes(i)?'on':''}" aria-pressed="${trD.rest.includes(i)}">${x}</button>`).join('')}</span>`
-            +'<div class="ws-note">Пропущений вихідний не рве серію і не рахується в «з N».</div>')
-          +grp('',tg('overview',trD.overview,flowLang()==='en'?'Ring on Overview':'Кільце на Огляді')):'')+h;
+      if(t==='dhabit') h=grp(i18n.t('sfp.look'),`<span class="ws-looks">${WD_LOOKS.map(([k,l])=>`<button data-wsset="look" data-v="${k}" class="${lk===k?'on':''}" aria-pressed="${lk===k}"><i class="ws-lk ${k}" aria-hidden="true"></i>${l}</button>`).join('')}</span>`
+        +(lk==='path'&&rh.k!=='days'?row(i18n.t('ws.pathDays'),seg('days',WD_PATH_N.map(n=>[n,n]),wdPathN(d))):''))
+        +(trk?grp(i18n.t('ws.rhythm'),`<div class="ws-it">${seg('rhy',[['day',i18n.t('ws.daily')],['week',i18n.t('ws.weekly')],['days',i18n.t('ws.nDays')]],rh.k)}</div>`
+            +(rh.k==='week'?row(i18n.t('ws.perWeek'),`<span class="ws-step"><button data-wsst="rhn" data-n="-1" aria-label="${i18n.t('ws.less')}">−</button><b>${rh.n}</b><button data-wsst="rhn" data-n="1" aria-label="${i18n.t('ws.more')}">＋</button></span>`):'')
+            +(rh.k==='days'?row(i18n.t('ws.howManyDays'),seg('rdays',MO_DAYS_N.map(n=>[n,n]),rh.n)):''))
+          +grp(i18n.t('ws.restDays'),`<span class="ws-days7">${DY_DOW.map((x,i)=>`<button data-wsrest="${i}" class="${trD.rest.includes(i)?'on':''}" aria-pressed="${trD.rest.includes(i)}">${x}</button>`).join('')}</span>`
+            +'<div class="ws-note">'+i18n.t('ws.restNote')+'</div>')
+          +grp('',tg('overview',trD.overview,i18n.t('ws.ringOv'))):'')+h;
       let main='';
-      if(m.per&&(!lk||lk==='chain')) main+=row('Період',seg('period',m.per,wdPer(d)));
-      if(t==='dmission') main+=row('Головне число',seg('main',[['pct','%'],['steps','Кроки'],['days','Дні']],d.main==='steps'||d.main==='days'?d.main:'pct'));
-      if(t==='dhabit'&&!trk&&((lk==='chain'&&wdPer(d)==='week')||lk==='ring')) main+=row('Ціль на тиждень',`<span class="ws-step"><button data-wsst="goal" data-n="-1" aria-label="Менше">−</button><b>${wsGoal(d)||'—'}</b><button data-wsst="goal" data-n="1" aria-label="Більше">＋</button></span>`);
-      if(t==='dhabit'&&lk==='chain') main+=tg('tapmk',!!d.tapmk,'Позначати день тапом по віджету');
-      if(t==='dtime'&&wdPer(d)!=='day') main+=row('Ціль годин',`<span class="ws-step"><button data-wsst="goal" data-n="-1" aria-label="Менше">−</button><b>${wsGoal(d)||'—'}</b><button data-wsst="goal" data-n="1" aria-label="Більше">＋</button></span>`);
-      if(t==='dcal') main+=row('Події',seg('ev',[['fold','Цієї папки'],['all','Весь Планер']],d.ev==='all'?'all':'fold'));
-      if(t==='dsave') main+=row('Кнопка «＋»',seg('q',[['0','Сума'],['100','100'],['500','500'],['1000','1000']],String(wsQ(d))))
-        +`<button class="ws-it ws-go" data-wsgo="save"><span>🐷 Ціль скарбнички</span><em>›</em></button>`;
-      if(t==='dcounter') main+=`<button class="ws-it ws-go" data-wsgo="counter"><span>🔢 Вибрати чи змінити лічильник</span><em>›</em></button>`;
+      if(m.per&&(!lk||lk==='chain')) main+=row(i18n.t('ws.period'),seg('period',m.per,wdPer(d)));
+      if(t==='dmission') main+=row(i18n.t('ws.mainNum'),seg('main',[['pct','%'],['steps',i18n.t('ws.steps')],['days',i18n.t('ws.days')]],d.main==='steps'||d.main==='days'?d.main:'pct'));
+      if(t==='dhabit'&&!trk&&((lk==='chain'&&wdPer(d)==='week')||lk==='ring')) main+=row(i18n.t('ws.weekGoal'),`<span class="ws-step"><button data-wsst="goal" data-n="-1" aria-label="${i18n.t('ws.less')}">−</button><b>${wsGoal(d)||'—'}</b><button data-wsst="goal" data-n="1" aria-label="${i18n.t('ws.more')}">＋</button></span>`);
+      if(t==='dhabit'&&lk==='chain') main+=tg('tapmk',!!d.tapmk,i18n.t('ws.tapMark'));
+      if(t==='dtime'&&wdPer(d)!=='day') main+=row(i18n.t('ws.hoursGoal'),`<span class="ws-step"><button data-wsst="goal" data-n="-1" aria-label="${i18n.t('ws.less')}">−</button><b>${wsGoal(d)||'—'}</b><button data-wsst="goal" data-n="1" aria-label="${i18n.t('ws.more')}">＋</button></span>`);
+      if(t==='dcal') main+=row(i18n.t('ws.events'),seg('ev',[['fold',i18n.t('ws.thisFolder')],['all',i18n.t('ws.allPlanner')]],d.ev==='all'?'all':'fold'));
+      if(t==='dsave') main+=row(i18n.t('ws.plusBtn'),seg('q',[['0',i18n.t('ws.sum')],['100','100'],['500','500'],['1000','1000']],String(wsQ(d))))
+        +`<button class="ws-it ws-go" data-wsgo="save"><span>${i18n.t('ws.piggy')}</span><em>›</em></button>`;
+      if(t==='dcounter') main+=`<button class="ws-it ws-go" data-wsgo="counter"><span>${i18n.t('ws.pickCounter')}</span><em>›</em></button>`;
       if(main) h+=grp(m.h,main);
-      if(!lk||lk==='chain') h+=grp('Показувати',m.show.map(([k,l])=>tg('show.'+k,wdOn(d,k),l)).join(''));
+      if(!lk||lk==='chain') h+=grp(i18n.t('ws.showL'),m.show.map(([k,l])=>tg('show.'+k,wdOn(d,k),l)).join(''));
       return h;
     }
     function draw(){
@@ -287,11 +287,11 @@
           if(on) sh2[s]=false; else delete sh2[s]; if(Object.keys(sh2).length) d.show=sh2; else delete d.show; }
         draw(); return; }
       if(x.dataset.wsu){ const c=tmCfgOf(d), us=new Set(c.units), u=x.dataset.wsu;
-        if(us.has(u)){ if(us.size===1){ plToast('Хоча б одна одиниця'); return; } us.delete(u); } else us.add(u);
+        if(us.has(u)){ if(us.size===1){ plToast(i18n.t('ws.oneUnit')); return; } us.delete(u); } else us.add(u);
         const L=TM_U.filter(z=>us.has(z)); if(L.join()===TM_DEF.join()) delete d.units; else d.units=L; draw(); return; }
       if(x.dataset.wsg!==undefined){ if(x.dataset.wsg) d.goalId=x.dataset.wsg; else delete d.goalId; draw(); return; }
       if(x.dataset.wsrest!==undefined&&trD){ const i=+x.dataset.wsrest;
-        if(trD.rest.includes(i)) trD.rest=trD.rest.filter(z=>z!==i); else if(trD.rest.length<6) trD.rest=[...trD.rest,i].sort(); else plToast('Хоча б один робочий день');
+        if(trD.rest.includes(i)) trD.rest=trD.rest.filter(z=>z!==i); else if(trD.rest.length<6) trD.rest=[...trD.rest,i].sort(); else plToast(i18n.t('ws.oneDay'));
         draw(); return; }
       if(x.dataset.wsst==='rhn'&&trD&&trD.rhythm){ trD.rhythm={k:'week',n:Math.max(1,Math.min(7,trD.rhythm.n+(+x.dataset.n<0?-1:1)))}; draw(); return; }
       if(x.dataset.wsst){ const mx=d.type==='dhabit'?7:(wdPer(d)==='month'?200:60), v=(wsGoal(d)||0)+(+x.dataset.n<0?-1:1);
@@ -299,11 +299,11 @@
       if(x.dataset.wspk){ const [w,h]=x.dataset.wspk.split(',').map(Number); wdSetCell(d,dev,w,h); draw(); return; }
       if((x.dataset.wsgo||x.dataset.wsdup!==undefined||x.dataset.wsdel!==undefined)&&!liveBlock()){ close(); return; }
       if((x.dataset.wsgo||x.dataset.wsdup!==undefined)&&(changedKeys().length||trackerChanged())){
-        plToast('Спершу збережи або скасуй зміни');
+        plToast(i18n.t('ws.saveFirst'));
         return;
       }
       if(x.dataset.wsgo){ const k=x.dataset.wsgo; close();
-        const q=wdGoal(getBlock(id)||d,fk); if(!q||!q.id){ plToast('Спершу вибери місію'); return; }
+        const q=wdGoal(getBlock(id)||d,fk); if(!q||!q.id){ plToast(i18n.t('ws.pickMission')); return; }
         if(k==='save') wdSaveGoalSheet(q.id); else wdCounterSheet(id,q.id,String(d.cid||'')); return; }
       if(x.dataset.wsdup!==undefined){ close(); wdDup(id); return; }
       if(x.dataset.wsdel!==undefined){ closed=true; ov.remove(); document.removeEventListener('keydown',onKey,true); wdRemove(id); return; }
@@ -351,19 +351,19 @@
   function wdDup(id){
     const arr=findParentArr(curBoard(),id), i=arr?arr.findIndex(x=>x&&String(x.id)===String(id)):-1; if(i<0) return;
     const c=JSON.parse(JSON.stringify(arr[i])); c.id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); delete c.cv;
-    arr.splice(i+1,0,c); saveBoard(); wdRedraw(); plToast('Віджет скопійовано');
+    arr.splice(i+1,0,c); saveBoard(); wdRedraw(); plToast(i18n.t('ws.copied'));
   }
   // ── прибрати: лише вікно; місія, трекер і блоки Планера лишаються. «Скасувати» повертає на те саме місце ──
   function wdRemove(id){
     const arr=findParentArr(curBoard(),id), i=arr?arr.findIndex(x=>x&&String(x.id)===String(id)):-1; if(i<0) return;
     const prevId=i>0&&arr[i-1]?String(arr[i-1].id):'', nextId=arr[i+1]?String(arr[i+1].id):'';
     const was=arr.splice(i,1)[0]; saveBoard(); wdRedraw();
-    const t=was.type, msg=t==='countdown'?'Відлік прибрано':'Віджет прибрано — дані в '+((t==='dtime'||t==='dcal'||t==='dtasks')?'Планері':'місії')+' лишились';
+    const t=was.type, msg=t==='countdown'?i18n.t('ws.cdRemoved'):i18n.t('ws.removedIn',{where:(t==='dtime'||t==='dcal'||t==='dtasks')?i18n.t('ws.wherePlan'):i18n.t('ws.whereMission')});
     // «Скасувати» шукає дошку наново: за ці секунди звірка з хмарою могла перечитати boards, і старий масив уже не в дошці
     flowUndoToast(msg,()=>{
       const B=curBoard(), live=x=>{ const st=[B]; while(st.length){ const L=st.pop(); if(L===x) return true; (L||[]).forEach(q=>{ if(q&&Array.isArray(q.children)) st.push(q.children); }); } return false; };
       const a2=(prevId&&findParentArr(B,prevId))||(nextId&&findParentArr(B,nextId))||(live(arr)?arr:null);   // був єдиним — той самий масив, якщо він ще в дошці
-      if(!a2){ plToast('Дошку оновлено з іншого пристрою — додай віджет знову'); return; }
+      if(!a2){ plToast(i18n.t('ws.boardChanged')); return; }
       if(findBlockDeep(B,was.id)) return;
       const j=prevId?a2.findIndex(x=>x&&String(x.id)===prevId)+1:Math.max(0,a2.findIndex(x=>x&&String(x.id)===nextId));
       a2.splice(Math.min(j,a2.length),0,was); saveBoard(); wdRedraw(); });

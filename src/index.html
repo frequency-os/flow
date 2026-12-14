@@ -472,20 +472,20 @@
   <!-- ============ ЧИТАЛКА КНИГ ============ -->
   <section class="screen" id="scr-reader">
     <div class="rdr-topbar">
-      <button class="rdr-tb-btn" id="rdrBack" title="Назад">‹</button>
-      <div class="rdr-tb-title"><span id="rdrTitle">Книга</span><small id="rdrAuthor"></small></div>
-      <button class="rdr-tb-btn" id="rdrBmAdd" title="Закладка">🔖</button>
-      <button class="rdr-tb-btn" id="rdrBmList" title="Закладки та зміст">☰</button>
-      <button class="rdr-tb-btn" id="rdrCfg" title="Налаштування читання">Aa</button>
-      <button class="rdr-tb-btn" id="rdrFull" title="На весь екран">⛶</button>
+      <button class="rdr-tb-btn" id="rdrBack" title="Назад" data-i18n-attr="title:fh.back">‹</button>
+      <div class="rdr-tb-title"><span id="rdrTitle" data-i18n="rdr.book">Книга</span><small id="rdrAuthor"></small></div>
+      <button class="rdr-tb-btn" id="rdrBmAdd" title="Закладка" data-i18n-attr="title:rdr.mark">🔖</button>
+      <button class="rdr-tb-btn" id="rdrBmList" title="Закладки та зміст" data-i18n-attr="title:rdr.marksToc">☰</button>
+      <button class="rdr-tb-btn" id="rdrCfg" title="Налаштування читання" data-i18n-attr="title:rdr.cfg">Aa</button>
+      <button class="rdr-tb-btn" id="rdrFull" title="На весь екран" data-i18n-attr="title:rdr.full">⛶</button>
     </div>
     <!-- плаваюча кнопка виходу з повноекранного режиму -->
-    <button class="rdr-fab-exit" id="rdrFullExit" title="Показати панелі">⛶</button>
+    <button class="rdr-fab-exit" id="rdrFullExit" title="Показати панелі" data-i18n-attr="title:rdr.showBars">⛶</button>
     <!-- зум для PDF -->
     <div class="rdr-zoom" id="rdrZoom" style="display:none">
-      <button id="rdrZoomOut" title="Зменшити">−</button>
+      <button id="rdrZoomOut" title="Зменшити" data-i18n-attr="title:rdr.zoomOut">−</button>
       <span id="rdrZoomVal">100%</span>
-      <button id="rdrZoomIn" title="Збільшити">+</button>
+      <button id="rdrZoomIn" title="Збільшити" data-i18n-attr="title:rdr.zoomIn">+</button>
     </div>
     <div class="rdr-progress"><i id="rdrProgFill"></i></div>
     <div class="rdr-scroll" id="rdrScroll">
@@ -532,7 +532,7 @@
         <div class="rdr-row"><span data-i18n="st.width">Ширина</span>
           <div class="rdr-steps"><button data-rwidth="-1">−</button><b id="rdrWidthVal">680</b><button data-rwidth="1">+</button></div>
         </div>
-        <button class="rdr-sheet-close" id="rdrCfgClose">Готово</button>
+        <button class="rdr-sheet-close" id="rdrCfgClose" data-i18n="ut.done">Готово</button>
       </div>
     </div>
 
@@ -546,11 +546,11 @@
         </div>
         <div class="rdr-bm-list" id="rdrTocList"></div>
         <div class="rdr-bm-list" id="rdrMarksList" style="display:none"></div>
-        <button class="rdr-sheet-close" id="rdrBmClose">Закрити</button>
+        <button class="rdr-sheet-close" id="rdrBmClose" data-i18n="chn.close">Закрити</button>
       </div>
     </div>
 
-    <div class="rdr-loading" id="rdrLoading"><div class="rdr-spin"></div><span id="rdrLoadTxt">Завантаження…</span></div>
+    <div class="rdr-loading" id="rdrLoading"><div class="rdr-spin"></div><span id="rdrLoadTxt" data-i18n="rdr.loading">Завантаження…</span></div>
   </section>
 
   <section class="screen" id="scr-goals">
