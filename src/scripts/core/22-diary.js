@@ -199,8 +199,9 @@
     // серія показується, лише коли вона є: «0 днів» на порожньому екрані звучить як докір (редизайн 30.11)
     if(st.s<2){ stEl.innerHTML=''; stEl.style.display='none'; return; }
     stEl.style.display='';
-    stEl.innerHTML=st.s+' '+diaPlural(st.s,'день','дні','днів')+' поспіль · найдовше — '+st.best;
+    stEl.innerHTML=i18n.tp('dia.streakN',st.s,{b:st.best});
   }
+  i18n.onChange(()=>{ try{ const sc=document.getElementById('scr-diary'); if(sc&&sc.classList.contains('active')) renderDiary(); }catch(_){} });   // мову змінили — Щоденник перемальовуємо
   function renderDiary(){
     const dEl=document.getElementById('diaTodayDate');
     const inp=document.getElementById('diaInput');
@@ -327,7 +328,7 @@
     const cur=diaMonday(plTodayStr());
     if(!diaViewWeek) diaViewWeek=cur;
     const mon=diaViewWeek;
-    tEl.textContent=(mon===cur?'Цей тиждень · ':'Тиждень · ')+diaFmtRange(mon);
+    tEl.textContent=i18n.t(mon===cur?'dia.thisWeek':'dia.weekW')+' · '+diaFmtRange(mon);
     // тренд проти попереднього тижня
     const trEl=document.getElementById('diaWeekTrend');
     if(trEl){
@@ -344,7 +345,7 @@
       bEl.innerHTML=diaWeekDss(mon).map(ds=>{
         const m=diaMoodOf(ds);
         const h=m?Math.round(m.v/5*100):8;
-        const tip=diaFmtDate(ds)+(m?' · '+diaMoodWord(m.v)+(m.src==='ai'?' (оцінка ШІ)':''):' · нема запису');
+        const tip=diaFmtDate(ds)+(m?' · '+diaMoodWord(m.v)+(m.src==='ai'?' ('+i18n.t('dia.aiEst')+')':''):' · '+i18n.t('dia.noEntry'));
         return '<div class="dwb '+(m?m.src:'no')+'" style="height:'+h+'%" title="'+diaEsc(tip)+'"></div>';
       }).join('');
     }
@@ -367,7 +368,7 @@
       wl.innerHTML=list.map(m=>{
         const n=mons[m]; const an=diaInsights.weeks&&diaInsights.weeks[m];
         return '<button class="dia-week-row'+(m===mon?' on':'')+'" data-diaweek="'+diaEsc(m)+'">'
-          +'<span class="dwr-t"><b>'+diaFmtRange(m)+'</b><small>'+n+' '+diaPlural(n,'запис','записи','записів')+(an?' · є аналіз':'')+'</small></span>'
+          +'<span class="dwr-t"><b>'+diaFmtRange(m)+'</b><small>'+i18n.tp('dia.entriesN',n)+(an?' · '+i18n.t('dia.hasAnalysis'):'')+'</small></span>'
           +'<span class="dwr-ch" aria-hidden="true">›</span></button>';
       }).join('');
       wl.querySelectorAll('[data-diaweek]').forEach(el=>{ el.onclick=()=>{ diaViewWeek=el.dataset.diaweek; renderDiaView(); }; });
@@ -456,7 +457,7 @@
     if(!days.length) return;
     diaMoodBusy=true;
     const note=document.getElementById('diaMoodNote');
-    if(note) note.textContent='AI оцінює настрій…';
+    if(note) note.textContent=i18n.t('dia.aiMood');
     try{
       const body=days.sort().map(ds=>ds+':\n'+String(diaryEntries[ds].text).slice(0,400)).join('\n\n---\n\n');
       const txt=await aiCall(
@@ -554,7 +555,7 @@
   // з папки: новий щоденник одразу в ній
   function diaNewBookInFolder(fk,then){
     if(typeof folders!=='object'||!folders[fk]) return;
-    inputModal({ title:'Новий щоденник', placeholder:'Назва щоденника', emoji:true, emojiVal:'📖',
+    inputModal({ title:i18n.t('dia.newBook'), placeholder:i18n.t('dia.bookName'), emoji:true, emojiVal:'📖',
       onOk:(name,em)=>{
         const n=(diaBooks.books||[]).length;
         const id=diaCreateBook(name, (em!==undefined&&em)?em:'📖', DIA_BOOK_COLORS[n%DIA_BOOK_COLORS.length], fk);
@@ -705,12 +706,12 @@
     grid.innerHTML='<div class="dia-shelf" role="group" aria-label="Полиця щоденників">'+diaBooks.books.map(b=>{
       const arr=diaBooks.entries[b.id], n=Array.isArray(arr)?arr.length:0, f=diaFolderOf(b);   // лише масив: інакше «length» міг би бути рядком із хмари
       const h=Math.round(120+80*Math.min(1,n/maxN));
-      const lbl=b.name+', '+n+' '+diaPlural(n,'запис','записи','записів')+(f?', у папці «'+f.name+'»':'');
+      const lbl=b.name+', '+i18n.tp('dia.entriesN',n)+(f?', '+i18n.t('dia.inFolder',{name:f.name}):'');
       return '<button class="dia-spine" style="--bc:'+safeColor(b.color,'#8b7cff')+';height:'+h+'px" data-diabook="'+diaEsc(b.id)+'" aria-label="'+diaEsc(lbl)+'">'
         +'<span class="ds-e" aria-hidden="true">'+diaEsc(b.emoji||'')+'</span>'
         +'<span class="ds-t" data-i18n-skip="1">'+diaEsc(b.name)+'</span>'
         +'<span class="ds-n">'+n+'</span>'+(f?'<span class="ds-f" aria-hidden="true"></span>':'')+'</button>';
-    }).join('')+'<button class="dia-spine add" data-diabooknew aria-label="Новий щоденник"><span aria-hidden="true">＋</span></button></div>';
+    }).join('')+'<button class="dia-spine add" data-diabooknew aria-label="'+i18n.t('dia.newBook')+'"><span aria-hidden="true">＋</span></button></div>';
     grid.querySelectorAll('[data-diabook]').forEach(el=>{ el.onclick=()=>{ diaCurBook=el.dataset.diabook; renderDiaBooks(); }; });
     const nb=grid.querySelector('[data-diabooknew]');
     if(nb) nb.onclick=()=>{ const f=document.getElementById('diaBookForm'); if(f){ f.style.display=''; renderDiaBooks(); const i=document.getElementById('diaBookName'); if(i) i.focus(); } };
@@ -736,9 +737,9 @@
     const sub=document.getElementById('diaBookSub');
     if(sub){
       const first=all.length?new Date(all[all.length-1].ts):null;
-      sub.textContent=all.length+' '+diaPlural(all.length,'запис','записи','записів')
-        +(first?' · з '+first.getDate()+' '+DIA_MONTHS[first.getMonth()]:'')
-        +(diaFolderOf(book)?' · у папці «'+diaFolderOf(book).name+'»':'');   // textContent — екранування не треба
+      sub.textContent=i18n.tp('dia.entriesN',all.length)
+        +(first?' · '+i18n.t('dia.since',{d:first.getDate()+' '+DIA_MONTHS[first.getMonth()]}):'')
+        +(diaFolderOf(book)?' · '+i18n.t('dia.inFolder',{name:diaFolderOf(book).name}):'');   // textContent — екранування не треба
     }
     // місяці, у яких є записи — чипами; «Усі» лише коли місяців більше одного
     const mKey=ts=>{ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
@@ -964,6 +965,7 @@
   function diaPlayAudio(a){ try{ const au=new Audio(a); au.play().catch(()=>{}); }catch(_){} }
   const DIA_KEEP_KEY='dia_keep_voice';
   function diaKeepOn(){ try{ return localStorage.getItem(DIA_KEEP_KEY)==='1'; }catch(_){ return false; } }
+  i18n.onChange(()=>{ try{ if(document.getElementById('diaKeepBtn')) diaKeepPaint(); }catch(_){} });   // підпис перемикача «Зберегти й голос»
   function diaKeepPaint(){
     const row=document.querySelector('#scr-diary .dia-mic-row'); if(!row) return;
     let b=document.getElementById('diaKeepBtn');
@@ -972,7 +974,7 @@
       row.insertAdjacentElement('afterend',b); }
     const on=diaKeepOn();
     b.setAttribute('aria-checked',String(on));
-    b.innerHTML='<span><b>Зберегти й голос</b><small>'+(on?'збережу і текст, і звук запису':'лише текст — легше для синку')+'</small></span><span class="dia-keep-sw" aria-hidden="true"></span>';
+    b.innerHTML='<span><b>'+i18n.t('dia.keepVoice')+'</b><small>'+i18n.t(on?'dia.keepOn':'dia.keepOff')+'</small></span><span class="dia-keep-sw" aria-hidden="true"></span>';
   }
   function diaDiaryReady(){ return !(typeof window.storeKeyReady==='function'&&window.storeKeyReady(DIARY_KEY)!==true); }
   function diaRecord(){

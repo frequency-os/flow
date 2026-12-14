@@ -123,14 +123,14 @@
   function wishPriceHTML(){
     return `<div class="wprice ${wishPrice?'':'empty'}" id="wpriceCard">
       <div class="wp-ic">💎</div>
-      <span class="tx"><b>Ціна мрії</b><small>${wishPrice?esc(wishPrice):'Що ти віддаси за цю мрію? Не курити, менше телефону…'}</small></span>
+      <span class="tx"><b>${i18n.t('wsh.price')}</b><small>${wishPrice?esc(wishPrice):i18n.t('wsh.priceEmpty')}</small></span>
       <span class="wp-edit">✎</span>
     </div>`;
   }
   function bindWishPrice(body){
     const el=(body||document).querySelector('#wpriceCard'); if(!el) return;
     el.onclick=()=>{
-      inputModal({title:'Ціна мрії', value:wishPrice||'', placeholder:'Напр. не курити, менше сидіти в телефоні…',
+      inputModal({title:i18n.t('wsh.price'), value:wishPrice||'', placeholder:i18n.t('wsh.pricePh'),
         onOk:(v)=>{ wishPrice=(v||'').trim(); saveWishPrice(); renderWishes(); }});
     };
   }
@@ -1430,7 +1430,7 @@
   function renderCollage(){
     const body=document.getElementById('collageBody'); if(!body) return;
     const head=`<div class="wish-head">
-      <div class="e">Дошка мрій</div><h2>Колаж</h2>
+      <div class="e">${i18n.t('wsh.board')}</div><h2>${i18n.t('wsh.collage')}</h2>
       <div class="sub">Фото, афірмації й наліпки — все впереміш. Тап по фото змінює розмір.</div>
     </div>`;
     if(!collage.length){
@@ -1602,14 +1602,14 @@
       const ring=pct!==null?`<div class="wdk-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" class="pv" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}"/></svg><span>${pct}%</span></div>`:'';
       return `<div class="wdk-slide ${w.id===focusId?'focus':''}" data-wid="${w.id}" style="${bg}">
         <div class="wdk-veil"></div>
-        ${w.id===focusId?'<span class="wdk-fl">🔥 фокус дня</span>':''}
+        ${w.id===focusId?'<span class="wdk-fl">'+i18n.t('wsh.focusDay')+'</span>':''}
         ${isVid?'<div class="wish-play">▶</div>':''}
         ${ring}
         <button class="wdk-menu" data-menu="${w.id}">⋯</button>
         <div class="wdk-in">
           <div class="wdk-cap">${esc(w.cap||'Образ майбутнього')}</div>
           <div class="wdk-meta">
-            <span class="wdk-chip date" data-wdate="${w.id}">${esc(w.targetDate||'＋ дата')}</span>
+            <span class="wdk-chip date" data-wdate="${w.id}">${esc(w.targetDate||i18n.t('wsh.addDate'))}</span>
             ${gl?`<span class="wdk-chip goal">${esc(gl.name||'ціль')}</span>`:''}
           </div>
           ${cnt}
@@ -1624,7 +1624,7 @@
     // Карта 2.0 (74-wish-map2.js): фото дня → мій ранок → візуалізація → голос і відео; колаж і «Ціна мрії» — нижче
     const clgBanner=`<div class="clg-banner" id="clgOpen">
         <span class="stack">${clgThumbs||'<i></i>'}</span>
-        <span class="t"><b>Колаж</b><small>дошка мрій · текст · наліпки · шпалери</small></span>
+        <span class="t"><b>${i18n.t('wsh.collage')}</b><small>${i18n.t('wsh.collageSub')}</small></span>
         <span class="ar">›</span>
       </div>`;
     body.innerHTML=head+`
@@ -1641,7 +1641,7 @@
       ${clgBanner}${price||''}
       ${(typeof moodsBlockHTML==='function')?moodsBlockHTML():`<div class="rit-sec" style="margin-top:18px"><span>🔥 Ранковий ритуал</span></div>
       <div id="ritInline" class="rit-wrap">${ritualInnerHTML()}</div>`}
-      <div class="wish-note">${wishes.length} ${wishes.length===1?'образ':'образів'} · свайпай · ⋯ — дії · тап по чипу — дата</div>`;
+      <div class="wish-note">${i18n.tp('wsh.imgsNote',wishes.length)}</div>`;
     body.querySelectorAll('[data-wtheme]').forEach(b=>b.onclick=()=>{ goalsData.wishTheme=b.dataset.wtheme; saveGoals(); renderWishes(); });
     const deck=body.querySelector('#wdkDeck');
     const dots=Array.prototype.slice.call(body.querySelectorAll('#wdkDots i'));
@@ -1674,15 +1674,16 @@
     try{ if(typeof moodsBlockBind==='function') moodsBlockBind(body); else ritualBind(); }catch(e){ console.error('ritual inline',e); }
   }
 
+  i18n.onChange(()=>{ try{ const sc=document.getElementById('scr-wishes'); if(sc&&sc.classList.contains('active')) renderWishes(); }catch(_){} });   // мову змінили — Карту бажань перемальовуємо
   function renderWishes(){
     const body=document.getElementById('wishesBody'); if(!body) return;
     updateSummaryBg();
     const wtheme='deck'; // Класична/AI прибрані — карта бажань = Вітрина
     const head=`
       <div class="wish-head">
-        <div class="e">Куди я йду</div>
+        <div class="e">${i18n.t('wsh.where')}</div>
         <h2>Карта бажань</h2>
-        <div class="sub">Кожне фото — образ майбутнього. Заходь сюди щодня й дивись.</div>
+        <div class="sub">${i18n.t('wsh.sub')}</div>
 
       </div>
       ${wishPriceHTML()}`;

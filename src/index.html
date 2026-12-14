@@ -637,16 +637,16 @@
       <div class="dia-today">
         <div class="dia-date" id="diaTodayDate"></div>
         <div class="dia-q" id="diaQ" data-i18n-skip="1"></div>
-        <button class="dia-qnext" id="diaQNext" type="button">інше питання</button>
+        <button class="dia-qnext" id="diaQNext" type="button" data-i18n="dia.otherQ">інше питання</button>
         <label class="sr-only" for="diaInput" data-i18n="st.entry_for_the_day">Запис за день</label>
-        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Як минув день? Що вдалось, що зачепило…"></textarea>
+        <textarea class="dia-input" id="diaInput" rows="6" placeholder="Як минув день? Що вдалось, що зачепило…" data-i18n-attr="placeholder:dia.ph"></textarea>
         <div class="dia-audio" id="diaAudioRow" style="display:none"></div>
-        <div class="dia-mood" id="diaMoodRow" role="group" aria-label="Настрій дня"></div>
+        <div class="dia-mood" id="diaMoodRow" role="group" aria-label="Настрій дня" data-i18n-attr="aria-label:dia.moodDay"></div>
         <div class="dia-mic-row">
-          <button class="dia-mic-big" id="diaMicBtn" aria-label="Голосовий запис">
+          <button class="dia-mic-big" id="diaMicBtn" aria-label="Голосовий запис" data-i18n-attr="aria-label:dia.voice">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
           </button>
-          <div class="dia-mic-hint">Розказати голосом <b class="dia-mic-tm" id="diaRecTm"></b></div>
+          <div class="dia-mic-hint"><span data-i18n="dia.tellVoice">Розказати голосом</span> <b class="dia-mic-tm" id="diaRecTm"></b></div>
           <div class="dia-savehint" id="diaSaveHint">Зберігається само</div>
         </div>
       </div>
@@ -663,9 +663,9 @@
       <!-- редизайн «Огляду» (30.11.2026): головне — календар місяця, кожен день кольором настрою -->
       <div class="dia-cal-card">
         <div class="dia-cal-head">
-          <button class="dia-cal-nav" id="diaMPrev" aria-label="Попередній місяць">‹</button>
+          <button class="dia-cal-nav" id="diaMPrev" aria-label="Попередній місяць" data-i18n-attr="aria-label:gl.prevMonth">‹</button>
           <b class="dia-cal-title" id="diaMTitle"></b>
-          <button class="dia-cal-nav" id="diaMNext" aria-label="Наступний місяць">›</button>
+          <button class="dia-cal-nav" id="diaMNext" aria-label="Наступний місяць" data-i18n-attr="aria-label:gl.nextMonth">›</button>
         </div>
         <div class="dia-cal-wd" id="diaMWd" aria-hidden="true"></div>
         <div class="dia-cal-grid" id="diaMonthGrid"></div>
@@ -680,7 +680,7 @@
         <div class="dia-week-bars" id="diaWeekBars"></div>
         <div class="dia-week-days" id="diaWeekDays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
         <div class="dia-ai-out" id="diaWeekOut" style="display:none"></div>
-        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0">Повний аналіз тижня</button>
+        <button class="dia-ai-btn" id="diaWeekBtn" style="margin:0" data-i18n="dia.fullWeek">Повний аналіз тижня</button>
       </div>
       <div class="dia-list-head" data-i18n="st.past_weeks">Минулі тижні</div>
       <div class="dia-weeks-list" id="diaWeeksList"></div>
@@ -690,21 +690,21 @@
     <div id="diaPaneBooks" style="display:none">
       <div id="diaBooksHome">
         <div class="dia-books-grid" id="diaBooksGrid"></div>
-        <button class="dia-book-new" id="diaBookNewBtn">+ Новий щоденник</button>
+        <button class="dia-book-new" id="diaBookNewBtn" data-i18n="dia.newBookBtn">+ Новий щоденник</button>
         <div class="dia-book-form" id="diaBookForm" style="display:none">
-          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…" aria-label="Назва щоденника">
+          <input class="dia-input dia-book-name" id="diaBookName" maxlength="24" placeholder="Вдячність, Ідеї, Сни…" aria-label="Назва щоденника" data-i18n-attr="placeholder:dia.bookPh;aria-label:dia.bookName">
           <div class="dia-book-picker" id="diaBookEmojis"></div>
           <div class="dia-book-picker" id="diaBookColors"></div>
-          <button class="dia-ai-btn" id="diaBookCreate" style="margin:0">Створити щоденник</button>
+          <button class="dia-ai-btn" id="diaBookCreate" style="margin:0" data-i18n="dia.createBook">Створити щоденник</button>
         </div>
-        <div class="dia-shelf-hint">Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.</div>
+        <div class="dia-shelf-hint" data-i18n="dia.shelfHint">Щоденник дня — на вкладці «Запис». Тут — окремі щоденники під свої теми: вдячність, ідеї, сни. Щоденник можна покласти в папку — тоді ментор папки його читатиме.</div>
       </div>
       <div id="diaBookView" style="display:none">
         <!-- обкладинка щоденника (16.11.2026): колір щоденника на всю ширину, назва, лічильник -->
         <div class="dia-cover">
           <div class="dia-cover-row">
-            <button class="dia-book-back" id="diaBookBack">‹ Щоденники</button>
-            <button class="dia-book-menu" id="diaBookMenu" aria-label="Дії зі щоденником">⋯</button>
+            <button class="dia-book-back" id="diaBookBack" data-i18n="dia.diariesBack">‹ Щоденники</button>
+            <button class="dia-book-menu" id="diaBookMenu" aria-label="Дії зі щоденником" data-i18n-attr="aria-label:dia.bookActions">⋯</button>
           </div>
           <div class="dia-book-title" id="diaBookTitle"></div>
           <div class="dia-cover-sub" id="diaBookSub"></div>
@@ -712,10 +712,10 @@
         <div class="dia-bk-months" id="diaBookMonths"></div>
         <div class="dia-today">
           <label class="sr-only" for="diaBookInput" data-i18n="st.new_diary_entry">Новий запис у щоденник</label>
-          <textarea class="dia-input" id="diaBookInput" rows="3" placeholder="Новий запис…"></textarea>
+          <textarea class="dia-input" id="diaBookInput" rows="3" placeholder="Новий запис…" data-i18n-attr="placeholder:dia.newEntryPh"></textarea>
           <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
-            <button class="dia-ai-btn" id="diaBookAdd" style="margin:0;flex:1">Додати запис</button>
-            <button class="dia-mic-big" id="diaBookMicBtn" title="Голосовий запис">
+            <button class="dia-ai-btn" id="diaBookAdd" style="margin:0;flex:1" data-i18n="dia.addEntry">Додати запис</button>
+            <button class="dia-mic-big" id="diaBookMicBtn" title="Голосовий запис" data-i18n-attr="title:dia.voice">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
             </button>
             <b class="dia-mic-tm" id="diaBookRecTm"></b>
