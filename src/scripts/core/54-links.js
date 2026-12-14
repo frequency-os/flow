@@ -234,13 +234,14 @@
     if(window.innerWidth<1024) return;
     const nav=document.querySelector('#desktopSidebar .dsb-nav'), fb=nav&&nav.querySelector('.dsb-i[data-dnav="folders"]'); if(!fb) return;
     let t=document.getElementById('dsbTree');
-    if(!t){ t=document.createElement('div'); t.id='dsbTree'; t.className='dsb-tree'; t.setAttribute('aria-label',i18n.t('nav.folders')); fb.insertAdjacentElement('afterend',t); }
+    // «Папки» і стрілка — сусіди в одній обгортці: кнопка всередині кнопки ламає клавіатуру й читач екрана (аудит 14.12.2026)
+    let fw=fb.parentElement; if(!fw.classList.contains('dsb-fw')){ fw=document.createElement('div'); fw.className='dsb-fw'; fb.insertAdjacentElement('beforebegin',fw); fw.appendChild(fb); }
+    if(!t){ t=document.createElement('div'); t.id='dsbTree'; t.className='dsb-tree'; t.setAttribute('role','group'); t.setAttribute('aria-label',i18n.t('nav.folders')); fw.insertAdjacentElement('afterend',t); }
     // стрілка біля «Папки»: згорнути / розгорнути дерево
-    let tw=fb.querySelector('.dsb-tw');
-    if(!tw){ tw=document.createElement('span'); tw.className='dsb-tw'; tw.setAttribute('role','button'); tw.tabIndex=0;
+    let tw=fw.querySelector('.dsb-tw');
+    if(!tw){ tw=document.createElement('button'); tw.type='button'; tw.className='dsb-tw';
       tw.onclick=e=>{ e.stopPropagation(); dsbTreeHidden=!dsbTreeHidden; try{ localStorage.setItem('dsbTreeHidden',dsbTreeHidden?'1':'0'); }catch(_){} dsbTreeSync(); };
-      tw.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tw.onclick(e); } };
-      fb.appendChild(tw); }
+      fw.appendChild(tw); }
     tw.textContent='˅'; tw.classList.toggle('shut',dsbTreeHidden);
     tw.setAttribute('aria-label',i18n.t(dsbTreeHidden?'tree.show':'tree.hide')); tw.setAttribute('aria-expanded',String(!dsbTreeHidden));
     // згорнуто: лишається лише відкрита папка (щоб було видно, де ти)

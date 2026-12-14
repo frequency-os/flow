@@ -77,7 +77,7 @@
   .gnode-cover{position:relative;height:96px;margin:-1px -1px 0;background-size:cover;background-position:center;cursor:pointer;}
   .gnode-cover-ov{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(27,31,41,.96));}
   .gnode-cover-tag{position:absolute;top:9px;left:10px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);backdrop-filter:blur(5px);padding:4px 9px;border-radius:20px;z-index:2;}
-  .gtabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;}
+  .gtabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 6px;margin:-3px 0 16px;}   /* 3px згори: стрічка з прокруткою обрізала зону дотику вкладок (41 замість 44) */
   .gtabs::-webkit-scrollbar{height:0;}
   .gtab{flex-shrink:0;border:1px solid var(--line);background:var(--field);color:var(--muted);border-radius:12px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;}
   .gtab.on{background:linear-gradient(135deg,#6a7dff,#a06bff);color:#fff;border-color:transparent;}

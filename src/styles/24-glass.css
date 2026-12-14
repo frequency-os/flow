@@ -309,3 +309,46 @@ html.t-flat .fx-row small{color:var(--muted);}
 /* кнопки шторок: .sec брала колір з --fg, якого в чистих темах нема, — падало на світлий #eef1fb, і «Готово» на білому не було видно */
 html.t-flat .ai-actions .sec{color:var(--text);}
 html.t-flat .ai-actions .pri{color:var(--on-accent,#fff);}
+
+/* ── Напис на акцентній заливці (аудит 14.12.2026) ──────────────────────────
+   Після інверсії 13.12 заливка var(--accent) у темній темі біла, а в цих місцях колір літер
+   лишався жорстко білим (#fff) — вибрана вкладка, «ОК» у шторці, галочка зникали (контраст 1,09:1).
+   Беремо --on-accent: у білій темі це той самий білий, у темній — чорний.
+   .coved-b.pri і .pgcal-d.sel — дзеркальний випадок: темні літери (#0c0e16) на чорній заливці білої теми.
+   НЕ чіпаємо кнопки із заливкою кольору папки (--pg-acc, --fc, --c): там білий напис правильний. */
+html.t-flat .gtab.on,
+html.t-flat .pth-seg button.on,
+html.t-flat .pl-toplvl button.on,
+html.t-flat .pl-icst-b.on,
+html.t-flat .pl-sheet-ok,
+html.t-flat .pl-blk-sub-cb.on,
+html.t-flat .ai-item.on .ck,
+html.t-flat .im-ok,
+html.t-flat .ch-ghost.acc,
+html.t-flat #pgHero .ch-ghost.acc,
+html.t-flat .fh-task.done .fh-box,
+html.t-flat .sub-row.on .sub-ck,
+html.t-flat .mr-st.ok i,
+html.t-flat .vcap .vcap-ok,
+html.t-flat .dsb-av,
+html.t-flat .coved-b.pri,
+html.t-flat .pgcal-d.sel,
+html.t-flat #scr-diary .dia-mic-big{color:var(--on-accent,#fff);}
+/* мікрофон Щоденника під час запису червоний, а в книзі — кольору книги: там значок лишається білим */
+html.t-flat #scr-diary .dia-mic-big.live,
+html.t-flat #scr-diary #diaBookView .dia-mic-big{color:#fff;}
+/* хвиля логотипа в бічній панелі намальована білою лінією прямо в розмітці (stroke="#fff") */
+html.t-flat .dsb-logo svg{stroke:var(--on-accent,#fff);}
+/* повзунок увімкненого перемикача: білий кружок на білій доріжці темної теми тримався лише на тіні —
+   той самий прийом, що вже стоїть вище для .fx-toggle: кружок кольору літер акценту */
+html.t-flat #scr-more .mr-tg.on::after,
+html.t-flat .fm-swrow[aria-checked="true"] .fm-sw::after,
+html.t-flat .fvs-tog[aria-checked="true"] .fvs-sw::after,
+html.t-flat .fc-sw.on::after,
+html.t-flat .dia-keep[aria-checked="true"] .dia-keep-sw::after,
+html.t-flat .lk-tg.on i::after,
+html.t-flat .mr-ng-main[aria-checked="true"] i::after,
+html.t-flat .yp-pop-row[aria-checked="true"] .yp-sw::after,
+html.t-flat .sfp-sw.on i{background:var(--on-accent,#fff);}
+/* галочка вибраної папки намальована рамкою */
+html.t-flat .fgs-row.on .fgm-chk::after{border-color:var(--on-accent,#fff);}

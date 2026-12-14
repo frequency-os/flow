@@ -201,8 +201,9 @@
   .debt-sync{margin-top:6px;font:700 11px Manrope;color:var(--accent);background:color-mix(in srgb,#6a7dff 13%,transparent);
     border:1px solid color-mix(in srgb,#6a7dff 35%,transparent);border-radius:8px;padding:4px 9px;cursor:pointer;}
   .debt-sync.done{color:#34c77b;background:color-mix(in srgb,#34c77b 13%,transparent);border-color:color-mix(in srgb,#34c77b 35%,transparent);}
-  .seg button.on[data-k="owe"]{border-color:var(--owe);background:rgba(255,90,95,.12);color:var(--owe);}
-  .seg button.on[data-k="owed"]{border-color:var(--owed);background:rgba(52,199,123,.12);color:var(--owed);}
+  /* колір напису змішано з основним текстом: чистий --owe на рожевій підкладці давав 4,32:1 (треба 4,5) */
+  .seg button.on[data-k="owe"]{border-color:var(--owe);background:rgba(255,90,95,.12);color:color-mix(in srgb,var(--owe) 75%,var(--text));}
+  .seg button.on[data-k="owed"]{border-color:var(--owed);background:rgba(52,199,123,.12);color:color-mix(in srgb,var(--owed) 75%,var(--text));}
   input,.form select{width:100%;background:var(--field);border:1.5px solid var(--line);color:var(--text);border-radius:14px;
     padding:14px;font-family:inherit;font-size:15px;font-weight:600;outline:none;transition:border-color .18s;}
   input::placeholder{color:var(--muted);font-weight:500;}

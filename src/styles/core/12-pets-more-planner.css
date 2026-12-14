@@ -211,7 +211,7 @@
   .mh-tile:hover .mh-orb{transform:scale(1.15);}
   .mh-tile .mh-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:23px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
-  .mh-tile h4{font-size:16px;font-weight:800;margin-top:34px;color:var(--text);letter-spacing:-.01em;}
+  .mh-tile .mh-t{display:block;font-size:16px;font-weight:800;margin-top:34px;color:var(--text);letter-spacing:-.01em;}
   .mh-tile p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4;}
   .mh-tile .mh-badge{position:absolute;top:15px;right:15px;z-index:2;font-size:10px;font-weight:800;
     color:#1a1208;background:linear-gradient(135deg,#ffd166,#f0b429);padding:4px 10px;border-radius:99px;

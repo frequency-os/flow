@@ -118,10 +118,12 @@
   .wl-start-ok{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:14px;font-size:14px;font-weight:700;color:#34c77b;background:color-mix(in srgb,#34c77b 12%,transparent);}
   /* майстер «Новий старт» і плашка «Сьогодні» (52-fresh-start.js) */
   .fs-list{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px;}
-  .fs-li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:12px;opacity:.6;}
-  .fs-li>span:first-child{width:24px;text-align:center;font-size:18px;} .fs-li>span:last-child{display:flex;flex-direction:column;}
-  .fs-li b{font-size:14px;font-weight:800;color:var(--text);} .fs-li small{font-size:12px;color:var(--muted);}
-  .fs-li.on{opacity:1;background:var(--bg);border:1px solid var(--line);} .fs-li.ok{opacity:.85;} .fs-li.ok>span:first-child{color:#34c77b;font-weight:800;}
+  /* 14.12.2026 (аудит): кроки попереду гасили прозорістю всього рядка (.6) — підпис падав до 2,4:1.
+     Тепер тьмяніє лише значок, а назва кроку стає сірою (--muted читається в обох темах). */
+  .fs-li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:12px;}
+  .fs-li>span:first-child{width:24px;text-align:center;font-size:18px;opacity:.55;} .fs-li.on>span:first-child,.fs-li.ok>span:first-child{opacity:1;} .fs-li>span:last-child{display:flex;flex-direction:column;}
+  .fs-li b{font-size:14px;font-weight:800;color:var(--muted);} .fs-li.on b,.fs-li.ok b{color:var(--text);} .fs-li small{font-size:12px;color:var(--muted);}
+  .fs-li.on{background:var(--bg);border:1px solid var(--line);} .fs-li.ok>span:first-child{color:#34c77b;font-weight:800;}
   .wl-start .fs-go{all:unset;cursor:pointer;box-sizing:border-box;min-height:48px;display:grid;justify-content:center;place-items:center;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);font-size:15px;font-weight:800;}
   .fs-dots{display:flex;gap:6px;margin:-4px 0 10px;} .fs-dots i{flex:1;height:5px;border-radius:5px;background:var(--line);}
   .fs-dots i.ok{background:#34c77b;} .fs-dots i.on{background:var(--accent);}

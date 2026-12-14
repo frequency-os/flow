@@ -14,9 +14,9 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 134 |
-| Рядків JS | 59701 |
+| Рядків JS | 59702 |
 | Файлів CSS | 64 |
-| Рядків CSS | 12974 |
+| Рядків CSS | 13023 |
 | Сутностей верхнього рівня | 4456 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
@@ -91,7 +91,7 @@
 | `src/scripts/core/52-fresh-start.js` | 235 | 32 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 132 | 13 |
-| `src/scripts/core/54-links.js` | 295 | 31 |
+| `src/scripts/core/54-links.js` | 296 | 31 |
 | `src/scripts/core/55-focus.js` | 409 | 45 |
 | `src/scripts/core/57-core.js` | 185 | 17 |
 | `src/scripts/core/57-my-plan.js` | 369 | 34 |
@@ -175,18 +175,18 @@
 | `src/styles/21-hero-week.css` | 133 | 2 |
 | `src/styles/22-more-screen.css` | 211 | 0 |
 | `src/styles/23-doc-readable.css` | 100 | 4 |
-| `src/styles/24-glass.css` | 311 | 3 |
+| `src/styles/24-glass.css` | 354 | 3 |
 | `src/styles/core/01-tokens-base.css` | 367 | 7 |
 | `src/styles/core/02-page-editor.css` | 1372 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
 | `src/styles/core/05-values-wishes.css` | 189 | 0 |
 | `src/styles/core/06-goals.css` | 110 | 0 |
-| `src/styles/core/07-finance.css` | 515 | 0 |
+| `src/styles/core/07-finance.css` | 516 | 0 |
 | `src/styles/core/08-work.css` | 255 | 0 |
 | `src/styles/core/09-board-canvas.css` | 178 | 3 |
 | `src/styles/core/10-reader-blocks.css` | 425 | 4 |
-| `src/styles/core/11-spaces-desktop.css` | 225 | 0 |
+| `src/styles/core/11-spaces-desktop.css` | 226 | 0 |
 | `src/styles/core/12-pets-more-planner.css` | 779 | 0 |
 | `src/styles/core/13-search-capture.css` | 83 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
@@ -195,11 +195,11 @@
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 77 | 0 |
 | `src/styles/core/24-home-gallery.css` | 409 | 0 |
-| `src/styles/core/25-journal.css` | 133 | 0 |
+| `src/styles/core/25-journal.css` | 135 | 0 |
 | `src/styles/core/26-day.css` | 36 | 0 |
 | `src/styles/core/27-month.css` | 118 | 0 |
 | `src/styles/core/28-prizes.css` | 41 | 0 |
-| `src/styles/core/30-wallet.css` | 360 | 0 |
+| `src/styles/core/30-wallet.css` | 362 | 0 |
 | `src/styles/core/31-rules.css` | 67 | 0 |
 | `src/styles/core/32-widgets.css` | 441 | 0 |
 | `src/styles/core/33-starter.css` | 63 | 0 |
@@ -3363,10 +3363,10 @@
 | `dsbTreeHidden` | значення | `src/scripts/core/54-links.js:213` |
 | `dsbTreeHTML` | функція | `src/scripts/core/54-links.js:214` |
 | `dsbTreeSync` | функція | `src/scripts/core/54-links.js:233` |
-| `dsbDragKey` | значення | `src/scripts/core/54-links.js:261` |
-| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:262` |
-| `dsbMove` | функція | `src/scripts/core/54-links.js:269` |
-| `dsbDragBind` | функція | `src/scripts/core/54-links.js:275` |
+| `dsbDragKey` | значення | `src/scripts/core/54-links.js:262` |
+| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:263` |
+| `dsbMove` | функція | `src/scripts/core/54-links.js:270` |
+| `dsbDragBind` | функція | `src/scripts/core/54-links.js:276` |
 
 ### `src/scripts/core/55-focus.js` — 45 сутностей
 

@@ -147,7 +147,7 @@
         const pic=g.user_metadata&&g.user_metadata.avatar_url;
         if(customAvatar){ av.style.background='url('+customAvatar+') center/cover'; av.textContent=''; }
         else if(pic){ av.style.background='url('+pic+') center/cover'; av.textContent=''; }
-        else{ av.style.background=''; av.textContent=(gname[0]||'G').toUpperCase(); av.style.display='grid'; av.style.placeItems='center'; av.style.fontWeight='800'; av.style.color='#fff'; }
+        else{ av.style.background=''; av.textContent=(gname[0]||'G').toUpperCase(); av.style.display='grid'; av.style.placeItems='center'; av.style.fontWeight='800'; av.style.color='var(--on-accent,#fff)'; }
       }else{
         /* На native лишаємо нейтральний текст: рецензент App Store не має
            бачити пропозицію відкрити апку деінде (правило 2.1). */
@@ -155,7 +155,7 @@
           ? i18n.t('prof.device')+'<small>'+i18n.t('prof.deviceSub')+'</small>'
           : i18n.t('prof.guest')+'<small>'+i18n.t('prof.guestSub')+'</small>';
         if(customAvatar){ av.style.background='url('+customAvatar+') center/cover'; av.textContent=''; }
-        else{ av.style.background=''; av.textContent='F'; av.style.display='grid'; av.style.placeItems='center'; av.style.fontWeight='800'; av.style.color='#fff'; }
+        else{ av.style.background=''; av.textContent='F'; av.style.display='grid'; av.style.placeItems='center'; av.style.fontWeight='800'; av.style.color='var(--on-accent,#fff)'; }
       }
     }catch(e){ console.error('dsbFillUser',e); }
   }
@@ -665,7 +665,7 @@
     return `<button class="mh-tile" data-prj="${o.k}" style="--mc:rgb(${o.c})">
       <div class="mh-orb" style="background:rgb(${o.c})"></div>
       <div class="mh-ico" style="background:rgba(${o.c},.18)">${o.emo}</div>
-      <h4>${o.t}</h4><p>${o.d}</p>${badge}</button>`;
+      <b class="mh-t">${o.t}</b><p>${o.d}</p>${badge}</button>`;
   }
   function renderProjects(){
     const host=document.getElementById('projectsBody'); if(!host) return;
