@@ -148,10 +148,10 @@
         return {text:scsT('Гаманець ще звіряється з хмарою — нічого не записано. Спробуй за хвилину.','The wallet is still syncing — nothing was saved. Try again in a minute.')};
       const main=mainCur();
       const cur=p.cur&&p.cur!==main?p.cur:'';   // названа інша валюта → окремий баланс цієї валюти (рішення 13.12.2026); без назви — головна
-      const before=new Set((finOps||[]).map(o=>o&&o.id));
-      const r=await flowToolFinance({action:'add_expense',amount:p.amount,label:p.label,cur:cur||undefined});   // картка «Кава · 4 €»; запис — лише після «Підтвердити»
-      if(/^людина скасувала/.test(String(r))) return {text:scsT('Скасовано. Нічого не записано.','Cancelled. Nothing was saved.')};
-      const op=(finOps||[]).find(o=>o&&!before.has(o.id)&&o.type==='out'&&Math.abs((+o.amount||0)-p.amount)<0.005&&(cur?o.cur===cur:!o.cur));
+      const r=await flowToolFinance({action:'add_expense',amount:p.amount,label:p.label,cur:cur||undefined});
+      const res=window.flowFinTake&&window.flowFinTake();   // структурований підсумок, а не розбір тексту для моделі (12-ai-agent.js)   // картка «Кава · 4 €»; запис — лише після «Підтвердити»
+      if(res&&res.status==='cancelled') return {text:scsT('Скасовано. Нічого не записано.','Cancelled. Nothing was saved.')};
+      const op=res&&res.status==='saved'?res.op:null;
       if(!op) return {text:scsT('Не вдалося записати. Нічого не змінено.','Could not save. Nothing was changed.')+(String(r).startsWith('⚠️')?' '+String(r).replace(/^⚠️\s*/,''):'')};
       // «записано» лише коли запис справді лежить у сховищі, а не тільки в памʼяті
       let stored=false;
@@ -162,6 +162,7 @@
     };
   }
   window.scsIntent=scsIntent;
+  window.scsParse=scsParse;   // для tools/test-start-core.js
   // перша успішна дія: «перший запуск» закінчено; права панель з'являється одразу
   window.scsAfter=function(say){
     if(!say||!say.ok) return;
@@ -187,14 +188,19 @@
       const it=items.find(x=>x.live)||items[0]; if(it) main={t:it.t, time:it.time};
     }catch(_){}
     try{ spent=wlAgg(wlDayOps(ymdLocal())).out||0; }catch(_){}
-    return {main, spent};
+    // витрати в інших валютах за день (євро-баланс тощо): wlAgg рахує лише головну, тож без цього «4 €» у панелі невидимі
+    const other={};
+    try{ wlDayOps(ymdLocal()).forEach(o=>{ if(o&&o.cur&&!opMain(o)&&_isExpAny(o)) other[o.cur]=(other[o.cur]||0)+(+o.amount||0); }); }catch(_){}
+    const parts=[]; if(spent>0) parts.push(scsFmt(spent));
+    Object.keys(other).forEach(c=>{ if(other[c]>0) parts.push(scsFmt(other[c],c)); });
+    return {main, spent, spentText:parts.join(' · ')};
   }
   function scsRowsHTML(){
     const d=scsToday();
     const mainRow=d.main
       ?`<button type="button" class="scs-row" data-scs-plan="1"><small>${esc(scsT('Головна справа','Main task'))}</small><b>${d.main.time?esc(d.main.time)+' · ':''}${esc(d.main.t)}</b></button>`
       :`<div class="scs-row"><small>${esc(scsT('Головна справа','Main task'))}</small><b class="scs-none">${esc(scsT('Поки нема','None yet'))}</b><button type="button" class="scs-link" data-scs-start="plan">${esc(scsT('Спланувати день','Plan my day'))}</button></div>`;
-    const spendRow=`<button type="button" class="scs-row" data-scs-wallet="1"><small>${esc(scsT('Витрати за день','Spent today'))}</small><b>${d.spent>0?esc(scsFmt(d.spent)):esc(scsT('Ще нічого','Nothing yet'))}</b></button>`;
+    const spendRow=`<button type="button" class="scs-row" data-scs-wallet="1"><small>${esc(scsT('Витрати за день','Spent today'))}</small><b>${d.spentText?esc(d.spentText):esc(scsT('Ще нічого','Nothing yet'))}</b></button>`;
     return mainRow+spendRow;
   }
   // права панель (ноутбук, AI Core на весь екран, модель нічого не показала) — рисує aiWdRender
@@ -208,7 +214,7 @@
   window.scsInlineHTML=function(){
     if(!scsDone()) return '';
     const d=scsToday();
-    return `<details class="scs-in"${scsInOpen?' open':''}><summary><b>${esc(scsT('Сьогодні','Today'))}</b><span>${d.spent>0?esc(scsFmt(d.spent)):''}</span></summary>${scsRowsHTML()}</details>`;
+    return `<details class="scs-in"${scsInOpen?' open':''}><summary><b>${esc(scsT('Сьогодні','Today'))}</b><span>${esc(d.spentText||'')}</span></summary>${scsRowsHTML()}</details>`;
   };
 
   // тексти рядка «Відкривати застосунок у» в «Ще → Вигляд» (05-spaces.js); налаштування — Core.prefs 'start' (57-core.js)

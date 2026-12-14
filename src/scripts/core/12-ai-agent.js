@@ -1844,7 +1844,13 @@
     if(kept) plToast(i18n.t('agt.opKept',{name:aiName()}));
     return n>0;   // нічого не відкочено — рядок лишається в журналі, без «Пакет відкочено»
   }
+  /* Структурований підсумок останнього add_expense/add_income (13.12.2026): викликач (82-start-core.js) не розбирає текст для моделі,
+     а питає, що сталося: {status:'saved', op} | {status:'cancelled'}. Рядок-відповідь моделі лишається як був. flowFinTake() забирає й очищає. */
+  let flowFinLast=null;
+  function flowFinTake(){ const r=flowFinLast; flowFinLast=null; return r; }
+  window.flowFinTake=flowFinTake;
   async function flowToolFinance(inp){
+    flowFinLast=null;
     const a=inp.action, label=String(inp.label||'').slice(0,60);
     const amt=Math.round((+inp.amount||0)*100)/100;
     /* ── дії без суми ── */
@@ -1975,7 +1981,7 @@
     const fcur=(a==='add_expense'||a==='add_income')&&typeof curOk==='function'&&curOk(String(inp.cur||'').toUpperCase())&&String(inp.cur).toUpperCase()!==mainCur()?String(inp.cur).toUpperCase():'';
     const okTxt=a==='add_expense'?(label||DESCR[a])+' · '+String(amt).replace('.',',')+' '+curSym(fcur||undefined):(DESCR[a]||a)+': '+amt+(fcur?' '+curSym(fcur):'')+(label?' · '+label:'');
     const ok=await aiFinConfirm(okTxt);
-    if(!ok) return 'людина скасувала запис — прийми це, не наполягай і не повторюй виклик';
+    if(!ok){ flowFinLast={status:'cancelled'}; return 'людина скасувала запис — прийми це, не наполягай і не повторюй виклик'; }
     if(a==='add_expense'||a==='add_income'){
       const fo={ id:'fin_'+Date.now()+Math.random().toString(36).slice(2,6),
         type:(a==='add_income'?'in':'out'), amount:amt,
@@ -1987,6 +1993,7 @@
       finOps.push(fo); saveFinOps();
       try{ if(fo.cat&&!fo.cur&&typeof wiLimitCheck==='function') wiLimitCheck(fo); }catch(_){}   // ліміти категорій — у головній валюті
       try{ renderFinance(); }catch(_){}
+      flowFinLast={status:'saved', op:fo};
       try{ flowReact(a==='add_income'?'save':'spend',{amount:amt}); }catch(_){}
       try{ plToast('🤖 '+(a==='add_income'?'+':'-')+amt+' · '+fo.label); }catch(_){}
       return (a==='add_income'?'дохід ':'витрату ')+amt+' («'+fo.label+'») записано';
