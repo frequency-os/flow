@@ -117,7 +117,7 @@
     var seg=days?'':'<div class="tb-views" role="tablist">'+[['table','Таблиця'],['board','Дошка'],['cal','Календар']].map(function(v){ return '<button role="tab" data-tview="'+esc(b.id)+'|'+v[0]+'" aria-selected="'+(view===v[0])+'" class="'+(view===v[0]?'on':'')+'">'+v[1]+'</button>'; }).join('')+'</div>';
     var main;
     if(view==='board') main=tbBoardHTML(b,cols,rows,fk);
-    else if(view==='cal') main=tbCalHTML(b,cols,rows);
+    else if(view==='cal') main=tbCalHTML(b,cols,rows);   // календар сам читає Планер (етап 3б)
     else main=chart+'<div class="tb-scroll"><div class="tb-grid'+(days?' days':'')+'" style="--n:'+(cols.length+(days?1:0))+';--m:'+cols.length+'">'+head+body+sum+'</div></div>'
       +(days||rows.length>=TB_MAXR?'':'<button class="tb-addr" data-taddrow="'+esc(b.id)+'">＋ рядок</button>');
     return '<div class="pg-content tb" data-tbl="'+esc(b.id)+'">'
@@ -145,16 +145,68 @@
         +(g[0]&&rows.length<TB_MAXR?'<button class="tb-badd" data-taddst="'+esc(b.id)+'|'+esc(sc.id)+'|'+esc(g[0])+'">＋ картка</button>':'')+'</div>'; }).join('')+'</div>';
   }
   /* ── вигляд «Календар» (етап 2): рядки на днях місяця за першою колонкою «Дата»; порожній день — новий рядок з цією датою ── */
+  /* ── вигляд «Календар» = вікно в шкалу часу (етап 3б, 14.12.2026): місяць + розкритий день, ЛИШЕ ДИВИТИСЯ ──
+     Перемикач «Ця папка · Усе» (b.calScope, пишеться лише тапом людини). На дні:
+       блоки Планера цієї папки (з часом) · рядки таблиці з датою, яких нема в Планері (без часу) ·
+       у режимі «Усе» — інші блоки Планера приглушено. Серія, поставлена з таблиці, — один раз (це вже блок папки).
+     Крапка під числом — у дні є перетин мого часу (не «поруч», не пара, не Claude/команда, не виконане).
+     Тап на число — розкрити день по годинах (tlUnits, 81-timeline.js — та сама розкладка, що в Планері);
+     новий рядок — лише кнопкою «＋ рядок на цей день» у розкритому дні. */
+  var tbCalOpen=Object.create(null);   // {tblId: 'YYYY-MM-DD'} — розкритий день; лише в памʼяті, не зберігається (без прототипу: id «constructor» не зламає)
+  function tbT(k,p){ try{ return i18n.t(k,p); }catch(_){ return k; } }
+  function tbCalDayData(b,ds,rows,dc,tc,fk,all){
+    var bl=[]; try{ bl=plBlocksDisplay(ds); }catch(_){}
+    var end=function(x){ return typeof plBlockEnd==='function'?plBlockEnd(x):(+x.endH||(+x.h+1)); };
+    var items=bl.filter(function(x){ return x&&(all||x.folder===fk); }).map(function(x){
+      return {id:String(x.id), ref:x, h:+x.h||0, end:end(x), t:String(x.t||''), mine:!!fk&&x.folder===fk, done:!!x.done}; });
+    // рядки без блоку в Планері: не привʼязані, від'єднані або справа у Вхідних (lkFree) — без часу
+    var loose=dc?rows.filter(function(r){ return String(r.c[dc.id]||'')===ds&&(r.lk!=='on'||r.lkFree); }):[];
+    // перетин мого часу: два невиконані блоки без who, не з однієї пари, жоден не «поруч»
+    var busy=bl.filter(function(x){ return x&&!x.done&&!(typeof plWho==='function'&&plWho(x))&&!x.side; }), clash=false;
+    for(var i=0;i<busy.length&&!clash;i++) for(var j=i+1;j<busy.length;j++){ var a=busy[i], c=busy[j];
+      if(a.pair&&a.pair===c.pair) continue; if(+a.h<end(c)&&+c.h<end(a)){ clash=true; break; } }
+    return {items:items, loose:loose, clash:clash};
+  }
   function tbCalHTML(b,cols,rows){
-    var dc=cols.find(function(c){ return c.ty==='date'; });
-    if(!dc) return '<div class="tb-need">Для календаря потрібна колонка «Дата».<button data-taddtype="'+esc(b.id)+'|date">＋ Колонка «Дата»</button></div>';
-    var tc=tbTitleCol(cols), sc=cols.find(function(c){ return c.ty==='status'; }), ym=tbYm(b), td=ymdLocal(), days=tbDays(b);
-    var lead=(new Date(ym+'-01T12:00:00').getDay()+6)%7, h=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(function(d){ return '<b>'+d+'</b>'; }).join('')+new Array(lead+1).join('<span></span>');
-    days.forEach(function(ds){ var rs=rows.filter(function(r){ return r.c[dc.id]===ds; });
-      h+='<div class="tb-cd'+(ds===td?' td':'')+'"><button class="tb-cdn" data-tcalday="'+esc(b.id)+'|'+esc(dc.id)+'|'+ds+'" aria-label="Новий рядок на '+(+ds.slice(8))+'">'+(+ds.slice(8))+'</button>'
-        +rs.slice(0,3).map(function(r){ var st=sc&&TB_ST.indexOf(r.c[sc.id])>=0?r.c[sc.id]:''; return '<span class="tb-cchip" style="--sc:'+(TB_STC[st]||'#8b93a3')+'" data-i18n-skip="1">'+esc(String(tc?(r.c[tc.id]||'·'):'·').slice(0,24))+'</span>'; }).join('')
-        +(rs.length>3?'<small>+'+(rs.length-3)+'</small>':'')+'</div>'; });
-    return '<div class="tb-cal">'+h+'</div>';
+    var dc=cols.find(function(c){ return c.ty==='date'; }), tc=tbTitleCol(cols), sc=cols.find(function(c){ return c.ty==='status'; });
+    var fk=tbFolder(), all=b.calScope==='all'||!fk, ym=tbYm(b), td=ymdLocal(), days=tbDays(b), bid=esc(b.id);
+    var seg=fk?'<div class="tb-csc" role="radiogroup" aria-label="'+esc(tbT('tl.calScope'))+'">'
+      +[['folder',tbT('tl.thisFolder')],['all',tbT('tl.everything')]].map(function(v){ var on=(v[0]==='all')===all;
+        return '<button role="radio" data-tcalsc="'+bid+'|'+v[0]+'" aria-checked="'+on+'" class="'+(on?'on':'')+'">'+esc(v[1])+'</button>'; }).join('')+'</div>':'';
+    var need=dc?'':'<div class="tb-need sm">'+esc(tbT('tl.calNeedDate'))+'<button data-taddtype="'+bid+'|date">'+esc(tbT('tl.addDateCol'))+'</button></div>';
+    var lead=(new Date(ym+'-01T12:00:00').getDay()+6)%7, oo=tbCalOpen[b.id], open=typeof oo==='string'&&oo.slice(0,7)===ym?oo:'';
+    var h=tbT('tl.dow').split(',').map(function(d){ return '<b>'+esc(d)+'</b>'; }).join('')+new Array(lead+1).join('<span></span>');
+    days.forEach(function(ds){ var D=tbCalDayData(b,ds,rows,dc,null,fk,all);
+      var chips=D.items.slice().sort(function(x,y){ return (y.mine-x.mine)||(x.h-y.h); }).map(function(x){
+          return '<span class="tb-cchip tl-cb'+(x.mine?'':' oth')+(x.done?' done':'')+'" data-i18n-skip="1" title="'+esc(tbHM(x.h)+' '+x.t)+'">'+esc(x.t.slice(0,24))+'</span>'; })   // клітинка вузька — назва; час у розкритому дні
+        .concat(D.loose.map(function(r){ var st=sc&&TB_ST.indexOf(r.c[sc.id])>=0?r.c[sc.id]:'';
+          return '<span class="tb-cchip" style="--sc:'+(TB_STC[st]||'#8b93a3')+'" data-i18n-skip="1">'+esc(String(tc?(r.c[tc.id]||'·'):'·').slice(0,24))+'</span>'; }));
+      var n=+ds.slice(8);
+      h+='<div class="tb-cd'+(ds===td?' td':'')+(ds===open?' sel':'')+'"><button class="tb-cdn" data-tcalopen="'+bid+'|'+ds+'" aria-expanded="'+(ds===open)+'" aria-label="'+esc(tbT('tl.openDay',{n:n}))+'">'+n+(D.clash?'<i class="tb-cclash" aria-label="'+esc(tbT('tl.clash'))+'"></i>':'')+'</button>'
+        +chips.slice(0,3).join('')+(chips.length>3?'<small>+'+(chips.length-3)+'</small>':'')+'</div>'; });
+    return seg+need+'<div class="tb-cal">'+h+'</div>'+(open?tbCalDayHTML(b,open,rows,dc,tc,fk,all):'');
+  }
+  // розкритий день: години (tlUnits — як у Планері), без галочок; тап на блок — Планер на цьому дні
+  function tbCalDayHTML(b,ds,rows,dc,tc,fk,all){
+    var D=tbCalDayData(b,ds,rows,dc,tc,fk,all), us=typeof tlUnits==='function'?tlUnits(D.items):D.items.map(function(x){ return {one:x,h:x.h,end:x.end,ln:0,nl:1}; });
+    // години навколо справ (година до першої й після останньої, щонайменше 4 години); день без справ — 08–22
+    var S=8, E=22; if(D.items.length){ S=24; E=0; D.items.forEach(function(x){ S=Math.min(S,Math.floor(x.h)); E=Math.max(E,Math.ceil(Math.min(24,x.end))); });
+      S=Math.max(0,S-1); E=Math.min(24,E+1); if(E-S<4){ E=Math.min(24,S+4); S=Math.max(0,E-4); } }
+    var H=40, d=new Date(ds+'T12:00:00'), bid=esc(b.id);
+    var title=(typeof i18n!=='undefined'&&i18n.fmtDate?i18n.fmtDate(d,{weekday:'short',day:'numeric',month:'long'}):ds);
+    var hrs=''; for(var hh=S;hh<E;hh++) hrs+='<div class="tl-dhr"><span>'+String(hh).padStart(2,'0')+'</span></div>';
+    var who=function(x){ var w=typeof plWho==='function'?plWho(x.ref):''; return w?' <em>'+esc(w==='ai'?'✦ Claude':tbT('tl.team'))+'</em>':''; };
+    var blk=function(x,extra,st){ return '<button class="tl-db'+(x.mine?'':' oth')+(x.done?' done':'')+((typeof plWho==='function'&&plWho(x.ref))?' who':'')+extra+'" style="'+st+'" data-tlkgo="'+esc(ds)+'" aria-label="'+esc(x.t+' '+tbHM(x.h)+'–'+tbHM(x.end))+'">'
+      +'<b data-i18n-skip="1">'+esc(x.t)+'</b><small>'+esc(tbHM(x.h))+'–'+esc(tbHM(Math.min(x.end,24)))+who(x)+'</small></button>'; };
+    var body=us.map(function(u){ var top=(u.h-S)*H+2, ht=Math.max(u.two?64:24,(Math.min(u.end,E)-u.h)*H-4), pos='top:'+top+'px;height:'+ht+'px;--ln:'+u.ln+';--nl:'+u.nl+';';
+      if(u.one) return blk(u.one,u.nl>1?' lane':'',pos);
+      return '<div class="tl-dpair'+(u.nl>1?' lane':'')+'" style="'+pos+'" role="group" aria-label="'+esc(tbT('tl.together'))+'">'+u.two.map(function(x){ return blk(x,'',''); }).join('')+'</div>'; }).join('');
+    var loose=D.loose.length?'<div class="tl-dloose"><small>'+esc(tbT('tl.noTime'))+'</small>'+D.loose.map(function(r){ return '<span data-i18n-skip="1">'+esc(String(tc?(r.c[tc.id]||'·'):'·').slice(0,40))+'</span>'; }).join('')+'</div>':'';
+    return '<div class="tl-day" role="region" aria-label="'+esc(title)+'"><div class="tl-dh"><b>'+esc(title)+'</b>'
+      +(dc&&b.mode!=='days'?'<button class="tl-dadd" data-tcalday="'+bid+'|'+esc(dc.id)+'|'+ds+'">'+esc(tbT('tl.addRowDay'))+'</button>':'')
+      +'<button class="tl-dx" data-tcalopen="'+bid+'|'+ds+'" aria-label="'+esc(tbT('tl.closeDay'))+'">✕</button></div>'
+      +loose+(D.items.length?'':'<div class="tl-dempty">'+esc(tbT('tl.dayEmpty'))+'</div>')
+      +'<div class="tl-dgrid" style="height:'+((E-S)*H)+'px">'+hrs+body+'</div></div>';
   }
   /* ── дії: усе лише з тапу; структурні — з «Скасувати» (pushOp на тих самих обʼєктах) ── */
   function tbLoc(id){ var l=locate(id); return l&&l.block&&l.block.type==='tbl'?l.block:null; }
@@ -207,7 +259,7 @@
     tbSetUndo(o,p[2],v); save(); render();
   });
   editor.addEventListener('click',function(e){
-    var t=e.target.closest&&e.target.closest('[data-tcheck],[data-tstat],[data-taddrow],[data-taddcol],[data-trowdel],[data-tbcol],[data-tcfg],[data-tmon],[data-tview],[data-taddst],[data-tcalday],[data-taddtype],[data-ttime],[data-tlink],[data-tlkgo]'); if(!t) return;
+    var t=e.target.closest&&e.target.closest('[data-tcheck],[data-tstat],[data-taddrow],[data-taddcol],[data-trowdel],[data-tbcol],[data-tcfg],[data-tmon],[data-tview],[data-taddst],[data-tcalday],[data-taddtype],[data-ttime],[data-tlink],[data-tlkgo],[data-tcalopen],[data-tcalsc]'); if(!t) return;
     e.preventDefault(); e.stopPropagation();
     var ds=t.dataset;
     if(ds.tcheck||ds.tstat){ var p=(ds.tcheck||ds.tstat).split('|'), b=tbLoc(p[0]); if(!b) return; var o=tbCellObj(b,p[1]); if(!o) return;
@@ -218,6 +270,14 @@
         if(lk&&(nx==='Готово')!==!!lk.b.done){   // «Готово» привʼязаного рядка = галочка блоку в Планері
           var col=p[2]; tbCore('plan.done',{ds:lk.ds||ymdLocal(), blockId:lk.bid, done:nx==='Готово'}).then(function(r){ if(r&&r.ok){ if(nx) o[col]=nx; else delete o[col]; save(); } render(); }); return; }
         tbSetUndo(o,p[2],nx); }
+      save(); render(); return; }
+    if(ds.tcalopen){ var po=ds.tcalopen.split('|'); if(!/^\d{4}-\d{2}-\d{2}$/.test(po[1]||'')) return;   // лише показ: нічого не пише
+      tbCalOpen[po[0]]=tbCalOpen[po[0]]===po[1]?'':po[1]; render();
+      setTimeout(function(){ var el=editor.querySelector('[data-tbl="'+(window.CSS&&CSS.escape?CSS.escape(po[0]):po[0].replace(/[^\w-]/g,''))+'"] .tl-day'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); },30); return; }
+    if(ds.tcalsc){ var pc=ds.tcalsc.split('|'), bc=tbLoc(pc[0]); if(!bc||['folder','all'].indexOf(pc[1])<0) return;
+      var oc=bc.calScope, nc=pc[1]==='all'?'all':undefined; if((oc||undefined)===nc) return;
+      if(nc) bc.calScope=nc; else delete bc.calScope;
+      pushOp(function(){ if(oc) bc.calScope=oc; else delete bc.calScope; },function(){ if(nc) bc.calScope=nc; else delete bc.calScope; });
       save(); render(); return; }
     if(ds.ttime){ var pq=ds.ttime.split('|'); tbTimeSheet(pq[0],pq[1],pq[2]); return; }
     if(ds.tlkgo){ if(!/^\d{4}-\d{2}-\d{2}$/.test(ds.tlkgo)) return; try{ plData().selDate=ds.tlkgo; if(typeof goPlanner==='function') goPlanner(true); }catch(_){} return; }

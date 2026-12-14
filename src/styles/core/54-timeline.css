@@ -68,3 +68,50 @@
   @media (prefers-reduced-transparency:reduce){ .pn-blk.pn-pair{-webkit-backdrop-filter:none;backdrop-filter:none;} }
   .pn-pair .pn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
   .pn-blk.pn-lane .pn-pair-t{display:none;}   /* вузька смуга — разом і так видно з рамки, обрізане «Р…» лише заважає */
+
+  /* ════════ Шкала часу, етап 3б: календар таблиці = вікно в шкалу часу (page-editor/04-table.js) ════════ */
+  .tb-csc{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;align-self:flex-start;border-radius:999px;
+    background:color-mix(in srgb,var(--pg-fg,var(--text)) 7%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
+  .tb-csc button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 16px;border-radius:999px;text-align:center;font-size:13px;font-weight:800;color:var(--pg-mut,var(--muted));}
+  .tb-csc button.on{background:var(--pg-surface,var(--card));color:var(--pg-fg,var(--text));box-shadow:0 1px 4px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.2);}
+  .tb-csc button:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:1px;}
+  .tb-need.sm{font-size:12px;padding:6px 0;}
+  .tb-cchip.tl-cb{--sc:var(--pg-acc,var(--accent));font-variant-numeric:tabular-nums;}
+  .tb-cchip.tl-cb.oth{--sc:#8b93a3;opacity:.8;}
+  .tb-cchip.tl-cb.done{text-decoration:line-through;opacity:.6;}
+  .tb-cdn{position:relative;display:flex;align-items:center;gap:3px;}
+  .tb-cclash{width:6px;height:6px;border-radius:50%;background:#ff6b5a;flex:none;}
+  .tb-cd.sel{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pg-acc,var(--accent)) 70%,transparent);background:color-mix(in srgb,var(--pg-acc,var(--accent)) 10%,transparent);}
+  /* розкритий день — скляна картка; блоки на майже непрозорій підкладці, щоб читалось */
+  .tl-day{margin-top:10px;padding:10px 10px 12px;border-radius:20px;
+    background:color-mix(in srgb,var(--pg-surface,var(--card)) 82%,transparent);border:1px solid color-mix(in srgb,var(--pg-fg,var(--text)) 12%,transparent);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);}
+  .tl-dh{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .tl-dh b{flex:1;min-width:0;font-size:15px;font-weight:800;}
+  .tl-dh b::first-letter{text-transform:uppercase;}
+  .tl-dadd{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--pg-acc,var(--accent));
+    border:1px solid color-mix(in srgb,var(--pg-acc,var(--accent)) 35%,transparent);}
+  .tl-dx{all:unset;cursor:pointer;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:999px;color:var(--pg-mut,var(--muted));font-size:15px;}
+  .tl-dloose{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;}
+  .tl-dloose small{font-size:12px;font-weight:700;color:var(--pg-mut,var(--muted));}
+  .tl-dloose span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--pg-fg,var(--text)) 8%,transparent);}
+  .tl-dempty{font-size:13px;color:var(--pg-mut,var(--muted));padding:2px 0 8px;}
+  .tl-dgrid{position:relative;}
+  .tl-dhr{height:40px;display:flex;gap:6px;align-items:flex-start;}
+  .tl-dhr span{width:24px;font-size:11px;color:var(--pg-mut,var(--muted));font-variant-numeric:tabular-nums;transform:translateY(-6px);}
+  .tl-dhr::after{content:"";flex:1;border-top:1px solid color-mix(in srgb,var(--pg-fg,var(--text)) 8%,transparent);}
+  .tl-db,.tl-dpair{position:absolute;left:30px;right:2px;box-sizing:border-box;}
+  .tl-db.lane,.tl-dpair.lane{right:auto;left:calc(30px + (100% - 32px) * var(--ln) / var(--nl));width:calc((100% - 32px) / var(--nl) - 3px);}
+  .tl-db{all:unset;position:absolute;left:30px;right:2px;box-sizing:border-box;cursor:pointer;   /* left/right тут: all:unset вище скинув би їх */display:flex;flex-direction:column;justify-content:flex-start;gap:1px;overflow:hidden;
+    padding:5px 8px;border-radius:11px;background:color-mix(in srgb,var(--pg-acc,var(--accent)) 16%,var(--pg-surface,var(--card)));box-shadow:inset 3px 0 0 var(--pg-acc,var(--accent));}
+  .tl-db b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tl-db small{font-size:11px;color:var(--pg-mut,var(--muted));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tl-db small em{font-style:normal;font-weight:700;color:var(--pg-acc,var(--accent));}
+  .tl-db.oth{background:color-mix(in srgb,var(--pg-fg,var(--text)) 7%,var(--pg-surface,var(--card)));box-shadow:inset 3px 0 0 #8b93a3;opacity:.85;}
+  .tl-db.who{background:transparent;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--pg-acc,var(--accent)) 55%,transparent);}
+  .tl-db.done b{text-decoration:line-through;opacity:.6;}
+  .tl-dpair{display:flex;flex-direction:column;gap:0;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--pg-acc,var(--accent)) 40%,transparent);}
+  .tl-dpair .tl-db{position:static;flex:1;min-height:0;border-radius:0;width:auto;}
+  .tl-dpair .tl-db+.tl-db{border-top:1px dashed color-mix(in srgb,var(--pg-acc,var(--accent)) 40%,transparent);}
+  .tl-db:focus-visible,.tl-dadd:focus-visible,.tl-dx:focus-visible{outline:2px solid var(--pg-acc,var(--accent));outline-offset:1px;}
+  @media (prefers-reduced-transparency:reduce){ .tl-day,.tb-csc{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--pg-surface,var(--card));} }
