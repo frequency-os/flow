@@ -89,8 +89,9 @@
     if(scsWaiting()){ el.innerHTML=''; const c=dock&&dock.querySelector('.scs-chips'); if(c) c.remove(); return true; }   // дані ще звіряються — без блимання
     el.innerHTML=`<div class="scs-wel"><h1 class="scs-q">${esc(scsT('Що ти хочеш змінити?','What do you want to change?'))}</h1></div>`;
     if(inp) inp.placeholder=scsT('Напиши або скажи голосом','Type or say it out loud');
-    if(dock&&!dock.querySelector('.scs-chips')){
-      const c=document.createElement('div'); c.className='scs-chips'; c.innerHTML=scsChipsHTML(); dock.appendChild(c);
+    if(dock){   // щоразу з нуля: мову могли перемкнути, поки привітання на екрані
+      let c=dock.querySelector('.scs-chips'); if(!c){ c=document.createElement('div'); c.className='scs-chips'; dock.appendChild(c); }
+      c.innerHTML=scsChipsHTML();
     }
     return true;
   }
