@@ -53,11 +53,11 @@
     if(!L.text.trim()){
       const old=[g.mission,g.pointA,g.pointB].some(x=>typeof x==='string'&&x.trim());
       card=`<div class="ylet ylet-empty">
-        <div class="ylet-eb">Лист із точки Б</div>
-        <div class="ylet-h">Напиши собі з ${esc(dTxt)}</div>
-        <div class="ylet-p">Як минає день, що в тебе є, що змінилось. Пиши як є, без цілей і цифр — AI Core розкладе це на цілі й віхи по місяцях.</div>
-        ${old?'<div class="ylet-p ylet-note">Твої Місія й Точки А/Б стануть чернеткою листа.</div>':''}
-        <div class="ylet-btns"><button class="ylet-pri" data-yl="edit">Написати лист</button></div>
+        <div class="ylet-eb">${i18n.t('yl.titleB')}</div>
+        <div class="ylet-h">${i18n.t('yl.writeFrom',{d:esc(dTxt)})}</div>
+        <div class="ylet-p">${i18n.t('yl.hint',{name:aiName()})}</div>
+        ${old?'<div class="ylet-p ylet-note">'+i18n.t('yl.oldNote')+'</div>':''}
+        <div class="ylet-btns"><button class="ylet-pri" data-yl="edit">${i18n.t('yl.write')}</button></div>
       </div>`;
     } else {
       const lk=ylLinked(L), n=lk.filter(ylLit).length, m=lk.length;
@@ -65,13 +65,13 @@
       const ex=L.text.trim().replace(/\s+/g,' ');
       card=`<div class="ylet">
         ${cov?`<div class="ylet-cov" style="background-image:url('${cov}')"></div>`:''}
-        <div class="ylet-eb">Лист · ${esc(dTxt)}</div>
+        <div class="ylet-eb">${i18n.t('yl.letter')} · ${esc(dTxt)}</div>
         <button class="ylet-q" data-yl="read">«${esc(ex.length>150?ex.slice(0,150).trim()+'…':ex)}»</button>
-        ${m?`<div class="ylet-meter"><span><b>${n} з ${m}</b> ${m===1?'речення':'речень'} проявилось</span></div><div class="ylet-bar"><i style="width:${Math.round(n/m*100)}%"></i></div>`:''}
+        ${m?`<div class="ylet-meter"><span>${i18n.tp('yl.manifested',m,{a:n})}</span></div><div class="ylet-bar"><i style="width:${Math.round(n/m*100)}%"></i></div>`:''}
         <div class="ylet-btns">
-          <button data-yl="read">Читати</button>
-          <button data-yl="edit">✎ Змінити</button>
-          <button class="ylet-pri" data-yl="ai">✨ Розкласти з AI Core</button>
+          <button data-yl="read">${i18n.t('yl.read')}</button>
+          <button data-yl="edit">${i18n.t('yl.edit')}</button>
+          <button class="ylet-pri" data-yl="ai">${i18n.t('yl.split',{name:aiName()})}</button>
         </div>
       </div>`;
     }
@@ -86,7 +86,7 @@
     goals.forEach(gl=>ylGoalMs(gl).forEach(m=>{ (byYm[m.ym]=byYm[m.ym]||[]).push({gl,m}); }));
     const chips=(ym,add)=>{
       const list=byYm[ym]||[];
-      return `<div class="yr-chips">${list.map(({gl,m})=>`<button class="yms ${m.done?'done':''}" data-yms="${esc(gl.id)}|${esc(m.id)}" style="--c:${ylColor(gl)}">${esc(m.t)}</button>`).join('')}${add?`<button class="yms-add" data-ymadd="${ym}">+ віха</button>`:''}</div>`;
+      return `<div class="yr-chips">${list.map(({gl,m})=>`<button class="yms ${m.done?'done':''}" data-yms="${esc(gl.id)}|${esc(m.id)}" style="--c:${ylColor(gl)}">${esc(m.t)}</button>`).join('')}${add?`<button class="yms-add" data-ymadd="${ym}">${i18n.t('yl.addMs')}</button>`:''}</div>`;
     };
     const cnt=ym=>{ const l=byYm[ym]||[]; return {d:l.filter(x=>x.m.done).length, t:l.length}; };
     const rows=[];
@@ -96,24 +96,24 @@
     const near=[cur, ylYmAdd(cur,1), ylYmAdd(cur,2)].filter(ym=>ym<=end);
     near.forEach((ym,i)=>{
       const c=cnt(ym);
-      rows.push(`<div class="yr-st ${i===0?'now':''}"><div class="yr-h"><span>${ylMonName(ym)}${i===0?' · ти тут':''}</span><span>${c.t?c.d+'/'+c.t:''}</span></div>${chips(ym,true)}</div>`);
+      rows.push(`<div class="yr-st ${i===0?'now':''}"><div class="yr-h"><span>${ylMonName(ym)}${i===0?' · '+i18n.t('yl.youAre'):''}</span><span>${c.t?c.d+'/'+c.t:''}</span></div>${chips(ym,true)}</div>`);
     });
     const mid=[]; for(let ym=ylYmAdd(cur,3); ym<end && mid.length<36; ym=ylYmAdd(ym,1)) mid.push(ym);
     if(end>ylYmAdd(cur,2) && end!==cur){
       if(mid.length){
         if(ylMidOpen) mid.forEach(ym=>{ const c=cnt(ym); rows.push(`<div class="yr-st"><div class="yr-h"><span>${ylMonName(ym)}</span><span>${c.t?c.d+'/'+c.t:''}</span></div>${chips(ym,true)}</div>`); });
         else { const t=mid.reduce((s,ym)=>s+cnt(ym).t,0);
-          rows.push(`<button class="yr-st yr-mid" data-ymid><div class="yr-h"><span>${ylMonName(mid[0]).split(' ')[0]} … ${ylMonName(mid[mid.length-1])}</span><span>${t?t+' віх ›':'›'}</span></div></button>`); }
+          rows.push(`<button class="yr-st yr-mid" data-ymid><div class="yr-h"><span>${ylMonName(mid[0]).split(' ')[0]} … ${ylMonName(mid[mid.length-1])}</span><span>${t?i18n.tp('yl.msShort',t)+' ›':'›'}</span></div></button>`); }
       }
       const c=cnt(end);
       rows.push(`<div class="yr-st"><div class="yr-h"><span>${ylMonName(end)}</span><span>${c.t?c.d+'/'+c.t:''}</span></div>${chips(end,true)}</div>`);
     }
-    rows.push(`<div class="yr-st fin"><div class="yr-h"><span>Точка Б · ${esc(ylDateTxt(date))}</span></div></div>`);
+    rows.push(`<div class="yr-st fin"><div class="yr-h"><span>${i18n.t('gl.pointB')} · ${esc(ylDateTxt(date))}</span></div></div>`);
     const now=cnt(cur), pace=ylPace(now);
     return `<div class="yroad-wrap">
-      <div class="yroad-hd"><span>Дорога року</span>${now.t?`<span>віхи місяця ${now.d}/${now.t}</span>`:''}</div>
-      ${pace?`<div class="yroad-behind"><span>${esc(ylMonName(cur).replace(/^./,c=>c.toUpperCase()))}: ${now.d} з ${now.t} віх, минуло ${pace}% місяця</span><button data-yl="behind">Спитати AI Core</button></div>`:''}
-      ${goals.length?'':'<div class="yroad-empty">Віх ще нема. Натисни «Розкласти з AI Core» — або додай віху сам через «+ віха».</div>'}
+      <div class="yroad-hd"><span>${i18n.t('yl.road')}</span>${now.t?`<span>${i18n.t('yl.monthMs',{d:now.d,t:now.t})}</span>`:''}</div>
+      ${pace?`<div class="yroad-behind"><span>${i18n.t('yl.behind',{m:esc(ylMonName(cur).replace(/^./,c=>c.toUpperCase())),d:now.d,t:now.t,p:pace})}</span><button data-yl="behind">${i18n.t('yl.askAi',{name:aiName()})}</button></div>`:''}
+      ${goals.length?'':'<div class="yroad-empty">'+i18n.t('yl.noMs',{name:aiName()})+'</div>'}
       <div class="yroad">${rows.join('')}</div>
     </div>`;
   }
@@ -138,15 +138,15 @@
       if(a==='edit') ylEdit();
       else if(a==='read') ylRead();
       else if(a==='ai'){ try{ aiStartSheet(); }catch(e){ console.error('aiStart',e); } }
-      else if(a==='behind') ylAskFlow('Я відстаю з віхами цього місяця в «Дорозі року». Подивись мої цілі й віхи: що перенести на наступний місяць або спростити, щоб встигнути? Запропонуй, але без моєї згоди нічого не змінюй.');
+      else if(a==='behind') ylAskFlow(i18n.t('yl.behindQ'));
     });
     root.querySelectorAll('[data-yms]').forEach(b=>ylPress(b,
       ()=>{ const f=ylFindMs(b.dataset.yms); if(!f) return; jnMsSetDone(f.m,!f.m.done); saveGoals(); renderGoals();
         try{ if(f.m.done) window.platform.haptic('light'); }catch(_){} },
       ()=>{ const f=ylFindMs(b.dataset.yms); if(!f) return;
         actionSheet({title:f.m.t, sub:(f.gl.emoji||'🎯')+' '+(f.gl.name||'')+' · '+ylMonName(f.m.ym), items:[
-          {ic:'edit', label:'Перейменувати', onClick:()=>inputModal({title:'Віха', value:f.m.t, onOk:v=>{ if(v){ f.m.t=v.slice(0,80); saveGoals(); renderGoals(); } }})},
-          {ic:'trash', label:'Прибрати віху', danger:true, onClick:()=>{ f.gl.ms=f.gl.ms.filter(x=>x!==f.m); saveGoals(); renderGoals(); }}
+          {ic:'edit', label:i18n.t('yl.rename'), onClick:()=>inputModal({title:i18n.t('yl.ms'), value:f.m.t, onOk:v=>{ if(v){ f.m.t=v.slice(0,80); saveGoals(); renderGoals(); } }})},
+          {ic:'trash', label:i18n.t('yl.rmMs'), danger:true, onClick:()=>{ f.gl.ms=f.gl.ms.filter(x=>x!==f.m); saveGoals(); renderGoals(); }}
         ]}); }));
     root.querySelectorAll('[data-ymadd]').forEach(b=>b.onclick=()=>ylAddMs(b.dataset.ymadd));
     const mid=root.querySelector('[data-ymid]'); if(mid) mid.onclick=()=>{ ylMidOpen=true; renderGoals(); };
@@ -159,14 +159,14 @@
 
   function ylAddMs(ym){
     const goals=goalsData.goals||[];
-    const add=gl=>inputModal({title:'Віха на '+ylMonName(ym), placeholder:'Напр. 20 уроків або відкласти 400 €', onOk:v=>{
+    const add=gl=>inputModal({title:i18n.t('yl.msOn',{m:ylMonName(ym)}), placeholder:i18n.t('yl.msPh'), onOk:v=>{
       if(!v) return;
       if(!Array.isArray(gl.ms)) gl.ms=[];
       gl.ms.push({id:'ms_'+Date.now()+'_'+Math.random().toString(36).slice(2,8), ym, t:v.slice(0,80), done:false});
       saveGoals(); renderGoals(); }});
-    if(!goals.length){ flowAlert('Віха належить цілі. Спершу додай ціль нижче або натисни «Розкласти з AI Core».','Ще нема цілей'); return; }
+    if(!goals.length){ flowAlert(i18n.t('yl.needGoal',{name:aiName()}),i18n.t('yl.noGoalsT')); return; }
     if(goals.length===1){ add(goals[0]); return; }
-    actionSheet({title:'Чия віха?', sub:ylMonName(ym), items:goals.map(gl=>({ic:'target', label:(gl.emoji||'🎯')+' '+(gl.name||'Ціль'), onClick:()=>add(gl)}))});
+    actionSheet({title:i18n.t('yl.whose'), sub:ylMonName(ym), items:goals.map(gl=>({ic:'target', label:(gl.emoji||'🎯')+' '+(gl.name||i18n.t('aip.goal')), onClick:()=>add(gl)}))});
   }
 
   /* ── редактор листа ── */
@@ -181,20 +181,20 @@
     const ws=(function(){ try{ return (wishes||[]).filter(w=>w&&(w.type==='video'?w.thumb:w.img)); }catch(_){ return []; } })();
     const ov=document.createElement('div'); ov.className='imodal';
     ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    const wl=()=>`<button type="button" class="ylet-w ylet-wnone ${wishId?'':'on'}" data-yw="">без фото</button>`+ws.slice(0,24).map(w=>
-      `<button type="button" class="ylet-w ${wishId===w.id?'on':''}" data-yw="${esc(w.id)}" aria-label="${esc(w.cap||'Мрія')}" style="background-image:url('${ylWishCover(w)}')"></button>`).join('');
+    const wl=()=>`<button type="button" class="ylet-w ylet-wnone ${wishId?'':'on'}" data-yw="">${i18n.t('yl.noPhoto')}</button>`+ws.slice(0,24).map(w=>
+      `<button type="button" class="ylet-w ${wishId===w.id?'on':''}" data-yw="${esc(w.id)}" aria-label="${esc(w.cap||i18n.t('yl.dream'))}" style="background-image:url('${ylWishCover(w)}')"></button>`).join('');
     ov.innerHTML=`<div class="im-in ylet-ed">
       <div class="im-grip"></div>
-      <div class="im-title">Лист із точки Б</div>
-      <label class="im-label" for="ylDate">Дата, з якої пишеш</label>
+      <div class="im-title">${i18n.t('yl.titleB')}</div>
+      <label class="im-label" for="ylDate">${i18n.t('yl.dateFrom')}</label>
       <input class="im-input" id="ylDate" type="date" value="${esc(date)}">
-      <label class="im-label" for="ylText">Лист</label>
-      <textarea class="im-input ylet-ta" id="ylText" maxlength="4000" placeholder="Привіт. Я прокидаюсь о 7 без будильника. Не курю вже рік… Пиши як є: як минає день, що є, що змінилось."></textarea>
-      <div class="ylet-hint">Надиктувати можна мікрофоном на клавіатурі телефона.</div>
-      ${ws.length?`<div class="im-label">Фото мрії з Карти бажань</div><div class="ylet-wl" id="ylWl">${wl()}</div>`:''}
+      <label class="im-label" for="ylText">${i18n.t('yl.letter')}</label>
+      <textarea class="im-input ylet-ta" id="ylText" maxlength="4000" placeholder="${i18n.t('yl.ph')}"></textarea>
+      <div class="ylet-hint">${i18n.t('yl.dictHint')}</div>
+      ${ws.length?`<div class="im-label">${i18n.t('yl.dreamPhoto')}</div><div class="ylet-wl" id="ylWl">${wl()}</div>`:''}
       <div class="im-btns">
-        <button type="button" class="im-cancel">Скасувати</button>
-        <button type="button" class="im-ok">Зберегти</button>
+        <button type="button" class="im-cancel">${i18n.t('common.cancel')}</button>
+        <button type="button" class="im-ok">${i18n.t('common.save')}</button>
       </div>
     </div>`;
     document.body.appendChild(ov);
@@ -211,7 +211,7 @@
       goalsData.letter={ text, date:/^\d{4}-\d{2}-\d{2}$/.test(dv)?dv:date, wishId:(wishId===L.wishId || ws.some(w=>w.id===wishId))?wishId:'' };   // своє фото не губимо, навіть якщо мрії ще не прочитались
       saveGoals(); close(); renderGoals();
       if(typeof after==='function') try{ after(); }catch(_){}
-      try{ plToast(text.trim()?'Лист збережено':'Лист очищено'); }catch(_){}
+      try{ plToast(i18n.t(text.trim()?'yl.saved':'yl.cleared')); }catch(_){}
     };
     setTimeout(()=>{ try{ ta.focus(); }catch(_){} },60);
   }
@@ -228,11 +228,11 @@
       ${cov?`<div class="ylet-cov big" style="background-image:url('${cov}')"></div>`:''}
       <div class="ylet-eb">${esc(ylDateTxt(ylDate(L)))}</div>
       <div class="ylet-txt">${ylLetterHtml(L)}</div>
-      ${lk.length?`<div class="im-label">Речення-цілі</div>${lk.map(gl=>`<button class="ylet-gl" data-ylg="${esc(gl.id)}" style="--c:${ylColor(gl)}"><span class="d ${ylLit(gl)?'on':''}"></span><span class="tx">${esc((gl.emoji||'🎯')+' '+(gl.name||''))}</span><span class="st">${ylLit(gl)?'проявилось':goalPctP(gl)+'%'}</span></button>`).join('')}`:''}
-      ${free.length?`<div class="im-label">Цілі без речення — тапни, щоб привʼязати</div>${free.map(gl=>`<button class="ylet-gl free" data-ylg="${esc(gl.id)}" style="--c:${ylColor(gl)}"><span class="d"></span><span class="tx">${esc((gl.emoji||'🎯')+' '+(gl.name||''))}</span><span class="st">+</span></button>`).join('')}`:''}
+      ${lk.length?`<div class="im-label">${i18n.t('yl.sentGoals')}</div>${lk.map(gl=>`<button class="ylet-gl" data-ylg="${esc(gl.id)}" style="--c:${ylColor(gl)}"><span class="d ${ylLit(gl)?'on':''}"></span><span class="tx">${esc((gl.emoji||'🎯')+' '+(gl.name||''))}</span><span class="st">${ylLit(gl)?i18n.t('yl.cameTrue'):goalPctP(gl)+'%'}</span></button>`).join('')}`:''}
+      ${free.length?`<div class="im-label">${i18n.t('yl.freeGoals')}</div>${free.map(gl=>`<button class="ylet-gl free" data-ylg="${esc(gl.id)}" style="--c:${ylColor(gl)}"><span class="d"></span><span class="tx">${esc((gl.emoji||'🎯')+' '+(gl.name||''))}</span><span class="st">+</span></button>`).join('')}`:''}
       <div class="im-btns">
-        <button type="button" class="im-cancel">Закрити</button>
-        <button type="button" class="im-ok">✎ Змінити</button>
+        <button type="button" class="im-cancel">${i18n.t('ms.close')}</button>
+        <button type="button" class="im-ok">${i18n.t('yl.edit')}</button>
       </div>
     </div>`;
     document.body.appendChild(ov);
@@ -242,12 +242,12 @@
     ov.onclick=e=>{ if(e.target===ov) close(); };
     ov.querySelectorAll('[data-ylg]').forEach(b=>b.onclick=()=>{
       const gl=(goalsData.goals||[]).find(x=>x.id===b.dataset.ylg); if(!gl) return;
-      const pick=()=>actionSheet({title:'Яке речення — про «'+(gl.name||'ціль')+'»?', items:ylSentences(L.text).slice(0,20).map(s=>({ic:'target', label:s.length>90?s.slice(0,90)+'…':s,
+      const pick=()=>actionSheet({title:i18n.t('yl.whichSent',{name:gl.name||i18n.t('aip.goal')}), items:ylSentences(L.text).slice(0,20).map(s=>({ic:'target', label:s.length>90?s.slice(0,90)+'…':s,
         onClick:()=>{ gl.sentence=s; saveGoals(); renderGoals(); close(); ylRead(); }}))});
       if(lk.indexOf(gl)<0){ pick(); return; }
-      actionSheet({title:gl.name||'Ціль', sub:'«'+gl.sentence+'»', items:[
-        {ic:'edit', label:'Інше речення', onClick:pick},
-        {ic:'trash', label:'Відвʼязати від листа', danger:true, onClick:()=>{ gl.sentence=''; saveGoals(); renderGoals(); close(); ylRead(); }}
+      actionSheet({title:gl.name||i18n.t('aip.goal'), sub:'«'+gl.sentence+'»', items:[
+        {ic:'edit', label:i18n.t('yl.otherSent'), onClick:pick},
+        {ic:'trash', label:i18n.t('yl.unlink'), danger:true, onClick:()=>{ gl.sentence=''; saveGoals(); renderGoals(); close(); ylRead(); }}
       ]});
     });
   }

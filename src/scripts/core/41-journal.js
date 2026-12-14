@@ -186,9 +186,10 @@
 
   // force='year' — підсвітити «Рік», коли відкрито Горизонт
   /* Смужка «День · Тиждень · Місяць · Рік» на екрані «Цілі»: швидкий перехід у відповідну вкладку Планера. */
+  i18n.onChange(()=>{ try{ jnFloatRender(); }catch(_){} });   // мову змінили — перемикач періоду оновлюємо
   function jnFloatRender(){
     const f=jnEl('jnFloat'); if(!f) return;
-    const tabs=[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік']];
+    const tabs=[['day',i18n.t('lens.segDay')],['week',i18n.t('lens.week')],['month',i18n.t('jn.month')],['year',i18n.t('jn.year')]];
     f.innerHTML=tabs.map(([k,l])=>`<button data-jntab="${k}">${l}</button>`).join('');
     f.querySelectorAll('[data-jntab]').forEach(b=>b.onclick=()=>{ if(typeof window.goPlanAt==='function') window.goPlanAt(b.dataset.jntab); });
   }

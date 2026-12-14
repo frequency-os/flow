@@ -31,7 +31,8 @@
     return p; }
   function plTodayStr(){ return ymdLocal(); }
   // мітки/розрахунки для повторів
-  const PL_REPEAT_LABEL={daily:'щодня', weekdays:'будні', weekly:'щотижня'};
+  const PL_REPEAT_KEY={daily:'pth.daily', weekdays:'pth.weekdays', weekly:'pth.weekly'};
+  const PL_REPEAT_LABEL=new Proxy({}, { get:(t,k)=>PL_REPEAT_KEY[k]?i18n.t(PL_REPEAT_KEY[k]):undefined });   // підпис повтору за мовою
   function plRecurMatchesDay(tpl,ds){
     if(!tpl||!tpl.repeat||!tpl.repeat.type) return false;
     if(tpl.active===false) return false;
@@ -118,7 +119,7 @@
   // округлення десяткової години до "ГГ:ХХ"
   function plHM(dec){ const h=Math.floor(dec+1e-6); const m=Math.round((dec-h)*60); const hh=(h<10?'0':'')+h; const mm=(m<10?'0':'')+m; return hh+':'+mm; }
   function plHMtoDec(s){ const m=String(s||'').match(/(\d{1,2}):(\d{2})/); if(!m) return null; return (+m[1])+(+m[2])/60; }
-  function plDurLabel(fromDec,toDec){ const mins=Math.round((toDec-fromDec)*60); if(mins<60) return mins+' хв'; const h=Math.floor(mins/60), m=mins%60; return h+' год'+(m?' '+m+' хв':''); }
+  function plDurLabel(fromDec,toDec){ const mins=Math.round((toDec-fromDec)*60); if(mins<60) return mins+' '+i18n.t('pth.min'); const h=Math.floor(mins/60), m=mins%60; return h+' '+i18n.t('pth.h')+(m?' '+m+' '+i18n.t('pth.min'):''); }
   // ===== іконки Планера: 3 перемикні стилі (1 лінія / 3 дуотон / 5 гео) =====
   const PL_ICON_CORE={
     '1':{ // тонка лінія (Feather-style)
@@ -177,8 +178,8 @@
     const g=goalsData;
     if(g.pathMode!=='flow' && g.pathMode!=='bridge') g.pathMode='flow';
     const seg=`<div class="pth-seg">
-      <button class="${g.pathMode==='flow'?'on':''}" data-pmode="flow">🪜 Потік</button>
-      <button class="${g.pathMode==='bridge'?'on':''}" data-pmode="bridge">🌉 Містки</button>
+      <button class="${g.pathMode==='flow'?'on':''}" data-pmode="flow">${i18n.t('pth.flow')}</button>
+      <button class="${g.pathMode==='bridge'?'on':''}" data-pmode="bridge">${i18n.t('pth.bridge')}</button>
     </div>`;
     c.innerHTML = seg + (g.pathMode==='flow' ? pathFlowHtml() : pathBridgeHtml());
 
@@ -188,8 +189,8 @@
     // тап по А/Б у Містках → редагувати
     c.querySelectorAll('[data-pedit]').forEach(n=>n.onclick=()=>{
       const w=n.dataset.pedit;
-      if(w==='a') inputModal({title:'Точка А — де я зараз', value:g.pointA||'', placeholder:'Чесно: звички, фінанси, стан…', onOk:(v)=>{ g.pointA=v; saveGoals(); renderGoalsTab(); }});
-      else inputModal({title:'Точка Б — куди йду', value:g.pointB||'', placeholder:'Дисципліна, фінанси, реліз…', onOk:(v)=>{ g.pointB=v; saveGoals(); renderGoalsTab(); }});
+      if(w==='a') inputModal({title:i18n.t('pth.aT'), value:g.pointA||'', placeholder:i18n.t('pth.aPh'), onOk:(v)=>{ g.pointA=v; saveGoals(); renderGoalsTab(); }});
+      else inputModal({title:i18n.t('pth.bT'), value:g.pointB||'', placeholder:i18n.t('pth.bPh'), onOk:(v)=>{ g.pointB=v; saveGoals(); renderGoalsTab(); }});
     });
     // тап по цілі (в обох режимах) → перейти на вкладку Цілі
     c.querySelectorAll('[data-pgoal]').forEach(el=>el.onclick=()=>{ g.tab='goals'; saveGoals(); renderGoals(); });
@@ -202,23 +203,23 @@
     const g=goalsData;
     // візія = лист із точки Б (40-year-letter.js); стара місія — поки листа нема
     const LT=ylLetter().text.trim().replace(/\s+/g,' ');
-    const visionTxt = LT ? esc(LT.length>140?LT.slice(0,140)+'…':LT) : g.mission&&g.mission.trim()? esc(g.mission) : 'Не задано — напиши лист із точки Б у вкладці Цілі';
-    const aTxt = g.pointA&&g.pointA.trim()? esc(g.pointA) : 'Не задано';
-    const bTxt = g.pointB&&g.pointB.trim()? esc(g.pointB) : 'Не задано';
+    const visionTxt = LT ? esc(LT.length>140?LT.slice(0,140)+'…':LT) : g.mission&&g.mission.trim()? esc(g.mission) : i18n.t('pth.visionEmpty');
+    const aTxt = g.pointA&&g.pointA.trim()? esc(g.pointA) : i18n.t('pth.notSet');
+    const bTxt = g.pointB&&g.pointB.trim()? esc(g.pointB) : i18n.t('pth.notSet');
     const goals=g.goals||[];
     const goalsAvg = goals.length? Math.round(goals.reduce((s,x)=>s+goalPctP(x),0)/goals.length):0;
     const doneG = goals.filter(x=>goalPctP(x)>=100).length;
 
     // рівень А/Б
     const abSub = `<div class="flw-sub"><div class="flw-sub-in">
-      <div class="flw-item"><span style="color:var(--owe);font-weight:800">А:</span><span>${aTxt}</span></div>
-      <div class="flw-item"><span style="color:var(--owed);font-weight:800">Б:</span><span>${bTxt}</span></div>
+      <div class="flw-item"><span style="color:var(--owe);font-weight:800">${i18n.t('pth.aL')}</span><span>${aTxt}</span></div>
+      <div class="flw-item"><span style="color:var(--owed);font-weight:800">${i18n.t('pth.bL')}</span><span>${bTxt}</span></div>
     </div></div>`;
 
     // рівень цілей
     const goalsSub = goals.length ? `<div class="flw-sub"><div class="flw-sub-in">${
       goals.map(gl=>{ const p=goalPctP(gl); return `<div class="flw-item ${p>=100?'done':''}" data-pgoal="${esc(gl.id)}"><span class="d"></span><span>${esc(gl.emoji||'🎯')} ${esc(gl.name)} · ${p}%</span></div>`; }).join('')
-    }</div></div>` : `<div class="flw-sub"><div class="flw-empty">Цілей ще нема. Додай нижче.</div></div>`;
+    }</div></div>` : `<div class="flw-sub"><div class="flw-empty">${i18n.t('pth.noGoals')}</div></div>`;
 
     // рівень "сьогодні" — денні цілі з усіх goals на сьогодні
     const todayStr=ymdLocal();
@@ -227,26 +228,26 @@
     const tDone=todayItems.filter(x=>x.done).length;
     const todaySub = todayItems.length ? `<div class="flw-sub"><div class="flw-sub-in">${
       todayItems.map(it=>`<div class="flw-item ${it.done?'done':''}"><span class="d"></span><span>${esc(it.text)}</span></div>`).join('')
-    }</div></div>` : `<div class="flw-sub"><div class="flw-empty">На сьогодні цілей дня нема. Додавай у «Цілі» → день.</div></div>`;
+    }</div></div>` : `<div class="flw-sub"><div class="flw-empty">${i18n.t('pth.noDayGoals')}</div></div>`;
 
     return `<div class="flw">
       <div class="flw-lvl">
-        <div class="flw-row" data-flwtog><div class="flw-ic l0">🌟</div><div class="flw-tx"><div class="flw-k">Візія</div><div class="flw-v">${visionTxt}</div></div><span class="flw-chev">›</span></div>
+        <div class="flw-row" data-flwtog><div class="flw-ic l0">🌟</div><div class="flw-tx"><div class="flw-k">${i18n.t('pth.vision')}</div><div class="flw-v">${visionTxt}</div></div><span class="flw-chev">›</span></div>
       </div>
       <div class="flw-lvl">
-        <div class="flw-row" data-flwtog><div class="flw-ic l1">🧭</div><div class="flw-tx"><div class="flw-k">Шлях · А → Б</div><div class="flw-v">звідки → куди</div></div><span class="flw-chev">›</span></div>
+        <div class="flw-row" data-flwtog><div class="flw-ic l1">🧭</div><div class="flw-tx"><div class="flw-k">${i18n.t('pth.path')}</div><div class="flw-v">${i18n.t('pth.pathSub')}</div></div><span class="flw-chev">›</span></div>
         ${abSub}
       </div>
       <div class="flw-lvl open">
-        <div class="flw-row" data-flwtog><div class="flw-ic l2">🎯</div><div class="flw-tx"><div class="flw-k">Цілі року</div><div class="flw-v">${goals.length} цілей · ${doneG} виконано</div></div><span class="flw-meta">${goalsAvg}%</span><span class="flw-chev">›</span></div>
+        <div class="flw-row" data-flwtog><div class="flw-ic l2">🎯</div><div class="flw-tx"><div class="flw-k">${i18n.t('pth.yearGoals')}</div><div class="flw-v">${i18n.tp('gl.nGoals',goals.length)} · ${i18n.t('gl.doneN',{n:doneG})}</div></div><span class="flw-meta">${goalsAvg}%</span><span class="flw-chev">›</span></div>
         ${goalsSub}
       </div>
       <div class="flw-lvl">
-        <div class="flw-row" data-flwtog><div class="flw-ic l3">📅</div><div class="flw-tx"><div class="flw-k">Сьогодні</div><div class="flw-v">${todayItems.length} цілей дня</div></div><span class="flw-meta">${tDone}/${todayItems.length}</span><span class="flw-chev">›</span></div>
+        <div class="flw-row" data-flwtog><div class="flw-ic l3">📅</div><div class="flw-tx"><div class="flw-k">${i18n.t('lens.today')}</div><div class="flw-v">${i18n.tp('pth.dayGoalsN',todayItems.length)}</div></div><span class="flw-meta">${tDone}/${todayItems.length}</span><span class="flw-chev">›</span></div>
         ${todaySub}
       </div>
     </div>
-    <button class="pth-add" data-paddgoal>+ Нова ціль</button>`;
+    <button class="pth-add" data-paddgoal>${i18n.t('gl.newGoal')}</button>`;
   }
 
   function brdRing(pct){
@@ -258,28 +259,28 @@
   }
   function pathBridgeHtml(){
     const g=goalsData;
-    const aTxt = g.pointA&&g.pointA.trim()? esc(g.pointA) : 'Тисни, щоб додати Точку А';
-    const bTxt = g.pointB&&g.pointB.trim()? esc(g.pointB) : 'Тисни, щоб додати Точку Б';
+    const aTxt = g.pointA&&g.pointA.trim()? esc(g.pointA) : i18n.t('pth.tapA');
+    const bTxt = g.pointB&&g.pointB.trim()? esc(g.pointB) : i18n.t('pth.tapB');
     const goals=g.goals||[];
     const cables = goals.length ? goals.map(gl=>{
       const p=goalPctP(gl);
       const steps=gl.steps||[]; const sd=steps.filter(s=>s.done).length;
-      const meta = steps.length? `${sd}/${steps.length} кроків` : 'без кроків';
+      const meta = steps.length? i18n.t('pth.stepsOf',{a:sd,b:steps.length}) : i18n.t('pth.noSteps');
       return `<div class="brd-cable" data-pgoal="${esc(gl.id)}">
         <div class="brd-cx"><div class="brd-cn">${safeEmoji(gl.emoji,'🎯')} ${esc(gl.name)}</div><div class="brd-cm">${meta}</div></div>
         ${brdRing(p)}
       </div>`;
-    }).join('') : `<div class="brd-empty">Цілей-містків ще нема.<br>Кожна ціль — це трос, що тягне тебе з А до Б.</div>`;
+    }).join('') : `<div class="brd-empty">${i18n.t('pth.noBridges')}</div>`;
 
     return `<div class="brd">
       <div class="brd-poles">
-        <div class="brd-pole a" data-pedit="a"><div class="brd-pl">📍 Точка А</div><div class="brd-pv">${aTxt}</div></div>
-        <div class="brd-pole b" data-pedit="b"><div class="brd-pl">🏁 Точка Б</div><div class="brd-pv">${bTxt}</div></div>
+        <div class="brd-pole a" data-pedit="a"><div class="brd-pl">📍 ${i18n.t('gl.pointA')}</div><div class="brd-pv">${aTxt}</div></div>
+        <div class="brd-pole b" data-pedit="b"><div class="brd-pl">🏁 ${i18n.t('gl.pointB')}</div><div class="brd-pv">${bTxt}</div></div>
       </div>
-      <div class="brd-span-h">↓ цілі, що ведуть з А до Б ↓</div>
+      <div class="brd-span-h">${i18n.t('pth.spanH')}</div>
       ${cables}
     </div>
-    <button class="pth-add" data-paddgoal>+ Нова ціль-місток</button>`;
+    <button class="pth-add" data-paddgoal>${i18n.t('pth.newBridge')}</button>`;
   }
 
   // перемальовує те, що зараз показує справи: «План», Журнал або вкладку Цілей.
@@ -298,22 +299,22 @@
     plFocusState={ sec:total, total, running:true, timerId:null };
     const ov=document.createElement('div'); ov.className='pf-ov';
     ov.innerHTML=`
-      <div class="pf-lab">${plIco('focus',14)} Фокус-сесія</div>
+      <div class="pf-lab">${plIco('focus',14)} ${i18n.t('pth.focusSess')}</div>
       <div class="pf-ring" id="pfRing" style="--p:0%">
         <div class="pf-time" id="pfTime">25:00</div>
-        <div class="pf-sub" id="pfSub">до кінця сесії</div>
+        <div class="pf-sub" id="pfSub">${i18n.t('pth.untilEnd')}</div>
       </div>
       <div class="pf-stats" id="pfStats"></div>
       <div class="pf-btns">
-        <button class="pf-btn" id="pfPause">Пауза</button>
-        <button class="pf-btn" id="pfStop">Завершити</button>
+        <button class="pf-btn" id="pfPause">${i18n.t('pth.pause')}</button>
+        <button class="pf-btn" id="pfStop">${i18n.t('pth.finish')}</button>
       </div>`;
     document.body.appendChild(ov);
     const tEl=ov.querySelector('#pfTime'), ring=ov.querySelector('#pfRing'),
           sub=ov.querySelector('#pfSub'), stats=ov.querySelector('#pfStats'),
           pauseBtn=ov.querySelector('#pfPause'), stopBtn=ov.querySelector('#pfStop');
     const ft=plFocusToday();
-    stats.textContent=`Сьогодні: ${ft.sessions} сесій · ${Math.round(ft.seconds/60)} хв фокусу`;
+    stats.textContent=i18n.t('pth.todayStats',{n:ft.sessions,m:Math.round(ft.seconds/60)});
     function paint(){
       tEl.textContent=plFmtMMSS(plFocusState.sec);
       ring.style.setProperty('--p', Math.round((plFocusState.total-plFocusState.sec)/plFocusState.total*100)+'%');
@@ -325,9 +326,9 @@
         clearInterval(plFocusState.timerId);
         const f=plFocusToday(); f.sessions++; f.seconds+=plFocusState.total; saveGoals();
         try{ window.platform.haptic('heavy'); }catch(_){}
-        tEl.textContent='00:00'; ring.style.setProperty('--p','100%'); sub.textContent='Сесію завершено 🎉';
-        stats.textContent=`Сьогодні: ${f.sessions} сесій · ${Math.round(f.seconds/60)} хв фокусу`;
-        pauseBtn.style.display='none'; stopBtn.textContent='Готово';
+        tEl.textContent='00:00'; ring.style.setProperty('--p','100%'); sub.textContent=i18n.t('pth.sessDone');
+        stats.textContent=i18n.t('pth.todayStats',{n:f.sessions,m:Math.round(f.seconds/60)});
+        pauseBtn.style.display='none'; stopBtn.textContent=i18n.t('im.ok');
         plFocusState.running=false;
         return;
       }
@@ -337,7 +338,7 @@
     plFocusState.timerId=setInterval(tick,1000);
     pauseBtn.onclick=()=>{
       plFocusState.running=!plFocusState.running;
-      pauseBtn.textContent=plFocusState.running?'Пауза':'Продовжити';
+      pauseBtn.textContent=i18n.t(plFocusState.running?'pth.pause':'pth.resume');
       try{ window.platform.haptic('light'); }catch(_){}
     };
     stopBtn.onclick=()=>{
