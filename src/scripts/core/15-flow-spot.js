@@ -98,7 +98,7 @@
     try{ fcSayHide(); }catch(_){}
     const el=flowSpotEl(); const p=FLOW_PETS[petCur()]; const ctx=spotCtx();
     el.querySelector('#fsPet').innerHTML=petSVG(petCur(),32);
-    el.querySelector('#fsNm').textContent=p.name;
+    el.querySelector('#fsNm').textContent=petT(petCur(),'name');
     el.querySelector('#fsCtx').textContent=spotCtxLine(ctx);   // словами: «Бачить папку «Ремонт»»
     // без імені в полі: «Скажи »+ім'я+«у» давало «Міау», «Ліраy» (аудит СДВГ, 12.10.2026); тепер просто «Напиши або скажи…»
     el.querySelector('#fsInput').placeholder=((window.flowLang&&window.flowLang())==='en')?'Type or say…':'Напиши або скажи…';
@@ -2215,7 +2215,7 @@
     const I=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     el.innerHTML=`<div class="tk-head">
         <button type="button" class="tk-back" data-tk-x aria-label="${aiTalkT('Назад до чату','Back to chat')}">${I('<path d="M15 5l-7 7 7 7"/>')}</button>
-        <div class="tk-ttl"><b>${aiTalkT('Розмова','Talk')} · ${esc(FLOW_PETS[petCur()].name)}</b><small>${esc(aiConvTitle())}</small></div>
+        <div class="tk-ttl"><b>${aiTalkT('Розмова','Talk')} · ${esc(petT(petCur(),'name'))}</b><small>${esc(aiConvTitle())}</small></div>
       </div>
       <div class="tk-mid">
         <span class="tk-st" data-tk-st aria-live="polite"></span>

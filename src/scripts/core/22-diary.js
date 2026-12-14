@@ -628,32 +628,32 @@
     if(typeof folders!=='object'||!folders[fk]) return;
     document.querySelectorAll('.dan-ov').forEach(x=>x.remove());
     const ov=document.createElement('div'); ov.className='dan-ov';
-    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Аналіз щоденників папки');
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',i18n.t('dan.aria'));
     document.body.appendChild(ov);
     const close=()=>ov.remove();
     const draw=()=>{
       const st=diaFolderStats(fk,danDays), f=folders[fk]||{};
-      const head='<div class="dan-h"><button class="dan-back" data-dan="back" aria-label="Закрити аналіз">‹</button>'
-        +'<div class="dan-ht"><small>'+diaEsc(f.name||'')+' · аналіз</small><b>'+danDays+' '+diaPlural(danDays,'день','дні','днів')+'</b></div>'
-        +'<div class="dan-seg" role="group" aria-label="Період">'+[7,28].map(d=>'<button class="'+(d===danDays?'on':'')+'" data-dand="'+d+'" aria-pressed="'+(d===danDays)+'">'+d+' д</button>').join('')+'</div></div>';
+      const head='<div class="dan-h"><button class="dan-back" data-dan="back" aria-label="'+i18n.t('dan.close')+'">‹</button>'
+        +'<div class="dan-ht"><small>'+diaEsc(i18n.t('dan.title',{name:f.name||''}))+'</small><b>'+i18n.tp('dan.days',danDays)+'</b></div>'
+        +'<div class="dan-seg" role="group" aria-label="'+i18n.t('dan.period')+'">'+[7,28].map(d=>'<button class="'+(d===danDays?'on':'')+'" data-dand="'+d+'" aria-pressed="'+(d===danDays)+'">'+i18n.t('dan.dShort',{n:d})+'</button>').join('')+'</div></div>';
       let body;
       if(st.nd<3){
-        body='<div class="dan-empty"><p>'+(st.books?('За '+danDays+' '+diaPlural(danDays,'день','дні','днів')+' у щоденниках папки '+st.nd+' '+diaPlural(st.nd,'запис','записи','записів')+' з енергією й темами — для аналізу треба хоча б 3.')
-          :'У цій папці ще нема щоденника. Додай його через «＋ → Щоденник».')+'</p>'
-          +'<p class="dan-mut">Кілька речень щодня — і AI Core заповнить енергію, настрій і теми.</p></div>';
+        body='<div class="dan-empty"><p>'+(st.books?i18n.t('dan.few',{days:i18n.tp('dan.days',danDays),entries:i18n.tp('dan.entries',st.nd)})
+          :i18n.t('dan.noDiary'))+'</p>'
+          +'<p class="dan-mut">'+i18n.t('dan.fill')+'</p></div>';
       } else {
         const up=st.effects.slice(0,5);
         const moods=Object.keys(st.moods).sort((a,b)=>st.moods[b]-st.moods[a]);
-        body='<div class="dan-card"><div class="dan-row"><span>Енергія по днях</span><span>сер. '+diaN1(st.avg)+'</span></div>'+diaChartSVG(st)+'</div>'
-          +'<div class="dan-sec">Що впливає</div>'
-          +(up.length?up.map(e=>'<div class="dan-eff"><div><b data-i18n-skip="1">'+diaEsc(e.t)+'</b><small>'+e.days+' '+diaPlural(e.days,'день','дні','днів')+' із '+danDays+'</small></div>'
+        body='<div class="dan-card"><div class="dan-row"><span>'+i18n.t('dan.energy')+'</span><span>'+i18n.t('dan.avg',{v:diaN1(st.avg)})+'</span></div>'+diaChartSVG(st)+'</div>'
+          +'<div class="dan-sec">'+i18n.t('dan.influences')+'</div>'
+          +(up.length?up.map(e=>'<div class="dan-eff"><div><b data-i18n-skip="1">'+diaEsc(e.t)+'</b><small>'+i18n.t('dan.daysOf',{d:i18n.tp('dan.days',e.days),n:danDays})+'</small></div>'
               +'<span class="'+(e.d>=0?'pos':'neg')+'">'+diaSg(e.d)+'</span></div>').join('')
-            :'<p class="dan-mut">Поки жодна тема не повторилась хоча б двічі — пиши далі, і зʼявиться картина.</p>')
-          +(moods.length?'<div class="dan-sec">Настрої</div><div class="dan-moods">'+moods.map(k=>'<span class="dan-mood">'+diaEsc(diaMoodLabel(k))+' · '+st.moods[k]+'</span>').join('')+'</div>':'');
+            :'<p class="dan-mut">'+i18n.t('dan.noRepeat')+'</p>')
+          +(moods.length?'<div class="dan-sec">'+i18n.t('dan.moods')+'</div><div class="dan-moods">'+moods.map(k=>'<span class="dan-mood">'+diaEsc(diaMoodLabel(k))+' · '+st.moods[k]+'</span>').join('')+'</div>':'');
       }
       ov.innerHTML='<div class="dan-in">'+head+body
-        +'<button class="dan-ask" data-dan="ask">Спитати ментора</button>'
-        +'<p class="dan-foot">Це збіги в твоїх записах, а не причини й не медична порада. Що більше записів — то точніше.</p></div>';
+        +'<button class="dan-ask" data-dan="ask">'+i18n.t('dan.ask')+'</button>'
+        +'<p class="dan-foot">'+i18n.t('dan.foot')+'</p></div>';
       ov.querySelector('[data-dan="back"]').onclick=close;
       ov.querySelector('[data-dan="ask"]').onclick=()=>{ close(); try{ if(window.aiMentorOpen) window.aiMentorOpen(fk); }catch(_){} };
       ov.querySelectorAll('[data-dand]').forEach(b=>b.onclick=()=>{ danDays=+b.dataset.dand; draw(); });

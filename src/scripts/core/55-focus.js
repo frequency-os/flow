@@ -180,7 +180,7 @@
     fcBoardTasks().forEach(b=>{ const d=new Date(b.remindAt), hm=jnHm(d.getHours()+d.getMinutes()/60);
       out.push({id:'rem:'+b.id+':'+b.remindAt, kind:'rem', due:d.getTime()<=now+15*60000, b, t:b.title||fcT('task'), sub:(d.getTime()<=now?fcT('remPast'):fcT('remAt'))+hm}); });
     try{ if(typeof wlRemindDue==='function'&&wlRemindDue()) out.push({id:'wl:'+td, kind:'wl', due:true, t:fcT('wlT'), sub:fcT('wlSub')}); }catch(_){}   // «Нагадати записати» Гаманця (03.12.2026)
-    const hint=fcHint(); if(hint){ hint.due=true; try{ hint.t=FLOW_PETS[petCur()].name; }catch(_){ hint.t=''; } out.push(hint); }
+    const hint=fcHint(); if(hint){ hint.due=true; try{ hint.t=petT(petCur(),'name'); }catch(_){ hint.t=''; } out.push(hint); }
     return out;
   }
   // побачене — лише на цьому пристрої (localStorage 'focus_seen'), у хмару не йде
@@ -208,7 +208,7 @@
   /* ── шторка ── */
   function fcMate(running){
     try{ const id=petCur(), p=FLOW_PETS[id]; if(!p) return '';
-      return `<div class="fc-mate"><span class="fc-mate-av">${petSVG(id,40)}</span><span>${esc(p.name)}${running?fcT('mateRun'):fcT('mate')}</span></div>`;
+      return `<div class="fc-mate"><span class="fc-mate-av">${petSVG(id,40)}</span><span>${esc(petT(id,'name'))}${running?fcT('mateRun'):fcT('mate')}</span></div>`;
     }catch(_){ return ''; }
   }
   function fcFeedHTML(items){

@@ -54,6 +54,9 @@
      бачить Спарка, доки сам не вибере звірка; повернути героїв — перемкнути прапорці. */
   const PETS_LEGACY_HIDDEN=false;
   const PETS_HEROES_HIDDEN=true;
+  // назва, вид, характер і репліка улюбленця за мовою (імена в промптах моделі лишаються як є)
+  function petT(id,fld){ const q=FLOW_PETS[id]; if(!q) return ''; const k='petc.'+({name:'n',kind:'k',vibe:'v',line:'l'})[fld]+'.'+id; return i18n.has(k)?i18n.t(k):(q[fld]||''); }
+  window.petT=petT;
   function petShown(id){ const q=FLOW_PETS[id]; return !!q && id!=='dev' && (q.hero ? !PETS_HEROES_HIDDEN : !PETS_LEGACY_HIDDEN); }
   function petCur(){ try{ if(aiDevOn()) return 'dev';   // Нокс — лише у dev-режимі власника, не за голим прапорцем
      const p=localStorage.getItem('ai_pet');
@@ -135,7 +138,7 @@
     const cards=Object.keys(FLOW_PETS).filter(petShown).map(id=>{ const q=FLOW_PETS[id];
       return `<div class="pet-card${id===petCur()?' on':''}" data-pet="${id}" style="--pc:${q.glow};border-color:${id===petCur()?q.glow:'var(--line)'}">
         <div style="display:flex;justify-content:center">${petSVG(id,56)}</div>
-        <b>${q.name}</b><small>${q.kind}</small><span class="pv" style="color:${q.glow}">${q.vibe}</span></div>`; }).join('');
+        <b>${petT(id,'name')}</b><small>${petT(id,'kind')}</small><span class="pv" style="color:${q.glow}">${petT(id,'vibe')}</span></div>`; }).join('');
     const en=(typeof flowLang==='function'&&flowLang()==='en'); let own=aiNameOwn();   // що було при відкритті: пишемо лише те, що людина справді змінила (рецензія даних 09.12 — інакше порожнє поле затирало імʼя, що тим часом прийшло з хмари)
     ov.innerHTML=`<div class="ai-sheet"><h3>🐾 ${en?'AI Core look':'Образ AI Core'}</h3>
       <div class="sub">${en?'The character changes the tone — the mind stays the same.':'Характер міняє тон — сам розум той самий.'}</div>
