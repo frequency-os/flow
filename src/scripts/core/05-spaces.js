@@ -301,6 +301,9 @@
           <span class="mr-seg" id="stgLangSeg">
             <button data-l="uk" class="${lang==='uk'?'on':''}">UA</button>
             <button data-l="en" class="${lang==='en'?'on':''}">EN</button></span></div>`:''}
+        ${window.scsTxt?`<div class="mr-row" data-pref="start">${stgIco('mode','violet')}
+          <span class="mr-tx"><b>${window.scsTxt('title')}</b><small>${window.scsTxt('sub')}</small></span>
+          ${seg('scstart',[['ai','AI Core'],['home',window.scsTxt('home')]],(window.Core.prefs.get('start')||{}).value)}</div>`:''}
         <div class="mr-row" data-pref="game">${stgIco('mode','slate')}
           <span class="mr-tx"><b>${i18n.t('set.game')}</b><small>${um==='lite'?i18n.t('set.gameHidden'):i18n.t('set.gameShown')}</small></span>
           ${seg('uimode',[['pro',i18n.t('set.show')],['lite',i18n.t('set.hide')]],um)}</div>
@@ -333,6 +336,7 @@
       if(l==='uk' && lang==='en'){ try{ plToast(i18n.t('set.langToUk')); }catch(_){} }
       renderSettingsCard();
     });
+    host.querySelectorAll('[data-scstart]').forEach(b=>b.onclick=()=>{ try{ window.Core.prefs.set('start',b.dataset.scstart); }catch(e){ console.error('start pref',e); } renderSettingsCard(); });
     host.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
       const s=THEME_SETS[themeSetOf(theme)];
       const want=b.dataset.tm==='dark';

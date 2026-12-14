@@ -210,6 +210,12 @@
     return `<details class="scs-in"${scsInOpen?' open':''}><summary><b>${esc(scsT('Сьогодні','Today'))}</b><span>${d.spent>0?esc(scsFmt(d.spent)):''}</span></summary>${scsRowsHTML()}</details>`;
   };
 
+  // тексти рядка «Відкривати застосунок у» в «Ще → Вигляд» (05-spaces.js); налаштування — Core.prefs 'start' (57-core.js)
+  window.scsTxt=k=>({
+    title:scsT('Відкривати застосунок у','Open the app in'),
+    sub:scsT('лише цей пристрій','this device only'),
+    home:scsT('Огляд','Home')
+  })[k]||'';
   /* ── кліки: одна делегація на документ (картки й панель перемальовуються) ── */
   document.addEventListener('click',e=>{
     const t=e.target.closest&&e.target.closest('[data-scs-start],[data-scs-wallet],[data-scs-plan],[data-scs-signin],[data-scs-hide-sign]');

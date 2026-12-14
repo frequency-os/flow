@@ -143,6 +143,12 @@
         get:()=> (window.flowLang&&window.flowLang())||'uk',
         label:v=> v==='en'?'English':'Українська',
         set:v=>{ if(v!=='uk'&&v!=='en') return false; window.flowSetLang(v); return true; } },
+      /* 14.12.2026: з якого екрана відкривається застосунок. Лише цей пристрій (сирий sc_start, у хмару не їде): 'home' — Огляд, інакше — AI Core
+         (82-start-core.js). Вкладка Огляду «при запуску» (hometab_start) сильніша: якщо вона обрана, стартує Огляд незалежно від цього. */
+      { id:'start', title:'Відкривати застосунок у', sec:'look', sync:false, kw:['старт','запуск','відкривати','початковий екран','огляд','ai core','головний екран','start','launch','home'],
+        get:()=>{ try{ return localStorage.getItem('sc_start')==='home'?'home':'ai'; }catch(_){ return 'ai'; } },
+        label:v=> v==='home'?'Огляд':'AI Core',
+        set:v=>{ if(v!=='ai'&&v!=='home') return false; try{ if(v==='home') localStorage.setItem('sc_start','home'); else localStorage.removeItem('sc_start'); }catch(_){ return false; } return true; } },
       /* 02.12.2026: три налаштування зі шторки «Твій напарник» і шапки Флоу. Синк — prefCatchup
          у 14-react.js / 15-flow-spot.js; set() кличе ті самі функції, що й кнопки. */
       { id:'fx', title:'Ефекти дій', sec:'pet', sync:true, kw:['ефекти','анімація','реакції','емодзі','вібрація','effects'],
