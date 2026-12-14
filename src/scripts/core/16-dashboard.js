@@ -1486,7 +1486,7 @@
       <div class="fmenu-grip"></div>
       <div class="fmenu-title">${i18n.t('fmn.iconPick')} · ${esc(f.name)}</div>
       <div class="fic-grid">
-        ${ICON_ALL.map(([id,nm])=>`<button class="fic-opt ${cur===id?'on':''}" data-fic="${id}" title="${nm}" aria-label="${nm}" style="--c:${safeColor(f.c,'var(--accent)')}">
+        ${ICON_ALL.map(([id,nm])=>`<button class="fic-opt ${cur===id?'on':''}" data-fic="${id}" title="${i18n.t('icon.'+id)}" aria-label="${i18n.t('icon.'+id)}" style="--c:${safeColor(f.c,'var(--accent)')}">
           <svg class="ico" aria-hidden="true"><use href="#${id}"/></svg></button>`).join('')}
       </div>
       <button class="fmi" data-ficauto="1">↺ ${i18n.t('fmn.byEmoji')}${f.emoji?' ('+esc(f.emoji)+')':''}</button>

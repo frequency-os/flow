@@ -42,7 +42,7 @@
     if(!near) return '';
     const g=near.g, rest=Math.max(0,pzPrice(g)-pzSaved(g)), left=near.left;
     const parts=[rest?pzK(rest,g):'', left?(left+' '+pluralUk(left,'рівень','рівні','рівнів')):''].filter(Boolean);
-    return `<button class="pz-strip" data-pzjar="${esc(g.id)}"><span class="pz-strip-em">${pzEmoji(g)}</span><span><b>До «${esc(g.reward.t)}» — ${esc(parts.join(' і '))}</b><small>${esc(g.name||'Місія')}</small></span><i>›</i></button>`;
+    return `<button class="pz-strip" data-pzjar="${esc(g.id)}"><span class="pz-strip-em">${pzEmoji(g)}</span><span><b>До «${esc(g.reward.t)}» — ${esc(parts.join(' і '))}</b><small>${esc(g.name||i18n.t('prz.mission'))}</small></span><i>›</i></button>`;
   }
   function pzBind(c){
     c.querySelectorAll('[data-pzopen]').forEach(b=>b.onclick=()=>pzScreen());
@@ -83,8 +83,8 @@
   // новий приз = місія без призу → редактор місії (блок «Приз» там)
   function pzNewPrize(){
     const ms=(goalsData.goals||[]).filter(g=>g&&g.id&&jnStatus(g)!=='archive'&&!(g.reward&&String(g.reward.t||'').trim()));
-    if(!ms.length){ actionSheet({title:'Усі місії вже мають приз', sub:'Створи нову ціль у «Моїх цілях» — і додай їй приз у редакторі.', items:[{ic:'target', label:'Зрозуміло', onClick:()=>{}}]}); return; }
-    actionSheet({title:'До якої місії приз?', sub:'Приз додається в редакторі місії', items:ms.map(g=>({ic:'target', label:(g.emoji?String(g.emoji)+' ':'')+(g.name||'Місія'), onClick:()=>{ const s=document.querySelector('.pz-scr'); if(s) s.remove(); jnEditor(g); }}))});
+    if(!ms.length){ actionSheet({title:i18n.t('prz.allHave'), sub:i18n.t('prz.allHaveSub'), items:[{ic:'target', label:i18n.t('common.gotIt'), onClick:()=>{}}]}); return; }
+    actionSheet({title:i18n.t('prz.which'), sub:i18n.t('prz.whichSub'), items:ms.map(g=>({ic:'target', label:(g.emoji?String(g.emoji)+' ':'')+(g.name||i18n.t('prz.mission')), onClick:()=>{ const s=document.querySelector('.pz-scr'); if(s) s.remove(); jnEditor(g); }}))});
   }
 
   // ── Баночка: відкласти / повернути / забрати ──
@@ -94,7 +94,7 @@
     items.push({ic:'plus', label:'Відкласти', sub:pr>sv?'бракує '+pzK(pr-sv,g):'уже зібрано', primary:!rd, onClick:()=>pzAmountSheet(g,'in',after)});
     if(sv>0) items.push({ic:'refresh', label:'Повернути в Гаманець', sub:'зі скарбнички '+pzK(sv,g), onClick:()=>pzAmountSheet(g,'back',after)});
     items.push({ic:'edit', label:'Змінити приз', sub:'назва, ціна, умова — у редакторі місії', onClick:()=>{ const s=document.querySelector('.pz-scr'); if(s) s.remove(); jnEditor(g); }});
-    actionSheet({title:(g.reward.emoji?String(g.reward.emoji)+' ':'')+g.reward.t, sub:pzK(sv,g)+' з '+pzK(pr,g)+' · '+pzCond(g)+' · '+(g.name||'Місія'), items});
+    actionSheet({title:(g.reward.emoji?String(g.reward.emoji)+' ':'')+g.reward.t, sub:pzK(sv,g)+' з '+pzK(pr,g)+' · '+pzCond(g)+' · '+(g.name||i18n.t('prz.mission')), items});
   }
   function pzAmountSheet(g,mode,after){
     const sv=pzSaved(g), pr=pzPrice(g); let free=0; try{ free=curFree(pzCur(g)); }catch(_){}
@@ -156,7 +156,7 @@
     ov.style.setProperty('--c','#f0b429');
     ov.innerHTML=`<div class="jn-cel-in"><span class="jn-conf" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
       <span class="jn-cel-ok">${pzEmoji(g)}</span><b>Приз твій!</b>
-      <p>${esc(g.name||'Місія')} — умову виконано. Скарбничка «${esc(g.reward.t)}» — ${pzK(sv,g)}. Гроші повернуться на рахунок, щоб ти витратив їх саме на це.</p>
+      <p>${esc(g.name||i18n.t('prz.mission'))} — умову виконано. Скарбничка «${esc(g.reward.t)}» — ${pzK(sv,g)}. Гроші повернуться на рахунок, щоб ти витратив їх саме на це.</p>
       <span class="jn-cel-chips"><span>🏅 Приз отримано</span></span>
       <button class="jn-cel-go" data-pzclaim>Забрати ${pzK(sv,g)}</button><button class="jn-cel-undo" data-pzlater>Не зараз</button></div>`;
     document.body.appendChild(ov);

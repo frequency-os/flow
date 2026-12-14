@@ -59,10 +59,10 @@
   // проста заміна нативного alert (ламається в деяких WebView)
   function flowAlert(msg, title){
     actionSheet({
-      title:title||'Повідомлення',
+      title:title||i18n.t('common.notice'),
       sub:String(msg==null?'':msg),
       items:[],
-      cancel:'Зрозуміло'
+      cancel:i18n.t('common.gotIt')
     });
   }
 
