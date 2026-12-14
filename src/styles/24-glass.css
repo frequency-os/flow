@@ -352,3 +352,16 @@ html.t-flat .yp-pop-row[aria-checked="true"] .yp-sw::after,
 html.t-flat .sfp-sw.on i{background:var(--on-accent,#fff);}
 /* галочка вибраної папки намальована рамкою */
 html.t-flat .fgs-row.on .fgm-chk::after{border-color:var(--on-accent,#fff);}
+
+/* ── Колір акценту на вибір (14.12.2026) ─────────────────────────────────────
+   Типово нічого з цього не діє: акцент лишається без кольору (інверсія 13.12).
+   Атрибут data-accent на <html> ставить 05-spaces.js, коли людина вибрала колір у
+   «Налаштування → Вигляд». Кожен колір має дві версії — темнішу для білої теми
+   (білі літери на заливці) і світлішу для чорної (чорні літери): так і заливка з
+   написом, і кольоровий напис на тлі теми тримають контраст не менше 4,5:1.
+   Червоного й зеленого тут навмисно нема: вони означають борг і «виконано». */
+html.t-flat[data-theme="fq-light"]{--acc-blue:#0b62d6;--acc-violet:#5b54e0;--acc-amber:#a34a07;--acc-on:#ffffff;}
+html.t-flat[data-theme="fq-dark"]{--acc-blue:#5aa9ff;--acc-violet:#a39bff;--acc-amber:#ffb340;--acc-on:#000000;}
+html.t-flat[data-theme][data-accent="blue"]{--accent:var(--acc-blue);--accent-fill:var(--acc-blue);--on-accent:var(--acc-on);}
+html.t-flat[data-theme][data-accent="violet"]{--accent:var(--acc-violet);--accent-fill:var(--acc-violet);--on-accent:var(--acc-on);}
+html.t-flat[data-theme][data-accent="amber"]{--accent:var(--acc-amber);--accent-fill:var(--acc-amber);--on-accent:var(--acc-on);}

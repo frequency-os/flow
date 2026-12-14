@@ -127,6 +127,11 @@
         get:()=> (window.flowThemeIsDark&&window.flowThemeIsDark()) ? 'dark' : 'light',
         label:v=> v==='dark'?'Темна':'Світла',
         set:v=>{ if(v!=='dark'&&v!=='light') return false; window.flowThemeSetDark(v==='dark'); return true; } },
+      /* 14.12.2026: колір акценту. Лише цей пристрій (сирий fq_accent, у хмару не їде); '' — без кольору (інверсія 13.12, типово). */
+      { id:'accent', title:'Колір акценту', sec:'look', sync:false, kw:['колір','акцент','кольори','синій','фіолетовий','бурштиновий','без кольору','color','accent','blue','violet','amber'],
+        get:()=> (window.flowAccent&&window.flowAccent())||'',
+        label:v=> ({blue:'Синій', violet:'Фіолетовий', amber:'Бурштиновий'})[v]||'Без кольору',
+        set:v=>{ if(typeof v!=='string'||typeof window.flowAccentSet!=='function') return false; return window.flowAccentSet(v); } },
       { id:'game', title:'Гра', sec:'look', sync:true, kw:['гра','герой','режим','lite','pro','сховати гру'],
         get:()=> window.uiMode==='lite' ? 'lite' : 'pro',
         label:v=> v==='lite'?'Сховано':'На виду',

@@ -293,6 +293,9 @@
         <div class="mr-row" data-pref="theme">${stgIco('theme','violet')}
           <span class="mr-tx"><b>${i18n.t('set.theme')}</b><small>${dark?i18n.t('set.themeDark'):i18n.t('set.themeLight')}</small></span>
           ${seg('tm',[['light',i18n.t('set.themeLight')],['dark',i18n.t('set.themeDark')]],dark?'dark':'light')}</div>
+        <div class="mr-row" data-pref="accent">${stgIco('palette','pink')}
+          <span class="mr-tx"><b>${i18n.t('set.accent')}</b><small>${i18n.t('set.accentSub')}</small></span>
+          <span class="mr-accs" role="group" aria-label="${i18n.t('set.accent')}">${ACCENTS.map(a=>`<button class="mr-acc${a===accent?' on':''}" data-accentpick="${a}" aria-pressed="${a===accent}" aria-label="${i18n.t('acc.'+(a||'none'))}" title="${i18n.t('acc.'+(a||'none'))}"><i></i></button>`).join('')}</span></div>
         ${Object.keys(THEME_SETS).length>1?`<div class="mr-row">${stgIco('palette','pink')}
           <span class="mr-tx"><b>${i18n.t('set.style')}</b><small>${THEME_SETS[set].name}</small></span>
           <span class="mr-sws" id="stgThemeSetSeg">${swatches}</span></div>`:''}
@@ -343,6 +346,7 @@
       if(want!==themeIsDark(theme)) setTheme(want ? s.dark : s.light);
     });
     host.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>setThemeSet(b.dataset.ts));
+    host.querySelectorAll('[data-accentpick]').forEach(b=>b.onclick=()=>{ try{ window.Core.prefs.set('accent',b.dataset.accentpick); }catch(e){ console.error('accent pref',e); } renderSettingsCard(); });
     host.querySelectorAll('[data-uimode]').forEach(b=>b.onclick=()=>{
       (window.setUiMode||function(){})(b.dataset.uimode);
       renderSettingsCard();
@@ -497,8 +501,32 @@
   /* Стара одноразова міграція theme_flat_default_v1 (01.09.2026: класика → desk)
      прибрана 28.11.2026: THEME_LEGACY вище читає будь-яке старе ім'я як нове,
      без запису в сховище. */
+  /* Колір акценту на вибір (14.12.2026). Типово — без кольору: інверсія, рішення 13.12 лишається в силі.
+     Людина може взяти один із трьох кольорів у «Налаштування → Вигляд». Лише цей пристрій: сирий ключ
+     fq_accent, у хмару не їде і в FLOW_KEYS його нема (як sc_start) — тож синку й міграцій це не торкається.
+     Самі кольори — у 24-glass.css (html[data-accent]); тут лише вмикається атрибут. */
+  const ACCENTS=['','blue','violet','amber'];
+  let accent='';
+  try{ const a=localStorage.getItem('fq_accent')||''; if(ACCENTS.indexOf(a)>0) accent=a; }catch(_){}
+  function applyAccent(){
+    const r=document.documentElement;
+    if(accent) r.setAttribute('data-accent',accent); else r.removeAttribute('data-accent');
+  }
+  function setAccent(a){
+    a=a||'';
+    if(ACCENTS.indexOf(a)<0) return false;
+    if(a===accent) return true;
+    accent=a;
+    try{ if(a) localStorage.setItem('fq_accent',a); else localStorage.removeItem('fq_accent'); }catch(_){}
+    applyAccent();
+    try{ if(typeof renderSettingsCard==='function') renderSettingsCard(); }catch(_){}
+    try{ window.platform.haptic('light'); }catch(_){}
+    return true;
+  }
+  try{ window.flowAccent=()=>accent; window.flowAccentSet=setAccent; }catch(_){}
   function applyTheme(){
     const r=document.documentElement;
+    applyAccent();
     // 'dark' — тема за замовчуванням, вона живе на голому :root без атрибута
     if(theme==='dark') r.removeAttribute('data-theme');
     else r.setAttribute('data-theme',theme);

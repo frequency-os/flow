@@ -108,6 +108,17 @@
 #scr-more .mr-sw{width:28px;height:28px;border-radius:9px;padding:0;cursor:pointer;border:2px solid transparent;
   background:linear-gradient(135deg,var(--a) 52%,var(--b) 52%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
 #scr-more .mr-sw.on{border-color:var(--accent);}
+/* колір акценту (14.12.2026): кружки 26 px у клітинках 36×44 — палець влучає, вигляд легкий.
+   «Без кольору» — навпіл колір тексту й фону теми (це і є інверсія). */
+#scr-more .mr-accs{display:flex;flex:none;margin-right:-5px;}
+#scr-more .mr-acc{width:36px;height:var(--tap,44px);padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;}
+#scr-more .mr-acc i{display:block;width:26px;height:26px;border-radius:999px;background:var(--sw);box-shadow:inset 0 0 0 1px var(--hair-2,rgba(127,127,127,.3));}
+#scr-more .mr-acc[data-accentpick=""] i{background:linear-gradient(135deg,var(--text) 50%,var(--bg) 50%);}
+#scr-more .mr-acc[data-accentpick="blue"]{--sw:var(--acc-blue);}
+#scr-more .mr-acc[data-accentpick="violet"]{--sw:var(--acc-violet);}
+#scr-more .mr-acc[data-accentpick="amber"]{--sw:var(--acc-amber);}
+#scr-more .mr-acc.on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text);}
+#scr-more .mr-acc:focus-visible{outline:2px solid var(--text);outline-offset:-4px;border-radius:12px;}
 
 /* перемикач */
 #scr-more .mr-tg{width:44px;height:26px;border-radius:99px;border:0;padding:0;flex:none;cursor:pointer;position:relative;
