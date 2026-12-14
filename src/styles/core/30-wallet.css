@@ -110,9 +110,9 @@
   /* .jn-f має display:flex — без цього [hidden] (місія / конверт для іншої валюти) не ховався */
   .jn-ed .jn-f[hidden]{display:none;}
   /* «З чого почнемо?» — порожній Гаманець */
-  .wl-start{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,color-mix(in srgb,#7f8cff 16%,var(--card)),var(--card));border:1px solid var(--line);}
+  .wl-start{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:20px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);}   /* 14.12.2026 (аудит): лавандовий відтінок прибрано — пастель відхилено 05.12, акцент знято 13.12 */
   .wl-start>b{font-size:17px;font-weight:800;color:var(--text);} .wl-start>small{font-size:13px;color:var(--muted);margin-bottom:4px;}
-  .wl-start button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);}
+  .wl-start button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);}
   .wl-start button>span:first-child{font-size:22px;} .wl-start button>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:1px;}
   .wl-start button b{font-size:15px;font-weight:800;color:var(--text);} .wl-start button small{font-size:12px;color:var(--muted);} .wl-start button i{font-style:normal;color:var(--muted);font-size:18px;}
   .wl-start-ok{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:14px;font-size:14px;font-weight:700;color:#34c77b;background:color-mix(in srgb,#34c77b 12%,transparent);}
@@ -121,7 +121,7 @@
   .fs-li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:12px;opacity:.6;}
   .fs-li>span:first-child{width:24px;text-align:center;font-size:18px;} .fs-li>span:last-child{display:flex;flex-direction:column;}
   .fs-li b{font-size:14px;font-weight:800;color:var(--text);} .fs-li small{font-size:12px;color:var(--muted);}
-  .fs-li.on{opacity:1;background:var(--card);border:1px solid var(--line);} .fs-li.ok{opacity:.85;} .fs-li.ok>span:first-child{color:#34c77b;font-weight:800;}
+  .fs-li.on{opacity:1;background:var(--bg);border:1px solid var(--line);} .fs-li.ok{opacity:.85;} .fs-li.ok>span:first-child{color:#34c77b;font-weight:800;}
   .wl-start .fs-go{all:unset;cursor:pointer;box-sizing:border-box;min-height:48px;display:grid;justify-content:center;place-items:center;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);font-size:15px;font-weight:800;}
   .fs-dots{display:flex;gap:6px;margin:-4px 0 10px;} .fs-dots i{flex:1;height:5px;border-radius:5px;background:var(--line);}
   .fs-dots i.ok{background:#34c77b;} .fs-dots i.on{background:var(--accent);}

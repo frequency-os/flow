@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 134 |
-| Рядків JS | 59641 |
+| Рядків JS | 59701 |
 | Файлів CSS | 64 |
-| Рядків CSS | 12925 |
-| Сутностей верхнього рівня | 4452 |
+| Рядків CSS | 12974 |
+| Сутностей верхнього рівня | 4456 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -123,7 +123,7 @@
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
-| `src/scripts/page-editor/04-table.js` | 344 | 37 |
+| `src/scripts/page-editor/04-table.js` | 404 | 41 |
 | `src/scripts/page-editor/05-fold.js` | 66 | 8 |
 | `src/scripts/page-editor/08-w-projects-hub.js` | 867 | 48 |
 | `src/scripts/page-editor/08b-rich-text.js` | 618 | 102 |
@@ -180,7 +180,7 @@
 | `src/styles/core/02-page-editor.css` | 1372 | 8 |
 | `src/styles/core/03-folders-projects.css` | 545 | 0 |
 | `src/styles/core/04-menus.css` | 102 | 0 |
-| `src/styles/core/05-values-wishes.css` | 187 | 0 |
+| `src/styles/core/05-values-wishes.css` | 189 | 0 |
 | `src/styles/core/06-goals.css` | 110 | 0 |
 | `src/styles/core/07-finance.css` | 515 | 0 |
 | `src/styles/core/08-work.css` | 255 | 0 |
@@ -223,7 +223,7 @@
 | `src/styles/core/52-ai-talk.css` | 46 | 0 |
 | `src/styles/core/53-voice-capsule.css` | 42 | 0 |
 | `src/styles/core/54-ds-block.css` | 124 | 1 |
-| `src/styles/core/54-timeline.css` | 70 | 0 |
+| `src/styles/core/54-timeline.css` | 117 | 0 |
 | `src/styles/core/55-start-core.css` | 57 | 0 |
 | `src/styles/core/56-ai-chat-ux.css` | 19 | 0 |
 | `src/styles/core/56-ai-dense.css` | 79 | 0 |
@@ -4517,7 +4517,7 @@
 | `cdFmt` | функція | `src/scripts/page-editor/03-premium-pack.js:1238` |
 | `cdHTML` | функція | `src/scripts/page-editor/03-premium-pack.js:1243` |
 
-### `src/scripts/page-editor/04-table.js` — 37 сутностей
+### `src/scripts/page-editor/04-table.js` — 41 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4546,18 +4546,22 @@
 | `tbHTML` | функція | `src/scripts/page-editor/04-table.js:89` |
 | `tbTitleCol` | функція | `src/scripts/page-editor/04-table.js:130` |
 | `tbBoardHTML` | функція | `src/scripts/page-editor/04-table.js:131` |
-| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:148` |
-| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:160` |
-| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:161` |
-| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:163` |
-| `tbRowReal` | функція | `src/scripts/page-editor/04-table.js:168` |
-| `tbLinked` | функція | `src/scripts/page-editor/04-table.js:169` |
-| `tbFollow` | функція | `src/scripts/page-editor/04-table.js:171` |
-| `tbToast` | функція | `src/scripts/page-editor/04-table.js:172` |
-| `tbCore` | функція | `src/scripts/page-editor/04-table.js:173` |
-| `tbTimeSheet` | функція | `src/scripts/page-editor/04-table.js:266` |
-| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:293` |
-| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:322` |
+| `tbCalOpen` | значення | `src/scripts/page-editor/04-table.js:155` |
+| `tbT` | функція | `src/scripts/page-editor/04-table.js:156` |
+| `tbCalDayData` | функція | `src/scripts/page-editor/04-table.js:157` |
+| `tbCalHTML` | функція | `src/scripts/page-editor/04-table.js:170` |
+| `tbCalDayHTML` | функція | `src/scripts/page-editor/04-table.js:190` |
+| `tbLoc` | функція | `src/scripts/page-editor/04-table.js:212` |
+| `tbCellObj` | функція | `src/scripts/page-editor/04-table.js:213` |
+| `tbSetUndo` | функція | `src/scripts/page-editor/04-table.js:215` |
+| `tbRowReal` | функція | `src/scripts/page-editor/04-table.js:220` |
+| `tbLinked` | функція | `src/scripts/page-editor/04-table.js:221` |
+| `tbFollow` | функція | `src/scripts/page-editor/04-table.js:223` |
+| `tbToast` | функція | `src/scripts/page-editor/04-table.js:224` |
+| `tbCore` | функція | `src/scripts/page-editor/04-table.js:225` |
+| `tbTimeSheet` | функція | `src/scripts/page-editor/04-table.js:326` |
+| `tbColSheet` | функція | `src/scripts/page-editor/04-table.js:353` |
+| `tbCfgSheet` | функція | `src/scripts/page-editor/04-table.js:382` |
 
 ### `src/scripts/page-editor/05-fold.js` — 8 сутностей
 

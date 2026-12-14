@@ -1663,7 +1663,7 @@
           <div class="big">✨</div>
           Поки порожньо. Додай перше фото — місце, людину, річ, стан, до якого хочеш прийти.
           <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-            <button class="v-btn" id="wishFirst" style="background:var(--val);max-width:180px">＋ Фото</button>
+            <button class="v-btn" id="wishFirst" style="max-width:180px">＋ Фото</button>
             <button class="v-btn ghost" id="wishFirstVid" style="max-width:180px">▶ Відео</button>
           </div>
         </div>`;

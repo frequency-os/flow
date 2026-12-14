@@ -1,6 +1,8 @@
   /* ===== Кнопка .v-btn (лишилась від екрана «Цінності», прибраного 10.10.2026; нею користується Карта бажань) ===== */
   .v-btn{width:100%;border:none;border-radius:13px;padding:14px;font-family:inherit;font-size:14px;font-weight:800;
-    cursor:pointer;background:var(--val);color:#fff;margin-top:6px;transition:filter .15s;}
+    cursor:pointer;background:var(--accent-fill,var(--val));color:var(--on-accent,#fff);margin-top:6px;transition:filter .15s;}
+  /* 14.12.2026 (аудит): головна кнопка — інверсія, як вирішено 13.12 (чорна у світлій темі, біла в темній), а не синій --val.
+     Літери беремо з --on-accent: з білими (#fff) на білій заливці темної теми напис зникав би. */
   .v-btn:hover{filter:brightness(1.08);}
   .v-btn.ghost{background:var(--bg-2);color:var(--text);border:1px solid var(--line);}
 
