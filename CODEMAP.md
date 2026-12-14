@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 133 |
-| Рядків JS | 59309 |
+| Файлів JS | 134 |
+| Рядків JS | 59409 |
 | Файлів CSS | 64 |
 | Рядків CSS | 12923 |
-| Сутностей верхнього рівня | 4447 |
+| Сутностей верхнього рівня | 4465 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -142,6 +142,7 @@
 | `tools/make-icon.js` | 40 | 5 |
 | `tools/mcp-blocks.mjs` | 143 | 16 |
 | `tools/scriptcheck.js` | 98 | 12 |
+| `tools/shots.js` | 100 | 18 |
 | `tools/smoke.js` | 103 | 5 |
 | `tools/sync-fake-cloud.js` | 301 | 36 |
 | `tools/test-capacity.mjs` | 62 | 16 |
@@ -4903,6 +4904,29 @@
 | `ctx` | значення | `tools/scriptcheck.js:60` |
 | `blocks` | значення | `tools/scriptcheck.js:66` |
 | `bad` | значення | `tools/scriptcheck.js:67` |
+
+### `tools/shots.js` — 18 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `path` | значення | `tools/shots.js:12` |
+| `args` | значення | `tools/shots.js:14` |
+| `quick` | значення | `tools/shots.js:15` |
+| `outI` | значення | `tools/shots.js:16` |
+| `target` | функція | `tools/shots.js:17` |
+| `stamp` | функція | `tools/shots.js:18` |
+| `out` | значення | `tools/shots.js:20` |
+| `SCREENS` | масив | `tools/shots.js:23` |
+| `RUNS` | значення | `tools/shots.js:27` |
+| `sleep` | функція | `tools/shots.js:31` |
+| `METRICS` | функція | `tools/shots.js:35` |
+| `vis` | функція | `tools/shots.js:36` |
+| `cls` | функція | `tools/shots.js:38` |
+| `small` | масив | `tools/shots.js:39` |
+| `r` | значення | `tools/shots.js:41` |
+| `hit` | функція | `tools/shots.js:42` |
+| `up` | значення | `tools/shots.js:45` |
+| `zoom` | масив | `tools/shots.js:48` |
 
 ### `tools/smoke.js` — 5 сутностей
 

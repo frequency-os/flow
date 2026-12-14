@@ -13,3 +13,5 @@ original/
 .claude/worktrees/
 # особисті налаштування Claude Code на цьому Mac (стиль, дозволи) — не для репо
 .claude/settings.local.json
+# знімки екранів від npm run shots — «було → стало», живуть локально
+work/shots-*/

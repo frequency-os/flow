@@ -14,6 +14,7 @@
     "build:ios": "python3 tools/build.py --ios && ./tools/check-ios.sh",
     "check": "./tools/check.sh",
     "smoke": "./tools/smoke.sh",
+    "shots": "./tools/shots.sh",
     "test:migrations": "./tools/test-migrations.sh",
     "test:rls": "node tools/test-rls.mjs",
     "test:month": "./tools/test-month.sh",
