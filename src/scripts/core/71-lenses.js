@@ -15,7 +15,7 @@
   (function(){
     let tdManual=null;                       // вибір людини в цій сесії: 'day' | 'res' | 'plan'
     let tdOpen=false;                        // у розмові Флоу: смужку розгорнуто (лише пам'ять сесії)
-    const TD_NAMES={day:'Мій день', res:'Мій баланс', plan:'Мій курс'};
+    const tdName=k=>i18n.t('lens.nm.'+k);   // «Мій день / Мій баланс / Мій курс» за мовою
     const TD_DAYS=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
     const TD_MON=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 
@@ -23,9 +23,9 @@
     function tdHM(h){ h=+h||0; const H=Math.floor(h), M=Math.round((h-H)*60); return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'); }
     function tdAuto(){
       const h=new Date().getHours();
-      if(h<9) return {lens:'plan', why:'Ранок — звіряємо курс тижня.'};
-      if(h>=21) return {lens:'res', why:'Вечір — час підсумків.'};
-      return {lens:'day', why:'День у розпалі — показую, що далі.'};
+      if(h<9) return {lens:'plan', why:i18n.t('lens.whyMorning')};
+      if(h>=21) return {lens:'res', why:i18n.t('lens.whyEvening')};
+      return {lens:'day', why:i18n.t('lens.whyDay')};
     }
     function tdBlocks(){
       try{ return (typeof jnDayBlocks==='function' ? jnDayBlocks(ymdLocal()) : []).filter(b=>b&&String(b.t||'').trim()); }
@@ -35,9 +35,9 @@
     function tdIsland(blocks){
       const now=tdNowH();
       const cur=blocks.find(b=>!b.done && +b.h<=now && (+b.endH||+b.h+1)>now);
-      if(cur) return {t:cur.t, right:'іде · до '+tdHM(+cur.endH||+cur.h+1), live:true};
+      if(cur) return {t:cur.t, right:i18n.t('lens.live',{t:tdHM(+cur.endH||+cur.h+1)}), live:true};
       const next=blocks.find(b=>!b.done && +b.h>now && (+b.h-now)*60<=30);
-      if(next) return {t:next.t, right:'через '+Math.max(1,Math.round((+next.h-now)*60))+' хв', live:false};
+      if(next) return {t:next.t, right:i18n.t('lens.in',{n:Math.max(1,Math.round((+next.h-now)*60))}), live:false};
       return null;
     }
     function tdRing(r, pct, col){
@@ -45,7 +45,7 @@
       return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--card-2)" stroke-width="11"/>`+
         `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`;
     }
-    function tdPart(ok, html){ return ok ? html : '<span class="td-wait">звіряється…</span>'; }
+    function tdPart(ok, html){ return ok ? html : '<span class="td-wait">'+i18n.t('lens.sync')+'</span>'; }
 
     function tdDay(s, blocks){
       const now=tdNowH();
@@ -54,10 +54,10 @@
       const back=open.slice(1,2);            // одна картка позаду — її підпис видно повністю
       const stack=main
         ? back.map((b,i)=>`<div class="td-back td-back${back.length-i}"><span>${esc(tdHM(b.h))} · ${esc(b.t)}</span></div>`).join('')+
-          `<div class="td-main"><span class="td-cap">ГОЛОВНЕ ЗАРАЗ · ${esc(tdHM(main.h))}</span><b class="td-big">${esc(main.t)}</b>`+
-          `<button class="td-btn" data-td-go="planner">Відкрити в Планері</button></div>`
-        : `<div class="td-main td-free"><span class="td-cap">НА СЬОГОДНІ</span><b class="td-big">День вільний</b>`+
-          `<button class="td-btn" data-td-go="planner">Спланувати день</button></div>`;
+          `<div class="td-main"><span class="td-cap">${esc(i18n.t('lens.capMain',{t:tdHM(main.h)}))}</span><b class="td-big">${esc(main.t)}</b>`+
+          `<button class="td-btn" data-td-go="planner">${i18n.t('lens.openPlanner')}</button></div>`
+        : `<div class="td-main td-free"><span class="td-cap">${i18n.t('lens.capToday')}</span><b class="td-big">${i18n.t('lens.free')}</b>`+
+          `<button class="td-btn" data-td-go="planner">${i18n.t('lens.planDay')}</button></div>`;
       const rows=blocks.slice(0,5).map(b=>`<div class="td-row${b.done?' done':''}"><span class="td-time">${esc(tdHM(b.h))}</span><span class="td-rt">${esc(b.t)}</span></div>`).join('');
       return `<div class="td-stack${main&&back.length?' has-back':''}">${stack}</div>`+
         (rows?`<div class="td-list">${rows}</div>`:'');
@@ -68,17 +68,17 @@
       const pw=w.blocks?w.done/w.blocks:0, pg=gs?gd/gs:0, pd=d.blocks?d.done/d.blocks:0;
       const net=m.month?m.month.net:0;
       const fm=v=>{ try{ return money(v, m.cur); }catch(_){ return String(Math.round(v)); } };
-      return `<div class="td-rings"><svg viewBox="0 0 120 120" role="img" aria-label="Тиждень ${Math.round(pw*100)}%, цілі ${Math.round(pg*100)}%, сьогодні ${Math.round(pd*100)}%">`+
+      return `<div class="td-rings"><svg viewBox="0 0 120 120" role="img" aria-label="${i18n.t('lens.ringAria',{w:Math.round(pw*100),g:Math.round(pg*100),d:Math.round(pd*100)})}">`+
         tdRing(52,pw,'var(--accent)')+tdRing(38,pg,'var(--hab)')+tdRing(24,pd,'var(--fin)')+`</svg>`+
         `<div class="td-legend">`+
-          `<span><i style="background:var(--accent)"></i>Тиждень <b>${tdPart(w.ready,(w.done||0)+' з '+(w.blocks||0))}</b></span>`+
-          `<span><i style="background:var(--hab)"></i>Цілі <b>${tdPart(g.ready,gs?Math.round(pg*100)+' %':'кроків нема')}</b></span>`+
-          `<span><i style="background:var(--fin)"></i>Сьогодні <b>${tdPart(d.ready,(d.done||0)+' з '+(d.blocks||0))}</b></span>`+
+          `<span><i style="background:var(--accent)"></i>${i18n.t('lens.week')} <b>${tdPart(w.ready,i18n.t('lens.xOfY',{a:w.done||0,b:w.blocks||0}))}</b></span>`+
+          `<span><i style="background:var(--hab)"></i>${i18n.t('aic.goals')} <b>${tdPart(g.ready,gs?Math.round(pg*100)+' %':i18n.t('lens.noSteps'))}</b></span>`+
+          `<span><i style="background:var(--fin)"></i>${i18n.t('lens.today')} <b>${tdPart(d.ready,i18n.t('lens.xOfY',{a:d.done||0,b:d.blocks||0}))}</b></span>`+
         `</div></div>`+
         `<div class="td-list">`+
-          `<div class="td-row"><span class="td-rt">Гроші за місяць</span><b class="${net<0?'neg':''}">${tdPart(m.ready, (net>0?'+':'')+fm(net))}</b></div>`+
-          `<div class="td-row"><span class="td-rt">Щоденник</span><b>${tdPart(di.ready, di.today?'записано сьогодні':'сьогодні без запису')}</b></div>`+
-          `<div class="td-row"><span class="td-rt">Серія днів</span><b>${tdPart(d.ready, (d.streak&&d.streak.s!=null?d.streak.s:(+d.streak||0))+' дн.')}</b></div>`+
+          `<div class="td-row"><span class="td-rt">${i18n.t('lens.money')}</span><b class="${net<0?'neg':''}">${tdPart(m.ready, (net>0?'+':'')+fm(net))}</b></div>`+
+          `<div class="td-row"><span class="td-rt">${i18n.t('nav.diary')}</span><b>${tdPart(di.ready, i18n.t(di.today?'lens.diaryYes':'lens.diaryNo'))}</b></div>`+
+          `<div class="td-row"><span class="td-rt">${i18n.t('lens.streak')}</span><b>${tdPart(d.ready, i18n.t('lens.daysShort',{n:(d.streak&&d.streak.s!=null?d.streak.s:(+d.streak||0))}))}</b></div>`+
         `</div>`;
     }
     function tdPlan(s){
@@ -87,19 +87,20 @@
         const p=x.steps?Math.round(x.done/x.steps*100):0;
         return `<div class="td-goal"><span class="td-rt">${esc(x.name)}</span><span class="td-bar"><i style="width:${p}%"></i></span><b>${x.steps?p+' %':'—'}</b></div>`;
       }).join('');
-      return `<div class="td-week"><div class="td-wl"><span>Тиждень</span><span>${TD_DAYS[new Date().getDay()]}</span></div>`+
+      return `<div class="td-week"><div class="td-wl"><span>${i18n.t('lens.week')}</span><span>${i18n.fmtDate(new Date(),{weekday:'long'})}</span></div>`+
         `<div class="td-wbar"><i style="width:${((wd+1)/7*100).toFixed(1)}%"></i></div></div>`+
-        `<div class="td-list">${g.ready? (goals||'<div class="td-row"><span class="td-rt">Цілей ще нема</span><button class="td-link" data-td-go="goals">Додати</button></div>') : '<div class="td-row"><span class="td-wait">звіряється…</span></div>'}</div>`+
-        `<div class="td-doors"><button class="td-btn2" data-td-go="wishes">Карта бажань</button><button class="td-btn2" data-td-go="diary">Щоденник</button></div>`;
+        `<div class="td-list">${g.ready? (goals||`<div class="td-row"><span class="td-rt">${i18n.t('lens.noGoals')}</span><button class="td-link" data-td-go="goals">${i18n.t('lens.add')}</button></div>`) : `<div class="td-row"><span class="td-wait">${i18n.t('lens.sync')}</span></div>`}</div>`+
+        `<div class="td-doors"><button class="td-btn2" data-td-go="wishes">${i18n.t('nav.wishes')}</button><button class="td-btn2" data-td-go="diary">${i18n.t('nav.diary')}</button></div>`;
     }
 
+    i18n.onChange(()=>{ try{ tdRender(); }catch(_){} });   // мову змінили — лінзу перемальовуємо
     function tdRender(target){
       const host=target||document.querySelector('.td-flow-host');
       if(!host||!window.Core||typeof window.Core.snapshot!=='function') return;
-      host.classList.add('td-lens'); host.setAttribute('aria-label','Сьогодні');
+      host.classList.add('td-lens'); host.setAttribute('aria-label',i18n.t('lens.today'));
       let s={}; try{ s=window.Core.snapshot()||{}; }catch(_){ s={}; }
       const a=tdAuto(), lens=tdManual||a.lens;
-      const why=tdManual ? 'Обрано тобою — система не перебиває.' : a.why;
+      const why=tdManual ? i18n.t('lens.whyManual') : a.why;
       const blocks=tdBlocks(), isl=tdIsland(blocks);
       const d=new Date();
       const seg=(k,l)=>`<button data-td-lens="${k}" class="${lens===k?'on':''}" aria-pressed="${lens===k}">${l}</button>`;
@@ -110,14 +111,14 @@
       if(compact){
         host.innerHTML=
           (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
-          `<div class="td-seg" role="group" aria-label="Лінза — тапни, щоб розгорнути">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`;
+          `<div class="td-seg" role="group" aria-label="${i18n.t('lens.segAriaOpen')}">${seg('day',i18n.t('lens.segDay'))}${seg('res',i18n.t('lens.segRes'))}${seg('plan',i18n.t('lens.segPlan'))}</div>`;
       } else host.innerHTML=
         (isl?`<button class="td-island${isl.live?' live':''}" data-td-go="planner" aria-label="${esc(isl.t+', '+isl.right)}"><i></i><span class="td-it">${esc(isl.t)}</span><span class="td-ir">${esc(isl.right)}</span></button>`:'')+
-        `<div class="td-head"><span class="td-date">${TD_DAYS[d.getDay()]}, ${d.getDate()} ${TD_MON[d.getMonth()]}</span><h2>${TD_NAMES[lens]}</h2></div>`+
-        `<div class="td-seg" role="group" aria-label="Лінза">${seg('day','День')}${seg('res','Баланс')}${seg('plan','Курс')}</div>`+
+        `<div class="td-head"><span class="td-date">${i18n.fmtDate(d,{weekday:'long',day:'numeric',month:'long'})}</span><h2>${tdName(lens)}</h2></div>`+
+        `<div class="td-seg" role="group" aria-label="${i18n.t('lens.segAria')}">${seg('day',i18n.t('lens.segDay'))}${seg('res',i18n.t('lens.segRes'))}${seg('plan',i18n.t('lens.segPlan'))}</div>`+
         `<p class="td-why">${esc(why)}</p>`+
         `<div class="td-body">${body}</div>`+
-        (host.classList.contains('td-compact')?`<button class="td-fold" data-td-fold="1">Згорнути</button>`:'');
+        (host.classList.contains('td-compact')?`<button class="td-fold" data-td-fold="1">${i18n.t('lens.fold')}</button>`:'');
       host.querySelectorAll('[data-td-lens]').forEach(b=>b.onclick=()=>{ tdManual=b.dataset.tdLens; if(host.classList.contains('td-compact')) tdOpen=true; try{ window.platform.haptic('light'); }catch(_){} tdRender(host); });
       host.querySelectorAll('[data-td-fold]').forEach(b=>b.onclick=()=>{ tdOpen=false; tdRender(host); });
       host.querySelectorAll('[data-td-go]').forEach(b=>b.onclick=()=>{
@@ -147,7 +148,7 @@
       const fm=q.match(/^(?:що\s+(?:в|у)|покажи(?:\s+папку)?|відкрий\s+папку)\s+(?:папці\s+)?«?(.+?)»?$/);
       if(fm){
         const key=tdFolderFind(fm[1]);
-        if(key) return {reply:'Ось «'+String(folders[key].name||'')+'».', fcard:key};
+        if(key) return {reply:i18n.t('lens.here',{name:String(folders[key].name||'')}), fcard:key};
       }
       /* «мій день», «що в мене сьогодні», «план на сьогодні», «що далі» → картка дня просто у відповіді
          (05.12.2026). Раніше це відкривало лінзу «День» нагорі, а в довгій розмові верх далеко. */
@@ -167,7 +168,7 @@
       else if(/^((покажи|відкрий)\s+)?(мої\s+)?(плани|цілі|курс)$|^мій курс$/.test(q)) lens='plan';
       if(lens){
         tdManual=lens; tdOpen=true; tdSoon();
-        return {reply:'Відкрив «'+TD_NAMES[lens]+'» нагорі.', top:1};   // top — чат прокрутити до лінзи (15-flow-spot.js)
+        return {reply:i18n.t('lens.opened',{name:tdName(lens)}), top:1};   // top — чат прокрутити до лінзи (15-flow-spot.js)
       }
       /* «що по цілях», «як мої цілі», «прогрес» → картка цілей у чаті (новий вигляд, 05.12.2026).
          Як і картка папки: лише показ. Читає Core.snapshot() тут, на пристрої; у ШІ нічого не йде
@@ -178,7 +179,7 @@
       if(th && window.Core && window.Core.prefs){
         const want=th[3]==='світл'?'light':'dark';
         const r=window.Core.prefs.set('theme', want);
-        return {reply: r&&r.ok ? (want==='light'?'Готово — світла тема.':'Готово — темна тема.') : 'Не вдалося змінити тему.'};
+        return {reply: r&&r.ok ? i18n.t(want==='light'?'lens.themeLight':'lens.themeDark') : i18n.t('lens.themeFail')};
       }
       return null;
     }

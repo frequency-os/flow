@@ -809,7 +809,7 @@ try{
       var aiIn=document.querySelector('#aiScr .ai-in');
       if(aiIn&&!aiIn.querySelector('.fdv-wakebtn')){
         var b=document.createElement('button');
-        b.className='ai-mic fdv-wakebtn'; b.id='fdvWakeAi'; b.title='Тап — виклик голосом · утримання — вибір диктора';
+        b.className='ai-mic fdv-wakebtn'; b.id='fdvWakeAi'; b.title=i18n.t('voice.wakeTitle');
         b.innerHTML=I.voice; b.onclick=function(ev){ ev.stopPropagation(); wakeToggle(); };
         var mic=aiIn.querySelector('#aiMic');
         if(mic) aiIn.insertBefore(b,mic); else aiIn.appendChild(b);
@@ -818,7 +818,7 @@ try{
       var fsIn=document.querySelector('#flowSpot .fs-in');
       if(fsIn&&!fsIn.querySelector('.fdv-wakebtn')){
         var b2=document.createElement('button');
-        b2.className='fs-mic fdv-wakebtn'; b2.id='fdvWakeFs'; b2.title='Тап — виклик голосом · утримання — вибір диктора';
+        b2.className='fs-mic fdv-wakebtn'; b2.id='fdvWakeFs'; b2.title=i18n.t('voice.wakeTitle');
         b2.innerHTML=I.voice; b2.onclick=function(ev){ ev.stopPropagation(); wakeToggle(); };
         var fm=fsIn.querySelector('#fsMic');
         if(fm&&fm.parentNode===fsIn) fsIn.insertBefore(b2,fm); else fsIn.appendChild(b2);
@@ -861,3 +861,6 @@ try{
 
 }catch(e){ console.error('fdVoice init',e); }
 })();
+
+/* мову змінили — підказки кнопок виклику голосом оновлюємо (створюються один раз) */
+document.addEventListener("flowlangchange",function(){ ["fdvWakeAi","fdvWakeFs"].forEach(function(id){ var b=document.getElementById(id); if(b&&window.i18n) b.title=i18n.t("voice.wakeTitle"); }); });
