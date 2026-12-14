@@ -13,7 +13,7 @@
   let diaTab='write';               // активна вкладка: write | view | books
   let diaViewWeek='';               // понеділок тижня, відкритого на вкладці «Огляд»
   let diaCurBook='';                // відкритий зошит ('' — полиця)
-  const DIA_MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+  const DIA_MONTHS=i18n.live([],()=>i18n.months('gen'));   // за мовою, переписується при зміні мови
   const DIA_MOODS=['😞','😕','😐','🙂','🤩'];
   function diaEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function diaPlural(n,a,b,c){ const m10=n%10,m100=n%100; if(m10===1&&m100!==11) return a; if(m10>=2&&m10<=4&&(m100<10||m100>=20)) return b; return c; }

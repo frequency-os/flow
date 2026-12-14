@@ -238,7 +238,7 @@
     }
     return { goals:goals.slice(0,5), envelopes:envs };
   }
-  const DOW_SHORT=['нд','пн','вт','ср','чт','пт','сб'];
+  const DOW_SHORT=i18n.live([],()=>i18n.dows('short',{sunFirst:true,lower:true}));   // за мовою, переписується при зміні мови
   function aiPreview(draft,label){
     const body=document.getElementById('aiBody'), acts=document.getElementById('aiActs');
     if(!body) return;

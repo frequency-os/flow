@@ -99,6 +99,49 @@
       return out;
     }
 
+    // Назви місяців і днів. Українські — наші (іменник/родовий/скорочені — як в інтерфейсі),
+    // англійські дає Intl. months('nom'|'gen'|'short', {lower}), dows('short'|'long', {sunFirst, lower}).
+    const UKM = {
+      nom:['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'],
+      gen:['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'],
+      short:['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру']
+    };
+    const UKD = { short:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], long:['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'] };
+    function months(kind, o){
+      o = o||{};
+      if(lang()==='uk'){
+        let a = UKM[kind==='gen'?'gen':kind==='short'?'short':'nom'].slice();
+        if(kind==='nom' && o.lower) a = a.map(x=>x.toLowerCase());
+        return a;
+      }
+      try{
+        const f = new Intl.DateTimeFormat('en-US',{ month: kind==='short'?'short':'long' });
+        return Array.from({length:12}, (_,i)=>f.format(new Date(2024,i,1)));
+      }catch(_){ return UKM.nom.slice(); }
+    }
+    function dows(kind, o){
+      o = o||{};
+      let a;
+      if(lang()==='uk'){
+        a = (UKD[kind==='long'?'long':'short']).slice();
+        if(o.lower) a = a.map(x=>x.toLowerCase());
+      } else {
+        try{
+          const f = new Intl.DateTimeFormat('en-US',{ weekday: kind==='long'?'long':'short' });
+          a = Array.from({length:7}, (_,i)=>f.format(new Date(2024,0,1+i)));   // 1 січня 2024 — понеділок
+        }catch(_){ a = UKD.short.slice(); }
+      }
+      if(o.sunFirst) a = [a[6]].concat(a.slice(0,6));
+      return a;
+    }
+    // live(arr, build) — масив, який сам переписується при зміні мови (на місці, тож const-посилання лишаються чинними)
+    function live(arr, build){
+      const fill = ()=>{ const v = build(); arr.length = 0; Array.prototype.push.apply(arr, v); };
+      fill();
+      document.addEventListener('flowlangchange', fill);
+      return arr;
+    }
+
     // Мова телефона/браузера: 'uk' або 'en'. Поки лише відповідь на питання —
     // сам вибір мови за нею вмикаємо, коли переклад буде повним (інакше нові
     // користувачі з англійським телефоном побачили б напівпереклад).
@@ -133,7 +176,7 @@
     document.addEventListener('flowlangchange', ()=>apply());
 
     return {
-      add, t, tp, list, lang, systemLang, onChange, apply, weekdays, fmtDate, fmtNum, fmtMoney,
+      add, t, tp, list, months, dows, live, lang, systemLang, onChange, apply, weekdays, fmtDate, fmtNum, fmtMoney,
       has: (key, l)=> !!(LOC[l||lang()] && LOC[l||lang()][key]!==undefined),
       dump: ()=> LOC,
       missing: ()=> Array.from(missing)

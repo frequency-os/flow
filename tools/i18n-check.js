@@ -33,6 +33,11 @@ eq(i18n.systemLang(),'uk','systemLang uk');
 eq(i18n.weekdays('short','uk').join(','),'Пн,Вт,Ср,Чт,Пт,Сб,Нд','дні тижня uk'); eq(i18n.weekdays('short','en').join(','),'Mon,Tue,Wed,Thu,Fri,Sat,Sun','дні тижня en');
 eq(i18n.fmtDate(new Date(2026,11,14),null,'en'),'December 14','дата en');
 delete i18n.dump().uk['_p.hi'];
+// місяці й дні: українські — наші, англійські — з Intl; live() переписує масив на місці
+eq(i18n.months('gen')[11],'грудня','місяць gen uk'); eq(i18n.months('nom',{lower:true})[0],'січень','місяць nom lower uk'); eq(i18n.dows('short',{sunFirst:true})[0],'Нд','дні sunFirst uk');
+sb.flowLang=()=>'en';
+eq(i18n.months('nom')[11],'December','місяць en'); eq(i18n.months('short')[0],'Jan','місяць short en'); eq(i18n.dows('short',{sunFirst:true})[0],'Sun','дні sunFirst en'); eq(i18n.dows('short')[0],'Mon','дні en');
+sb.flowLang=()=>'uk';
 
 // 2) Ключі
 const L = i18n.dump(), uk = Object.keys(L.uk), en = Object.keys(L.en);

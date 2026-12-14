@@ -91,13 +91,13 @@
     const g=wlGoal(o.goalId), c=g?safeColor(g.color,'#3ec7b4'):'#8c93a8', isIn=o.type==='in';
     const em=g?safeEmoji(g.emoji,'🎯'):(o.envId?'✉️':(isIn?'⬆️':'⬇️'));
     return `<button class="wl-op" data-wlop="${esc(o.id)}" style="--c:${c}"><span class="wl-op-em">${em}</span>
-      <span class="wl-op-b"><b>${esc(o.label||(isIn?'Дохід':'Витрата'))}</b><small>${jnDateTxt(String(o.date||''))}${accOf(o)!=='main'?' · '+esc((accById(accOf(o))||{}).name||''):''}${g?` · <i class="wl-tag">${esc(g.name||'Місія')}</i>`:(o.env&&!o._tr&&(o.envSpend||!o.envId)?(String(o.label||'').startsWith(String(o.env))?'':' · ✉️ '+esc(o.env)):(o._adj?' · звірка':o.envId||o._tr?' · переказ':''))}${wlFolderName(o.folderKey)?` · <i class="wl-tag fd">📁 ${esc(wlFolderName(o.folderKey))}</i>`:''}${isIn&&wlSrc(o)!=='main'?` · ${WL_SRC[wlSrc(o)][0]}`:''}</small></span>
+      <span class="wl-op-b"><b>${esc(o.label||i18n.t(isIn?'wl.income':'wl.expense'))}</b><small>${jnDateTxt(String(o.date||''))}${accOf(o)!=='main'?' · '+esc((accById(accOf(o))||{}).name||''):''}${g?` · <i class="wl-tag">${esc(g.name||i18n.t('wl.mission'))}</i>`:(o.env&&!o._tr&&(o.envSpend||!o.envId)?(String(o.label||'').startsWith(String(o.env))?'':' · ✉️ '+esc(o.env)):(o._adj?' · '+i18n.t('wl.adj'):o.envId||o._tr?' · '+i18n.t('wl.transfer'):''))}${wlFolderName(o.folderKey)?` · <i class="wl-tag fd">📁 ${esc(wlFolderName(o.folderKey))}</i>`:''}${isIn&&wlSrc(o)!=='main'?` · ${WL_SRC[wlSrc(o)][0]}`:''}</small></span>
       <b class="${isIn?'in':'out'}">${isIn?'+':'−'}${esc(money(o.amount,o.cur||''))}</b></button>`;
   }
 
   function wlRender(body){
     ensureCards();
-    if(wlMode()!=='detail'){ const sb=document.getElementById('finSub'); if(sb) sb.textContent='гаманець героя · '+MO_NAMES[+wlYm().slice(5,7)-1].toLowerCase(); }
+    if(wlMode()!=='detail'){ const sb=document.getElementById('finSub'); if(sb) sb.textContent=i18n.t('wl.sub',{m:i18n.months('nom',{lower:true})[+wlYm().slice(5,7)-1]}); }
     { const sc=document.getElementById('scr-finance'); if(sc) sc.classList.toggle('wl-simple',wlMode()==='simple'); }   // «Просто»: один заголовок «Гаманець» (варіант А, 09.12.2026)
     if(wlMode()==='simple'){
       body.innerHTML=wlModeSeg()+wlRemindHTML()+wlSimpleHTML()+wlChipsHTML()+'<div class="jn-pad"></div>'; wlBind(body); wlSimpleBind(body); if(typeof wiBind==='function') wiBind(body); return; }   // чіпси й у «Просто»: ★ головний, «Зробити головним»
@@ -108,13 +108,13 @@
     // баланс = вільні + усе, що лежить у конвертах головної валюти (скарбнички призів — теж конверти):
     // «Розкласти по конвертах» не має «зменшувати» гроші людини (13.10.2026); «вільно» — окремим рядком
     let envAll=0; try{ envAll=Math.max(0,envTotalSaved()); }catch(_){} const envOther=Math.max(0,Math.round((envAll-pz)*100)/100);
-    const sub=document.getElementById('finSub'); if(sub) sub.textContent='гаманець героя · '+MO_NAMES[+ym.slice(5,7)-1].toLowerCase();
+    const sub=document.getElementById('finSub'); if(sub) sub.textContent=i18n.t('wl.sub',{m:i18n.months('nom',{lower:true})[+ym.slice(5,7)-1]});
     const csD=wlCanSpend(ym);
-    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="Головна валюта">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlT('Є зараз','You have now'))}</small><b>${bal+envAll<0?'−':''}${wlMoney(Math.abs(bal+envAll))}</b><span class="wl-sp"><span>${esc(wlCanTitle(csD,true))}: <b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> ${esc(wlT('на день · ще '+csD.left+' '+pluralUk(csD.left,'день','дні','днів'),'a day · '+csD.left+(csD.left===1?' day':' days')))}</span>`:''}${wlExpectHTML()}${csD.keep?`<span>не чіпати <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>накопичення <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 у конвертах <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
+    let h=wlModeSeg()+wlRemindHTML()+`<div class="wl-card"><button class="wl-cur" data-wlcur aria-label="${i18n.t('ms.mainCur')}">${esc(curSym())}${curLocked()?'':' ▾'}</button><small>${esc(wlT('Є зараз','You have now'))}</small><b>${bal+envAll<0?'−':''}${wlMoney(Math.abs(bal+envAll))}</b><span class="wl-sp"><span>${esc(wlCanTitle(csD,true))}: <b>${csD.val<0?'−':''}${wlMoney(Math.abs(csD.val))}</b></span>${csD.perDay>0?`<span>≈ <b>${wlMoney(csD.perDay)}</b> ${esc(wlT('на день · ще '+csD.left+' '+pluralUk(csD.left,'день','дні','днів'),'a day · '+csD.left+(csD.left===1?' day':' days')))}</span>`:''}${wlExpectHTML()}${csD.keep?`<span>${i18n.t('wl.keep')} <b>${wlMoney(csD.keep)}</b></span>`:''}${(()=>{ const sv=bal-(booksOn()?bookSpendable('personal'):(typeof walletSpendable==='function'?walletSpendable():bal)); return sv>0?`<span>${i18n.t('wl.savings')} <b>${wlMoney(sv)}</b></span>`:''; })()}${envOther>0?`<span>🗂 ${i18n.t('wl.inEnv')} <b>${wlMoney(envOther)}</b></span>`:''}${pz?`<span>🏆 на призи <b>${wlMoney(pz)}</b></span>`:''}${wlCurList().length?`<span>разом ≈ <b>${wlMoney(wlTotalApprox()+envAll)}</b></span>`:''}</span>${wlDebtLineHTML(bal+envAll)}</div>
       ${wlChipsHTML()}
-      <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlxfer aria-label="Переказ між рахунками">⇄</button></div>${wlQuickHTML()}
-      <button class="wl-work" data-wlwork><span>⏱</span><b>Робота</b><small>години й зарплата</small><i aria-hidden="true">›</i></button>
-      <div class="wl-seg"><button data-wltab="overview"${wlState.tab==='overview'?' class="on"':''}>Огляд</button><button data-wltab="missions"${wlState.tab==='missions'?' class="on"':''}>Місії</button><button data-wltab="folders"${wlState.tab==='folders'?' class="on"':''}>Папки</button><button data-wltab="plan"${wlState.tab==='plan'?' class="on"':''}>План</button></div>`;
+      <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">${i18n.t('wl.btnOut')}</button><button data-wladd="in">${i18n.t('wl.btnIn')}</button><button data-wlxfer aria-label="${i18n.t('wl.xferAria')}">⇄</button></div>${wlQuickHTML()}
+      <button class="wl-work" data-wlwork><span>⏱</span><b>${i18n.t('wl.work')}</b><small>${i18n.t('wl.workSub')}</small><i aria-hidden="true">›</i></button>
+      <div class="wl-seg"><button data-wltab="overview"${wlState.tab==='overview'?' class="on"':''}>${i18n.t('nav.home')}</button><button data-wltab="missions"${wlState.tab==='missions'?' class="on"':''}>${i18n.t('wl.tabMissions')}</button><button data-wltab="folders"${wlState.tab==='folders'?' class="on"':''}>${i18n.t('nav.folders')}</button><button data-wltab="plan"${wlState.tab==='plan'?' class="on"':''}>${i18n.t('wl.tabPlan')}</button></div>`;
     const plan=wlState.tab==='plan'&&typeof rlPlanHTML==='function';   // план місяця (47-rules.js)
     if(wlState.tab==='overview'&&typeof wlStartHTML==='function') h+=wlStartHTML();   // порожній Гаманець — «З чого почнемо?» першим, над плитками
     if(wlState.tab==='overview'&&typeof wgWalletHTML==='function') h+=wgWalletHTML();   // плитки Місія · Конверти · Борги (48-widgets.js)
@@ -137,38 +137,38 @@
   }
   function wlDebtLineHTML(total){
     const d=wlDebtTotals(); if(!d.owe&&!d.owed&&!d.other) return '';
-    const parts=[]; if(d.owe) parts.push('я винен −'+wlMoney(d.owe)); if(d.owed) parts.push('мені винні +'+wlMoney(d.owed)); if(d.other) parts.push(d.other+' в іншій валюті');
-    if(d.pct) parts.push('відсотки −'+wlMoney(d.pct)+'/міс');
-    return `<button class="wl-debt" data-wldebt><span>🤝 ${esc(parts.join(' · '))}</span><span>після боргів ≈ <b>${esc(wlMoney(total-d.owe+d.owed))}</b> ›</span></button>`;
+    const parts=[]; if(d.owe) parts.push(i18n.t('wl.owe',{v:wlMoney(d.owe)})); if(d.owed) parts.push(i18n.t('wl.owed',{v:wlMoney(d.owed)})); if(d.other) parts.push(i18n.t('wl.otherCur',{n:d.other}));
+    if(d.pct) parts.push(i18n.t('wl.interest',{v:wlMoney(d.pct)}));
+    return `<button class="wl-debt" data-wldebt><span>🤝 ${esc(parts.join(' · '))}</span><span>${i18n.t('wl.afterDebts')} ≈ <b>${esc(wlMoney(total-d.owe+d.owed))}</b> ›</span></button>`;
   }
   function wlOverviewHTML(ops,all,ym){
     const g=(jnHero().money&&jnHero().money[ym])||null, svd=typeof pzMonthSaved==='function'?Math.max(0,pzMonthSaved(ym)):0;
     let h='';
     if(g&&(+g.earn>0||+g.spend>0||+g.save>0)){
-      h+=`<div class="wl-rings">${+g.earn>0?wlRing('var(--hab,#34c77b)',all.inc/g.earn*100,Math.round(all.inc/g.earn*100)+'%','Зароблено',wlMoney(all.inc)+' / '+wlMoney(g.earn)):''}
-        ${+g.spend>0?wlRing(all.out>g.spend?'#ff4d6d':'#e8930c',all.out/g.spend*100,Math.round(all.out/g.spend*100)+'%','Витрачено',wlMoney(all.out)+' / '+wlMoney(g.spend)):''}
-        ${+g.save>0?wlRing('#f0b429',svd/g.save*100,Math.round(svd/g.save*100)+'%','Відклав',wlMoney(svd)+' / '+wlMoney(g.save)):''}</div>
-        <button class="wl-link" data-wlgoals>змінити цілі місяця</button>`;
+      h+=`<div class="wl-rings">${+g.earn>0?wlRing('var(--hab,#34c77b)',all.inc/g.earn*100,Math.round(all.inc/g.earn*100)+'%',i18n.t('wl.earned'),wlMoney(all.inc)+' / '+wlMoney(g.earn)):''}
+        ${+g.spend>0?wlRing(all.out>g.spend?'#ff4d6d':'#e8930c',all.out/g.spend*100,Math.round(all.out/g.spend*100)+'%',i18n.t('wl.spent'),wlMoney(all.out)+' / '+wlMoney(g.spend)):''}
+        ${+g.save>0?wlRing('#f0b429',svd/g.save*100,Math.round(svd/g.save*100)+'%',i18n.t('wl.saved'),wlMoney(svd)+' / '+wlMoney(g.save)):''}</div>
+        <button class="wl-link" data-wlgoals>${i18n.t('wl.changeGoals')}</button>`;
     } else {
-      h+=`<div class="wl-fact"><span>Зароблено <b>${wlMoney(all.inc)}</b></span><span>Витрачено <b>${wlMoney(all.out)}</b></span></div><button class="mo-set" data-wlgoals>Задати цілі місяця</button>`;
+      h+=`<div class="wl-fact"><span>${i18n.t('wl.earned')} <b>${wlMoney(all.inc)}</b></span><span>${i18n.t('wl.spent')} <b>${wlMoney(all.out)}</b></span></div><button class="mo-set" data-wlgoals>${i18n.t('wl.setGoals')}</button>`;
     }
     { const by={main:0,extra:0,passive:0}; ops.forEach(o=>{ if(_isRealIncome(o)) by[wlSrc(o)]+=+o.amount||0; });
       if(by.extra||by.passive){ const tot=by.main+by.extra+by.passive||1;
-        h+=`<div class="wl-src"><div class="wl-src-h"><span>Дохід місяця</span><b>${wlMoney(tot)}</b></div>
+        h+=`<div class="wl-src"><div class="wl-src-h"><span>${i18n.t('wl.monthInc')}</span><b>${wlMoney(tot)}</b></div>
           <div class="wl-src-bar">${Object.keys(WL_SRC).map(k=>by[k]?`<i class="s-${k}" style="width:${by[k]/tot*100}%"></i>`:'').join('')}</div>
           <div class="wl-src-k">${Object.keys(WL_SRC).map(k=>`<span class="s-${k}"><small>${WL_SRC[k][0]} ${WL_SRC[k][1].toLowerCase()}</small><b>${wlMoney(by[k])}</b>${by[k]&&k!=='main'?`<em>${Math.round(by[k]/tot*100)}%</em>`:''}</span>`).join('')}</div></div>`; } }
     const last=(finOps||[]).filter(o=>o&&o.id!=null&&String(o.id)!==''&&!String(o.id).startsWith('start_')&&opInBook(o,'personal')).slice(-8).reverse();
-    h+=`<div class="wl-sec"><span>Останні операції</span><button data-wlhist>історія ›</button></div>`;
-    h+=last.length?`<div class="wl-ops">${last.map(wlOpRow).join('')}</div>`:`<div class="dy-empty"><span>Ще нема операцій. Почни з «Витрата» або «Дохід».</span></div>`;
+    h+=`<div class="wl-sec"><span>${i18n.t('wl.lastOps')}</span><button data-wlhist>${i18n.t('wl.history')}</button></div>`;
+    h+=last.length?`<div class="wl-ops">${last.map(wlOpRow).join('')}</div>`:`<div class="dy-empty"><span>${i18n.t('wl.noOps')}</span></div>`;
     // конверти й борги — як і раніше
     const envTop=(envelopes||[]).slice(0,4);
-    h+=`<div class="wl-sec"><span>Конверти й скарбнички</span><button data-wlenv>усі ›</button></div>`;
+    h+=`<div class="wl-sec"><span>${i18n.t('wl.envs')}</span><button data-wlenv>${i18n.t('wl.all')}</button></div>`;
     h+=envTop.length?envTop.map(e=>{ const sv=envSaved(e), pct=e.goal?Math.min(100,Math.round(sv/e.goal*100)):0;
-      return `<button class="wl-env" data-envopen="${esc(e.id)}" style="--c:${safeColor(e.color,'#5b8def')}"><i style="width:${pct}%"></i><span>${safeEmoji(e.emoji,'✉️')}</span><span><b>${esc(e.name)}</b><small>${typeof envIdle==='function'&&envIdle(e)?'порожній, без цілі — привʼязати чи видалити ›':e.goal?pct+'% · ще '+esc(money(Math.max(0,e.goal-sv),envCur(e))):'без цілі'}</small></span><b>${esc(money(sv,envCur(e)))}</b></button>`; }).join('')
-      :`<button class="wl-starter" data-wlstarter><span>🗂</span><span><b>Розклади гроші по конвертах</b><small>Продукти, кафе, транспорт, житло… — вибери стандартні або створи свої</small></span><i>›</i></button>`;
+      return `<button class="wl-env" data-envopen="${esc(e.id)}" style="--c:${safeColor(e.color,'#5b8def')}"><i style="width:${pct}%"></i><span>${safeEmoji(e.emoji,'✉️')}</span><span><b>${esc(e.name)}</b><small>${typeof envIdle==='function'&&envIdle(e)?i18n.t('wl.envIdle'):e.goal?i18n.t('wl.envLeft',{p:pct,v:esc(money(Math.max(0,e.goal-sv),envCur(e)))}):i18n.t('wl.noGoal')}</small></span><b>${esc(money(sv,envCur(e)))}</b></button>`; }).join('')
+      :`<button class="wl-starter" data-wlstarter><span>🗂</span><span><b>${i18n.t('wl.starterT')}</b><small>${i18n.t('wl.starterSub')}</small></span><i>›</i></button>`;
     let debts='—'; try{ debts=debtSummary(); }catch(_){}
-    h+=`<button class="wl-env" data-wldebts><span>🤝</span><span><b>Борги</b><small>нетто</small></span><b>${esc(String(debts))}</b></button>`;
-    if(typeof qaGuide==='function') h+=`<button class="wl-link" data-wlqa>💳 Записувати покупки з Apple Pay автоматично ›</button>`;   // 50-quickadd.js
+    h+=`<button class="wl-env" data-wldebts><span>🤝</span><span><b>${i18n.t('wl.debts')}</b><small>${i18n.t('wl.net')}</small></span><b>${esc(String(debts))}</b></button>`;
+    if(typeof qaGuide==='function') h+=`<button class="wl-link" data-wlqa>${i18n.t('wl.applePay')}</button>`;   // 50-quickadd.js
     return h;
   }
   /* Гроші місій: «Цей місяць · Весь час» (12.10.2026) — для сфер-справ важливий підсумок з початку, години й «₴ за годину».
@@ -181,17 +181,17 @@
   function wlMissionsHTML(ops){
     const all=wlState.mPer==='all', ym=wlYm();
     if(all) ops=(finOps||[]).filter(o=>o&&!String(o.id||'').startsWith('start_'));
-    const ms=wlMissions(); let h=`<div class="wl-chips wl-per" role="group" aria-label="Період"><button data-wlmper="month"${all?'':' class="on"'}>Цей місяць</button><button data-wlmper="all"${all?' class="on"':''}>Весь час</button></div>`;
+    const ms=wlMissions(); let h=`<div class="wl-chips wl-per" role="group" aria-label="${i18n.t('wl.period')}"><button data-wlmper="month"${all?'':' class="on"'}>${i18n.t('wl.thisMonth')}</button><button data-wlmper="all"${all?' class="on"':''}>${i18n.t('wl.allTime')}</button></div>`;
     ms.forEach(g=>{ const a=wlAgg(ops,g.id), bud=!all&&g.budget&&+g.budget.money>0?+g.budget.money:0, c=safeColor(g.color,'#3ec7b4'), pr=a.inc-a.out;
       const hrs=wlGoalHours(g.id, all?'':ym), inv=!a.inc&&a.out>0;   // нічого ще не заробила — це вкладення, а не «мінус»
-      const top=!a.inc&&!a.out?`<span class="inv">—</span>`:inv?`<span class="inv">вкладено ${wlMoney(a.out)}</span>`:`<span class="${pr>=0?'in':'out'}">${pr>=0?'+':'−'}${wlMoney(Math.abs(pr))}</span>`;
-      const per=pr>0&&hrs>0?`<span>≈ <b>${wlMoney(Math.round(pr/hrs))}</b> за годину</span>`:'';
-      h+=`<button class="wl-m" data-wlm="${esc(g.id)}" style="--c:${c}"><span class="wl-m-h"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(g.name||'Місія')}</b>${top}</span>
-        <span class="wl-m-d"><span>дохід <b>${wlMoney(a.inc)}</b></span><span>витрати <b>${wlMoney(a.out)}</b>${bud?' / '+wlMoney(bud):''}</span>${hrs?`<span><b>${String(hrs).replace('.',',')}</b> год</span>`:''}${per}${g.reward&&g.reward.t?`<span>${safeEmoji(g.reward.emoji,'🎁')} ${esc(g.reward.t)}</span>`:''}</span>
+      const top=!a.inc&&!a.out?`<span class="inv">—</span>`:inv?`<span class="inv">${i18n.t('wl.invested',{v:wlMoney(a.out)})}</span>`:`<span class="${pr>=0?'in':'out'}">${pr>=0?'+':'−'}${wlMoney(Math.abs(pr))}</span>`;
+      const per=pr>0&&hrs>0?`<span>${i18n.t('wl.perHour',{v:wlMoney(Math.round(pr/hrs))})}</span>`:'';
+      h+=`<button class="wl-m" data-wlm="${esc(g.id)}" style="--c:${c}"><span class="wl-m-h"><span>${safeEmoji(g.emoji,'🎯')}</span><b>${esc(g.name||i18n.t('wl.mission'))}</b>${top}</span>
+        <span class="wl-m-d"><span>${i18n.t('wl.inc')} <b>${wlMoney(a.inc)}</b></span><span>${i18n.t('wl.out')} <b>${wlMoney(a.out)}</b>${bud?' / '+wlMoney(bud):''}</span>${hrs?`<span><b>${String(hrs).replace('.',',')}</b> ${i18n.t('wl.h')}</span>`:''}${per}${g.reward&&g.reward.t?`<span>${safeEmoji(g.reward.emoji,'🎁')} ${esc(g.reward.t)}</span>`:''}</span>
         ${bud?`<span class="wl-bar"><i class="${a.out>bud?'over':''}" style="width:${Math.min(100,Math.round(a.out/bud*100))}%"></i></span>`:''}</button>`; });
     const none=wlAgg(ops,'');
-    h+=`<button class="wl-m none" data-wlm=""><span class="wl-m-h"><span>📦</span><b>Без місії</b><span class="out">−${wlMoney(none.out)}</span></span><span class="wl-m-d"><span>побутові витрати й доходи без місії${none.inc?' · дохід '+wlMoney(none.inc):''}</span></span></button>`;
-    return (ms.length?'':'<div class="dy-empty"><span>Місій ще нема — тут буде розріз грошей по місіях.</span></div>')+h;
+    h+=`<button class="wl-m none" data-wlm=""><span class="wl-m-h"><span>📦</span><b>${i18n.t('wl.noMission')}</b><span class="out">−${wlMoney(none.out)}</span></span><span class="wl-m-d"><span>${i18n.t('wl.noMissionSub')}${none.inc?i18n.t('wl.incPlus',{v:wlMoney(none.inc)}):''}</span></span></button>`;
+    return (ms.length?'':'<div class="dy-empty"><span>'+i18n.t('wl.noMissions')+'</span></div>')+h;
   }
   // ── гроші папок: операції з міткою folderKey (віджети «Доходи»/«Витрати» в папці) ──
   function wlFoldersHTML(ops){
@@ -199,20 +199,20 @@
     const by={}; ops.forEach(o=>{ const f=wlFolderName(o.folderKey)?String(o.folderKey):''; if(!f) return; const c=opCur(o), k=f+'|'+c; if(!by[k]) by[k]={f,c,inc:0,out:0,n:0};
       if(_isIncAny(o)) by[k].inc+=+o.amount||0; else if(_isExpAny(o)) by[k].out+=+o.amount||0; by[k].n++; });
     const keys=Object.keys(by).sort((a,b)=>(by[b].inc-by[b].out)-(by[a].inc-by[a].out));
-    let h=keys.length?'':`<div class="dy-empty"><b>Ще нема грошей папок</b><span>Додай у папку-проєкт віджет «Доходи» чи «Витрати» (меню «/» → Гроші) — записи з нього будуть тут.</span></div>`;
+    let h=keys.length?'':`<div class="dy-empty"><b>${i18n.t('wl.noFolderMoney')}</b><span>${i18n.t('wl.noFolderMoneySub')}</span></div>`;
     keys.forEach(k=>{ const a=by[k], f=folders[a.f]||{}, pr=a.inc-a.out;
-      h+=`<button class="wl-m" data-wlfd="${esc(a.f)}" style="--c:${safeColor(f.c,'#c48cff')}"><span class="wl-m-h"><span>${safeEmoji(f.emoji,'📁')}</span><b>${esc(f.name||'Папка')}${a.c?' · '+esc(curSym(a.c)):''}</b><span class="${pr>=0?'in':'out'}">${pr>=0?'+':'−'}${esc(money(Math.abs(pr),a.c))}</span></span>
-        <span class="wl-m-d"><span>дохід <b>${esc(money(a.inc,a.c))}</b></span><span>витрати <b>${esc(money(a.out,a.c))}</b></span><span>${a.n} ${pluralUk(a.n,'запис','записи','записів')}</span></span></button>`; });
+      h+=`<button class="wl-m" data-wlfd="${esc(a.f)}" style="--c:${safeColor(f.c,'#c48cff')}"><span class="wl-m-h"><span>${safeEmoji(f.emoji,'📁')}</span><b>${esc(f.name||i18n.t('aic.folderDflt'))}${a.c?' · '+esc(curSym(a.c)):''}</b><span class="${pr>=0?'in':'out'}">${pr>=0?'+':'−'}${esc(money(Math.abs(pr),a.c))}</span></span>
+        <span class="wl-m-d"><span>${i18n.t('wl.inc')} <b>${esc(money(a.inc,a.c))}</b></span><span>${i18n.t('wl.out')} <b>${esc(money(a.out,a.c))}</b></span><span>${i18n.tp('wl.entries',a.n)}</span></span></button>`; });
     return h;
   }
   function wlFolderSheet(k){
     const f=folders[k]; if(!f) return;
     const ym=wlYm(), all=wlMonthOps(ym).filter(o=>inFolderOp(o,k)&&(_isIncAny(o)||_isExpAny(o)))   /* своя мітка або місія папки (54-links.js) */, ops=all.filter(opMain);
     const inc=ops.filter(_isRealIncome).reduce((s,o)=>s+(+o.amount||0),0), out=ops.filter(_isRealExpense).reduce((s,o)=>s+(+o.amount||0),0);
-    jnOverlay(`<div class="jn-ed-h"><b>${safeEmoji(f.emoji,'📁')} ${esc(f.name||'Папка')}</b><button data-jnx aria-label="Закрити">✕</button></div>
-      <small class="dy-fm-sub">${esc(MO_NAMES[+ym.slice(5,7)-1])}: дохід ${wlMoney(inc)} · витрати ${wlMoney(out)} · ${inc-out>=0?'прибуток':'мінус'} ${wlMoney(Math.abs(inc-out))}</small>
-      <div class="wl-ops">${all.length?all.slice().reverse().map(wlOpRow).join(''):'<div class="dy-empty"><span>Цього місяця записів нема.</span></div>'}</div>
-      <div class="wl-acts"><button class="pri" data-wlfgo>Відкрити папку</button><button data-wlfadd="in">＋ Дохід</button></div>`, ov=>{
+    jnOverlay(`<div class="jn-ed-h"><b>${safeEmoji(f.emoji,'📁')} ${esc(f.name||i18n.t('aic.folderDflt'))}</b><button data-jnx aria-label="${i18n.t('ms.close')}">✕</button></div>
+      <small class="dy-fm-sub">${i18n.t('wl.monthLine',{m:esc(MO_NAMES[+ym.slice(5,7)-1]),inc:wlMoney(inc),out:wlMoney(out),kind:i18n.t(inc-out>=0?'wl.profit':'wl.loss'),v:wlMoney(Math.abs(inc-out))})}</small>
+      <div class="wl-ops">${all.length?all.slice().reverse().map(wlOpRow).join(''):'<div class="dy-empty"><span>'+i18n.t('wl.noRecords')+'</span></div>'}</div>
+      <div class="wl-acts"><button class="pri" data-wlfgo>${i18n.t('wl.openFolder')}</button><button data-wlfadd="in">${i18n.t('wl.btnIn')}</button></div>`, ov=>{
       ov.querySelector('[data-wlfgo]').onclick=()=>{ ov.remove(); try{ goFolder(k); }catch(_){} };
       ov.querySelector('[data-wlfadd]').onclick=()=>{ ov.remove(); wlOpSheet('in','',{folderKey:k, src:'extra'}); };
       ov.querySelectorAll('[data-wlop]').forEach(b=>b.onclick=()=>{ ov.remove(); wlOpMenu(b.dataset.wlop); });
@@ -221,6 +221,8 @@
   /* ════ «Просто · Детально» (етап 1 переробки Гаманця, 01.12.2026) ════
      Просто — одне число «можна витратити до кінця місяця», поле суми, категорії (конверти витрат) і «Сьогодні».
      Детально — увесь Гаманець як був. Вибір памʼятає лише цей пристрій (вигляд, не дані — у хмару не йде). */
+  // стандартний рахунок «Картка» (створюється з даними) показуємо мовою застосунку; власні назви лишаються як є
+  function wlAccName(a){ return (a&&a.id==='main'&&a.name==='Картка')?i18n.t('wl.mainAcc'):(a?a.name:''); }
   function wlT(uk,en){ try{ return (typeof flowLang==='function'&&flowLang()==='en')?en:uk; }catch(_){ return uk; } }
   function wlMode(){ try{ const v=localStorage.getItem('wl_mode'); return v==='detail'||v==='mentor'?v:'simple'; }catch(_){ return 'simple'; } }
   window.wlMode=wlMode;
@@ -233,19 +235,20 @@
       <button class="wl-hset" data-wlset aria-label="${wlT('Налаштування Гаманця','Wallet settings')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>`;
   }
   function wlBookPick(){
-    const bk=bookActive(), items=bookList().map(b=>({ic:b.id===bk?'target':'refresh', label:b.name+(b.id===bk?' · зараз':''), onClick:()=>{ try{ localStorage.setItem('wl_book',b.id); }catch(_){} renderFinance(); }}));
+    const bk=bookActive(), items=bookList().map(b=>({ic:b.id===bk?'target':'refresh', label:b.name+(b.id===bk?i18n.t('acm.nowSuffix'):''), onClick:()=>{ try{ localStorage.setItem('wl_book',b.id); }catch(_){} renderFinance(); }}));
     if(!booksOn()) items.length=0;
-    items.push({ic:'plus', label:'Нова книга', sub:'окремий бюджет: Агенція, Сімʼя…', onClick:()=>wlBookAdd()});
-    if(booksOn()) items.push({ic:'edit', label:'Книга «'+((bookList().find(b=>b.id===bk)||{}).name||'')+'» ⋯', sub:'перейменувати, прибрати', onClick:()=>wlBookSheet()});
-    actionSheet({title:booksOn()?'Книги':'Гаманець', sub:booksOn()?'':'Книги — окремі бюджети зі своїми рахунками', items});
+    items.push({ic:'plus', label:i18n.t('wl.newBook'), sub:i18n.t('wl.newBookSub'), onClick:()=>wlBookAdd()});
+    if(booksOn()) items.push({ic:'edit', label:i18n.t('wl.bookRow',{name:((bookList().find(b=>b.id===bk)||{}).name||'')}), sub:i18n.t('wl.bookRowSub'), onClick:()=>wlBookSheet()});
+    actionSheet({title:booksOn()?i18n.t('wl.books'):i18n.t('nav.wallet'), sub:booksOn()?'':i18n.t('wl.booksSub'), items});
   }
   /* «Що дивимось» (13.12.2026): вигляд великої картки «Є зараз» — усе разом чи один рахунок/валюта. Лише на цьому пристрої
      (localStorage wl_view), у хмару й дані не йде; зникле чи неіснуюче → просто «усе». '' | 'acc:<id>' | 'cur:<код>' */
   function wlView(){ try{ return localStorage.getItem('wl_view')||''; }catch(_){ return ''; } }
+  i18n.onChange(()=>{ try{ const sc=document.getElementById('scr-finance'); if(sc&&sc.classList.contains('active')) renderFinance(); }catch(_){} });   // мову змінили — Гаманець перемальовуємо
   function wlViewSet(v){ try{ if(v){ localStorage.setItem('wl_view',v); localStorage.setItem('wl_mode','detail'); } else localStorage.removeItem('wl_view'); }catch(_){} renderFinance(); }   // перегляд показує картка «Є зараз» — вона в «Детально», туди й переходимо
   function wlViewInfo(){
     const v=wlView(); if(!v) return null;
-    if(v.startsWith('acc:')){ const a=accById(v.slice(4)); return a&&!a.ghost?{key:v, name:a.name, amt:wlMoney(accBalance(a.id))}:null; }
+    if(v.startsWith('acc:')){ const a=accById(v.slice(4)); return a&&!a.ghost?{key:v, name:wlAccName(a), amt:wlMoney(accBalance(a.id))}:null; }
     if(v.startsWith('cur:')){ const c=v.slice(4); return CUR_LIST[c]&&wlCurList().includes(c)?{key:v, name:CUR_LIST[c].n||c, amt:money(curBalance(c),c)}:null; }
     return null;
   }
@@ -254,10 +257,10 @@
     const bk=bookActive(), personal=!booksOn()||bk==='personal', A0=accList().filter(a=>bookOf(a)===bk), A=A0.filter(a=>!a.nochip), C=personal?wlCurList():[];
     const gp=a=>a.kind==='save'&&a.goal?' · '+Math.max(0,Math.min(100,Math.round(accBalance(a.id)/a.goal.amt*100)))+'%':'';
     const dv=wlDefAcc(bk), vi=wlViewInfo();   // ★ — головний рахунок (куди йде витрата за замовчуванням); sel — його зараз дивимось
-    const acc=(A0.length>=1||!personal)?A.map(a=>`<button class="wl-chip2${a.kind==='save'?' save':''}${vi&&vi.key==='acc:'+a.id?' sel':''}" data-wlacc="${esc(a.id)}"><small>${a.id===dv?'★ ':''}${esc(a.name+gp(a))}</small><b>${esc(wlMoney(accBalance(a.id)))}</b></button>`).join(''):'';
+    const acc=(A0.length>=1||!personal)?A.map(a=>`<button class="wl-chip2${a.kind==='save'?' save':''}${vi&&vi.key==='acc:'+a.id?' sel':''}" data-wlacc="${esc(a.id)}"><small>${a.id===dv?'★ ':''}${esc(wlAccName(a)+gp(a))}</small><b>${esc(wlMoney(accBalance(a.id)))}</b></button>`).join(''):'';
     const cur=C.map(c=>`<button class="wl-chip2 cur${vi&&vi.key==='cur:'+c?' sel':''}" data-wlcb="${c}"><small>${esc((CUR_LIST[c]||{}).n||c)}</small><b>${esc(money(curBalance(c),c))}</b></button>`).join('');
     const cash=personal&&typeof wiCashAcc==='function'&&!wiCashAcc()?`<button class="wl-chip2 cash" data-wlcash><small>${esc(wlT('Готівка','Cash'))}</small><b>＋</b></button>`:'';
-    return `<div class="wl-chips2">${acc}${cur}${cash}<button class="wl-chip2 add" data-wlplus aria-label="Додати рахунок, валюту чи книгу">＋</button></div>`;
+    return `<div class="wl-chips2">${acc}${cur}${cash}<button class="wl-chip2 add" data-wlplus aria-label="${i18n.t('wl.addAria')}">＋</button></div>`;
   }
   function wlPlusMenu(){
     const bk=bookActive(), personal=!booksOn()||bk==='personal', items=[{ic:'plus', label:'Рахунок', sub:'Готівка, Скарбничка…', onClick:()=>wlAccAdd()}];
@@ -276,7 +279,7 @@
       const l=String(o.label||'').replace(/\s+/g,' ').trim(); if(!l||l.length>24) return;
       const k=l.toLowerCase(), e=cnt.get(k)||{label:l, n:0, amt:0, d:'', cat:''}; e.n++; if(String(o.date)>=e.d){ e.d=String(o.date); e.amt=+o.amount||0; e.cat=wlCat(o.cat)?o.cat:''; } cnt.set(k,e); });
     const fr=[...cnt.values()].filter(e=>e.n>=2&&e.amt>0).sort((x,y)=>y.n-x.n||(y.d>x.d?1:-1)).slice(0,3); wlState.qFreq=fr;
-    return `<div class="wl-quick"><div class="wl-quick-h">${esc(wlT('Швидка витрата · '+(a?a.name:''),'Quick expense · '+(a?a.name:'')))}</div>
+    return `<div class="wl-quick"><div class="wl-quick-h">${esc(wlT('Швидка витрата · ','Quick expense · ')+(a?wlAccName(a):''))}</div>
       <div class="wl-chips wl-q-cats" role="group" aria-label="${wlT('Категорія витрати','Expense category')}">${wlCatChips('','data-wlqc')}</div>
       ${fr.length?`<div class="wl-q-freq"><span>${wlT('часто:','often:')}</span>${fr.map((f,i)=>`<button data-wlqf="${i}">${esc(f.label)} · ${esc(wlMoney(f.amt))}</button>`).join('')}</div>`:''}</div>`;
   }
@@ -792,7 +795,7 @@
     const live=new Set(wlMissions().map(x=>String(x.id)));
     const g=gid?wlGoal(gid):null, ym=wlYm(), ops=wlMonthOps(ym).filter(o=>{ const og=String(o.goalId||''); return (gid?og===String(gid):!(og&&live.has(og)))&&(_isRealIncome(o)||_isRealExpense(o)); });
     const a=wlAgg(wlMonthOps(ym),gid||''), bud=g&&g.budget&&+g.budget.money>0?+g.budget.money:0;
-    jnOverlay(`<div class="jn-ed-h"><b>${g?safeEmoji(g.emoji,'🎯')+' '+esc(g.name||'Місія'):'📦 Без місії'}</b><button data-jnx aria-label="Закрити">✕</button></div>
+    jnOverlay(`<div class="jn-ed-h"><b>${g?safeEmoji(g.emoji,'🎯')+' '+esc(g.name||i18n.t('wl.mission')):'📦 Без місії'}</b><button data-jnx aria-label="Закрити">✕</button></div>
       <small class="dy-fm-sub">${esc(MO_NAMES[+ym.slice(5,7)-1])}: дохід ${wlMoney(a.inc)} · витрати ${wlMoney(a.out)}${bud?' з '+wlMoney(bud):''} · ${a.inc-a.out>=0?'прибуток':'мінус'} ${wlMoney(Math.abs(a.inc-a.out))}</small>
       <div class="wl-ops">${ops.length?ops.slice().reverse().map(wlOpRow).join(''):'<div class="dy-empty"><span>Цього місяця операцій нема.</span></div>'}</div>
       ${g?`<div class="wl-acts"><button class="pri" data-wlsadd="out">− Витрата</button><button data-wlsadd="in">＋ Дохід</button></div>`:''}`, ov=>{
@@ -942,7 +945,7 @@
     const last=ops.slice(-12).reverse();
     return `<div class="wl-card"><small>Баланс · ${esc(B.name)}</small><b>${wlMoney(bookBalance(bk))}</b><span class="wl-sp"><span>вільно <b>${wlMoney(bookSpendable(bk))}</b></span><span>місяць <b>+${wlMoney(a.inc)} · −${wlMoney(a.out)}</b></span></span></div>
       ${wlChipsHTML()}
-      <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">− Витрата</button><button data-wladd="in">＋ Дохід</button><button data-wlxfer aria-label="Переказ між рахунками">⇄</button></div>${wlQuickHTML()}
+      <div class="wl-acts wl-c-acts"><button class="pri" data-wladd="out">${i18n.t('wl.btnOut')}</button><button data-wladd="in">${i18n.t('wl.btnIn')}</button><button data-wlxfer aria-label="${i18n.t('wl.xferAria')}">⇄</button></div>${wlQuickHTML()}
       <div class="wl-sec"><span>Цього місяця</span><button class="wl-s-hist wl-m-all" data-wlbookmenu>Книга ⋯</button></div>
       ${last.length?`<div class="wl-ops">${last.map(wlOpRow).join('')}</div>`:`<p class="wl-s-empty">Записів у книзі «${esc(B.name)}» цього місяця ще нема.</p>`}
       <p class="wl-s-empty">Конверти, План, регулярні платежі й гроші в інших валютах — у книзі «${esc(bookList()[0].name)}».</p>`;

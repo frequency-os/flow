@@ -716,7 +716,7 @@
   let wishBackFn=null;
   function goWishes(opts){ try{
     wishBackFn=(opts&&typeof opts.back==='function')?opts.back:null;
-    const wb=document.getElementById('wishBack'); if(wb) wb.textContent=(wishBackFn&&opts.label)?opts.label:'‹ Огляд';
+    const wb=document.getElementById('wishBack'); if(wb) wb.textContent=(wishBackFn&&opts.label)?opts.label:i18n.t('back.home');
     renderWishes(); show('scr-wishes'); }catch(e){ console.error('goWishes',e); } }
   window.goWishes=goWishes;
   document.getElementById('wishBack').onclick = ()=>{ const f=wishBackFn; wishBackFn=null; if(f) f(); else goHome(); };

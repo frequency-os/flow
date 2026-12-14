@@ -2368,7 +2368,7 @@
     p.selDate=plTodayStr();
     try{ plCompleteBlock(id); } finally { p.selDate=old; saveGoals(); }
   }
-  const DOW_UA=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const DOW_UA=i18n.live([],()=>i18n.dows('short',{sunFirst:true}));   // за мовою, переписується при зміні мови
   function plRuleDowsLabel(tpl){
     const r=tpl.repeat||{};
     if(r.type==='daily') return 'щодня';

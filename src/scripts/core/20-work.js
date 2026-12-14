@@ -37,7 +37,7 @@
   function workHoursOn(ds){ return workSessions.filter(w=>w.date===ds).reduce((s,w)=>s+(+w.hours||0),0); }
   function workSessionsIn(ym){ return workSessions.filter(w=>String(w.date).slice(0,7)===ym); }
 
-  const WK_MONTHS=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+  const WK_MONTHS=i18n.live([],()=>i18n.months('nom'));   // за мовою, переписується при зміні мови
   function renderWorkCal(){
     const grid=document.getElementById('wkCalGrid'); if(!grid) return;
     const [yy,mm]=workMonth.split('-').map(Number);
