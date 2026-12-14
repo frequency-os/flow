@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 131 |
-| Рядків JS | 58484 |
+| Рядків JS | 58535 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12864 |
-| Сутностей верхнього рівня | 4402 |
+| Сутностей верхнього рівня | 4414 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -142,7 +142,7 @@
 | `tools/mcp-blocks.mjs` | 143 | 16 |
 | `tools/scriptcheck.js` | 98 | 12 |
 | `tools/smoke.js` | 83 | 5 |
-| `tools/sync-fake-cloud.js` | 250 | 24 |
+| `tools/sync-fake-cloud.js` | 301 | 36 |
 | `tools/test-capacity.mjs` | 62 | 16 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 200 | 7 |
@@ -4881,7 +4881,7 @@
 | `NOISE` | значення | `tools/smoke.js:14` |
 | `errors` | масив | `tools/smoke.js:15` |
 
-### `tools/sync-fake-cloud.js` — 24 сутностей
+### `tools/sync-fake-cloud.js` — 36 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -4892,23 +4892,35 @@
 | `jsonbOrder` | функція | `tools/sync-fake-cloud.js:21` |
 | `likeRe` | функція | `tools/sync-fake-cloud.js:31` |
 | `createCloud` | функція | `tools/sync-fake-cloud.js:33` |
-| `PRELOAD` | значення | `tools/sync-fake-cloud.js:189` |
-| `CFG` | значення | `tools/sync-fake-cloud.js:191` |
-| `realNow` | значення | `tools/sync-fake-cloud.js:194` |
-| `off` | значення | `tools/sync-fake-cloud.js:195` |
-| `window.__testClock` | обʼєкт | `tools/sync-fake-cloud.js:197` |
-| `harness` | функція | `tools/sync-fake-cloud.js:203` |
-| `window.__testOffline` | функція | `tools/sync-fake-cloud.js:204` |
-| `Q` | функція | `tools/sync-fake-cloud.js:205` |
-| `r` | обʼєкт | `tools/sync-fake-cloud.js:206` |
-| `p` | значення | `tools/sync-fake-cloud.js:207` |
-| `api` | обʼєкт | `tools/sync-fake-cloud.js:208` |
-| `px` | обʼєкт | `tools/sync-fake-cloud.js:223` |
-| `msg` | значення | `tools/sync-fake-cloud.js:225` |
-| `session` | значення | `tools/sync-fake-cloud.js:230` |
-| `auth` | обʼєкт | `tools/sync-fake-cloud.js:233` |
-| `window.supabase` | обʼєкт | `tools/sync-fake-cloud.js:240` |
-| `writePreload` | функція | `tools/sync-fake-cloud.js:244` |
+| `PRELOAD` | значення | `tools/sync-fake-cloud.js:200` |
+| `CFG` | значення | `tools/sync-fake-cloud.js:202` |
+| `realNow` | значення | `tools/sync-fake-cloud.js:205` |
+| `off` | значення | `tools/sync-fake-cloud.js:206` |
+| `window.__testClock` | обʼєкт | `tools/sync-fake-cloud.js:208` |
+| `harness` | функція | `tools/sync-fake-cloud.js:214` |
+| `window.__testOffline` | функція | `tools/sync-fake-cloud.js:215` |
+| `Q` | функція | `tools/sync-fake-cloud.js:216` |
+| `r` | обʼєкт | `tools/sync-fake-cloud.js:217` |
+| `p` | значення | `tools/sync-fake-cloud.js:218` |
+| `api` | обʼєкт | `tools/sync-fake-cloud.js:219` |
+| `px` | обʼєкт | `tools/sync-fake-cloud.js:235` |
+| `msg` | значення | `tools/sync-fake-cloud.js:237` |
+| `session` | значення | `tools/sync-fake-cloud.js:242` |
+| `auth` | обʼєкт | `tools/sync-fake-cloud.js:245` |
+| `window.supabase` | обʼєкт | `tools/sync-fake-cloud.js:252` |
+| `REST` | значення | `tools/sync-fake-cloud.js:259` |
+| `realFetch` | значення | `tools/sync-fake-cloud.js:260` |
+| `reply` | функція | `tools/sync-fake-cloud.js:261` |
+| `bad` | функція | `tools/sync-fake-cloud.js:262` |
+| `window.fetch` | функція | `tools/sync-fake-cloud.js:263` |
+| `u` | значення | `tools/sync-fake-cloud.js:264` |
+| `m` | значення | `tools/sync-fake-cloud.js:267` |
+| `r` | обʼєкт | `tools/sync-fake-cloud.js:268` |
+| `qs` | значення | `tools/sync-fake-cloud.js:269` |
+| `eq` | значення | `tools/sync-fake-cloud.js:271` |
+| `k` | значення | `tools/sync-fake-cloud.js:272` |
+| `body` | значення | `tools/sync-fake-cloud.js:278` |
+| `writePreload` | функція | `tools/sync-fake-cloud.js:295` |
 
 ### `tools/test-capacity.mjs` — 16 сутностей
 

@@ -112,6 +112,17 @@ function createCloud(opts) {
       const out = hit.map(row => { const x = Object.assign({}, row, { updated_at }); return cols ? Object.fromEntries(cols.map(c => [c, x[c]])) : x; });
       return { data: JSON.parse(JSON.stringify(out)), error: null };
     }
+    if (r.op === 'insert') {
+      // POST без on_conflict (скринька конектора пише mcp_done уперше): рядок уже є → 23505, як у Postgres
+      const x = r.rows;
+      if (!x || Array.isArray(x) || x.user_id !== dev.uid) return { data: null, error: { code: '42501', message: 'RLS: чужий user_id' } };
+      const tb = table(dev.uid);
+      if (tb.has(x.key)) return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint' } };
+      const value = jsonbSort ? jsonbOrder(JSON.parse(JSON.stringify(x.value))) : JSON.parse(JSON.stringify(x.value));
+      const updated_at = MODE.get(dev.uid) === 'server' ? new Date().toISOString() : x.updated_at;
+      tb.set(x.key, { value, updated_at, by: dev.name, n: 1 });
+      return { data: JSON.parse(JSON.stringify([{ user_id: dev.uid, key: x.key, value, updated_at }])), error: null };
+    }
     if (r.op === 'delete') {
       const tb = table(dev.uid);
       rowsFor(dev, r).forEach(row => tb.delete(row.key));
@@ -216,6 +227,7 @@ const CFG = ipcRenderer.sendSync('fsb-cfg') || {};
       in(c, arr){ r.f.push(['in', c, arr]); return px; },
       order(c, o){ r.order = [c, !(o && o.ascending === false)]; return px; },
       range(a, b){ r.range = [a, b]; return px; },
+      limit(n){ r.range = [0, Math.max(1, +n || 1) - 1]; return px; },   // читання мітки скидання (02-storage.js, RESET_KEY)
       maybeSingle(){ r.single = true; return px; },
       then(ok, no){ if (!p) p = ipcRenderer.invoke('fsb', JSON.parse(JSON.stringify(r))); return p.then(ok, no); },
       catch(no){ return api.then(undefined, no); },
@@ -238,6 +250,45 @@ const CFG = ipcRenderer.sendSync('fsb-cfg') || {};
     signInWithOAuth: async () => { harness('signInWithOAuth у тесті'); return { error: { message: 'OAuth вимкнено в тесті' } }; },
   };
   window.supabase = { createClient(){ window.__FAKE_SB = true; return { auth, from: Q }; } };
+
+  // Прямі запити REST повз бібліотеку (14.12.2026). Скринька конектора Claude (77-mcp-inbox.js, mcRest)
+  // читає й пише user_data через fetch — підміна window.supabase її не бачила, запит ішов на справжню
+  // адресу, і T4 зупиняв увесь стенд. Тут той самий запит перекладається у формат фейкової хмари:
+  // GET → select, PATCH → умовний update, POST → insert (409, якщо рядок уже є). Решта fetch — як була
+  // (її далі скасовує webRequest у test-sync.js). Незнайомий параметр чи метод — помилка СТЕНДУ.
+  const REST = '/rest/v1/user_data';
+  const realFetch = window.fetch ? window.fetch.bind(window) : null;
+  const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => JSON.stringify(body) });
+  const bad = msg => { msg = 'фейк REST: ' + msg + ' — допиши tools/sync-fake-cloud.js'; harness(msg); return Promise.reject(new TypeError(msg)); };
+  window.fetch = function(url, o){
+    const u = String((url && url.url) || url), i = u.indexOf(REST);
+    if (i < 0) return realFetch.apply(this, arguments);
+    o = o || {};
+    const m = String(o.method || 'GET').toUpperCase();
+    const r = { table: 'user_data', op: null, cols: null, f: [], order: null, range: null, single: false, rows: null, opts: null, vals: null };
+    const qs = u.slice(i + REST.length).replace(/^[?]/, '');
+    for (const pair of (qs ? qs.split('&') : [])) {
+      const eq = pair.indexOf('=');
+      const k = decodeURIComponent(pair.slice(0, eq)), v = decodeURIComponent(pair.slice(eq + 1));
+      if (k === 'select') r.cols = v;
+      else if (k === 'limit') r.range = [0, Math.max(1, +v || 1) - 1];
+      else if (v.indexOf('eq.') === 0) r.f.push(['eq', k, v.slice(3)]);
+      else return bad('параметр ' + k + '=' + v);
+    }
+    let body = null;
+    try { body = o.body ? JSON.parse(o.body) : null; } catch (_) { return bad('тіло запиту не JSON'); }
+    if (m === 'GET') { r.op = 'select'; r.cols = r.cols || '*'; }
+    else if (m === 'PATCH') { r.op = 'update'; r.vals = body; r.cols = '*'; }
+    else if (m === 'POST') { r.op = 'insert'; r.rows = body; }
+    else return bad('метод ' + m);
+    return ipcRenderer.invoke('fsb', JSON.parse(JSON.stringify(r))).then(out => {
+      if (out && out.error) {
+        if (String(out.error.message || '').indexOf('Failed to fetch') >= 0) throw new TypeError(out.error.message);
+        return reply(out.error.code === '23505' ? 409 : out.error.code === '42501' ? 403 : 400, { message: out.error.message });
+      }
+      return reply(m === 'POST' ? 201 : 200, (out && out.data) || []);
+    });
+  };
 })();
 `;
 
