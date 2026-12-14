@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 132 |
-| Рядків JS | 59015 |
+| Рядків JS | 59022 |
 | Файлів CSS | 63 |
 | Рядків CSS | 12870 |
-| Сутностей верхнього рівня | 4427 |
+| Сутностей верхнього рівня | 4429 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -36,7 +36,7 @@
 | `src/scripts/core/00-i18n.js` | 184 | 1 |
 | `src/scripts/core/00a-i18n-uk.js` | 1115 | 0 |
 | `src/scripts/core/00b-i18n-en.js` | 1113 | 0 |
-| `src/scripts/core/01-base.js` | 509 | 42 |
+| `src/scripts/core/01-base.js` | 516 | 44 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 455 | 63 |
@@ -357,7 +357,7 @@
 
 ### `src/scripts/core/00b-i18n-en.js` — порожньо на верхньому рівні
 
-### `src/scripts/core/01-base.js` — 42 сутностей
+### `src/scripts/core/01-base.js` — 44 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -386,23 +386,25 @@
 | `window.flowSetLang` | значення | `src/scripts/core/01-base.js:250` |
 | `I18N_DICT` | обʼєкт | `src/scripts/core/01-base.js:255` |
 | `I18N_WORDS` | масив | `src/scripts/core/01-base.js:355` |
-| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:383` |
-| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:398` |
-| `translateNode` | функція | `src/scripts/core/01-base.js:401` |
-| `i18nApply` | функція | `src/scripts/core/01-base.js:424` |
-| `window.i18nApply` | значення | `src/scripts/core/01-base.js:428` |
-| `i18nBlocked` | функція | `src/scripts/core/01-base.js:432` |
-| `raf` | значення | `src/scripts/core/01-base.js:442` |
-| `flush` | функція | `src/scripts/core/01-base.js:443` |
-| `mo` | функція | `src/scripts/core/01-base.js:450` |
-| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:471` |
-| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:474` |
-| `hash` | функція | `src/scripts/core/01-base.js:475` |
-| `cacheGet` | функція | `src/scripts/core/01-base.js:476` |
-| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:481` |
-| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:497` |
-| `push` | функція | `src/scripts/core/01-base.js:498` |
-| `window.flowErrors` | функція | `src/scripts/core/01-base.js:507` |
+| `WORDS_ON` | значення | `src/scripts/core/01-base.js:387` |
+| `window.i18nWords` | функція | `src/scripts/core/01-base.js:388` |
+| `wordLevelTranslate` | функція | `src/scripts/core/01-base.js:389` |
+| `I18N_NO_TOUCH` | обʼєкт | `src/scripts/core/01-base.js:405` |
+| `translateNode` | функція | `src/scripts/core/01-base.js:408` |
+| `i18nApply` | функція | `src/scripts/core/01-base.js:431` |
+| `window.i18nApply` | значення | `src/scripts/core/01-base.js:435` |
+| `i18nBlocked` | функція | `src/scripts/core/01-base.js:439` |
+| `raf` | значення | `src/scripts/core/01-base.js:449` |
+| `flush` | функція | `src/scripts/core/01-base.js:450` |
+| `mo` | функція | `src/scripts/core/01-base.js:457` |
+| `contentTranslateOn` | функція | `src/scripts/core/01-base.js:478` |
+| `window.flowContentTranslateOn` | значення | `src/scripts/core/01-base.js:481` |
+| `hash` | функція | `src/scripts/core/01-base.js:482` |
+| `cacheGet` | функція | `src/scripts/core/01-base.js:483` |
+| `window.flowTranslateContent` | функція | `src/scripts/core/01-base.js:488` |
+| `window.__flowErrors` | масив | `src/scripts/core/01-base.js:504` |
+| `push` | функція | `src/scripts/core/01-base.js:505` |
+| `window.flowErrors` | функція | `src/scripts/core/01-base.js:514` |
 
 ### `src/scripts/core/02-storage.js` — 228 сутностей
 

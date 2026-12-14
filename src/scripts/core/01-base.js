@@ -380,7 +380,14 @@
      .map(([uk,en])=>{ try{ return [new RegExp('(?<![\\p{L}\\p{N}])'+uk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu'), en]; }catch(_){ return null; } })
      .filter(Boolean);
 
+    // Пословний шар за замовчуванням ВИМКНЕНО (аудит 14.12.2026): він калічив дані користувача —
+    // «Бігати 30 днів» → «Бігати 30 days», «План місяця» → «План month» — а виграш мізерний (+2 рядки
+    // українською на 12 екранах). Увімкнути для перевірки: i18nWords(true). Українська ніколи не страждала:
+    // шар працює лише при lang_pref='en'.
+    let WORDS_ON=false; try{ WORDS_ON = localStorage.getItem('i18n_words')==='1'; }catch(_){}
+    window.i18nWords=function(on){ WORDS_ON=!!on; try{ localStorage.setItem('i18n_words',on?'1':'0'); }catch(_){} };
     function wordLevelTranslate(text){
+      if(!WORDS_ON) return text;
       let out=text;
       for(let i=0;i<I18N_WORDS.length;i++) out = out.replace(I18N_WORDS[i][0], I18N_WORDS[i][1]);
       return out;
