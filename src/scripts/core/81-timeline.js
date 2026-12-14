@@ -65,3 +65,24 @@
     });
   }
   window.tlConflict=tlConflict;
+
+  /* ═══ Шкала часу, етап 3а (14.12.2026): ОДНА розкладка дня для всіх сіток годин ═══
+     tlUnits(items) — items: [{id, h, end, ref:блок}] одного дня → «одиниці» для малювання:
+       {one:item, h, end, ln, nl}      — окремий блок
+       {two:[a,b], h, end, ln, nl}     — пара «Обʼєднати» (pair є в обох) — одна рамка
+     ln/nl — номер смуги й скільки смуг у групі блоків, що перетинаються (зокрема «поруч»).
+     Кличуть: сітка «Години» Планера (65-plan.js) і день у календарі таблиці (page-editor/04-table.js).
+     Лише рахує — нічого не пише й не малює: кожна сітка малює своїми класами. */
+  function tlUnits(items){
+    const units=[], used=new Set(), list=(items||[]).filter(x=>x&&x.ref);
+    list.forEach(b=>{ if(used.has(b.id)) return; used.add(b.id);
+      const m=b.ref.pair?list.find(x=>x!==b&&!used.has(x.id)&&x.ref.pair===b.ref.pair):null;
+      if(m){ used.add(m.id); const two=[b,m].sort((x,y)=>x.h-y.h); units.push({two, h:Math.min(b.h,m.h), end:Math.max(b.end,m.end)}); }
+      else units.push({one:b, h:b.h, end:b.end}); });
+    units.sort((x,y)=>x.h-y.h||y.end-x.end);
+    let cl=[], clEnd=-1;
+    const flush=()=>{ const lanes=[]; cl.forEach(u=>{ let i=lanes.findIndex(e=>e<=u.h+1e-9); if(i<0){ i=lanes.length; lanes.push(0); } lanes[i]=u.end; u.ln=i; }); cl.forEach(u=>{ u.nl=lanes.length; }); cl=[]; };
+    units.forEach(u=>{ if(cl.length&&u.h>=clEnd-1e-9){ flush(); clEnd=-1; } cl.push(u); clEnd=Math.max(clEnd,u.end); }); flush();
+    return units;
+  }
+  window.tlUnits=tlUnits;
