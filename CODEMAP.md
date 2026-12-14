@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 134 |
-| Рядків JS | 60410 |
+| Рядків JS | 60670 |
 | Файлів CSS | 64 |
 | Рядків CSS | 13047 |
 | Сутностей верхнього рівня | 4460 |
@@ -34,8 +34,8 @@
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 866 | 0 |
 | `src/scripts/core/00-i18n.js` | 184 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 1693 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 1691 | 0 |
+| `src/scripts/core/00a-i18n-uk.js` | 1823 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 1821 | 0 |
 | `src/scripts/core/01-base.js` | 516 | 44 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -3694,7 +3694,7 @@
 | `wdCcOf` | функція | `src/scripts/core/63-widget-sheet.js:37` |
 | `wdDevNow` | значення | `src/scripts/core/63-widget-sheet.js:39` |
 | `WS_KEYS` | масив | `src/scripts/core/63-widget-sheet.js:43` |
-| `WS_PAL` | масив | `src/scripts/core/63-widget-sheet.js:45` |
+| `WS_PAL` | функція | `src/scripts/core/63-widget-sheet.js:45` |
 | `wsName` | функція | `src/scripts/core/63-widget-sheet.js:46` |
 | `wdSheet` | функція | `src/scripts/core/63-widget-sheet.js:51` |
 | `wsGoal` | функція | `src/scripts/core/63-widget-sheet.js:347` |
