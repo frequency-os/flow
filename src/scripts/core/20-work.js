@@ -50,7 +50,7 @@
     const monthSessions=workSessionsIn(workMonth);
 
     let cells='';
-    ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach(d=>cells+=`<span class="wkcal-wd">${d}</span>`);
+    i18n.dows('short').forEach(d=>cells+=`<span class="wkcal-wd">${d}</span>`);
     for(let i=0;i<start;i++) cells+=`<span class="wkcal-e"></span>`;
     const pday=Math.min(Math.max(parseInt(workPayday)||0,0),days);
     for(let d=1;d<=days;d++){
@@ -62,7 +62,7 @@
       const td=ds===today?'today':'';
       const isPay=(pday>0 && d===pday)?'pay':'';
       cells+=`<div class="wkcal-d ${has} ${td} ${we} ${isPay}" data-wkday="${ds}">
-        <span class="dn">${d}</span>${h>0?`<span class="dh">${fmt(h)}г</span>`:(isPay?`<span class="dp">💰</span>`:'')}</div>`;
+        <span class="dn">${d}</span>${h>0?`<span class="dh">${fmt(h)}${i18n.t('wk.hSfx')}</span>`:(isPay?`<span class="dp">💰</span>`:'')}</div>`;
     }
     grid.innerHTML=cells;
     grid.querySelectorAll('[data-wkday]').forEach(el=>el.onclick=()=>workTapDay(el.dataset.wkday));
@@ -85,7 +85,7 @@
   function wkmRenderChips(){
     const h=wkmHoursVal();
     document.getElementById('wkmChips').innerHTML=[4,6,8,10,12].map(n=>
-      `<button data-wkc="${n}" class="${h===n?'on':''}">${n}г</button>`).join('');
+      `<button data-wkc="${n}" class="${h===n?'on':''}">${n}${i18n.t('wk.hSfx')}</button>`).join('');
     document.querySelectorAll('#wkmChips [data-wkc]').forEach(b=>b.onclick=()=>{
       document.getElementById('wkmHours').value=b.dataset.wkc; wkmRenderChips(); wkmUpdateMoney();
     });
@@ -93,7 +93,7 @@
   function wkmUpdateMoney(){
     const h=wkmHoursVal(), r=wkmRate(), cur=document.getElementById('wkCur').value||workCur, sym=CUR[cur]||cur;
     const el=document.getElementById('wkmMoney');
-    el.innerHTML = (h>0 && r>0) ? `≈ <b>${fmt(r*h)} ${sym}</b> · ${fmt(r)} ${sym}/год` : `${fmt(r)} ${sym}/год — впиши години`;
+    el.innerHTML = (h>0 && r>0) ? `≈ <b>${fmt(r*h)} ${sym}</b> · ${fmt(r)} ${sym}/${i18n.t('home.nycH')}` : `${fmt(r)} ${sym}/${i18n.t('home.nycH')} — ${i18n.t('wk.enterHours')}`;
   }
   function wkmClose(){ document.getElementById('wkmBack').classList.remove('on'); wkmDate=null; }
   function wkmSave(){
@@ -150,7 +150,7 @@
       const mh=workSessionsIn(ym).reduce((s,w)=>s+(+w.hours||0),0);
       const nm=WK_MONTHS[mm-1].slice(0,3);
       const on=ym===workMonth?'on':'';
-      html+=`<div class="wk-mchip ${on}" data-wm="${ym}"><div class="m">${nm} ${String(yy).slice(2)}</div><div class="s">${mh>0?fmt(mh)+'г':'·'}</div></div>`;
+      html+=`<div class="wk-mchip ${on}" data-wm="${ym}"><div class="m">${nm} ${String(yy).slice(2)}</div><div class="s">${mh>0?fmt(mh)+i18n.t('wk.hSfx'):'·'}</div></div>`;
     }
     el.innerHTML=html;
     el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{ workMonth=b.dataset.wm; renderWork(); });
@@ -175,16 +175,16 @@
     const planned=workPlannedTotal(workMonth);
     const came=st.got+st.pushed;
     if(st.done){
-      if(labEl) labEl.innerHTML='<span class="dot ok"></span>ЗАРПЛАТА ОТРИМАНА';
-      subEl.textContent=`Прийшло ${fmt(came)} ${sym}`+(st.parts.length>1?` · ${st.parts.length} ${pluralUk(st.parts.length,'частина','частини','частин')}`:'');
+      if(labEl) labEl.innerHTML='<span class="dot ok"></span>'+i18n.t('wk.salGot');
+      subEl.textContent=i18n.t('wk.came',{v:fmt(came)+' '+sym})+(st.parts.length>1?' · '+i18n.tp('wk.parts',st.parts.length):'');
     } else {
-      if(labEl) labEl.innerHTML='<span class="dot"></span>ОЧІКУЄТЬСЯ ЗАРПЛАТА';
-      subEl.textContent=(workLag?'Прийде ':'')+ds+(left>0?` · через ${left} ${pluralDaysWk(left)}`:left===0?' · сьогодні':' · уже мала прийти — познач «Прийшла»')
-        +(came>0?` · прийшло ${fmt(came)}, чекаємо ${fmt(st.left)} ${sym}`:'')
-        +(planned>0?` · у конверти заплановано ${fmt(planned)} ${sym}`:(came>0?'':' · плануй конверти заздалегідь'));
+      if(labEl) labEl.innerHTML='<span class="dot"></span>'+i18n.t('wk.salWait');
+      subEl.textContent=(workLag?i18n.t('wk.willCome')+' ':'')+ds+(left>0?' · '+i18n.tp('wk.inDays',left):left===0?' · '+i18n.t('lens.today').toLowerCase():' · '+i18n.t('wk.overdue'))
+        +(came>0?' · '+i18n.t('wk.cameWait',{a:fmt(came),b:fmt(st.left)+' '+sym}):'')
+        +(planned>0?' · '+i18n.t('wk.planned',{v:fmt(planned)+' '+sym}):(came>0?'':' · '+i18n.t('wk.planAhead')));
     }
     // «Прийшла зарплата» (24.11.2026) — у картці зарплати; кнопку додаємо раз (index.html не чіпаємо)
-    if(box&&!box.querySelector('#wkGotBtn')){ const gb=document.createElement('button'); gb.id='wkGotBtn'; gb.type='button'; gb.className='wk-got'; gb.textContent='＋ Прийшла зарплата';
+    if(box&&!box.querySelector('#wkGotBtn')){ const gb=document.createElement('button'); gb.id='wkGotBtn'; gb.type='button'; gb.className='wk-got'; gb.textContent=i18n.t('wk.gotBtn');
       gb.onclick=e=>{ e.stopPropagation(); salGotSheet(workMonth); }; box.appendChild(gb); }
   }
   function pluralDaysWk(n){const a=Math.abs(n)%100,b=a%10;if(a>=11&&a<=14)return'днів';if(b===1)return'день';if(b>=2&&b<=4)return'дні';return'днів';}
@@ -209,7 +209,7 @@
       const k=b.dataset.wktog; wkBlocks[k]=(wkBlocks[k]===false); saveWkBlocks(); applyWkBlocks();
   }); }
   function saveExtras(){ try{ const p=window.storage.set(WKEXTRAKEY,JSON.stringify(workExtras),false); if(p&&p.catch)p.catch(()=>{}); }catch(_){} }
-  const EXTRA_META={advance:{ic:'➖',name:'Аванс',sign:-1,color:'#ff6b6f'},bonus:{ic:'➕',name:'Премія',sign:1,color:'#34c77b'},expense:{ic:'🧾',name:'Витрата',sign:-1,color:'#e8843c'}};
+  const EXTRA_META={advance:{ic:'➖',get name(){return i18n.t('wk.advance');},sign:-1,color:'#ff6b6f'},bonus:{ic:'➕',get name(){return i18n.t('wk.bonus');},sign:1,color:'#34c77b'},expense:{ic:'🧾',get name(){return i18n.t('wl.expense');},sign:-1,color:'#e8843c'}};
   function extrasIn(ym){ return workExtras.filter(x=>x.ym===ym); }
   function extrasNet(ym){ return extrasIn(ym).reduce((s,x)=>s+EXTRA_META[x.kind].sign*(+x.amount||0),0); }
   let extraKind=null;
@@ -219,7 +219,7 @@
     const sym=CUR[workCur]||workCur;
     document.getElementById('extraIc').textContent=m.ic;
     document.getElementById('extraTitle').textContent=m.name;
-    document.getElementById('extraLab').textContent='СУМА ('+sym+')';
+    document.getElementById('extraLab').textContent=i18n.t('wk.sum',{c:sym});
     document.getElementById('extraAmt').value=0;
     document.getElementById('extraNote').value='';
     const presets = kind==='bonus'?[50,100,200,500]:[100,200,500,1000];
@@ -464,14 +464,14 @@
     const sym=CUR[workCur]||workCur;
 
     // одиниця ставки
-    const ru=document.getElementById('wkRateUnit'); if(ru) ru.textContent=sym+'/год';
+    const ru=document.getElementById('wkRateUnit'); if(ru) ru.textContent=sym+'/'+i18n.t('home.nycH');
 
     // підсумки за обраний місяць (як на фото)
     const ms=workSessionsIn(workMonth);
     const mh=ms.reduce((s,w)=>s+(+w.hours||0),0);
     const me=ms.reduce((s,w)=>s+(+w.amount||0),0);
     const mdays=new Set(ms.filter(w=>w.hours>0).map(w=>w.date)).size;
-    document.getElementById('wkHours').innerHTML=fmt(mh)+' <small>год</small>';
+    document.getElementById('wkHours').innerHTML=fmt(mh)+' <small>'+i18n.t('home.nycH')+'</small>';
     document.getElementById('wkDays').textContent=mdays;
     document.getElementById('wkEarned').innerHTML=fmt(me)+' <small>'+sym+'</small>';
 
@@ -493,7 +493,7 @@
 
     const log=document.getElementById('wkLog');
     if(!monthShifts.length){
-      log.innerHTML=`<div class="empty"><div class="e">💼</div>За цей місяць ще порожньо.<br>Тапни день у календарі.</div>`;
+      log.innerHTML=`<div class="empty"><div class="e">💼</div>${i18n.t('wk.emptyMonth')}<br>${i18n.t('wk.tapDay')}</div>`;
     } else {
       log.innerHTML=monthShifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(w=>{
         const s=CUR[w.cur]||w.cur;

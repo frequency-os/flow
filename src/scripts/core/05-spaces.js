@@ -672,7 +672,7 @@
     // заводські проєкти
     // заводська «Робота» ховається, щойно встановлено готову папку «Робота» (68-ready-folders.js)
     const factory=(typeof rfInstalled==='function'&&rfInstalled('robota'))?[]:[
-      {k:'work',   emo:'💼', c:'106,125,255', t:'Робота',      d:'Зміни, ставка та зарплата'},
+      {k:'work',   emo:'💼', c:'106,125,255', t:i18n.t('wl.work'),      d:i18n.t('prj.workSub')},
     ];
     // папки-проєкти користувача
     const mine=projFolderKeys().map(k=>{
@@ -683,16 +683,16 @@
       const bits=[];
       if(pr.total) bits.push(pr.done+'/'+pr.total+' · '+pr.pct+'%');
       if(dl&&dl.t) bits.push(dl.t);
-      return {k:'f:'+k, emo:esc(f.emoji||'🚀'), c:prjHexToRgb(f.c), t:esc(f.name||'Проєкт'),
-        d:bits.length?bits.join(' · '):'ще без кроків', badge:st[1], badgeC:st[2]};
+      return {k:'f:'+k, emo:esc(f.emoji||'🚀'), c:prjHexToRgb(f.c), t:esc(f.name||i18n.t('fmn.t.project')),
+        d:bits.length?bits.join(' · '):i18n.t('prj.noSteps'), badge:st[1], badgeC:st[2]};
     });
     host.innerHTML=
-      (factory.length?`<div class="mh-lbl">⚡ Заводські</div>
+      (factory.length?`<div class="mh-lbl">${i18n.t('prj.factory')}</div>
        <div class="mh-grid">${factory.map(prjTileHTML).join('')}</div>`:'')+
-      `<div class="mh-lbl${factory.length?' mt':''}">🚀 Мої проєкти</div>
+      `<div class="mh-lbl${factory.length?' mt':''}">${i18n.t('prj.mine')}</div>
        ${mine.length?`<div class="mh-grid">${mine.map(prjTileHTML).join('')}</div>`
-         :`<div class="prj-empty">Тут зʼявляться твої проєкти. Створи перший — і він житиме на цій вкладці.</div>`}
-       <button class="prj-add" data-prj="add">＋ Новий проєкт</button>`;
+         :`<div class="prj-empty">${i18n.t('prj.empty')}</div>`}
+       <button class="prj-add" data-prj="add">${i18n.t('prj.add')}</button>`;
     host.querySelectorAll('[data-prj]').forEach(b=>b.addEventListener('click',()=>{
       const k=b.dataset.prj;
       try{ window.platform.haptic('light'); }catch(_){}

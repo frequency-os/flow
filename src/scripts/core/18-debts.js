@@ -139,21 +139,21 @@
     ne.style.color=nets.length===1?(nets[0].n>0?'var(--owed)':nets[0].n<0?'var(--owe)':'var(--text)'):'var(--text)';
 
     const list=document.getElementById('list');
-    if(!debtItems.length){ list.innerHTML=`<div class="empty"><div class="e">🪙</div>Поки що порожньо.<br>Додай перший запис вище.</div>`; return; }
+    if(!debtItems.length){ list.innerHTML=`<div class="empty"><div class="e">🪙</div>${i18n.t('db.empty')}<br>${i18n.t('db.addFirst')}</div>`; return; }
     list.innerHTML=debtItems.map(i=>{
       const c=i.kind==='owe'?'var(--owe)':'var(--owed)';
       const bal=balance(i), settled=bal<=0.0001;
       const sign=i.kind==='owe'?'−':'+';
       const last=i.ops[i.ops.length-1];
       const d=last&&last.date?new Date(last.date).toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'}):'';
-      const kindTxt=i.kind==='owe'?'Я винен':'Мені винні';
-      const opsTxt=i.ops.length>1?` · ${i.ops.length} оп.`:'';
-      const mi=settled?0:debtMonthInterest(i), rateTxt=debtRate(i)?`${String(debtRate(i)).replace('.',',')}%${mi?` · ${i.kind==='owe'?'−':'+'}${fmt(mi)} ${CUR[i.cur]||i.cur}/міс`:''}`:'';
-      const amtHtml=settled?`<div class="settled">✓ Погашено</div>`:`<div class="amt">${sign}${fmt(bal)} ${esc(CUR[i.cur]||i.cur)}</div>`;
+      const kindTxt=i18n.t(i.kind==='owe'?'db.iowe':'db.owedme');
+      const opsTxt=i.ops.length>1?' · '+i18n.t('db.ops',{n:i.ops.length}):'';
+      const mi=settled?0:debtMonthInterest(i), rateTxt=debtRate(i)?`${String(debtRate(i)).replace('.',',')}%${mi?` · ${i.kind==='owe'?'−':'+'}${fmt(mi)} ${CUR[i.cur]||i.cur}/${i18n.t('wl.mo')}`:''}`:'';
+      const amtHtml=settled?`<div class="settled">${i18n.t('db.settled')}</div>`:`<div class="amt">${sign}${fmt(bal)} ${esc(CUR[i.cur]||i.cur)}</div>`;
       const syncBtn = (!settled)
         ? (i.synced
-            ? `<button class="debt-sync done" data-debtsync="${esc(i.id)}" onclick="event.stopPropagation()">✓ у фінансах</button>`
-            : `<button class="debt-sync" data-debtsync="${esc(i.id)}" onclick="event.stopPropagation()">→ у фінанси</button>`)
+            ? `<button class="debt-sync done" data-debtsync="${esc(i.id)}" onclick="event.stopPropagation()">${i18n.t('db.inFin')}</button>`
+            : `<button class="debt-sync" data-debtsync="${esc(i.id)}" onclick="event.stopPropagation()">${i18n.t('db.toFin')}</button>`)
         : '';
       return `<div class="item clickable" style="--c:${c}" data-debtopen="${esc(i.id)}">
         <div class="who">${esc(initials(i.name))}</div>

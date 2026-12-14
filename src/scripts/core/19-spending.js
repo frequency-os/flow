@@ -100,7 +100,7 @@
 
     // log
     const log=document.getElementById('spLog');
-    if(!list.length){ log.innerHTML=`<div class="empty"><div class="e">🧾</div>Поки що порожньо.<br>Впиши витрати одним рядком вище.</div>`; }
+    if(!list.length){ log.innerHTML=`<div class="empty"><div class="e">🧾</div>${i18n.t('db.empty')}<br>${i18n.t('sp.writeAbove')}</div>`; }
     else{
       log.innerHTML=list.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,40).map(x=>{
         const C=CATS[x.cat]||CATS.other;

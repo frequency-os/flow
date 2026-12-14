@@ -194,6 +194,7 @@
     const seen=new Set(fcSeen()); return fcFeed().filter(i=>i.due&&!seen.has(i.id)).length;
   }
   /* мітка на іконці: поки йде таймер — хвилини, що лишились; інакше — скільки нового прийшло */
+  i18n.onChange(()=>{ try{ fcBadge(); }catch(_){} });   // мову змінили — підпис кнопки «Фокус»
   function fcBadge(){
     const btn=document.getElementById('homeFocusBtn'); if(!btn) return;
     const r=fcRun(), bd=btn.querySelector('.fc-bd');
@@ -201,7 +202,7 @@
     btn.classList.toggle('fc-on',on);
     let n=0; if(!on){ try{ n=fcUnseen(); }catch(_){} }
     if(bd){ bd.hidden=!on&&!n; bd.textContent=on?Math.ceil(fcLeft(r)/60)+'′':String(n); }
-    btn.setAttribute('aria-label',fcT('title')+(n?' · '+n:''));
+    btn.setAttribute('aria-label',fcT('title')+(n?' · '+n:'')); btn.title=fcT('title');
   }
 
   /* ── шторка ── */
