@@ -14,7 +14,7 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 134 |
-| Рядків JS | 59702 |
+| Рядків JS | 60365 |
 | Файлів CSS | 64 |
 | Рядків CSS | 13023 |
 | Сутностей верхнього рівня | 4456 |
@@ -34,8 +34,8 @@
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 866 | 0 |
 | `src/scripts/core/00-i18n.js` | 184 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 1355 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 1353 | 0 |
+| `src/scripts/core/00a-i18n-uk.js` | 1687 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 1685 | 0 |
 | `src/scripts/core/01-base.js` | 516 | 44 |
 | `src/scripts/core/02-storage.js` | 2928 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -70,7 +70,7 @@
 | `src/scripts/core/30-dev-gate.js` | 38 | 5 |
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
-| `src/scripts/core/35-channel.js` | 701 | 65 |
+| `src/scripts/core/35-channel.js` | 700 | 65 |
 | `src/scripts/core/36-chats.js` | 1791 | 197 |
 | `src/scripts/core/37-ai-privacy.js` | 240 | 20 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
@@ -2360,51 +2360,51 @@
 | `chTxt` | функція | `src/scripts/core/35-channel.js:64` |
 | `chTimeOf` | функція | `src/scripts/core/35-channel.js:67` |
 | `chDayLabel` | функція | `src/scripts/core/35-channel.js:77` |
-| `chHM` | функція | `src/scripts/core/35-channel.js:88` |
-| `chItems` | функція | `src/scripts/core/35-channel.js:91` |
-| `chPhotos` | функція | `src/scripts/core/35-channel.js:98` |
-| `goChat` | функція | `src/scripts/core/35-channel.js:110` |
-| `goChannel` | функція | `src/scripts/core/35-channel.js:123` |
-| `chBack` | функція | `src/scripts/core/35-channel.js:128` |
-| `chScrollBottom` | функція | `src/scripts/core/35-channel.js:139` |
-| `chFitFeed` | функція | `src/scripts/core/35-channel.js:145` |
-| `renderChannel` | функція | `src/scripts/core/35-channel.js:150` |
-| `chCoverApi` | функція | `src/scripts/core/35-channel.js:159` |
-| `chSubText` | функція | `src/scripts/core/35-channel.js:161` |
-| `chSyncSub` | функція | `src/scripts/core/35-channel.js:168` |
-| `renderChCover` | функція | `src/scripts/core/35-channel.js:169` |
-| `chCoverSheet` | функція | `src/scripts/core/35-channel.js:192` |
-| `chMoreSheet` | функція | `src/scripts/core/35-channel.js:208` |
-| `renderChChips` | функція | `src/scripts/core/35-channel.js:214` |
-| `chOpenFolder` | функція | `src/scripts/core/35-channel.js:243` |
-| `chFolderChipSheet` | функція | `src/scripts/core/35-channel.js:249` |
-| `chAttachLongPress` | функція | `src/scripts/core/35-channel.js:261` |
-| `renderChFeed` | функція | `src/scripts/core/35-channel.js:271` |
-| `chAppendFeed` | функція | `src/scripts/core/35-channel.js:308` |
-| `chEagerPhotos` | функція | `src/scripts/core/35-channel.js:326` |
-| `chBubble` | функція | `src/scripts/core/35-channel.js:331` |
-| `chAiSync` | функція | `src/scripts/core/35-channel.js:378` |
-| `chAiCollect` | функція | `src/scripts/core/35-channel.js:395` |
-| `chAiSummarize` | функція | `src/scripts/core/35-channel.js:421` |
-| `chBindFeed` | функція | `src/scripts/core/35-channel.js:464` |
-| `chJumpTo` | функція | `src/scripts/core/35-channel.js:486` |
-| `chRecordSheet` | функція | `src/scripts/core/35-channel.js:498` |
-| `chEditRecord` | функція | `src/scripts/core/35-channel.js:517` |
-| `chCopyToFolder` | функція | `src/scripts/core/35-channel.js:538` |
-| `chPickCopyTarget` | функція | `src/scripts/core/35-channel.js:545` |
-| `chDeleteRecord` | функція | `src/scripts/core/35-channel.js:554` |
-| `chInitComposer` | функція | `src/scripts/core/35-channel.js:563` |
-| `chAutoGrow` | функція | `src/scripts/core/35-channel.js:608` |
-| `chSyncSend` | функція | `src/scripts/core/35-channel.js:609` |
-| `chSetMode` | функція | `src/scripts/core/35-channel.js:615` |
-| `chToggleTray` | функція | `src/scripts/core/35-channel.js:621` |
-| `chPushBlock` | функція | `src/scripts/core/35-channel.js:627` |
-| `chSend` | функція | `src/scripts/core/35-channel.js:634` |
-| `chPickFile` | функція | `src/scripts/core/35-channel.js:647` |
-| `chShrink` | функція | `src/scripts/core/35-channel.js:653` |
-| `chCap` | значення | `src/scripts/core/35-channel.js:665` |
-| `chVoice` | функція | `src/scripts/core/35-channel.js:666` |
-| `chSheet` | функція | `src/scripts/core/35-channel.js:687` |
+| `chHM` | функція | `src/scripts/core/35-channel.js:87` |
+| `chItems` | функція | `src/scripts/core/35-channel.js:90` |
+| `chPhotos` | функція | `src/scripts/core/35-channel.js:97` |
+| `goChat` | функція | `src/scripts/core/35-channel.js:109` |
+| `goChannel` | функція | `src/scripts/core/35-channel.js:122` |
+| `chBack` | функція | `src/scripts/core/35-channel.js:127` |
+| `chScrollBottom` | функція | `src/scripts/core/35-channel.js:138` |
+| `chFitFeed` | функція | `src/scripts/core/35-channel.js:144` |
+| `renderChannel` | функція | `src/scripts/core/35-channel.js:149` |
+| `chCoverApi` | функція | `src/scripts/core/35-channel.js:158` |
+| `chSubText` | функція | `src/scripts/core/35-channel.js:160` |
+| `chSyncSub` | функція | `src/scripts/core/35-channel.js:167` |
+| `renderChCover` | функція | `src/scripts/core/35-channel.js:168` |
+| `chCoverSheet` | функція | `src/scripts/core/35-channel.js:191` |
+| `chMoreSheet` | функція | `src/scripts/core/35-channel.js:207` |
+| `renderChChips` | функція | `src/scripts/core/35-channel.js:213` |
+| `chOpenFolder` | функція | `src/scripts/core/35-channel.js:242` |
+| `chFolderChipSheet` | функція | `src/scripts/core/35-channel.js:248` |
+| `chAttachLongPress` | функція | `src/scripts/core/35-channel.js:260` |
+| `renderChFeed` | функція | `src/scripts/core/35-channel.js:270` |
+| `chAppendFeed` | функція | `src/scripts/core/35-channel.js:307` |
+| `chEagerPhotos` | функція | `src/scripts/core/35-channel.js:325` |
+| `chBubble` | функція | `src/scripts/core/35-channel.js:330` |
+| `chAiSync` | функція | `src/scripts/core/35-channel.js:377` |
+| `chAiCollect` | функція | `src/scripts/core/35-channel.js:394` |
+| `chAiSummarize` | функція | `src/scripts/core/35-channel.js:420` |
+| `chBindFeed` | функція | `src/scripts/core/35-channel.js:463` |
+| `chJumpTo` | функція | `src/scripts/core/35-channel.js:485` |
+| `chRecordSheet` | функція | `src/scripts/core/35-channel.js:497` |
+| `chEditRecord` | функція | `src/scripts/core/35-channel.js:516` |
+| `chCopyToFolder` | функція | `src/scripts/core/35-channel.js:537` |
+| `chPickCopyTarget` | функція | `src/scripts/core/35-channel.js:544` |
+| `chDeleteRecord` | функція | `src/scripts/core/35-channel.js:553` |
+| `chInitComposer` | функція | `src/scripts/core/35-channel.js:562` |
+| `chAutoGrow` | функція | `src/scripts/core/35-channel.js:607` |
+| `chSyncSend` | функція | `src/scripts/core/35-channel.js:608` |
+| `chSetMode` | функція | `src/scripts/core/35-channel.js:614` |
+| `chToggleTray` | функція | `src/scripts/core/35-channel.js:620` |
+| `chPushBlock` | функція | `src/scripts/core/35-channel.js:626` |
+| `chSend` | функція | `src/scripts/core/35-channel.js:633` |
+| `chPickFile` | функція | `src/scripts/core/35-channel.js:646` |
+| `chShrink` | функція | `src/scripts/core/35-channel.js:652` |
+| `chCap` | значення | `src/scripts/core/35-channel.js:664` |
+| `chVoice` | функція | `src/scripts/core/35-channel.js:665` |
+| `chSheet` | функція | `src/scripts/core/35-channel.js:686` |
 
 ### `src/scripts/core/36-chats.js` — 197 сутностей
 
