@@ -338,3 +338,30 @@
   html.fq-boot :is(#heroPctBig, #heroLab b, #heroPctHint){ background:rgba(255,255,255,.26)!important; width:fit-content; min-width:2.6em; }
   @keyframes fqSkel{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
   @media (prefers-reduced-motion:reduce){ html.fq-boot :is(#dsbNm, #heroPctBig, #heroLab b, #heroPctHint, .wl-can > b, .wl-can > .wl-can-s:not(.wl-can-h), .wi-t > b){animation:none;} }
+
+  /* ══ ДОТИК: невидима зона 44 для малих кнопок (аудит 14.12.2026, пакет 2) ══════════════════════
+     Кнопка лишається на вигляд такою, як є (26–40 px), а палець отримує --tap: прозорий шар ::after
+     виходить за її межі. :where() дає нульову вагу — будь-яке наявне правило перемагає.
+     ЗАПОБІЖНИК. У стилях 278 разів стоїть all:unset; він скидає position кнопки, і тоді шар ::after
+     чіплявся б до далекого предка й накривав увесь екран (так було з .wl-hset у першій версії цієї правки:
+     будь-який дотик у Гаманці відкривав налаштування). Тому ширину шар бере не зі свого правила, а
+     УСПАДКОВУЄ від кнопки (left/right:inherit). Кнопка має left:0;right:0 лише разом із position:relative
+     з цього ж правила; якщо його скинуто — left/right стають auto, шар стискається до нульової ширини
+     і нічого не перехоплює. Для position:relative нульові left/right кнопку не зсувають.
+     «Лише вгору-вниз» — кнопки в ряду (сусіди збоку впритул); «в обидва боки» — окремі значки. */
+  :where(.back, .pn-seg button, .pn-cap-set, .pn-chips button, .wl-seg button, [data-wlmode], .gtab, .dia-tab,
+         .dia-qnext, .dia-mood-b, .prj-add, #wkAllocBtn, [data-wktog], .ylet-pri,
+         #homeFocusBtn, #homeSearchBtn, .wl-hset, .gyear-nav, .pn-strip .pn-nav){position:relative;left:0;right:0;}
+  :where(.back, .pn-seg button, .pn-cap-set, .pn-chips button, .wl-seg button, [data-wlmode], .gtab, .dia-tab,
+         .dia-qnext, .dia-mood-b, .prj-add, #wkAllocBtn, [data-wktog], .ylet-pri,
+         #homeFocusBtn, #homeSearchBtn, .wl-hset, .gyear-nav)::after{
+    content:'';position:absolute;left:inherit;right:inherit;top:50%;height:max(100%,var(--tap,44px));transform:translateY(-50%);}
+  /* окремі значки (34–40 px): ще й ушир до 44 — відʼємними полями від ширини самої кнопки */
+  :where(#homeFocusBtn, #homeSearchBtn, .wl-hset, .gyear-nav)::after{margin-inline:min(0px,calc((100% - var(--tap,44px))/2));}
+  /* стрілки тижня в Планері (28 px завширшки) стоять впритул до днів — зона росте лише назовні, від днів */
+  :where(.pn-strip .pn-nav)::after{content:'';position:absolute;left:inherit;right:inherit;top:0;bottom:0;}
+  :where(.pn-strip .pn-nav:first-child)::after{margin-left:min(0px,calc(100% - var(--tap,44px)));}
+  :where(.pn-strip .pn-nav:last-child)::after{margin-right:min(0px,calc(100% - var(--tap,44px)));}
+  /* ══ КОНТРАСТ (аудит 14.12.2026, пакет 2): підпис під назвою екрана мав opacity .82 поверх --muted —
+     у світлій темі виходило 3,6–3,8:1 при нормі 4,5:1. --muted уже підібраний під норму, прозорість зайва. */
+  html.t-light .brand span{opacity:1;}

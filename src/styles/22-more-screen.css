@@ -115,6 +115,8 @@
 #scr-more .mr-tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:99px;
   background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s;}
 #scr-more .mr-tg.on{background:var(--accent);}
+/* 14.12.2026 (аудит, пакет 2): вимикач 44×26 — зона дотику 44 заввишки; ::after зайнятий повзунком, тому ::before */
+#scr-more .mr-tg::before{content:'';position:absolute;left:0;right:0;top:50%;height:var(--tap,44px);transform:translateY(-50%);}
 #scr-more .mr-tg.on::after{transform:translateX(18px);}
 #scr-more .mr-go{flex:none;font:inherit;font-size:12px;font-weight:800;color:var(--text);cursor:pointer;
   background:color-mix(in srgb,var(--text) 8%,transparent);border:0;border-radius:10px;padding:7px 12px;}

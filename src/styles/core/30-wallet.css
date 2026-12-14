@@ -354,3 +354,7 @@
   #scr-finance.wl-simple .wl-sec{text-transform:none;letter-spacing:0;font-size:14px;}
   .wl-s-cats .wl-more{color:var(--muted);border-style:dashed;}
   .wl-s-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:2px;}
+
+  /* 14.12.2026 (аудит, пакет 2): all:unset вище скидає position — повертаємо його цим кнопкам, щоб
+     невидима зона дотику 44 (01-tokens-base.css, блок «ДОТИК») трималась самої кнопки */
+  .wl-seg button,.wl-hmode button,.wl-hset{position:relative;left:0;right:0;}

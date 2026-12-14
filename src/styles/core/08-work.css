@@ -42,7 +42,8 @@
   .wk-salary-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
   .wk-salary-lab{display:flex;align-items:center;gap:9px;font:800 12px Manrope;letter-spacing:.04em;color:var(--text);}
   .wk-salary-lab .dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--muted);}
-  .wk-salary-link{background:transparent;border:none;color:#6a7dff;font:700 13px Manrope;cursor:pointer;}
+  /* 14.12.2026 (аудит): фіолетовий #6a7dff знято рішенням 13.12 і давав 3,18:1; тепер колір тексту теми + підкреслення */
+  .wk-salary-link{background:transparent;border:none;color:var(--text);text-decoration:underline;text-underline-offset:3px;font:700 13px Manrope;cursor:pointer;}
   .wk-salary-amt{font:800 32px Manrope;margin-bottom:6px;}
   .wk-salary-sub{font:600 12.5px Manrope;color:var(--muted);}
 

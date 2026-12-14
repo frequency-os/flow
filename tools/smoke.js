@@ -38,9 +38,29 @@ app.whenReady().then(async () => {
     res = await win.webContents.executeJavaScript(`(async()=>{
       const steps=[]; const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       const visible=()=>[...document.querySelectorAll('[id^="scr-"]')].filter(s=>s.offsetParent!==null).map(s=>s.id).join(',');
+      // «Відірваний шар» (14.12.2026): прозорий ::before/::after з position:absolute, чий елемент сам не
+      // позиційований (напр., all:unset скинув position:relative), чіпляється до далекого предка і накриває
+      // пів екрана — усі дотики йдуть одній кнопці. Екран при цьому відкривається, консоль чиста: так невидима
+      // зона дотику .wl-hset накрила весь Гаманець у чернетці пакета доступності. Ловимо на кожному екрані.
+      const torn=()=>{ const bad=[];
+        document.querySelectorAll('body *').forEach(el=>{
+          const es=getComputedStyle(el); if(es.position!=='static'||el.offsetParent===null) return;
+          for(const p of ['::before','::after']){
+            const cs=getComputedStyle(el,p);
+            if(cs.content==='none'||cs.position!=='absolute'||cs.pointerEvents==='none'||cs.display==='none'||cs.visibility==='hidden') continue;
+            if(cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.backgroundImage!=='none') continue;   // намальований шар — це декор, не пастка
+            const w=parseFloat(cs.width)||0, h=parseFloat(cs.height)||0, r=el.getBoundingClientRect();
+            if(w<1||h<1) continue;
+            if(w>r.width+60||h>r.height+60) bad.push(el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.trim().split(' ')[0]:'')+p+' '+Math.round(w)+'x'+Math.round(h));
+          }
+        });
+        return [...new Set(bad)]; };
       for(const f of ${JSON.stringify(SCREENS)}){
         if(typeof window[f]!=='function'){ steps.push({f,skip:1}); continue; }
-        try{ await window[f](); await sleep(350); steps.push({f,ok:1,scr:visible()}); }
+        try{ await window[f](); await sleep(350);
+          const t=torn();
+          if(t.length) steps.push({f,err:'невидимий шар відірвався від своєї кнопки і перехоплює дотики: '+t.slice(0,4).join(', ')});
+          else steps.push({f,ok:1,scr:visible()}); }
         catch(e){ steps.push({f,err:String(e&&e.stack||e).slice(0,300)}); }
       }
       // Дії, а не лише екрани (29.11.2026): «Фокус» і котик 10 днів були зламані тихою
