@@ -377,34 +377,20 @@
   }
   function aiAgentStatusFor(name,inp){
     inp=inp||{};
-    if(name==='get_data'){
-      const M={journal:'дивлюсь журнал днів',day:'дивлюсь день',range:'дивлюсь період',goals:'дивлюсь цілі',finance:'дивлюсь фінанси',backlog:'дивлюсь беклог',folders:'дивлюсь папки',diary:'читаю щоденник',vision:'дивлюсь Візію',wishes:'дивлюсь Карту бажань'};
-      return '🔍 '+(M[inp.what]||'читаю дані')+'…';
-    }
-    if(name==='planner'){
-      const M={create:'📦 створюю блоки',move:'↔️ переношу блоки',done:'✅ відмічаю виконане',delete:'🗑 видаляю блоки',remind:'⏰ ставлю нагадування',recur_add:'🔁 додаю повтор',recur_remove:'🔁 прибираю повтор'};
-      return (M[inp.action]||'🔧 змінюю планер')+'…';
-    }
-    if(name==='folder_plan') return '📋 готую план…';
-    if(name==='folder_build') return '🗂 збираю папку…';
-    if(name==='folder_edit') return inp.action==='read'?'📁 переглядаю папку…':'✏️ готую зміни в папці…';
-    if(name==='folder_tasks') return inp.action==='read'?'📁 переглядаю папку…':'📁 готую справи для папки…';
-    if(name==='show') return '🖼 готую картку…';
-    if(name==='open') return '🧭 відкриваю…';
-    if(name==='goals'){
-      const M={add_step:'🎯 додаю крок',check_step:'🎯 відмічаю крок',create_goal:'🎯 створюю ціль',add_milestone:'🗓 додаю віху',check_milestone:'🗓 відмічаю віху',
-        edit_goal:'🎯 змінюю ціль',goal_folder:'🎯 привʼязую ціль до папки',edit_milestone:'🗓 змінюю крок',set_habit:'🔥 задаю звичку'};
-      return (M[inp.action]||'🎯 працюю з цілями')+'…';
-    }
-    if(name==='finance'){
-      const M={op_edit:'✏️ виправляю запис',add_expense:'💸 записую витрату',add_income:'💰 записую дохід',env_deposit:'📩 відкладаю в конверт',env_spend:'📤 списую з конверта',env_create:'✉️ створюю конверт',debt_add:'🤝 записую борг',debt_pay:'🤝 фіксую погашення',debt_edit:'✏️ правлю борг',debt_delete:'🗑 видаляю борг',debt_list:'🤝 дивлюсь борги',del_last:'↩️ прибираю запис'};
-      return (M[inp.action]||'💶 працюю з фінансами')+'…';
-    }
-    if(name==='patterns') return '🧠 працюю з патернами…';
-    if(name==='diary'){
-      const M={add_entry:'📓 пишу в щоденник',book_entry:'📓 пишу в зошит',book_list:'📓 дивлюсь зошити'};
-      return (M[inp.action]||'📓 працюю зі щоденником')+'…';
-    }
+    // підпис кроку за мовою: agst.<група>.<дія>, запасний — agst.<група>.dflt
+    const g=(grp,k)=>{ const key='agst.'+grp+'.'+k; return i18n.t(i18n.has(key)?key:'agst.'+grp+'.dflt'); };
+    if(name==='get_data') return '🔍 '+g('gd',inp.what)+'…';
+    if(name==='planner') return g('pl',inp.action)+'…';
+    if(name==='folder_plan') return i18n.t('agst.folder_plan')+'…';
+    if(name==='folder_build') return i18n.t('agst.folder_build')+'…';
+    if(name==='folder_edit') return i18n.t(inp.action==='read'?'agst.folder_read':'agst.folder_edit')+'…';
+    if(name==='folder_tasks') return i18n.t(inp.action==='read'?'agst.folder_read':'agst.folder_tasks')+'…';
+    if(name==='show') return i18n.t('agst.show')+'…';
+    if(name==='open') return i18n.t('agst.open')+'…';
+    if(name==='goals') return g('go',inp.action)+'…';
+    if(name==='finance') return g('fi',inp.action)+'…';
+    if(name==='patterns') return i18n.t('agst.patterns')+'…';
+    if(name==='diary') return g('di',inp.action)+'…';
     /* @dev-only:start */
     if(name==='dev_storage') return '🗄 читаю storage…';
     if(name==='dev_errors') return '🐞 читаю лог помилок…';
@@ -413,8 +399,8 @@
     if(name==='dev_data') return inp.action==='restore'?'♻️ відновлюю storage…':'💾 роблю бекап…';
     if(name==='dev_eval') return '🧪 виконую код…';
     /* @dev-only:end */
-    if(name==='memory') return inp.action==='forget'?'🗑 забуваю…':'💾 запамʼятовую…';
-    return '🔧 працюю…';
+    if(name==='memory') return i18n.t(inp.action==='forget'?'agst.mem_forget':'agst.mem_save')+'…';
+    return i18n.t('agst.dflt')+'…';
   }
 
   /* ── слід ходу: які інструменти агент реально викликав. Живе один хід;
@@ -427,28 +413,28 @@
     return n+' '+(m10===1&&m100!==11?one:(m10>=2&&m10<=4&&(m100<10||m100>=20)?few:many));
   }
   const AI_TRACE_READ={
-    day:{k:'day',name:'Планер',e:'🗓'}, range:{k:'day',name:'Планер',e:'🗓'},
-    backlog:{k:'backlog',name:'Беклог',e:'📥'}, goals:{k:'goals',name:'Цілі',e:'🎯'},
-    finance:{k:'fin',name:'Гаманець',e:'💰'}, folders:{k:'folders',name:'Папки',e:'🗂'},
-    diary:{k:'diary',name:'Щоденник',e:'📓'}, vision:{k:'vision',name:'Візія',e:'🔭'},
-    journal:{k:'journal',name:'Історія днів',e:'🛡️'},
-    wishes:{k:'wishes',name:'Карта бажань',e:'✨'}
+    day:{k:'day',name:'nav.planner',e:'🗓'}, range:{k:'day',name:'nav.planner',e:'🗓'},
+    backlog:{k:'backlog',name:'agsh.backlog',e:'📥'}, goals:{k:'goals',name:'aic.goals',e:'🎯'},
+    finance:{k:'fin',name:'nav.wallet',e:'💰'}, folders:{k:'folders',name:'nav.folders',e:'🗂'},
+    diary:{k:'diary',name:'nav.diary',e:'📓'}, vision:{k:'vision',name:'agsh.vision',e:'🔭'},
+    journal:{k:'journal',name:'agsh.journal',e:'🛡️'},
+    wishes:{k:'wishes',name:'nav.wishes',e:'✨'}
   };
   function aiTraceReadMeta(what,inp){
     try{
-      if((what==='diary'||what==='finance')&&aiSectionOff(what)) return 'закрито';   // слід не бреше, що прочитав
+      if((what==='diary'||what==='finance')&&aiSectionOff(what)) return i18n.t('agm.closed');   // слід не бреше, що прочитав
       if(what==='day'){
         const l=plBlocksFor(/^\d{4}-\d{2}-\d{2}$/.test(inp.ds||'')?inp.ds:plTodayStr())||[];
-        return l.length?aiPlz(l.length,'блок','блоки','блоків'):'';
+        return l.length?i18n.tp('aip.nBlocks',l.length):'';
       }
-      if(what==='goals'){ const n=((goalsData||{}).goals||[]).length; return n?aiPlz(n,'ціль','цілі','цілей'):''; }
-      if(what==='folders'){ const n=Object.keys(folders||{}).length; return n?aiPlz(n,'папка','папки','папок'):''; }
+      if(what==='goals'){ const n=((goalsData||{}).goals||[]).length; return n?i18n.tp('agm.goals',n):''; }
+      if(what==='folders'){ const n=Object.keys(folders||{}).length; return n?i18n.tp('fold.n',n):''; }
       if(what==='diary'){
         const s=(typeof diaryEntries==='object'&&diaryEntries)?diaryEntries:{};
         const n=Object.keys(s).filter(k=>s[k]&&s[k].text&&String(s[k].text).trim()).length;
-        return n?aiPlz(Math.min(n,10),'запис','записи','записів'):'';
+        return n?i18n.tp('agm.entries',Math.min(n,10)):'';
       }
-      if(what==='backlog'){ const n=(plData().tasks||[]).filter(x=>!x.done).length; return n?aiPlz(n,'задача','задачі','задач'):''; }
+      if(what==='backlog'){ const n=(plData().tasks||[]).filter(x=>!x.done).length; return n?i18n.tp('agm.tasks',n):''; }
     }catch(_){}
     return '';
   }
@@ -460,7 +446,7 @@
     if(name==='get_data'){
       st.n=aiTraceReadMeta(inp.what,inp);
       const r=AI_TRACE_READ[inp.what];
-      if(r&&!aiTrace.shelf.some(x=>x.k===r.k)) aiTrace.shelf.push({k:r.k,name:r.name,e:r.e,meta:st.n});
+      if(r&&!aiTrace.shelf.some(x=>x.k===r.k)) aiTrace.shelf.push({k:r.k,name:i18n.t(r.name),e:r.e,meta:st.n});
       if(inp.what==='day'||inp.what==='range'||inp.what==='backlog') aiTrace.kpi.day=1;
       if(inp.what==='finance') aiTrace.kpi.fin=1;
     }
@@ -474,7 +460,7 @@
     if(!aiTrace||!aiTrace.steps[i]) return;
     const step=aiTrace.steps[i];
     step.run=0;
-    if(/^людина скасувала/.test(out)){ step.n=flowLang()==='en'?'Cancelled':'Скасовано'; step.cancelled=true; }
+    if(/^людина скасувала/.test(out)){ step.n=i18n.t('agm.cancelled'); step.cancelled=true; }
     aiTraceRepaint();
   }
   function aiTraceRepaint(){
@@ -980,7 +966,7 @@
       });
       saveGoals();
       try{ plRerender(); }catch(_){}
-      try{ plToast('🤖 ⏰ '+(jobs.length===1?(jobs[0].off?'нагадування знято':'нагадаю '+remindLabel(jobs[0].bl.remindAt)):jobs.length+' нагадувань')); }catch(_){}
+      try{ plToast('🤖 ⏰ '+(jobs.length===1?(jobs[0].off?i18n.t('agt.remOff'):i18n.t('agt.remAt',{v:remindLabel(jobs[0].bl.remindAt)})):i18n.tp('agt.remN',jobs.length))); }catch(_){}
       return jobs.map(j=>j.off?'нагадування для «'+j.bl.t+'» знято':'нагадаю про «'+j.bl.t+'» '+remindLabel(j.bl.remindAt)).join('\n')
         +'\n(спрацює, коли апка відкрита або через сповіщення; далеке — при наступному відкритті)';
     }
@@ -1112,7 +1098,7 @@
       aiChatSave();
       // моделі й тосту — фактично записаний текст (ядро чистить його суворіше, ніж рядок вище)
       const made=((jnGoalById(gid)||{}).ms||[]).find(x=>x&&x.id===msId), mt=(made&&made.t)||t;
-      try{ plToast('🤖 нова віха: '+mt); }catch(_){}
+      try{ plToast('🤖 '+i18n.t('agt.milestone',{v:mt})); }catch(_){}
       const end=ylDate(ylLetter()).slice(0,7);
       return 'віху «'+mt+'» додано на '+ym+(ym>end?' (це пізніше за дату листа '+end+')':'');
     }
@@ -1149,7 +1135,7 @@
       const g=jnGoalById(r.key), gn=(g&&g.name)||nm;   // фактично записана назва
       aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, what:r.msg||'', undo:{yplan:{goals:[r.key]}}});
       aiChatSave();
-      try{ plToast('🤖 нова ціль: '+gn); }catch(_){}
+      try{ plToast('🤖 '+i18n.t('agt.goal',{v:gn})); }catch(_){}
       return 'ціль «'+gn+'» створено'+(g&&jnRole(g)==='main'?' — вона стала головною ціллю року, бо головної ще не було':'');
     }
     /* Видалення й порядок (06.12.2026) — діями ядра (60-core-actions.js): шторку «Так / Ні» і «Скасувати» 5 с показує ядро.
@@ -1583,7 +1569,7 @@
       while(feUndo.size>15){ feUndo.delete(feUndo.keys().next().value); }   // aiLog теж тримає ~15
       const restore=()=>{ const e=feUndo.get(lid); if(!e) return; feUndo.delete(lid); e.us.slice().reverse().forEach(u=>{ try{ u(); }catch(_){} });
         const li=aiLog.findIndex(L=>L&&L.undo&&L.undo.fedit===lid); if(li>=0){ aiLog.splice(li,1); aiChatSave(); } };
-      if(typeof flowUndoToast==='function') flowUndoToast((aiName()+': ')+undos.length+' '+(en?'change(s)':(undos.length===1?'зміна':undos.length<5?'зміни':'змін')), restore, rm?5000:8000);
+      if(typeof flowUndoToast==='function') flowUndoToast((aiName()+': ')+i18n.tp('agt.changes',undos.length), restore, rm?5000:8000);
       aiLog.unshift({ts:Date.now(),nb:0,ns:0,nf:0,nt:undos.length, undo:{fedit:lid}});
       aiChatSave();
     }
@@ -1838,12 +1824,12 @@
     try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){}
     aiLog.unshift({ts:Date.now(), nb:0, ns:0, nf:0, nop:1, np:0, undo:{finEdit:[{id:o.id, before, after:Object.assign({},set), env:eBefore}]}});
     aiChatSave();
-    try{ plToast('🤖 запис виправлено: '+String(o.label||'').slice(0,40)); }catch(_){}
+    try{ plToast('🤖 '+i18n.t('agt.opFixed',{v:String(o.label||'').slice(0,40)})); }catch(_){}
     return 'запис виправлено, тепер:\n'+aiQuoteData(desc(o));
   }
   // «Повернути» для op_edit: лише якщо запис досі такий, яким його зробив Флоу (людина могла змінити його потім)
   function aiUndoFinEdit(list){
-    if(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady('envelopes'))){ plToast('Гаманець ще звіряється з хмарою — спробуй за хвилину'); return false; }
+    if(window.storeKeyReady&&!(window.storeKeyReady('fin_ops')&&window.storeKeyReady('envelopes'))){ plToast(i18n.t('agt.walletSync')); return false; }
     let n=0, kept=0;
     (list||[]).forEach(x=>{
       const o=(finOps||[]).find(f=>f&&f.id===x.id); if(!o){ kept++; return; }
@@ -1855,7 +1841,7 @@
       n++;
     });
     if(n){ saveFinOps(); try{ renderFinance(); }catch(_){} try{ if(typeof wgRefresh==='function') wgRefresh(); }catch(_){} }
-    if(kept) plToast('Запис уже змінено після AI Core — його не чіпаю');
+    if(kept) plToast(i18n.t('agt.opKept',{name:aiName()}));
     return n>0;   // нічого не відкочено — рядок лишається в журналі, без «Пакет відкочено»
   }
   async function flowToolFinance(inp){
@@ -1897,7 +1883,7 @@
         if(!ok) return 'людина скасувала — не повторюй';
         const idx=debtItems.indexOf(x.i); if(idx>=0) debtItems.splice(idx,1);
         debtSave(); try{ debtRender(); }catch(_){}
-        try{ plToast('🤖 борг '+x.i.name+' видалено'); }catch(_){}
+        try{ plToast('🤖 '+i18n.t('agt.debtDel',{name:x.i.name})); }catch(_){}
         return 'борг '+x.i.name+' видалено повністю (разом з історією операцій)';
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
@@ -1923,7 +1909,7 @@
           x.i.ops.push({ id:Date.now(), type:d>0?'borrow':'repay', amount:Math.abs(d), date:ymdLocal(), note:'коригування (AI)' });
         }
         debtSave(); try{ debtRender(); }catch(_){}
-        try{ plToast('🤖 борг оновлено: '+x.i.name); }catch(_){}
+        try{ plToast('🤖 '+i18n.t('agt.debtUpd',{name:x.i.name})); }catch(_){}
         return 'борг виправлено: '+x.i.name+', залишок тепер '+balance(x.i)+' '+cs;
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
@@ -1946,7 +1932,7 @@
         link:'main', linkLabel:'головна папка' });
       saveEnvelopes();
       try{ renderFinance(); }catch(_){}
-      try{ plToast('🤖 конверт «'+nm+'» створено'); }catch(_){}
+      try{ plToast('🤖 '+i18n.t('agt.envNew',{name:nm})); }catch(_){}
       const okDep=amt>0.009&&inp.goal!==amt;
       return 'конверт «'+nm+'» створено'+(okDep?'. Якщо треба одразу відкласти '+amt+' — виклич env_deposit':'');
     }
@@ -1962,7 +1948,7 @@
         debtItems.unshift({ id:Date.now(), kind:dir, name:who, cur,
           ops:[{ id:Date.now()+1, type:'borrow', amount:amt, date:ymdLocal(), note:(label&&label!==who)?label:'' }] });
         debtSave(); try{ debtRender(); }catch(_){}
-        try{ plToast('🤖 борг записано: '+who+' · '+amt+' '+CURS[cur]); }catch(_){}
+        try{ plToast('🤖 '+i18n.t('agt.debtNew',{who:who,amt:amt,cur:CURS[cur]})); }catch(_){}
         return 'борг записано: '+(dir==='owe'?'ти винен ':'тобі винен(на) ')+who+' '+amt+' '+CURS[cur]+'. Він у Гроші → Борги';
       }catch(e){ return '⚠️ не зміг записати борг: '+String(e.message||e); }
     }
@@ -1979,7 +1965,7 @@
         x.i.ops.push({ id:Date.now(), type:'repay', amount:pay, date:ymdLocal(), note:label||'' });
         debtSave(); try{ debtRender(); }catch(_){}
         const left=balance(x.i);
-        try{ plToast('🤖 борг '+x.i.name+': -'+pay+(left<=0.0001?' · закрито ✓':'')); }catch(_){}
+        try{ plToast('🤖 '+i18n.t('agt.debtPay',{name:x.i.name,pay:pay})+(left<=0.0001?i18n.t('agt.closedOk'):'')); }catch(_){}
         return 'погашено '+pay+' по боргу з '+x.i.name+(left>0.0001?', лишилось '+left:' — борг ЗАКРИТО 🎉');
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
@@ -2012,7 +1998,7 @@
       if(typeof envCur==='function'&&envCur(e)) return '⚠️ конверт «'+e.name+'» у валюті '+envCur(e)+' — рухи в ньому людина записує сама в Гаманці. Нічого не змінено.';
       envAddOp(e, a==='env_deposit'?'in':'out', amt, label||undefined);
       try{ renderFinance(); }catch(_){}
-      try{ plToast('🤖 конверт «'+e.name+'»: '+(a==='env_deposit'?'+':'-')+amt); }catch(_){}
+      try{ plToast('🤖 '+i18n.t('agt.envOp',{name:e.name,v:(a==='env_deposit'?'+':'-')+amt})); }catch(_){}
       return 'конверт «'+e.name+'»: '+(a==='env_deposit'?'відкладено ':'витрачено ')+amt+', тепер '+envSaved(e);
     }
     return '⚠️ невідома дія';
@@ -2063,7 +2049,7 @@
         saveDiaBooks();
         try{ renderDiaBooks(); }catch(_){}
         try{ if(typeof renderDiary==='function') renderDiary(); }catch(_){}
-        try{ plToast('🤖 запис у «'+b.name+'»'); }catch(_){}
+        try{ plToast('🤖 '+i18n.t('agt.entryIn',{name:b.name})); }catch(_){}
         return 'запис додано в зошит «'+b.name+'» — видно і в зошиті, і в дні щоденника';
       }catch(e){ return '⚠️ '+String(e.message||e); }
     }
@@ -2648,7 +2634,7 @@
   function aiOpBlock(it){ const m=aiOpMatches(it); return m.length===1?m[0]:null; }
   function aiFindBlockByT(ds,q){ return aiOpBlock({ds:ds,t:q}); }
   // хвіст для картки пропозицій, коли блок не визначено
-  function aiOpWarn(it){ return aiOpMatches(it).length>1?' · ⚠️ кілька збігів — уточни':' · ⚠️ не знайдено'; }
+  function aiOpWarn(it){ return i18n.t(aiOpMatches(it).length>1?'agm.severalMatches':'agm.notFound'); }
 
   /* ── Ворота для змін НАЯВНИХ блоків (move/done/del) ──
      Спот, голос і режим «Авто» застосовували FLOW_OPS разом із видаленням мовчки
@@ -2677,7 +2663,7 @@
   function aiMissText(x,forModel){
     const t='«'+String(x.it.t||'')+'»'+(forModel?' ('+aiOpDs(x.it)+')':'');
     if(x.already) return t+': блок «'+x.cand[0].t+'» уже виконано';
-    if(!x.cand.length) return t+': блок не знайдено';
+    if(!x.cand.length) return t+': '+i18n.t('agm.blockNotFound');
     return t+': кілька збігів — '+x.cand.slice(0,5).map(b=>'«'+b.t+'» '+plHM(b.h)+'–'+plHM(plBlockEnd(b))).join('; ')
       +(forModel?'. Повтори з точною назвою в t (для однакових назв додай at — час початку)':'');
   }
@@ -2853,7 +2839,7 @@
       aiLog.unshift({ts:Date.now(), nb:r.nb, ns:r.ns, nf:r.nf||0, nop:r.nop||0, np:r.np||0, undo:r.undo});
       aiChatSave();
       try{ window.platform.haptic('medium'); }catch(_){}
-      plToast('🤖 '+[r.nb?'блоків: '+r.nb:'',r.nop?'змін: '+r.nop:'',r.ns?'кроків: '+r.ns:'',r.nf?'папок: '+r.nf:'',r.np?'сторінок: '+r.np:''].filter(Boolean).join(', '));
+      plToast('🤖 '+[r.nb?i18n.t('agt.sb',{n:r.nb}):'',r.nop?i18n.t('agt.sc',{n:r.nop}):'',r.ns?i18n.t('agt.ss',{n:r.ns}):'',r.nf?i18n.t('agt.sf',{n:r.nf}):'',r.np?i18n.t('agt.sp',{n:r.np}):''].filter(Boolean).join(', '));
       try{
         let rk='create';
         if(r.nf) rk='folder';
@@ -2883,7 +2869,7 @@
       plToast(flowLang()==='en'?'Still syncing with the cloud. Try again in a minute.':'Дані ще звіряються зі сховищем. Спробуй за хвилину.'); return; }
     if(L.undo?.folderTasks?.length){
       if(!aiFolderDocReady()){
-        plToast('Папки ще звіряються зі сховищем. Спробуй пізніше.'); return;
+        plToast(i18n.t('agt.foldersSync')); return;
       }
       let changed=false, kept=0;
       for(const x of L.undo.folderTasks){
@@ -2901,7 +2887,7 @@
       }
       aiLog.splice(aiLog.indexOf(L),1);
       aiChatSave();
-      plToast(kept?'Змінені справи залишено в папці':changed?'↩ Справи прибрано':'Справи вже прибрано або переміщено');
+      plToast(i18n.t(kept?'agt.tasksKept':changed?'agt.tasksRemoved':'agt.tasksGone'));
       aiRenderBody();
       return;
     }
@@ -2909,7 +2895,7 @@
     // блоки в наявних папках і видалення створених папок — лише з довірених даних: інакше saveFolders
     // зі старою локальною копією затер би папки, створені тим часом на іншому пристрої
     if((L.undo?.fbBlocks?.length||L.undo?.folders?.length)&&!(foldersLoaded===true&&aiFolderDocReady())){
-      plToast('Папки ще звіряються зі сховищем. Спробуй пізніше.'); return; }
+      plToast(i18n.t('agt.foldersSync')); return; }
     const folderKeys=(L.undo?.folders||[]).filter(key=>folders[key]);
     if(folderKeys.length){
       const en=flowLang()==='en', names=folderKeys.map(key=>'«'+folders[key].name+'»').join(', ');
@@ -2954,11 +2940,11 @@
     });
     if(L.undo&&L.undo.fedit){   // пачка folder_edit: відкат — лише в цій сесії (функції ядра в памʼяті)
       const fe=feUndo.get(L.undo.fedit);
-      if(!fe){ plToast('Цю пачку змін уже не повернути автоматично — після перезапуску відкат недоступний'); return; }
+      if(!fe){ plToast(i18n.t('agt.noRollback')); return; }
       feUndo.delete(L.undo.fedit); fe.us.slice().reverse().forEach(u=>{ try{ u(); }catch(e){ console.error('aiUndoFolderEdit',e); } });
       // прибрану папку таймер уже стер (5,6 с) — чесно кажемо, що її не повернуто
       const lost=fe.rm.filter(k=>!folders[k]||!folderVisible(k));
-      if(lost.length) setTimeout(()=>{ try{ plToast('Папку вже стерто — її не повернути, решту відкочено'); }catch(_){} }, 400);
+      if(lost.length) setTimeout(()=>{ try{ plToast(i18n.t('agt.folderErased')); }catch(_){} }, 400);
     }
     if(L.undo&&L.undo.yplan){ try{ ypBatchUndo(L.undo.yplan); }catch(e){ console.error('aiUndoYearPlan',e); } }   // пакет «Мій рік» (66-year-planner.js)
     if(L.undo&&L.undo.goalDone){ try{ aiUndoGoalDone(L.undo.goalDone); }catch(e){ console.error('aiUndoGoalDone',e); } }
@@ -2995,6 +2981,6 @@
     });
     { const j=aiLog.indexOf(L); if(j>=0) aiLog.splice(j,1); }   // відкат пачки Claude сам прибирає свій рядок (aiJournalAdd) — індекс перераховуємо, щоб не зачепити сусіда
     saveGoals(); plRerender(); aiChatSave();
-    plToast(fbKept?'↩ Відкочено; змінені блоки залишено в папці':'↩ Пакет відкочено');
+    plToast(i18n.t(fbKept?'agt.rolledKept':'agt.rolled'));
     aiRenderBody();
   }
