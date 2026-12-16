@@ -293,5 +293,26 @@ try{
     }
   }catch(_){}
 
+  /* ═══ спокій: котики завмирають, коли на них ніхто не дивиться ═══
+     Дихання, світіння, кліпання й вушка живуть усередині SVG, і кожен їхній кадр змушує
+     браузер заново розмивати всю картинку котика (на Mac у Chrome ~15% процесора на вкладку).
+     Вікно без фокусу, вкладка схована або хвилину без дій → клас .fd-still на <html>
+     ставить анімації на паузу (стилі в 10-fd26.css). Будь-який дотик чи рух миші — оживає. */
+  try{
+    var rootEl=document.documentElement, idleTimer=0, lastWake=0, IDLE_MS=60000;
+    var setStill=function(on){ if(rootEl.classList.contains('fd-still')!==on) rootEl.classList.toggle('fd-still',on); };
+    var wake=function(){
+      var now=Date.now();
+      setStill(document.hidden||!document.hasFocus());
+      if(now-lastWake<1000) return;                    // pointermove частий — таймер переставляємо не частіше разу на секунду
+      lastWake=now; clearTimeout(idleTimer);
+      idleTimer=setTimeout(function(){ setStill(true); },IDLE_MS);
+    };
+    ['pointerdown','pointermove','keydown','wheel','touchstart','focus'].forEach(function(t){ addEventListener(t,wake,{passive:true}); });
+    addEventListener('blur',function(){ setStill(true); });
+    document.addEventListener('visibilitychange',function(){ if(document.hidden) setStill(true); else wake(); });
+    wake();
+  }catch(_){}
+
 }catch(e){ console.error('fd26 init',e); }
 })();

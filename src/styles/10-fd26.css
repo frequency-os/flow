@@ -9,6 +9,10 @@
 @keyframes fdGlowP{0%,100%{opacity:.34}50%{opacity:.5}}
 @keyframes fdBolt{0%,58%,66%,100%{opacity:1}60%,64%{opacity:.25}}
 [data-fd-pet] .fd-body{transform-box:view-box;transform-origin:50% 94%;animation:fdBreathe 3.6s ease-in-out infinite}
+/* Спокій: вікно без фокусу, вкладка схована або хвилину без дій (клас ставить 40-pets-3d.js).
+   Дихання й світіння змінюють частини всередині SVG, і на кожен кадр браузер заново
+   розмиває всі фільтри котика (fdSoft) — звідси вентилятор на Mac. Тоді все на паузу. */
+.fd-still [data-fd-pet] *{animation-play-state:paused!important}
 [data-fd-pet] .fd-eyes{transform-box:view-box;transform-origin:50% 48%;animation:fdBlink 5.2s infinite}
 [data-fd-pet] .fd-ears{transform-box:view-box;transform-origin:50% 30%;animation:fdTwitch 8s ease-in-out infinite}
 [data-fd-pet] .fd-glowp{animation:fdGlowP 3.6s ease-in-out infinite}
