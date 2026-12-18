@@ -13,11 +13,11 @@
 
 | Метрика | Значення |
 |---|---|
-| Файлів JS | 135 |
-| Рядків JS | 61387 |
+| Файлів JS | 136 |
+| Рядків JS | 62690 |
 | Файлів CSS | 65 |
-| Рядків CSS | 13193 |
-| Сутностей верхнього рівня | 4532 |
+| Рядків CSS | 13216 |
+| Сутностей верхнього рівня | 4607 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -34,8 +34,8 @@
 | `src/scripts/41-theme-layer.js` | 153 | 0 |
 | `src/scripts/42-voice-island.js` | 891 | 0 |
 | `src/scripts/core/00-i18n.js` | 184 | 1 |
-| `src/scripts/core/00a-i18n-uk.js` | 1898 | 0 |
-| `src/scripts/core/00b-i18n-en.js` | 1896 | 0 |
+| `src/scripts/core/00a-i18n-uk.js` | 1965 | 0 |
+| `src/scripts/core/00b-i18n-en.js` | 1963 | 0 |
 | `src/scripts/core/01-base.js` | 516 | 44 |
 | `src/scripts/core/02-storage.js` | 2930 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
@@ -52,7 +52,7 @@
 | `src/scripts/core/14-react.js` | 326 | 42 |
 | `src/scripts/core/14a-voice.js` | 232 | 11 |
 | `src/scripts/core/15-flow-spot.js` | 2953 | 188 |
-| `src/scripts/core/16-dashboard.js` | 1643 | 88 |
+| `src/scripts/core/16-dashboard.js` | 1611 | 90 |
 | `src/scripts/core/17-folder-render.js` | 16 | 2 |
 | `src/scripts/core/18-debts.js` | 271 | 24 |
 | `src/scripts/core/19-spending.js` | 136 | 14 |
@@ -71,7 +71,7 @@
 | `src/scripts/core/32-global-search.js` | 152 | 13 |
 | `src/scripts/core/34-shortcuts.js` | 54 | 5 |
 | `src/scripts/core/35-channel.js` | 700 | 65 |
-| `src/scripts/core/36-chats.js` | 1791 | 197 |
+| `src/scripts/core/36-chats.js` | 1804 | 198 |
 | `src/scripts/core/37-ai-privacy.js` | 254 | 21 |
 | `src/scripts/core/39-spheres.js` | 231 | 20 |
 | `src/scripts/core/40-year-letter.js` | 283 | 29 |
@@ -91,7 +91,7 @@
 | `src/scripts/core/52-fresh-start.js` | 235 | 32 |
 | `src/scripts/core/53-starter.js` | 178 | 22 |
 | `src/scripts/core/54-intro.js` | 132 | 13 |
-| `src/scripts/core/54-links.js` | 296 | 31 |
+| `src/scripts/core/54-links.js` | 458 | 61 |
 | `src/scripts/core/55-focus.js` | 409 | 45 |
 | `src/scripts/core/57-core.js` | 190 | 17 |
 | `src/scripts/core/57-my-plan.js` | 369 | 34 |
@@ -146,6 +146,7 @@
 | `tools/shots.js` | 100 | 18 |
 | `tools/smoke.js` | 103 | 5 |
 | `tools/sync-fake-cloud.js` | 301 | 36 |
+| `tools/test-ai-usage.mjs` | 484 | 18 |
 | `tools/test-capacity.mjs` | 62 | 16 |
 | `tools/test-migrations.js` | 773 | 58 |
 | `tools/test-month.js` | 200 | 7 |
@@ -153,12 +154,12 @@
 | `tools/test-rls.mjs` | 150 | 16 |
 | `tools/test-start-core.js` | 35 | 8 |
 | `tools/test-sync.js` | 851 | 56 |
-| `worker/flow-ai-worker.js` | 750 | 36 |
+| `worker/flow-ai-worker.js` | 995 | 58 |
 | `worker/frequency-mcp-worker.js` _(мініфікований вендор)_ | 1120 | — |
 | `worker/preview-worker.js` | 269 | 24 |
 | `worker/test-mcp-worker.mjs` | 663 | 42 |
 | `worker/test-preview-worker.mjs` | 103 | 11 |
-| `worker/test-worker.mjs` | 346 | 11 |
+| `worker/test-worker.mjs` | 643 | 13 |
 
 ## Файли CSS
 
@@ -191,7 +192,7 @@
 | `src/styles/core/12-pets-more-planner.css` | 779 | 0 |
 | `src/styles/core/13-search-capture.css` | 83 | 0 |
 | `src/styles/core/18-channel.css` | 205 | 0 |
-| `src/styles/core/19-chats.css` | 487 | 0 |
+| `src/styles/core/19-chats.css` | 510 | 0 |
 | `src/styles/core/21-spheres.css` | 64 | 0 |
 | `src/styles/core/22-year-letter.css` | 70 | 0 |
 | `src/styles/core/23-ritual-steps.css` | 77 | 0 |
@@ -1729,7 +1730,7 @@
 | `plEditBlock` | функція | `src/scripts/core/15-flow-spot.js:2899` |
 | `plRangeSheet` | функція | `src/scripts/core/15-flow-spot.js:2902` |
 
-### `src/scripts/core/16-dashboard.js` — 88 сутностей
+### `src/scripts/core/16-dashboard.js` — 90 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -1763,64 +1764,66 @@
 | `addFolderOpenButton` | функція | `src/scripts/core/16-dashboard.js:369` |
 | `renderFolderTools` | функція | `src/scripts/core/16-dashboard.js:378` |
 | `renderDashboard` | функція | `src/scripts/core/16-dashboard.js:449` |
-| `inputModal` | функція | `src/scripts/core/16-dashboard.js:570` |
-| `createFolder` | функція | `src/scripts/core/16-dashboard.js:620` |
-| `groupKids` | функція | `src/scripts/core/16-dashboard.js:643` |
-| `hideFolderHint` | функція | `src/scripts/core/16-dashboard.js:647` |
-| `isFolderGroup` | функція | `src/scripts/core/16-dashboard.js:652` |
-| `window.isFolderGroup` | значення | `src/scripts/core/16-dashboard.js:653` |
-| `fgIcon` | функція | `src/scripts/core/16-dashboard.js:654` |
-| `fgSub` | функція | `src/scripts/core/16-dashboard.js:657` |
-| `fgToast` | функція | `src/scripts/core/16-dashboard.js:664` |
-| `fgSheet` | функція | `src/scripts/core/16-dashboard.js:665` |
-| `openFolderGroup` | функція | `src/scripts/core/16-dashboard.js:677` |
-| `GVIEW` | обʼєкт | `src/scripts/core/16-dashboard.js:710` |
-| `gviewOf` | функція | `src/scripts/core/16-dashboard.js:711` |
-| `openGroupAsChosen` | функція | `src/scripts/core/16-dashboard.js:712` |
-| `window.openGroupAsChosen` | значення | `src/scripts/core/16-dashboard.js:719` |
-| `openFolderGroupSpace` | функція | `src/scripts/core/16-dashboard.js:722` |
-| `openFolderGroupIOS` | функція | `src/scripts/core/16-dashboard.js:766` |
-| `openGroupViewSheet` | функція | `src/scripts/core/16-dashboard.js:787` |
-| `openFolderPrioSheet` | функція | `src/scripts/core/16-dashboard.js:804` |
-| `openFolderGroupAdd` | функція | `src/scripts/core/16-dashboard.js:825` |
-| `openNewFolderChoice` | функція | `src/scripts/core/16-dashboard.js:843` |
-| `openFolderMerge` | функція | `src/scripts/core/16-dashboard.js:859` |
-| `FV_PREV` | обʼєкт | `src/scripts/core/16-dashboard.js:904` |
-| `openFolderViewSheet` | функція | `src/scripts/core/16-dashboard.js:912` |
-| `pgBarFolder` | функція | `src/scripts/core/16-dashboard.js:961` |
-| `pgBarSwitchGroup` | функція | `src/scripts/core/16-dashboard.js:963` |
-| `pgBarSync` | функція | `src/scripts/core/16-dashboard.js:968` |
-| `pgBarHasCond` | функція | `src/scripts/core/16-dashboard.js:982` |
-| `pgBarSwitchSheet` | функція | `src/scripts/core/16-dashboard.js:989` |
-| `pgDocStripHTML` | функція | `src/scripts/core/16-dashboard.js:1010` |
-| `pgDocStripBind` | функція | `src/scripts/core/16-dashboard.js:1020` |
-| `pgBarMoreSheet` | функція | `src/scripts/core/16-dashboard.js:1028` |
-| `pgBarInit` | функція | `src/scripts/core/16-dashboard.js:1039` |
-| `createProjectFolder` | функція | `src/scripts/core/16-dashboard.js:1062` |
-| `openPhotoCropEditor` | функція | `src/scripts/core/16-dashboard.js:1090` |
-| `FM_IC` | обʼєкт | `src/scripts/core/16-dashboard.js:1162` |
-| `fmIc` | функція | `src/scripts/core/16-dashboard.js:1183` |
-| `fmRow` | функція | `src/scripts/core/16-dashboard.js:1184` |
-| `FM_TYPE` | обʼєкт | `src/scripts/core/16-dashboard.js:1185` |
-| `fmSwRow` | функція | `src/scripts/core/16-dashboard.js:1190` |
-| `FM_VIEW` | масив | `src/scripts/core/16-dashboard.js:1191` |
-| `openFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1192` |
-| `fmSwSet` | функція | `src/scripts/core/16-dashboard.js:1267` |
-| `fmDocText` | функція | `src/scripts/core/16-dashboard.js:1270` |
-| `fmCopyText` | функція | `src/scripts/core/16-dashboard.js:1290` |
-| `fmPhotoData` | функція | `src/scripts/core/16-dashboard.js:1307` |
-| `fmDupBusy` | значення | `src/scripts/core/16-dashboard.js:1317` |
-| `fmDuplicate` | функція | `src/scripts/core/16-dashboard.js:1318` |
-| `fmCopyTree` | функція | `src/scripts/core/16-dashboard.js:1358` |
-| `fmSetView` | функція | `src/scripts/core/16-dashboard.js:1423` |
-| `openFolderLook` | функція | `src/scripts/core/16-dashboard.js:1432` |
-| `openFolderType` | функція | `src/scripts/core/16-dashboard.js:1448` |
-| `closeFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1470` |
-| `openFolderIconPicker` | функція | `src/scripts/core/16-dashboard.js:1479` |
-| `folderPathName` | функція | `src/scripts/core/16-dashboard.js:1514` |
-| `openFolderMovePicker` | функція | `src/scripts/core/16-dashboard.js:1516` |
-| `folderAction` | функція | `src/scripts/core/16-dashboard.js:1557` |
-| `pickFolderPhoto` | функція | `src/scripts/core/16-dashboard.js:1613` |
+| `inputModal` | функція | `src/scripts/core/16-dashboard.js:571` |
+| `createFolder` | функція | `src/scripts/core/16-dashboard.js:621` |
+| `groupKids` | функція | `src/scripts/core/16-dashboard.js:644` |
+| `hideFolderHint` | функція | `src/scripts/core/16-dashboard.js:648` |
+| `isFolderGroup` | функція | `src/scripts/core/16-dashboard.js:653` |
+| `window.isFolderGroup` | значення | `src/scripts/core/16-dashboard.js:654` |
+| `fgIcon` | функція | `src/scripts/core/16-dashboard.js:655` |
+| `fgSub` | функція | `src/scripts/core/16-dashboard.js:658` |
+| `fgToast` | функція | `src/scripts/core/16-dashboard.js:665` |
+| `fgSheet` | функція | `src/scripts/core/16-dashboard.js:666` |
+| `openFolderGroup` | функція | `src/scripts/core/16-dashboard.js:678` |
+| `GVIEW` | обʼєкт | `src/scripts/core/16-dashboard.js:711` |
+| `gviewOf` | функція | `src/scripts/core/16-dashboard.js:712` |
+| `openGroupAsChosen` | функція | `src/scripts/core/16-dashboard.js:713` |
+| `window.openGroupAsChosen` | значення | `src/scripts/core/16-dashboard.js:720` |
+| `openFolderGroupSpace` | функція | `src/scripts/core/16-dashboard.js:723` |
+| `openFolderGroupIOS` | функція | `src/scripts/core/16-dashboard.js:767` |
+| `openGroupViewSheet` | функція | `src/scripts/core/16-dashboard.js:788` |
+| `openFolderPrioSheet` | функція | `src/scripts/core/16-dashboard.js:805` |
+| `openFolderGroupAdd` | функція | `src/scripts/core/16-dashboard.js:826` |
+| `openNewFolderChoice` | функція | `src/scripts/core/16-dashboard.js:844` |
+| `openFolderMerge` | функція | `src/scripts/core/16-dashboard.js:860` |
+| `FV_PREV` | обʼєкт | `src/scripts/core/16-dashboard.js:905` |
+| `openFolderViewSheet` | функція | `src/scripts/core/16-dashboard.js:913` |
+| `pgBarFolder` | функція | `src/scripts/core/16-dashboard.js:962` |
+| `pgBarSwitchGroup` | функція | `src/scripts/core/16-dashboard.js:964` |
+| `pgBarSync` | функція | `src/scripts/core/16-dashboard.js:969` |
+| `pgBarHasCond` | функція | `src/scripts/core/16-dashboard.js:983` |
+| `pgBarSwitchSheet` | функція | `src/scripts/core/16-dashboard.js:990` |
+| `pgDocStripHTML` | функція | `src/scripts/core/16-dashboard.js:1011` |
+| `pgDocStripBind` | функція | `src/scripts/core/16-dashboard.js:1021` |
+| `pgBarMoreSheet` | функція | `src/scripts/core/16-dashboard.js:1029` |
+| `pgBarInit` | функція | `src/scripts/core/16-dashboard.js:1040` |
+| `createProjectFolder` | функція | `src/scripts/core/16-dashboard.js:1063` |
+| `openPhotoCropEditor` | функція | `src/scripts/core/16-dashboard.js:1091` |
+| `FM_IC` | обʼєкт | `src/scripts/core/16-dashboard.js:1163` |
+| `fmIc` | функція | `src/scripts/core/16-dashboard.js:1185` |
+| `fmRow` | функція | `src/scripts/core/16-dashboard.js:1186` |
+| `FM_TYPE` | обʼєкт | `src/scripts/core/16-dashboard.js:1187` |
+| `fmSwRow` | функція | `src/scripts/core/16-dashboard.js:1193` |
+| `fmSwSet` | функція | `src/scripts/core/16-dashboard.js:1194` |
+| `FM_VIEW` | масив | `src/scripts/core/16-dashboard.js:1195` |
+| `openFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1196` |
+| `fmReturn` | функція | `src/scripts/core/16-dashboard.js:1234` |
+| `fmBackLabel` | функція | `src/scripts/core/16-dashboard.js:1235` |
+| `fmDocText` | функція | `src/scripts/core/16-dashboard.js:1238` |
+| `fmCopyText` | функція | `src/scripts/core/16-dashboard.js:1258` |
+| `fmPhotoData` | функція | `src/scripts/core/16-dashboard.js:1275` |
+| `fmDupBusy` | значення | `src/scripts/core/16-dashboard.js:1285` |
+| `fmDuplicate` | функція | `src/scripts/core/16-dashboard.js:1286` |
+| `fmCopyTree` | функція | `src/scripts/core/16-dashboard.js:1326` |
+| `fmSetView` | функція | `src/scripts/core/16-dashboard.js:1391` |
+| `openFolderLook` | функція | `src/scripts/core/16-dashboard.js:1400` |
+| `openFolderType` | функція | `src/scripts/core/16-dashboard.js:1416` |
+| `closeFolderMenu` | функція | `src/scripts/core/16-dashboard.js:1438` |
+| `openFolderIconPicker` | функція | `src/scripts/core/16-dashboard.js:1447` |
+| `folderPathName` | функція | `src/scripts/core/16-dashboard.js:1482` |
+| `openFolderMovePicker` | функція | `src/scripts/core/16-dashboard.js:1484` |
+| `folderAction` | функція | `src/scripts/core/16-dashboard.js:1525` |
+| `pickFolderPhoto` | функція | `src/scripts/core/16-dashboard.js:1581` |
 
 ### `src/scripts/core/17-folder-render.js` — 2 сутностей
 
@@ -2416,7 +2419,7 @@
 | `chVoice` | функція | `src/scripts/core/35-channel.js:665` |
 | `chSheet` | функція | `src/scripts/core/35-channel.js:686` |
 
-### `src/scripts/core/36-chats.js` — 197 сутностей
+### `src/scripts/core/36-chats.js` — 198 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -2554,69 +2557,70 @@
 | `sfSheet` | функція | `src/scripts/core/36-chats.js:1045` |
 | `fhKidsHTML` | функція | `src/scripts/core/36-chats.js:1066` |
 | `fhPillsHTML` | функція | `src/scripts/core/36-chats.js:1078` |
-| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:1086` |
-| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:1111` |
-| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:1112` |
-| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:1113` |
-| `fhAiBind` | функція | `src/scripts/core/36-chats.js:1127` |
-| `fhAiRun` | функція | `src/scripts/core/36-chats.js:1135` |
-| `fhAiMove` | функція | `src/scripts/core/36-chats.js:1167` |
-| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:1190` |
-| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:1214` |
-| `fhMelt` | функція | `src/scripts/core/36-chats.js:1215` |
-| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:1227` |
-| `fhT` | значення | `src/scripts/core/36-chats.js:1231` |
-| `fhSoon` | функція | `src/scripts/core/36-chats.js:1232` |
-| `fhFlash` | функція | `src/scripts/core/36-chats.js:1236` |
-| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1240` |
-| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1277` |
-| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1293` |
-| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1309` |
-| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1321` |
-| `fhView` | функція | `src/scripts/core/36-chats.js:1368` |
-| `fhSetView` | функція | `src/scripts/core/36-chats.js:1369` |
-| `fhFind` | функція | `src/scripts/core/36-chats.js:1377` |
-| `fhCommit` | функція | `src/scripts/core/36-chats.js:1384` |
-| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1387` |
-| `fhRich` | функція | `src/scripts/core/36-chats.js:1388` |
-| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1391` |
-| `FH_LOOK` | обʼєкт | `src/scripts/core/36-chats.js:1401` |
-| `fhLook` | функція | `src/scripts/core/36-chats.js:1402` |
-| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1407` |
-| `fhPeek` | значення | `src/scripts/core/36-chats.js:1435` |
-| `fhJustDone` | значення | `src/scripts/core/36-chats.js:1436` |
-| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1437` |
-| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1438` |
-| `fhBubble` | функція | `src/scripts/core/36-chats.js:1443` |
-| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1456` |
-| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1466` |
-| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1472` |
-| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1473` |
-| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1514` |
-| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1542` |
-| `fhCopy` | функція | `src/scripts/core/36-chats.js:1566` |
-| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1568` |
-| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1581` |
-| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1583` |
-| `fhTreeKeys` | функція | `src/scripts/core/36-chats.js:1588` |
-| `fhArrLive` | функція | `src/scripts/core/36-chats.js:1601` |
-| `fhMovePick` | функція | `src/scripts/core/36-chats.js:1602` |
-| `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1608` |
-| `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1635` |
-| `window.__fhMoveToKey` | функція | `src/scripts/core/36-chats.js:1637` |
-| `FH_IMG_OK` | значення | `src/scripts/core/36-chats.js:1644` |
-| `fhIntDrag` | значення | `src/scripts/core/36-chats.js:1645` |
-| `fhDropScr` | функція | `src/scripts/core/36-chats.js:1646` |
-| `fhInField` | функція | `src/scripts/core/36-chats.js:1647` |
-| `fhDropKinds` | функція | `src/scripts/core/36-chats.js:1648` |
-| `fhShrinkP` | функція | `src/scripts/core/36-chats.js:1649` |
-| `fhDropTake` | функція | `src/scripts/core/36-chats.js:1651` |
-| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1706` |
-| `fhEdit` | функція | `src/scripts/core/36-chats.js:1715` |
-| `pgHubData` | функція | `src/scripts/core/36-chats.js:1733` |
-| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1742` |
-| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1757` |
-| `chatsInit` | функція | `src/scripts/core/36-chats.js:1767` |
+| `fhLinksRowHTML` | функція | `src/scripts/core/36-chats.js:1088` |
+| `fhBelowRender` | функція | `src/scripts/core/36-chats.js:1095` |
+| `FH_SPARK` | значення | `src/scripts/core/36-chats.js:1122` |
+| `fhAi` | обʼєкт | `src/scripts/core/36-chats.js:1123` |
+| `fhAiHTML` | функція | `src/scripts/core/36-chats.js:1124` |
+| `fhAiBind` | функція | `src/scripts/core/36-chats.js:1138` |
+| `fhAiRun` | функція | `src/scripts/core/36-chats.js:1146` |
+| `fhAiMove` | функція | `src/scripts/core/36-chats.js:1178` |
+| `fhFilterApply` | функція | `src/scripts/core/36-chats.js:1201` |
+| `fhMeltRaf` | значення | `src/scripts/core/36-chats.js:1225` |
+| `fhMelt` | функція | `src/scripts/core/36-chats.js:1226` |
+| `fhMeltSoon` | функція | `src/scripts/core/36-chats.js:1238` |
+| `fhT` | значення | `src/scripts/core/36-chats.js:1242` |
+| `fhSoon` | функція | `src/scripts/core/36-chats.js:1243` |
+| `fhFlash` | функція | `src/scripts/core/36-chats.js:1247` |
+| `fhStatSheet` | функція | `src/scripts/core/36-chats.js:1251` |
+| `fhCoverSheet` | функція | `src/scripts/core/36-chats.js:1288` |
+| `fhAddSheet` | функція | `src/scripts/core/36-chats.js:1304` |
+| `pgDiaAddSheet` | функція | `src/scripts/core/36-chats.js:1320` |
+| `fhLookSheet` | функція | `src/scripts/core/36-chats.js:1332` |
+| `fhView` | функція | `src/scripts/core/36-chats.js:1379` |
+| `fhSetView` | функція | `src/scripts/core/36-chats.js:1380` |
+| `fhFind` | функція | `src/scripts/core/36-chats.js:1388` |
+| `fhCommit` | функція | `src/scripts/core/36-chats.js:1395` |
+| `FH_TEXTY` | обʼєкт | `src/scripts/core/36-chats.js:1398` |
+| `fhRich` | функція | `src/scripts/core/36-chats.js:1399` |
+| `fhTblVal` | функція | `src/scripts/core/36-chats.js:1402` |
+| `FH_LOOK` | обʼєкт | `src/scripts/core/36-chats.js:1412` |
+| `fhLook` | функція | `src/scripts/core/36-chats.js:1413` |
+| `fhTblHTML` | функція | `src/scripts/core/36-chats.js:1418` |
+| `fhPeek` | значення | `src/scripts/core/36-chats.js:1446` |
+| `fhJustDone` | значення | `src/scripts/core/36-chats.js:1447` |
+| `fhPeekOpen` | функція | `src/scripts/core/36-chats.js:1448` |
+| `fhPeekEnd` | функція | `src/scripts/core/36-chats.js:1449` |
+| `fhBubble` | функція | `src/scripts/core/36-chats.js:1454` |
+| `fhChatHTML` | функція | `src/scripts/core/36-chats.js:1467` |
+| `fhWallHTML` | функція | `src/scripts/core/36-chats.js:1477` |
+| `fhWallSig` | значення | `src/scripts/core/36-chats.js:1483` |
+| `fhApplyView` | функція | `src/scripts/core/36-chats.js:1484` |
+| `fhMsgSheet` | функція | `src/scripts/core/36-chats.js:1525` |
+| `fhBlockLookSheet` | функція | `src/scripts/core/36-chats.js:1555` |
+| `fhCopy` | функція | `src/scripts/core/36-chats.js:1579` |
+| `fhPickFolder` | функція | `src/scripts/core/36-chats.js:1581` |
+| `FH_COPY_MAX` | значення | `src/scripts/core/36-chats.js:1594` |
+| `window.__fhCopyToFolder` | функція | `src/scripts/core/36-chats.js:1596` |
+| `fhTreeKeys` | функція | `src/scripts/core/36-chats.js:1601` |
+| `fhArrLive` | функція | `src/scripts/core/36-chats.js:1614` |
+| `fhMovePick` | функція | `src/scripts/core/36-chats.js:1615` |
+| `fhMoveBlock` | функція | `src/scripts/core/36-chats.js:1621` |
+| `window.__fhMoveToFolder` | функція | `src/scripts/core/36-chats.js:1648` |
+| `window.__fhMoveToKey` | функція | `src/scripts/core/36-chats.js:1650` |
+| `FH_IMG_OK` | значення | `src/scripts/core/36-chats.js:1657` |
+| `fhIntDrag` | значення | `src/scripts/core/36-chats.js:1658` |
+| `fhDropScr` | функція | `src/scripts/core/36-chats.js:1659` |
+| `fhInField` | функція | `src/scripts/core/36-chats.js:1660` |
+| `fhDropKinds` | функція | `src/scripts/core/36-chats.js:1661` |
+| `fhShrinkP` | функція | `src/scripts/core/36-chats.js:1662` |
+| `fhDropTake` | функція | `src/scripts/core/36-chats.js:1664` |
+| `fhPickChat` | функція | `src/scripts/core/36-chats.js:1719` |
+| `fhEdit` | функція | `src/scripts/core/36-chats.js:1728` |
+| `pgHubData` | функція | `src/scripts/core/36-chats.js:1746` |
+| `folderAddSheet` | функція | `src/scripts/core/36-chats.js:1755` |
+| `pickChatForFolder` | функція | `src/scripts/core/36-chats.js:1770` |
+| `chatsInit` | функція | `src/scripts/core/36-chats.js:1780` |
 
 ### `src/scripts/core/37-ai-privacy.js` — 21 сутностей
 
@@ -3343,7 +3347,7 @@
 | `introRefresh` | функція | `src/scripts/core/54-intro.js:122` |
 | `window.introOpen` | функція | `src/scripts/core/54-intro.js:131` |
 
-### `src/scripts/core/54-links.js` — 31 сутностей
+### `src/scripts/core/54-links.js` — 61 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3355,29 +3359,59 @@
 | `lkBoard` | функція | `src/scripts/core/54-links.js:16` |
 | `lkWboard` | функція | `src/scripts/core/54-links.js:17` |
 | `lkShown` | функція | `src/scripts/core/54-links.js:18` |
-| `lkRows` | функція | `src/scripts/core/54-links.js:21` |
-| `lkHTML` | функція | `src/scripts/core/54-links.js:39` |
-| `lkRefresh` | функція | `src/scripts/core/54-links.js:48` |
-| `lkOpen` | функція | `src/scripts/core/54-links.js:53` |
-| `lkPickMission` | функція | `src/scripts/core/54-links.js:63` |
-| `lkToggle` | функція | `src/scripts/core/54-links.js:78` |
-| `lkBind` | функція | `src/scripts/core/54-links.js:94` |
-| `lkSheet` | функція | `src/scripts/core/54-links.js:99` |
-| `lkAsideSync` | функція | `src/scripts/core/54-links.js:109` |
-| `lkPanelHTML` | функція | `src/scripts/core/54-links.js:136` |
-| `lkView` | обʼєкт | `src/scripts/core/54-links.js:168` |
-| `lkFeedItems` | функція | `src/scripts/core/54-links.js:169` |
-| `txtPlain` | функція | `src/scripts/core/54-links.js:187` |
-| `lkFeedHTML` | функція | `src/scripts/core/54-links.js:188` |
-| `lkViewApply` | функція | `src/scripts/core/54-links.js:197` |
-| `dsbOpen` | значення | `src/scripts/core/54-links.js:211` |
-| `dsbTreeHidden` | значення | `src/scripts/core/54-links.js:213` |
-| `dsbTreeHTML` | функція | `src/scripts/core/54-links.js:214` |
-| `dsbTreeSync` | функція | `src/scripts/core/54-links.js:233` |
-| `dsbDragKey` | значення | `src/scripts/core/54-links.js:262` |
-| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:263` |
-| `dsbMove` | функція | `src/scripts/core/54-links.js:270` |
-| `dsbDragBind` | функція | `src/scripts/core/54-links.js:276` |
+| `LK_I` | обʼєкт | `src/scripts/core/54-links.js:27` |
+| `lkI` | функція | `src/scripts/core/54-links.js:40` |
+| `lkData` | функція | `src/scripts/core/54-links.js:43` |
+| `lkNet` | функція | `src/scripts/core/54-links.js:65` |
+| `lkDay` | функція | `src/scripts/core/54-links.js:66` |
+| `lkHours` | функція | `src/scripts/core/54-links.js:67` |
+| `lkPillsHTML` | функція | `src/scripts/core/54-links.js:70` |
+| `abSt` | обʼєкт | `src/scripts/core/54-links.js:81` |
+| `abOnPage` | функція | `src/scripts/core/54-links.js:82` |
+| `abAsideOn` | функція | `src/scripts/core/54-links.js:83` |
+| `abRow` | функція | `src/scripts/core/54-links.js:84` |
+| `abSw` | функція | `src/scripts/core/54-links.js:85` |
+| `abSec` | функція | `src/scripts/core/54-links.js:86` |
+| `abLinksHTML` | функція | `src/scripts/core/54-links.js:90` |
+| `abLookHTML` | функція | `src/scripts/core/54-links.js:128` |
+| `abPropsSub` | функція | `src/scripts/core/54-links.js:132` |
+| `abPropsHTML` | функція | `src/scripts/core/54-links.js:141` |
+| `abHTML` | функція | `src/scripts/core/54-links.js:159` |
+| `lkRefresh` | функція | `src/scripts/core/54-links.js:168` |
+| `lkOpen` | функція | `src/scripts/core/54-links.js:174` |
+| `lkPickMission` | функція | `src/scripts/core/54-links.js:184` |
+| `lkToggle` | функція | `src/scripts/core/54-links.js:199` |
+| `AB_ATTR` | масив | `src/scripts/core/54-links.js:216` |
+| `abSel` | функція | `src/scripts/core/54-links.js:218` |
+| `abPaint` | функція | `src/scripts/core/54-links.js:219` |
+| `abBind` | функція | `src/scripts/core/54-links.js:225` |
+| `abProp` | функція | `src/scripts/core/54-links.js:240` |
+| `abBack` | функція | `src/scripts/core/54-links.js:253` |
+| `abForget` | функція | `src/scripts/core/54-links.js:259` |
+| `abSheet` | функція | `src/scripts/core/54-links.js:260` |
+| `abOpen` | функція | `src/scripts/core/54-links.js:265` |
+| `abToggle` | функція | `src/scripts/core/54-links.js:274` |
+| `abClose` | функція | `src/scripts/core/54-links.js:278` |
+| `abSync` | функція | `src/scripts/core/54-links.js:285` |
+| `lkSig` | значення | `src/scripts/core/54-links.js:295` |
+| `lkWatch` | функція | `src/scripts/core/54-links.js:296` |
+| `abT` | значення | `src/scripts/core/54-links.js:304` |
+| `abSoon` | функція | `src/scripts/core/54-links.js:305` |
+| `lkSheet` | функція | `src/scripts/core/54-links.js:306` |
+| `lkAsideSync` | функція | `src/scripts/core/54-links.js:309` |
+| `lkView` | обʼєкт | `src/scripts/core/54-links.js:330` |
+| `lkFeedItems` | функція | `src/scripts/core/54-links.js:331` |
+| `txtPlain` | функція | `src/scripts/core/54-links.js:349` |
+| `lkFeedHTML` | функція | `src/scripts/core/54-links.js:350` |
+| `lkViewApply` | функція | `src/scripts/core/54-links.js:359` |
+| `dsbOpen` | значення | `src/scripts/core/54-links.js:373` |
+| `dsbTreeHidden` | значення | `src/scripts/core/54-links.js:375` |
+| `dsbTreeHTML` | функція | `src/scripts/core/54-links.js:376` |
+| `dsbTreeSync` | функція | `src/scripts/core/54-links.js:395` |
+| `dsbDragKey` | значення | `src/scripts/core/54-links.js:424` |
+| `dsbCanDrop` | функція | `src/scripts/core/54-links.js:425` |
+| `dsbMove` | функція | `src/scripts/core/54-links.js:432` |
+| `dsbDragBind` | функція | `src/scripts/core/54-links.js:438` |
 
 ### `src/scripts/core/55-focus.js` — 45 сутностей
 
@@ -5053,6 +5087,29 @@
 | `body` | значення | `tools/sync-fake-cloud.js:278` |
 | `writePreload` | функція | `tools/sync-fake-cloud.js:295` |
 
+### `tools/test-ai-usage.mjs` — 18 сутностей
+
+| Імʼя | Вид | Де |
+|---|---|---|
+| `ROOT` | значення | `tools/test-ai-usage.mjs:25` |
+| `sql` | функція | `tools/test-ai-usage.mjs:26` |
+| `pass` | значення | `tools/test-ai-usage.mjs:37` |
+| `ok` | функція | `tools/test-ai-usage.mjs:38` |
+| `STUBS` | значення | `tools/test-ai-usage.mjs:43` |
+| `TODAY` | значення | `tools/test-ai-usage.mjs:52` |
+| `fresh` | функція | `tools/test-ai-usage.mjs:54` |
+| `U` | функція | `tools/test-ai-usage.mjs:59` |
+| `who` | функція | `tools/test-ai-usage.mjs:60` |
+| `addUser` | функція | `tools/test-ai-usage.mjs:65` |
+| `row` | функція | `tools/test-ai-usage.mjs:73` |
+| `use` | функція | `tools/test-ai-usage.mjs:79` |
+| `cfg` | функція | `tools/test-ai-usage.mjs:83` |
+| `err` | функція | `tools/test-ai-usage.mjs:87` |
+| `code` | функція | `tools/test-ai-usage.mjs:88` |
+| `asRole` | функція | `tools/test-ai-usage.mjs:89` |
+| `lastRow` | функція | `tools/test-ai-usage.mjs:93` |
+| `one` | функція | `tools/test-ai-usage.mjs:94` |
+
 ### `tools/test-capacity.mjs` — 16 сутностей
 
 | Імʼя | Вид | Де |
@@ -5275,7 +5332,7 @@
 | `TITLE` | обʼєкт | `tools/test-sync.js:824` |
 | `BUGS` | обʼєкт | `tools/test-sync.js:850` |
 
-### `worker/flow-ai-worker.js` — 36 сутностей
+### `worker/flow-ai-worker.js` — 58 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -5292,29 +5349,51 @@
 | `rateHits` | обʼєкт | `worker/flow-ai-worker.js:115` |
 | `ipKey` | функція | `worker/flow-ai-worker.js:121` |
 | `rateWait` | функція | `worker/flow-ai-worker.js:134` |
-| `AUTH_TTL_MS` | значення | `worker/flow-ai-worker.js:157` |
-| `authSeen` | обʼєкт | `worker/flow-ai-worker.js:158` |
-| `isThirdPartyToken` | функція | `worker/flow-ai-worker.js:167` |
-| `authProblem` | функція | `worker/flow-ai-worker.js:179` |
-| `GUEST_WINDOW_MS` | значення | `worker/flow-ai-worker.js:233` |
-| `GUEST_PER_DAY_MAX` | значення | `worker/flow-ai-worker.js:234` |
-| `GUEST_CAP` | обʼєкт | `worker/flow-ai-worker.js:235` |
-| `GUEST_ALL_PER_DAY` | значення | `worker/flow-ai-worker.js:236` |
-| `GUEST_BODY_MAX` | значення | `worker/flow-ai-worker.js:237` |
-| `GUEST_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:238` |
-| `GUEST_IPS_MAX` | значення | `worker/flow-ai-worker.js:239` |
-| `GUEST_OVER_TEXT` | значення | `worker/flow-ai-worker.js:240` |
-| `guestHits` | обʼєкт | `worker/flow-ai-worker.js:241` |
-| `guestAll` | обʼєкт | `worker/flow-ai-worker.js:242` |
-| `guestSwept` | значення | `worker/flow-ai-worker.js:243` |
-| `guestPerDay` | функція | `worker/flow-ai-worker.js:245` |
-| `guestOver` | функція | `worker/flow-ai-worker.js:253` |
-| `isNewUserMessage` | функція | `worker/flow-ai-worker.js:280` |
-| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:294` |
-| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:296` |
-| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:300` |
-| `base64FromBytes` | функція | `worker/flow-ai-worker.js:738` |
-| `xmlEsc` | функція | `worker/flow-ai-worker.js:747` |
+| `AUTH_TTL_MS` | значення | `worker/flow-ai-worker.js:158` |
+| `authSeen` | обʼєкт | `worker/flow-ai-worker.js:159` |
+| `isThirdPartyToken` | функція | `worker/flow-ai-worker.js:168` |
+| `authProblem` | функція | `worker/flow-ai-worker.js:180` |
+| `GUEST_WINDOW_MS` | значення | `worker/flow-ai-worker.js:236` |
+| `GUEST_PER_DAY_MAX` | значення | `worker/flow-ai-worker.js:237` |
+| `GUEST_CAP` | обʼєкт | `worker/flow-ai-worker.js:238` |
+| `GUEST_ALL_PER_DAY` | значення | `worker/flow-ai-worker.js:239` |
+| `GUEST_BODY_MAX` | значення | `worker/flow-ai-worker.js:240` |
+| `GUEST_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:241` |
+| `GUEST_IPS_MAX` | значення | `worker/flow-ai-worker.js:242` |
+| `GUEST_OVER_TEXT` | значення | `worker/flow-ai-worker.js:243` |
+| `guestHits` | обʼєкт | `worker/flow-ai-worker.js:244` |
+| `guestAll` | обʼєкт | `worker/flow-ai-worker.js:245` |
+| `guestSwept` | значення | `worker/flow-ai-worker.js:246` |
+| `guestPerDay` | функція | `worker/flow-ai-worker.js:248` |
+| `guestOver` | функція | `worker/flow-ai-worker.js:256` |
+| `isNewUserMessage` | функція | `worker/flow-ai-worker.js:283` |
+| `FAST_MODEL` | значення | `worker/flow-ai-worker.js:340` |
+| `AI_USE_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:341` |
+| `MEM_LIMITS` | обʼєкт | `worker/flow-ai-worker.js:342` |
+| `MEM_USERS_MAX` | значення | `worker/flow-ai-worker.js:343` |
+| `OWED_MS` | значення | `worker/flow-ai-worker.js:344` |
+| `LIMITED_RAW_MAX` | значення | `worker/flow-ai-worker.js:345` |
+| `LIMITED_TEXT_MAX` | значення | `worker/flow-ai-worker.js:346` |
+| `LIMITED_IMAGES_MAX` | значення | `worker/flow-ai-worker.js:347` |
+| `LIMITED_AUDIO_MAX` | значення | `worker/flow-ai-worker.js:348` |
+| `LIMIT_TEXT` | обʼєкт | `worker/flow-ai-worker.js:349` |
+| `ADVICE_NOTE` | значення | `worker/flow-ai-worker.js:354` |
+| `memUse` | обʼєкт | `worker/flow-ai-worker.js:357` |
+| `owed` | обʼєкт | `worker/flow-ai-worker.js:358` |
+| `limitsOn` | функція | `worker/flow-ai-worker.js:360` |
+| `isUnlimited` | функція | `worker/flow-ai-worker.js:366` |
+| `aiUse` | функція | `worker/flow-ai-worker.js:373` |
+| `memCount` | функція | `worker/flow-ai-worker.js:399` |
+| `countUse` | функція | `worker/flow-ai-worker.js:418` |
+| `limitBody` | функція | `worker/flow-ai-worker.js:424` |
+| `oweLater` | функція | `worker/flow-ai-worker.js:428` |
+| `imageWeight` | функція | `worker/flow-ai-worker.js:434` |
+| `ownTools` | функція | `worker/flow-ai-worker.js:450` |
+| `EL11_VOICE_DEFAULT` | значення | `worker/flow-ai-worker.js:462` |
+| `TTS_VOICES` | масив | `worker/flow-ai-worker.js:464` |
+| `UPSTREAM_TIMEOUT_MS` | значення | `worker/flow-ai-worker.js:468` |
+| `base64FromBytes` | функція | `worker/flow-ai-worker.js:983` |
+| `xmlEsc` | функція | `worker/flow-ai-worker.js:992` |
 
 ### `worker/preview-worker.js` — 24 сутностей
 
@@ -5408,18 +5487,20 @@
 | `check` | функція | `worker/test-preview-worker.mjs:55` |
 | `x` | значення | `worker/test-preview-worker.mjs:57` |
 
-### `worker/test-worker.mjs` — 11 сутностей
+### `worker/test-worker.mjs` — 13 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
 | `file` | значення | `worker/test-worker.mjs:8` |
 | `worker` | значення | `worker/test-worker.mjs:9` |
 | `sent` | масив | `worker/test-worker.mjs:11` |
-| `toAnthropic` | функція | `worker/test-worker.mjs:22` |
-| `lastPayload` | функція | `worker/test-worker.mjs:23` |
-| `GH` | значення | `worker/test-worker.mjs:25` |
-| `ipN` | значення | `worker/test-worker.mjs:26` |
-| `call` | функція | `worker/test-worker.mjs:27` |
-| `msgs` | масив | `worker/test-worker.mjs:35` |
-| `fails` | значення | `worker/test-worker.mjs:37` |
-| `check` | функція | `worker/test-worker.mjs:38` |
+| `rpc` | значення | `worker/test-worker.mjs:12` |
+| `upstream` | значення | `worker/test-worker.mjs:13` |
+| `toAnthropic` | функція | `worker/test-worker.mjs:31` |
+| `lastPayload` | функція | `worker/test-worker.mjs:32` |
+| `GH` | значення | `worker/test-worker.mjs:34` |
+| `ipN` | значення | `worker/test-worker.mjs:35` |
+| `call` | функція | `worker/test-worker.mjs:36` |
+| `msgs` | масив | `worker/test-worker.mjs:44` |
+| `fails` | значення | `worker/test-worker.mjs:46` |
+| `check` | функція | `worker/test-worker.mjs:47` |

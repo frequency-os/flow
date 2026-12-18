@@ -946,8 +946,8 @@
       <div class="ch-cov-top">
         <button class="ch-ghost" data-fh="back" aria-label="${i18n.t('fh.back')}">${chI('back')}</button>
         <span class="ch-sp"></span>
-        <button class="ch-chip-photo" data-fh="photo">${chI('camera')}<span>${i18n.t('fh.photo')}</span></button>
         <button class="ch-ghost acc" data-fh="add" aria-label="${i18n.t('fh.add')}">${chI('plus')}</button>
+        <button class="ch-ghost" data-fh="about" aria-label="${i18n.t('ab.open')}" aria-expanded="false">${lkI('info')}</button>
         <button class="ch-ghost" data-fh="more" aria-label="${i18n.t('fh.more')}">${chI('dots')}</button>
       </div>
       <div class="ch-cov-title"><button class="fh-avbtn" data-fh="look" aria-label="${i18n.t('fh.look')}">${fhAvatar(f)}</button>
@@ -955,8 +955,8 @@
     const t=document.getElementById('pgTitle'); if(t) el.querySelector('.fh-tslot').appendChild(t);
     const on=(k,fn)=>{ const b=el.querySelector('[data-fh="'+k+'"]'); if(b) b.onclick=fn; };
     on('back',()=>{ const up=document.getElementById('pgCrumbUp'); if(up&&!up.hidden&&!(up.closest('[hidden]'))) up.click(); else { const bk=document.getElementById('pgBack'); if(bk) bk.click(); } });
-    on('photo',()=>fhCoverSheet(fk));
     on('add',()=>fhAddSheet(fk));
+    on('about',()=>{ try{ abToggle(fk); }catch(e){ console.error('about',e); } });   // «Про папку»: звʼязки, вигляд, властивості (54-links.js)
     on('more',()=>{ const m=document.getElementById('pgMoreBtn'); if(m) m.click(); });
     on('look',()=>fhLookSheet(fk));
     el.querySelectorAll('[data-fhs]').forEach(b=>b.onclick=()=>fhStatSheet(fk,b.dataset.fhs));
@@ -964,7 +964,7 @@
     let bar=document.getElementById('fhBar');
     if(!bar){ bar=document.createElement('div'); bar.id='fhBar'; bar.className='fh-topbar'; scr.appendChild(bar); }
     bar.innerHTML=`<button class="ch-ghost" data-fhb="back" aria-label="${i18n.t('fh.back')}">${chI('back')}</button><b data-i18n-skip="1">${esc(f.name||'')}</b>`
-      +`<button class="ch-ghost acc" data-fhb="add" aria-label="${i18n.t('fh.add')}">${chI('plus')}</button><button class="ch-ghost" data-fhb="more" aria-label="${i18n.t('fh.more')}">${chI('dots')}</button>`;
+      +`<button class="ch-ghost acc" data-fhb="add" aria-label="${i18n.t('fh.add')}">${chI('plus')}</button><button class="ch-ghost" data-fhb="about" aria-label="${i18n.t('ab.open')}" aria-expanded="false">${lkI('info')}</button><button class="ch-ghost" data-fhb="more" aria-label="${i18n.t('fh.more')}">${chI('dots')}</button>`;
     bar.querySelectorAll('[data-fhb]').forEach(b=>b.onclick=()=>{ const t=el.querySelector('[data-fh="'+b.dataset.fhb+'"]'); if(t) t.click(); });
     fhApplyView();
     fhBelowRender(fk,s);
@@ -1083,6 +1083,15 @@
     const p=(k,t)=>`<button class="fhp${cur===k?' on':''}" data-fhp="${k}" aria-pressed="${cur===k}">${t}</button>`;
     return `<div class="fhp-row" role="group" aria-label="${i18n.t('fh.show')}">${p('',i18n.t('fh.all'))}${have.map(k=>p(k,L[k])).join('')}</div>`;
   }
+  /* рядок під обкладинкою (18.12.2026): пігулки заповнених звʼязків (lkPillsHTML, 54-links.js), «Підсумок» від AI Core і «＋».
+     Нема ні звʼязків, ні підсумку — рядка нема: папка лишається чистою нотаткою. */
+  function fhLinksRowHTML(fk,s,hasGoalCard){
+    let p=''; try{ p=lkPillsHTML(fk,{noGoal:hasGoalCard}); }catch(_){ p=''; }
+    const ai=(!fhAi.st&&s.recs.length>=3)?`<button type="button" class="lkp lkp-ai" data-fhai="run" aria-label="${i18n.t('fhai.go')}">${FH_SPARK}<span>${i18n.t('ab.sum')}</span></button>`:'';
+    if(!p&&!ai) return '';
+    return `<div class="lkp-row" role="group" aria-label="${i18n.t('ab.pillsAria')}">${p}${ai}`
+      +(p?`<button type="button" class="lkp lkp-add" data-lkp="" aria-label="${i18n.t('ab.addLink')}">${lkI('plus')}</button>`:'')+`</div>`;
+  }
   function fhBelowRender(fk,s){
     const hero=document.getElementById('pgHero'); if(!hero||hero.hidden||!fk) return;
     s=s||fhStats(fk);
@@ -1094,8 +1103,10 @@
     if(box.previousElementSibling!==hero) hero.after(box);
     // ціль цієї папки (66-year-planner.js, етап 7) — над підпапками; лише показ, запис — тапом
     const goalH=(()=>{ try{ return typeof ypFolderGoalHTML==='function'?ypFolderGoalHTML(fk):''; }catch(_){ return ''; } })();
-    box.innerHTML=goalH+fhKidsHTML(fk,s.kids)+fhPillsHTML(fk,s)+fhAiHTML(fk,s);
+    if(fhAi.fk!==fk) fhAi={fk,st:'',text:'',moves:[],err:''};   // до рядка пігулок: він питає, чи підсумок уже відкрито
+    box.innerHTML=fhLinksRowHTML(fk,s,!!goalH)+goalH+fhKidsHTML(fk,s.kids)+fhPillsHTML(fk,s)+fhAiHTML(fk,s);
     box.hidden=!box.innerHTML;
+    box.querySelectorAll('[data-lkp]').forEach(b=>b.onclick=()=>{ try{ abOpen(fk,'links'); }catch(e){ console.error('about',e); } });
     if(goalH) try{ ypFolderGoalBind(box,fk,()=>fhBelowRender(fk)); }catch(_){}
     fhAiBind(box,fk);
     box.querySelectorAll('[data-fhk]').forEach(b=>{ b.onclick=()=>pgSubOpen(fk,b.dataset.fhk);
@@ -1112,7 +1123,7 @@
   let fhAi={fk:'',st:'',text:'',moves:[],err:''};
   function fhAiHTML(fk,s){
     if(fhAi.fk!==fk) fhAi={fk,st:'',text:'',moves:[],err:''};
-    if(!fhAi.st) return s.recs.length<3?'':`<button class="fhai-go" data-fhai="run">${FH_SPARK}<span>${i18n.t('fhai.go')}</span></button>`;
+    if(!fhAi.st) return '';   // кнопка «Підсумок» — пігулка в рядку звʼязків (fhLinksRowHTML)
     const head=`<div class="fhai-h">${FH_SPARK}<span>${i18n.t('fhai.head')}</span><button class="fhai-x" data-fhai="close" aria-label="${i18n.t('fhai.hide')}">${chI('close')}</button></div>`;
     if(fhAi.st==='busy') return `<div class="fhai busy" aria-live="polite">${head}<p class="fhai-t">${i18n.t('fhai.busy')}</p></div>`;
     if(fhAi.st==='err') return `<div class="fhai" aria-live="polite">${head}<p class="fhai-t">${esc(fhAi.err)}</p>`
@@ -1532,14 +1543,16 @@
         q('[data-fx="move"]').onclick=()=>{ close(); setTimeout(()=>{ const x=fhFind(id); if(x) fhMovePick(fk,x.arr,x.b); else chToast(i18n.t('fh.stale')); },200); };
         q('[data-fx="chat"]').onclick=()=>{ close(); setTimeout(()=>fhPickChat(b),200); };
         const tk=q('[data-fx="task"]'); if(tk) tk.onclick=()=>{ close(); const x=fhFind(id); if(!x) return; x.b.type='task'; x.b.done=false; fhCommit(); };
-        const lkb=q('[data-fx="look"]'); if(lkb) lkb.onclick=()=>{ close(); setTimeout(()=>fhLookSheet(id),200); };
+        const lkb=q('[data-fx="look"]'); if(lkb) lkb.onclick=()=>{ close(); setTimeout(()=>fhBlockLookSheet(id),200); };
         const ed=q('[data-fx="edit"]'); if(ed) ed.onclick=()=>{ close(); setTimeout(()=>fhEdit(id),200); };
         const dl=q('[data-fx="del"]'); if(dl) dl.onclick=()=>{ close(); confirmSheet({ title:i18n.t('fx.delT'), onOk:()=>{ const x=fhFind(id); if(x){ x.arr.splice(x.i,1); fhCommit(); } } }); };
       });
   }
   /* шторка «Вигляд» для звичайних блоків — ті самі контроли й поля, що «Загальні» у віджета.
      Кожен тап одразу записує (як решта дій стрічки); блок беремо заново через fhFind — хмара могла підмінити дошку. */
-  function fhLookSheet(id){
+  // Імʼя саме fhBlockLookSheet: була fhLookSheet — і затирала однойменну шторку «Вигляд папки» вище
+  // (дві function з одним імʼям в одній області — перемагає остання), тож вигляд папки не відкривався.
+  function fhBlockLookSheet(id){
     if(!fhFind(id)) return;
     const pal=(typeof WD_CC!=='undefined'&&Array.isArray(WD_CC))?WD_CC:[];
     const html=()=>{ const x=fhFind(id); if(!x) return '<div class="fq-look"></div>'; const lk=fhLook(x.b), cc=lk.color;

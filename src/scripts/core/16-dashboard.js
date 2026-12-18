@@ -448,6 +448,7 @@
 
   function renderDashboard(){
     try{ window.__renderDashboard=renderDashboard; }catch(_){}
+    try{ abSoon(); }catch(_){}   // панель «Про папку» (54-links.js) не показує застарілих властивостей
     try{ renderHeroStreak(); }catch(_){}
     try{ if(typeof nwRender==='function') nwRender(); }catch(e){ console.error('nwRender',e); }   // «Зараз» над банером (78-now.js)
     const grid = document.getElementById('folderGrid');
@@ -791,14 +792,14 @@
       <div class="fmenu-title">${i18n.t('fsh.gviewTitle')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
       ${Object.keys(GVIEW).map(v=>`<button class="fgs-row${cur===v?' on':''}" data-gv="${v}" aria-pressed="${cur===v}">
         <span class="fgs-t"><b>${i18n.t(GVIEW[v][0])}</b><small>${i18n.t(GVIEW[v][1])}</small></span><span class="fgs-go">${cur===v?'✓':''}</span></button>`).join('')}
-      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
+      <button class="fmi" data-back>${fmBackLabel(key)}</button>`,
     m=>{
       m.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{
         const v=b.dataset.gv; if(v==='space') delete f.gview; else f.gview=v;   // типове («Простір») — не пишемо; «Як папка» пишемо
         saveFolders(); renderDashboard(); openGroupViewSheet(key);
         try{ window.platform.haptic('select'); }catch(_){}
       });
-      m.querySelector('[data-back]').onclick=()=>openFolderMenu(key);
+      m.querySelector('[data-back]').onclick=()=>fmReturn(key);
     });
   }
   function openFolderPrioSheet(key){
@@ -809,7 +810,7 @@
       <div class="fmenu-title">${i18n.t('fsh.prioTitle')} · <span data-i18n-skip="1">${esc(f.name)}</span></div>
       ${opts.map(([p,n,c])=>`<button class="fgs-row fgs-prio${cur===p?' on':''}" data-prio="${p}" aria-pressed="${cur===p}">
         <span class="prio-dot big" style="--pc:${c||'transparent'}"></span><span class="fgs-t"><b>${n}</b></span><span class="fgs-go">${cur===p?'✓':''}</span></button>`).join('')}
-      <button class="fmi" data-back>${i18n.t('fsh.backMenu')}</button>`,
+      <button class="fmi" data-back>${fmBackLabel(key)}</button>`,
     m=>{
       m.querySelectorAll('[data-prio]').forEach(b=>b.onclick=()=>{
         const p=b.dataset.prio; if(folderPrioOk(p)) f.prio=p; else delete f.prio;
@@ -818,7 +819,7 @@
         m.querySelectorAll('[data-prio]').forEach(x=>{ const on=x.dataset.prio===now; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); const g=x.querySelector('.fgs-go'); if(g) g.textContent=on?'✓':''; });
         try{ window.platform.haptic('select'); }catch(_){}
       });
-      m.querySelector('[data-back]').onclick=()=>openFolderMenu(key);
+      m.querySelector('[data-back]').onclick=()=>fmReturn(key);
     });
   }
   // додати в групу папку, що вже є на головній
@@ -1160,6 +1161,7 @@
      «Звʼязки» (чат, будівля в грі) → Видалити. Дії ті самі (folderAction),
      формат даних не змінено. Документні дії — у «⋯» самого документа. */
   const FM_IC={
+    info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7"/>',
     flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     look:'<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 20.5a2.5 2.5 0 0 1 0-5h2"/>',
@@ -1183,58 +1185,33 @@
   function fmIc(n){ return '<span class="pgb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(FM_IC[n]||'')+'</svg></span>'; }
   function fmRow(act,ic,t,sub,cls){ return `<button class="fmi pgb-row${cls?' '+cls:''}" data-act="${act}">${fmIc(ic)}<span class="pgb-tx">${t}${sub?`<small class="fmi-sub">${sub}</small>`:''}</span></button>`; }
   const FM_TYPE={area:'fmn.t.area',project:'fmn.t.project',page:'fmn.t.page'};   // ключі перекладу
-  /* Меню папки «А2 · полички» (21.11.2026, вибір Ярослава): одне меню на обидва ⋯ — плитки на Огляді й документа.
-     Було два меню з повторами (Звʼязки/Чати двічі, обкладинка двічі, «Тип» сперечався з «Документ/Чат/Фото»).
-     Шапка (тап) — «Вигляд»: назва, фото, іконка, колір · Відкривати як · Місце · Всередині · Звʼязки · Видалити.
+  /* Меню папки «⋯» (18.12.2026, вибір Ярослава «Б з низькою обкладинкою»): лише дії. Одне меню на обидва ⋯ — плитки на Огляді й документа.
+     Було «А2 · полички» (21.11.2026): 11 рядків, де дії лежали впереміш із налаштуваннями. Вигляд, звʼязки й властивості
+     (закріпити, пріоритет, проєкт, група, стрічка подій) переїхали в панель «Про папку» (54-links.js) — туди веде рядок «Про папку».
      o.doc — відкрито з документа: зверху рядок дій самого документа (скасувати, диктувати, на весь екран). */
+  // рядок-перемикач і його стан: ними користується ще «Упорядкувати вкладки» (36-chats.js)
   function fmSwRow(act,ic,t,sub,on){ return `<button class="fmi pgb-row fm-swrow" data-act="${act}" role="switch" aria-checked="${on?'true':'false'}">${fmIc(ic)}<span class="pgb-tx">${t}${sub?`<small class="fmi-sub">${sub}</small>`:''}</span><span class="fm-sw" aria-hidden="true"></span></button>`; }
+  function fmSwSet(b,on){ b.setAttribute('aria-checked',on?'true':'false'); try{ window.platform.haptic('select'); }catch(_){} }
   const FM_VIEW=[['doc','fmn.v.doc'],['chat','fmn.v.chat'],['photo','fmn.v.photo'],['canvas','fmn.v.canvas']];
   function openFolderMenu(key,o){
     const f=folders[key]; if(!f) return;
     o=o||{};
-    const kids=groupKids(key);
+    try{ abForget(); }catch(_){}   // меню відкрили напряму — «‹ Назад» із підшторок знову веде сюди, а не в «Про папку»
     const par=(f.parent&&folders[f.parent])?f.parent:'';
-    const role=f.role==='project'?'project':'area';   // «Сторінка» відкривалась так само, як «Документ» — окремим вибором не показуємо
-    const dev=!!(window.upDevOn&&window.upDevOn());
     const onPage=(()=>{ const a=document.querySelector('.screen.active'); return !!(a&&a.id==='scr-page'&&pgBarFolder()===key); })();
-    // відкрите над документом цієї ж папки — з рядком дій документа; так і «‹ Назад до меню» з Пріоритету повертає повне меню
+    // відкрите над документом цієї ж папки — з рядком дій документа
     if(onPage&&!document.querySelector('.fsp-ov')) o={...o,doc:true};
     const fv=(typeof fhView==='function')?fhView(key):'doc';
     const feed=onPage&&lkView[key]==='feed';
-    const ph=!!f.photo, pp=f.photoPos;
-    const xf=(ph&&pp)?`transform:translate(${+pp.x||0}%,${+pp.y||0}%) scale(${+pp.scale||1});`:'';
-    const path=par?folderPathName(key):'';
     fgSheet(`<div class="fmenu-grip"></div>
       ${o.doc?pgDocStripHTML():''}
-      <button type="button" class="fmc fmc-tap${ph?' fmc-photo':''}" data-act="appearance" style="--c:${safeColor(f.c,'#6a7dff')}" aria-label="${i18n.t('fmn.looksAria')}">
-        ${ph?`<div class="fmc-bg" style="background-image:url('${esc(safeImg(window.photoSrc(f.photo)))}');${xf}"></div>`
-            :`<svg class="ico fmc-wm" aria-hidden="true"><use href="#${esc(folderIcon(f))}"/></svg>`}
-        <div class="fmc-t"><small>${f.sphere?i18n.t('fmn.sphere'):i18n.t('aic.folderDflt')}</small><b data-i18n-skip="1">${esc(f.name)}</b>
-          <span>${path?'<span data-i18n-skip="1">'+esc(path)+'</span> · ':''}${i18n.t('fmn.looksSub')}</span></div>
-      </button>
+      <div class="fmenu-title fm-name" data-i18n-skip="1">${esc(f.name)}</div>
       <div class="fmi-label">${i18n.t('fmn.openAs')}</div>
       <div class="pgb-seg fm-seg" role="group" aria-label="${i18n.t('fmn.openAsAria')}">${FM_VIEW.map(([v,t])=>`<button data-fv="${v}" class="${!feed&&fv===v?'on':''}" aria-pressed="${!feed&&fv===v}">${i18n.t(t)}</button>`).join('')}</div>
-      <div class="fmi-label">${i18n.t('fmn.place')}</div>
-      ${fmSwRow('pin','pin',i18n.t('fmn.pinTop'),'',!!f.pinned)}
-      ${fmRow('prio','flag',i18n.t('fsh.prioTitle')+' · '+(folderPrio(key)?i18n.t('prio.'+folderPrio(key)):i18n.t('fmn.none')),i18n.t('fmn.prioSub'))}
-      ${fmRow('move','folder',i18n.t('fmn.moveCopy'),par?i18n.t('fmn.nowIn',{name:'<span data-i18n-skip="1">'+esc(folders[par].name)+'</span>'}):i18n.t('fmn.nowHome'))}
-      <div class="fmi-label">${i18n.t('fmn.insideL')}</div>
+      <div class="fm-gap"></div>
+      ${fmRow('about','info',i18n.t('ab.title'),i18n.t('ab.sub'))}
       ${fmRow('subnew','plus',i18n.t('fmn.newSub'),'')}
-      ${kids.length?fmSwRow('asgroup','group',i18n.t('fmn.asGroup'),i18n.t(f.group?'fmn.asGroupOn':'fmn.asGroupOff'),!!f.group):''}
-      ${isFolderGroup(key)?fmRow('gview','type',i18n.t('fsh.gviewTitle')+' · '+i18n.t(GVIEW[gviewOf(key)][0]),i18n.t('fmn.gviewSub')):''}
-      ${isFolderGroup(key)?fmRow('ungroup','ungroup',i18n.t('fmn.ungroup'),i18n.t('fmn.ungroupSub')):''}
-      ${fmSwRow('project','proj',i18n.t('fmn.t.project'),i18n.t('fmn.projSub'),role==='project')}
-      ${role==='project'?`
-      <div class="fstatus-pick">
-        ${PROJECT_STATUSES.map(([s,n,c])=>`<button class="fst-opt ${(f.status||'active')===s?'on':''}" data-status="${s}" style="--stc:${c}">${n}</button>`).join('')}
-      </div>
-      ${fmRow('due','cal',f.due?i18n.t('fmn.dueIs',{d:esc(f.due)}):i18n.t('fmn.setDue'),'')}
-      ${f.due?fmRow('rmdue','del',i18n.t('fmn.rmDue'),''):''}`:''}
-      <div class="fmi-label">${i18n.t('fmn.links')}</div>
-      ${fmRow('links','chat',i18n.t('fmn.links'),i18n.t('fmn.linksSub'))}
-      ${onPage?fmSwRow('feed','media',i18n.t('fmn.feed'),i18n.t('fmn.feedSub'),feed):''}
-      ${dev?fmRow('sphere','bld','Сфера · будівля в грі',f.sphere?'повʼязано · змінити чи прибрати':'не повʼязано'):''}
-      <div class="fmi-label">${i18n.t('fmn.share')}</div>
+      ${fmRow('move','folder',i18n.t('fmn.moveCopy'),par?i18n.t('fmn.nowIn',{name:'<span data-i18n-skip="1">'+esc(folders[par].name)+'</span>'}):i18n.t('fmn.nowHome'))}
       ${fmRow('dup','folder',i18n.t('fmn.dup'),i18n.t('fmn.dupSub'))}
       ${fmRow('copytext','copy',i18n.t('fmn.copyText'),i18n.t('fmn.copyTextSub'))}
       ${f.custom?`<div class="fm-gap"></div>`+fmRow('delete','del',i18n.t('fmn.delete'),'','danger'):''}`,
@@ -1242,13 +1219,7 @@
       if(o.doc) pgDocStripBind(m);
       m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
         const a=b.dataset.act;
-        // перемикачі — на місці, без закриття й повторного виїзду шторки
-        if(a==='pin'){ f.pinned=!f.pinned; saveFolders(); renderDashboard(); fmSwSet(b,f.pinned); return; }
-        if(a==='project'){ f.role=(role==='project')?'area':'project'; if(f.role==='project'&&!f.status) f.status='active';
-          saveFolders(); renderDashboard(); openFolderMenu(key,o); try{ window.platform.haptic('select'); }catch(_){} return; }
-        if(a==='asgroup'){ if(f.group) delete f.group; else f.group=true;   // рядки групи (як відкривати, розгрупувати) зʼявляються/зникають — перемалювати
-          saveFolders(); renderDashboard(); openFolderMenu(key,o); try{ window.platform.haptic('select'); }catch(_){} return; }
-        if(a==='feed'){ fmSetView(key, feed?fv:'feed'); closeFolderMenu(); return; }
+        if(a==='about'){ closeFolderMenu(); try{ abOpen(key); }catch(e){ console.error('about',e); } return; }
         if(a==='copytext'){ closeFolderMenu(); fmCopyText(key); return; }
         if(a==='dup'){ closeFolderMenu(); fmDuplicate(key); return; }
         folderAction(key,a);
@@ -1256,15 +1227,12 @@
       m.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{
         fmSetView(key,b.dataset.fv);
         m.querySelectorAll('[data-fv]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
-        const fs=m.querySelector('[data-act="feed"]'); if(fs) fmSwSet(fs,false);
-      });
-      m.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{
-        folders[key].status=b.dataset.status; saveFolders(); renderDashboard(); openFolderMenu(key,o);
-        try{ window.platform.haptic('select'); }catch(_){}
       });
     });
   }
-  function fmSwSet(b,on){ b.setAttribute('aria-checked',on?'true':'false'); try{ window.platform.haptic('select'); }catch(_){} }
+  // «‹ Назад» із підшторки (пріоритет, вигляд групи): туди, звідки прийшли — у «Про папку» чи в меню «⋯» (18.12.2026)
+  function fmReturn(key){ try{ if(abBack(key)) return; }catch(_){} openFolderMenu(key); }
+  function fmBackLabel(key){ let ab=false; try{ ab=abSt.from===key; }catch(_){} return i18n.t(ab?'ab.back':'fsh.backMenu'); }
   /* «Скопіювати як текст» (21.11.2026): документ папки (boards[key]) — простим текстом у буфер обміну.
      Лише читає: нічого не пише ні в папку, ні в хмару. Заголовки — #, завдання — ☐/☑, список — •, вкладене — з відступом. */
   function fmDocText(key){
