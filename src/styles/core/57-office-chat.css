@@ -1,7 +1,7 @@
 /* ════════ Чат «Офіс» (57-office-chat.css ↔ 84-office-chat.js, 18.12.2026) ════════
-   Головна вкладка #scr-office: шапка зі станом Mac, перемикач «куди», стрічка на всю висоту і рядок вводу
-   над нижньою панеллю. Висота = екран мінус відступи .phone (26px згори, панель + 40px знизу), тож сторінка
-   не гортається — гортається лише стрічка. Лише токени теми. */
+   Головна вкладка #scr-office: шапка зі станом Mac і кнопкою «Відкрити офіс», перемикач «куди», стрічка на всю висоту
+   і рядок вводу (фото · поле · голос · надіслати) над нижньою панеллю. Висота = екран мінус відступи .phone
+   (26px згори, панель + 40px знизу), тож сторінка не гортається — гортається лише стрічка. Лише токени теми. */
 #scr-office.active{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;
   height:calc(var(--kb-vh,100dvh) - 26px - var(--nav-top,62px) - 40px - max(0px, calc(env(safe-area-inset-top, 0px) - 26px)));}
 @media (min-width:1024px){
@@ -9,33 +9,107 @@
 }
 /* котик-напарник і плаваюча кнопка сидять унизу праворуч — якраз на кнопці «Надіслати» (як у чаті папки, 18-channel.css) */
 body.in-office #flowCap,body.in-office #fcSay,body.in-office #fab{display:none!important;}
-.ofc-head{margin:4px 2px 0;}
+
+/* крапка «є нова відповідь» на пункті «Офіс» у нижній і бічній панелях */
+#navOffice.ofc-new,.dsb-i[data-dnav="office"].ofc-new{position:relative;}
+#navOffice.ofc-new::after,.dsb-i[data-dnav="office"].ofc-new::after{content:"";position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 2px var(--card,#000);}
+
+/* ── шапка ── */
+/* сітка: «Офіс» і кнопки в першому рядку, стан Mac — окремим рядком на всю ширину */
+.ofc-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;margin:4px 2px 0;}
+.ofc-title{display:contents;}
+.ofc-head h1{grid-column:1;grid-row:1;}
+.ofc-head .ofc-acts{grid-column:2;grid-row:1;}
+.ofc-head .ofc-status{grid-column:1 / -1;grid-row:2;}
 .ofc-head h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--text);}
-.ofc-head .ofc-status{margin-top:6px;}
-.ofc-status{margin:0;font-size:var(--ts-footnote,13px);line-height:1.4;color:var(--muted);}
-.ofc-status.ok{color:var(--ok,#30d158);}
-.ofc-to{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--line);}
-.ofc-to button{all:unset;box-sizing:border-box;min-height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer;
-  font-size:15px;font-weight:650;color:var(--muted);text-align:center;}
-.ofc-to button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.ofc-status{display:flex;align-items:flex-start;gap:7px;margin:7px 0 0;font-size:var(--ts-footnote,13px);line-height:1.35;color:var(--muted);}
+.ofc-led{flex:none;width:8px;height:8px;margin-top:4px;border-radius:50%;background:var(--muted);opacity:.6;}
+.ofc-status.ok .ofc-led{background:var(--ok,#30d158);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb, var(--ok,#30d158) 22%, transparent);}
+.ofc-status.busy .ofc-led{background:var(--accent);opacity:1;animation:ofcPulse 1.4s ease-in-out infinite;}
+.ofc-status.warn .ofc-led{background:#f5a524;opacity:1;}
+.ofc-status.ok,.ofc-status.busy{color:var(--text);}
+@keyframes ofcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);}50%{box-shadow:0 0 0 5px transparent;}}
+.ofc-acts{flex:none;display:flex;align-items:center;gap:8px;}
+.ofc-icb{all:unset;box-sizing:border-box;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  color:var(--muted);background:var(--field);border:1px solid var(--line);transition:background .15s,color .15s;}
+.ofc-icb[aria-pressed="true"]{background:var(--accent);border-color:transparent;color:var(--on-accent,#fff);}
+.ofc-open{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 11px;box-sizing:border-box;border-radius:20px;
+  font-size:14px;font-weight:650;color:var(--text);text-decoration:none;background:var(--field);border:1px solid var(--line);white-space:nowrap;}
+.ofc-open svg:last-child{color:var(--muted);}
+.ofc-open[hidden]{display:none;}
+.ofc-icb:focus-visible,.ofc-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media (hover:hover){ .ofc-icb:hover,.ofc-open:hover{border-color:color-mix(in srgb, var(--text) 25%, var(--line));} }
+
+/* ── куди: Офіс AI / Код Frequency ── */
+.ofc-to{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--field);border:1px solid var(--line);}
+.ofc-to button{all:unset;box-sizing:border-box;min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;cursor:pointer;
+  font-size:15px;font-weight:650;color:var(--muted);text-align:center;transition:background .15s,color .15s;}
+.ofc-to button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14);}
 .ofc-to button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.ofc-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px;}
-.ofc-empty{margin:auto 0;color:var(--muted);font-size:15px;line-height:1.45;text-align:center;padding:0 8px;}
-.ofc-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.42;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
-.ofc-msg small{display:block;margin-top:4px;font-size:11px;color:var(--muted);white-space:normal;}
+
+/* ── стрічка ── */
+.ofc-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;}
+.ofc-empty{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 14px;color:var(--muted);}
+.ofc-empty-ic{width:62px;height:62px;display:grid;place-items:center;border-radius:20px;color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 14%, transparent);margin-bottom:4px;}
+.ofc-empty b{font-size:19px;color:var(--text);}
+.ofc-empty p{margin:0;font-size:15px;line-height:1.45;max-width:36ch;}
+.ofc-msg{max-width:86%;padding:10px 13px;border-radius:20px;font-size:15px;line-height:1.42;color:var(--text);animation:ofcIn .2s ease-out;}
+@keyframes ofcIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ofc-tx{display:block;white-space:pre-wrap;overflow-wrap:anywhere;}
+.ofc-msg small{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:var(--muted);white-space:normal;}
 .ofc-me{align-self:flex-end;background:var(--accent);color:var(--on-accent,#fff);border-bottom-right-radius:6px;}
-.ofc-me small{color:var(--on-accent,#fff);opacity:.78;}
+.ofc-me small{color:var(--on-accent,#fff);opacity:.78;justify-content:flex-end;}
 .ofc-ai{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:6px;}
-.ofc-wait{color:var(--muted);font-style:italic;}
-.ofc-err{border-color:#d14343;}
-.ofc-fresh{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--muted);}
-.ofc-fresh input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
-.ofc-in{display:flex;gap:8px;align-items:flex-end;}
-.ofc-in textarea{flex:1;min-width:0;box-sizing:border-box;min-height:44px;max-height:160px;resize:vertical;font:inherit;font-size:16px;color:var(--text);
-  background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;}
-.ofc-in textarea:focus{outline:2px solid var(--accent);outline-offset:0;}
-.ofc-in button{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
-  background:var(--accent);color:var(--on-accent,#fff);}
-.ofc-in button svg{width:20px;height:20px;}
-.ofc-in button:disabled{opacity:.5;cursor:default;}
-.ofc-in button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ofc-err{border-color:#d14343;background:color-mix(in srgb, #d14343 8%, var(--field));}
+.ofc-wait{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;}
+.ofc-link{all:unset;cursor:pointer;font-size:13px;font-weight:650;color:var(--accent);padding:4px 0;}
+.ofc-link:disabled{opacity:.5;cursor:default;}
+.ofc-dots{display:inline-flex;gap:3px;}
+.ofc-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:ofcDot 1.2s infinite ease-in-out;}
+.ofc-dots i:nth-child(2){animation-delay:.15s;}.ofc-dots i:nth-child(3){animation-delay:.3s;}
+@keyframes ofcDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ofc-foot{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.ofc-foot small{margin:0 auto 0 0;}
+.ofc-mini{all:unset;box-sizing:border-box;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:15px;cursor:pointer;color:var(--muted);}
+.ofc-mini-t{padding:0 10px;font-size:13px;font-weight:650;color:var(--text);background:var(--card);border:1px solid var(--line);}
+.ofc-mini:disabled{opacity:.5;cursor:default;}
+.ofc-mini:focus-visible,.ofc-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ofc-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:-2px -4px 6px;}
+.ofc-thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;}
+.ofc-picnote{display:inline-flex;align-items:center;gap:5px;font-size:13px;opacity:.85;margin-bottom:4px;}
+
+/* ── низ: нова розмова, підказки, фото, рядок вводу ── */
+.ofc-dock{display:flex;flex-direction:column;gap:8px;}
+.ofc-dock > .vcap{margin:0;}
+.ofc-freshbar{display:flex;align-items:center;gap:8px;padding:7px 6px 7px 12px;border-radius:14px;font-size:13px;color:var(--text);
+  background:color-mix(in srgb, var(--accent) 13%, transparent);}
+.ofc-freshbar span{flex:1;}
+.ofc-freshbar button{all:unset;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--muted);}
+.ofc-freshbar[hidden],.ofc-hints[hidden],.ofc-pics[hidden]{display:none;}
+.ofc-hints{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px;}
+.ofc-hints::-webkit-scrollbar{display:none;}
+.ofc-chip{all:unset;flex:none;box-sizing:border-box;height:34px;padding:0 13px;display:inline-flex;align-items:center;border-radius:17px;cursor:pointer;
+  font-size:13.5px;font-weight:600;color:var(--text);background:var(--field);border:1px solid var(--line);white-space:nowrap;}
+.ofc-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ofc-pics{display:flex;gap:8px;}
+.ofc-pic{position:relative;}
+.ofc-pic img{width:64px;height:64px;object-fit:cover;border-radius:14px;display:block;border:1px solid var(--line);}
+.ofc-pic button{all:unset;position:absolute;top:-6px;right:-6px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:var(--text);color:var(--bg,#000);box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.ofc-in{display:flex;align-items:flex-end;gap:2px;padding:5px;border-radius:26px;background:var(--field);border:1px solid var(--line);transition:border-color .15s;}
+.ofc-in:focus-within{border-color:color-mix(in srgb, var(--accent) 70%, var(--line));}
+.ofc-in textarea{flex:1;min-width:0;box-sizing:border-box;min-height:40px;max-height:150px;resize:none;font:inherit;font-size:16px;line-height:1.35;
+  color:var(--text);background:transparent;border:0;outline:0;padding:9px 6px;}
+.ofc-ib,.ofc-send{all:unset;box-sizing:border-box;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;cursor:pointer;}
+.ofc-ib{color:var(--muted);transition:color .15s,background .15s;}
+.ofc-ib:disabled{opacity:.35;cursor:default;}
+.ofc-dictating #ofcMic{color:#ff4d4f;}
+.ofc-send{background:var(--accent);color:var(--on-accent,#fff);transition:opacity .15s,transform .15s;}
+.ofc-send:disabled{opacity:.35;cursor:default;}
+.ofc-send.ofc-sending{animation:ofcPulse 1s ease-in-out infinite;}
+.ofc-ib:focus-visible,.ofc-send:focus-visible,.ofc-pic button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media (hover:hover){ .ofc-ib:not(:disabled):hover{color:var(--text);background:color-mix(in srgb, var(--text) 7%, transparent);} .ofc-chip:hover{border-color:color-mix(in srgb, var(--text) 25%, var(--line));} }
+@media (prefers-reduced-motion:reduce){ .ofc-msg,.ofc-dots i,.ofc-status.busy .ofc-led,.ofc-send.ofc-sending{animation:none;} }

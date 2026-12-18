@@ -1916,7 +1916,8 @@
             .like('key', PH_KEY+'%').order('key', {ascending:true}).range(from, from+999);
           if(error || !Array.isArray(data)) return null;
           if(!data.length) return out;
-          data.forEach(r=>{ const id = String(r.key).slice(PH_KEY.length); if(id) out.push(id); });
+          // photo:office_… — фото до повідомлень чату «Офіс» (84-office-chat.js): тимчасові, Mac їх забирає й стирає; не в бекап
+          data.forEach(r=>{ const id = String(r.key).slice(PH_KEY.length); if(id && id.slice(0,7)!=='office_') out.push(id); });
           from += data.length;
         }
         return null;   // понад 500 сторінок — не віримо, що список повний
