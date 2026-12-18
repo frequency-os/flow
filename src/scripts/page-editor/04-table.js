@@ -71,6 +71,17 @@
   }
   function tbNum(v){ var n=parseFloat(String(v==null?'':v).replace(',','.').replace(/\s/g,'')); return isFinite(n)?n:0; }
   function tbFmt(n){ return String(Math.round(n*100)/100).replace('.',','); }
+  /* Посилання в текстовій клітинці (18.12.2026). Клітинка лишається звичайним текстом, дані не змінюються:
+     якщо в тексті є адреса — гола «https://…» чи markdown «[назва](адреса)», як пишуть AI Core і конектор, —
+     поруч з'являється «↗», що її відкриває. Адреса — лише http(s) крізь safeHref, в атрибут іде через esc.
+     Кнопка малюється при перемальовуванні таблиці (вихід із клітинки), не під час набору. */
+  function tbCellUrl(v){
+    var m=/https?:\/\/[^\s<>"'`)\]]{3,800}/i.exec(String(v==null?'':v)); if(!m) return '';
+    var u=m[0].replace(/[.,;:!?]+$/,'');
+    try{ return (typeof safeHref==='function'&&safeHref(u))||''; }catch(_){ return ''; }
+  }
+  /* Куди насправді веде адреса: сайт (host), а не початок рядка — у «https://google.com…@evil.example» справжній сайт стоїть після «@» */
+  function tbUrlHost(u){ try{ return new URL(u).host; }catch(_){ return ''; } }
   function tbCellHTML(b,row,col,fk,cols){
     var key=esc(b.id)+'|'+esc(row.id)+'|'+esc(col.id), v=row.c[col.id];
     if(col.ty==='check') return '<button class="tb-ck'+(v?' on':'')+'" data-tcheck="'+key+'" role="checkbox" aria-checked="'+(!!v)+'" aria-label="Галочка">'+(v?'✓':'')+'</button>';
@@ -84,7 +95,11 @@
       if(!tm||!/^\d{4}-\d{2}-\d{2}$/.test(d)) return out;
       return out+'<button class="tb-lk" data-tlink="'+key+'"'+(row.lk==='off'?' title="Блок у Планері видалено — поставити знову"':'')+'>'+(row.lk==='off'?'↻ У Планер':'🔗 У Планер')+'</button>'; }
     if(col.ty==='plan'){ var ds=tbRowDate(b,row,cols), m=tbPlanMin(ds,fk); return '<span class="tb-plan" title="Хвилини виконаних блоків папки в Планері">'+(ds?(m?m+' хв':'0'):'—')+' <i>🔗</i></span>'; }
-    return '<div class="tb-tx'+(col.ty==='num'?' num':'')+'" contenteditable="true"'+(col.ty==='num'?' inputmode="decimal"':'')+' data-tc="'+key+'">'+esc(v==null?'':String(v))+'</div>';
+    var go=col.ty==='text'?tbCellUrl(v):'';
+    /* «↗» стоїть ПЕРЕД текстом: довга адреса розтягує колонку за край екрана телефона, а кнопку має бути видно одразу */
+    var gh=go?tbUrlHost(go):'';
+    return (go?'<a class="tb-go" href="'+esc(go)+'" target="_blank" rel="noopener noreferrer" aria-label="Відкрити '+esc(gh)+'" title="'+esc(gh)+'">↗</a>':'')
+      +'<div class="tb-tx'+(col.ty==='num'?' num':'')+'" contenteditable="true"'+(col.ty==='num'?' inputmode="decimal"':'')+' data-tc="'+key+'">'+esc(v==null?'':String(v))+'</div>';
   }
   function tbHTML(b){
     var cols=tbCols(b), fk=tbFolder(), days=b.mode==='days';
@@ -233,16 +248,26 @@
   editor.addEventListener('input',function(e){
     var c=e.target.closest&&e.target.closest('[data-tc]');
     if(c){ var p=c.dataset.tc.split('|'), b=tbLoc(p[0]); if(!b) return; var o=tbCellObj(b,p[1]); if(!o) return;
-      var v=c.textContent.slice(0,500); if(v.trim()) o[p[2]]=v; else delete o[p[2]]; save(); return; }
+      var v=c.textContent.slice(0,500); if(v.trim()) o[p[2]]=v; else delete o[p[2]]; save();
+      /* «↗» уже стоїть поруч — тримаємо її адресу свіжою, інакше одразу після правки вона відкрила б стару; зникла адреса — зникає й кнопка */
+      var ga=c.parentElement&&c.parentElement.querySelector('.tb-go');
+      if(ga){ var gu=tbCellUrl(v), gh=gu?tbUrlHost(gu):''; if(gu){ ga.setAttribute('href',gu); ga.setAttribute('title',gh); ga.setAttribute('aria-label','Відкрити '+gh); } else ga.remove(); }
+      return; }
     var n=e.target.closest&&e.target.closest('[data-tname]');
     if(n){ var bn=tbLoc(n.dataset.tname); if(bn){ bn.title=n.textContent.slice(0,80); save(); } }
   });
   /* вийшов з клітинки (і не перейшов в іншу клітинку таблиці) — перемалювати, щоб оновився рядок «Разом» */
   editor.addEventListener('focusout',function(e){
-    if(!(e.target.closest&&e.target.closest('[data-tc]'))) return;
+    /* «.tb-go»: у Chrome фокус після тапу лишається на «↗» — коли він піде з таблиці, теж перемалювати, інакше «Разом» лишився б старим */
+    if(!(e.target.closest&&e.target.closest('[data-tc],.tb-go'))) return;
     /* фокус лишився в таблиці (інша клітинка, дата, назва) — не перемальовуємо, щоб не зірвати введення */
-    setTimeout(function(){ var a=document.activeElement; if(a&&a.closest&&a.closest('.tb')) return; render(); },60);
+    setTimeout(function(){ var a=document.activeElement; if(a&&a.closest&&a.closest('.tb')) return;
+      /* щойно натиснули «↗» (Safari не дає посиланню фокус) — не міняємо кнопку під пальцем, перемалюємо трохи згодом */
+      if(Date.now()-tbGoAt<800){ setTimeout(function(){ var a2=document.activeElement; if(a2&&a2.closest&&a2.closest('.tb')) return; render(); },900); return; }
+      render(); },60);
   });
+  var tbGoAt=0;
+  editor.addEventListener('pointerdown',function(e){ if(e.target.closest&&e.target.closest('.tb-go')) tbGoAt=Date.now(); },true);
   editor.addEventListener('keydown',function(e){
     var c=e.target.closest&&e.target.closest('[data-tc],[data-tname]'); if(!c) return;
     if(e.key==='Enter'){ e.preventDefault(); c.blur(); }   /* Enter у клітинці — не новий блок, а кінець правки */
