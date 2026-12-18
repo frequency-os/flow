@@ -1,0 +1,41 @@
+/* ════════ Чат «Офіс» (57-office-chat.css ↔ 84-office-chat.js, 18.12.2026) ════════
+   Головна вкладка #scr-office: шапка зі станом Mac, перемикач «куди», стрічка на всю висоту і рядок вводу
+   над нижньою панеллю. Висота = екран мінус відступи .phone (26px згори, панель + 40px знизу), тож сторінка
+   не гортається — гортається лише стрічка. Лише токени теми. */
+#scr-office.active{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;
+  height:calc(var(--kb-vh,100dvh) - 26px - var(--nav-top,62px) - 40px - max(0px, calc(env(safe-area-inset-top, 0px) - 26px)));}
+@media (min-width:1024px){
+  #scr-office.active{height:calc(100dvh - 94px);max-width:760px;margin:0 auto;}
+}
+/* котик-напарник і плаваюча кнопка сидять унизу праворуч — якраз на кнопці «Надіслати» (як у чаті папки, 18-channel.css) */
+body.in-office #flowCap,body.in-office #fcSay,body.in-office #fab{display:none!important;}
+.ofc-head{margin:4px 2px 0;}
+.ofc-head h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--text);}
+.ofc-head .ofc-status{margin-top:6px;}
+.ofc-status{margin:0;font-size:var(--ts-footnote,13px);line-height:1.4;color:var(--muted);}
+.ofc-status.ok{color:var(--ok,#30d158);}
+.ofc-to{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--line);}
+.ofc-to button{all:unset;box-sizing:border-box;min-height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer;
+  font-size:15px;font-weight:650;color:var(--muted);text-align:center;}
+.ofc-to button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.ofc-to button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ofc-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px;}
+.ofc-empty{margin:auto 0;color:var(--muted);font-size:15px;line-height:1.45;text-align:center;padding:0 8px;}
+.ofc-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.42;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
+.ofc-msg small{display:block;margin-top:4px;font-size:11px;color:var(--muted);white-space:normal;}
+.ofc-me{align-self:flex-end;background:var(--accent);color:var(--on-accent,#fff);border-bottom-right-radius:6px;}
+.ofc-me small{color:var(--on-accent,#fff);opacity:.78;}
+.ofc-ai{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:6px;}
+.ofc-wait{color:var(--muted);font-style:italic;}
+.ofc-err{border-color:#d14343;}
+.ofc-fresh{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--muted);}
+.ofc-fresh input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
+.ofc-in{display:flex;gap:8px;align-items:flex-end;}
+.ofc-in textarea{flex:1;min-width:0;box-sizing:border-box;min-height:44px;max-height:160px;resize:vertical;font:inherit;font-size:16px;color:var(--text);
+  background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;}
+.ofc-in textarea:focus{outline:2px solid var(--accent);outline-offset:0;}
+.ofc-in button{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:var(--accent);color:var(--on-accent,#fff);}
+.ofc-in button svg{width:20px;height:20px;}
+.ofc-in button:disabled{opacity:.5;cursor:default;}
+.ofc-in button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}

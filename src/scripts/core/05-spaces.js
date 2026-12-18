@@ -88,6 +88,7 @@
       try{ if(typeof ypHomeHint==='function') ypHomeHint(); }catch(_){} }   // підпис банера: «Мій рік · ще N кроків» (66-year-planner.js)
     if(id==='scr-finance'){ const nf=document.getElementById('navFinance'); if(nf) nf.classList.add('on'); }
     if(id==='scr-world'){ const nw=document.getElementById('navWorld'); if(nw) nw.classList.add('on'); }
+    if(id==='scr-office'){ const no=document.getElementById('navOffice'); if(no) no.classList.add('on'); }   // чат «Офіс» (84-office-chat.js)
     // перемикач періоду на «Цілях» — швидкий перехід у вкладки Планера (День · Тиждень · Місяць · Рік)
     { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=(id!=='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(); } }
     // Горизонт («Рік») і старий Планер тепер частина Журналу — світиться «Журнал»
@@ -95,7 +96,7 @@
     if(id==='scr-more'||id==='scr-projects'||id==='scr-work'){ const nmr=document.getElementById('navMore'); if(nmr) nmr.classList.add('on'); }
     // синхронізація десктопного сайдбару
     const dmap={'scr-home':'home','scr-goals':'journal','scr-projects':'projects',
-                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'wishes','scr-diary':'diary','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
+                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'wishes','scr-diary':'diary','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world','scr-office':'office'};
     const dkey=dmap[id]||'home';
     document.querySelectorAll('.dsb-i').forEach(b=>b.classList.toggle('on', b.dataset.dnav===dkey));
     try{ if(typeof dsbTreeSync==='function') setTimeout(dsbTreeSync,0); }catch(_){}   // дерево папок у бічному меню (54-links.js)
@@ -103,6 +104,8 @@
     document.body.classList.toggle('in-reader', id==='scr-reader');
     // Канал папки: ховає нижню панель і котика (18-channel.css)
     document.body.classList.toggle('in-channel', id==='scr-channel');
+    // «Офіс» — рядок вводу внизу, котик його перекривав би (57-office-chat.css)
+    document.body.classList.toggle('in-office', id==='scr-office');
     // «Мій світ» — гра на весь екран над нижньою панеллю (20-world.css)
     document.body.classList.toggle('in-world', id==='scr-world');
     // «План» — скляний фон на весь екран (42-plan.css)

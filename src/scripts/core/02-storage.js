@@ -2242,8 +2242,9 @@
        дані людини. Раніше вони йшли в бекап, і відновлений старий кошик
        повторно відправляв би в хмару давні правки. */
     /* службове — не в бекап і не з бекапу. mcp_inbox / mcp_done — скринька доручень Claude
-       (77-mcp-inbox.js): відновлення старої копії виконало б давні доручення вдруге. */
-    function isSvc(short){ short=String(short); return short.slice(0,2)==='__' || short==='mcp_inbox' || short==='mcp_done'; }
+       (77-mcp-inbox.js): відновлення старої копії виконало б давні доручення вдруге.
+       office_inbox / office_done — чат «Офіс» з Claude на Mac (84-office-chat.js), з тієї ж причини. */
+    function isSvc(short){ short=String(short); return short.slice(0,2)==='__' || short==='mcp_inbox' || short==='mcp_done' || short==='office_inbox' || short==='office_done'; }
     /* Звірка з FLOW_KEYS (01-base.js): з усього реєстру лише ці пишуться
        СИРИМИ (без flowapp_), тож збір за префіксом їх не бачив.
        i18n_content_cache — кеш перекладу, його не беремо. */
