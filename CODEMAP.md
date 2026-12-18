@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 135 |
-| Рядків JS | 61016 |
+| Рядків JS | 61233 |
 | Файлів CSS | 65 |
-| Рядків CSS | 13092 |
-| Сутностей верхнього рівня | 4491 |
+| Рядків CSS | 13166 |
+| Сутностей верхнього рівня | 4525 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -37,7 +37,7 @@
 | `src/scripts/core/00a-i18n-uk.js` | 1893 | 0 |
 | `src/scripts/core/00b-i18n-en.js` | 1891 | 0 |
 | `src/scripts/core/01-base.js` | 516 | 44 |
-| `src/scripts/core/02-storage.js` | 2929 | 228 |
+| `src/scripts/core/02-storage.js` | 2930 | 228 |
 | `src/scripts/core/03-platform.js` | 78 | 18 |
 | `src/scripts/core/04-folders-nav.js` | 455 | 63 |
 | `src/scripts/core/05-spaces.js` | 761 | 64 |
@@ -120,7 +120,7 @@
 | `src/scripts/core/81-timeline.js` | 88 | 10 |
 | `src/scripts/core/82-start-core.js` | 269 | 38 |
 | `src/scripts/core/83-ai-chat-ux.js` | 152 | 16 |
-| `src/scripts/core/84-office-chat.js` | 176 | 29 |
+| `src/scripts/core/84-office-chat.js` | 392 | 63 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
@@ -228,7 +228,7 @@
 | `src/styles/core/55-start-core.css` | 57 | 0 |
 | `src/styles/core/56-ai-chat-ux.css` | 19 | 0 |
 | `src/styles/core/56-ai-dense.css` | 79 | 0 |
-| `src/styles/core/57-office-chat.css` | 41 | 0 |
+| `src/styles/core/57-office-chat.css` | 115 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 
@@ -574,75 +574,75 @@
 | `window.sbPhotoPush` | функція | `src/scripts/core/02-storage.js:1876` |
 | `window.sbPhotoFetch` | функція | `src/scripts/core/02-storage.js:1893` |
 | `window.sbPhotoList` | функція | `src/scripts/core/02-storage.js:1910` |
-| `window.sbPhotoDel` | функція | `src/scripts/core/02-storage.js:1925` |
-| `phSyncBusy` | значення | `src/scripts/core/02-storage.js:1935` |
-| `sbPhotoSync` | функція | `src/scripts/core/02-storage.js:1936` |
-| `window.sbPhotoSync` | значення | `src/scripts/core/02-storage.js:1967` |
-| `window.sbWipeAll` | функція | `src/scripts/core/02-storage.js:1972` |
-| `window.sbWipeData` | функція | `src/scripts/core/02-storage.js:1990` |
-| `sbResetCheckEp` | функція | `src/scripts/core/02-storage.js:2043` |
-| `sbResetCheck` | функція | `src/scripts/core/02-storage.js:2071` |
-| `sbResetGate` | функція | `src/scripts/core/02-storage.js:2080` |
-| `prefSet` | функція | `src/scripts/core/02-storage.js:2149` |
-| `prefCatchupOne` | функція | `src/scripts/core/02-storage.js:2155` |
-| `prefCatchReg` | обʼєкт | `src/scripts/core/02-storage.js:2191` |
-| `prefCatchup` | функція | `src/scripts/core/02-storage.js:2192` |
-| `window.prefCatchup` | значення | `src/scripts/core/02-storage.js:2196` |
-| `window.prefCatchupAll` | функція | `src/scripts/core/02-storage.js:2197` |
-| `window.prefsCaught` | функція | `src/scripts/core/02-storage.js:2210` |
-| `UIMODE_KEY` | значення | `src/scripts/core/02-storage.js:2217` |
-| `window.uiMode` | значення | `src/scripts/core/02-storage.js:2218` |
-| `applyUiMode` | функція | `src/scripts/core/02-storage.js:2219` |
-| `setUiMode` | функція | `src/scripts/core/02-storage.js:2220` |
-| `window.setUiMode` | значення | `src/scripts/core/02-storage.js:2228` |
-| `LP` | значення | `src/scripts/core/02-storage.js:2235` |
-| `FORMAT` | значення | `src/scripts/core/02-storage.js:2236` |
-| `APP` | значення | `src/scripts/core/02-storage.js:2237` |
-| `ZIP_JSON` | значення | `src/scripts/core/02-storage.js:2238` |
-| `isSvc` | функція | `src/scripts/core/02-storage.js:2247` |
-| `RAW_DATA` | масив | `src/scripts/core/02-storage.js:2251` |
-| `JSON_KEYS` | масив | `src/scripts/core/02-storage.js:2253` |
-| `collect` | функція | `src/scripts/core/02-storage.js:2257` |
-| `collectRaw` | функція | `src/scripts/core/02-storage.js:2274` |
-| `stats` | функція | `src/scripts/core/02-storage.js:2281` |
-| `phBytes` | функція | `src/scripts/core/02-storage.js:2287` |
-| `signedIn` | функція | `src/scripts/core/02-storage.js:2288` |
-| `photoStats` | функція | `src/scripts/core/02-storage.js:2294` |
-| `gatherPhotos` | функція | `src/scripts/core/02-storage.js:2315` |
-| `makeEnvelope` | функція | `src/scripts/core/02-storage.js:2342` |
-| `loadZip` | функція | `src/scripts/core/02-storage.js:2355` |
-| `PH_EXT` | обʼєкт | `src/scripts/core/02-storage.js:2360` |
-| `dataUrlParts` | функція | `src/scripts/core/02-storage.js:2361` |
-| `makeFile` | функція | `src/scripts/core/02-storage.js:2374` |
-| `saveBlob` | функція | `src/scripts/core/02-storage.js:2424` |
-| `saveFile` | функція | `src/scripts/core/02-storage.js:2469` |
-| `photosGap` | функція | `src/scripts/core/02-storage.js:2476` |
-| `tapStillFresh` | функція | `src/scripts/core/02-storage.js:2487` |
-| `exportToFile` | функція | `src/scripts/core/02-storage.js:2496` |
-| `snapshot` | функція | `src/scripts/core/02-storage.js:2511` |
-| `restoreSnapshot` | функція | `src/scripts/core/02-storage.js:2514` |
-| `unwrapVal` | функція | `src/scripts/core/02-storage.js:2522` |
-| `valOf` | функція | `src/scripts/core/02-storage.js:2527` |
-| `checkEnvelope` | функція | `src/scripts/core/02-storage.js:2536` |
-| `plural` | функція | `src/scripts/core/02-storage.js:2554` |
-| `summarize` | функція | `src/scripts/core/02-storage.js:2559` |
-| `readFile` | функція | `src/scripts/core/02-storage.js:2582` |
-| `inspectFile` | функція | `src/scripts/core/02-storage.js:2592` |
-| `applyEnvelope` | функція | `src/scripts/core/02-storage.js:2621` |
-| `pushRestored` | функція | `src/scripts/core/02-storage.js:2647` |
-| `applyInspected` | функція | `src/scripts/core/02-storage.js:2676` |
-| `importFromFile` | функція | `src/scripts/core/02-storage.js:2694` |
-| `window.flowBackup` | обʼєкт | `src/scripts/core/02-storage.js:2700` |
-| `window.flowFactoryReset` | функція | `src/scripts/core/02-storage.js:2722` |
-| `window.PhotoDB` | значення | `src/scripts/core/02-storage.js:2825` |
-| `window.__photoCache` | значення | `src/scripts/core/02-storage.js:2863` |
-| `__phPending` | обʼєкт | `src/scripts/core/02-storage.js:2869` |
-| `__photoPoke` | функція | `src/scripts/core/02-storage.js:2870` |
-| `window.photoSrc` | функція | `src/scripts/core/02-storage.js:2879` |
-| `window.photoIsRef` | функція | `src/scripts/core/02-storage.js:2903` |
-| `window.photoWarm` | функція | `src/scripts/core/02-storage.js:2904` |
-| `window.photoPut` | функція | `src/scripts/core/02-storage.js:2910` |
-| `window.photoDel` | функція | `src/scripts/core/02-storage.js:2919` |
+| `window.sbPhotoDel` | функція | `src/scripts/core/02-storage.js:1926` |
+| `phSyncBusy` | значення | `src/scripts/core/02-storage.js:1936` |
+| `sbPhotoSync` | функція | `src/scripts/core/02-storage.js:1937` |
+| `window.sbPhotoSync` | значення | `src/scripts/core/02-storage.js:1968` |
+| `window.sbWipeAll` | функція | `src/scripts/core/02-storage.js:1973` |
+| `window.sbWipeData` | функція | `src/scripts/core/02-storage.js:1991` |
+| `sbResetCheckEp` | функція | `src/scripts/core/02-storage.js:2044` |
+| `sbResetCheck` | функція | `src/scripts/core/02-storage.js:2072` |
+| `sbResetGate` | функція | `src/scripts/core/02-storage.js:2081` |
+| `prefSet` | функція | `src/scripts/core/02-storage.js:2150` |
+| `prefCatchupOne` | функція | `src/scripts/core/02-storage.js:2156` |
+| `prefCatchReg` | обʼєкт | `src/scripts/core/02-storage.js:2192` |
+| `prefCatchup` | функція | `src/scripts/core/02-storage.js:2193` |
+| `window.prefCatchup` | значення | `src/scripts/core/02-storage.js:2197` |
+| `window.prefCatchupAll` | функція | `src/scripts/core/02-storage.js:2198` |
+| `window.prefsCaught` | функція | `src/scripts/core/02-storage.js:2211` |
+| `UIMODE_KEY` | значення | `src/scripts/core/02-storage.js:2218` |
+| `window.uiMode` | значення | `src/scripts/core/02-storage.js:2219` |
+| `applyUiMode` | функція | `src/scripts/core/02-storage.js:2220` |
+| `setUiMode` | функція | `src/scripts/core/02-storage.js:2221` |
+| `window.setUiMode` | значення | `src/scripts/core/02-storage.js:2229` |
+| `LP` | значення | `src/scripts/core/02-storage.js:2236` |
+| `FORMAT` | значення | `src/scripts/core/02-storage.js:2237` |
+| `APP` | значення | `src/scripts/core/02-storage.js:2238` |
+| `ZIP_JSON` | значення | `src/scripts/core/02-storage.js:2239` |
+| `isSvc` | функція | `src/scripts/core/02-storage.js:2248` |
+| `RAW_DATA` | масив | `src/scripts/core/02-storage.js:2252` |
+| `JSON_KEYS` | масив | `src/scripts/core/02-storage.js:2254` |
+| `collect` | функція | `src/scripts/core/02-storage.js:2258` |
+| `collectRaw` | функція | `src/scripts/core/02-storage.js:2275` |
+| `stats` | функція | `src/scripts/core/02-storage.js:2282` |
+| `phBytes` | функція | `src/scripts/core/02-storage.js:2288` |
+| `signedIn` | функція | `src/scripts/core/02-storage.js:2289` |
+| `photoStats` | функція | `src/scripts/core/02-storage.js:2295` |
+| `gatherPhotos` | функція | `src/scripts/core/02-storage.js:2316` |
+| `makeEnvelope` | функція | `src/scripts/core/02-storage.js:2343` |
+| `loadZip` | функція | `src/scripts/core/02-storage.js:2356` |
+| `PH_EXT` | обʼєкт | `src/scripts/core/02-storage.js:2361` |
+| `dataUrlParts` | функція | `src/scripts/core/02-storage.js:2362` |
+| `makeFile` | функція | `src/scripts/core/02-storage.js:2375` |
+| `saveBlob` | функція | `src/scripts/core/02-storage.js:2425` |
+| `saveFile` | функція | `src/scripts/core/02-storage.js:2470` |
+| `photosGap` | функція | `src/scripts/core/02-storage.js:2477` |
+| `tapStillFresh` | функція | `src/scripts/core/02-storage.js:2488` |
+| `exportToFile` | функція | `src/scripts/core/02-storage.js:2497` |
+| `snapshot` | функція | `src/scripts/core/02-storage.js:2512` |
+| `restoreSnapshot` | функція | `src/scripts/core/02-storage.js:2515` |
+| `unwrapVal` | функція | `src/scripts/core/02-storage.js:2523` |
+| `valOf` | функція | `src/scripts/core/02-storage.js:2528` |
+| `checkEnvelope` | функція | `src/scripts/core/02-storage.js:2537` |
+| `plural` | функція | `src/scripts/core/02-storage.js:2555` |
+| `summarize` | функція | `src/scripts/core/02-storage.js:2560` |
+| `readFile` | функція | `src/scripts/core/02-storage.js:2583` |
+| `inspectFile` | функція | `src/scripts/core/02-storage.js:2593` |
+| `applyEnvelope` | функція | `src/scripts/core/02-storage.js:2622` |
+| `pushRestored` | функція | `src/scripts/core/02-storage.js:2648` |
+| `applyInspected` | функція | `src/scripts/core/02-storage.js:2677` |
+| `importFromFile` | функція | `src/scripts/core/02-storage.js:2695` |
+| `window.flowBackup` | обʼєкт | `src/scripts/core/02-storage.js:2701` |
+| `window.flowFactoryReset` | функція | `src/scripts/core/02-storage.js:2723` |
+| `window.PhotoDB` | значення | `src/scripts/core/02-storage.js:2826` |
+| `window.__photoCache` | значення | `src/scripts/core/02-storage.js:2864` |
+| `__phPending` | обʼєкт | `src/scripts/core/02-storage.js:2870` |
+| `__photoPoke` | функція | `src/scripts/core/02-storage.js:2871` |
+| `window.photoSrc` | функція | `src/scripts/core/02-storage.js:2880` |
+| `window.photoIsRef` | функція | `src/scripts/core/02-storage.js:2904` |
+| `window.photoWarm` | функція | `src/scripts/core/02-storage.js:2905` |
+| `window.photoPut` | функція | `src/scripts/core/02-storage.js:2911` |
+| `window.photoDel` | функція | `src/scripts/core/02-storage.js:2920` |
 
 ### `src/scripts/core/03-platform.js` — 18 сутностей
 
@@ -4352,39 +4352,73 @@
 | `aiuxAfterRender` | функція | `src/scripts/core/83-ai-chat-ux.js:91` |
 | `window.aiuxAfterRender` | значення | `src/scripts/core/83-ai-chat-ux.js:129` |
 
-### `src/scripts/core/84-office-chat.js` — 29 сутностей
+### `src/scripts/core/84-office-chat.js` — 63 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `IN` | значення | `src/scripts/core/84-office-chat.js:15` |
-| `KEEP` | значення | `src/scripts/core/84-office-chat.js:16` |
-| `POLL_MS` | значення | `src/scripts/core/84-office-chat.js:17` |
-| `ALIVE_MS` | значення | `src/scripts/core/84-office-chat.js:18` |
-| `TO` | обʼєкт | `src/scripts/core/84-office-chat.js:19` |
-| `ID_RE` | значення | `src/scripts/core/84-office-chat.js:20` |
-| `to` | значення | `src/scripts/core/84-office-chat.js:21` |
-| `h` | функція | `src/scripts/core/84-office-chat.js:23` |
-| `own` | функція | `src/scripts/core/84-office-chat.js:24` |
-| `on` | функція | `src/scripts/core/84-office-chat.js:25` |
-| `rest` | функція | `src/scripts/core/84-office-chat.js:28` |
-| `where` | функція | `src/scripts/core/84-office-chat.js:38` |
-| `read` | функція | `src/scripts/core/84-office-chat.js:39` |
-| `inboxList` | функція | `src/scripts/core/84-office-chat.js:44` |
-| `doneMap` | функція | `src/scripts/core/84-office-chat.js:48` |
-| `send` | функція | `src/scripts/core/84-office-chat.js:55` |
-| `when` | функція | `src/scripts/core/84-office-chat.js:73` |
-| `statusText` | функція | `src/scripts/core/84-office-chat.js:78` |
-| `render` | функція | `src/scripts/core/84-office-chat.js:85` |
-| `timer` | значення | `src/scripts/core/84-office-chat.js:102` |
-| `scr` | функція | `src/scripts/core/84-office-chat.js:103` |
-| `active` | функція | `src/scripts/core/84-office-chat.js:104` |
-| `setStatus` | функція | `src/scripts/core/84-office-chat.js:105` |
-| `build` | функція | `src/scripts/core/84-office-chat.js:106` |
-| `refresh` | функція | `src/scripts/core/84-office-chat.js:137` |
-| `loop` | функція | `src/scripts/core/84-office-chat.js:146` |
-| `goOffice` | функція | `src/scripts/core/84-office-chat.js:152` |
-| `reveal` | функція | `src/scripts/core/84-office-chat.js:164` |
-| `window.goOffice` | значення | `src/scripts/core/84-office-chat.js:175` |
+| `IN` | значення | `src/scripts/core/84-office-chat.js:22` |
+| `KEEP` | значення | `src/scripts/core/84-office-chat.js:23` |
+| `POLL_MS` | значення | `src/scripts/core/84-office-chat.js:24` |
+| `PEEK_MS` | значення | `src/scripts/core/84-office-chat.js:25` |
+| `ALIVE_MS` | значення | `src/scripts/core/84-office-chat.js:26` |
+| `MAX_PICS` | значення | `src/scripts/core/84-office-chat.js:27` |
+| `TO` | обʼєкт | `src/scripts/core/84-office-chat.js:28` |
+| `HINTS` | обʼєкт | `src/scripts/core/84-office-chat.js:29` |
+| `ID_RE` | значення | `src/scripts/core/84-office-chat.js:33` |
+| `SEEN_KEY` | значення | `src/scripts/core/84-office-chat.js:34` |
+| `to` | значення | `src/scripts/core/84-office-chat.js:35` |
+| `pics` | масив | `src/scripts/core/84-office-chat.js:36` |
+| `sentThumbs` | обʼєкт | `src/scripts/core/84-office-chat.js:37` |
+| `h` | функція | `src/scripts/core/84-office-chat.js:39` |
+| `own` | функція | `src/scripts/core/84-office-chat.js:40` |
+| `ls` | функція | `src/scripts/core/84-office-chat.js:41` |
+| `on` | функція | `src/scripts/core/84-office-chat.js:42` |
+| `toast` | функція | `src/scripts/core/84-office-chat.js:43` |
+| `buzz` | функція | `src/scripts/core/84-office-chat.js:44` |
+| `I` | функція | `src/scripts/core/84-office-chat.js:47` |
+| `IC` | обʼєкт | `src/scripts/core/84-office-chat.js:48` |
+| `rest` | функція | `src/scripts/core/84-office-chat.js:62` |
+| `where` | функція | `src/scripts/core/84-office-chat.js:72` |
+| `picKey` | функція | `src/scripts/core/84-office-chat.js:73` |
+| `read` | функція | `src/scripts/core/84-office-chat.js:74` |
+| `inboxList` | функція | `src/scripts/core/84-office-chat.js:79` |
+| `doneMap` | функція | `src/scripts/core/84-office-chat.js:83` |
+| `changeInbox` | функція | `src/scripts/core/84-office-chat.js:90` |
+| `dropPics` | функція | `src/scripts/core/84-office-chat.js:104` |
+| `send` | функція | `src/scripts/core/84-office-chat.js:106` |
+| `shrink` | функція | `src/scripts/core/84-office-chat.js:122` |
+| `addFiles` | функція | `src/scripts/core/84-office-chat.js:137` |
+| `when` | функція | `src/scripts/core/84-office-chat.js:152` |
+| `mins` | функція | `src/scripts/core/84-office-chat.js:157` |
+| `macOf` | функція | `src/scripts/core/84-office-chat.js:158` |
+| `statusText` | функція | `src/scripts/core/84-office-chat.js:159` |
+| `officeUrl` | функція | `src/scripts/core/84-office-chat.js:166` |
+| `isFinal` | функція | `src/scripts/core/84-office-chat.js:170` |
+| `bubbles` | функція | `src/scripts/core/84-office-chat.js:171` |
+| `last` | обʼєкт | `src/scripts/core/84-office-chat.js:190` |
+| `render` | функція | `src/scripts/core/84-office-chat.js:191` |
+| `finalsAfter` | функція | `src/scripts/core/84-office-chat.js:210` |
+| `markSeen` | функція | `src/scripts/core/84-office-chat.js:211` |
+| `setDot` | функція | `src/scripts/core/84-office-chat.js:216` |
+| `peekTimer` | значення | `src/scripts/core/84-office-chat.js:219` |
+| `peek` | функція | `src/scripts/core/84-office-chat.js:220` |
+| `timer` | значення | `src/scripts/core/84-office-chat.js:232` |
+| `scr` | функція | `src/scripts/core/84-office-chat.js:233` |
+| `active` | функція | `src/scripts/core/84-office-chat.js:234` |
+| `setStatus` | функція | `src/scripts/core/84-office-chat.js:235` |
+| `paintPics` | функція | `src/scripts/core/84-office-chat.js:236` |
+| `paintComposer` | функція | `src/scripts/core/84-office-chat.js:241` |
+| `paintHints` | функція | `src/scripts/core/84-office-chat.js:250` |
+| `grow` | функція | `src/scripts/core/84-office-chat.js:254` |
+| `build` | функція | `src/scripts/core/84-office-chat.js:255` |
+| `mic` | функція | `src/scripts/core/84-office-chat.js:317` |
+| `onListClick` | функція | `src/scripts/core/84-office-chat.js:332` |
+| `refresh` | функція | `src/scripts/core/84-office-chat.js:348` |
+| `loop` | функція | `src/scripts/core/84-office-chat.js:357` |
+| `goOffice` | функція | `src/scripts/core/84-office-chat.js:363` |
+| `peeked` | значення | `src/scripts/core/84-office-chat.js:378` |
+| `reveal` | функція | `src/scripts/core/84-office-chat.js:379` |
+| `window.goOffice` | значення | `src/scripts/core/84-office-chat.js:391` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
