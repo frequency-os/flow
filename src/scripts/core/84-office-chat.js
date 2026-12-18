@@ -17,6 +17,9 @@
      не тягнеться звичайною синхронізацією, а sbPhotoList їх пропускає; Mac забирає фото й стирає рядки),
      кнопка «Відкрити офіс», підказки, копіювання відповіді, «Надіслати ще раз», скасування ще не взятого,
      чернетка поля і крапка на пункті панелі, коли прийшла відповідь.
+     Третя хвиля (18.12): «Код Frequency» Claude правит в окремій копії коду, офіс сам комітить. Під відповіддю з
+     правкою (done.ship) — картка «Викласти»: повідомлення {kind:'ship', ref}; викладає офіс (npm run deploy з усіма
+     перевірками), не Claude. Після викладання (done.pub = тег) — «Відкотити»: {kind:'rollback', tag}.
      Нічого в даних Frequency (папки, цілі, щоденник) цей файл не змінює. */
   (function(){
     const IN='office_inbox', DONE='office_done';
@@ -56,6 +59,8 @@
       copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
       retry:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 3.5v5h5"/>',
       x:'<path d="M18 6 6 18M6 6l12 12"/>',
+      ship:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+      undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     };
 
     /* ── хмара: прямий запит із пропуском людини (як mcRest у 77-mcp-inbox.js) ── */
@@ -78,7 +83,8 @@
     }
     function inboxList(row){
       const src=row&&row.value&&Array.isArray(row.value.items)?row.value.items:[];
-      return src.filter(it=>it&&ID_RE.test(String(it.id))&&typeof it.text==='string'&&own(TO,it.to)&&Number.isFinite(it.at));
+      return src.filter(it=>it&&ID_RE.test(String(it.id))&&typeof it.text==='string'&&own(TO,it.to)&&Number.isFinite(it.at)
+        &&(it.kind===undefined||it.kind==='ship'||it.kind==='rollback'));
     }
     function doneMap(row){
       const src=row&&row.value&&row.value.items&&typeof row.value.items==='object'&&!Array.isArray(row.value.items)?row.value.items:null;
@@ -103,11 +109,12 @@
     }
     async function dropPics(id, n){ for(let k=1;k<=n;k++) await rest('DELETE', where(picKey(id,k))); }
     // фото спершу (кожне окремим рядком), потім саме повідомлення; не вдалось — прибираємо за собою
-    async function send(text, target, isFresh, list){
+    async function send(text, target, isFresh, list, extra){
       const info=window.sbRestInfo&&window.sbRestInfo(); if(!info) return false;
       const item={id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), text, to:target, at:Date.now()};
       if(isFresh) item.fresh=true;
       if(list.length) item.pics=list.length;
+      if(extra) Object.assign(item, extra);                 // {kind:'ship', ref} | {kind:'rollback', tag}
       for(let n=1;n<=list.length;n++){
         const r=await rest('POST', '', {user_id:info.uid, key:picKey(item.id,n), value:list[n-1].full, updated_at:new Date().toISOString()});
         if(!r||!r.ok){ await dropPics(item.id, n); return false; }
@@ -168,8 +175,39 @@
       return mac&&typeof mac.url==='string'&&/^https:\/\/[a-z0-9.-]+\/$/.test(mac.url)&&Date.now()-mac.at<=ALIVE_MS?mac.url:'';
     }
     const isFinal=d=>!!d&&(d.st==='done'||d.st==='error');
+    function shipCard(it, d, ctx){
+      const sh=d.ship;
+      if(!sh||typeof sh.branch!=='string') return '';
+      if(sh.shipped) return ctx.lastOfBranch[sh.branch]===it.id?`<span class="ofc-shipped">${I(IC.ship,14)}Викладено${typeof sh.shipped==='string'&&sh.shipped!=='так'?' · '+h(sh.shipped):''}</span>`:'';
+      if(ctx.lastOfBranch[sh.branch]!==it.id) return '';
+      const files=(Array.isArray(sh.files)?sh.files:[]).slice(0,3).map(f=>String(f).split('/').pop());
+      const more=(Number(sh.total)||files.length)-files.length;
+      const busyNow=ctx.shipping.has(sh.branch);
+      return `<div class="ofc-ship"><div class="ofc-ship-t"><b>${busyNow?'Викладаю…':'Готово до викладання'}</b>
+          <span>${h(files.join(', '))}${more>0?' і ще '+more:''}</span></div>
+        <button type="button" class="ofc-ship-b" data-ofc-ship="${h(it.id)}"${busyNow?' disabled':''}>${I(IC.ship,16)}<span>Викласти</span></button></div>`;
+    }
     function bubbles(inbox, done){
+      // для карток: остання відповідь кожної правки, правки, що саме викладаються, остання публікація
+      const ctx={lastOfBranch:{}, shipping:new Set(), lastPub:'', rolled:new Set()};
+      inbox.forEach(it=>{ const d=done[it.id];
+        if(d&&d.ship&&typeof d.ship.branch==='string') ctx.lastOfBranch[d.ship.branch]=it.id;
+        if(it.kind==='ship'&&!isFinal(d)){ const r=done[it.ref]; if(r&&r.ship) ctx.shipping.add(r.ship.branch); }
+        if(d&&d.st==='done'&&typeof d.pub==='string') ctx.lastPub=it.id;
+        if(it.kind==='rollback') ctx.rolled.add(it.tag); });
       return inbox.map(it=>{
+        if(it.kind){
+          const d=done[it.id], ship=it.kind==='ship';
+          const me=`<div class="ofc-msg ofc-me ofc-sys">${I(ship?IC.ship:IC.undo,16)}<span>${ship?'Викласти на сайт':'Відкотити сайт'}</span><small>${h(when(it.at))}</small></div>`;
+          let ai;
+          if(!d) ai=`<div class="ofc-msg ofc-ai ofc-wait"><span>Чекає на Mac</span><button type="button" class="ofc-link" data-ofc-cancel="${h(it.id)}">Скасувати</button></div>`;
+          else if(d.st==='taken') ai=`<div class="ofc-msg ofc-ai ofc-wait ofc-typing"><span class="ofc-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${ship?'Викладаю: перевірки й публікація':'Відкочую'} · ${h(mins(d.at))}</span></div>`;
+          else ai=`<div class="ofc-msg ofc-ai${d.st==='error'?' ofc-err':''}" data-i18n-skip="1"><span class="ofc-tx">${h(d.text)}</span>
+            <span class="ofc-foot"><small>${h(when(d.at))}</small>
+              ${ctx.lastPub===it.id&&!ctx.rolled.has(d.pub)?`<button type="button" class="ofc-mini ofc-mini-t" data-ofc-rollback="${h(d.pub)}">${I(IC.undo,15)}<span>Відкотити</span></button>`:''}
+            </span></div>`;
+          return me+ai;
+        }
         const d=done[it.id], thumbs=sentThumbs.get(it.id);
         const picsHtml=!it.pics?'':thumbs
           ? `<span class="ofc-thumbs">${thumbs.map(t=>`<img src="${h(t)}" alt="Фото" loading="lazy">`).join('')}</span>`
@@ -183,7 +221,7 @@
           <span class="ofc-foot"><small>${h(when(d.at))}</small>
             <button type="button" class="ofc-mini" data-ofc-copy="${h(it.id)}" aria-label="Скопіювати відповідь" title="Скопіювати">${I(IC.copy,15)}</button>
             ${d.st==='error'?`<button type="button" class="ofc-mini ofc-mini-t" data-ofc-retry="${h(it.id)}">${I(IC.retry,15)}<span>Ще раз</span></button>`:''}
-          </span></div>`;
+          </span>${shipCard(it, d, ctx)}</div>`;
         return me+ai;
       }).join('');
     }
@@ -331,6 +369,22 @@
     }
     async function onListClick(e){
       const c=e.target.closest('[data-ofc-copy]'), r=e.target.closest('[data-ofc-retry]'), x=e.target.closest('[data-ofc-cancel]');
+      const sp=e.target.closest('[data-ofc-ship]'), rb=e.target.closest('[data-ofc-rollback]');
+      // «Викласти» / «Відкотити» — дія назовні (сайт для всіх), тому ще одне явне «так»
+      if(sp&&!sp.disabled){
+        if(!confirm('Викласти зміни на сайт?\n\nОфіс прожене всі перевірки й опублікує нову версію. Її одразу отримають усі, хто відкриває Frequency.')) return;
+        sp.disabled=true;
+        const ok=await send('Викласти на сайт', 'frequency', false, [], {kind:'ship', ref:sp.dataset.ofcShip});
+        if(!ok){ sp.disabled=false; toast('Не вдалося надіслати. Перевір інтернет.'); return; }
+        buzz('medium'); await refresh(); const list=document.getElementById('ofcList'); if(list) list.scrollTop=list.scrollHeight; return;
+      }
+      if(rb&&!rb.disabled){
+        if(!confirm('Повернути сайт до попередньої версії?\n\nКод у main лишиться новим: наступне «Викласти» знову покладе ці зміни.')) return;
+        rb.disabled=true;
+        const ok=await send('Відкотити сайт', 'frequency', false, [], {kind:'rollback', tag:rb.dataset.ofcRollback});
+        if(!ok){ rb.disabled=false; toast('Не вдалося надіслати. Перевір інтернет.'); return; }
+        buzz('medium'); await refresh(); const list=document.getElementById('ofcList'); if(list) list.scrollTop=list.scrollHeight; return;
+      }
       if(c){ const d=last.done[c.dataset.ofcCopy]; if(!d) return;
         try{ await navigator.clipboard.writeText(String(d.text||'')); buzz(); toast('Відповідь скопійовано'); }catch(_){ toast('Не вдалося скопіювати'); } }
       if(r){ const it=last.inbox.find(i=>i.id===r.dataset.ofcRetry); if(!it||r.disabled) return;
