@@ -626,7 +626,9 @@ try{
           try{ wakeSR.onend=null; wakeSR.stop(); }catch(_){} wakeSR=null;
           whisperStart(); // фолбек на Whisper-чанки
         } };
-      wakeSR.onend=function(){ if(wakeWant&&!REC.active&&wakeSR) setTimeout(function(){ try{ wakeSR&&wakeSR.start(); }catch(_){} },350); };
+      wakeSR.onend=function(){
+        if(wakeWant&&!wakeAllowed()){ wakeOff(); return; }   // згоду забрали (тут чи з іншого пристрою) — далі не слухаємо
+        if(wakeWant&&!REC.active&&wakeSR) setTimeout(function(){ try{ wakeSR&&wakeSR.start(); }catch(_){} },350); };
       wakeSR.start();
       return true;
     }catch(e){ wakeSR=null; return false; }
@@ -714,7 +716,16 @@ try{
     try{ if(wCtx) wCtx.close(); }catch(_){}
     wStream=null; wCtx=null; wAn=null; wBusy=0;
   }
+  /* Згода на AI (APP-7, 18.12.2026). Слухання імені — це звук до Apple/Google (вбудований
+     розпізнавач) або уривки до Whisper. Тому без згоди мікрофон не відкриваємо: вмикання
+     питає тією самою шторкою, що й перший запит до AI (wakeToggle), а кожне відновлення
+     слухання перевіряє згоду знову — відкликали її чи вимкнули AI, поки виклик був
+     увімкнений, — виклик гасне. Нема функції згоди (aiAllowed) — вважаємо, що не можна. */
+  function wakeAllowed(){ var f=Gf('aiAllowed'); try{ return f ? !!f() : false; }catch(_){ return false; } }
+  // кличе шторка налаштувань (37-ai-privacy.js) одразу після зміни згоди чи вимикача AI
+  function wakeCheck(){ if((wakeOn||wakeWant)&&!wakeAllowed()) wakeOff(); }
   function wakeStart(){
+    if(!wakeAllowed()){ wakeOff(); return; }
     wakeWant=true;
     if(SRCls){ if(!srStart()) whisperStart(); }
     else whisperStart();
@@ -726,15 +737,29 @@ try{
   // у фоні мікрофон не відкриваємо: повернення в застосунок саме покличе wakeResume
   function wakeResume(){ if(wakeOn&&wakeWant&&fdOn()&&!document.hidden) setTimeout(function(){ if(wakeOn&&!REC.active&&!document.hidden) wakeStart(); },450); }
   // диктовка 14a-voice.js глушить «виклик голосом» на час запису і повертає його після
-  try{ window.__fdWake={ pause:wakePause, resume:wakeResume }; }catch(_){}
+  // check — перевірити згоду зараз; asking() — обіцянка відкритої шторки згоди (або null): шторка
+  // налаштувань перемальовує перемикач, коли людина відповіла
+  try{ window.__fdWake={ pause:wakePause, resume:wakeResume, check:wakeCheck, asking:function(){ return wakeAsk; } }; }catch(_){}
   function wakeOff(){
     wakeOn=false; wakeWant=false; wakePause(); wakeSetUI();
     try{ localStorage.setItem(WAKE_KEY,'0'); }catch(_){}
   }
-  function wakeToggle(){
-    if(wakeOn){ wakeOff(); toast('👂 Виклик голосом вимкнено'); return; }
+  var wakeAsk=null;   // шторка згоди, відкрита цим перемикачем: другий дотик її не дублює
+  function wakeOnNow(){
     wakeOn=true; try{ localStorage.setItem(WAKE_KEY,'1'); }catch(_){}
     wakeSetUI(); wakeStart();
+  }
+  function wakeToggle(){
+    if(wakeOn){ wakeOff(); toast('👂 Виклик голосом вимкнено'); return; }
+    if(wakeAllowed()){ wakeOnNow(); return; }
+    /* Згоди нема чи AI вимкнено (APP-7): ворота aiConsentGate (37-ai-privacy.js) самі
+       покажуть шторку або відмовлять зрозумілим текстом. Вмикаємо лише після «Погоджуюсь». */
+    if(wakeAsk) return;
+    var gate=Gf('aiConsentGate');
+    if(!gate){ toast('🎙 Виклик голосом недоступний у цьому середовищі'); return; }
+    wakeAsk=Promise.resolve().then(function(){ return gate({}); }).then(
+      function(){ wakeAsk=null; if(!wakeOn&&wakeAllowed()) wakeOnNow(); },
+      function(e){ wakeAsk=null; if(e&&e.human&&e.message) toast(e.message); });
   }
 
   /* ── меню вибору голосу диктора ── */

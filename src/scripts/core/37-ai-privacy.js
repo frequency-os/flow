@@ -44,7 +44,11 @@
   function aiPrivSet(o){
     aiPrivMem=aiPrivNorm(JSON.parse(JSON.stringify(o)));
     try{ const p=window.storage.set(AI_PRIV_KEY,JSON.stringify(o)); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+    aiPrivWakeCheck();
   }
+  /* Згоду забрали чи AI вимкнули — «виклик голосом» (42-voice-island.js) має замовкнути
+     одразу, а не слухати до кінця поточного сеансу розпізнавання (APP-7, 18.12.2026). */
+  function aiPrivWakeCheck(){ try{ const w=window.__fdWake; if(w&&w.check) w.check(); }catch(_){} }
   /* Кличе load() (27-canvas.js): на старті й після кожної звірки з хмарою, що
      принесла новіше. Назад у сховище НЕ пишемо — інакше пристрої перекидались
      би тим самим значенням зі свіжою міткою без кінця. */
@@ -53,6 +57,7 @@
       const r=await window.storage.get(AI_PRIV_KEY);
       if(r&&typeof r.value==='string'&&r.value) aiPrivMem=aiPrivNorm(JSON.parse(r.value));
     }catch(_){ /* ключа ще нема ні тут, ні в хмарі — лишаємо як є */ }
+    aiPrivWakeCheck();   // згоду могли забрати на іншому пристрої
   }
   function aiConsentOk(){ const o=aiPrivGet(); return !o.off && (+o.consent||0)>=AI_CONSENT_VER; }
   /* Чи можна зараз ТИХО (без шторки) піти в AI — для фонових запитів,
@@ -217,7 +222,12 @@
       ov.querySelectorAll('[data-aip-tg]').forEach(b=>b.onclick=()=>{
         const k=b.dataset.aipTg;
         if(k==='voice'){ if(fn('aiVoiceSet')) window.aiVoiceSet(!window.aiVoiceIsOn()); }
-        else if(k==='wake'){ const w=document.getElementById('fdvWakeAi'); if(w) w.click(); }
+        else if(k==='wake'){
+          const w=document.getElementById('fdvWakeAi'); if(w) w.click();
+          // без згоди вмикання спершу питає шторкою: перемикач домальовуємо, коли людина відповіла
+          const a=window.__fdWake&&window.__fdWake.asking&&window.__fdWake.asking();
+          if(a&&a.then) a.then(paint,paint);
+        }
         else { const o2=aiPrivGet(); if(k==='ai') o2.off=!o2.off; else o2.deny[k]=!o2.deny[k]; aiPrivSet(o2); }
         try{ window.platform.haptic('light'); }catch(_){}
         paint();
