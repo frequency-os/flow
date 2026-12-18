@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-14-1340-c2a44b9';
+  var BUILD='2026-12-18-0231-50c83d7';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -10837,6 +10837,47 @@ html:root .aiscr.aid .td-dcard .td-fc-warn{border:1px dashed var(--aibc);backgro
 html:root .aiscr.aid .td-dcard .td-fc-acts button,html:root .aiscr.aid .td-seg button{border:1px solid var(--aibc);background:var(--bg);}
 html:root .aiscr.aid .ai-msgact button .ai-ico,html:root .aiscr.aid .ai-msg.ai-err .ai-ico{border:1px solid var(--aibc);background:var(--bg);}
 html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px solid var(--aibc);background:transparent;}
+/* ════════ Чат «Офіс» (57-office-chat.css ↔ 84-office-chat.js, 18.12.2026) ════════
+   Головна вкладка #scr-office: шапка зі станом Mac, перемикач «куди», стрічка на всю висоту і рядок вводу
+   над нижньою панеллю. Висота = екран мінус відступи .phone (26px згори, панель + 40px знизу), тож сторінка
+   не гортається — гортається лише стрічка. Лише токени теми. */
+#scr-office.active{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;
+  height:calc(var(--kb-vh,100dvh) - 26px - var(--nav-top,62px) - 40px - max(0px, calc(env(safe-area-inset-top, 0px) - 26px)));}
+@media (min-width:1024px){
+  #scr-office.active{height:calc(100dvh - 94px);max-width:760px;margin:0 auto;}
+}
+/* котик-напарник і плаваюча кнопка сидять унизу праворуч — якраз на кнопці «Надіслати» (як у чаті папки, 18-channel.css) */
+body.in-office #flowCap,body.in-office #fcSay,body.in-office #fab{display:none!important;}
+.ofc-head{margin:4px 2px 0;}
+.ofc-head h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--text);}
+.ofc-head .ofc-status{margin-top:6px;}
+.ofc-status{margin:0;font-size:var(--ts-footnote,13px);line-height:1.4;color:var(--muted);}
+.ofc-status.ok{color:var(--ok,#30d158);}
+.ofc-to{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--line);}
+.ofc-to button{all:unset;box-sizing:border-box;min-height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer;
+  font-size:15px;font-weight:650;color:var(--muted);text-align:center;}
+.ofc-to button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.ofc-to button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ofc-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px;}
+.ofc-empty{margin:auto 0;color:var(--muted);font-size:15px;line-height:1.45;text-align:center;padding:0 8px;}
+.ofc-msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.42;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
+.ofc-msg small{display:block;margin-top:4px;font-size:11px;color:var(--muted);white-space:normal;}
+.ofc-me{align-self:flex-end;background:var(--accent);color:var(--on-accent,#fff);border-bottom-right-radius:6px;}
+.ofc-me small{color:var(--on-accent,#fff);opacity:.78;}
+.ofc-ai{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:6px;}
+.ofc-wait{color:var(--muted);font-style:italic;}
+.ofc-err{border-color:#d14343;}
+.ofc-fresh{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--muted);}
+.ofc-fresh input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
+.ofc-in{display:flex;gap:8px;align-items:flex-end;}
+.ofc-in textarea{flex:1;min-width:0;box-sizing:border-box;min-height:44px;max-height:160px;resize:vertical;font:inherit;font-size:16px;color:var(--text);
+  background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;}
+.ofc-in textarea:focus{outline:2px solid var(--accent);outline-offset:0;}
+.ofc-in button{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:var(--accent);color:var(--on-accent,#fff);}
+.ofc-in button svg{width:20px;height:20px;}
+.ofc-in button:disabled{opacity:.5;cursor:default;}
+.ofc-in button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 </style>
 <style id="diary-css">
 /* ===== ЩОДЕННИК ===== */
@@ -11232,6 +11273,7 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
     <button class="dsb-i" data-dnav="finance" title="Гаманець" data-i18n-attr="title:nav.wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg><span data-i18n="nav.wallet">Гаманець</span></button>
     <!-- «Проєкти» прибрано з панелі 25.09.2026: пункт лягав у ряд некоректно.
          Сам екран лишився — гарячі клавіші (⌘5) і шторка «Ще» ведуть туди. -->
+    <button class="dsb-i" data-dnav="office" title="Офіс" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span>Офіс</span></button>
     <button class="dsb-i" data-dnav="more" title="Налаштування" data-i18n-attr="title:nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span data-i18n="nav.settings">Налаштування</span></button>
   </nav>
   <div class="dsb-foot" id="dsbFoot" title="Профіль" data-i18n-attr="title:nav.profile">
@@ -11878,6 +11920,9 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
   <section class="screen" id="scr-plan"><div id="pnBody"></div></section>
   <!-- «Мій рік» — планер із Карти бажань (66-year-planner.js) -->
   <section class="screen" id="scr-yplan"><div id="ypBody"></div></section>
+  <!-- Офіс: доручення Claude на Mac (84-office-chat.js малює вміст) -->
+  <section class="screen" id="scr-office"></section>
+
   <section class="screen" id="scr-more">
     <div class="more-head">
       <h1 data-i18n="st.settings">Налаштування</h1>
@@ -11940,6 +11985,8 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
   <a id="navPlanner" role="button" tabindex="0" hidden><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 3v3M16 3v3"/></svg></span><span data-i18n="nav.planner">Планер</span></a>
   <a id="navAI" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 6c.6 3.6 2.2 5.2 5.8 5.8.4.07.4.63 0 .7-3.6.6-5.2 2.2-5.8 5.8-.07.4-.63.4-.7 0-.6-3.6-2.2-5.2-5.8-5.8-.4-.07-.4-.63 0-.7 3.6-.6 5.2-2.2 5.8-5.8.07-.4.63-.4.7 0z"/><path d="M18.7 2.6c.33 1.95 1.2 2.82 3.15 3.15.28.05.28.45 0 .5-1.95.33-2.82 1.2-3.15 3.15-.05.28-.45.28-.5 0-.33-1.95-1.2-2.82-3.15-3.15-.28-.05-.28-.45 0-.5 1.95-.33 2.82-1.2 3.15-3.15.05-.28.45-.28.5 0z"/></svg></span><span class="nl">AI Core</span></a>
   <a id="navFinance" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg></span><span data-i18n="nav.wallet">Гаманець</span></a>
+  <!-- «Офіс» — чат із Claude на Mac, лише власнику (84-office-chat.js знімає hidden) -->
+  <a id="navOffice" role="button" tabindex="0" hidden><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span>Офіс</span></a>
   <a id="navMore" role="button" tabindex="0"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span><span data-i18n="nav.more">Ще</span></a>
 </nav>
 <!-- перемикач періоду Журналу (41-journal.js): поза екраном, бо екрани мають transform і fixed усередині них їде зі сторінкою -->
@@ -18675,8 +18722,9 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
        дані людини. Раніше вони йшли в бекап, і відновлений старий кошик
        повторно відправляв би в хмару давні правки. */
     /* службове — не в бекап і не з бекапу. mcp_inbox / mcp_done — скринька доручень Claude
-       (77-mcp-inbox.js): відновлення старої копії виконало б давні доручення вдруге. */
-    function isSvc(short){ short=String(short); return short.slice(0,2)==='__' || short==='mcp_inbox' || short==='mcp_done'; }
+       (77-mcp-inbox.js): відновлення старої копії виконало б давні доручення вдруге.
+       office_inbox / office_done — чат «Офіс» з Claude на Mac (84-office-chat.js), з тієї ж причини. */
+    function isSvc(short){ short=String(short); return short.slice(0,2)==='__' || short==='mcp_inbox' || short==='mcp_done' || short==='office_inbox' || short==='office_done'; }
     /* Звірка з FLOW_KEYS (01-base.js): з усього реєстру лише ці пишуться
        СИРИМИ (без flowapp_), тож збір за префіксом їх не бачив.
        i18n_content_cache — кеш перекладу, його не беремо. */
@@ -19982,6 +20030,7 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
       try{ if(typeof ypHomeHint==='function') ypHomeHint(); }catch(_){} }   // підпис банера: «Мій рік · ще N кроків» (66-year-planner.js)
     if(id==='scr-finance'){ const nf=document.getElementById('navFinance'); if(nf) nf.classList.add('on'); }
     if(id==='scr-world'){ const nw=document.getElementById('navWorld'); if(nw) nw.classList.add('on'); }
+    if(id==='scr-office'){ const no=document.getElementById('navOffice'); if(no) no.classList.add('on'); }   // чат «Офіс» (84-office-chat.js)
     // перемикач періоду на «Цілях» — швидкий перехід у вкладки Планера (День · Тиждень · Місяць · Рік)
     { const jf=document.getElementById('jnFloat'); if(jf){ jf.hidden=(id!=='scr-goals'); if(!jf.hidden&&typeof jnFloatRender==='function') jnFloatRender(); } }
     // Горизонт («Рік») і старий Планер тепер частина Журналу — світиться «Журнал»
@@ -19989,7 +20038,7 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
     if(id==='scr-more'||id==='scr-projects'||id==='scr-work'){ const nmr=document.getElementById('navMore'); if(nmr) nmr.classList.add('on'); }
     // синхронізація десктопного сайдбару
     const dmap={'scr-home':'home','scr-goals':'journal','scr-projects':'projects',
-                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'wishes','scr-diary':'diary','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world'};
+                'scr-finance':'finance','scr-planner':'journal','scr-plan':'journal','scr-debts':'finance','scr-spend':'finance','scr-work':'projects','scr-wishes':'wishes','scr-diary':'diary','scr-more':'more','scr-nyc':'more','scr-page':'home','scr-world':'world','scr-office':'office'};
     const dkey=dmap[id]||'home';
     document.querySelectorAll('.dsb-i').forEach(b=>b.classList.toggle('on', b.dataset.dnav===dkey));
     try{ if(typeof dsbTreeSync==='function') setTimeout(dsbTreeSync,0); }catch(_){}   // дерево папок у бічному меню (54-links.js)
@@ -19997,6 +20046,8 @@ html:root .aiscr.aid .ai-fc-open,html:root .aiscr.aid .td-fc-open{border:1px sol
     document.body.classList.toggle('in-reader', id==='scr-reader');
     // Канал папки: ховає нижню панель і котика (18-channel.css)
     document.body.classList.toggle('in-channel', id==='scr-channel');
+    // «Офіс» — рядок вводу внизу, котик його перекривав би (57-office-chat.css)
+    document.body.classList.toggle('in-office', id==='scr-office');
     // «Мій світ» — гра на весь екран над нижньою панеллю (20-world.css)
     document.body.classList.toggle('in-world', id==='scr-world');
     // «План» — скляний фон на весь екран (42-plan.css)
@@ -40111,8 +40162,10 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
      проксі ШІ (09-goals.js), Журнал, Огляд, Сфери і екран аварії.
      Дані колишнього Апгрейду (upgrade_profile_v1) у сховищі не чіпаємо. */
   (function(){
-    // SHA-256 від email власника: сам email у коді не лежить (репозиторій публічний)
-    const UP_DEV_HASH='2c3a0426ff1f3cd97c70282b6601962b293ccb35731f0208819c94f286fb199c';
+    // SHA-256 від email власника: сам email у коді не лежить (репозиторій публічний).
+    // Два акаунти власника (рішення Ярослава 18.12.2026: лишити обидва): давній і основний з грудня 2026.
+    const UP_DEV_HASHES=['2c3a0426ff1f3cd97c70282b6601962b293ccb35731f0208819c94f286fb199c',
+                         '738f10a83d6446a5cbf81e39072a44397eb4aa2ff9e9b45fbcab031269492d39'];
     let upDevProbe=null;   // {email, ok} — результат перевірки поточного акаунта
 
     /* dev-ворота: бачить лише власник акаунта або пристрій із flow_dev=1 */
@@ -40128,7 +40181,7 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
         // хеш рахується асинхронно: перший виклик каже «ні», а коли відповідь
         // готова і збіглась — перемальовує «Ще», щоб dev-пункти зʼявились самі
         upDevProbe={email:em, ok:false};
-        upSha256(em).then(h=>{ if(upDevProbe&&upDevProbe.email===em){ upDevProbe.ok=(h===UP_DEV_HASH);
+        upSha256(em).then(h=>{ if(upDevProbe&&upDevProbe.email===em){ upDevProbe.ok=UP_DEV_HASHES.includes(h);
           if(upDevProbe.ok){ try{ if(typeof window.renderMore==='function') window.renderMore(); }catch(_){} } } }).catch(()=>{});
       }catch(_){}
       return false;
@@ -58913,6 +58966,182 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
   });
   // нова розмова чи закрите вікно — озвучувати з нуля, а не «усе, що накопичилось»
   document.addEventListener('flowlangchange',()=>{ aiuxAnn=-1; });
+  /* ════════ Чат «Офіс» (84-office-chat.js, 18.12.2026 — варіант A, рішення Ярослава) ════════
+     Головна вкладка: пункт «Офіс» у нижній панелі (телефон) і в бічній (компʼютер), екран #scr-office.
+     Лише для власника (upDevOn; у збірці для App Store вирізано разом із ним): доручення
+     Claude Code на Mac Ярослава. Пишеш тут → рядок хмари office_inbox → офіс на Mac
+     (репозиторій «Офіс AI», office-frequency.mjs) раз на 15 с забирає нове, Claude робить
+     у папці офісу або в коді Frequency → відповідь у рядку office_done → показуємо тут.
+
+     Хто що пише (два записувачі — два різні рядки, як mcp_inbox / mcp_done у 77-mcp-inbox.js):
+       office_inbox — ЛИШЕ цей файл, напряму в хмару і з умовою «якщо ніхто не змінив»
+                      (телефон і Mac-застосунок не затирають повідомлень один одного);
+       office_done  — ЛИШЕ офіс на Mac; тут тільки читаємо.
+     Обидва ключі службові (isSvc у 02-storage.js): не в бекап і не з бекапу.
+     Нічого в даних Frequency (папки, цілі, щоденник) цей файл не змінює. */
+  (function(){
+    const IN='office_inbox', DONE='office_done';
+    const KEEP=30;                 // скільки повідомлень тримати в office_inbox
+    const POLL_MS=4000;            // як часто перечитувати відповіді, поки чат відкритий
+    const ALIVE_MS=10*60*1000;     // Mac відзначається раз на 5 хв — довша тиша = не на звʼязку
+    const TO={office:'Офіс AI', frequency:'Код Frequency'};
+    const ID_RE=/^[A-Za-z0-9_-]{1,40}$/;
+    let to='office';
+
+    const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const own=(o,k)=>!!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
+    function on(){ try{ return !!(window.upDevOn&&window.upDevOn()); }catch(_){ return false; } }
+
+    /* ── хмара: прямий запит із пропуском людини (як mcRest у 77-mcp-inbox.js) ── */
+    async function rest(method, query, body){
+      const info=typeof window.sbRestInfo==='function'?window.sbRestInfo():null;
+      const tok=typeof window.sbAccessToken==='function'?await window.sbAccessToken():'';
+      if(!info||!tok) return null;
+      const hd={apikey:info.key, authorization:'Bearer '+tok, accept:'application/json'};
+      if(body){ hd['content-type']='application/json'; hd.prefer='return=representation'; }
+      let r; try{ r=await fetch(info.url+'/rest/v1/user_data'+query,{method, headers:hd, body:body?JSON.stringify(body):undefined}); }catch(_){ return null; }
+      let j=null; try{ j=await r.json(); }catch(_){}
+      return {ok:r.ok, status:r.status, rows:Array.isArray(j)?j:[]};
+    }
+    const where=key=>{ const info=window.sbRestInfo&&window.sbRestInfo(); return info?'?user_id=eq.'+encodeURIComponent(info.uid)+'&key=eq.'+key:''; };
+    async function read(key){
+      const q=where(key); if(!q) return null;
+      const r=await rest('GET', q+'&select=value,updated_at&limit=1');
+      return r&&r.ok?{row:r.rows[0]||null}:null;      // null — хмара не відповіла (≠ «рядка нема»)
+    }
+    function inboxList(row){
+      const src=row&&row.value&&Array.isArray(row.value.items)?row.value.items:[];
+      return src.filter(it=>it&&ID_RE.test(String(it.id))&&typeof it.text==='string'&&own(TO,it.to)&&Number.isFinite(it.at));
+    }
+    function doneMap(row){
+      const src=row&&row.value&&row.value.items&&typeof row.value.items==='object'&&!Array.isArray(row.value.items)?row.value.items:null;
+      const m=Object.create(null);
+      if(src) Object.keys(src).forEach(k=>{ if(ID_RE.test(k)&&src[k]&&typeof src[k]==='object') m[k]=src[k]; });
+      return m;
+    }
+    // дописати повідомлення з умовою, до 4 спроб: true | false
+    async function send(text, fresh){
+      const info=window.sbRestInfo&&window.sbRestInfo(); if(!info) return false;
+      const item={id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), text, to, at:Date.now()};
+      if(fresh) item.fresh=true;
+      for(let i=0;i<4;i++){
+        const d=await read(IN); if(!d) return false;
+        const value={v:1, items:inboxList(d.row).concat([item]).slice(-KEEP)}, now=new Date().toISOString();
+        const r=d.row
+          ? await rest('PATCH', where(IN)+'&updated_at=eq.'+encodeURIComponent(d.row.updated_at), {value, updated_at:now})
+          : await rest('POST', '', {user_id:info.uid, key:IN, value, updated_at:now});
+        if(!r) return false;
+        if(r.ok&&r.rows.length===1) return true;
+        if(!r.ok&&r.status!==409) return false;       // 409 / 0 рядків — хтось записав між читанням і записом: читаємо знову
+      }
+      return false;
+    }
+
+    /* ── вигляд ── */
+    function when(ms){
+      const d=new Date(ms); if(isNaN(d)) return '';
+      const t=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+      return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})+' '+t;
+    }
+    function statusText(doneRow){
+      const mac=doneRow&&doneRow.value&&doneRow.value.mac;
+      if(!mac||!Number.isFinite(mac.at)) return {t:'Mac ще не підключено. На Mac відкрий 127.0.0.1:4180/frequency-link і увійди. Повідомлення почекають у хмарі.', cls:'off'};
+      if(Date.now()-mac.at>ALIVE_MS) return {t:'Mac не на звʼязку з '+when(mac.at)+'. Повідомлення почекають, доки він прокинеться.', cls:'off'};
+      if(!mac.wake) return {t:'Mac на звʼязку, але Будильник вимкнено. Повідомлення почекають.', cls:'off'};
+      return {t:'Mac на звʼязку', cls:'ok'};
+    }
+    function render(ov, inbox, done, doneRow){
+      const st=statusText(doneRow);
+      const sEl=ov.querySelector('#ofcStatus'); sEl.textContent=st.t; sEl.className='ofc-status '+st.cls;
+      const list=ov.querySelector('#ofcList');
+      const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<60;
+      if(!inbox.length){ list.innerHTML='<p class="ofc-empty">Напиши, що зробити: правку в коді Frequency чи задачу для офісу. Claude на Mac візьме її сам і відповість тут.</p>'; return; }
+      list.innerHTML=inbox.map(it=>{
+        const d=done[it.id];
+        const ans=!d?'<div class="ofc-msg ofc-ai ofc-wait">Чекає на Mac…</div>'
+          :d.st==='taken'?'<div class="ofc-msg ofc-ai ofc-wait">Claude працює…</div>'
+          :`<div class="ofc-msg ofc-ai${d.st==='error'?' ofc-err':''}" data-i18n-skip="1">${h(d.text)}<small>${h(when(d.at))}</small></div>`;
+        return `<div class="ofc-msg ofc-me" data-i18n-skip="1">${h(it.text)}<small>${h(TO[it.to])} · ${h(when(it.at))}${it.fresh?' · нова розмова':''}</small></div>${ans}`;
+      }).join('');
+      if(nearBottom) list.scrollTop=list.scrollHeight;
+    }
+
+    /* ── екран «Офіс» (головна вкладка з 18.12.2026: нижня панель на телефоні, бічна на компʼютері) ── */
+    let timer=null, busy=false;
+    const scr=()=>document.getElementById('scr-office');
+    const active=()=>{ const el=scr(); return !!(el&&el.classList.contains('active')); };
+    function setStatus(t, cls){ const s=document.getElementById('ofcStatus'); if(s){ s.textContent=t; s.className='ofc-status '+cls; } }
+    function build(){
+      const el=scr(); if(!el||el.dataset.built) return;
+      el.dataset.built='1';
+      el.innerHTML=`<div class="ofc-head"><h1>Офіс</h1><p class="ofc-status" id="ofcStatus" role="status">Звіряюсь із хмарою…</p></div>
+        <div class="ofc-to" role="group" aria-label="Куди надіслати">
+          ${Object.keys(TO).map(k=>`<button type="button" data-ofc-to="${k}" aria-pressed="${k===to}">${TO[k]}</button>`).join('')}
+        </div>
+        <div class="ofc-list" id="ofcList" aria-live="polite"></div>
+        <label class="ofc-fresh"><input type="checkbox" id="ofcFresh"> Нова розмова (Claude не памʼятає попереднього)</label>
+        <div class="ofc-in">
+          <textarea id="ofcText" rows="2" maxlength="4000" placeholder="Що зробити?" aria-label="Повідомлення офісу"></textarea>
+          <button type="button" id="ofcSend" aria-label="Надіслати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>`;
+      const txt=el.querySelector('#ofcText'), btn=el.querySelector('#ofcSend'), fresh=el.querySelector('#ofcFresh');
+      el.querySelectorAll('[data-ofc-to]').forEach(b=>b.onclick=()=>{
+        to=b.dataset.ofcTo;
+        el.querySelectorAll('[data-ofc-to]').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+      });
+      async function go(){
+        const text=txt.value.trim(); if(!text||btn.disabled) return;
+        btn.disabled=true;
+        const ok=await send(text, fresh.checked);
+        btn.disabled=false;
+        if(!ok){ try{ (window.__flowToast||alert)('Не вдалося надіслати. Перевір інтернет і спробуй ще раз.'); }catch(_){} return; }
+        txt.value=''; fresh.checked=false;
+        try{ window.platform.haptic('light'); }catch(_){}
+        await refresh(); const list=el.querySelector('#ofcList'); list.scrollTop=list.scrollHeight;
+      }
+      btn.onclick=go;
+      txt.addEventListener('keydown', e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); go(); } });
+    }
+    async function refresh(){
+      const el=scr(); if(busy||!el||!el.dataset.built) return; busy=true;
+      try{
+        if(!(window.sbRestInfo&&window.sbRestInfo())){ setStatus('Увійди в акаунт, щоб писати офісу.','off'); return; }
+        const [a,b]=await Promise.all([read(IN), read(DONE)]);
+        if(!a||!b){ setStatus('Хмара не відповідає. Перевір інтернет.','off'); return; }
+        render(el, inboxList(a.row), doneMap(b.row), b.row);
+      }finally{ busy=false; }
+    }
+    function loop(){
+      clearTimeout(timer); timer=null;
+      if(!active()) return;                              // пішли з екрана — перестаємо питати хмару
+      if(document.visibilityState==='visible') refresh();
+      timer=setTimeout(loop, POLL_MS);
+    }
+    function goOffice(){
+      if(!on()||typeof window.__show!=='function') return;
+      try{ window.platform.haptic('light'); }catch(_){}
+      window.__show('scr-office');
+      build();
+      refresh().then(()=>{ const list=document.getElementById('ofcList'); if(list) list.scrollTop=list.scrollHeight; });
+      clearTimeout(timer); timer=setTimeout(loop, POLL_MS);
+    }
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'&&active()&&!timer) loop(); });
+
+    /* пункти «Офіс» у нижній і бічній панелях — лише власнику. upDevOn рахує хеш пошти асинхронно:
+       перший виклик часто каже «ні», тому перепитуємо кілька разів і після кожного синку (вхід, вихід) */
+    function reveal(){
+      const ok=on();
+      const nav=document.getElementById('navOffice'), side=document.querySelector('.dsb-i[data-dnav="office"]');
+      if(nav){ nav.hidden=!ok; nav.onclick=goOffice; }
+      if(side){ side.hidden=!ok; side.onclick=goOffice; }
+      if(!ok&&active()&&typeof goHome==='function') goHome();   // вийшов з акаунта, стоячи на екрані «Офіс»
+      return ok;
+    }
+    reveal();
+    [400,1500,4000].forEach(ms=>setTimeout(reveal, ms));
+    document.addEventListener('flowsync', ()=>{ reveal(); setTimeout(reveal, 400); });
+    window.goOffice=goOffice;
+  })();
 </script>
 <div class="pg-backdrop" id="pgBackdrop"></div>
 <div class="pg-slash" id="pgSlash">
@@ -63798,6 +64027,10 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
 @keyframes fdGlowP{0%,100%{opacity:.34}50%{opacity:.5}}
 @keyframes fdBolt{0%,58%,66%,100%{opacity:1}60%,64%{opacity:.25}}
 [data-fd-pet] .fd-body{transform-box:view-box;transform-origin:50% 94%;animation:fdBreathe 3.6s ease-in-out infinite}
+/* Спокій: вікно без фокусу, вкладка схована або хвилину без дій (клас ставить 40-pets-3d.js).
+   Дихання й світіння змінюють частини всередині SVG, і на кожен кадр браузер заново
+   розмиває всі фільтри котика (fdSoft) — звідси вентилятор на Mac. Тоді все на паузу. */
+.fd-still [data-fd-pet] *{animation-play-state:paused!important}
 [data-fd-pet] .fd-eyes{transform-box:view-box;transform-origin:50% 48%;animation:fdBlink 5.2s infinite}
 [data-fd-pet] .fd-ears{transform-box:view-box;transform-origin:50% 30%;animation:fdTwitch 8s ease-in-out infinite}
 [data-fd-pet] .fd-glowp{animation:fdGlowP 3.6s ease-in-out infinite}
@@ -64110,6 +64343,27 @@ try{
         }catch(_){}
       },3200);
     }
+  }catch(_){}
+
+  /* ═══ спокій: котики завмирають, коли на них ніхто не дивиться ═══
+     Дихання, світіння, кліпання й вушка живуть усередині SVG, і кожен їхній кадр змушує
+     браузер заново розмивати всю картинку котика (на Mac у Chrome ~15% процесора на вкладку).
+     Вікно без фокусу, вкладка схована або хвилину без дій → клас .fd-still на <html>
+     ставить анімації на паузу (стилі в 10-fd26.css). Будь-який дотик чи рух миші — оживає. */
+  try{
+    var rootEl=document.documentElement, idleTimer=0, lastWake=0, IDLE_MS=60000;
+    var setStill=function(on){ if(rootEl.classList.contains('fd-still')!==on) rootEl.classList.toggle('fd-still',on); };
+    var wake=function(){
+      var now=Date.now();
+      setStill(document.hidden||!document.hasFocus());
+      if(now-lastWake<1000) return;                    // pointermove частий — таймер переставляємо не частіше разу на секунду
+      lastWake=now; clearTimeout(idleTimer);
+      idleTimer=setTimeout(function(){ setStill(true); },IDLE_MS);
+    };
+    ['pointerdown','pointermove','keydown','wheel','touchstart','focus'].forEach(function(t){ addEventListener(t,wake,{passive:true}); });
+    addEventListener('blur',function(){ setStill(true); });
+    document.addEventListener('visibilitychange',function(){ if(document.hidden) setStill(true); else wake(); });
+    wake();
   }catch(_){}
 
 }catch(e){ console.error('fd26 init',e); }
