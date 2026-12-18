@@ -9,13 +9,22 @@ const file = path.resolve(process.argv[2] || new URL("./flow-ai-worker.js", impo
 const worker = (await import(pathToFileURL(file).href)).default;
 
 let sent = [];                       // що воркер відправив «назовні»
+let rpc = null;                      // підроблена база: обробник /rest/v1/rpc/ai_use (розділ 10)
+let upstream = null;                 // підроблена відповідь Anthropic, якщо треба не «200 ok»
 globalThis.fetch = async (url, init = {}) => {
   sent.push({ url: String(url), init });
   if (String(url).includes("/auth/v1/user")) {
-    const ok = String((init.headers || {}).authorization || "").startsWith("Bearer good");
-    return new Response(JSON.stringify(ok ? { id: "u1", email: "me@example.com" } : { msg: "bad" }),
+    const auth = String((init.headers || {}).authorization || "");
+    const ok = auth.startsWith("Bearer good");
+    // «Bearer good:<id>» — людина з цим id; решта «good…» — людина u1
+    const id = auth.startsWith("Bearer good:") ? auth.slice(12) : "u1";
+    return new Response(JSON.stringify(ok ? { id, email: id === "u1" ? "me@example.com" : id + "@example.com" } : { msg: "bad" }),
       { status: ok ? 200 : 401, headers: { "content-type": "application/json" } });
   }
+  if (String(url).includes("/rest/v1/rpc/ai_use")) {
+    return rpc ? rpc(init) : new Response(JSON.stringify({ code: "PGRST202" }), { status: 404 });
+  }
+  if (upstream) return upstream();
   return new Response(JSON.stringify({ content: [{ type: "text", text: "ok" }] }),
     { status: 200, headers: { "content-type": "application/json" } });
 };
@@ -340,6 +349,294 @@ for (const o of ["app://frequency", "capacitor://localhost", "http://localhost:4
   let free = true;
   for (let i = 0; i < 12; i++) if ((await call({ env: { GUEST_PER_DAY: "1" }, ip: "7.7.7.10", body: { messages: msgs } })).status !== 200) free = false;
   check("без SUPABASE_* лічильник гостей не діє (12 запитів проходять)", free, free);
+}
+
+/* 10. Порції «Радник і Наставник» (18.12.2026): порада — швидка модель, дія — сильна.
+   Числа порцій живуть у базі; воркер каже їй лише вид запиту. */
+{
+  const FAST = "claude-haiku-5-5", STRONG = "claude-sonnet-5-5";
+  const login = { SUPABASE_URL: "https://proj.supabase.co", SUPABASE_ANON: "anon" };
+  const L = { ...login, FREE_LIMITS: "1" };
+  const as = (id) => ({ authorization: "Bearer good:" + id });
+  const step = [{ role: "user", content: "зроби" }, { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "x", input: {} }] },
+    { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: "ok" }] }];
+  const tools = [{ name: "add_task", description: "d", input_schema: { type: "object", properties: {} } }];
+  const model = () => (lastPayload() || {}).model;
+  const head = (r) => [r.headers.get("x-ai-mode"), r.headers.get("x-ai-why")].join("/");
+
+  /* Підроблена база: та сама логіка, що в tools/sql/04-ai-usage.sql, лише без днів і тижнів.
+     Порції — її власні (advice 3, дій 2), із запиту вона бере тільки вид. */
+  function fakeDb(opt = {}) {
+    const rows = new Map();
+    const h = async (init) => {
+      const tok = String((init.headers || {}).authorization || "").replace(/^Bearer /, "");
+      const a = JSON.parse(init.body);
+      h.calls.push({ tok, apikey: (init.headers || {}).apikey, keys: Object.keys(a).join(","), ...a });
+      if (h.mode === "down") throw new Error("network");
+      if (h.mode === "hang") return new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("aborted"))));
+      if (h.mode === "500") return new Response("{}", { status: 500 });
+      if (h.mode === "404") return new Response(JSON.stringify({ code: "PGRST202" }), { status: 404 });
+      if (h.mode === "401") return new Response(JSON.stringify({ code: "PGRST301" }), { status: 401 });
+      const lims = { advice_limit: 3, voice_limit: 2, reqs_limit: (3 + h.acts) * 6 + 30 };
+      if (h.mode === "junk") return new Response(JSON.stringify({ kind: "act", msgs: "багато", reqs: 1, voice: 0, ...lims }), { status: 200 });
+      if (h.mode === "nolimits") return new Response(JSON.stringify({ kind: "act", msgs: 0, reqs: 1, voice: 0 }), { status: 200 });
+      if (h.mode === "liar") return new Response(JSON.stringify({ kind: "premium", msgs: 0, reqs: 0, voice: 0, ...lims }), { status: 200 });
+      let e = rows.get(tok);
+      if (!e) { e = { msgs: 0, acts: 0, steps: 0, reqs: 0, voice: 0, left: 0 }; rows.set(tok, e); }
+      let k = a.p_kind;
+      const busy = h.busy && (k === "act" || k === "step");
+      if (k === "act" && (busy || e.acts >= h.acts)) k = "msg";
+      if (k === "step" && (busy || e.left <= 0)) k = "req";
+      if (h.mode === "flatter") k = "act";            // база «каже», що це дія, хоч її не просили
+      if (k === "voice") e.voice++;
+      else {
+        e.reqs++;
+        if (k === "msg") { e.msgs++; e.left = 0; }
+        if (k === "act") { e.acts++; e.left = 5; }
+        if (k === "step") { e.steps++; e.left--; }
+      }
+      return new Response(JSON.stringify({ day: "2026-12-18", kind: k, busy: !!busy, msgs: e.msgs, acts: e.acts, steps: e.steps, reqs: e.reqs,
+        voice: e.voice, acts_used: e.acts, acts_limit: h.acts, acts_reset: h.reset, welcome: false, ...lims }),
+        { status: 200, headers: { "content-type": "application/json" } });
+    };
+    h.calls = []; h.rows = rows; h.mode = opt.mode || "ok"; h.busy = !!opt.busy; h.acts = opt.acts === undefined ? 2 : opt.acts; h.reset = "2026-12-25";
+    return h;
+  }
+  const kinds = () => rpc.calls.map((c) => c.p_kind).join(" ");
+
+  // вимкнено — усе як було
+  rpc = fakeDb();
+  const off = await call({ env: login, headers: as("off1"), body: { model: STRONG, messages: msgs } });
+  check("порції не ввімкнено → базу не питаємо, сильна модель як раніше, заголовків нема",
+    off.status === 200 && rpc.calls.length === 0 && model() === STRONG && off.headers.get("x-ai-mode") === null, off.status + " " + model());
+  let offAll = true;
+  for (const v of ["0", "", "  ", " 0 "]) {
+    const r = await call({ env: { ...login, FREE_LIMITS: v }, headers: as("off1"), body: { model: STRONG, messages: msgs } });
+    if (r.status !== 200 || model() !== STRONG) offAll = false;
+  }
+  check("FREE_LIMITS = 0 або порожньо → порцій нема", offAll && rpc.calls.length === 0, kinds());
+  let onAll = true;
+  for (const [n, v] of ["1", "так", "on", "1.", "true"].entries()) {
+    rpc = fakeDb({ acts: 0 });
+    await call({ env: { ...login, FREE_LIMITS: v }, headers: as("typo" + n), body: { model: STRONG, messages: msgs } });
+    if (rpc.calls.length !== 1 || model() !== FAST) onAll = false;
+  }
+  check("FREE_LIMITS з будь-яким іншим значенням (і з одруківкою) → порції ввімкнено, а не тихо вимкнено", onAll, onAll);
+  rpc = fakeDb();
+  const noLogin = await call({ env: { FREE_LIMITS: "1" }, body: { model: STRONG, messages: msgs } });
+  check("без SUPABASE_* порції не діють (нема кого рахувати)", noLogin.status === 200 && model() === STRONG && rpc.calls.length === 0, noLogin.status);
+
+  // порада
+  rpc = fakeDb();
+  const a1 = await call({ env: L, headers: as("adv"), body: { model: FAST, messages: msgs } });
+  const c0 = rpc.calls[0] || {};
+  check("порада: базу питаємо з токеном людини й публічним ключем; у виклику лише вид (порції воркер не диктує)",
+    a1.status === 200 && c0.tok === "good:adv" && c0.apikey === "anon" && c0.p_kind === "msg" && c0.keys === "p_kind"
+      && sent.some((s) => s.url === "https://proj.supabase.co/rest/v1/rpc/ai_use"), JSON.stringify(c0));
+  check("порада: швидка модель, x-ai-mode advice без x-ai-why, лишилось 2 поради; заголовки відкриті застосунку",
+    model() === FAST && head(a1) === "advice/" && a1.headers.get("x-ai-advice-left") === "2"
+      && /x-ai-mode/.test(a1.headers.get("access-control-expose-headers") || ""), head(a1) + " " + a1.headers.get("x-ai-advice-left"));
+  const adv = [];
+  for (let i = 0; i < 3; i++) adv.push((await call({ env: L, headers: as("adv"), body: { model: FAST, messages: msgs } })).status);
+  const advOver = await call({ env: L, headers: as("adv"), body: { model: FAST, messages: msgs } });
+  const advBody = await advOver.json();
+  check("3 поради на день (число з бази) проходять, далі 429 з code daily_limit і людським текстом, в Anthropic нічого",
+    adv.join(" ") === "200 200 429" && advOver.status === 429 && advBody.code === "daily_limit" && advBody.what === "advice" && /завтра/.test(advBody.error)
+      && toAnthropic().length === 0 && !!advOver.headers.get("access-control-allow-origin"), adv.join(" ") + " " + JSON.stringify(advBody));
+  const actAfter = await call({ env: L, headers: as("adv"), body: { model: STRONG, messages: msgs } });
+  check("поради скінчились, а дія ще є → дія проходить на сильній моделі", actAfter.status === 200 && model() === STRONG && head(actAfter) === "action/", actAfter.status + " " + head(actAfter));
+
+  // дія й порція дій
+  rpc = fakeDb();
+  const b1 = await call({ env: L, headers: as("act"), body: { model: STRONG, messages: msgs, tools } });
+  check("дія: вид act, сильна модель, x-ai-mode action, лишилась 1 дія, день оновлення з бази",
+    b1.status === 200 && kinds() === "act" && model() === STRONG && head(b1) === "action/" && b1.headers.get("x-ai-acts-left") === "1"
+      && b1.headers.get("x-ai-acts-reset") === "2026-12-25" && !JSON.stringify(lastPayload().system || "").includes("ADVICE MODE"), head(b1));
+  await call({ env: L, headers: as("act"), body: { model: STRONG, messages: msgs, tools } });
+  const b3 = await call({ env: L, headers: as("act"), body: { model: STRONG, messages: msgs, tools, system: "Ти помічник" } });
+  const sys3 = (lastPayload() || {}).system || [];
+  check("порція дій скінчилась → не відмова, а порада: швидка модель, x-ai-why acts",
+    b3.status === 200 && model() === FAST && head(b3) === "advice/acts" && b3.headers.get("x-ai-acts-left") === "0", b3.status + " " + model() + " " + head(b3));
+  check("…і моделі дописано «режим поради» останнім блоком підказки, кеш-позначка першого блока на місці",
+    sys3.length === 2 && sys3[0].text === "Ти помічник" && !!sys3[0].cache_control && /ADVICE MODE/.test(sys3[1].text) && !sys3[1].cache_control, JSON.stringify(sys3).slice(0, 200));
+  await call({ env: L, headers: as("act"), body: { model: STRONG, messages: msgs, system: "Поверни JSON" } });
+  check("запит без інструментів (розбір у JSON) «режим поради» в підказку не отримує", JSON.stringify((lastPayload() || {}).system).indexOf("ADVICE MODE") < 0 && model() === FAST,
+    JSON.stringify((lastPayload() || {}).system));
+  await call({ env: L, headers: as("act"), body: { model: "невідома-модель", messages: msgs } });
+  check("невідома назва моделі для людини без дій — теж швидка (а не Sonnet за замовчуванням)", model() === FAST, model());
+  rpc.reset = "2026-12-25\r\nx-evil: 1";
+  const inj = await call({ env: L, headers: as("inj"), body: { model: FAST, messages: msgs } });
+  check("дивний день оновлення з відповіді бази в заголовок не йде", inj.status === 200 && inj.headers.get("x-ai-acts-reset") === null && inj.headers.get("x-evil") === null, inj.headers.get("x-ai-acts-reset"));
+
+  // кроки агента
+  rpc = fakeDb();
+  await call({ env: L, headers: as("stp"), body: { model: STRONG, messages: step } });
+  check("крок агента на сильній моделі без жодної дії → швидка модель (скрипт «кроками» Sonnet не отримає)",
+    kinds() === "step" && model() === FAST, kinds() + " " + model());
+  await call({ env: L, headers: as("stp"), body: { model: STRONG, messages: msgs } });
+  const st = [];
+  for (let i = 0; i < 6; i++) { await call({ env: L, headers: as("stp"), body: { model: STRONG, messages: step } }); st.push(model() === STRONG ? "S" : "f"); }
+  check("після дії — 5 кроків на сильній моделі, шостий на швидкій", st.join("") === "SSSSSf", st.join(""));
+  const fs = await call({ env: L, headers: as("stp"), body: { model: FAST, messages: step } });
+  check("крок на швидкій моделі → вид req, порада не витрачається", rpc.calls[rpc.calls.length - 1].p_kind === "req" && fs.headers.get("x-ai-advice-left") === "3", kinds());
+  rpc = fakeDb({ acts: 1 });
+  await call({ env: L, headers: as("mix"), body: { model: STRONG, messages: msgs } });
+  await call({ env: L, headers: as("mix"), body: { model: STRONG, messages: msgs, tools } });
+  const mixAdvice = model() + ":" + head({ headers: new Headers() });
+  const mixStep = await call({ env: L, headers: as("mix"), body: { model: STRONG, messages: step, tools } });
+  check("дія, потім хід-порада: його кроки вже не на сильній моделі (порада не стає дією посеред ходу)",
+    mixAdvice.startsWith(FAST) && model() === FAST && head(mixStep) === "advice/acts", model() + " " + head(mixStep));
+
+  // стеля запитів на день приходить із бази: (3 поради + 2 дії) × 6 + 30 = 60
+  rpc = fakeDb();
+  let reqStop = -1;
+  for (let i = 0; i < 64 && reqStop < 0; i++) {
+    const r = await call({ env: L, headers: as("many"), body: { model: FAST, messages: step } });
+    if (r.status === 429) reqStop = i;
+  }
+  check("60 запитів-кроків на день проходять, 61-й → 429 (what: reqs)", reqStop === 60, "відмова на запиті №" + reqStop);
+
+  // база не відповіла — лише поради, рахунок у пам'яті (запасна порція 10)
+  const modes = [];
+  for (const mode of ["down", "500", "404", "junk", "nolimits", "liar"]) {
+    rpc = fakeDb({ mode });
+    const r = await call({ env: L, headers: as("mem-" + mode), body: { model: STRONG, messages: msgs, tools } });
+    const first = r.status + ":" + model() + ":" + head(r);
+    const rest = [];
+    for (let i = 0; i < 10; i++) rest.push((await call({ env: L, headers: as("mem-" + mode), body: { model: FAST, messages: msgs } })).status);
+    modes.push(mode + " " + first + " " + rest.slice(8).join(","));
+  }
+  check("база мовчить / 500 / нема функції / нісенітниця / без чисел порцій / невідомий вид → швидка модель (why offline), 10 порад із пам'яті, далі 429",
+    modes.every((m) => m.endsWith("200:" + FAST + ":advice/offline 200,429")), modes.join(" | "));
+  rpc = fakeDb({ mode: "flatter" });
+  await call({ env: L, headers: as("flat"), body: { model: STRONG, messages: step } });
+  check("база відповіла «дія» на запит кроку → сильної моделі нема (потрібен збіг із тим, що просили)", model() === FAST, model());
+  rpc = fakeDb({ mode: "hang" });
+  const t0 = Date.now();
+  const hung = await call({ env: L, headers: as("mem-hang"), body: { model: STRONG, messages: msgs } });
+  check("база зависла → чекаємо не довше ~4 с і відповідаємо порадою", hung.status === 200 && model() === FAST && head(hung) === "advice/offline" && Date.now() - t0 < 6000,
+    hung.status + " за " + (Date.now() - t0) + " мс");
+
+  // токен, який база вже не приймає; вхід без id
+  rpc = fakeDb({ mode: "401" });
+  await call({ env: L, headers: as("old"), body: { model: FAST, messages: msgs } });
+  const old2 = await call({ env: L, headers: as("old"), body: { model: FAST, messages: msgs } });
+  check("база каже «токен не діє» → 401 «сесія застаріла», в Anthropic нічого, вхід перевіряємо заново",
+    old2.status === 401 && toAnthropic().length === 0 && sent.some((s) => s.url.includes("/auth/v1/user")), old2.status);
+  rpc = fakeDb();
+  const noId = await call({ env: L, headers: as(""), body: { model: FAST, messages: msgs } });
+  const noIdOff = await call({ env: login, headers: as(""), body: { model: FAST, messages: msgs } });
+  check("вхід відповів без id → 503 (нема кого рахувати), базу й Anthropic не чіпаємо; без порцій — як раніше",
+    noId.status === 503 && rpc.calls.length === 0 && noIdOff.status === 200, noId.status + " " + noIdOff.status);
+
+  // власник без порцій — лише за id
+  rpc = fakeDb();
+  const own1 = await call({ env: { ...L, UNLIMITED_USERS: "хтось, OWNER1" }, headers: as("owner1"), body: { model: STRONG, messages: msgs, effort: "max" } });
+  const ownEffort = ((lastPayload() || {}).output_config || {}).effort;
+  check("UNLIMITED_USERS (id, регістр не важить) → базу не питаємо, сильна модель, своя глибина роботи",
+    own1.status === 200 && rpc.calls.length === 0 && model() === STRONG && ownEffort === "max" && own1.headers.get("x-ai-mode") === null, rpc.calls.length + " " + ownEffort);
+  await call({ env: { ...L, UNLIMITED_USERS: "owner2@example.com" }, headers: as("owner2"), body: { model: STRONG, messages: msgs } });
+  const byMail = rpc.calls.length;
+  const notOwn = await call({ env: { ...L, UNLIMITED_USERS: "owner1" }, headers: as("owner1x"), body: { model: STRONG, messages: msgs, effort: "max" } });
+  check("пошта в UNLIMITED_USERS безліміту не дає; схожий id не власник; людина з порцією глибину роботи не обирає",
+    byMail === 1 && rpc.calls.length === 2 && !(lastPayload() || {}).output_config && notOwn.status === 200, byMail + " " + rpc.calls.length);
+  const opusL = await call({ env: { ...L, ALLOW_OPUS: "1" }, headers: as("op"), body: { model: "claude-opus-5", messages: msgs } });
+  const opusCalls = rpc.calls.length;
+  const opusO = await call({ env: { ...L, ALLOW_OPUS: "1", UNLIMITED_USERS: "owner1" }, headers: as("owner1"), body: { model: "claude-opus-5", messages: msgs } });
+  check("людині з порцією Opus закритий навіть з ALLOW_OPUS=1 (і дію за це не списано); власнику — відкритий",
+    opusL.status === 403 && opusCalls === 2 && opusO.status === 200, opusL.status + " " + opusCalls + " " + opusO.status);
+
+  // розмір запиту й серверні інструменти
+  rpc = fakeDb();
+  const bigText = await call({ env: L, headers: as("big"), body: { model: FAST, messages: [{ role: "user", content: "я".repeat(410000) }] } });
+  const bigBody = await bigText.json();
+  check("людина з порцією: понад 400 тис. символів тексту → 413, нічого не списано і в Anthropic нічого",
+    bigText.status === 413 && bigBody.code === "too_large" && rpc.calls.length === 0 && toAnthropic().length === 0, bigText.status);
+  const img = (n) => ({ role: "user", content: [...Array(n)].map(() => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: "A".repeat(700000) } })).concat([{ type: "text", text: "що тут?" }]) });
+  const photo = await call({ env: L, headers: as("big"), body: { model: FAST, messages: [img(2)] } });
+  const photos = await call({ env: L, headers: as("big"), body: { model: FAST, messages: [img(7)] } });
+  check("фото в запиті до тексту не рахуються (2 фото проходять), але 7 фото → 413", photo.status === 200 && photos.status === 413, photo.status + " " + photos.status);
+  const ownerBig = await call({ env: { ...L, UNLIMITED_USERS: "owner1" }, headers: as("owner1"), body: { model: FAST, messages: [{ role: "user", content: "я".repeat(410000) }] } });
+  check("власнику великий запит проходить як раніше", ownerBig.status === 200, ownerBig.status);
+  const srv = { type: "web_search_20260318", name: "web_search", max_uses: 50 };
+  await call({ env: L, headers: as("srv"), body: { model: FAST, messages: msgs, tools: [srv, ...tools, { type: "custom", name: "own", description: "d", input_schema: { type: "object" } }] } });
+  const passed = ((lastPayload() || {}).tools || []).map((t) => t.name).join(",");
+  await call({ env: L, headers: as("srv"), body: { model: FAST, messages: msgs, tools: [srv], tool_choice: { type: "any" } } });
+  const onlySrv = lastPayload() || {};
+  await call({ env: { ...L, UNLIMITED_USERS: "owner1" }, headers: as("owner1"), body: { model: FAST, messages: msgs, tools: [srv, ...tools] } });
+  const ownerTools = ((lastPayload() || {}).tools || []).map((t) => t.name).join(",");
+  check("серверні інструменти Anthropic (вебпошук) людині з порцією не проходять, свої — так; власнику — як раніше",
+    passed === "add_task,own" && !onlySrv.tools && !onlySrv.tool_choice && ownerTools === "web_search,add_task",
+    passed + " | " + JSON.stringify(onlySrv.tools) + " | " + ownerTools);
+
+  // голос
+  rpc = fakeDb();
+  const vs = [];
+  for (const pn of ["/tts", "/transcribe", "/tts"]) vs.push((await call({ env: L, headers: as("voice"), pathName: pn, body: { text: "" } })).status);
+  const vOver = await call({ env: L, headers: as("voice"), pathName: "/tts", body: { text: "" } });
+  check("голос: 2 запити на день (число з бази) доходять до обробки, далі 429 (what: voice); розмова при цьому працює",
+    vs[0] !== 429 && vs[1] !== 429 && vs[2] === 429 && (await vOver.json()).what === "voice" && kinds() === "voice voice voice voice"
+      && (await call({ env: L, headers: as("voice"), body: { model: FAST, messages: msgs } })).status === 200, vs.join(" ") + " | " + kinds());
+
+  // гість при ввімкнених порціях. Розділ 9 вичерпав спільну стелю гостей і сам пересував годинник
+  // на добу вперед — тому тут «через три доби», щоб стеля точно була нова.
+  rpc = fakeDb();
+  const nowG = Date.now;
+  Date.now = () => nowG() + 72 * 3600000;
+  const g = await call({ env: { ...L, GUEST_PER_DAY: "5" }, ip: "9.1.1.1", body: { model: STRONG, messages: msgs } });
+  check("гість при ввімкнених порціях: лише швидка модель (why guest), базу не питаємо", g.status === 200 && model() === FAST && head(g) === "advice/guest" && rpc.calls.length === 0, g.status + " " + head(g));
+  await call({ env: { ...L, GUEST_PER_DAY: "5" }, ip: "9.1.1.1", body: { model: FAST, messages: msgs, tools: [srv, ...tools] } });
+  check("гостю серверні інструменти теж не проходять", ((lastPayload() || {}).tools || []).map((t) => t.name).join(",") === "add_task",
+    JSON.stringify((lastPayload() || {}).tools));
+  await call({ env: { ...login, GUEST_PER_DAY: "5" }, ip: "9.1.1.2", body: { model: STRONG, messages: msgs } });
+  check("гість без порцій — як раніше (сильна модель у межах пробних)", model() === STRONG, model());
+  Date.now = nowG;
+
+  // стрім несе ті самі заголовки
+  rpc = fakeDb();
+  const sse = await call({ env: L, headers: as("sse"), body: { model: STRONG, messages: msgs, stream: true } });
+  check("відповідь-потік теж каже, порадою чи дією відповіли", sse.status === 200 && sse.headers.get("content-type") === "text/event-stream" && head(sse) === "action/", head(sse));
+
+  // модель не відповіла після зарахування — повтор не з'їдає другу дію
+  rpc = fakeDb();
+  upstream = () => new Response(JSON.stringify({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }), { status: 529 });
+  const f1 = await call({ env: L, headers: as("retry"), body: { model: STRONG, messages: msgs } });
+  upstream = null;
+  const f2 = await call({ env: L, headers: as("retry"), body: { model: STRONG, messages: msgs } });
+  const f3 = await call({ env: L, headers: as("retry"), body: { model: STRONG, messages: msgs } });
+  check("модель перевантажена (529) після зарахованої дії → повтор іде кроком, списано 1 дію, а не 2; наступне повідомлення — знову дія",
+    f1.status === 529 && f2.status === 200 && kinds() === "act step act" && rpc.rows.get("good:retry").acts === 2 && head(f2) === "action/" && f3.status === 200, f1.status + " " + kinds());
+  rpc = fakeDb();
+  upstream = () => new Response(JSON.stringify({ type: "error", error: { type: "api_error", message: "x" } }), { status: 500 });
+  await call({ env: L, headers: as("retry2"), body: { model: FAST, messages: msgs } });
+  upstream = null;
+  await call({ env: L, headers: as("retry2"), body: { model: FAST, messages: msgs } });
+  check("те саме з порадою: повтор після збою моделі пораду вдруге не списує", kinds() === "msg req" && rpc.rows.get("good:retry2").msgs === 1, kinds());
+  rpc = fakeDb();
+  upstream = () => new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "bad" } }), { status: 400 });
+  await call({ env: L, headers: as("retry3"), body: { model: STRONG, messages: msgs } });
+  upstream = null;
+  await call({ env: L, headers: as("retry3"), body: { model: STRONG, messages: msgs } });
+  check("помилка самого запиту (400) повтором не вважається: друга спроба — нова дія", kinds() === "act act", kinds());
+  rpc = fakeDb();
+  upstream = () => new Response("{}", { status: 529 });
+  await call({ env: L, headers: as("retry4"), body: { model: STRONG, messages: msgs } });
+  upstream = null;
+  const nowR = Date.now;
+  Date.now = () => nowR() + 11 * 60000;
+  await call({ env: L, headers: as("retry4"), body: { model: STRONG, messages: msgs } });
+  Date.now = nowR;
+  check("через 10 хвилин борг згорає: це вже нова дія", kinds() === "act act", kinds());
+
+  // спільна стеля — рішення бази: понад неї дія стає порадою і не списується
+  rpc = fakeDb({ busy: true });
+  const busy1 = await call({ env: L, headers: as("busy1"), body: { model: STRONG, messages: msgs, tools } });
+  check("спільна стеля досягнута → порада (why busy), і дію не списано",
+    busy1.status === 200 && model() === FAST && head(busy1) === "advice/busy" && rpc.rows.get("good:busy1").acts === 0 && busy1.headers.get("x-ai-acts-left") === "2", head(busy1));
+  rpc = fakeDb({ busy: true, acts: 0 });
+  const busy2 = await call({ env: L, headers: as("busy2"), body: { model: STRONG, messages: msgs } });
+  check("стеля досягнута, але й своя порція порожня → причина «acts» (картка Premium, а не «зачекай»)", head(busy2) === "advice/acts", head(busy2));
+  rpc = null;
 }
 
 console.log(fails ? "\n❌ Не пройшло перевірок: " + fails : "\n✅ Воркер: усі перевірки пройдено");

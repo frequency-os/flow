@@ -151,7 +151,8 @@ function rateWait(ip, kind, env) {
 /* Вхід через Supabase — вмикається лише коли задані SUPABASE_URL і
    SUPABASE_ANON. Застосунок шле «Authorization: Bearer <токен сесії>»,
    ми питаємо Supabase, чи токен живий. Перевірений токен пам'ятаємо
-   5 хвилин, щоб не питати на кожен крок агента.
+   5 хвилин, щоб не питати на кожен крок агента. Повертає { ok, tok, id,
+   email } або { status, error }.
    ALLOWED_USERS (необов'язково) — пошти або id через кому: тоді
    пускаємо лише цих людей, а не будь-кого, хто увійшов через Google. */
 const AUTH_TTL_MS = 5 * 60000;
@@ -182,7 +183,8 @@ async function authProblem(request, env) {
   const tok = m[1];
   if (isThirdPartyToken(tok)) return { status: 403, error: "AI відкритий лише із самого Frequency, а не для підключених застосунків" };
   const now = Date.now();
-  if ((authSeen.get(tok) || 0) > now) return null;
+  const seen = authSeen.get(tok);
+  if (seen && seen.exp > now) return { ok: true, tok, id: seen.id, email: seen.email };
   let r;
   try {
     r = await fetch(String(env.SUPABASE_URL).replace(/\/+$/, "") + "/auth/v1/user", {
@@ -192,15 +194,16 @@ async function authProblem(request, env) {
     return { status: 503, error: "Не вдалося перевірити вхід: Supabase не відповів" };
   }
   if (!r.ok) return { status: 401, error: "Сесія застаріла — увійди в застосунок ще раз" };
+  const u = await r.json().catch(() => null);
+  const id = String((u && u.id) || "").toLowerCase();
+  const email = String((u && u.email) || "").toLowerCase();
   if (env.ALLOWED_USERS) {
-    const u = await r.json().catch(() => null);
     const allow = String(env.ALLOWED_USERS).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-    const who = [u && u.id, u && u.email].filter(Boolean).map((s) => String(s).toLowerCase());
-    if (!who.some((w) => allow.includes(w))) return { status: 403, error: "Цьому акаунту AI не відкрито" };
+    if (![id, email].filter(Boolean).some((w) => allow.includes(w))) return { status: 403, error: "Цьому акаунту AI не відкрито" };
   }
   if (authSeen.size > 1000) authSeen.clear();
-  authSeen.set(tok, now + AUTH_TTL_MS);
-  return null;
+  authSeen.set(tok, { exp: now + AUTH_TTL_MS, id, email });
+  return { ok: true, tok, id, email };
 }
 
 /* ── Пробний режим для гостей ─────────────────────────────────
@@ -283,6 +286,171 @@ function isNewUserMessage(messages) {
   return !(last.content.length && last.content.every((b) => b && b.type === "tool_result"));
 }
 
+/* ── Порції для тих, хто увійшов: «Радник і Наставник» (18.12.2026) ──
+   Рішення з брифу (розділ 18): порада AI Core безкоштовна — швидка
+   модель і денна порція; дія за людину — сильна модель і кілька дій на
+   тиждень (більше в перший тиждень після реєстрації).
+
+   Вмикається лише разом із вимогою входу (SUPABASE_URL + SUPABASE_ANON)
+   і змінною FREE_LIMITS (будь-що, крім порожнього й «0»). Нема змінної —
+   порцій нема, усе як було.
+     UNLIMITED_USERS — id людей через кому, яким порцій нема (власник).
+                       Саме id, не пошта: пошту можна зайняти.
+
+   Рахує і вирішує база, а не воркер: функція ai_use
+   (tools/sql/04-ai-usage.sql), яку кличемо з токеном самої людини. Числа
+   порцій теж лежать у базі (private.ai_config) — тут їх нема навмисно:
+   функцію може викликати й сама людина, тож вірити числам із виклику не
+   можна. Воркер каже лише вид запиту й слухає, чим його зараховано:
+     нове повідомлення + швидка модель  → 'msg'  (порада);
+     нове повідомлення + сильна модель  → 'act'  (дія) або 'msg', якщо
+                                          порція скінчилась чи досягнуто
+                                          спільної стелі;
+     крок агента + сильна модель        → 'step' або 'req', якщо кроків
+                                          у цій дії вже нема;
+     крок агента + швидка модель        → 'req'.
+   Сильну модель воркер дає, лише коли сам просив 'act' чи 'step' і база
+   відповіла тим самим. Інакше — швидку, а застосунку каже про це
+   заголовками відповіді:
+     x-ai-mode         advice | action — чим відповіли;
+     x-ai-why          чому не дія, хоч просили: acts (порція скінчилась),
+                       busy (спільна стеля), offline (база не відповіла),
+                       guest (гість);
+     x-ai-acts-left, x-ai-acts-reset, x-ai-advice-left — скільки лишилось.
+   Застосунок за цим у ході-пораді нічого не записує і показує картку
+   «Хочу Premium». Запис робить сам застосунок на пристрої людини, тож
+   заборонити його воркер не може; він лише дописує моделі в підказку,
+   щоб не кликала інструменти запису (ADVICE_NOTE).
+
+   База не відповіла чи функції ще нема — рахуємо приблизно в пам'яті
+   (запасні числа нижче) і сильну модель НЕ даємо: інакше ліміт дій
+   обнулявся б із кожною копією воркера. Збій бази = «лише поради».
+
+   Запит до моделі впав (перевантаження, тайм-аут) уже після того, як дію
+   зараховано, — наступну спробу тієї ж людини рахуємо кроком, а не новою
+   дією (пам'ять воркера, 10 хвилин): повтор не з'їдає порцію двічі.
+
+   Людині з порцією, як і гостю: Opus закритий, глибину роботи не обирає,
+   серверні інструменти Anthropic (вебпошук тощо) не проходять, тексту в
+   запиті — не більше LIMITED_TEXT_MAX. Інакше одна «порада» коштувала б
+   як сотня.
+
+   Гість (без токена) при ввімкнених порціях отримує лише швидку модель:
+   інакше вийти з акаунта означало б отримати кращий AI.               */
+const FAST_MODEL = "claude-haiku-5-5";
+const AI_USE_TIMEOUT_MS = 4000;
+const MEM_LIMITS = { advice: 10, voice: 20, reqs: 90 };  // запасні числа, коли база мовчить
+const MEM_USERS_MAX = 20000;
+const OWED_MS = 10 * 60000;          // скільки пам'ятаємо «зараховано, а модель не відповіла»
+const LIMITED_RAW_MAX = 8000000;     // символів у тілі запиту разом із фото
+const LIMITED_TEXT_MAX = 400000;     // символів без фото (звичайний хід агента — 40–80 тис.)
+const LIMITED_IMAGES_MAX = 6;
+const LIMITED_AUDIO_MAX = 6000000;   // байтів аудіо для розпізнавання
+const LIMIT_TEXT = {
+  advice: "Поради на сьогодні скінчились — нові будуть завтра",
+  reqs: "На сьогодні запитів до AI забагато — продовжимо завтра",
+  voice: "Голос на сьогодні вичерпано — продовжимо завтра",
+};
+const ADVICE_NOTE = "РЕЖИМ ПОРАДИ / ADVICE MODE. У цьому ході не викликай інструменти, які щось записують, змінюють чи видаляють у даних людини; читати дані можна. "
+  + "Поясни по кроках, що саме варто зробити, щоб людина зробила це сама. Не стверджуй, що щось записано чи змінено. "
+  + "Do not call tools that write, change or delete the person's data in this turn; reading is fine. Explain step by step what to do so the person can do it themselves. Never claim that something was saved or changed.";
+const memUse = new Map();            // запасний лічильник: людина → числа за день
+const owed = new Map();              // людина → { kind, exp }: зараховано, але модель не відповіла
+
+function limitsOn(env) {
+  if (!(env.SUPABASE_URL && env.SUPABASE_ANON)) return false;
+  const v = String(env.FREE_LIMITS === undefined || env.FREE_LIMITS === null ? "" : env.FREE_LIMITS).trim();
+  return v !== "" && v !== "0"; // одруківка у значенні = увімкнено, а не «тихо вимкнено»
+}
+
+function isUnlimited(me, env) {
+  if (!env.UNLIMITED_USERS || !me || !me.id) return false;
+  return String(env.UNLIMITED_USERS).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).includes(me.id);
+}
+
+/* Питає базу: «+1 цього виду — і скільки вже?». Повертає відповідь бази,
+   { stale: true } (токен уже не діє) або null (база не відповіла як слід). */
+async function aiUse(env, tok, kind) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_USE_TIMEOUT_MS);
+  try {
+    const r = await fetch(String(env.SUPABASE_URL).replace(/\/+$/, "") + "/rest/v1/rpc/ai_use", {
+      method: "POST",
+      headers: { apikey: env.SUPABASE_ANON, authorization: "Bearer " + tok, "content-type": "application/json" },
+      body: JSON.stringify({ p_kind: kind }),
+      signal: ctl.signal,
+    });
+    if (r.status === 401) return { stale: true };
+    if (!r.ok) return null;
+    const u = await r.json();
+    const num = (x) => Number.isInteger(x) && x >= 0;
+    if (!u || typeof u !== "object" || !["msg", "act", "step", "req", "voice"].includes(u.kind)) return null;
+    if (![u.msgs, u.reqs, u.voice, u.advice_limit, u.voice_limit, u.reqs_limit].every(num)) return null;
+    return u;
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* Запасний лічильник у пам'яті. Дій і кроків на сильній моделі тут нема
+   зовсім: 'act' рахується порадою, 'step' — звичайним запитом. */
+function memCount(key, kind) {
+  const day = new Date().toISOString().slice(0, 10);
+  const lim = { advice_limit: MEM_LIMITS.advice, voice_limit: MEM_LIMITS.voice, reqs_limit: MEM_LIMITS.reqs, mem: true };
+  let e = memUse.get(key);
+  if (!e || e.day !== day) {
+    if (!e && memUse.size >= MEM_USERS_MAX) {
+      for (const [k, v] of memUse) if (v.day !== day) memUse.delete(k);
+      // пам'ять повна — закрито, а не відкрито
+      if (memUse.size >= MEM_USERS_MAX) return { kind: "req", msgs: 1e9, reqs: 1e9, voice: 1e9, ...lim };
+    }
+    e = { day, msgs: 0, reqs: 0, voice: 0 };
+    memUse.set(key, e);
+  }
+  const as = kind === "voice" ? "voice" : (kind === "msg" || kind === "act") ? "msg" : "req";
+  if (as === "voice") e.voice++;
+  else { e.reqs++; if (as === "msg") e.msgs++; }
+  return { kind: as, msgs: e.msgs, reqs: e.reqs, voice: e.voice, ...lim };
+}
+
+async function countUse(env, me, kind) {
+  const u = await aiUse(env, me.tok, kind);
+  if (u && u.stale) return u;
+  return u || memCount(me.id, kind);
+}
+
+function limitBody(what) {
+  return { error: LIMIT_TEXT[what], code: "daily_limit", what };
+}
+
+function oweLater(key, kind) {
+  if (owed.size >= MEM_USERS_MAX) owed.clear();
+  owed.set(key, { kind, exp: Date.now() + OWED_MS });
+}
+
+/* Скільки в запиті фото і скільки символів вони займають (base64). */
+function imageWeight(body) {
+  let n = 0, chars = 0;
+  const walk = (c, depth) => {
+    if (!Array.isArray(c) || depth > 3) return;
+    for (const b of c) {
+      if (!b || typeof b !== "object") continue;
+      if (b.type === "image" && b.source && typeof b.source.data === "string") { n++; chars += b.source.data.length; }
+      else if (b.type === "tool_result") walk(b.content, depth + 1);
+    }
+  };
+  for (const m of Array.isArray(body.messages) ? body.messages : []) walk(m && m.content, 0);
+  return { n, chars };
+}
+
+/* Свої інструменти застосунку — так; серверні інструменти Anthropic
+   (у них є поле type, відмінне від «custom») — ні: вони тарифікуються окремо. */
+function ownTools(tools) {
+  return tools.filter((t) => t && typeof t === "object" && (t.type === undefined || t.type === "custom"));
+}
+
 /* ── Голос ────────────────────────────────────────────────────── */
 /* Голос ElevenLabs за замовчуванням. Замінюється змінною
    ELEVENLABS_VOICE_ID, якщо вона задана. */
@@ -310,6 +478,8 @@ export default {
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       // authorization — для токена сесії Supabase (див. authProblem)
       "Access-Control-Allow-Headers": "content-type, authorization, x-flow-key",
+      // щоб застосунок прочитав, порадою чи дією відповів воркер (див. «Порції»)
+      "Access-Control-Expose-Headers": "x-ai-mode, x-ai-why, x-ai-acts-left, x-ai-acts-reset, x-ai-advice-left",
       "Vary": "Origin",
     };
     if (originOk && origin) cors["Access-Control-Allow-Origin"] = origin;
@@ -340,6 +510,7 @@ export default {
        порції, якщо вона ввімкнена; інакше — «увійди». code — щоб застосунок
        колись показав власну шторку з кнопкою «Увійти», а не лише текст. */
     let guestN = 0;
+    let me = null; // хто увійшов: { tok, id, email }
     if (env.SUPABASE_URL && env.SUPABASE_ANON) {
       const hasToken = /^Bearer\s+\S+/i.test(request.headers.get("authorization") || "");
       const perDay = hasToken ? 0 : guestPerDay(env);
@@ -349,9 +520,24 @@ export default {
           return json({ error: GUEST_OVER_TEXT, code: "guest_limit" }, 401);
         }
       } else {
-        const bad = await authProblem(request, env);
-        if (bad) return json({ error: bad.error }, bad.status);
+        const au = await authProblem(request, env);
+        if (!au.ok) return json({ error: au.error }, au.status);
+        me = au;
       }
+    }
+
+    /* Порції «Радник і Наставник» — див. розділ «Порції» вище */
+    const limOn = limitsOn(env);
+    const limited = !!(limOn && me && !isUnlimited(me, env));
+    if (limited && !me.id) return json({ error: "Не вдалося перевірити вхід: Supabase не назвав акаунт" }, 503);
+    const stale = () => {
+      authSeen.delete(me.tok);
+      return json({ error: "Сесія застаріла — увійди в застосунок ще раз" }, 401);
+    };
+    if (limited && kind === "voice") {
+      const u = await countUse(env, me, "voice");
+      if (u.stale) return stale();
+      if (u.voice > u.voice_limit) return json(limitBody("voice"), 429);
     }
 
     /* ── Старий пароль FLOW_SECRET ─────────────────────────────────
@@ -384,6 +570,9 @@ export default {
           bytes = new Uint8Array(buf);
         }
         if (!bytes || bytes.length < 800) return json({ text: "", error: "Порожнє аудіо" }, 400);
+        if (limited && bytes.length > LIMITED_AUDIO_MAX) {
+          return json({ text: "", error: "Запис задовгий — спробуй коротший", code: "too_large" }, 413);
+        }
         if (guestN && bytes.length > GUEST_AUDIO_MAX) {
           return json({ text: "", error: "Запис задовгий для пробного режиму — увійди в застосунок (Ще → Акаунт)", code: "guest_limit" }, 413);
         }
@@ -592,6 +781,13 @@ export default {
           return json({ error: "Запит завеликий для пробного режиму — увійди в застосунок (Ще → Акаунт)", code: "guest_limit" }, 413);
         }
         body = JSON.parse(raw);
+      } else if (limited) {
+        const raw = await request.text();
+        const big = { error: "Запит завеликий — скороти текст або прибери частину фото", code: "too_large" };
+        if (raw.length > LIMITED_RAW_MAX) return json(big, 413);
+        body = JSON.parse(raw);
+        const img = imageWeight(body);
+        if (img.n > LIMITED_IMAGES_MAX || raw.length - img.chars > LIMITED_TEXT_MAX) return json(big, 413);
       } else {
         body = await request.json();
       }
@@ -607,8 +803,46 @@ export default {
       let model = String(body.model || "");
       if (MODEL_ALIAS[model]) model = MODEL_ALIAS[model];
       if (!MODELS[model]) model = MODEL_DEFAULT;
-      if (OPUS_MODELS.includes(model) && (guestN || String(env.ALLOW_OPUS || "") !== "1")) {
+      if (OPUS_MODELS.includes(model) && (guestN || limited || String(env.ALLOW_OPUS || "") !== "1")) {
         return json({ error: "Opus на цьому воркері вимкнений (відкрити — змінна ALLOW_OPUS=1)", model }, 403);
+      }
+
+      /* Порції: порада чи дія. Сильну модель даємо лише на зараховану
+         дію ('act') чи її крок ('step'); решта — швидка. */
+      const aiHead = {};   // заголовки для застосунку
+      let why = "";        // чому не дія, хоч просили сильну модель
+      let counted = "";    // чим зараховано: щоб повтор після збою моделі не рахувати двічі
+      if (limited) {
+        const strong = model !== FAST_MODEL;
+        const isNew = isNewUserMessage(body.messages);
+        const debt = owed.get(me.id);
+        owed.delete(me.id);
+        const redo = isNew && debt && debt.exp > Date.now() ? debt.kind : "";
+        let want = isNew ? (strong ? "act" : "msg") : (strong ? "step" : "req");
+        if (redo === "act" && want === "act") want = "step";
+        else if (redo && want === "msg") want = "req";
+        const u = await countUse(env, me, want);
+        if (u.stale) return stale();
+        if (u.reqs > u.reqs_limit) return json(limitBody("reqs"), 429);
+        if (u.kind === "msg" && u.msgs > u.advice_limit) return json(limitBody("advice"), 429);
+        // дія — лише коли самі просили дію чи крок і база відповіла тим самим
+        const action = (want === "act" || want === "step") && u.kind === want;
+        const hasActs = Number.isInteger(u.acts_limit) && Number.isInteger(u.acts_used);
+        const actsLeft = hasActs ? Math.max(0, u.acts_limit - u.acts_used) : 0;
+        if (strong && !action) {
+          model = FAST_MODEL;
+          why = u.mem ? "offline" : (u.busy === true && (!isNew || actsLeft > 0)) ? "busy" : "acts";
+        }
+        if (isNew) counted = (u.kind === "act" || (redo === "act" && u.kind === "step")) ? "act" : "msg";
+        aiHead["x-ai-mode"] = action ? "action" : "advice";
+        if (why) aiHead["x-ai-why"] = why;
+        aiHead["x-ai-advice-left"] = String(Math.max(0, u.advice_limit - u.msgs));
+        if (hasActs) aiHead["x-ai-acts-left"] = String(actsLeft);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(u.acts_reset || ""))) aiHead["x-ai-acts-reset"] = u.acts_reset;
+      } else if (limOn && guestN) {
+        if (model !== FAST_MODEL) { model = FAST_MODEL; why = "guest"; }
+        aiHead["x-ai-mode"] = "advice";
+        if (why) aiHead["x-ai-why"] = why;
       }
       const caps = MODELS[model];
 
@@ -651,8 +885,9 @@ export default {
         }];
       }
 
-      if (Array.isArray(body.tools) && body.tools.length) {
-        const tools = body.tools.map((t) => ({ ...t }));
+      const toolsIn = Array.isArray(body.tools) ? ((limited || guestN) ? ownTools(body.tools) : body.tools) : [];
+      if (toolsIn.length) {
+        const tools = toolsIn.map((t) => ({ ...t }));
         // кеш-межа ставиться на ОСТАННІЙ інструмент — так у кеш
         // потрапляє весь їх перелік разом
         tools[tools.length - 1] = {
@@ -661,7 +896,14 @@ export default {
         };
         payload.tools = tools;
       }
-      if (body.tool_choice) payload.tool_choice = body.tool_choice;
+      if (body.tool_choice && (payload.tools || !(limited || guestN))) payload.tool_choice = body.tool_choice;
+
+      /* Просили дію, а буде порада: кажемо моделі нічого не записувати.
+         Лише в розмові з інструментами — запитам без них (розбір запису
+         щоденника в JSON тощо) стороння вказівка зіпсувала б формат. */
+      if (why && payload.tools) {
+        payload.system = (payload.system || []).concat([{ type: "text", text: ADVICE_NOTE }]);
+      }
 
       /* ── Думання ─────────────────────────────────────────────────
          Найбільша зміна. Модель сама вирішує, скільки міркувати над
@@ -678,7 +920,7 @@ export default {
 
       /* Глибина роботи. Застосунок може попросити свою; за
          замовчуванням не задаємо нічого — це те саме, що 'high'. */
-      if (!guestN && caps.effort && EFFORTS.includes(body.effort)) {
+      if (!guestN && !limited && caps.effort && EFFORTS.includes(body.effort)) {
         payload.output_config = { effort: body.effort };
       } else if (caps.defEffort) {
         payload.output_config = { effort: caps.defEffort };
@@ -703,17 +945,20 @@ export default {
         });
       } catch (e) {
         clearTimeout(timer);
+        if (counted) oweLater(me.id, counted);
         if (e && e.name === "AbortError") {
-          return json({ error: "Модель не відповіла за " + Math.round(UPSTREAM_TIMEOUT_MS / 1000) + " с" }, 504);
+          return json({ error: "Модель не відповіла за " + Math.round(UPSTREAM_TIMEOUT_MS / 1000) + " с" }, 504, aiHead);
         }
         throw e;
       }
       clearTimeout(timer);
+      // зараховано, а модель перевантажена чи впала — наступну спробу не рахуємо вдруге
+      if (counted && (r.status === 429 || r.status >= 500)) oweLater(me.id, counted);
 
       if (wantStream && r.ok && r.body) {
         return new Response(r.body, {
           status: r.status,
-          headers: { ...cors, "content-type": "text/event-stream", "cache-control": "no-cache" },
+          headers: { ...cors, ...aiHead, "content-type": "text/event-stream", "cache-control": "no-cache" },
         });
       }
 
@@ -725,10 +970,10 @@ export default {
          скінчились кошти, невідома модель, задовгий запит тощо.     */
       if (!r.ok) {
         const msg = (data && data.error && data.error.message) || ("HTTP " + r.status);
-        return json({ error: msg, type: (data && data.error && data.error.type) || null, model }, r.status);
+        return json({ error: msg, type: (data && data.error && data.error.type) || null, model }, r.status, aiHead);
       }
 
-      return json(data, r.status);
+      return json(data, r.status, aiHead);
     } catch (e) {
       return json({ error: String((e && e.message) || e) }, 500);
     }
