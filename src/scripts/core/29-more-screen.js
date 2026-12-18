@@ -1,4 +1,18 @@
   /* ════════ ЕКРАН «ЩЕ»: модулі + навігація ════════ */
+  /* Адреса юридичної сторінки сайту мовою інтерфейсу: kind — 'privacy' чи 'support'.
+     Тексти — docs/legal/*.md, сторінки з них робить tools/legal.py (src/web/).
+     У Mac-застосунку й в обгортці iPhone адреса сторінки — не сайт, тому там повна
+     адреса сайту (так само в qaGuide, 50-quickadd.js). Правило Apple 5.1.1(i):
+     посилання на політику має бути в самому застосунку. */
+  /* Чи зібрано ці сторінки: мітку ставить tools/build.py (є src/web/privacy.html — '1').
+     Нема сторінок — рядків у «Ще» і посилання в шторці згоди не показуємо. */
+  window.FLOW_LEGAL='@@LEGAL@@'==='1';
+  window.flowLegalUrl=function(kind){
+    const en=(window.flowLang&&window.flowLang())==='en';
+    const base=(window.FLOW_NATIVE||!/^https?:$/.test(location.protocol))
+      ? 'https://frequency-os.github.io/flow/' : location.origin+location.pathname.replace(/[^/]*$/,'');
+    return base+(kind==='support'?'support':'privacy')+(en?'-en':'')+'.html';
+  };
   (function(){
     /* Лише живі плитки. Заглушки «🚧 У розробці» (звіт тижня, серії звичок, PDF,
        віджети) прибрано 30.09.2026: людина тапала — а там обіцянка. Фокус і цілі
@@ -383,6 +397,16 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
             <button class="acc-mini" data-acc-errlog-share>${i18n.t('ms.share')}</button>
             <p class="acc-hint">${i18n.t('ms.logHint')}</p>
           </div>
+          ${window.FLOW_LEGAL?`<div class="acc-row" data-acc-legal="privacy" role="button" tabindex="0">
+            ${ico('lock','slate')}
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.privacy')}</div><div class="acc-rsub">${i18n.t('ms.privacySub')}</div></div>
+            ${chev()}
+          </div>
+          <div class="acc-row" data-acc-legal="support" role="button" tabindex="0">
+            ${ico('info','slate')}
+            <div class="acc-rtext"><div class="acc-rtitle">${i18n.t('ms.support')}</div><div class="acc-rsub">${i18n.t('ms.supportSub')}</div></div>
+            ${chev()}
+          </div>`:''}
         </div>
         <div class="mr-sl" data-sec="adv">${i18n.t('ms.sAdv')}</div>
         <div class="mr-grp" data-sec="adv">
@@ -454,7 +478,7 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
       { const ar=host.querySelector('[data-acc-adv-row]'), ae=host.querySelector('[data-acc-adv-expand]');
         if(ar&&ae) ar.onclick=()=>{ ae.hidden=!ae.hidden; ar.setAttribute('aria-expanded',String(!ae.hidden)); }; }
       // Enter/пробіл на рядках-кнопках (role="button")
-      host.querySelectorAll('[data-acc-store],[data-acc-dayrange],[data-acc-aipriv],[data-acc-gamereset],[data-acc-adv-row]').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } }));
+      host.querySelectorAll('[data-acc-store],[data-acc-dayrange],[data-acc-aipriv],[data-acc-gamereset],[data-acc-adv-row],[data-acc-legal]').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } }));
       { const fr=host.querySelector('[data-acc-finreset]'); if(fr) fr.onclick=()=>{   // 51-money-reset.js
         if(typeof finResetScan!=='function') return;
         if(!finResetReady()){ try{ plToast('Дані ще звіряються з хмарою — спробуй за хвилину'); }catch(_){} return; }
@@ -609,6 +633,8 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
       // прев'ю «Що таке Frequency» (54-intro.js) — те саме, що бачить нова людина
       const inRow=host.querySelector('[data-acc-intro]');
       if(inRow) inRow.onclick=()=>{ if(window.introOpen) window.introOpen(); };
+      // «Політика приватності» і «Підтримка» — сторінки сайту, відкриваються окремо від застосунку
+      host.querySelectorAll('[data-acc-legal]').forEach(r=>r.onclick=()=>{ try{ window.platform.openLink(window.flowLegalUrl(r.dataset.accLegal)); }catch(_){} });
       const elRow=host.querySelector('[data-acc-errlog-row]');
       if(elRow) elRow.onclick=()=>toggle('[data-acc-errlog-expand]');
       const elShare=host.querySelector('[data-acc-errlog-share]');

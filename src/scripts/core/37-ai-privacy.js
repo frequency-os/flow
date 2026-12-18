@@ -134,11 +134,15 @@
           +'<div class="asheet-title" id="aipT">'+i18n.t('aip.askT')+'</div>'
           +'<div class="asheet-sub">'+i18n.t('aip.askSub')+'</div>'
           +'<div class="aip-scroll">'+aiPrivWhatHTML()+'</div>'
+          +(window.FLOW_LEGAL&&window.flowLegalUrl?'<button type="button" class="aip-pol" data-aip-pol>'+i18n.t('aip.policy')+'</button>':'')
           +'<button class="asheet-item primary aip-yes" data-aip-yes><span class="tx"><span class="lab2">'+i18n.t('aip.yes')+'</span></span></button>'
           +'<button class="asheet-cancel" data-aip-no>'+i18n.t('aip.no')+'</button>'
           +'</div>';
         ov.onclick=e=>{ if(e.target===ov) fin(false); };
         ov.querySelector('[data-aip-no]').onclick=()=>fin(false);
+        // повний текст — на сайті; шторка лишається відкритою, рішення людина ухвалює після читання
+        const pol=ov.querySelector('[data-aip-pol]');
+        if(pol) pol.onclick=()=>{ try{ window.platform.openLink(window.flowLegalUrl('privacy')); }catch(_){} };
         ov.querySelector('[data-aip-yes]').onclick=()=>{
           const o=aiPrivGet(); o.consent=AI_CONSENT_VER; o.at=new Date().toISOString(); o.off=false;
           aiPrivSet(o);

@@ -41,6 +41,9 @@
   .aip-ask > *{flex:0 0 auto;}
   .aip-ask .aip-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px;}
   .aip-ask .aip-scroll .aip-what{margin-bottom:0;}
+  /* посилання на повну політику під переліком даних; 44px — зручна ціль для пальця */
+  .aip-pol{align-self:center;min-height:44px;margin:-6px 0 6px;padding:0 12px;background:none;border:0;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:700;color:var(--val);text-decoration:underline;text-underline-offset:3px;}
   .aip-what{font-size:13px;line-height:1.45;color:var(--text);background:var(--field);border:1px solid var(--line);
     border-radius:15px;padding:12px 14px;margin-bottom:12px;}
   .aip-what p{margin:0 0 8px;} .aip-what p:last-child{margin:0;} .aip-what b{font-weight:800;}
