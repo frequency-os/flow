@@ -104,6 +104,10 @@ def main():
     # з якого коміту зібрано те, що впало, і що кеш воркера — той самий.
     stamp = build_stamp()
     out = out.replace('@@BUILD@@', stamp)
+    # Чи є юридичні сторінки (tools/legal.py кладе їх у src/web/ лише коли в текстах
+    # не лишилось незаповнених місць). Нема — застосунок не показує посилань на них
+    # (window.FLOW_LEGAL, 29-more-screen.js), щоб вони не вели в порожнечу.
+    out = out.replace('@@LEGAL@@', '1' if os.path.exists(os.path.join(SRC, 'web', 'privacy.html')) else '0')
 
     if missing:
         print('ПОМИЛКА — немає файлів:'); [print('  ' + m) for m in missing]; sys.exit(1)

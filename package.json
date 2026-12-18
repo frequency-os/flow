@@ -25,6 +25,7 @@
     "bugs": "./tools/bugs.sh",
     "refs": "./tools/refs.sh",
     "map": "python3 tools/codemap.py",
+    "legal": "python3 tools/legal.py",
     "tidy": "python3 tools/tidy.py",
     "hub": "python3 tools/hub.py",
     "pult": "python3 tools/pult.py && open pult/index.html"
