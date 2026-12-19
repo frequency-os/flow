@@ -51,7 +51,7 @@
   // Версію вшиває tools/build.py: дата-час збірки + короткий git-хеш.
   // Раніше дашборд друкував у консоль вигадану «2026-07-29-folders-v2.4»,
   // яка не мінялась місяцями, — з телефона не було як дізнатись, що там стоїть.
-  var BUILD='2026-12-19-2202-88761fe';
+  var BUILD='2026-12-19-2341-043fb62';
   try{ window.FLOW_BUILD=BUILD; console.info('[Frequency] версія', BUILD); }catch(_){}
 
   /* ── Журнал помилок: останні 50, переживає перезапуск ──
@@ -54664,16 +54664,25 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
      ОДНА ЛОГІКА з карткою «Зараз» на Огляді (78-now.js, nwHTML) — рішення Ярослава «Б»: обидва місця
      завжди показують ту саму наступну дію і роблять ті самі дії:
        наступна дія — fcCands()[0] «Фокусу» (55-focus.js: блок зараз → далі → пропущені → крок місії),
-       розкладу нема — перша невиконана ☆ справа дня; іде таймер «Фокусу» — його справа;
+       розкладу нема — перша невиконана ☆ справа дня, а якщо ☆ не позначено жодної — перша невиконана
+       справа без часу (pnNowTask, 16.12.2026: записане не має зникати з очей); іде таймер «Фокусу» — його справа;
        «Почати · N хв» — fcStart / fcStartTimer (той самий таймер, досвід і серія), «Зроблено» — fcDone
        або Core.run('plan.done') для ☆ справи без часу. Нових даних нема; пише лише тап людини.
      Під карткою — решта ☆ головних дня (до 3), звичайними рядками Плану з галочкою. */
   function pnNowStars(ds){ return pnItems(ds).filter(x=>x.ref.star).slice(0,3); }
+  // ☆ на сьогодні нема — перша невиконана справа без часу (лише читання); та сама для Планера і шторки «Фокус»
+  function pnNowTask(ds){
+    if(pnRaw(ds).some(b=>b&&b.star)) return null;
+    const L=(plData().tasks||[]).filter(t=>t&&t.id!=null&&String(t.t||'').trim()&&pnTaskOn(t,ds));
+    if(L.some(t=>t.star)) return null;
+    const t=L.find(x=>!x.done);
+    return t?{kind:'t', id:String(t.id), ds:pnTaskDate(t)||ds, t:String(t.t), done:false, folder:t.folder||'', h:null, from:'', ref:t}:null;
+  }
   function pnNowPick(ds){
     const run=typeof fcRun==='function'?fcRun():null;
     if(run) return {run};
     let c=null; try{ c=((typeof fcReady!=='function'||fcReady())&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
-    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done); if(s0) c={kind:'star', s:s0, t:s0.t}; }
+    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done)||pnNowTask(ds); if(s0) c={kind:'star', s:s0, t:s0.t}; }
     return {c};
   }
   let pnNowC=null;
@@ -56985,13 +56994,19 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
       const open=blocks.filter(b=>!b.done && (+b.endH||+b.h+1)>now);
       const main=open[0];
       const back=open.slice(1,2);            // одна картка позаду — її підпис видно повністю
+      // 16.12.2026: попереду нема блоків із часом, але є невиконана справа без часу — показуємо її, а не «День вільний»
+      const items=main?[]:tdDayItems(), task=items.find(x=>!x.done&&!x.time);
       const stack=main
         ? back.map((b,i)=>`<div class="td-back td-back${back.length-i}"><span>${esc(tdHM(b.h))} · ${esc(b.t)}</span></div>`).join('')+
           `<div class="td-main"><span class="td-cap">${esc(i18n.t('lens.capMain',{t:tdHM(main.h)}))}</span><b class="td-big">${esc(main.t)}</b>`+
           `<button class="td-btn" data-td-go="planner">${i18n.t('lens.openPlanner')}</button></div>`
+        : task
+        ? `<div class="td-main"><span class="td-cap">${i18n.t('lens.capToday')}</span><b class="td-big">${esc(task.t)}</b>`+
+          `<button class="td-btn" data-td-go="planner">${i18n.t('lens.openPlanner')}</button></div>`
         : `<div class="td-main td-free"><span class="td-cap">${i18n.t('lens.capToday')}</span><b class="td-big">${i18n.t('lens.free')}</b>`+
           `<button class="td-btn" data-td-go="planner">${i18n.t('lens.planDay')}</button></div>`;
-      const rows=blocks.slice(0,5).map(b=>`<div class="td-row${b.done?' done':''}"><span class="td-time">${esc(tdHM(b.h))}</span><span class="td-rt">${esc(b.t)}</span></div>`).join('');
+      const list=task ? items.filter(x=>x!==task) : blocks.map(b=>({time:tdHM(b.h), t:b.t, done:b.done}));
+      const rows=list.slice(0,5).map(x=>`<div class="td-row${x.done?' done':''}"><span class="td-time">${esc(x.time||'·')}</span><span class="td-rt">${esc(x.t)}</span></div>`).join('');
       return `<div class="td-stack${main&&back.length?' has-back':''}">${stack}</div>`+
         (rows?`<div class="td-list">${rows}</div>`:'');
     }
@@ -57183,7 +57198,7 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
     function tdDayItems(){
       const now=tdNowH(), ds=ymdLocal();
       const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
-      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
+      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)).sort((a,b)=>(b.star?1:0)-(a.star?1:0)); }catch(_){ tasks=[]; }   // ☆ першою — як «Зараз» у Планері
       // id і ds — щоб галочку в картці можна було поставити через ядро (plan.done); без них рядок лише читається
       return blocks.map(b=>({id:b.id!=null?String(b.id):'', ds, time:tdHM(b.h), h:+b.h||0, endH:+b.endH||(+b.h||0)+1, t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
         .concat(tasks.map(t=>({id:t.id!=null?String(t.id):'', ds:(typeof pnTaskDate==='function'&&pnTaskDate(t))||ds, time:'', t:String(t.t||''), done:!!t.done, live:false})));
@@ -58405,11 +58420,11 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
   }
 
   let nwMain=null;   // справа, що зараз на картці (для «Почати» / «✓»)
-  /* ☆ стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
+  /* ☆ (а без жодної ☆ — перша справа без часу, pnNowTask у 65-plan.js) стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
   function nwStarMain(){
     try{ if(!nwReady()||(typeof fcRun==='function'&&fcRun())) return false;
       if(typeof fcCands==='function'&&fcCands().length) return false;
-      return nwStars().some(s=>!s.done); }catch(_){ return false; }
+      return nwStars().some(s=>!s.done)||!!pnNowTask(ymdLocal()); }catch(_){ return false; }
   }
   try{ window.nwStarMain=nwStarMain; window.nwEveNow=()=>nwEveOn(); }catch(_){}
   function nwHTML(full){
@@ -58417,7 +58432,7 @@ ix.querySelectorAll('[data-msec]').forEach(b=>b.onclick=()=>moreShowSection(b.da
     // головну справу показує «Фокус»; тут лише ☆-запасний варіант, коли розкладу нема
     const allStars=nwStars();
     let c=null;
-    if(full&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
+    if(full&&!r){ const s0=allStars.find(s=>!s.done)||pnNowTask(ymdLocal()); if(s0) c={kind:'star', s:s0, t:s0.t, sub:s0.ref.star?'☆ '+nwT('topSub'):''}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
     const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;
