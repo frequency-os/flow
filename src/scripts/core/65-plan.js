@@ -173,16 +173,25 @@
      ОДНА ЛОГІКА з карткою «Зараз» на Огляді (78-now.js, nwHTML) — рішення Ярослава «Б»: обидва місця
      завжди показують ту саму наступну дію і роблять ті самі дії:
        наступна дія — fcCands()[0] «Фокусу» (55-focus.js: блок зараз → далі → пропущені → крок місії),
-       розкладу нема — перша невиконана ☆ справа дня; іде таймер «Фокусу» — його справа;
+       розкладу нема — перша невиконана ☆ справа дня, а якщо ☆ не позначено жодної — перша невиконана
+       справа без часу (pnNowTask, 16.12.2026: записане не має зникати з очей); іде таймер «Фокусу» — його справа;
        «Почати · N хв» — fcStart / fcStartTimer (той самий таймер, досвід і серія), «Зроблено» — fcDone
        або Core.run('plan.done') для ☆ справи без часу. Нових даних нема; пише лише тап людини.
      Під карткою — решта ☆ головних дня (до 3), звичайними рядками Плану з галочкою. */
   function pnNowStars(ds){ return pnItems(ds).filter(x=>x.ref.star).slice(0,3); }
+  // ☆ на сьогодні нема — перша невиконана справа без часу (лише читання); та сама для Планера і шторки «Фокус»
+  function pnNowTask(ds){
+    if(pnRaw(ds).some(b=>b&&b.star)) return null;
+    const L=(plData().tasks||[]).filter(t=>t&&t.id!=null&&String(t.t||'').trim()&&pnTaskOn(t,ds));
+    if(L.some(t=>t.star)) return null;
+    const t=L.find(x=>!x.done);
+    return t?{kind:'t', id:String(t.id), ds:pnTaskDate(t)||ds, t:String(t.t), done:false, folder:t.folder||'', h:null, from:'', ref:t}:null;
+  }
   function pnNowPick(ds){
     const run=typeof fcRun==='function'?fcRun():null;
     if(run) return {run};
     let c=null; try{ c=((typeof fcReady!=='function'||fcReady())&&typeof fcCands==='function')?fcCands()[0]||null:null; }catch(_){}
-    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done); if(s0) c={kind:'star', s:s0, t:s0.t}; }
+    if(!c){ const s0=pnNowStars(ds).find(x=>!x.done)||pnNowTask(ds); if(s0) c={kind:'star', s:s0, t:s0.t}; }
     return {c};
   }
   let pnNowC=null;

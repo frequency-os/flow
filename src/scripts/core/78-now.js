@@ -59,11 +59,11 @@
   }
 
   let nwMain=null;   // справа, що зараз на картці (для «Почати» / «✓»)
-  /* ☆ стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
+  /* ☆ (а без жодної ☆ — перша справа без часу, pnNowTask у 65-plan.js) стає головною справою шторки, лише коли «Фокусу» нема що запропонувати (і таймер не йде) */
   function nwStarMain(){
     try{ if(!nwReady()||(typeof fcRun==='function'&&fcRun())) return false;
       if(typeof fcCands==='function'&&fcCands().length) return false;
-      return nwStars().some(s=>!s.done); }catch(_){ return false; }
+      return nwStars().some(s=>!s.done)||!!pnNowTask(ymdLocal()); }catch(_){ return false; }
   }
   try{ window.nwStarMain=nwStarMain; window.nwEveNow=()=>nwEveOn(); }catch(_){}
   function nwHTML(full){
@@ -71,7 +71,7 @@
     // головну справу показує «Фокус»; тут лише ☆-запасний варіант, коли розкладу нема
     const allStars=nwStars();
     let c=null;
-    if(full&&!r){ const s0=allStars.find(s=>!s.done); if(s0) c={kind:'star', s:s0, t:s0.t, sub:'☆ '+nwT('topSub')}; }
+    if(full&&!r){ const s0=allStars.find(s=>!s.done)||pnNowTask(ymdLocal()); if(s0) c={kind:'star', s:s0, t:s0.t, sub:s0.ref.star?'☆ '+nwT('topSub'):''}; }
     nwMain=c;
     const mainId=c&&c.kind==='block'?String(c.b.id):c&&c.kind==='star'?c.s.id:'';
     const stars=allStars.filter(s=>s.id!==mainId), od=(window.pnInboxOn&&!window.pnInboxOn())?0:nwOverdue().length;

@@ -52,13 +52,19 @@
       const open=blocks.filter(b=>!b.done && (+b.endH||+b.h+1)>now);
       const main=open[0];
       const back=open.slice(1,2);            // одна картка позаду — її підпис видно повністю
+      // 16.12.2026: попереду нема блоків із часом, але є невиконана справа без часу — показуємо її, а не «День вільний»
+      const items=main?[]:tdDayItems(), task=items.find(x=>!x.done&&!x.time);
       const stack=main
         ? back.map((b,i)=>`<div class="td-back td-back${back.length-i}"><span>${esc(tdHM(b.h))} · ${esc(b.t)}</span></div>`).join('')+
           `<div class="td-main"><span class="td-cap">${esc(i18n.t('lens.capMain',{t:tdHM(main.h)}))}</span><b class="td-big">${esc(main.t)}</b>`+
           `<button class="td-btn" data-td-go="planner">${i18n.t('lens.openPlanner')}</button></div>`
+        : task
+        ? `<div class="td-main"><span class="td-cap">${i18n.t('lens.capToday')}</span><b class="td-big">${esc(task.t)}</b>`+
+          `<button class="td-btn" data-td-go="planner">${i18n.t('lens.openPlanner')}</button></div>`
         : `<div class="td-main td-free"><span class="td-cap">${i18n.t('lens.capToday')}</span><b class="td-big">${i18n.t('lens.free')}</b>`+
           `<button class="td-btn" data-td-go="planner">${i18n.t('lens.planDay')}</button></div>`;
-      const rows=blocks.slice(0,5).map(b=>`<div class="td-row${b.done?' done':''}"><span class="td-time">${esc(tdHM(b.h))}</span><span class="td-rt">${esc(b.t)}</span></div>`).join('');
+      const list=task ? items.filter(x=>x!==task) : blocks.map(b=>({time:tdHM(b.h), t:b.t, done:b.done}));
+      const rows=list.slice(0,5).map(x=>`<div class="td-row${x.done?' done':''}"><span class="td-time">${esc(x.time||'·')}</span><span class="td-rt">${esc(x.t)}</span></div>`).join('');
       return `<div class="td-stack${main&&back.length?' has-back':''}">${stack}</div>`+
         (rows?`<div class="td-list">${rows}</div>`:'');
     }
@@ -250,7 +256,7 @@
     function tdDayItems(){
       const now=tdNowH(), ds=ymdLocal();
       const blocks=tdBlocks().slice().sort((a,b)=>(+a.h||0)-(+b.h||0));
-      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)); }catch(_){ tasks=[]; }
+      let tasks=[]; try{ tasks=(typeof pnTaskOn==='function'?(plData().tasks||[]):[]).filter(t=>t&&String(t.t||'').trim()&&pnTaskOn(t,ds)).sort((a,b)=>(b.star?1:0)-(a.star?1:0)); }catch(_){ tasks=[]; }   // ☆ першою — як «Зараз» у Планері
       // id і ds — щоб галочку в картці можна було поставити через ядро (plan.done); без них рядок лише читається
       return blocks.map(b=>({id:b.id!=null?String(b.id):'', ds, time:tdHM(b.h), h:+b.h||0, endH:+b.endH||(+b.h||0)+1, t:String(b.t||''), done:!!b.done, live:!b.done&&+b.h<=now&&(+b.endH||+b.h+1)>now}))
         .concat(tasks.map(t=>({id:t.id!=null?String(t.id):'', ds:(typeof pnTaskDate==='function'&&pnTaskDate(t))||ds, time:'', t:String(t.t||''), done:!!t.done, live:false})));

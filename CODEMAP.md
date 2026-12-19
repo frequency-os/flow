@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 136 |
-| Рядків JS | 62690 |
+| Рядків JS | 62705 |
 | Файлів CSS | 65 |
 | Рядків CSS | 13216 |
-| Сутностей верхнього рівня | 4607 |
+| Сутностей верхнього рівня | 4608 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -101,13 +101,13 @@
 | `src/scripts/core/62-block-store.js` | 249 | 31 |
 | `src/scripts/core/63-widget-sheet.js` | 386 | 22 |
 | `src/scripts/core/64-rich-text.js` | 195 | 22 |
-| `src/scripts/core/65-plan.js` | 676 | 87 |
+| `src/scripts/core/65-plan.js` | 685 | 88 |
 | `src/scripts/core/66-year-planner.js` | 1315 | 143 |
 | `src/scripts/core/67-work-panel.js` | 89 | 9 |
 | `src/scripts/core/68-ready-folders.js` | 46 | 6 |
 | `src/scripts/core/69-vis-session.js` | 117 | 6 |
 | `src/scripts/core/70-wish-path.js` | 199 | 14 |
-| `src/scripts/core/71-lenses.js` | 439 | 41 |
+| `src/scripts/core/71-lenses.js` | 445 | 41 |
 | `src/scripts/core/72-rit-finish.js` | 106 | 9 |
 | `src/scripts/core/73-rit-media.js` | 103 | 4 |
 | `src/scripts/core/74-wish-map2.js` | 93 | 10 |
@@ -3773,7 +3773,7 @@
 | `txLead` | функція | `src/scripts/core/64-rich-text.js:148` |
 | `txChipCard` | функція | `src/scripts/core/64-rich-text.js:155` |
 
-### `src/scripts/core/65-plan.js` — 87 сутностей
+### `src/scripts/core/65-plan.js` — 88 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
@@ -3814,56 +3814,57 @@
 | `pnMeta` | функція | `src/scripts/core/65-plan.js:141` |
 | `pnRow` | функція | `src/scripts/core/65-plan.js:150` |
 | `pnMainHTML` | функція | `src/scripts/core/65-plan.js:157` |
-| `pnNowStars` | функція | `src/scripts/core/65-plan.js:180` |
-| `pnNowPick` | функція | `src/scripts/core/65-plan.js:181` |
-| `pnNowC` | значення | `src/scripts/core/65-plan.js:188` |
-| `pnNowHTML` | функція | `src/scripts/core/65-plan.js:189` |
-| `pnNowWait` | функція | `src/scripts/core/65-plan.js:213` |
-| `pnNowGo` | функція | `src/scripts/core/65-plan.js:214` |
-| `pnNowDone` | функція | `src/scripts/core/65-plan.js:221` |
-| `pnShort` | функція | `src/scripts/core/65-plan.js:226` |
-| `pnAddHTML` | функція | `src/scripts/core/65-plan.js:227` |
-| `pnHoursHTML` | функція | `src/scripts/core/65-plan.js:230` |
-| `pnQuadHTML` | функція | `src/scripts/core/65-plan.js:256` |
-| `pnWkView` | значення | `src/scripts/core/65-plan.js:272` |
-| `pnWkColor` | функція | `src/scripts/core/65-plan.js:273` |
-| `pnWkCapHTML` | функція | `src/scripts/core/65-plan.js:274` |
-| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:314` |
-| `pnMonCapHTML` | функція | `src/scripts/core/65-plan.js:330` |
-| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:341` |
-| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:358` |
-| `pnRing` | функція | `src/scripts/core/65-plan.js:378` |
-| `pnHead` | функція | `src/scripts/core/65-plan.js:382` |
-| `pnInboxList` | функція | `src/scripts/core/65-plan.js:399` |
-| `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:403` |
-| `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:404` |
-| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:410` |
-| `pnRelList` | функція | `src/scripts/core/65-plan.js:418` |
-| `pnRelHTML` | функція | `src/scripts/core/65-plan.js:423` |
-| `pnInboxLink` | функція | `src/scripts/core/65-plan.js:430` |
-| `pnInboxGoalSheet` | функція | `src/scripts/core/65-plan.js:435` |
-| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:443` |
-| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:452` |
-| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:460` |
-| `pnStrip` | функція | `src/scripts/core/65-plan.js:466` |
-| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:471` |
-| `pnCapLine` | функція | `src/scripts/core/65-plan.js:476` |
-| `pnRender` | функція | `src/scripts/core/65-plan.js:484` |
-| `pnSave` | функція | `src/scripts/core/65-plan.js:514` |
-| `pnSplit` | функція | `src/scripts/core/65-plan.js:515` |
-| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:516` |
-| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:522` |
-| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:528` |
-| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:535` |
-| `pnOpen` | функція | `src/scripts/core/65-plan.js:541` |
-| `pnAddTask` | функція | `src/scripts/core/65-plan.js:559` |
-| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:567` |
-| `pnBind` | функція | `src/scripts/core/65-plan.js:571` |
-| `pnTop` | функція | `src/scripts/core/65-plan.js:647` |
-| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:648` |
-| `goPlan` | функція | `src/scripts/core/65-plan.js:651` |
-| `goPlanAt` | функція | `src/scripts/core/65-plan.js:660` |
-| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:675` |
+| `pnNowStars` | функція | `src/scripts/core/65-plan.js:181` |
+| `pnNowTask` | функція | `src/scripts/core/65-plan.js:183` |
+| `pnNowPick` | функція | `src/scripts/core/65-plan.js:190` |
+| `pnNowC` | значення | `src/scripts/core/65-plan.js:197` |
+| `pnNowHTML` | функція | `src/scripts/core/65-plan.js:198` |
+| `pnNowWait` | функція | `src/scripts/core/65-plan.js:222` |
+| `pnNowGo` | функція | `src/scripts/core/65-plan.js:223` |
+| `pnNowDone` | функція | `src/scripts/core/65-plan.js:230` |
+| `pnShort` | функція | `src/scripts/core/65-plan.js:235` |
+| `pnAddHTML` | функція | `src/scripts/core/65-plan.js:236` |
+| `pnHoursHTML` | функція | `src/scripts/core/65-plan.js:239` |
+| `pnQuadHTML` | функція | `src/scripts/core/65-plan.js:265` |
+| `pnWkView` | значення | `src/scripts/core/65-plan.js:281` |
+| `pnWkColor` | функція | `src/scripts/core/65-plan.js:282` |
+| `pnWkCapHTML` | функція | `src/scripts/core/65-plan.js:283` |
+| `pnWeekHTML` | функція | `src/scripts/core/65-plan.js:323` |
+| `pnMonCapHTML` | функція | `src/scripts/core/65-plan.js:339` |
+| `pnMonthHTML` | функція | `src/scripts/core/65-plan.js:350` |
+| `pnYearHTML` | функція | `src/scripts/core/65-plan.js:367` |
+| `pnRing` | функція | `src/scripts/core/65-plan.js:387` |
+| `pnHead` | функція | `src/scripts/core/65-plan.js:391` |
+| `pnInboxList` | функція | `src/scripts/core/65-plan.js:408` |
+| `pnDaysBetween` | функція | `src/scripts/core/65-plan.js:412` |
+| `pnInboxGoal` | функція | `src/scripts/core/65-plan.js:413` |
+| `pnInboxRow` | функція | `src/scripts/core/65-plan.js:419` |
+| `pnRelList` | функція | `src/scripts/core/65-plan.js:427` |
+| `pnRelHTML` | функція | `src/scripts/core/65-plan.js:432` |
+| `pnInboxLink` | функція | `src/scripts/core/65-plan.js:439` |
+| `pnInboxGoalSheet` | функція | `src/scripts/core/65-plan.js:444` |
+| `pnInboxHTML` | функція | `src/scripts/core/65-plan.js:452` |
+| `pnInboxAdd` | функція | `src/scripts/core/65-plan.js:461` |
+| `pnInboxAct` | функція | `src/scripts/core/65-plan.js:469` |
+| `pnStrip` | функція | `src/scripts/core/65-plan.js:475` |
+| `pnFlowHint` | функція | `src/scripts/core/65-plan.js:480` |
+| `pnCapLine` | функція | `src/scripts/core/65-plan.js:485` |
+| `pnRender` | функція | `src/scripts/core/65-plan.js:493` |
+| `pnSave` | функція | `src/scripts/core/65-plan.js:523` |
+| `pnSplit` | функція | `src/scripts/core/65-plan.js:524` |
+| `pnToggleDone` | функція | `src/scripts/core/65-plan.js:525` |
+| `pnToggleStar` | функція | `src/scripts/core/65-plan.js:531` |
+| `pnFolderSheet` | функція | `src/scripts/core/65-plan.js:537` |
+| `pnQuadSheet` | функція | `src/scripts/core/65-plan.js:544` |
+| `pnOpen` | функція | `src/scripts/core/65-plan.js:550` |
+| `pnAddTask` | функція | `src/scripts/core/65-plan.js:568` |
+| `pnFlowOpen` | функція | `src/scripts/core/65-plan.js:576` |
+| `pnBind` | функція | `src/scripts/core/65-plan.js:580` |
+| `pnTop` | функція | `src/scripts/core/65-plan.js:656` |
+| `pnIsOpen` | функція | `src/scripts/core/65-plan.js:657` |
+| `goPlan` | функція | `src/scripts/core/65-plan.js:660` |
+| `goPlanAt` | функція | `src/scripts/core/65-plan.js:669` |
+| `goPlanInbox` | функція | `src/scripts/core/65-plan.js:684` |
 
 ### `src/scripts/core/66-year-planner.js` — 143 сутностей
 
@@ -4085,34 +4086,34 @@
 | `tdRing` | функція | `src/scripts/core/71-lenses.js:43` |
 | `tdPart` | функція | `src/scripts/core/71-lenses.js:48` |
 | `tdDay` | функція | `src/scripts/core/71-lenses.js:50` |
-| `tdRes` | функція | `src/scripts/core/71-lenses.js:65` |
-| `tdPlan` | функція | `src/scripts/core/71-lenses.js:84` |
-| `tdRender` | функція | `src/scripts/core/71-lenses.js:97` |
-| `window.tdRender` | значення | `src/scripts/core/71-lenses.js:135` |
-| `tdIntent` | функція | `src/scripts/core/71-lenses.js:141` |
-| `window.tdIntent` | значення | `src/scripts/core/71-lenses.js:186` |
-| `tdFolderFind` | функція | `src/scripts/core/71-lenses.js:189` |
-| `tdFolderCardHTML` | функція | `src/scripts/core/71-lenses.js:200` |
-| `window.tdFolderCardHTML` | значення | `src/scripts/core/71-lenses.js:215` |
-| `window.tdFolderFind` | значення | `src/scripts/core/71-lenses.js:216` |
-| `tdEn` | функція | `src/scripts/core/71-lenses.js:222` |
-| `tdGoalsCardHTML` | функція | `src/scripts/core/71-lenses.js:223` |
-| `window.tdGoalsCardHTML` | значення | `src/scripts/core/71-lenses.js:240` |
-| `tdWaitCard` | функція | `src/scripts/core/71-lenses.js:248` |
-| `tdDayItems` | функція | `src/scripts/core/71-lenses.js:250` |
-| `TD_ICO` | обʼєкт | `src/scripts/core/71-lenses.js:260` |
-| `tdDayConflict` | функція | `src/scripts/core/71-lenses.js:264` |
-| `tdDayCardHTML` | функція | `src/scripts/core/71-lenses.js:278` |
-| `window.tdDayCardHTML` | значення | `src/scripts/core/71-lenses.js:307` |
-| `window.tdDayItems` | значення | `src/scripts/core/71-lenses.js:308` |
-| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:310` |
-| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:331` |
-| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:338` |
-| `tdPathState` | функція | `src/scripts/core/71-lenses.js:339` |
-| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:355` |
-| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:377` |
-| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:427` |
-| `tdSoon` | функція | `src/scripts/core/71-lenses.js:433` |
+| `tdRes` | функція | `src/scripts/core/71-lenses.js:71` |
+| `tdPlan` | функція | `src/scripts/core/71-lenses.js:90` |
+| `tdRender` | функція | `src/scripts/core/71-lenses.js:103` |
+| `window.tdRender` | значення | `src/scripts/core/71-lenses.js:141` |
+| `tdIntent` | функція | `src/scripts/core/71-lenses.js:147` |
+| `window.tdIntent` | значення | `src/scripts/core/71-lenses.js:192` |
+| `tdFolderFind` | функція | `src/scripts/core/71-lenses.js:195` |
+| `tdFolderCardHTML` | функція | `src/scripts/core/71-lenses.js:206` |
+| `window.tdFolderCardHTML` | значення | `src/scripts/core/71-lenses.js:221` |
+| `window.tdFolderFind` | значення | `src/scripts/core/71-lenses.js:222` |
+| `tdEn` | функція | `src/scripts/core/71-lenses.js:228` |
+| `tdGoalsCardHTML` | функція | `src/scripts/core/71-lenses.js:229` |
+| `window.tdGoalsCardHTML` | значення | `src/scripts/core/71-lenses.js:246` |
+| `tdWaitCard` | функція | `src/scripts/core/71-lenses.js:254` |
+| `tdDayItems` | функція | `src/scripts/core/71-lenses.js:256` |
+| `TD_ICO` | обʼєкт | `src/scripts/core/71-lenses.js:266` |
+| `tdDayConflict` | функція | `src/scripts/core/71-lenses.js:270` |
+| `tdDayCardHTML` | функція | `src/scripts/core/71-lenses.js:284` |
+| `window.tdDayCardHTML` | значення | `src/scripts/core/71-lenses.js:313` |
+| `window.tdDayItems` | значення | `src/scripts/core/71-lenses.js:314` |
+| `tdWalletCardHTML` | функція | `src/scripts/core/71-lenses.js:316` |
+| `window.tdWalletCardHTML` | значення | `src/scripts/core/71-lenses.js:337` |
+| `TD_PATH_NAMES` | масив | `src/scripts/core/71-lenses.js:344` |
+| `tdPathState` | функція | `src/scripts/core/71-lenses.js:345` |
+| `tdPathCardHTML` | функція | `src/scripts/core/71-lenses.js:361` |
+| `window.tdPathCardHTML` | значення | `src/scripts/core/71-lenses.js:383` |
+| `tdLeaveAI` | функція | `src/scripts/core/71-lenses.js:433` |
+| `tdSoon` | функція | `src/scripts/core/71-lenses.js:439` |
 
 ### `src/scripts/core/72-rit-finish.js` — 9 сутностей
 
