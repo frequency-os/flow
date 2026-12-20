@@ -82,6 +82,28 @@ app.whenReady().then(async () => {
         const box=document.createElement('div'); box.style.width='340px'; document.body.appendChild(box);
         try{ window.fcvRender(box,[{id:'smoke1',type:'text',text:'Перевірка'}],'__smoke');
           return !!box.querySelector('.fc-desk [data-fc="smoke1"]'); } finally{ box.remove(); } });
+      // Клавіатура iPhone (20.12.2026): поле «Офісу» лишалось під нею. Удаємо гірший випадок: innerHeight
+      // зменшився разом із видимою частиною, і жодної події. Низ екрана має стати над клавіатурою.
+      for(const both of [false,true]) await tap('Поле над клавіатурою'+(both?' (вікно теж зменшилось)':''), async()=>{
+        const vv=window.visualViewport, scr=document.getElementById('scr-office');
+        if(!vv||!scr||typeof window.__show!=='function') return null;
+        window.__show('scr-office');
+        const ta=document.createElement('textarea'), d=Object.getOwnPropertyDescriptor(window,'innerHeight');
+        ta.style.marginTop='auto'; scr.appendChild(ta);
+        const seen=vv.height-336;
+        try{
+          ta.focus(); ta.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
+          await sleep(1500);                       // клавіатура «запізнилась»: перша секунда спостереження минула
+          Object.defineProperty(vv,'height',{value:seen,configurable:true});
+          if(both) Object.defineProperty(window,'innerHeight',{value:seen,configurable:true,writable:true});
+          await sleep(2200);
+          const b=Math.round(ta.getBoundingClientRect().bottom);
+          if(b>seen) throw new Error('низ поля '+b+', а видно лише до '+seen);
+          delete vv.height; if(both) Object.defineProperty(window,'innerHeight',d);
+          await sleep(2200);
+          if(document.documentElement.style.getPropertyValue('--kb')) throw new Error('клавіатуру закрито, а запас лишився');
+          return true;
+        } finally{ delete vv.height; if(d) Object.defineProperty(window,'innerHeight',d); ta.blur(); ta.remove(); await window.goHome(); } });
       const cs=document.getElementById('crashScreen')||document.querySelector('.crash-screen,#crash');
       return {steps, taps, crash: !!(cs&&cs.offsetParent!==null), bodyLen: document.body.innerText.length};
     })()`);

@@ -555,9 +555,23 @@
     // висота клавіатури = на скільки видима частина нижча за вікно. БЕЗ offsetTop (24.11.2026):
     // коли iPhone сам піднімає екран до поля, offsetTop росте — і стара формула вирішувала
     // «клавіатура закрилась», смикала сторінку на нуль (unshift), iOS піднімав знову — сторінка тремтіла.
+    // Від чого віднімаємо: не лише innerHeight (20.12.2026, знімок з iPhone: поле «Офісу» під клавіатурою).
+    // iPhone може зменшити innerHeight РАЗОМ із видимою частиною — різниця стає нулем, «клавіатури нема»,
+    // а 100dvh у стилях лишається на весь екран. Тому міряємо саме 100dvh невидимою лінійкою. На Android
+    // 100dvh стискається сам (interactive-widget у index.html) — там і далі нуль, двічі не рахуємо.
+    let ruler=null;
+    function fullHeight(){
+      if(!ruler || !ruler.isConnected){
+        ruler=document.createElement('div');
+        ruler.setAttribute('aria-hidden','true');
+        ruler.style.cssText='position:fixed;top:0;left:0;width:0;height:100dvh;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(ruler);
+      }
+      return Math.max(window.innerHeight, ruler.offsetHeight);
+    }
     function kbHeight(){
       if(!vv) return 0;
-      return Math.max(0, window.innerHeight - vv.height);
+      return Math.max(0, fullHeight() - vv.height);
     }
     // ensureVisible — НЕ на кожну подію екрана (їх десятки, і власна прокрутка породжувала нову →
     // сторінка повзла вниз), а один раз, коли висота клавіатури встоялась
@@ -665,7 +679,7 @@
     // Ставимо одразу, не чекаючи кадру: ensureVisible прокручує сторінку за таймером і запас уже має бути.
     // Повертає висоту клавіатури (0 — закрита).
     function kbRoot(){
-      let h = vv ? Math.max(0, Math.round(window.innerHeight - vv.height)) : 0;
+      let h = Math.round(kbHeight());
       if(h<=120) h=0;   // той самий поріг, що в syncKb: смуга браузера — не клавіатура
       const kb = h ? h + window.kbAcc(h) : 0;
       if(kb!==rootKb){
@@ -710,6 +724,18 @@
     }
     function lift(){ if(!vv || liftQ) return; liftQ=true; requestAnimationFrame(liftApply); }
     function liftWatch(){ liftUntil=performance.now()+1200; lift(); }
+    // iPhone інколи змінює висоту пізніше за ці 1,2 с і без жодної події. Поки поле активне, звіряємо висоту
+    // чотири рази на секунду; діємо лише коли вона справді змінилась. Поле покинули — сторож зупиняється сам.
+    let guardT=0, guardH=0;
+    function guard(){
+      if(!vv || guardT) return;
+      guardH=kbHeight();
+      guardT=setInterval(()=>{
+        const h=kbHeight();
+        if(Math.abs(h-guardH)>=2){ guardH=h; syncKb(); lift(); }
+        if(!isField(document.activeElement)){ clearInterval(guardT); guardT=0; }
+      },250);
+    }
 
     if(vv){
       vv.addEventListener('resize', syncKb);
@@ -728,7 +754,7 @@
     document.addEventListener('focusin', e=>{
       if(isField(e.target)){
         document.body.classList.add('kb-open');
-        liftWatch();
+        liftWatch(); guard();
         setTimeout(()=>ensureVisible(e.target), 300);
       }
     });
