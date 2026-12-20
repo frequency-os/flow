@@ -254,6 +254,49 @@
     return t;
   }
 
+  /* ── «Запланувати» на «Далі» (14.12.2026): крок цілі → справа чи блок у «Плані» через ядро (plan.add).
+     Звʼязок «крок ↔ справа» — лише за назвою й цілею (нового поля нема): перейменували справу — мітка «заплановано» зникне.
+     Виконана справа крок цілі НЕ відмічає: це дві різні речі, крок закривається кружечком у картці. ── */
+  // назву порівнюємо лише за літерами й цифрами: ядро перед записом прибирає лапки й подвійні пробіли (caFlowTxt),
+  // а блок ще й обрізає до 80 знаків — «як є» крок «Прочитати «Атомні звички»» не збігся б зі своєю ж справою і плодив би дублі
+  function ypPlanKey(v){ return String(v==null?'':v).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
+  function ypPlanSame(a,b){ return !!a&&(a===b||(a.length>=40&&b.length>=40&&(a.startsWith(b)||b.startsWith(a)))); }
+  function ypPlannedFor(g,title){
+    try{
+      const td=ymdLocal(), tt=ypPlanKey(title), gid=String(g.id||g.name), P=plData(), isDay=ds=>/^\d{4}-\d{2}-\d{2}$/.test(ds||'');
+      let best=null;
+      const eat=(ds,h)=>{ if(ds>=td&&(!best||ds<best.ds||(ds===best.ds&&(h==null?99:h)<(best.h==null?99:best.h)))) best={ds,h:h==null?null:h}; };
+      (P.tasks||[]).forEach(t=>{ if(t&&!t.done&&String(t.goalId||'')===gid&&isDay(t.date)&&ypPlanSame(ypPlanKey(t.t),tt)) eat(t.date,null); });
+      Object.keys(P.blocksByDay||{}).forEach(ds=>{ if(!isDay(ds)||ds<td||!Array.isArray(P.blocksByDay[ds])) return; P.blocksByDay[ds].forEach(b=>{
+        if(b&&!b.done&&b.link&&String(b.link.goalId||'')===gid&&ypPlanSame(ypPlanKey(b.t),tt)) eat(ds,+b.h||0); }); });
+      return best;
+    }catch(_){ return null; }
+  }
+  function ypPlanWhen(pl){
+    const td=ymdLocal(), tm=ypAddDays(td,1);
+    const day=pl.ds===td?ypT('сьогодні','today'):pl.ds===tm?ypT('завтра','tomorrow'):ypDow(pl.ds)+', '+(+pl.ds.slice(8));
+    return day+(pl.h!=null?' '+plHM(pl.h):'');
+  }
+  function ypPlanStep(g,title,rer){
+    title=String(title||'').trim(); if(!title) return;
+    const td=ymdLocal(), sun=ypWeekEnd(), days=[];
+    // не більше 7 днів: у вихідні «тиждень» тягнеться до наступної неділі (8–9 днів), і шторка не влазила в екран телефона
+    for(let ds=td; ds<=sun&&days.length<7; ds=ypAddDays(ds,1)) days.push(ds);
+    const go=(ds,h)=>{
+      const inp={t:title.slice(0,200), ds, goalId:String(g.id||g.name)};
+      if(h!=null){ inp.h=h; inp.endH=Math.min(24,h+1); }
+      window.Core.run('plan.add',inp,{by:'human'}).then(()=>rer()).catch(()=>rer());
+    };
+    const pickTime=ds=>actionSheet({ title:ypT('О котрій?','At what time?'), sub:title, items:[
+      {ic:'target', label:ypT('Без часу','No time'), sub:ypT('проста справа на день','a plain task for the day'), primary:true, onClick:()=>go(ds,null)},
+      ...[9,12,15,19].map(h=>({ic:'calendar', label:plHM(h), onClick:()=>go(ds,h)})),
+      {ic:'edit', label:ypT('Інший час…','Other time…'), onClick:()=>inputModal({ title:ypT('Час початку','Start time'), placeholder:'19:30', onOk:v=>{
+        const h=plHMtoDec(v); if(h===null||h<0||h>=24){ try{ plToast(ypT('Час — у форматі ГГ:ММ','Time as HH:MM')); }catch(_){} return; } go(ds,Math.round(h*4)/4); }})} ]});
+    actionSheet({ title:ypT('Коли?','When?'), sub:title, items:days.map((ds,i)=>({ ic:'calendar',
+      label:i===0?ypT('Сьогодні','Today'):i===1?ypT('Завтра','Tomorrow'):(ds>ypAddDays(ypWeekMon(),6)?ypT('наст. ','next '):'')+ypDow(ds)+', '+(+ds.slice(8)),
+      onClick:()=>pickTime(ds) })) });
+  }
+
   // ── дорога: 4 квартали від сьогодні, кроки (віхи) цілі в кожному ──
   function ypRoad(g){
     const cy=ymdLocal().slice(0,4);
@@ -345,6 +388,7 @@
     q('[data-ypshelf]').forEach(b=>b.onclick=()=>{ const g=jnGoalById(b.dataset.ypshelf); if(g) mrGoalPage(g); });
     q('[data-ypnumset]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) jnEditor(g,{after:rer}); });
     q('[data-ypyear]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypSel=String(g.id); goYearPlan({from:'folder', fk:b.dataset.ypyear}); });
+    q('[data-ypplan]').forEach(b=>b.onclick=()=>{ const g=cur(); const nx=g&&jnLevels(g).find(m=>!m.done); if(g&&nx) ypPlanStep(g,nx.t,rer); });   // «Запланувати» на «Далі»
     q('[data-ypfcfg]').forEach(b=>b.onclick=()=>{ const g=cur(); if(g) ypFcardSheet(g,rer); });
     q('[data-ypfmark]').forEach(b=>b.onclick=()=>{ const g=cur(); if(!g||!moOwnFolder(g.folderKey)) return;
       const tr=moTracker(g.folderKey), td=ymdLocal(); if(!tr) return;
@@ -507,8 +551,14 @@
     const more=gs.length>1?(mrEn()?' · +'+(gs.length-1)+' more':' · ще '+(gs.length-1)):'';
     // «Далі»: найближчий невиконаний крок з відміткою; нема кроків — запрошення; усе зроблено — підтвердження
     let next;
+    const plNx=nx?ypPlannedFor(g,nx.t):null;
+    // «Запланувати» — лише доки крок не в плані; далі кнопки нема, є підпис «заплановано · коли»:
+    // у вузькій картці — рядком під назвою кроку, у широкій — цифрою в рядку під шапкою (пігулка збоку обрізала «коли» й душила назву цілі)
+    const plWhen=plNx?ypPlanWhen(plNx):'';
+    const planBtn=(nx&&!plNx)?`<button class="ypf-pl" data-ypplan>${ypT('Запланувати','Plan it')}</button>`:'';
+    const plLine=plNx?`<em class="ypf-plw">${esc(ypT('заплановано','planned')+' · '+plWhen)}</em>`:'';
     if(nx) next=`<div class="ypf-next"><button class="ypf-ck" data-ypms="${esc(nx.id)}" aria-label="${esc(ypT('Позначити крок виконаним','Mark step done'))}"><i aria-hidden="true"></i></button>
-        <button class="ypf-nt" data-ypopen><small>${ypT('далі','next')}${nx.due?' · '+esc(mrDate(nx.due)):''}</small><b>${esc(String(nx.t||'').slice(0,80))}</b></button></div>`;
+        <button class="ypf-nt" data-ypopen><small>${ypT('далі','next')}${nx.due?' · '+esc(mrDate(nx.due)):''}</small><b>${esc(String(nx.t||'').slice(0,80))}</b>${plLine}</button>${planBtn}</div>`;
     else if(lv.length) next=`<div class="ypf-next done"><b>✓ ${ypT('Усі кроки зроблено','All steps done')}</b></div>`;
     else next=`<div class="ypf-next empty"><span>${ypT('Розбий ціль на 3–4 кроки — і тут зʼявиться «далі».','Split the goal into 3–4 steps and “next” will appear here.')}</span><button data-ypstep>＋ ${ypT('Крок','Step')}</button></div>`;
     // живі чіпи: серія з відміткою «сьогодні» і гроші
@@ -530,10 +580,11 @@
     const nm=esc(g.name||ypT('Ціль','Goal')), cap=ypT('ціль цієї папки','goal of this folder');
     const doneN=lv.filter(m=>m.done).length;
     let wideNext;
-    if(nx) wideNext=`<button class="ypf-bn" data-ypms="${esc(nx.id)}"><i aria-hidden="true">✓</i><span>${esc(String(nx.t||'').slice(0,60))}</span></button>`;
+    if(nx) wideNext=`<button class="ypf-bn" data-ypms="${esc(nx.id)}"><i aria-hidden="true">✓</i><span>${esc(String(nx.t||'').slice(0,60))}</span></button>${planBtn}`;
     else if(lv.length) wideNext=`<span class="ypf-bd">✓ ${ypT('Усі кроки зроблено','All steps done')}</span>`;
     else wideNext=`<button class="ypf-bn" data-ypstep><span>＋ ${ypT('Крок','Step')}</span></button>`;
     const stats=[];
+    if(plNx) stats.push(`<div class="ypf-st"><b>${esc(plWhen)}</b><small>${ypT('заплановано','planned')}</small></div>`);
     if(ypFcOn(g,'s')&&fkOwn){ const tr=moTracker(fkOwn);
       if(tr){ const st2=moStreak(tr), on=moMarked(tr,ymdLocal()); stats.push(`<button class="ypf-st${on?' on':''}" data-ypfmark aria-pressed="${on}"><b>🔥 ${st2}${on?' · '+ypT('сьогодні ✓','today ✓'):''}</b><small>${on?ypT('серія днів','day streak'):ypT('відзначити сьогодні','mark today')}</small></button>`); }
       else stats.push(`<button class="ypf-st" data-ypfaddtk><b>＋ ${ypT('Трекер','Tracker')}</b><small>${ypT('серія днів','day streak')}</small></button>`); }
