@@ -48,7 +48,7 @@ body.in-office #flowCap,body.in-office #fcSay,body.in-office #fab{display:none!i
 @media (hover:hover){ .ofc-icb:hover,.ofc-open:hover{border-color:color-mix(in srgb, var(--text) 25%, var(--line));} }
 
 /* ── куди: Офіс AI / Код Frequency ── */
-.ofc-to{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--field);border:1px solid var(--line);}
+.ofc-to{display:grid;grid-template-columns:1fr 1.15fr .85fr;gap:4px;padding:4px;border-radius:16px;background:var(--field);border:1px solid var(--line);}
 .ofc-to button{all:unset;box-sizing:border-box;min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;cursor:pointer;
   font-size:15px;font-weight:650;color:var(--muted);text-align:center;transition:background .15s,color .15s;}
 .ofc-to button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14);}
@@ -86,6 +86,32 @@ body.in-office #flowCap,body.in-office #fcSay,body.in-office #fab{display:none!i
 .ofc-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:-2px -4px 6px;}
 .ofc-thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;}
 .ofc-picnote{display:inline-flex;align-items:center;gap:5px;font-size:13px;opacity:.85;margin-bottom:4px;}
+
+/* ── Зоря: обличчя поруч із відповіддю, «Записала», завдання для коду ── */
+.ofc-z{display:flex;align-items:flex-start;gap:8px;max-width:94%;}
+.ofc-zb{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+.ofc-z .ofc-msg{max-width:100%;box-sizing:border-box;}
+/* Зоря по пояс, а не саме обличчя */
+.ofc-face{flex:none;width:44px;height:80px;border-radius:14px;object-fit:cover;display:block;}
+.ofc-face-l{width:auto;height:min(280px,36vh);border-radius:26px;}
+.ofc-wrote{box-sizing:border-box;width:100%;padding:10px 13px;border-radius:16px;border:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--text);}
+.ofc-wrote-h{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.ofc-wrote-h .ofc-link{min-height:32px;display:inline-flex;align-items:center;}
+.ofc-wrote ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px;}
+.ofc-wrote li{overflow-wrap:anywhere;}
+.ofc-wrote li span{display:block;font-size:12px;color:var(--muted);}
+.ofc-wrote p{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.ofc-wrote.un ul{opacity:.55;text-decoration:line-through;}
+.ofc-wrote details{margin:4px 0 10px;}
+.ofc-wrote summary{list-style:none;cursor:pointer;}
+.ofc-wrote summary::-webkit-details-marker{display:none;}
+.ofc-wrote summary i{display:flex;align-items:center;min-height:36px;font-style:normal;font-weight:650;color:var(--muted);}
+.ofc-wrote details[open] summary span{display:none;}
+.ofc-wrote details[open] p{margin-top:0;}
+.ofc-help{display:block;margin-top:8px;font-size:14px;}
+.ofc-help a{color:inherit;font-weight:700;text-decoration:underline;}
+.ofc-icb[hidden]{display:none;}
+.ofc-chip.ofc-quick{background:var(--text);color:var(--bg,#000);border-color:transparent;}
 
 /* ── «Викласти» під відповіддю з правкою, «Викладено», повідомлення-дії ── */
 .ofc-ship{display:flex;align-items:center;gap:10px;margin:10px -4px -2px;padding:10px 10px 10px 12px;border-radius:14px;

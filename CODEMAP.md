@@ -14,10 +14,10 @@
 | Метрика | Значення |
 |---|---|
 | Файлів JS | 136 |
-| Рядків JS | 62756 |
+| Рядків JS | 62837 |
 | Файлів CSS | 65 |
-| Рядків CSS | 13223 |
-| Сутностей верхнього рівня | 4613 |
+| Рядків CSS | 13249 |
+| Сутностей верхнього рівня | 4624 |
 | Ключів сховища (FLOW_KEYS) | 95 |
 
 ## Файли JS
@@ -120,7 +120,7 @@
 | `src/scripts/core/81-timeline.js` | 88 | 10 |
 | `src/scripts/core/82-start-core.js` | 269 | 38 |
 | `src/scripts/core/83-ai-chat-ux.js` | 152 | 16 |
-| `src/scripts/core/84-office-chat.js` | 446 | 64 |
+| `src/scripts/core/84-office-chat.js` | 527 | 75 |
 | `src/scripts/page-editor/01-palette.js` | 180 | 18 |
 | `src/scripts/page-editor/02-block-styles.js` | 1045 | 75 |
 | `src/scripts/page-editor/03-premium-pack.js` | 1258 | 65 |
@@ -229,7 +229,7 @@
 | `src/styles/core/55-start-core.css` | 57 | 0 |
 | `src/styles/core/56-ai-chat-ux.css` | 19 | 0 |
 | `src/styles/core/56-ai-dense.css` | 79 | 0 |
-| `src/styles/core/57-office-chat.css` | 135 | 0 |
+| `src/styles/core/57-office-chat.css` | 161 | 0 |
 
 ## Ключі сховища — FLOW_KEYS (95)
 
@@ -4395,74 +4395,85 @@
 | `aiuxAfterRender` | функція | `src/scripts/core/83-ai-chat-ux.js:91` |
 | `window.aiuxAfterRender` | значення | `src/scripts/core/83-ai-chat-ux.js:129` |
 
-### `src/scripts/core/84-office-chat.js` — 64 сутностей
+### `src/scripts/core/84-office-chat.js` — 75 сутностей
 
 | Імʼя | Вид | Де |
 |---|---|---|
-| `IN` | значення | `src/scripts/core/84-office-chat.js:25` |
-| `KEEP` | значення | `src/scripts/core/84-office-chat.js:26` |
-| `POLL_MS` | значення | `src/scripts/core/84-office-chat.js:27` |
-| `PEEK_MS` | значення | `src/scripts/core/84-office-chat.js:28` |
-| `ALIVE_MS` | значення | `src/scripts/core/84-office-chat.js:29` |
-| `MAX_PICS` | значення | `src/scripts/core/84-office-chat.js:30` |
-| `TO` | обʼєкт | `src/scripts/core/84-office-chat.js:31` |
-| `HINTS` | обʼєкт | `src/scripts/core/84-office-chat.js:32` |
-| `ID_RE` | значення | `src/scripts/core/84-office-chat.js:36` |
-| `SEEN_KEY` | значення | `src/scripts/core/84-office-chat.js:37` |
-| `to` | значення | `src/scripts/core/84-office-chat.js:38` |
-| `pics` | масив | `src/scripts/core/84-office-chat.js:39` |
-| `sentThumbs` | обʼєкт | `src/scripts/core/84-office-chat.js:40` |
-| `h` | функція | `src/scripts/core/84-office-chat.js:42` |
-| `own` | функція | `src/scripts/core/84-office-chat.js:43` |
-| `ls` | функція | `src/scripts/core/84-office-chat.js:44` |
-| `on` | функція | `src/scripts/core/84-office-chat.js:45` |
-| `toast` | функція | `src/scripts/core/84-office-chat.js:46` |
-| `buzz` | функція | `src/scripts/core/84-office-chat.js:47` |
-| `I` | функція | `src/scripts/core/84-office-chat.js:50` |
-| `IC` | обʼєкт | `src/scripts/core/84-office-chat.js:51` |
-| `rest` | функція | `src/scripts/core/84-office-chat.js:67` |
-| `where` | функція | `src/scripts/core/84-office-chat.js:77` |
-| `picKey` | функція | `src/scripts/core/84-office-chat.js:78` |
-| `read` | функція | `src/scripts/core/84-office-chat.js:79` |
-| `inboxList` | функція | `src/scripts/core/84-office-chat.js:84` |
-| `doneMap` | функція | `src/scripts/core/84-office-chat.js:89` |
-| `changeInbox` | функція | `src/scripts/core/84-office-chat.js:96` |
-| `dropPics` | функція | `src/scripts/core/84-office-chat.js:110` |
-| `send` | функція | `src/scripts/core/84-office-chat.js:112` |
-| `shrink` | функція | `src/scripts/core/84-office-chat.js:129` |
-| `addFiles` | функція | `src/scripts/core/84-office-chat.js:144` |
-| `when` | функція | `src/scripts/core/84-office-chat.js:159` |
-| `mins` | функція | `src/scripts/core/84-office-chat.js:164` |
-| `macOf` | функція | `src/scripts/core/84-office-chat.js:165` |
-| `statusText` | функція | `src/scripts/core/84-office-chat.js:166` |
-| `officeUrl` | функція | `src/scripts/core/84-office-chat.js:173` |
-| `isFinal` | функція | `src/scripts/core/84-office-chat.js:177` |
-| `shipCard` | функція | `src/scripts/core/84-office-chat.js:178` |
-| `bubbles` | функція | `src/scripts/core/84-office-chat.js:190` |
-| `last` | обʼєкт | `src/scripts/core/84-office-chat.js:228` |
-| `render` | функція | `src/scripts/core/84-office-chat.js:229` |
-| `finalsAfter` | функція | `src/scripts/core/84-office-chat.js:248` |
-| `markSeen` | функція | `src/scripts/core/84-office-chat.js:249` |
-| `setDot` | функція | `src/scripts/core/84-office-chat.js:254` |
-| `peekTimer` | значення | `src/scripts/core/84-office-chat.js:257` |
-| `peek` | функція | `src/scripts/core/84-office-chat.js:258` |
-| `timer` | значення | `src/scripts/core/84-office-chat.js:270` |
-| `scr` | функція | `src/scripts/core/84-office-chat.js:271` |
-| `active` | функція | `src/scripts/core/84-office-chat.js:272` |
-| `setStatus` | функція | `src/scripts/core/84-office-chat.js:273` |
-| `paintPics` | функція | `src/scripts/core/84-office-chat.js:274` |
-| `paintComposer` | функція | `src/scripts/core/84-office-chat.js:279` |
-| `paintHints` | функція | `src/scripts/core/84-office-chat.js:288` |
-| `grow` | функція | `src/scripts/core/84-office-chat.js:292` |
-| `build` | функція | `src/scripts/core/84-office-chat.js:293` |
-| `mic` | функція | `src/scripts/core/84-office-chat.js:355` |
-| `onListClick` | функція | `src/scripts/core/84-office-chat.js:370` |
-| `refresh` | функція | `src/scripts/core/84-office-chat.js:402` |
-| `loop` | функція | `src/scripts/core/84-office-chat.js:411` |
-| `goOffice` | функція | `src/scripts/core/84-office-chat.js:417` |
-| `peeked` | значення | `src/scripts/core/84-office-chat.js:432` |
-| `reveal` | функція | `src/scripts/core/84-office-chat.js:433` |
-| `window.goOffice` | значення | `src/scripts/core/84-office-chat.js:445` |
+| `IN` | значення | `src/scripts/core/84-office-chat.js:29` |
+| `KEEP` | значення | `src/scripts/core/84-office-chat.js:30` |
+| `POLL_MS` | значення | `src/scripts/core/84-office-chat.js:31` |
+| `PEEK_MS` | значення | `src/scripts/core/84-office-chat.js:32` |
+| `ALIVE_MS` | значення | `src/scripts/core/84-office-chat.js:33` |
+| `MAX_PICS` | значення | `src/scripts/core/84-office-chat.js:34` |
+| `TO` | обʼєкт | `src/scripts/core/84-office-chat.js:35` |
+| `HINTS` | обʼєкт | `src/scripts/core/84-office-chat.js:36` |
+| `ID_RE` | значення | `src/scripts/core/84-office-chat.js:41` |
+| `SEEN_KEY` | значення | `src/scripts/core/84-office-chat.js:42` |
+| `to` | значення | `src/scripts/core/84-office-chat.js:43` |
+| `lane` | функція | `src/scripts/core/84-office-chat.js:45` |
+| `FACE` | значення | `src/scripts/core/84-office-chat.js:47` |
+| `FACE_LISTEN` | значення | `src/scripts/core/84-office-chat.js:48` |
+| `FACE_JOY` | значення | `src/scripts/core/84-office-chat.js:49` |
+| `faceOf` | функція | `src/scripts/core/84-office-chat.js:50` |
+| `pics` | масив | `src/scripts/core/84-office-chat.js:51` |
+| `sentThumbs` | обʼєкт | `src/scripts/core/84-office-chat.js:52` |
+| `h` | функція | `src/scripts/core/84-office-chat.js:54` |
+| `own` | функція | `src/scripts/core/84-office-chat.js:55` |
+| `ls` | функція | `src/scripts/core/84-office-chat.js:56` |
+| `on` | функція | `src/scripts/core/84-office-chat.js:57` |
+| `toast` | функція | `src/scripts/core/84-office-chat.js:58` |
+| `buzz` | функція | `src/scripts/core/84-office-chat.js:59` |
+| `I` | функція | `src/scripts/core/84-office-chat.js:62` |
+| `IC` | обʼєкт | `src/scripts/core/84-office-chat.js:63` |
+| `rest` | функція | `src/scripts/core/84-office-chat.js:82` |
+| `where` | функція | `src/scripts/core/84-office-chat.js:92` |
+| `picKey` | функція | `src/scripts/core/84-office-chat.js:93` |
+| `read` | функція | `src/scripts/core/84-office-chat.js:94` |
+| `inboxList` | функція | `src/scripts/core/84-office-chat.js:99` |
+| `doneMap` | функція | `src/scripts/core/84-office-chat.js:104` |
+| `keepLast` | функція | `src/scripts/core/84-office-chat.js:110` |
+| `changeInbox` | функція | `src/scripts/core/84-office-chat.js:112` |
+| `dropPics` | функція | `src/scripts/core/84-office-chat.js:126` |
+| `send` | функція | `src/scripts/core/84-office-chat.js:128` |
+| `shrink` | функція | `src/scripts/core/84-office-chat.js:145` |
+| `addFiles` | функція | `src/scripts/core/84-office-chat.js:160` |
+| `when` | функція | `src/scripts/core/84-office-chat.js:175` |
+| `mins` | функція | `src/scripts/core/84-office-chat.js:180` |
+| `macOf` | функція | `src/scripts/core/84-office-chat.js:181` |
+| `statusText` | функція | `src/scripts/core/84-office-chat.js:182` |
+| `officeUrl` | функція | `src/scripts/core/84-office-chat.js:189` |
+| `isFinal` | функція | `src/scripts/core/84-office-chat.js:193` |
+| `shipCard` | функція | `src/scripts/core/84-office-chat.js:194` |
+| `HELP` | значення | `src/scripts/core/84-office-chat.js:207` |
+| `more` | обʼєкт | `src/scripts/core/84-office-chat.js:208` |
+| `zReply` | функція | `src/scripts/core/84-office-chat.js:209` |
+| `zBubbles` | функція | `src/scripts/core/84-office-chat.js:223` |
+| `sayAloud` | функція | `src/scripts/core/84-office-chat.js:235` |
+| `bubbles` | функція | `src/scripts/core/84-office-chat.js:241` |
+| `last` | обʼєкт | `src/scripts/core/84-office-chat.js:279` |
+| `render` | функція | `src/scripts/core/84-office-chat.js:280` |
+| `finalsAfter` | функція | `src/scripts/core/84-office-chat.js:308` |
+| `markSeen` | функція | `src/scripts/core/84-office-chat.js:309` |
+| `setDot` | функція | `src/scripts/core/84-office-chat.js:314` |
+| `peekTimer` | значення | `src/scripts/core/84-office-chat.js:317` |
+| `peek` | функція | `src/scripts/core/84-office-chat.js:318` |
+| `timer` | значення | `src/scripts/core/84-office-chat.js:330` |
+| `scr` | функція | `src/scripts/core/84-office-chat.js:331` |
+| `active` | функція | `src/scripts/core/84-office-chat.js:332` |
+| `setStatus` | функція | `src/scripts/core/84-office-chat.js:333` |
+| `paintPics` | функція | `src/scripts/core/84-office-chat.js:334` |
+| `paintComposer` | функція | `src/scripts/core/84-office-chat.js:339` |
+| `paintHints` | функція | `src/scripts/core/84-office-chat.js:349` |
+| `grow` | функція | `src/scripts/core/84-office-chat.js:358` |
+| `build` | функція | `src/scripts/core/84-office-chat.js:359` |
+| `mic` | функція | `src/scripts/core/84-office-chat.js:426` |
+| `onListClick` | функція | `src/scripts/core/84-office-chat.js:443` |
+| `refresh` | функція | `src/scripts/core/84-office-chat.js:483` |
+| `loop` | функція | `src/scripts/core/84-office-chat.js:492` |
+| `goOffice` | функція | `src/scripts/core/84-office-chat.js:498` |
+| `peeked` | значення | `src/scripts/core/84-office-chat.js:513` |
+| `reveal` | функція | `src/scripts/core/84-office-chat.js:514` |
+| `window.goOffice` | значення | `src/scripts/core/84-office-chat.js:526` |
 
 ### `src/scripts/page-editor/01-palette.js` — 18 сутностей
 
